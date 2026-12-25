@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.covalentformer_eval.io.predictions import (
+from src.sarsmith_eval.io.predictions import (
     MixedCheckpointError, Prediction, assert_one_checkpoint_per_method, assert_single_checkpoint,
 )
 
@@ -78,7 +78,7 @@ class TestRowsCarryTheirOwnCheckpoint:
     def test_scoring_stamps_each_row_with_its_own_methods_checkpoint(self, tmp_path):
         import json
 
-        from src.covalentformer_eval.cli import run
+        from src.sarsmith_eval.cli import run
 
         src = "dry_run"
         preds = [json.loads(l) for l in open(f"{src}/mock_predictions.jsonl") if l.strip()]
@@ -101,7 +101,7 @@ class TestRowsCarryTheirOwnCheckpoint:
         is why `checkpoints` is always written beside it."""
         import json
 
-        from src.covalentformer_eval.cli import run
+        from src.sarsmith_eval.cli import run
 
         src = "dry_run"
         run(f"{src}/mock_predictions.jsonl", f"{src}/manifest.json", str(tmp_path / "one"))

@@ -29,7 +29,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from covalentformer_eval.baselines import rules, writers          # noqa: E402
+from sarsmith_eval.baselines import rules, writers          # noqa: E402
 
 
 def _attempt(idx, status, kind="", n_applicable=0, note=""):
@@ -99,7 +99,7 @@ def test_no_split_reported_when_there_is_no_no_match():
 
 def test_rules_labels_every_no_match_it_emits():
     """The generator side of the invariant: rules.generate never emits an unlabelled no_match."""
-    from covalentformer_eval.baselines.vocabulary import (Transform, TransformVocabulary,
+    from sarsmith_eval.baselines.vocabulary import (Transform, TransformVocabulary,
                                                           VocabularyProvenance)
     # A vocabulary offering only a Br->I swap. Ethanol has no bromine, so nothing applies and
     # every attempt is UNCOVERED -- the one case that genuinely is the vocabulary's coverage.
@@ -167,7 +167,7 @@ def test_the_field_is_declared_in_RAW_FIELDS_not_merely_present_in_one_row():
 
 def test_the_docstring_claim_and_the_schema_cannot_drift_apart_again():
     """The pairing the previous defect broke: rules.py promises it, writers.py must deliver it."""
-    from covalentformer_eval.baselines import rules
+    from sarsmith_eval.baselines import rules
     doc = (rules.Attempt.__doc__ or "") + (getattr(rules, "__doc__", "") or "")
     if "no_match_kind" in doc:
         assert "no_match_kind" in writers._RAW_FIELDS, (
@@ -189,7 +189,7 @@ def test_the_product_marker_is_matched_without_regard_to_case():
     following -- and worse, 20 further rows were rejected outright, because tier 3 demands a
     sole candidate and the prose around a missed marker offers more than one.
     """
-    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    from sarsmith_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
 
     for spelling in ("PRODUCT:", "Product:", "product:", "PrOdUcT:"):
         p = parse_generation("STRATEGY: swap a halogen.\n%s CCOc1ccccc1" % spelling)
@@ -202,7 +202,7 @@ def test_the_product_marker_is_matched_without_regard_to_case():
 
 def test_a_quoted_marked_product_is_still_tier_one():
     """The real model writes `Product: "CCO"`. Quotes must not demote a compliant answer."""
-    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    from sarsmith_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
     p = parse_generation('Strategy: substitute.\n\nProduct: "CCOc1ccccc1"')
     assert p.tier == TIER_MARKER and p.status == "ok", (p.tier, p.status, p.reason)
 
@@ -210,7 +210,7 @@ def test_a_quoted_marked_product_is_still_tier_one():
 def test_a_generation_with_no_marker_at_all_is_still_not_tier_one():
     """The fix must not turn the fallback into a universal accept -- 6 of the 100 really had
     no marker, and those must stay out of tier 1."""
-    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    from sarsmith_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
     p = parse_generation('START: "CCOc1ccccc1"')
     assert p.tier != TIER_MARKER, "nothing here is a product marker"
 
@@ -224,7 +224,7 @@ def test_a_miscased_marker_with_noisy_prose_is_not_lost_to_two_rules_composing()
     the prose the missed marker left behind is exactly the text carrying extra candidate tokens,
     so the fallback then refused it too. Invisible from either rule's own tests.
     """
-    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    from sarsmith_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
     # Miscased marker AND prose mentioning another molecule-shaped token.
     raw = ('Strategy: replace the c1ccccc1 ring with a pyridine.\n\n'
            'Product: "CCOc1ccncc1"')
@@ -245,7 +245,7 @@ def test_a_miscased_marker_with_noisy_prose_is_not_lost_to_two_rules_composing()
 # =============================================================================================
 
 def test_the_prompt_field_is_declared_in_RAW_FIELDS_and_barred_from_scored_rows():
-    from covalentformer_eval.baselines import writers
+    from sarsmith_eval.baselines import writers
     assert "prompt" in writers._RAW_FIELDS, (
         "the rendered prompt must be declared raw evidence; without the declaration it is "
         "silently dropped when the raw log is written, exactly as no_match_kind was")
@@ -255,8 +255,8 @@ def test_the_prompt_field_is_declared_in_RAW_FIELDS_and_barred_from_scored_rows(
 
 def test_the_recorded_prompt_is_byte_identical_to_what_the_renderer_produced():
     """Pins 'exact', not 'equivalent'. A re-rendered prompt is not evidence of what was sent."""
-    from covalentformer_eval.baselines.lm.prompts import render_chatml
-    from covalentformer_eval.baselines import writers
+    from sarsmith_eval.baselines.lm.prompts import render_chatml
+    from sarsmith_eval.baselines import writers
 
     msgs = [{"role": "system", "content": "You are a medicinal chemist."},
             {"role": "user", "content": "Starting molecule (SMILES): CCO"}]
@@ -281,7 +281,7 @@ def test_an_absent_prompt_is_absent_not_empty_so_rules_are_distinguishable_from_
     key at all -- which is how a reader tells 'this method has no prompt' from 'this method's
     prompt went missing'.
     """
-    from covalentformer_eval.baselines import writers
+    from sarsmith_eval.baselines import writers
     stream = writers.PredictionStream(method_id="r", checkpoint="v", condition_id="c",
                                       seed=1, budget=1)
     stream.add({"query_id": "q_0", "method_id": "r", "checkpoint": "v", "condition_id": "c",
@@ -299,7 +299,7 @@ def test_invalid_breakdown_attributes_truncation_to_us_not_the_method():
     Planted per cause, because a breakdown that silently lumps two causes together reads as a
     confident attribution and is the thing this is meant to prevent.
     """
-    from covalentformer_eval.baselines.lm.adapters import invalid_breakdown
+    from sarsmith_eval.baselines.lm.adapters import invalid_breakdown
 
     def row(**kw):
         base = dict(status="invalid", backend_error="", hit_token_limit=False,
@@ -339,7 +339,7 @@ def test_identical_concentration_across_arms_is_not_a_confound():
     gap between them; two arms truncating mildly on DIFFERENT queries can. A concentration
     summary reports the first as alarming and the second as benign, which is backwards.
     """
-    from covalentformer_eval.baselines.budget_exposure import exposure_by_arm
+    from sarsmith_eval.baselines.budget_exposure import exposure_by_arm
 
     def att(qid, truncated):
         return {"query_id": qid, "hit_token_limit": truncated, "status": "invalid"}
@@ -379,7 +379,7 @@ def test_identical_concentration_across_arms_is_not_a_confound():
 
 def test_the_excluded_hit_rate_never_ships_without_its_primary():
     """Both denominators, or the secondary is just a shrunk one."""
-    from covalentformer_eval.baselines.budget_exposure import hits_excluding
+    from sarsmith_eval.baselines.budget_exposure import hits_excluding
     hits = {"q1": True, "q2": False, "q3": True, "q4": False}
     out = hits_excluding(hits, ["q2", "q4"])
     assert out["primary"] == {"hits": 2, "n": 4,
@@ -405,7 +405,7 @@ def test_the_pre_registered_policy_refuses_the_secondary_where_it_does_not_apply
     those relations rather than discouraged.
     """
     import pytest
-    from covalentformer_eval.baselines.budget_exposure import (RELATION_POLICY,
+    from sarsmith_eval.baselines.budget_exposure import (RELATION_POLICY,
                                                                report_for_relation)
     exposure = {"affected_by_arm": {"m1": ["q1"], "m2": ["q2"]},
                 "any_arm_affected": ["q1", "q2"]}

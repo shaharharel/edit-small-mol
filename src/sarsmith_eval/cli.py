@@ -1,6 +1,6 @@
 """Run the whole evaluation from prediction files, without editing any source.
 
-    python -m src.covalentformer_eval.cli \\
+    python -m src.sarsmith_eval.cli \\
         --predictions preds.jsonl --manifest manifest.json --out report/
 
 Everything in the report is COMPUTED from the inputs. Nothing is supplied by this module as a
@@ -1468,7 +1468,7 @@ def run(predictions_path: str, manifest_path: str, out_dir: str) -> dict:
     os.makedirs(out_dir, exist_ok=True)
     md = os.path.join(out_dir, "report.md")
     js = os.path.join(out_dir, "report.json")
-    write_report(tables, md, js, title="CovalentFormer evaluation")
+    write_report(tables, md, js, title="SARsmith evaluation")
 
     acct = failure_accounting(
         {m: scored["hit_by_method"].get(m, {}) for m in ms},

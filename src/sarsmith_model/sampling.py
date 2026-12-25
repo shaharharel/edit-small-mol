@@ -224,7 +224,7 @@ class GroupedSampler:
         """JSON-safe state. The previous version stored tuple keys with repr() and
         restored them with eval(), which executes whatever the file contains -- a
         deserialization hazard in a checkpoint that travels between machines."""
-        return {'format': 'covalentformer.sampler/2',
+        return {'format': 'sarsmith.sampler/2',
                 'seed': self.seed,
                 'epoch': self.epoch,
                 'tasks': list(self.tasks),
@@ -236,7 +236,7 @@ class GroupedSampler:
                 'python_rng_state': None}
 
     def load_state_dict(self, st: dict, strict: bool = True) -> None:
-        if not isinstance(st, dict) or st.get('format') != 'covalentformer.sampler/2':
+        if not isinstance(st, dict) or st.get('format') != 'sarsmith.sampler/2':
             raise ValueError('unrecognized sampler state format %r; refusing to restore'
                              % (st.get('format') if isinstance(st, dict) else type(st)))
         for key, mine in (('template_version', self.template_version),

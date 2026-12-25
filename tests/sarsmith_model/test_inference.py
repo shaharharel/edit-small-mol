@@ -20,10 +20,10 @@ import os
 
 import pytest
 
-from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, ParsePolicyError,
+from sarsmith_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, ParsePolicyError,
                                          aggregate_disclosure, check_product, disclosure_report,
                                          escape_field_text, parse_completion)
-from covalentformer_model.inference import (METHODS, InferenceError, PromptRenderer, Query,
+from sarsmith_model.inference import (METHODS, InferenceError, PromptRenderer, Query,
                                            RunConfig, ScriptedPlanBackend, SeedScriptedBackend,
                                            ST_BACKEND_ERROR, ST_EMPTY, ST_OK, ST_PLAN_MALFORMED,
                                            ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES,
@@ -32,8 +32,8 @@ from covalentformer_model.inference import (METHODS, InferenceError, PromptRende
                                            decode_chain, decode_direct, decode_plans,
                                            decode_supplied_reasoning, derive_seed, load_queries,
                                            roundrobin_slots)
-from covalentformer_model.tasks import Record
-from covalentformer_eval.baselines.lm.decoding import STAND_IN_DECODING
+from sarsmith_model.tasks import Record
+from sarsmith_eval.baselines.lm.decoding import STAND_IN_DECODING
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 Q = Query(query_id="Q1", parent_smiles="CCO", objective="improve potency",
@@ -200,7 +200,7 @@ def test_a_chain_budget_that_does_not_match_its_shape_is_refused(tmp_path):
     cfg = RunConfig(run_id="x", methods=["M3"], queries_path=str(tmp_path / "q.jsonl"),
                     out_dir=str(tmp_path), budget=50, n_plans=5, n_products=4)
     be = ScriptedPlanBackend({"M3-R": [PLAN], "M3-M": ["<product>CCN</product>"]})
-    from covalentformer_model.inference import run_method
+    from sarsmith_model.inference import run_method
     with pytest.raises(InferenceError, match="does not equal the budget"):
         run_method(be, [Q], "M3", cfg, renderer=PromptRenderer(None), decoding=STAND_IN_DECODING)
 
@@ -396,14 +396,14 @@ def test_the_official_chat_template_is_what_the_prompt_goes_through(chemdfm_toke
 ])
 def test_the_real_tokenizer_round_trips_the_chemistry_we_emit(chemdfm_tokenizer, smi):
     """Punctuation, rings, charges, slash direction, stereochemistry, isotopes."""
-    from covalentformer_model.masking import assert_round_trip
+    from sarsmith_model.masking import assert_round_trip
     assert_round_trip(chemdfm_tokenizer, smi)
     assert_round_trip(chemdfm_tokenizer, f"<product>{smi}</product>")
 
 
 def test_the_markers_are_existing_tokens_not_new_vocabulary(chemdfm_tokenizer):
     """No vocabulary additions, so no new embedding row has to be proven to train and reload."""
-    from covalentformer_model.tasks import TAGS
+    from sarsmith_model.tasks import TAGS
     base = len(chemdfm_tokenizer)
     for open_t, close_t in TAGS.values():
         for t in (open_t, close_t):
@@ -432,7 +432,7 @@ def test_a_real_transformers_generate_call_runs_end_to_end(tiny_model_id):
     spent attempt rather than an exception -- the forty lines that a 14B checkpoint would
     otherwise be the first thing to exercise.
     """
-    from covalentformer_model.inference import PeftAdapterBackend
+    from sarsmith_model.inference import PeftAdapterBackend
     be = PeftAdapterBackend(tiny_model_id, device="cpu", local_files_only=True, is_stand_in=True)
     # The stand-in's tokenizer ships no chat template; PromptRenderer refuses one without a
     # template rather than letting transformers pick a default, so a ChatML template is set here
@@ -453,7 +453,7 @@ def test_a_real_transformers_generate_call_runs_end_to_end(tiny_model_id):
 
 def test_requesting_an_unconfigured_adapter_raises_rather_than_running_frozen(tiny_model_id):
     """A missing adapter must never run the backbone under the adapter's method id."""
-    from covalentformer_model.inference import PeftAdapterBackend
+    from sarsmith_model.inference import PeftAdapterBackend
     be = PeftAdapterBackend(tiny_model_id, device="cpu", local_files_only=True)
     with pytest.raises(InferenceError, match="no adapter path configured"):
         be.checkpoint_for("M1")
@@ -461,7 +461,7 @@ def test_requesting_an_unconfigured_adapter_raises_rather_than_running_frozen(ti
 
 def test_the_adapter_is_part_of_the_checkpoint_id(tmp_path, tiny_model_id):
     """So the evaluator's one-checkpoint-per-method rule separates the arms by itself."""
-    from covalentformer_model.inference import PeftAdapterBackend
+    from sarsmith_model.inference import PeftAdapterBackend
     d1, d2 = tmp_path / "a1", tmp_path / "a2"
     for d, body in ((d1, "one"), (d2, "two-different-length")):
         d.mkdir()
@@ -483,7 +483,7 @@ def test_an_attached_arm_decodes_without_a_second_loading_policy(tiny_model_id):
     import torch
     from peft import LoraConfig, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from covalentformer_model.inference import PeftAdapterBackend
+    from sarsmith_model.inference import PeftAdapterBackend
 
     tok = AutoTokenizer.from_pretrained(tiny_model_id, local_files_only=True)
     tok.pad_token = tok.eos_token
@@ -520,7 +520,7 @@ def test_an_attached_arm_decodes_without_a_second_loading_policy(tiny_model_id):
 def test_the_attached_backend_refuses_an_adapter_it_does_not_hold(tiny_model_id):
     """A silently-missing adapter would report the frozen backbone under an arm's name."""
     from transformers import AutoModelForCausalLM, AutoTokenizer
-    from covalentformer_model.inference import PeftAdapterBackend
+    from sarsmith_model.inference import PeftAdapterBackend
     tok = AutoTokenizer.from_pretrained(tiny_model_id, local_files_only=True)
     tok.pad_token = tok.eos_token
     tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
@@ -569,15 +569,15 @@ def test_the_attached_backend_refuses_an_adapter_it_does_not_hold(tiny_model_id)
     ("<|im_end|>", False, "a marker alone leaves nothing"),
 ])
 def test_the_untagged_detector_boundary_is_fixed(raw, expected, why):
-    from covalentformer_model.decode import untagged_valid_molecule
+    from sarsmith_model.decode import untagged_valid_molecule
     got = untagged_valid_molecule(raw)
     assert (got is not None) is expected, f"{why}: {raw!r} -> {got!r}"
 
 
 def test_the_detector_returns_the_canonical_key_not_the_raw_string():
     """The count must be auditable and de-duplicable, which needs a canonical form."""
-    from covalentformer_model.decode import untagged_valid_molecule
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_model.decode import untagged_valid_molecule
+    from sarsmith_eval.molkey import accept_generated
     # Two spellings of one molecule must collapse to one key, else n_distinct_molecules lies.
     a = untagged_valid_molecule("CCOc1ccc(cc1)C(=O)Nc1ccccc1")
     b = untagged_valid_molecule("c1ccc(cc1)NC(=O)c1ccc(OCC)cc1")
@@ -589,7 +589,7 @@ def test_the_detector_returns_the_canonical_key_not_the_raw_string():
 
 def test_stripping_markers_never_alters_chemistry():
     """The markers are the template's. A SMILES must survive stripping byte for byte."""
-    from covalentformer_model.decode import strip_template_markers
+    from sarsmith_model.decode import strip_template_markers
     for smi in ("CCOc1ccc(cc1)C(=O)Nc1ccccc1", "C[C@H](N)C(=O)O", "[13CH4]", "CC(=O)[O-].[Na+]",
                 "C1=CC=C(C=C1)/C=C/C(=O)O"):
         assert strip_template_markers(smi) == smi, f"{smi} was altered by marker stripping"
@@ -626,7 +626,7 @@ def _POOL():
 
 
 def _chain_run(tmp_path, plan_pool):
-    from covalentformer_model.inference import RunConfig, infer
+    from sarsmith_model.inference import RunConfig, infer
     cfg = RunConfig(
         run_id="chain", methods=["M3"], queries_path=QUERIES, out_dir=str(tmp_path / "r"),
         backend={"kind": "seed_scripted", "by_task": {
@@ -691,8 +691,8 @@ def test_a_correctly_spelled_plan_is_never_a_near_miss(tmp_path):
 
 def test_the_eos_passed_to_generate_comes_from_the_tokenizer_not_the_model_config(tiny_model_id):
     """Spy on the kwargs: a config that disagrees must not win."""
-    from covalentformer_model.inference import PeftAdapterBackend
-    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+    from sarsmith_model.inference import PeftAdapterBackend
+    from sarsmith_eval.baselines.lm.decoding import BY_METHOD
     import transformers
 
     tok = transformers.AutoTokenizer.from_pretrained(tiny_model_id)
@@ -750,8 +750,8 @@ def test_a_real_backend_reports_hitting_our_token_limit(tiny_model_id):
     """The flag the rest of this depends on, from a real transformers generate call."""
     import dataclasses
     import transformers
-    from covalentformer_model.inference import PeftAdapterBackend
-    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+    from sarsmith_model.inference import PeftAdapterBackend
+    from sarsmith_eval.baselines.lm.decoding import BY_METHOD
 
     tok = transformers.AutoTokenizer.from_pretrained(tiny_model_id)
     tok.chat_template = ("{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}"
@@ -777,7 +777,7 @@ class _TruncatingBackend:
         return f"{self.checkpoint_id}+{adapter or 'frozen'}"
 
     def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
-        from covalentformer_eval.baselines.lm.backends import GenerationResult
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
         # The closing tag never arrives, which is what truncation actually looks like.
         text = ("<hypothesis>the back pocket is open and the residue it exposes is"
                 if task == "M3-R" else "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F")
@@ -787,9 +787,9 @@ class _TruncatingBackend:
 
 def test_a_truncated_plan_is_reported_as_our_budget_not_the_planners_failure(tmp_path):
     """The number that would otherwise read as 'the planner cannot produce a valid plan'."""
-    from covalentformer_model.inference import (GenerationRun, METHODS, PromptRenderer, Query,
+    from sarsmith_model.inference import (GenerationRun, METHODS, PromptRenderer, Query,
                                                 accounting, decode_plans)
-    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+    from sarsmith_eval.baselines.lm.decoding import BY_METHOD
 
     class _Tok:
         chat_template = "x"
@@ -826,7 +826,7 @@ def test_a_truncated_plan_is_reported_as_our_budget_not_the_planners_failure(tmp
 
 def test_an_untruncated_run_reports_no_truncation(tmp_path):
     """Negative control: the block must not fire when the model finished on its own."""
-    from covalentformer_model.inference import accounting
+    from sarsmith_model.inference import accounting
     acct = _chain_run(tmp_path, [_PLAN_GOOD])
     blk = acct["truncated_by_our_token_budget"]
     assert blk["plans_truncated"] == 0 and blk["products_truncated"] == 0
@@ -847,7 +847,7 @@ def test_an_untruncated_run_reports_no_truncation(tmp_path):
 
 def test_the_budget_follows_the_task_so_the_control_is_never_truncated_alone():
     """M0-HSY runs the M2 task and emits all three fields. It needs M2's room."""
-    from covalentformer_model.inference import METHODS
+    from sarsmith_model.inference import METHODS
     by_task = {m.method_id: (m.task, m.max_new_tokens) for m in METHODS.values()}
     assert by_task["M0-HSY"][1] == by_task["M2"][1], (
         "the frozen control on the joint prompt must get the joint arm's budget; truncating the "
@@ -861,7 +861,7 @@ def test_the_budget_follows_the_task_so_the_control_is_never_truncated_alone():
 
 def test_a_control_and_its_arm_share_a_decoding_fingerprint():
     """Matched arms must differ by their PROMPT, not by how they were decoded."""
-    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    from sarsmith_model.inference import METHODS, decoding_for_method, resolve_decoding
     base = resolve_decoding("chemdfm_base")
     fp = {m: decoding_for_method(base, METHODS[m]).fingerprint() for m in METHODS}
     assert fp["M0-HSY"] == fp["M2"], "the control and its arm were decoded differently"
@@ -874,7 +874,7 @@ def test_a_control_and_its_arm_share_a_decoding_fingerprint():
 
 def test_the_override_records_its_reason_in_the_fingerprinted_source():
     """A run must say WHY it was 384, not merely that it was."""
-    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    from sarsmith_model.inference import METHODS, decoding_for_method, resolve_decoding
     base = resolve_decoding("chemdfm_base")
     d = decoding_for_method(base, METHODS["M2"])
     assert d.max_new_tokens == 384 and base.max_new_tokens == 192
@@ -889,7 +889,7 @@ def test_the_override_records_its_reason_in_the_fingerprinted_source():
 
 def test_the_chain_gives_each_stage_its_own_budget(tmp_path):
     """The planner needs 256 and the generator 192; one number would truncate the planner."""
-    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    from sarsmith_model.inference import METHODS, decoding_for_method, resolve_decoding
     base = resolve_decoding("chemdfm_base")
     planner = decoding_for_method(base, METHODS[METHODS["M3"].planner])
     generator = decoding_for_method(base, METHODS["M3"])
@@ -899,7 +899,7 @@ def test_the_chain_gives_each_stage_its_own_budget(tmp_path):
 
 def test_no_override_leaves_the_profile_untouched():
     """A method whose budget already matches must not acquire a rewritten source."""
-    from covalentformer_model.inference import METHODS, decoding_for_method, resolve_decoding
+    from sarsmith_model.inference import METHODS, decoding_for_method, resolve_decoding
     base = resolve_decoding("chemdfm_base")
     same = decoding_for_method(base, METHODS["M1"])      # M1 wants 192, the profile's own value
     assert same is base, "an unchanged budget must return the profile itself, not a copy"
@@ -928,7 +928,7 @@ def test_no_override_leaves_the_profile_untouched():
 ])
 def test_the_abort_threshold_depends_on_the_panel_not_only_the_rate(
         n_bad, n_total, n_queries, abort, panel):
-    from covalentformer_model.inference import _truncation_verdict
+    from sarsmith_model.inference import _truncation_verdict
     v = _truncation_verdict(n_bad, n_total, n_queries)
     assert v["panel"] == panel, f"{n_queries} queries classified as {v['panel']}"
     assert v["abort"] is abort, (
@@ -938,7 +938,7 @@ def test_the_abort_threshold_depends_on_the_panel_not_only_the_rate(
 
 def test_the_verdict_states_which_rule_it_applied():
     """A reader must see the rule, not infer it from the number."""
-    from covalentformer_model.inference import _truncation_verdict
+    from sarsmith_model.inference import _truncation_verdict
     corpus = _truncation_verdict(3, 4000, 500)
     gate = _truncation_verdict(1, 12, 12)
     assert "corpus scale" in corpus["rule_applied"] and "1%" in corpus["rule_applied"]
@@ -950,7 +950,7 @@ def test_the_verdict_states_which_rule_it_applied():
 
 def test_the_two_tasks_of_a_chain_are_never_pooled(tmp_path):
     """M2's 8.1% and M1's 0.5% averaged would describe neither; same for a chain's two stages."""
-    from covalentformer_model.inference import METHODS
+    from sarsmith_model.inference import METHODS
     acct = _chain_run(tmp_path, [_PLAN_GOOD])
     blk = acct["truncated_by_our_token_budget"]
     assert blk["plans"]["task"] == "M3-R" and blk["products"]["task"] != "M3-R", (
@@ -975,7 +975,7 @@ def test_a_truncated_value_can_never_parse_whatever_the_policy():
     the model's answer, silently wrong rather than visibly failed, and their abort rule would have
     to change with it. This test is what fires if anyone tries.
     """
-    from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
+    from sarsmith_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
     for policy in (POLICY_STRICT, POLICY_TAGS_ANYWHERE):
         cut = parse_completion("<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F", ("product",), policy=policy)
         assert not cut.ok and "unclosed" in (cut.reason or ""), (
@@ -998,7 +998,7 @@ def test_under_the_strict_policy_a_parsed_truncation_is_near_impossible():
     tags_anywhere the same completion parses. A NONZERO parsed-truncation count on a strict run is
     therefore surprising rather than routine, and worth a look instead of a shrug.
     """
-    from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
+    from sarsmith_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
     trailing = "<product>CCOc1ccccc1</product>\nThis analogue should improve pot"
     strict = parse_completion(trailing, ("product",), policy=POLICY_STRICT)
     anywhere = parse_completion(trailing, ("product",), policy=POLICY_TAGS_ANYWHERE)
@@ -1014,7 +1014,7 @@ def test_a_slot_that_never_generated_is_not_in_the_truncation_denominator(tmp_pa
     slots never called the backend, and two truncations read as 1.0% over 200 (WITHIN the 1%
     threshold) versus 1.2% over 160 (OVER it). The denominator alone flips the verdict.
     """
-    from covalentformer_model.inference import _truncation_verdict
+    from sarsmith_model.inference import _truncation_verdict
     acct = _chain_run(tmp_path, [_PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_MISCASED])
     p = acct["truncated_by_our_token_budget"]["products"]
     assert p["n_attempts_scheduled"] == 200
@@ -1035,7 +1035,7 @@ def test_a_slot_that_never_generated_is_not_in_the_truncation_denominator(tmp_pa
 
 def test_a_run_where_nothing_generated_is_not_examinable_rather_than_clean(tmp_path):
     """Zero truncations out of zero generations is not a pass. Same shape as the prompt scan."""
-    from covalentformer_model.inference import _truncation_verdict
+    from sarsmith_model.inference import _truncation_verdict
     acct = _chain_run(tmp_path, [_PLAN_JUNK])          # every plan malformed
     p = acct["truncated_by_our_token_budget"]["products"]
     assert p["n_considered"] == 0 and p["n_slots_that_never_generated"] > 0
@@ -1056,7 +1056,7 @@ def test_a_direct_arm_states_that_plans_do_not_apply_rather_than_omitting_them(t
     and a consumer doing .get("plans", {}) gets a clean-looking False by luck.
     """
     import json
-    from covalentformer_model.inference import RunConfig, infer
+    from sarsmith_model.inference import RunConfig, infer
     shapes = {}
     for mid in ("M1", "M2", "M3"):
         out = tmp_path / mid
@@ -1107,7 +1107,7 @@ def test_a_zero_denominator_is_never_a_pass_at_the_verdict_level():
     separate from whether its output was EXAMINABLE (not_examinable). This is the second axis, and
     it must not be inferable from a rate of 0.0.
     """
-    from covalentformer_model.inference import _truncation_verdict
+    from sarsmith_model.inference import _truncation_verdict
     empty = _truncation_verdict(0, 0, 500)
     assert empty["not_examinable"] is True
     assert "THIS IS NOT A PASS" in empty["verdict"]
@@ -1139,7 +1139,7 @@ def test_no_plans_supplied_is_not_the_same_as_plans_that_did_not_disclose():
     non-disclosure. Dropping those plans would OVERSTATE the leak rate by discarding the ones that
     honestly did not leak. The zero-denominator rule is about zero trials, not zero characters.
     """
-    from covalentformer_model.decode import aggregate_disclosure
+    from sarsmith_model.decode import aggregate_disclosure
 
     nothing = aggregate_disclosure([])
     assert nothing["n"] == 0 and nothing["vacuous"] is True
@@ -1170,7 +1170,7 @@ def test_echoing_a_salt_parents_body_is_a_parent_copy_not_a_novel_product():
     Nothing is desalted: the prompt still carries the salt exactly as the paper reported it. This
     only widens what counts as "the input back again" on the SCORING side.
     """
-    from covalentformer_model.decode import check_product
+    from sarsmith_model.decode import check_product
     parent = ("CS(=O)(=O)O.C[C@]1(C(=O)N2CCOCC2)CO[C@H](c2nc(-c3ccc(F)cc3)"
               "c(-c3ccncc3)[nH]2)OC1")
     body = "C[C@]1(C(=O)N2CCOCC2)CO[C@H](c2nc(-c3ccc(F)cc3)c(-c3ccncc3)[nH]2)OC1"
@@ -1198,7 +1198,7 @@ def test_a_dihydrochloride_parent_is_handled_as_three_fragments():
     counterions, and the sodium salt `...C(=O)[O-].[Na+]` puts the counterion second. Both must
     resolve to the organic species.
     """
-    from covalentformer_model.decode import _parent_forms, check_product
+    from sarsmith_model.decode import _parent_forms, check_product
     di = "Cl.Cl.O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
     body = "O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
     assert dict(_parent_forms(di))["principal_fragment"] == body
@@ -1219,7 +1219,7 @@ def test_a_dihydrochloride_parent_is_handled_as_three_fragments():
     # I asked for the rule before aligning, because matching their count by quietly editing my set
     # would have produced agreement without either of us deciding anything. They gave the rule, so
     # the change is theirs and the agreement is real.
-    from covalentformer_model.writer_bridge import classify_disconnected
+    from sarsmith_model.writer_bridge import classify_disconnected
     solvate = classify_disconnected("O=CO.c1ccc(C(=O)NCCN)cc1")
     assert solvate["counterion_only"] is True, "formate is a counterion by the evidence-based list"
     assert solvate["species_fragment"] == "c1ccc(C(=O)NCCN)cc1"
@@ -1235,7 +1235,7 @@ def test_every_parent_fragment_counts_as_the_input_coming_back():
     broke the tie by position: echoing the first enantiomer was caught and echoing the second
     scored as a novel product. Echoing any piece of the input is echoing the input.
     """
-    from covalentformer_model.decode import check_product
+    from sarsmith_model.decode import check_product
     rac = "N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1"
     for half in ("N[C@@H]1C[C@H]1c1ccccc1", "N[C@H]1C[C@@H]1c1ccccc1"):
         c = check_product(half, rac)
@@ -1252,7 +1252,7 @@ def test_a_counterion_is_identified_not_inferred_from_size():
     DRUG as the unrecognised fragment. Same assumption as the [I-] bug pointed the other way --
     once measured by string length, once by atom count, wrong both times.
     """
-    from covalentformer_model.writer_bridge import classify_disconnected
+    from sarsmith_model.writer_bridge import classify_disconnected
     tartrate = classify_disconnected("OC(=O)C(O)C(O)C(=O)O.CCOc1ccccc1")
     assert tartrate["counterion_only"] is True
     assert tartrate["species_fragment"] == "CCOc1ccccc1", (
@@ -1281,7 +1281,7 @@ def test_the_scoring_artifact_is_refused_as_an_input_file(tmp_path):
     incidental whitelist was doing the work the docstring credited to the check.
     """
     import json
-    from covalentformer_model.inference import InferenceError, load_queries
+    from sarsmith_model.inference import InferenceError, load_queries
 
     real = json.load(open("data/covf_v93_panels/DEV_QUERIES.json"))["queries"][0]
     assert "reference_products" in real, (
@@ -1322,7 +1322,7 @@ def test_there_is_no_silent_default_query_filename(tmp_path):
     """The default was "dev_queries.jsonl", a file that has never existed in this repo."""
     import json
     import subprocess
-    from covalentformer_model.inference import InferenceError, load_covf_config
+    from sarsmith_model.inference import InferenceError, load_covf_config
 
     cfg = json.load(open("configs/covf_dev_smoke.json"))
     assert not (cfg.get("infer") or {}).get("queries"), (
@@ -1356,7 +1356,7 @@ def test_no_identifier_reaches_a_rendered_prompt():
     exists for the realistic regression: someone making the renderer enumerate fields, at which
     point every identifier on the Record becomes prompt text and nothing else would notice.
     """
-    from covalentformer_model.tasks import TASK_SPECS, Record, render_prompt_body
+    from sarsmith_model.tasks import TASK_SPECS, Record, render_prompt_body
 
     canaries = {"paper_id": "PAPERIDCANARY999", "query_id": "QUERYIDCANARY888",
                 "episode_uid": "EPISODECANARY777", "pair_uid": "PAIRCANARY666",
@@ -1383,7 +1383,7 @@ def test_provenance_labels_are_not_treated_as_benign_inputs():
     """`engine` says which records were hand-written -- a handle, like paper_id, not an input."""
     import json
 
-    from covalentformer_model.inference import INPUT_BENIGN_FIELDS, InferenceError, load_queries
+    from sarsmith_model.inference import INPUT_BENIGN_FIELDS, InferenceError, load_queries
     assert "engine" not in INPUT_BENIGN_FIELDS and "source" not in INPUT_BENIGN_FIELDS
 
     import tempfile
@@ -1402,7 +1402,7 @@ def test_the_nested_and_flat_panels_build_the_same_query(tmp_path):
     """Two readers for one contract drift unless something pins them to each other."""
     import json
 
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
 
     flat = tmp_path / "flat.jsonl"
     flat.write_text(json.dumps({"query_id": "q1", "parent_smiles": "CCO",
@@ -1439,7 +1439,7 @@ def test_an_undeclared_field_inside_inputs_is_refused(tmp_path):
     """The whitelist-by-purpose has to hold on BOTH readers or the new one is the way in."""
     import json
 
-    from covalentformer_model.inference import InferenceError, load_queries
+    from sarsmith_model.inference import InferenceError, load_queries
 
     for bad in ({"parent_smiles": "CCO", "objective": "x", "reference_products": ["CCOC"]},
                 {"parent_smiles": "CCO", "objective": "x", "the_answer": "CCOC"},
@@ -1468,7 +1468,7 @@ def test_the_supplied_e1dev_panel_loads_and_carries_no_paper_id():
 
     import pytest
 
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
     p = "data/e1dev_panel/supplied/E1Dev_inputs.json"
     if not os.path.isfile(p):
         pytest.skip("the supplied E1Dev panel is not in this checkout")

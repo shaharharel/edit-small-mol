@@ -212,17 +212,66 @@ def require_schema_exact(header, declared, what):
                                 for i, (a, b) in enumerate(zip(have, want)) if a != b))
 
 
-def require_fields_exported(row_keys, column_names, what, allow_dropped=()):
+#: Unknown populated fields seen during one export, kept so the caller can write a sidecar.
+#: {field_name: [ {where, value, record locators...}, ... ]}
+UNKNOWN_FIELD_SIDECAR = {}
+
+
+def reset_unknown_field_sidecar():
+    """Start a fresh export. The sidecar is module state, so a second export in one process
+    would otherwise inherit the first one's findings and misreport which batch they came from."""
+    UNKNOWN_FIELD_SIDECAR.clear()
+
+
+def require_fields_exported(row_keys, column_names, what, allow_dropped=(),
+                            sidecar=False, row=None, locator=None):
     """Every field the row builder populates must have a column, or be exempted by name.
 
     This is the direct guard on `extrasaction='ignore'`.
+
+    WHY A SIDECAR MODE (2026-12-21). Halting is right for a schema DEFECT and wrong for a field
+    the contract never closed. Two consecutive external runs coined new spellings for the same
+    quantities -- reported_sd_* then sem_*, figure_id then figure_ref -- and each halted the export
+    until a human added a column. Across a 600-batch production run that is a manual intervention
+    per batch, which is exactly what unattended operation cannot have.
+
+    With `sidecar=True` an unknown POPULATED field is recorded in full -- name, value, and the
+    record it came from -- and the row is exported without it. Nothing is discarded: the sidecar
+    is written beside the CSV and the value is recoverable from it and from the original
+    submission. What this mode does NOT soften: a missing mandatory column, a broken join, a
+    header that disagrees with the declared schema, or an unreadable record all still fail hard.
+    Those are defects. An unknown field name is a vocabulary the contract left open.
     """
     dropped = sorted(set(row_keys) - set(column_names) - set(allow_dropped))
-    if dropped:
+    if not dropped:
+        return True
+    if not sidecar:
         _fail('%s: %d populated field(s) have no column and would be dropped silently by '
               "DictWriter(extrasaction='ignore')" % (what, len(dropped)),
               dropped=dropped, exempted=sorted(allow_dropped) or None)
+    for f in dropped:
+        UNKNOWN_FIELD_SIDECAR.setdefault(f, []).append(dict(
+            where=what,
+            locator=locator,
+            value=(row or {}).get(f),
+        ))
     return True
+
+
+def unknown_field_report():
+    """What the sidecar holds, consolidated ACROSS the whole export.
+
+    `n_records` is how many records carried the field, so a field coined once by one extractor is
+    visibly different from one the whole cohort uses -- that is the signal for which spellings
+    deserve a real column in the next contract revision.
+    """
+    out = {}
+    for f, hits in sorted(UNKNOWN_FIELD_SIDECAR.items()):
+        out[f] = dict(n_records=len(hits),
+                      first_seen=hits[0].get('locator'),
+                      sample_values=[h.get('value') for h in hits[:5]],
+                      records=hits)
+    return out
 
 
 # --------------------------------------------------------------------------- reporting

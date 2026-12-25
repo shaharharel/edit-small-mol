@@ -26,14 +26,14 @@ def _restore_import_state():
 
     It inserts the package's `src` on sys.path and removes `code_root` again in a finally block
     (lines ~199-243). Both leak into the rest of the pytest process, and the removal is the
-    damaging half: a module already imported as `src.covalentformer_eval.*` can no longer resolve
+    damaging half: a module already imported as `src.sarsmith_eval.*` can no longer resolve
     its own parent package, so `from .maxtan import ...` dies with "No module named
-    'src.covalentformer_eval'".
+    'src.sarsmith_eval'".
 
     MEASURED, and it is nobody's new bug: 53 evaluator tests fail when this suite runs first in
     the same process, 0 when either suite runs alone, and the behaviour is identical before the
     stream-of-record check was added. It had simply never been triggered, because nothing ran
-    `tests/packaging` and `tests/covalentformer_eval` together -- which is also why my own earlier
+    `tests/packaging` and `tests/sarsmith_eval` together -- which is also why my own earlier
     "1,448 passed" counts were a narrower selection than they sounded.
 
     Fixed here rather than in verify_package: the path mutation is how that tool loads the code it
@@ -52,7 +52,7 @@ def _restore_import_state():
         # two wrong guesses: a test here builds a fake package tree under tmp_path containing its
         # own src/__init__.py and imports it, so sys.modules['src'] becomes
         #   .../pytest-928/test_a_package_needing_the_rep0/pkg/src/__init__.py
-        # and every later `from src.covalentformer_eval import ...` resolves against a temporary
+        # and every later `from src.sarsmith_eval import ...` resolves against a temporary
         # directory that holds no such subpackage. Restoring sys.path cannot repair that, because
         # an entry already in sys.modules is never looked up on the path again.
         #
@@ -66,7 +66,7 @@ def _restore_import_state():
                 sys.modules.pop(name, None)
         # AND the duplicate SPELLING. verify_package puts the package's own `src` directory on
         # sys.path, so the repo's modules get a second identity as top-level
-        # `covalentformer_eval.*` beside the `src.covalentformer_eval.*` the test suite imports.
+        # `sarsmith_eval.*` beside the `src.sarsmith_eval.*` the test suite imports.
         # Two module objects for one file means two distinct exception CLASSES, and a later
         # `pytest.raises(src....ReferenceIntegrityError)` does not catch the one raised by the
         # other copy -- it reports DID NOT RAISE while the code under test raised correctly.
@@ -74,7 +74,7 @@ def _restore_import_state():
         # Only entries this test introduced are evicted; anything imported before it is left
         # alone, so a suite that legitimately uses the top-level spelling keeps working.
         for name in sorted(set(sys.modules) - modules_before, reverse=True):
-            if name.split('.')[0] in ('covalentformer_eval', 'covalentformer_model'):
+            if name.split('.')[0] in ('sarsmith_eval', 'sarsmith_model'):
                 sys.modules.pop(name, None)
 
 

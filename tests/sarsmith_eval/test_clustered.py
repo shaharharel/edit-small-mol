@@ -1,6 +1,6 @@
 """Macro aggregation and clustered confidence intervals (spec §6, item 9)."""
 import pytest
-from src.covalentformer_eval.stats.paired import (
+from src.sarsmith_eval.stats.paired import (
     StatsError, macro_by_cluster, clustered_bootstrap_ci, clustered_permutation_test,
     compare_clustered,
 )

@@ -61,8 +61,8 @@ require_file data/covf_v93_runs/M0_PROMPT_CONTRACT.json "M0 prompt contract"
 # Reshape, then let THEIR loader validate. Then assert the separation by rendering.
 $PY - "$QUERIES" <<'PYEOF'
 import re, sys
-from covalentformer_model.inference import load_queries, PromptRenderer, METHODS
-from covalentformer_model.backbone import load_tokenizer
+from sarsmith_model.inference import load_queries, PromptRenderer, METHODS
+from sarsmith_model.backbone import load_tokenizer
 qs = load_queries(sys.argv[1])              # nested array, read natively; guard runs here
 assert len(qs) == 46, 'expected 46 E1Dev queries, got %d' % len(qs)
 
@@ -85,7 +85,7 @@ for MB in M0-Y:M1:192 M0-HSY:M2:384; do
   method=${MB%%:*}; rest=${MB#*:}; task=${rest%%:*}; mnt=${rest#*:}
   d=$R/a0_${method}
   log "=== arm M0 / $method (task $task, max_new_tokens $mnt, $N attempts/query) ==="
-  $PY -u -m covalentformer_model.cli infer \
+  $PY -u -m sarsmith_model.cli infer \
       --model "$CKPT" --queries "$QUERIES" --run-dir "$d" \
       --tasks "$task" --method "$method" --frozen --scoring-only "$SCORING_ONLY" \
       --dtype bfloat16 --device-map auto \

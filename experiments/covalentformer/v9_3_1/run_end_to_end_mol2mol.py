@@ -7,7 +7,7 @@ fourth has been zero for every method:
 
 Mol2Mol is the one method that already clears the third axis on CPU -- it loads the real 80 MB
 REINVENT4 mol2mol_mmp prior and samples valid analogues. Nothing had ever carried that output
-through `covalentformer_eval.cli` to a report, so the readiness headline's "NOTHING HAS BEEN
+through `sarsmith_eval.cli` to a report, so the readiness headline's "NOTHING HAS BEEN
 SCORED" was accurate. This script closes exactly that gap for exactly that method, and claims
 nothing about the other ten.
 
@@ -76,9 +76,9 @@ def pick_problems(n: int, seed: int):
     import random
     from rdkit import Chem, RDLogger
     RDLogger.DisableLog("rdApp.*")
-    from covalentformer_eval.adapters.v93_reference import V93Reference
-    from covalentformer_eval.baselines import exclusions as ex
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.adapters.v93_reference import V93Reference
+    from sarsmith_eval.baselines import exclusions as ex
+    from sarsmith_eval.molkey import mol_key
 
     ref = V93Reference()
     excl = ex.fgfr4_exclusion(ref)
@@ -149,10 +149,10 @@ def main() -> int:
     ap.add_argument("--out", default="data/baselines/e2e_mol2mol")
     a = ap.parse_args()
 
-    from covalentformer_eval.adapters import sequence_based as sq
-    from covalentformer_eval.baselines import writers
-    from covalentformer_eval.generation.interface import Mode, build_query
-    from covalentformer_eval import cli
+    from sarsmith_eval.adapters import sequence_based as sq
+    from sarsmith_eval.baselines import writers
+    from sarsmith_eval.generation.interface import Mode, build_query
+    from sarsmith_eval import cli
 
     os.makedirs(a.out, exist_ok=True)
 
@@ -179,7 +179,7 @@ def main() -> int:
     print(f"design problems: {len(problems)} of {pop['design_problems_available']} available; "
           f"|D| band sizes {pop['band_sizes']}")
 
-    from covalentformer_eval.baselines.ids import stable_query_id
+    from sarsmith_eval.baselines.ids import stable_query_id
 
     queries, qmeta, pair_rows = [], {}, []
     for g in problems:

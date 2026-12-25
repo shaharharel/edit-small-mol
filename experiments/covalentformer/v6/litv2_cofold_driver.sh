@@ -21,7 +21,11 @@ for c in $(ls -d "$ROOT"/chunk_* 2>/dev/null | sort); do
   newt=0
   for y in "$c"/*.yaml; do
     [ -f "$y" ] || continue
-    t=$(grep -o 'lit_msa/[^ ]*\.csv' "$y" | head -1 | sed 's|.*/||; s|\.csv$||')
+    # THE PATTERN FOLLOWS $MSA, IT IS NOT HARDCODED. This matched 'lit_msa/' literally, so with
+    # any other MSA directory the test never fired, the unresolvable `msa:` line stayed in the
+    # yaml, and boltz skipped all 50 jobs of a chunk with "MSA file ... not found" -- a full
+    # chunk of silent failures that only the short-chunk guard caught.
+    t=$(grep -o "$(basename "$MSA")/[^ ]*\.csv" "$y" | head -1 | sed 's|.*/||; s|\.csv$||')
     if [ -n "$t" ] && [ ! -f "$MSA/$t.csv" ]; then
       sed -i '/msa:/d' "$y"; newt=$((newt+1))
     fi

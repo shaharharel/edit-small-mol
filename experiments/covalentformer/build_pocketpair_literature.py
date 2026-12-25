@@ -97,6 +97,14 @@ def main():
                          'pocket tables covering only 36-55%% of themselves.')
     ap.add_argument('--drop-multifragment', dest='drop_multifragment', action='store_true',
                     help='drop rows whose input or analogue SMILES has a counterion or solvate')
+    ap.add_argument('--pose-glob', dest='pose_glob', action='append', default=None,
+                    help='extra glob(s), relative to the repo root, matching cofold cif files '
+                         'named <molecule>__<target>_model_0.cif. The v6 campaign writes to '
+                         'data/lit_cofold_backup/<machine>_<run>/chunk_*/boltz_results_*/'
+                         'predictions/*/ which is one directory shallower than the original '
+                         'data/complexes layout, so without this the builder silently finds zero '
+                         'poses and every row is dropped as "no cofold" -- a clean zero, not an '
+                         'error. Repeatable; the built-in data/complexes glob is always included.')
     ap.add_argument('--max-per-prompt-reason', dest='max_per_prompt_reason', type=int, default=0,
                     help='cap rows sharing BOTH prompt and reason. 66.9%% of the 9k sits in such '
                          'a group (worst case 44 different answers to one identical question), '
@@ -129,12 +137,28 @@ def main():
     # compound against the WRONG protein to 73 of 100 review cards, and would do the same to a
     # training prompt -- a contact table from a different protein is worse than none.
     pose = {}
-    for p_ in glob.glob(os.path.join(ROOT,
-                        'data/complexes/*/*/*/*/predictions/*/*_model_0.cif')):
-        job = os.path.basename(p_)[:-len('_model_0.cif')]
-        if '__' in job:
-            anchor_id, tgt_id = job.split('__', 1)
-            pose.setdefault((anchor_id, tgt_id), p_)
+    # A PRECOMPUTED INDEX beats globbing. Three separate attempts at pose globs silently indexed
+    # 19,272 of the 25,042 available poses -- a fixed-depth pattern misses dirs at other depths,
+    # and a '**' pattern without recursive=True matches nothing at all. Both failures are silent:
+    # the rows just vanish into "no cofold". `find` has no depth assumptions, so build the index
+    # once and pass it in.
+    _pi = os.path.join(ROOT, 'data/pose_index.json')
+    if os.path.exists(_pi):
+        for _k, _v in json.load(open(_pi)).items():
+            if '__' in _k:
+                _a, _b = _k.split('__', 1)
+                pose.setdefault((_a, _b), _v)
+        print('pose index loaded: %d (molecule,target) keys' % len(pose))
+    _globs = ['data/complexes/*/*/*/*/predictions/*/*_model_0.cif'] + list(a.pose_glob or [])
+    # recursive=True, because a '**' pattern without it behaves like a single '*' and silently
+    # matches nothing. That indexed 19,272 of 25,042 available poses and dropped 3,289 rows as
+    # "no cofold" whose cofolds we actually hold -- the third time this exact trap has cost rows.
+    for _g in _globs:
+        for p_ in glob.glob(os.path.join(ROOT, _g), recursive=True):
+            job = os.path.basename(p_)[:-len('_model_0.cif')]
+            if '__' in job:
+                anchor_id, tgt_id = job.split('__', 1)
+                pose.setdefault((anchor_id, tgt_id), p_)
     import sqlite3 as _sq
     _db = os.path.join(ROOT, 'data/chembl_db/chembl/36/chembl_36.db')
     idmap = {}
@@ -185,7 +209,12 @@ def main():
             if _m is None or _m.GetNumHeavyAtoms() > a.max_heavy:
                 tally['input too large to be a hit-to-lead start'] += 1
                 continue
-        cif = pose.get((idmap.get(r['input_smiles']), r.get('target_chembl_id')))
+        # PREFER THE ID THE TRIPLET CARRIES. The SMILES->ChEMBL lookup below matches ChEMBL's
+        # canonical_smiles as a STRING, so a triplet whose SMILES was round-tripped through RDKit
+        # (as the v6 resolver's are) can miss its own compound and be dropped as "no cofold".
+        # The v6 triplets are resolved FROM compound_records, so they already know the id.
+        _mid = r.get('input_chembl_id') or idmap.get(r['input_smiles'])
+        cif = pose.get((_mid, r.get('target_chembl_id')))
         if not cif:
             tally['no cofold of this molecule against this target'] += 1
             continue

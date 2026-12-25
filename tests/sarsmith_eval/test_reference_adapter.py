@@ -34,7 +34,7 @@ SAMPLE_ROOT = _find_sample_root()
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.adapters.v93_reference import (  # noqa: E402
+from src.sarsmith_eval.adapters.v93_reference import (  # noqa: E402
     DEFAULT_ROOT,
     HIDDEN_FIELDS,
     ReferenceIntegrityError,
@@ -131,7 +131,7 @@ def test_wrong_row_count_is_refused():
     """A reference that is not the authoritative one must not be scored against."""
     r = V93Reference()
     r.verify_rows = True
-    import src.covalentformer_eval.adapters.v93_reference as mod
+    import src.sarsmith_eval.adapters.v93_reference as mod
     original = dict(mod.EXPECTED_ROWS)
     mod.EXPECTED_ROWS["papers"] = original["papers"] + 1
     try:
@@ -222,7 +222,7 @@ def test_eligible_pairs_does_not_apply_hidden_extra_filters():
     a duplicate_status filter removed 3,717 structural rows, 1,591 of which were unique pair
     identities. Neither narrowing may come back silently.
     """
-    from src.covalentformer_eval.adapters.v93_reference import as_bool
+    from src.sarsmith_eval.adapters.v93_reference import as_bool
     ref = ref_under_test()
     df = ref.primary_only(ref.pairs)
     assert len(df[as_bool(df["use_structural"])]) == len(ref.eligible_pairs("structural"))

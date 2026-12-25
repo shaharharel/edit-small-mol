@@ -17,10 +17,10 @@ tests exist to establish:
 """
 import pytest
 
-from covalentformer_model import collate, masking, tasks
-from covalentformer_model.collate import (STRUCTURE_FIELD, collate_batch,
+from sarsmith_model import collate, masking, tasks
+from sarsmith_model.collate import (STRUCTURE_FIELD, collate_batch,
                                           encode_example_offsets, encode_prompt_only)
-from covalentformer_model.tasks import Record
+from sarsmith_model.tasks import Record
 
 from conftest import make_record
 
@@ -213,7 +213,7 @@ def test_over_length_example_is_refused_not_truncated(real_tok):
 def test_mixed_length_batch_pads_without_changing_any_row_loss(real_tok, tiny_model):
     """Padding amount must not change a row's loss. Real tokenizer, real forward."""
     import torch
-    from covalentformer_model.masking import field_losses
+    from sarsmith_model.masking import field_losses
 
     recs = [make_record(product='CCO'), make_record(product='CC(=O)Nc1ccccc1[NH3+]')]
     exs = [encode_example_offsets(real_tok, r, 'M1') for r in recs]
@@ -274,7 +274,7 @@ def test_the_tokenizer_and_template_hash_is_a_recorded_pin(real_tok):
     rendered_probe_sha256 even when the version string does not, which is the point of
     hashing the render and not just naming the template.
     """
-    from covalentformer_model import backbone
+    from sarsmith_model import backbone
 
     ev = backbone.tokenizer_evidence(real_tok)
     assert ev['template_id'] == 'chemdfm-official-v1', ev['template_id']

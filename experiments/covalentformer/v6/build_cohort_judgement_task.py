@@ -45,7 +45,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 AXES = ['interesting_analogue', 'explanation_is_sound', 'intent_is_clear', 'would_make_it']
 
 START = """\
-COVALENTFORMER -- ANALOGUE AND REASONING REVIEW
+SARSMITH -- ANALOGUE AND REASONING REVIEW
 ===============================================
 
 %(nb)d batches, %(n)d candidates in all. Each candidate is one proposed single-step analogue of a

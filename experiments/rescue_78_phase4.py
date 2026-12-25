@@ -40,7 +40,27 @@ def update_state(phase: str, status: str, **extra) -> None:
 
 
 def main():
-    df = pd.read_csv(WORKING)
+    # Path overrides, as added to phase1/phase3, so the sec7 cohort reuses this schema
+    # completion unchanged. Defaults keep the rescue-78 behaviour byte-identical.
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--working", default=None)
+    ap.add_argument("--full", default=None)
+    ap.add_argument("--state", default=None)
+    ap.add_argument("--log", default=None)
+    ap.add_argument("--cohort-tag", default=None)
+    args = ap.parse_args()
+    global WORKING, FULL, STATE, LOG
+    if args.working:
+        WORKING = Path(args.working)
+    if args.full:
+        FULL = Path(args.full)
+    if args.state:
+        STATE = Path(args.state)
+    if args.log:
+        LOG = Path(args.log)
+
+    df = pd.read_csv(WORKING, low_memory=False)
     n = len(df)
     append_log(f"Phase 4: loaded {n} rows × {len(df.columns)} cols")
 
@@ -84,7 +104,7 @@ def main():
 
     # Stamp _source_cohort if missing (came from input)
     if "_source_cohort" not in df.columns:
-        df["_source_cohort"] = "rescue_78"
+        df["_source_cohort"] = args.cohort_tag or "rescue_78"
 
     # mol1_murcko_smarts_match — present in input, ensure it's bool-like
     for c in ("warhead_intact", "thiq_core", "mol1_murcko_match", "mol1_murcko_smarts_match", "acryl_match"):

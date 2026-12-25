@@ -13,8 +13,8 @@ import importlib
 import importlib.abc
 import sys
 
-# Filled in per package by the migration: ('sarsmith_model', 'covalentformer_model')
-# and ('sarsmith_eval', 'covalentformer_eval').
+# Filled in per package by the migration: ('sarsmith_model', 'sarsmith_model')
+# and ('sarsmith_eval', 'sarsmith_eval').
 _NEW = '@NEW@'
 _OLD = '@OLD@'
 

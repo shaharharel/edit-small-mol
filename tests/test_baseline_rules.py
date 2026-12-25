@@ -16,8 +16,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from covalentformer_eval.baselines import rules, vocabulary
-from covalentformer_eval.baselines.vocabulary import (Transform, TransformVocabulary,
+from sarsmith_eval.baselines import rules, vocabulary
+from sarsmith_eval.baselines.vocabulary import (Transform, TransformVocabulary,
                                                      VocabularyProvenance, query_pattern,
                                                      reaction_pattern)
 
@@ -421,7 +421,7 @@ def test_accounting_uses_the_parent_key_it_is_given_not_a_truncated_smiles():
 # =============================================================================================
 
 def test_a_salted_parent_keeps_its_counterion_instead_of_being_rejected():
-    from covalentformer_eval.baselines.rules import _apply
+    from sarsmith_eval.baselines.rules import _apply
     smi, err = _apply("CCO.Cl", "[*]O", "[*]N", 0)
     assert err == "", f"a salt must not be rejected, got {err!r}"
     assert smi is not None
@@ -432,7 +432,7 @@ def test_a_salted_parent_keeps_its_counterion_instead_of_being_rejected():
 
 def test_every_untouched_component_survives_not_merely_the_first():
     """Two counterions: a fix that reattached only one would pass the test above."""
-    from covalentformer_eval.baselines.rules import _apply
+    from sarsmith_eval.baselines.rules import _apply
     smi, err = _apply("CCO.[Na+].[Cl-]", "[*]O", "[*]N", 0)
     assert err == ""
     parts = sorted(smi.split("."))
@@ -445,7 +445,7 @@ def test_the_fix_is_a_no_op_for_single_component_parents():
     Pinned as an equality against the pre-fix computation, not merely 'it still works': the
     risk of a multi-component branch is that it changes the common path by accident.
     """
-    from covalentformer_eval.baselines.rules import _apply, _heavy, _frag_heavy
+    from sarsmith_eval.baselines.rules import _apply, _heavy, _frag_heavy
     for parent, before, after in (("CCO", "[*]O", "[*]N"),
                                   ("c1ccccc1O", "[*]O", "[*]N"),
                                   ("CCOCC", "[*]O", "[*]S")):
@@ -463,7 +463,7 @@ def test_the_collapse_gate_keeps_its_full_strength_inside_the_component():
     If the fix had relaxed conservation to 'any component may shrink', this is the case that
     would have started passing and a baseline emitting ethane would score as diverse.
     """
-    from covalentformer_eval.baselines.rules import _apply
+    from sarsmith_eval.baselines.rules import _apply
     smi, err = _apply("COc1ccccc1CCO", "[*]O", "[*]C", 0)
     assert smi is None
     assert err.startswith("atoms_not_conserved:"), err
@@ -471,7 +471,7 @@ def test_the_collapse_gate_keeps_its_full_strength_inside_the_component():
 
 def test_a_collapse_inside_a_salted_parent_is_still_caught():
     """The combination: carrying components through must not smuggle a collapse past the gate."""
-    from covalentformer_eval.baselines.rules import _apply
+    from sarsmith_eval.baselines.rules import _apply
     smi, err = _apply("COc1ccccc1CCO.Cl", "[*]O", "[*]C", 0)
     assert smi is None, f"a collapse was reassembled into a plausible salt: {smi!r}"
     assert err.startswith("atoms_not_conserved:"), err
@@ -484,7 +484,7 @@ def test_an_unresolvable_multicomponent_scope_is_reported_not_guessed():
     the state the branch exists for. The earlier version of this test recomputed the same
     arithmetic itself and so could not fail when the production code did.
     """
-    from covalentformer_eval.baselines.rules import _react_scope
+    from sarsmith_eval.baselines.rules import _react_scope
     from rdkit import Chem
 
     class _Atom:
@@ -502,7 +502,7 @@ def test_an_unresolvable_multicomponent_scope_is_reported_not_guessed():
 
 def test_single_component_scope_resolution_is_exactly_the_old_behaviour():
     """The helper must return the parent untouched, so the caller's arithmetic is unchanged."""
-    from covalentformer_eval.baselines.rules import _react_scope
+    from sarsmith_eval.baselines.rules import _react_scope
     from rdkit import Chem
     scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), None, "CCO")
     assert (scope, untouched, err) == ("CCO", [], "")
@@ -528,7 +528,7 @@ def test_a_charged_parent_is_the_molecule_not_a_counterion():
     [Cl-] or Cl, and wrong the moment it is applied to a cation that IS the molecule.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+    from sarsmith_eval.scoring.cascade import (_is_formulation_fragment,
                                                      _principal_fragment)
     # Asserted on the LOOKUP ITSELF. _principal_fragment returns early on a single fragment and
     # never reaches the vocabulary, so asserting only through it would pass even if the lookup
@@ -570,7 +570,7 @@ def test_a_genuine_multipart_structure_announces_an_arbitrary_choice():
     that the function picks correctly; it is that it REPORTS that it could not.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _principal_fragment
+    from sarsmith_eval.scoring.cascade import _principal_fragment
     cases = [
         # Two substantive drugs, different sizes: size would answer confidently and wrongly.
         ("CC(=O)Oc1ccccc1C(=O)O.CN1C=NC2=C1C(=O)N(C)C(=O)N2C", "largest_of_several_substantive"),
@@ -587,7 +587,7 @@ def test_a_genuine_multipart_structure_announces_an_arbitrary_choice():
     # The constraint in its own right: several components is NOT evidence of a bad record. The
     # rules path must still run on a multipart parent and conserve atoms over the edited
     # component only, which is what _react_scope exists to do.
-    from covalentformer_eval.baselines.rules import _react_scope
+    from sarsmith_eval.baselines.rules import _react_scope
     scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), Chem.MolFromSmiles("CCO"),
                                          "CCO")
     assert err == "" and untouched == [], (scope, untouched, err)

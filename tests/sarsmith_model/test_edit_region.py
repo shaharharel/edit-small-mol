@@ -18,8 +18,8 @@ import pytest
 rdkit = pytest.importorskip('rdkit')
 torch = pytest.importorskip('torch')
 
-from covalentformer_model import edit_region as E
-from covalentformer_model.edit_region import (EditRegionConfig, EditRegionLabel,
+from sarsmith_model import edit_region as E
+from sarsmith_model.edit_region import (EditRegionConfig, EditRegionLabel,
                                               derive_edit_region,
                                               derive_edit_region_table,
                                               edit_region_metrics,
@@ -594,7 +594,7 @@ def test_metrics_refuse_mismatched_rows():
 def test_span_map_collisions_are_reported_not_hidden():
     """Two atoms sharing a BPE token cannot be told apart; that is a ceiling on
     per-atom precision and it has to be visible."""
-    from covalentformer_model.edit_region import span_map_collisions
+    from sarsmith_model.edit_region import span_map_collisions
     clean = [(0, 0, 1), (1, 1, 2), (2, 2, 3)]
     assert span_map_collisions(clean) == []
     merged = [(0, 0, 2), (1, 0, 2), (2, 2, 3)]      # 'CC' became one token

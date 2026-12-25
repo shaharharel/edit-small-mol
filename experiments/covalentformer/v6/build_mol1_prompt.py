@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a pocket-conditioned CovalentFormer prompt for ZAP70 / mol1.
+"""Build a pocket-conditioned SARsmith prompt for ZAP70 / mol1.
 
 WHY THIS IS NOT LIKE THE TRAINING ROWS, AND MUST BE LABELLED AS SUCH
 --------------------------------------------------------------------

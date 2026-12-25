@@ -1,4 +1,4 @@
-# CovalentFormer — HANDOFF
+# SARsmith — HANDOFF
 
 **Written at commit `d31402d`. Read this before touching anything.**
 

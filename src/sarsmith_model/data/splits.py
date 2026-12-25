@@ -60,7 +60,7 @@ ZAP70_MOL1 = {
 
 
 def _programme_defs():
-    from covalentformer_eval.baselines.exclusions import FGFR4_PILOT
+    from sarsmith_eval.baselines.exclusions import FGFR4_PILOT
     return {
         'FGFR4_PILOT': dict(FGFR4_PILOT,
                             why='FGFR4 / compound 7, the proposed first covalent programme'),
@@ -100,7 +100,7 @@ def recompute_closures(corpus: Corpus, *, verbose: bool = True) -> dict:
     with something that shares a scaffold with the seed" walks the whole corpus through
     any common hinge binder.
     """
-    from covalentformer_eval.baselines.exclusions import build_exclusion
+    from sarsmith_eval.baselines.exclusions import build_exclusion
 
     pairs_all = combined_pair_universe(corpus)
     out_all = combined_outcome_universe(corpus)
@@ -131,7 +131,7 @@ def recompute_closures(corpus: Corpus, *, verbose: bool = True) -> dict:
             # legitimate empty result" trap wearing a different hat. Spelled with the
             # same mol_key() the scorer uses, so the two are comparable byte for byte.
             d['molecules'] = sorted(ex.molecules)
-            d['molecule_key_spelling'] = ('covalentformer_eval.molkey.mol_key -- '
+            d['molecule_key_spelling'] = ('sarsmith_eval.molkey.mol_key -- '
                                           'isomeric, stereo/charge/isotope preserving')
             d['scaffolds'] = sorted(ex.scaffolds)
             d['corpus_pairs'] = int(len(p))
@@ -296,7 +296,7 @@ def molecular_keys(smiles: Iterable[str]) -> Dict[str, Optional[str]]:
     is exactly how a held-out molecule gets through, so this never uses a bare
     ``MolToSmiles``.
     """
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.molkey import mol_key
     out: Dict[str, Optional[str]] = {}
     for s in set(x for x in smiles if isinstance(x, str) and x.strip()):
         try:
@@ -307,7 +307,7 @@ def molecular_keys(smiles: Iterable[str]) -> Dict[str, Optional[str]]:
 
 
 def scaffold_keys(keys: Iterable[str]) -> Dict[str, Optional[str]]:
-    from covalentformer_eval.molkey import scaffold_key
+    from sarsmith_eval.molkey import scaffold_key
     out: Dict[str, Optional[str]] = {}
     for k in set(x for x in keys if x):
         try:
@@ -321,8 +321,8 @@ def scaffold_keys(keys: Iterable[str]) -> Dict[str, Optional[str]]:
 def build_splits(ann: pd.DataFrame, corpus: Corpus, *, closures: Optional[dict] = None,
                  verbose: bool = True) -> dict:
     """Group by paper, reserve the held-out programmes, assign 75/10/15, measure leakage."""
-    from covalentformer_eval.splits.assign import assign_split
-    from covalentformer_eval.splits.groups import build_group_graph, component_report
+    from sarsmith_eval.splits.assign import assign_split
+    from sarsmith_eval.splits.groups import build_group_graph, component_report
 
     if closures is None:
         closures = recompute_closures(corpus, verbose=verbose)

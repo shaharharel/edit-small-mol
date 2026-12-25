@@ -9,7 +9,7 @@
 
 WHY A REGISTRY. "g7" entered this project in conversation, and three different namespaces already
 use a `gN` shape: `g1`..`g4` are LABEL GENERATIONS (values of `label_generation` -- who wrote the
-sentence), `v7` is a CORPUS version (DATASET.md is "CovalentFormer v7 label corpus"), and now `g7`
+sentence), `v7` is a CORPUS version (DATASET.md is "SARsmith v7 label corpus"), and now `g7`
 is a MODEL. Nothing in the repo tied a spoken name to an adapter directory, so "the +external
 model" was identified by run-directory substring -- and that convention has already drifted: the
 run named `chemdfm_pocket_g3g4_int_ext` trains on `sft_out_g3g4_intent_int_ext`, which also carries

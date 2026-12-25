@@ -1,7 +1,7 @@
 """Tests for the Section 6 predictions contract and attempt reconciliation."""
 import json, os, tempfile
 import pytest
-from src.covalentformer_eval.io.predictions import (
+from src.sarsmith_eval.io.predictions import (
     PredictionContractError, Prediction, REQUIRED_FIELDS, FORBIDDEN_FIELDS, VALID_STATUS,
     parse_row, load_predictions, assert_unique_attempts, reconcile,
     assert_equal_budgets, attempts_for_query, write_predictions,

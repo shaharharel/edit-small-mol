@@ -1,4 +1,4 @@
-# CovalentFormer intent labelling — the engagement
+# SARsmith intent labelling — the engagement
 
 Self-contained. Everything needed to label this corpus is in this folder: no database, no external
 corpus, no network, no account on anything. **Read this file end to end, then `PIPELINE.md`, before

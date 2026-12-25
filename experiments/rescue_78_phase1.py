@@ -205,7 +205,12 @@ def phase_1_2():
     df["formal_charge_drawn"] = drawn
     df["net_charge_pH74"] = ph74
     # MolGpKa
-    MOLGPKA_SRC = Path("/tmp/MolGpKa/src")
+    # Was /tmp/MolGpKa/src, which does not survive a tmp sweep -- this phase broke in Nov 2026
+    # because the June clone was gone. Resolution order: $MOLGPKA_SRC, the persistent in-repo
+    # dependency dir, then the original /tmp path so an existing machine keeps working.
+    _cands = [os.environ.get("MOLGPKA_SRC"),
+              str(ROOT / "data/_deps/MolGpKa/src"), "/tmp/MolGpKa/src"]
+    MOLGPKA_SRC = Path(next(c for c in _cands if c and Path(c).exists()))
     sys.path.insert(0, str(MOLGPKA_SRC))
     prev_cwd = os.getcwd()
     os.chdir(MOLGPKA_SRC)
@@ -443,7 +448,20 @@ PHASES = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=list(PHASES) + ["all"])
+    # Paths are overridable so a DIFFERENT cohort can run these same phases without a fork.
+    # Defaults are the rescue-78 files, so every published rescue-78 number stays reproducible by
+    # running this script exactly as before.
+    ap.add_argument("--input", default=None)
+    ap.add_argument("--working", default=None)
+    ap.add_argument("--state", default=None)
     args = ap.parse_args()
+    global INPUT, WORKING, STATE
+    if args.input:
+        INPUT = Path(args.input)
+    if args.working:
+        WORKING = Path(args.working)
+    if args.state:
+        STATE = Path(args.state)
     if args.phase == "all":
         for ph in PHASES:
             print(f"\n=== running phase {ph} ===")

@@ -3,17 +3,17 @@
 Two machine-specific assumptions were baked into the suite instead of into absolute paths, which
 is why a grep for absolute home-directory paths finds nothing and the problem is still real:
 
-1. **Import path.** Most modules import ``src.covalentformer_eval.*`` (repository layout) while
-   the audit modules import ``covalentformer_eval.*`` (installed layout). Collection therefore
+1. **Import path.** Most modules import ``src.sarsmith_eval.*`` (repository layout) while
+   the audit modules import ``sarsmith_eval.*`` (installed layout). Collection therefore
    only succeeded with ``PYTHONPATH=src`` set by hand on the command line -- an invocation detail
    living in somebody's shell history rather than in the repository.
 
-2. **Working directory.** ``test_cli`` launches ``python -m src.covalentformer_eval.cli`` with
+2. **Working directory.** ``test_cli`` launches ``python -m src.sarsmith_eval.cli`` with
    ``cwd=os.getcwd()``, and the independent v2 test file reads its inputs from ``dry_run/``
    relative to the current directory. Both silently depend on pytest having been started from the
    package root, and both fail with a confusing error anywhere else.
 
-The package root is LOCATED, never assumed: walking up for ``src/covalentformer_eval`` works from
+The package root is LOCATED, never assumed: walking up for ``src/sarsmith_eval`` works from
 the repository and from an unpacked review package, which sit at different depths. A hardcoded
 ``parents[2]`` works in exactly one of the two layouts and fails at import in the other, before
 any message can explain why.
@@ -30,10 +30,10 @@ import pytest
 def _package_root() -> Path:
     here = Path(__file__).resolve()
     for cand in here.parents:
-        if (cand / "src" / "covalentformer_eval").is_dir():
+        if (cand / "src" / "sarsmith_eval").is_dir():
             return cand
     raise RuntimeError(
-        f"cannot locate src/covalentformer_eval above {here}. Run the suite from the repository "
+        f"cannot locate src/sarsmith_eval above {here}. Run the suite from the repository "
         "or from an unpacked review package.")
 
 

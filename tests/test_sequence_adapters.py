@@ -19,8 +19,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from covalentformer_eval.adapters import sequence_based as sq
-from covalentformer_eval.generation.interface import GenerationQuery, Mode
+from sarsmith_eval.adapters import sequence_based as sq
+from sarsmith_eval.generation.interface import GenerationQuery, Mode
 
 PARENT = "Cc1ccc(C(=O)Nc2ccccc2)cc1"
 BAD_SMILES = "C1CC1(((("
@@ -123,7 +123,7 @@ def _stub_mol2mol(monkeypatch, outputs, *, raise_exc=None):
     ``TestTheReinventDependencyIsRequired`` is the negative control: it blocks the real
     package first, so deleting the ``setitem`` below goes red on EVERY machine.
     """
-    import covalentformer_eval.adapters.sequence_based as mod
+    import sarsmith_eval.adapters.sequence_based as mod
 
     class S(_StubSampler):
         _queued = outputs
@@ -339,7 +339,7 @@ class TestMol2MolAttemptAccounting:
 class TestMol2MolWriterIntegration:
 
     def test_attempts_pass_the_prediction_contract(self, monkeypatch, tmp_path):
-        from covalentformer_eval.baselines import writers as W
+        from sarsmith_eval.baselines import writers as W
         _stub_mol2mol(monkeypatch, ["CCO", "CCCO", BAD_SMILES])
         a = sq.Mol2MolAdapter(prior_path=__file__)
         out = a.run(_query(), k=3, seed=7)
@@ -357,7 +357,7 @@ class TestMol2MolWriterIntegration:
 
     def test_a_goal_mode_stream_must_declare_the_disclosure(self, monkeypatch, tmp_path):
         """The writer refuses an attempt whose disclosure the stream does not declare."""
-        from covalentformer_eval.baselines import writers as W
+        from sarsmith_eval.baselines import writers as W
         _stub_mol2mol(monkeypatch, ["CCO"])
         a = sq.Mol2MolAdapter(prior_path=__file__)
         out = a.run(_query(Mode.B, goal="improve potency"), k=1, seed=7)
@@ -374,7 +374,7 @@ class TestMol2MolWriterIntegration:
 
     def test_raw_diagnostics_do_not_reach_a_scored_row(self, monkeypatch, tmp_path):
         import json
-        from covalentformer_eval.baselines import writers as W
+        from sarsmith_eval.baselines import writers as W
         _stub_mol2mol(monkeypatch, ["CCO"])
         a = sq.Mol2MolAdapter(prior_path=__file__)
         out = a.run(_query(), k=1, seed=7)
@@ -614,7 +614,7 @@ class TestMol2MolIsReproducible:
         import ast
         import inspect
         import textwrap
-        from covalentformer_eval.adapters import sequence_based as sb
+        from sarsmith_eval.adapters import sequence_based as sb
 
         tree = ast.parse(textwrap.dedent(inspect.getsource(sb.Mol2MolAdapter.run)))
 
@@ -649,7 +649,7 @@ class TestMol2MolIsReproducible:
         """Own stubbing rather than _stub_mol2mol: that helper patches `load` itself, which is
         precisely the call whose ORDERING is under test here."""
         import sys as _sys, types, torch
-        import covalentformer_eval.adapters.sequence_based as mod
+        import sarsmith_eval.adapters.sequence_based as mod
 
         calls = {"n": 0}
 

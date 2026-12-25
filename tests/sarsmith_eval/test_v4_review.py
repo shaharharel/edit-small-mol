@@ -26,13 +26,13 @@ from pathlib import Path
 
 import pytest
 
-from src.covalentformer_eval.cli import ManifestEvidenceError, ScheduleError, run
-from src.covalentformer_eval.interventions.cases import (
+from src.sarsmith_eval.cli import ManifestEvidenceError, ScheduleError, run
+from src.sarsmith_eval.interventions.cases import (
     CaseCard, redirection_score, smarts_family,
 )
-from src.covalentformer_eval.io.predictions import parse_row, write_predictions
-from src.covalentformer_eval.molkey import mol_key
-from src.covalentformer_eval.references.build import (
+from src.sarsmith_eval.io.predictions import parse_row, write_predictions
+from src.sarsmith_eval.molkey import mol_key
+from src.sarsmith_eval.references.build import (
     ReferenceMergeError, build_reference_sets,
 )
 
@@ -518,7 +518,7 @@ class TestT5GeometryThroughTheCli:
 # =============================================================================================
 class TestEvidenceOrigin:
     def test_a_figure_reference_recorded_as_prose_is_recoverable(self):
-        from src.covalentformer_eval.adapters.evidence_origin import derive_evidence_origin
+        from src.sarsmith_eval.adapters.evidence_origin import derive_evidence_origin
         row = {"pair_uid": "p1", "pair_source": "prose",
                "table_ref": "Figure 3C, rows for 7 and 17"}
         out = derive_evidence_origin(row)
@@ -527,7 +527,7 @@ class TestEvidenceOrigin:
         assert "Figure 3C" in out["evidence_origin_basis"]
 
     def test_table_and_prose_are_unchanged(self):
-        from src.covalentformer_eval.adapters.evidence_origin import derive_evidence_origin
+        from src.sarsmith_eval.adapters.evidence_origin import derive_evidence_origin
         assert derive_evidence_origin(
             {"pair_source": "table", "table_ref": "Table 4, rows 39 and 44"}
         )["evidence_origin"] == "table"
@@ -536,7 +536,7 @@ class TestEvidenceOrigin:
         )["evidence_origin"] == "prose"
 
     def test_a_mixed_reference_is_not_collapsed(self):
-        from src.covalentformer_eval.adapters.evidence_origin import derive_evidence_origin
+        from src.sarsmith_eval.adapters.evidence_origin import derive_evidence_origin
         out = derive_evidence_origin(
             {"pair_source": "prose",
              "table_ref": "Table 1, compound 4, and Figure 2B, compound 3"})

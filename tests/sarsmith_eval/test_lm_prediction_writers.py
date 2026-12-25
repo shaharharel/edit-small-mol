@@ -15,13 +15,13 @@ import tempfile
 
 import pytest
 
-from src.covalentformer_eval.baselines import writers as W
-from src.covalentformer_eval.baselines.lm import adapters as ad
-from src.covalentformer_eval.baselines.lm.backends import ScriptedBackend
-from src.covalentformer_eval.generation.interface import Mode, build_query
-from src.covalentformer_eval.io.predictions import (PredictionContractError, load_predictions,
+from src.sarsmith_eval.baselines import writers as W
+from src.sarsmith_eval.baselines.lm import adapters as ad
+from src.sarsmith_eval.baselines.lm.backends import ScriptedBackend
+from src.sarsmith_eval.generation.interface import Mode, build_query
+from src.sarsmith_eval.io.predictions import (PredictionContractError, load_predictions,
                                                    reconcile)
-from src.covalentformer_eval.molkey import mol_key
+from src.sarsmith_eval.molkey import mol_key
 
 PARENT = "c1ccc(CC(=O)N)cc1"
 REF = "c1cc(F)c(CC(=O)N)cc1"
@@ -231,7 +231,7 @@ def test_end_to_end_adapter_to_cli_report():
     empty. The report must therefore show validity 1/3 and a hit on level D -- numbers that can
     only come from the inputs.
     """
-    from src.covalentformer_eval.cli import run
+    from src.sarsmith_eval.cli import run
 
     a = _adapter([f"STRATEGY: fluorinate.\nPRODUCT: {REF}",
                   "PRODUCT: this(is[not]a molecule",

@@ -63,9 +63,9 @@ def main() -> int:
     ap.add_argument("--out", default="data/baselines/e2e_rules")
     a = ap.parse_args()
 
-    from covalentformer_eval import cli
-    from covalentformer_eval.baselines import rules, vocabulary, writers
-    from covalentformer_eval.baselines.ids import stable_query_id
+    from sarsmith_eval import cli
+    from sarsmith_eval.baselines import rules, vocabulary, writers
+    from sarsmith_eval.baselines.ids import stable_query_id
     from run_end_to_end_mol2mol import pick_problems          # shared query population
 
     vocab_path = os.path.join(REPO, a.vocab)
@@ -155,12 +155,12 @@ def main() -> int:
     manifest["profile"] = a.profile
     manifest["k_values"] = [1, 10, 50]              # the key the evaluator reads (cli.py:1407)
     manifest["evaluator_commit"] = _git_rev()
-    from covalentformer_eval.baselines.provenance import generator_record
+    from sarsmith_eval.baselines.provenance import generator_record
     manifest["generator"] = generator_record(REPO, __file__)
     # Comparability with the streams scored at the commit of record is MEASURED, not assumed.
     # This stream shipped once without it, which is how an archive ends up carrying a stream
     # whose comparability nobody can establish -- see baselines/provenance.py.
-    from covalentformer_eval.baselines.provenance import scoring_path_identity
+    from sarsmith_eval.baselines.provenance import scoring_path_identity
     manifest["scoring_path_identity"] = scoring_path_identity(
         REPO, "bfdbd1ad7b0c57d67d31192625be0e3e84027a84", _git_rev(), manifest)
     manifest["provisional"] = True
@@ -190,7 +190,7 @@ def main() -> int:
     with open(man_path, "w") as fh:
         json.dump(manifest, fh, indent=2, default=str)
 
-    print(f"\nscoring through covalentformer_eval.cli at {_git_rev()[:12]} ...")
+    print(f"\nscoring through sarsmith_eval.cli at {_git_rev()[:12]} ...")
     res = cli.run(preds_path, man_path, report_dir)
     print(f"SCORED -> {report_dir}")
 

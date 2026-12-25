@@ -3,7 +3,7 @@
 #
 # WHAT WAS SEARCHED, so nobody repeats it: this laptop (only training data, no weights),
 # the A100 (22 adapters under ~/ckpt_* and ~/covf_v6/sft_runs/, none trained on this arm),
-# and GCS (gs://ai-temp has no covalentformer checkpoints). The closest surviving adapter is
+# and GCS (gs://ai-temp has no sarsmith checkpoints). The closest surviving adapter is
 # `chemdfm_pocket_g3g4` (ChemDFM-14B, best eval_loss 0.604 at epoch 2).
 #
 # WHY THAT ADAPTER IS NOT USED AS-IS. It is the POCKET arm, and its training data contains

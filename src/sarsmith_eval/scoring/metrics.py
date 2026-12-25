@@ -1,4 +1,4 @@
-"""Scoring core for the CovalentFormer v2 evaluation (spec §3, §7).
+"""Scoring core for the SARsmith v2 evaluation (spec §3, §7).
 
 The unit of scoring is a *query*: one parent (mode A) or one parent+objective (modes B/C), with
 one ordered stream of generation attempts. Attempts are read as prefixes of length K.

@@ -1,6 +1,6 @@
 """Section 4 chemically meaningful interventions."""
 import pytest
-from src.covalentformer_eval.interventions.cases import (
+from src.sarsmith_eval.interventions.cases import (
     CaseCard, CaseError, CONDITIONS, EditFamily, classify, fault_injection, p_family,
     paraphrase_drift, redirection_score, smarts_family, summarise_cases, validate_predicates,
 )

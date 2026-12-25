@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import pytest
 
-from src.covalentformer_eval.references.build import build_reference_sets
+from src.sarsmith_eval.references.build import build_reference_sets
 
 
 PARENT = "CC(=O)Nc1ccccc1"          # one parent, reused across unrelated programmes

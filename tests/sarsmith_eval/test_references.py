@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.references.build import (  # noqa: E402
+from src.sarsmith_eval.references.build import (  # noqa: E402
     ReferenceSets,
     build_reference_sets,
     coverage_report,

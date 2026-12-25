@@ -1,8 +1,8 @@
 """Build every panel artifact under ``data/covf_v93_panels/``.
 
     conda activate quris
-    python -m covalentformer_model.data.cli            # everything
-    python -m covalentformer_model.data.cli --fast     # skip the fanout/token pass
+    python -m sarsmith_model.data.cli            # everything
+    python -m sarsmith_model.data.cli --fast     # skip the fanout/token pass
 
 Artifacts, one canonical path each:
 

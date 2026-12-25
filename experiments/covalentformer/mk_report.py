@@ -9,7 +9,7 @@ rather than a rewrite.
 ORDER, AS SPECIFIED: the three training phases with one labelled row each (chemistry, analogue
 hit-to-lead, covalent hit-to-lead) -> rung 1 vs baseline Qwen -> rung 2 vs baseline Qwen -> rung 3
 vs a held-out test set. Each evaluation section is a precision/recall/loss table FOLLOWED BY a
-CovalentFormer input/output example.
+SARsmith input/output example.
 
 THE NINE v4-ERA SECTIONS ARE KEPT, not deleted, appended after the new material and namespaced
 under .legacy so their styling cannot collide -- the old file used `.ex` on a <table> while the new
@@ -112,15 +112,15 @@ def labelled_row(title, instruction, output, note=None, extra=''):
 
 
 def io_example(slot, note):
-    """CovalentFormer's own input/output. A dashed placeholder until the checkpoint exists."""
+    """SARsmith's own input/output. A dashed placeholder until the checkpoint exists."""
     if slot is None:
-        return ('<div class="ex pendex"><div class="exh">CovalentFormer input and output '
+        return ('<div class="ex pendex"><div class="exh">SARsmith input and output '
                 '<span class="pend">pending</span></div><div class="exnote">%s</div>'
                 '<div class="exg"><div class="exlab">INPUT &mdash; held-out row, fed verbatim</div>'
                 '<pre class="exin ph">awaiting the trained checkpoint</pre>'
-                '<div class="exlab out">CovalentFormer OUTPUT &mdash; generated, not retrieved</div>'
+                '<div class="exlab out">SARsmith OUTPUT &mdash; generated, not retrieved</div>'
                 '<pre class="exout ph">awaiting the trained checkpoint</pre></div></div>' % note)
-    return labelled_row('CovalentFormer input and output', slot['input'], slot['output'], note)
+    return labelled_row('SARsmith input and output', slot['input'], slot['output'], note)
 
 
 CSS = """
@@ -418,7 +418,7 @@ V5_SCORES = {
 }
 
 def eval3(caption, metrics, note=None, n=None):
-    """Four arms on identical rows: base Qwen, two frontier GPT models, CovalentFormer v4b.
+    """Four arms on identical rows: base Qwen, two frontier GPT models, SARsmith v4b.
 
     `metrics` rows are still (name, floor, base, gpt4o, gpt54, v4b) but the floor field is NO LONGER
     RENDERED -- it is kept in the literals so that removing a column could not silently shift every
@@ -464,7 +464,7 @@ def eval3(caption, metrics, note=None, n=None):
     cap = caption + (' <span class="floor">n = %s</span>' % n if n else '')
     return ('<div class="evb"><div class="evh">%s</div>%s%s</div>'
             % (cap, table(['metric', 'Baseline Qwen2.5-7B', 'gpt-4o-2024-08-06', 'gpt-5.4',
-                           'CovalentFormer v4b', 'CovalentFormer v5'], rows), nn))
+                           'SARsmith v4b', 'SARsmith v5'], rows), nn))
 
 
 PR = [('precision (macro)', '&mdash;'), ('recall (macro)', '&mdash;'), ('F1 (macro)', '&mdash;')]
@@ -713,11 +713,11 @@ def build():
     A = o.append
     A('<!doctype html><html lang="en"><head><meta charset="utf-8">')
     A('<meta name="viewport" content="width=device-width,initial-scale=1">')
-    A('<title>CovalentFormer &mdash; training phases and per-rung evaluation</title>')
+    A('<title>SARsmith &mdash; training phases and per-rung evaluation</title>')
     A('<style>%s</style></head><body><div class="page">' % CSS)
 
-    A('<p class="kicker">CovalentFormer &middot; v4b</p>')
-    A('<h1>CovalentFormer &mdash; A Covalent Medicinal Chemist Assistant</h1>')
+    A('<p class="kicker">SARsmith &middot; v4b</p>')
+    A('<h1>SARsmith &mdash; A Covalent Medicinal Chemist Assistant</h1>')
     A('<p class="sub">Qwen2.5-7B + LoRA over 585,530 rows &mdash; reaction chemistry, analogue '
       'design, and pocket-conditioned covalent hit-to-lead &mdash; with a Siamese &Delta;pIC50 head.</p>')
     A('<p class="sub">2026-10-03</p>')

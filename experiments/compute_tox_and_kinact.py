@@ -130,8 +130,17 @@ def k_inact_proxy(pKa_Cys: float, d_SG: float, bd_dev: float):
 
 
 def main():
-    csv = Path("/Users/shaharharel/Documents/github/edit-small-mol/data/tier4_scored/F4_boltz_full.csv")
-    df = pd.read_csv(csv)
+    # The path used to be hardcoded to F4_boltz_full.csv, which is why `k_inact_proxy` and
+    # `tox_alerts_count` were entirely NaN in the section-7 cohort: the columns exist there from a
+    # shared schema but this script had never been pointed at that file. The filter set that needs
+    # them then rejected all 176 rows for missing data rather than for chemistry.
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--csv', default=str(Path(__file__).resolve().parents[1]
+                                        / 'data/tier4_scored/F4_boltz_full.csv'))
+    a = ap.parse_args()
+    csv = Path(a.csv)
+    df = pd.read_csv(csv, low_memory=False)
     print(f"Loaded {len(df):,} rows × {len(df.columns)} cols")
 
     # tox alerts
@@ -142,6 +151,10 @@ def main():
         names.append(n)
     df["tox_alerts_count"] = counts
     df["tox_alert_names"] = names
+    # The light report's filter set reads `_tox_alerts_count_strict`. It is the same count; the
+    # alias exists so a saved filter state transfers between cohorts instead of silently matching
+    # no column and rejecting every row.
+    df["_tox_alerts_count_strict"] = counts
 
     # k_inact_proxy
     pKaC = df.get("pKa_Cys346")

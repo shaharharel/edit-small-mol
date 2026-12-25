@@ -1,4 +1,4 @@
-"""CovalentFormer V1 training data: scaffold-with-attachment-point -> warhead-bearing fragment.
+"""SARsmith V1 training data: scaffold-with-attachment-point -> warhead-bearing fragment.
 
 THE TASK. V1 is deliberately narrow: given a good binder with a known pose and a nearby ligandable
 cysteine, generate the linker+electrophile that converts it into a covalent candidate. In LibInvent

@@ -27,8 +27,8 @@ its author:
 > validation 0.0999 / test 0.1501, no component broken.
 
 Those 24 files are: `data/covf_v93_panels/*` (17 artifacts),
-`src/covalentformer_model/data/{__init__,cli,loader,manifest,panels,splits}.py`, and
-`tests/covalentformer_model/test_panels.py` (583 lines, 59 tests).
+`src/sarsmith_model/data/{__init__,cli,loader,manifest,panels,splits}.py`, and
+`tests/sarsmith_model/test_panels.py` (583 lines, 59 tests).
 
 ## 79b6466 — "The seventh costume of the trap is the first that is not a string"
 

@@ -27,10 +27,10 @@ import json
 
 import pytest
 
-from src.covalentformer_eval.cli import ManifestEvidenceError, run
-from src.covalentformer_eval.molkey import mol_key
-from src.covalentformer_eval.profiles import PRODUCTION_PROFILES
-from src.covalentformer_eval.programs.historical import (
+from src.sarsmith_eval.cli import ManifestEvidenceError, run
+from src.sarsmith_eval.molkey import mol_key
+from src.sarsmith_eval.profiles import PRODUCTION_PROFILES
+from src.sarsmith_eval.programs.historical import (
     PROTOCOL_RETROSPECTIVE, RECOVERY_IMPROVED, build_steps, score_step,
 )
 

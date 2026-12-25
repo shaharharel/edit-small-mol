@@ -1,7 +1,7 @@
 """Tests for Section 6 paired statistics and failure accounting."""
 import math
 import pytest
-from src.covalentformer_eval.stats.paired import (
+from src.sarsmith_eval.stats.paired import (
     StatsError, score_or_zero, paired_vector, bootstrap_ci, permutation_test,
     compare, proportion_ci, holm_bonferroni, failure_accounting,
 )

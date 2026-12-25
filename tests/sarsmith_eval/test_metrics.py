@@ -14,12 +14,12 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.molkey import (  # noqa: E402
+from src.sarsmith_eval.molkey import (  # noqa: E402
     accept_generated,
     mol_key,
     scaffold_key,
 )
-from src.covalentformer_eval.scoring.metrics import (  # noqa: E402
+from src.sarsmith_eval.scoring.metrics import (  # noqa: E402
     AttemptStream,
     max_tanimoto_at_k,
     parent_distance_summary,
@@ -217,7 +217,7 @@ def test_duplicate_keys_deduped_within_query(refs):
 
 
 def test_reference_levels_include_episode_and_series_separately():
-    from src.covalentformer_eval.scoring.metrics import REFERENCE_LEVELS
+    from src.sarsmith_eval.scoring.metrics import REFERENCE_LEVELS
     assert REFERENCE_LEVELS == ("D", "E", "S", "P")
 
 

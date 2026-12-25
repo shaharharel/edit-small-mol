@@ -463,7 +463,7 @@ class GenerationRun:
 class PeftAdapterBackend:
     """A frozen backbone plus named LoRA adapters, switched per call.
 
-    ``covalentformer_eval.baselines.lm.backends.HFCausalBackend`` runs an unmodified checkpoint
+    ``sarsmith_eval.baselines.lm.backends.HFCausalBackend`` runs an unmodified checkpoint
     and has no notion of an adapter, which is correct for a third-party baseline and insufficient
     for four adapters on one backbone. This conforms to the same ``Backend`` protocol and adds
     exactly one thing: ``adapter`` selects which trained weights are active, and ``None`` means
@@ -615,7 +615,7 @@ class PeftAdapterBackend:
         return contextlib.nullcontext()
 
     def generate(self, prompt: str, *, decoding, seed: int, adapter: Optional[str] = None):
-        from covalentformer_eval.baselines.lm.backends import GenerationResult
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
         import torch
         t0 = time.time()
         try:
@@ -704,7 +704,7 @@ class ScriptedPlanBackend:
 
     def generate(self, prompt: str, *, decoding, seed: int, adapter: Optional[str] = None,
                  task: Optional[str] = None):
-        from covalentformer_eval.baselines.lm.backends import GenerationResult
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
         key = task or "_"
         i = self._n[key]
         self._n[key] += 1
@@ -742,7 +742,7 @@ class SeedScriptedBackend:
 
     def generate(self, prompt: str, *, decoding, seed: int, adapter: Optional[str] = None,
                  task: Optional[str] = None):
-        from covalentformer_eval.baselines.lm.backends import GenerationResult
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
         key = task or "_"
         self.calls.append({"task": key, "seed": seed, "adapter": adapter, "prompt": prompt})
         seq = self._by_task.get(key) or []
@@ -1439,7 +1439,7 @@ class RunConfig:
     k_values: Sequence[int] = (1, 10, 50)
     source: str = "fixture"
     keep_m_inputs: bool = True
-    #: Set when the config came from a covf file. Recorded so the run says which file produced it.
+    #: Set when the config came from a sars file. Recorded so the run says which file produced it.
     covf_path: Optional[str] = None
     #: Programme names that must never appear in a prompt. Checked at write time, not assumed.
     held_out_programs: Sequence[str] = ()
@@ -1464,7 +1464,7 @@ class RunConfig:
         with open(path) as fh:
             d = json_load_strict(fh)
         known = {f for f in RunConfig.__dataclass_fields__}
-        # A leading underscore marks a COMMENT, matching the covf config's own `_note` keys. They
+        # A leading underscore marks a COMMENT, matching the sars config's own `_note` keys. They
         # are documentation and are dropped, not applied. Everything else is still refused: a
         # misspelled real key would silently run the default and the run record would not say so.
         d = {k: v for k, v in d.items() if not k.startswith("_")}
@@ -1494,7 +1494,7 @@ class RunConfig:
 
 
 # ---------------------------------------------------------------------------------------------
-# The covf config (configs/covf_dev_smoke.json) -- the single configuration path
+# The sars config (configs/covf_dev_smoke.json) -- the single configuration path
 # ---------------------------------------------------------------------------------------------
 
 #: Values the handoff FIXES. A config that disagrees is refused rather than honoured: these are
@@ -1509,7 +1509,7 @@ EVALUATOR_COMMIT = "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"
 def load_covf_config(path: str) -> RunConfig:
     """Translate a ``configs/covf_*.json`` into a RunConfig, checking the fixed values.
 
-    One config file, as ``bin/covf`` requires, and this is the only place its keys are read. Other
+    One config file, as ``bin/sars`` requires, and this is the only place its keys are read. Other
     owners' sections (``train``, ``data``, ``lora``, ``hardware``) are passed over rather than
     rejected -- the file is shared, and refusing a key that is not mine would make the shared
     config unusable the moment somebody else adds one. Mine are ``infer`` and ``score``.
@@ -1661,7 +1661,7 @@ def json_dumps_strict(obj, **kw) -> str:
 def load_config(path: str) -> RunConfig:
     """Load either config shape, deciding by what the file declares rather than by its name.
 
-    A covf config has ``config_version``; the flat shape is the one this module's own fixtures
+    A sars config has ``config_version``; the flat shape is the one this module's own fixtures
     use. Detected rather than guessed from the path, because a config named anything at all must
     load as what it IS.
     """
@@ -1850,7 +1850,7 @@ def build_backend(cfg: RunConfig):
     if kind == "peft":
         return PeftAdapterBackend(adapters=cfg.adapters, **spec)
     if kind == "hf":
-        from covalentformer_eval.baselines.lm.backends import HFCausalBackend
+        from sarsmith_eval.baselines.lm.backends import HFCausalBackend
         return HFCausalBackend(**spec)
     if kind == "scripted":
         return ScriptedPlanBackend(**spec)
@@ -1864,7 +1864,7 @@ def build_backend(cfg: RunConfig):
 
 
 def resolve_decoding(name: str):
-    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+    from sarsmith_eval.baselines.lm.decoding import BY_METHOD
     if name not in BY_METHOD:
         raise InferenceError(f"unknown decoding profile {name!r}; known: {sorted(BY_METHOD)}")
     return BY_METHOD[name]
@@ -2004,19 +2004,19 @@ def infer(cfg: RunConfig) -> dict:
 RUNBOOK = """
 RUNBOOK -- exact commands, all validated by running them.
 
-THE CANONICAL PATH is `bin/covf`, which routes everything through ONE config file:
+THE CANONICAL PATH is `bin/sars`, which routes everything through ONE config file:
 
-  bin/covf infer  configs/covf_dev_smoke.json              # generate
-  bin/covf score  configs/covf_dev_smoke.json RUN/predictions.jsonl
-  bin/covf replay configs/covf_dev_smoke.json RUN          # re-derive, and compare
+  bin/sars infer  configs/covf_dev_smoke.json              # generate
+  bin/sars score  configs/covf_dev_smoke.json RUN/predictions.jsonl
+  bin/sars replay configs/covf_dev_smoke.json RUN          # re-derive, and compare
 
 `replay` returns `agrees_with_shipped` when the run already holds a score/report.json: a replay
 that silently differs from the shipped numbers is the thing replay exists to catch.
 
 FROM ANOTHER PROCESS (the real run on A100-B is driven this way, not by the CLI):
 
-  from covalentformer_model.backbone import build_arm           # the loading policy of record
-  from covalentformer_model.inference import PeftAdapterBackend, decode_chain, Query
+  from sarsmith_model.backbone import build_arm           # the loading policy of record
+  from sarsmith_model.inference import PeftAdapterBackend, decode_chain, Query
 
   model, tok = build_arm(model_path, adapters=["M3-R", "M3-M"], ...)
   backend = PeftAdapterBackend.from_arm(model, tok, backbone_id=..., adapter_checkpoints=...)
@@ -2026,28 +2026,28 @@ FROM ANOTHER PROCESS (the real run on A100-B is driven this way, not by the CLI)
   Nothing here constructs a model: the arm is built by its owner and passed in.
 
   # 1. Fixture plumbing end to end (no weights, no GPU; FIXTURE OUTPUT, NOT A RESULT)
-  PYTHONPATH=src python -m covalentformer_model.inference infer \\
-      --config tests/covalentformer_model/fixtures/example_run_config.json \\
+  PYTHONPATH=src python -m sarsmith_model.inference infer \\
+      --config tests/sarsmith_model/fixtures/example_run_config.json \\
       --out /tmp/cf_fixture_run
 
   # 2. Score that stored stream at every prefix, from the ONE file
-  PYTHONPATH=src python -m covalentformer_model.inference score \\
+  PYTHONPATH=src python -m sarsmith_model.inference score \\
       --predictions /tmp/cf_fixture_run/predictions.jsonl \\
-      --manifest tests/covalentformer_model/fixtures/dev_reference_manifest.json \\
+      --manifest tests/sarsmith_model/fixtures/dev_reference_manifest.json \\
       --out /tmp/cf_fixture_score
 
   # 3. The real development run on A100-B: copy the example and fill in the four adapter paths
-  cp tests/covalentformer_model/fixtures/example_real_run_config.json dev_run.json
+  cp tests/sarsmith_model/fixtures/example_real_run_config.json dev_run.json
   $EDITOR dev_run.json
-  PYTHONPATH=src python -m covalentformer_model.inference infer --config dev_run.json
-  PYTHONPATH=src python -m covalentformer_model.inference score \\
+  PYTHONPATH=src python -m sarsmith_model.inference infer --config dev_run.json
+  PYTHONPATH=src python -m sarsmith_model.inference score \\
       --predictions <out_dir>/predictions.jsonl --manifest <reference_manifest.json> \\
       --out <out_dir>/scored
 
   # 4. The tests, including the plan-handoff acceptance gate
-  PYTHONPATH=src python -m pytest -q tests/covalentformer_model/test_inference.py \\
-      tests/covalentformer_model/test_plan_handoff.py \\
-      tests/covalentformer_model/test_writer_bridge.py
+  PYTHONPATH=src python -m pytest -q tests/sarsmith_model/test_inference.py \\
+      tests/sarsmith_model/test_plan_handoff.py \\
+      tests/sarsmith_model/test_writer_bridge.py
 
 WHAT `infer` WRITES into out_dir:
   predictions.jsonl      the contract; what gets scored
@@ -2077,13 +2077,13 @@ real. That is the evaluator's rule and is not worked around here.
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
     ap = argparse.ArgumentParser(
-        prog="python -m covalentformer_model.inference",
+        prog="python -m sarsmith_model.inference",
         description=__doc__, epilog=RUNBOOK,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    # `bin/covf infer CONFIG` calls `python -m covalentformer_model.inference --config CONFIG`
+    # `bin/sars infer CONFIG` calls `python -m sarsmith_model.inference --config CONFIG`
     # with no subcommand, so --config is accepted at the top level and `infer` is kept as an
     # explicit alias for anyone invoking the module directly.
-    ap.add_argument("--config", help="covf config JSON (configs/covf_*.json)")
+    ap.add_argument("--config", help="sars config JSON (configs/covf_*.json)")
     ap.add_argument("--out", help="override the output directory")
     ap.add_argument("--methods", nargs="*", default=None,
                     help="override infer.methods, e.g. --methods M1 M3")
@@ -2107,7 +2107,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     from . import writer_bridge
     if a.op in (None, "infer"):
         if not a.config:
-            ap.error("infer needs --config (a covf config JSON)")
+            ap.error("infer needs --config (a sars config JSON)")
         cfg = load_config(a.config)
         if a.out:
             cfg.out_dir = a.out

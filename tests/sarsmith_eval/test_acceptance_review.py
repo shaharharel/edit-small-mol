@@ -6,11 +6,11 @@ scenarios to the new interface, including the end-to-end prediction reader.
 from dataclasses import replace
 from datetime import date
 import pytest
-from src.covalentformer_eval.generation.interface import build_query, Mode, LeakageRefusal
-from src.covalentformer_eval.io.predictions import parse_row, attempts_for_query, reconcile, PredictionContractError
-from src.covalentformer_eval.scoring.metrics import AttemptStream, score_query
-from src.covalentformer_eval.references.build import build_reference_sets
-from src.covalentformer_eval.programs.historical import ProgrammeStep, score_step
+from src.sarsmith_eval.generation.interface import build_query, Mode, LeakageRefusal
+from src.sarsmith_eval.io.predictions import parse_row, attempts_for_query, reconcile, PredictionContractError
+from src.sarsmith_eval.scoring.metrics import AttemptStream, score_query
+from src.sarsmith_eval.references.build import build_reference_sets
+from src.sarsmith_eval.programs.historical import ProgrammeStep, score_step
 
 def pred():
     return parse_row(dict(query_id='q',method_id='m',seed=1,attempt_index=0,

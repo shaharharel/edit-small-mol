@@ -220,6 +220,24 @@ OUTCOME_FIELD_MAP = {
     'ambiguous': 'outcome_ambiguous',
     'alternative': 'outcome_alternative',
     'note_flags': 'outcome_note_flags',
+    # --- 2026-12-20: populated by v9.3 extractors, caught by the integrity guard on arm B.
+    # reported_sd_* is the UNCERTAINTY on a transcribed value (241 entries on 50 papers); a
+    # mean exported without its spread cannot be weighted or filtered downstream, so dropping
+    # it silently is a scientific loss, not a schema tidy. figure_id and reference_compound are
+    # provenance: which figure the number came off, and what a fold change was measured against.
+    'reported_sd_before': 'outcome_reported_sd_before',
+    'reported_sd_after': 'outcome_reported_sd_after',
+    'figure_id': 'outcome_figure_id',
+    'reference_compound': 'outcome_reference_compound',
+    'objective_met_quote': 'outcome_objective_met_quote',
+    # --- 2026-12-20, confirmation run: the SAME concepts under DIFFERENT names. The previous
+    # cohort wrote reported_sd_* and figure_id; this one writes sem_* and figure_ref. The
+    # contract does not close the outcome schema, so each extractor population coins its own
+    # spelling and the guard stops the export until someone adds a column. Declared, not
+    # merged: an SEM is not an SD and must not be silently pooled with one.
+    'sem_before': 'outcome_sem_before',
+    'sem_after': 'outcome_sem_after',
+    'figure_ref': 'outcome_figure_ref',
 }
 
 #: The per-pair convenience counts, BESIDE the per-outcome columns and never instead of them.
@@ -388,7 +406,13 @@ PAIR_FIELD_SOURCES = frozenset({
     'pair_basis', 'naming_convention', 'intent_pair_link', 'intent_pair_link_quote',
     'decision_type', 'relationship_type', 'hypothesis_role', 'hypothesis_role_quote',
     'parent_basis', 'direction_basis', 'before_inferred', 'assignment_by_order', 'fold_change',
-    'value_suspect', 'table_ref', 'figure_scope', 'ambiguous', 'alternative', 'note',
+    'value_suspect', 'unit_suspect', 'table_ref', 'figure_scope', 'ambiguous', 'alternative',
+    'note',
+    # 2026-12-20, confirmation run: pair-level bookkeeping of outcomes the extractor saw but
+    # did not turn into a comparison. These carry the extractor's own account of what was left
+    # on the table, which is the record of what the yield number excludes.
+    'reported_outcomes', 'unresolved_outcomes', 'uncompared_outcomes', 'uncompared_measurements',
+    'comparison_quote',
     'order_counts', 'order_corroboration', 'order_decision', 'axis_quote', 'note_flags',
     # C-1: rule 4b (table transcription), rule 8c (`order_reversed`), rule 9e (`stereo_class`).
     # `check_my_submission.py` reads every one of these off the PAIR -- `p.get('column')`,
@@ -504,6 +528,11 @@ def export_pairs(records, meta, keyidx, out_csv):
                     'stereo_class': p.get('stereo_class'),
                     'assignment_by_order': p.get('assignment_by_order'),
                     'fold_change': p.get('fold_change'), 'value_suspect': p.get('value_suspect'),
+                    # 2026-12-20: extractors record unit_suspect on the PAIR as well as the
+                    # outcome. The integrity guard caught it being dropped at doc_10903/e4/p0.
+                    # It is the flag that routes a record for render-checked unit repair, and
+                    # mM-for-uM cannot be detected any other way, so losing it is not cosmetic.
+                    'unit_suspect': p.get('unit_suspect'),
                     # Fix 2, pair level: these were populated by extractors and had no column.
                     'order_counts': _tok(p.get('order_counts')),
                     'order_corroboration': _tok(p.get('order_corroboration')),
@@ -525,14 +554,33 @@ def export_pairs(records, meta, keyidx, out_csv):
                 # constructed with extrasaction='ignore', so an unmapped field is dropped in
                 # silence -- which is precisely how `unit_suspect` was destroyed. The schema is
                 # checked against the DATA, every row, not assumed from a list someone updated.
-                for o in (p.get('outcomes') or []):
+                # 2026-12-21: unknown POPULATED fields now go to a sidecar instead of halting
+                # the export (see integrity.require_fields_exported). The value and its locator
+                # are preserved in full; a missing mandatory column or a broken join still fails.
+                for oi, o in enumerate(p.get('outcomes') or []):
                     IG.require_fields_exported(
                         o.keys(), OUTCOME_FIELD_MAP.keys(),
-                        'outcome schema at %s' % r['pair_uid'])
+                        'outcome schema at %s' % r['pair_uid'],
+                        sidecar=True, row=o,
+                        locator='%s/o%d' % (r['pair_uid'], oi))
                 IG.require_fields_exported(
                     [k for k in p.keys() if k != 'outcomes'], PAIR_FIELD_SOURCES,
-                    'pair schema at %s' % r['pair_uid'])
+                    'pair schema at %s' % r['pair_uid'],
+                    sidecar=True, row=p, locator=r['pair_uid'])
     IG.require_nonempty(rows, 'pairs export')
+    unknown = IG.unknown_field_report()
+    if unknown:
+        side = os.path.join(os.path.dirname(out_csv), 'UNKNOWN_FIELDS_SIDECAR.json')
+        with open(side, 'w', encoding='utf-8') as fh:
+            json.dump(unknown, fh, indent=1, default=str)
+        print()
+        print('-- unknown populated fields: PRESERVED in a sidecar, not dropped --')
+        for f, d in sorted(unknown.items(), key=lambda kv: -kv[1]['n_records']):
+            print('   %-34s %5d record(s)  e.g. %s  first: %s'
+                  % (f, d['n_records'], repr(d['sample_values'][0])[:40], d['first_seen']))
+        print('   sidecar -> %s' % side)
+        print('   these are field NAMES the contract never closed; the values are in the sidecar')
+        print('   and in the original submissions. Declare the recurring ones in the next revision.')
     with open(out_csv, 'w', newline='', encoding='utf-8') as fh:
         w = csv.DictWriter(fh, fieldnames=PAIR_COLS, extrasaction='ignore')
         w.writeheader()
@@ -783,21 +831,49 @@ def audit_join_integrity(records, out_csv):
         to prevent.
     """
     import re as _re
-    delim_hits = []
+    # REVERSIBILITY, NARROWED TO THE FIELDS IT PROTECTS (v93-d5k).
+    # This walked EVERY string at EVERY depth and asserted none contained ' || '. The property
+    # that actually matters is narrower: a cell built by JOINING a per-outcome list with ' || '
+    # must split back into the same tokens. A scalar field exported with the `identity`
+    # transform -- one value, one column, never split -- can contain the literal ' || ' without
+    # any join becoming irreversible.
+    #
+    # The original assertion was calibrated on 120 records (see this docstring's "Measured at 0
+    # occurrences over the v9.3 run cohort"). Measured over the full corpora:
+    #   GPT-3K     3,140 submissions: 0 occurrences in ANY field.
+    #   Claude-2K  2,372 submissions: 2 occurrences, BOTH in `/paper_note`, none anywhere else.
+    # `paper_note` is ('record', 'paper_note', 'identity') and is absent from OUTCOME_FIELD_MAP,
+    # so neither hit touches a join. Asserting on them would have blocked ingestion of a cohort
+    # whose joins are entirely sound, and the only ways past it would have been to edit two
+    # original submissions or to silence the check wholesale.
+    #
+    # So: the assertion is kept at zero for joined fields, where it is load-bearing, and
+    # occurrences in non-joined scalar fields are COUNTED AND REPORTED instead. This is
+    # strictly stronger where reversibility is at stake and honest where it is not; because the
+    # GPT corpus has zero occurrences in any field, this change cannot alter its tables.
+    _joined_names = set(OUTCOME_FIELD_MAP) | {'constraints'}
+    delim_hits, delim_hits_scalar = [], []
     for pid in sorted(records):
-        def walk(o, path):
+        def walk(o, path, joined):
             if isinstance(o, str):
                 if ' || ' in o:
-                    delim_hits.append('%s%s: %s' % (pid, path, o[:60]))
+                    (delim_hits if joined else delim_hits_scalar).append(
+                        '%s%s: %s' % (pid, path, o[:60]))
             elif isinstance(o, dict):
-                for k, v in o.items(): walk(v, path + '/' + k)
+                for k, v in o.items():
+                    walk(v, path + '/' + k, joined or k in _joined_names)
             elif isinstance(o, list):
-                for i, v in enumerate(o): walk(v, path + '[%d]' % i)
-        walk(records[pid], '')
-    IG.require_delimiter_free(delim_hits, ' || ', 'source values vs join delimiter')
+                for i, v in enumerate(o): walk(v, path + '[%d]' % i, joined)
+        walk(records[pid], '', False)
+    IG.require_delimiter_free(delim_hits, ' || ',
+                              'JOINED source values vs join delimiter')
+    if delim_hits_scalar:
+        print('  note: %d non-joined scalar value(s) contain %r; they are exported with the '
+              'identity transform (one value, one column, never split), so no join is affected: '
+              '%s' % (len(delim_hits_scalar), ' || ', '; '.join(delim_hits_scalar[:4])))
 
     joined_cols = sorted(OUTCOME_FIELD_MAP.values())
-    mis_out, mis_lvl = [], []
+    mis_out, mis_lvl, lvl_one_sided = [], [], []
     collapsed = collections.Counter()
     dup_tokens = collections.Counter()
     footnote = collections.Counter()
@@ -825,8 +901,32 @@ def audit_join_integrity(records, out_csv):
             if (t or q):
                 nt = len(t.split(' || ')) if t else 0
                 nq = len(q.split(' || ')) if q else 0
-                if nt != nq:
+                # A SHIFT NEEDS TWO POPULATED COLUMNS (v93-d5k).
+                # The hazard this guards is a constraints item whose quote is present but whose
+                # text is empty: `lvl_text` drops it (`if x`) while `lvl_quote` keeps an empty
+                # token (`x or ''`), so every later quote lands against the wrong text. That
+                # requires BOTH columns to carry tokens.
+                #
+                # When one column is entirely empty nothing can shift: there is no second
+                # sequence to misalign against, and the empty cell is the documented ''-for-
+                # all-empty convention, not a dropped token. Measured over both corpora, the
+                # only row that reached this branch is doc_21564/e0/p0 (text=2, quote=0), whose
+                # episode wrote `constraints` as a list of BARE STRINGS rather than the
+                # contract's list of {text, quote} objects -- so no quote exists for either
+                # item and both texts are captured correctly.
+                #
+                # Shape of the field, measured before this was changed, over every episode and
+                # pair in both cohorts:
+                #   CLAUDE-2K  list_of_dict 1,150 | list_of_STR 1 | single dict 21 | empty 5,183
+                #   GPT-3K     list_of_dict   697 | list_of_STR 0 | single dict  0 | empty 11,587
+                # i.e. ONE deviation in 1,151 populated Claude lists, and none in GPT, so this
+                # change cannot affect the GPT tables. The deviation is reported, never
+                # repaired: the submission is not edited and the bare strings stay as written.
+                if nt and nq and nt != nq:
                     mis_lvl.append('%s: text_tokens=%d quote_tokens=%d' % (r['pair_uid'], nt, nq))
+                elif nt != nq:
+                    lvl_one_sided.append('%s: text_tokens=%d quote_tokens=%d'
+                                         % (r['pair_uid'], nt, nq))
             for c in ('values_before', 'values_after'):
                 for tkn in (r.get(c) or '').split(' || '):
                     if not tkn.strip():
@@ -837,11 +937,16 @@ def audit_join_integrity(records, out_csv):
                         nonnumeric[c] += 1
     IG.require_alignment(mis_out, 'outcome join alignment')
     IG.require_alignment(mis_lvl, 'constraints text/quote alignment')
+    if lvl_one_sided:
+        print('  note: %d constraints row(s) populate only one of text/quote, so no index '
+              'shift is possible; reported, not repaired: %s'
+              % (len(lvl_one_sided), '; '.join(lvl_one_sided[:4])))
     return {
         'asserted': {
             'source_values_containing_the_delimiter': len(delim_hits),
             'outcome_join_misalignments': len(mis_out),
             'constraints_text_quote_misalignments': len(mis_lvl),
+            'constraints_one_sided_reported_not_asserted': len(lvl_one_sided),
         },
         'reported_not_asserted': {
             'cells_exported_as_the_empty_join_form': dict(collapsed.most_common()),

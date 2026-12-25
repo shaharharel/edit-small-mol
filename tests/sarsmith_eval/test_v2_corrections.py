@@ -14,18 +14,18 @@ import json
 
 import pytest
 
-from src.covalentformer_eval.cli import (
+from src.sarsmith_eval.cli import (
     CliError, ManifestEvidenceError, ScheduleError, run,
 )
-from src.covalentformer_eval.interventions.cases import (
+from src.sarsmith_eval.interventions.cases import (
     CaseCard, redirection_score, smarts_family,
 )
-from src.covalentformer_eval.io.predictions import (
+from src.sarsmith_eval.io.predictions import (
     MixedCheckpointError, assert_single_checkpoint, assert_unique_attempts, parse_row, reconcile,
     write_predictions,
 )
-from src.covalentformer_eval.molkey import mol_key
-from src.covalentformer_eval.references.build import (
+from src.sarsmith_eval.molkey import mol_key
+from src.sarsmith_eval.references.build import (
     ReferenceMergeError, build_reference_sets,
 )
 

@@ -37,7 +37,7 @@ truncating a target.
 
 ## Launch commands (not yet run)
     # CPU fixtures — the only thing executed so far
-    PYTHONPATH=src python -m pytest tests/covalentformer_model -q
+    PYTHONPATH=src python -m pytest tests/sarsmith_model -q
 
     # Real-weight overfit gate, 8–16 short records, before any dev run
     # Target: >=80% greedy exact product recovery, LoRA tensors change, base frozen.
@@ -73,7 +73,7 @@ Measured, not assumed. Source of truth:
 ## Template
 - `TEMPLATE_VERSION = 'chemdfm-official-v1'` — the checkpoint's OWN chat template via
   `apply_chat_template`. It is standard Qwen2.5 ChatML; there is no Alpaca path anywhere
-  in `src/covalentformer_model/` and
+  in `src/sarsmith_model/` and
   `test_tokenizer_real.py::test_template_is_the_models_own_and_there_is_no_alpaca_path`
   greps the shipped modules to keep it that way.
 - `chat_template` sha256 = `44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5`
@@ -135,7 +135,7 @@ About 5 MB, against 28 GB of weights:
         ai-gpu-a100-b:/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B/$f .
     done
 
-Or point the tests elsewhere with `CF_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
+Or point the tests elsewhere with `SARSMITH_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
 
 # Measured hardware numbers (A100-B, 2026-12-25)
 
@@ -156,42 +156,42 @@ Or point the tests elsewhere with `CF_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
 # Runnable commands (all verified)
 
     # CPU gates (real tokenizer + tiny real Qwen2; ~12 s)
-    PYTHONPATH=src python -m pytest tests/covalentformer_model -q
+    PYTHONPATH=src python -m pytest tests/sarsmith_model -q
 
     # On A100-B, PYTHONPATH=src, python = ~/miniconda3/envs/quris/bin/python
     M=/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B
     P=/mnt/bescratch/covf_v93_panels/handwritten_overfit_v1.jsonl
     R=/mnt/bescratch/covf_v93_runs
 
-    python -m covalentformer_model.cli lengths  --records $P --run-dir $R/r01_lengths --max-len 2048
-    python -m covalentformer_model.cli probe    --records $P --run-dir $R/r02_probe --tasks M2 --n-probe 6
-    python -m covalentformer_model.cli adapters --records $P --run-dir $R/r03_adapters --rank 32 --alpha 64 --lr 1e-4
-    python -m covalentformer_model.cli overfit  --records $P --run-dir $R/r04_overfit_M1 --tasks M1 \
+    python -m sarsmith_model.cli lengths  --records $P --run-dir $R/r01_lengths --max-len 2048
+    python -m sarsmith_model.cli probe    --records $P --run-dir $R/r02_probe --tasks M2 --n-probe 6
+    python -m sarsmith_model.cli adapters --records $P --run-dir $R/r03_adapters --rank 32 --alpha 64 --lr 1e-4
+    python -m sarsmith_model.cli overfit  --records $P --run-dir $R/r04_overfit_M1 --tasks M1 \
         --rank 32 --alpha 64 --lr 1e-4 --accum 16 --steps 40 --max-new-tokens 48 --hand-written --save-adapter
-    python -m covalentformer_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4
-    python -m covalentformer_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4 \
+    python -m sarsmith_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4
+    python -m sarsmith_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4 \
         --resume-from $R/r06_resume/ck_step_004          # a genuinely fresh process
-    python -m covalentformer_model.cli resume-compare --run-dir $R/r06_resume
-    python -m covalentformer_model.cli onetomany --records /mnt/bescratch/covf_v93_panels/handwritten_onetomany_v1.jsonl \
+    python -m sarsmith_model.cli resume-compare --run-dir $R/r06_resume
+    python -m sarsmith_model.cli onetomany --records /mnt/bescratch/covf_v93_panels/handwritten_onetomany_v1.jsonl \
         --run-dir $R/r07_onetomany --tasks M3-M --steps 20 --accum 8 --k 8
-    python -m covalentformer_model.cli infer    --records $P --run-dir $R/r08_m3 --tasks M3 \
+    python -m sarsmith_model.cli infer    --records $P --run-dir $R/r08_m3 --tasks M3 \
         --adapter-path M3-R=$R/r04_overfit_M3-R/adapter_final M3-M=$R/r04_overfit_M3-M/adapter_final
 
 ---
 
 ## The single configuration path (appended 2026-12-25, training owner)
 
-Every operation now takes ONE config file and is dispatched through `bin/covf`, so a run
+Every operation now takes ONE config file and is dispatched through `bin/sars`, so a run
 is reproducible from the config plus the commit. `cli.py` echoes the resolved
 configuration at the start of every run and writes it to
 `<run_dir>/resolved_config.json`, so a log says what actually ran rather than what the
 default was at the time.
 
 ```
-bin/covf overfit configs/covf_dev_smoke.json
-bin/covf train   configs/covf_dev_smoke.json
-bin/covf resume  configs/covf_dev_smoke.json <CKPT_DIR>
-bin/covf test
+bin/sars overfit configs/covf_dev_smoke.json
+bin/sars train   configs/covf_dev_smoke.json
+bin/sars resume  configs/covf_dev_smoke.json <CKPT_DIR>
+bin/sars test
 ```
 
 An explicitly given flag always overrides the config value, so a one-off override never

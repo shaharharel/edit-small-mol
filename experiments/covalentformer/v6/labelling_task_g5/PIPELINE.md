@@ -1,4 +1,4 @@
-# CovalentFormer v7 — labelling task
+# SARsmith v7 — labelling task
 
 Self-contained. Everything needed to label 1,249 crystallographic analogue pairs is in this folder.
 No database, no external corpus, no network. **Read this file end to end before starting.**

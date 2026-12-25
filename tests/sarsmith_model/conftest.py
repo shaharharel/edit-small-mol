@@ -17,7 +17,7 @@ import os
 import pytest
 
 TOKENIZER_DIR = os.environ.get(
-    'CF_CHEMDFM_TOKENIZER',
+    'SARSMITH_CHEMDFM_TOKENIZER',
     os.path.join(os.path.dirname(__file__), '..', '..',
                  'data', 'covf_v93_runs', '_tokenizer', 'ChemDFM-v2.0-14B'))
 
@@ -65,7 +65,7 @@ def tiny_model(tiny_model_factory):
 
 
 def make_record(**kw):
-    from covalentformer_model.tasks import Record
+    from sarsmith_model.tasks import Record
     base = dict(parent_smiles='CCOc1ccccc1', objective='improve selectivity over FGFR1',
                 hypothesis='the ortho methyl blocks the gatekeeper contact',
                 strategy='install a methyl ortho to the aniline nitrogen',

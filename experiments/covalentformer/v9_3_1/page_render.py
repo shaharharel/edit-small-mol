@@ -230,6 +230,20 @@ def _region_bounds(page, cap, blocks):
     return xa, xb, cy1, ylim, cap_full
 
 
+#: A figure CAPTION that announces measured data. The page-level test alone produced a false
+#: negative on doc_49806, whose Figure 2 -- "Structure and biological profile of initial discovery
+#: lead 4" -- holds four IC50 values that appear NOWHERE else in the paper, on a page classified
+#: `text` because it also carries 4,905 characters of prose. A figure does not have to sit on a
+#: raster-heavy page to hide the only copy of a number; it only has to BE raster. Matching the
+#: caption catches that, and it is the caption the authors wrote to say what the figure contains.
+_FIG_CAPTION_CARRIES_DATA = re.compile(
+    r'\b(biological|pharmacological|activity|potency|selectivity|inhibition|efficacy|'
+    r'dose[- ]response|concentration[- ]response|time[- ]cours|pharmacokinetic|exposure|'
+    r'biomarker|SAR|structure[-\s]activity)\b|\b(IC\s?50|EC\s?50|GI\s?50|K\s?[id]|'
+    r'Ki|Kd|pIC|MIC|%\s*inhibition)\b',
+    re.I)
+
+
 def figure_regions(path):
     """Figure captions with the profile of the page they sit on. -> [{figure, page, title, ...}].
 
@@ -258,8 +272,24 @@ def figure_regions(path):
                         'page_profile': {k: prof[k] for k in
                                          ('n_images', 'image_area_frac', 'n_drawings',
                                           'n_chars', 'loss_class')},
-                        'carries_values_risk': prof['loss_class'] in ('raster_heavy',
-                                                                     'vector_heavy'),
+                        # Two independent routes to the same warning, deliberately OR-ed.
+                        # page_risk: the whole page is raster/vector, so anything on it is at
+                        #   risk -- the original rule, unchanged.
+                        # caption_risk: this figure's own caption announces measured data AND
+                        #   the page carries image or drawing content for it to be printed in.
+                        #   Requiring the image/drawing keeps a purely textual caption from
+                        #   firing; dropping the page-level text test is the actual fix.
+                        'carries_values_risk': bool(
+                            prof['loss_class'] in ('raster_heavy', 'vector_heavy')
+                            or (_FIG_CAPTION_CARRIES_DATA.search(ln or '')
+                                and (prof['n_images'] or prof['n_drawings']))),
+                        'values_risk_basis': (
+                            'page_%s' % prof['loss_class']
+                            if prof['loss_class'] in ('raster_heavy', 'vector_heavy')
+                            else ('figure_caption_announces_data'
+                                  if (_FIG_CAPTION_CARRIES_DATA.search(ln or '')
+                                      and (prof['n_images'] or prof['n_drawings']))
+                                  else 'none')),
                     })
                     break
     finally:

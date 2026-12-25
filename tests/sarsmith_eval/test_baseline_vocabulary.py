@@ -12,8 +12,8 @@ import tempfile
 
 import pytest
 
-from src.covalentformer_eval.baselines.mine_transforms import mine
-from src.covalentformer_eval.baselines.vocabulary import (MAX_FRAGMENT_HEAVY_ATOMS, Transform,
+from src.sarsmith_eval.baselines.mine_transforms import mine
+from src.sarsmith_eval.baselines.vocabulary import (MAX_FRAGMENT_HEAVY_ATOMS, Transform,
                                                           TransformVocabulary,
                                                           VocabularyProvenance)
 
@@ -176,7 +176,7 @@ def test_applicable_finds_a_matching_transform_and_counts_sites():
 
 def test_both_dummy_spellings_parse():
     """ReplaceCore writes [1*]; the module constant is [*:1]. A mismatch is silent, so both work."""
-    from src.covalentformer_eval.baselines.vocabulary import normalise_dummy
+    from src.sarsmith_eval.baselines.vocabulary import normalise_dummy
     assert normalise_dummy("[1*]C") == "[*]C"
     assert normalise_dummy("[*:1]C") == "[*]C"
 
@@ -205,7 +205,7 @@ def test_an_empty_before_fragment_is_never_stored():
 
 def test_unparseable_fragments_are_not_counted_as_oversized():
     """Distinct failures need distinct counters; a 999 sentinel once hid our own broken output."""
-    from src.covalentformer_eval.baselines.mine_transforms import _heavy_atoms
+    from src.sarsmith_eval.baselines.mine_transforms import _heavy_atoms
     assert _heavy_atoms("cC") is None          # not a molecule on its own
     assert _heavy_atoms("") == 0
     assert _heavy_atoms("CCO") == 3
@@ -216,7 +216,7 @@ def test_an_identity_transform_is_never_stored():
 
     Real corpus mining produced one with 9 supporting pairs, so this is not hypothetical.
     """
-    from src.covalentformer_eval.baselines.mine_transforms import _mcs_fragments
+    from src.sarsmith_eval.baselines.mine_transforms import _mcs_fragments
     rows = [{"paper_id": "p", "parent_smiles": "C[C@H](O)c1ccc(Cl)cc1",
              "product_smiles": "C[C@@H](O)c1ccc(Cl)cc1"}]
     v = mine(rows, partition="provisional_development")

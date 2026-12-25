@@ -24,7 +24,7 @@ papers; grouping by doc would both split series and merge unrelated ones.
 
 STRATA
     covalent   >= COV_FRAC of members carry an electrophilic warhead. This is
-               the stratum the covalentformer claim actually needs.
+               the stratum the sarsmith claim actually needs.
     kinase     everything else on a protein-kinase target: the control that says
                whether any retrospective hit rate is specific to covalents.
 

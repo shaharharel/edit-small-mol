@@ -8,8 +8,8 @@ The refusal tests are therefore as load-bearing as the detection tests.
 """
 import pytest
 
-from covalentformer_eval.audit.polarity import Polarity, endpoint_polarity
-from covalentformer_eval.audit.silent_errors import (
+from sarsmith_eval.audit.polarity import Polarity, endpoint_polarity
+from sarsmith_eval.audit.silent_errors import (
     Verdict,
     audit_direction,
     audit_objective_met,

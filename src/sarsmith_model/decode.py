@@ -5,7 +5,7 @@ fields, or into an honest failure. There is no recovery tier, no scan-the-text-f
 fallback and no second chance: **a malformed output is a FAILED ATTEMPT**, recorded as such with
 a reason, and the raw generation is retained losslessly beside it.
 
-WHY NO FALLBACK TIERS HERE, when ``covalentformer_eval.baselines.lm.parsing`` has three. That
+WHY NO FALLBACK TIERS HERE, when ``sarsmith_eval.baselines.lm.parsing`` has three. That
 module parses baselines we did not train, which were never asked for this format and whose
 chemistry should not be scored as a formatting failure. These models are OURS and the format is
 supervised: emitting it is part of what the adapter learned, so a tiered rescue would measure the
@@ -434,7 +434,7 @@ def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck
     opinion, so an attempt this harness calls valid is exactly one the scorer will too. A second
     implementation here would drift and the accounting would stop reconciling with the report.
     """
-    from covalentformer_eval.molkey import accept_generated, mol_key
+    from sarsmith_eval.molkey import accept_generated, mol_key
 
     mk = accept_generated(raw or "")
     if not mk.ok:

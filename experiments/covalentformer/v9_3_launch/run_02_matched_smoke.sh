@@ -52,7 +52,7 @@ for CMP in M3-M:completion_fanout M3-R:target_repetition; do
   for samp in grouped row_uniform; do
     d=$R/s2_${task}_${samp}_s${STEPS}
     log "=== matched smoke: $task / $samp (steps $STEPS, accum $ACCUM, axis $axis) ==="
-    $PY -u -m covalentformer_model.cli train --records "$TRAIN" --run-dir "$d" \
+    $PY -u -m sarsmith_model.cli train --records "$TRAIN" --run-dir "$d" \
         --tasks "$task" --arms M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
         --sampler "$samp" --comparator-axis "$axis" --exclude-disconnected \
         --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 \

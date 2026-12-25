@@ -4,7 +4,7 @@ Retain the v2 dry_run inputs. If migrating manifests, translate the schedule exp
 from pathlib import Path
 import json
 import pytest
-from src.covalentformer_eval.cli import run
+from src.sarsmith_eval.cli import run
 
 @pytest.fixture
 def inputs():

@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import pytest
 
-from src.covalentformer_eval.baselines.mine_transforms import mine
-from src.covalentformer_eval.baselines.rules import (STATUS_INVALID, STATUS_NO_MATCH, STATUS_OK,
+from src.sarsmith_eval.baselines.mine_transforms import mine
+from src.sarsmith_eval.baselines.rules import (STATUS_INVALID, STATUS_NO_MATCH, STATUS_OK,
                                                      generate)
-from src.covalentformer_eval.baselines.vocabulary import (Transform, TransformVocabulary,
+from src.sarsmith_eval.baselines.vocabulary import (Transform, TransformVocabulary,
                                                           VocabularyProvenance)
 
 pytest.importorskip("rdkit")
@@ -70,7 +70,7 @@ def test_parent_copies_are_flagged_and_still_spend_budget():
 
 def test_parent_copy_detection_is_structural_not_textual():
     """Two spellings of one molecule are one copy; a string compare would miss it."""
-    from src.covalentformer_eval.baselines.rules import _same_molecule
+    from src.sarsmith_eval.baselines.rules import _same_molecule
     assert _same_molecule("C1=CC=CC=C1", "c1ccccc1")
     assert not _same_molecule("c1ccccc1", "Cc1ccccc1")
 
@@ -158,13 +158,13 @@ def test_products_never_contain_a_dummy_atom():
 
 def test_the_scaffold_survives_the_edit():
     """The ring the transform hangs off must still be there afterwards."""
-    from src.covalentformer_eval.baselines.rules import _apply
+    from src.sarsmith_eval.baselines.rules import _apply
     smi, reason = _apply("Cc1ccc(N)cc1", "[1*]C", "[1*]Cl", 0)
     assert smi == "Nc1ccc(Cl)cc1", (smi, reason)
 
 
 def test_an_identity_transform_reproduces_the_parent_exactly():
-    from src.covalentformer_eval.baselines.rules import _apply
+    from src.sarsmith_eval.baselines.rules import _apply
     smi, _ = _apply("Cc1ccc(N)cc1", "[1*]C", "[1*]C", 0)
     assert smi == "Cc1ccc(N)cc1"
 
@@ -175,7 +175,7 @@ def test_an_edit_that_consumes_the_molecule_is_rejected():
     A 20-heavy-atom parent came back as nitromethane, and "[1*]O >> [1*]C" as ethane. Both are
     valid molecules that would have counted toward validity, uniqueness and diversity.
     """
-    from src.covalentformer_eval.baselines.rules import _apply
+    from src.sarsmith_eval.baselines.rules import _apply
     smi, reason = _apply("CC(=O)Nc1ccc(S(N)(=O)=O)cc1", "[1*]C", "[1*][N+](=O)[O-]", 0)
     if smi is not None:
         from rdkit import Chem
@@ -185,7 +185,7 @@ def test_an_edit_that_consumes_the_molecule_is_rejected():
 
 
 def test_atom_conservation_accounting_is_right_for_a_good_edit():
-    from src.covalentformer_eval.baselines.rules import _apply, _heavy
+    from src.sarsmith_eval.baselines.rules import _apply, _heavy
     parent = "Cc1ccc(N)cc1"
     smi, reason = _apply(parent, "[1*]C", "[1*]Cl", 0)
     assert smi is not None, reason
@@ -193,7 +193,7 @@ def test_atom_conservation_accounting_is_right_for_a_good_edit():
 
 
 def test_fragment_heavy_count_excludes_the_dummy():
-    from src.covalentformer_eval.baselines.rules import _frag_heavy
+    from src.sarsmith_eval.baselines.rules import _frag_heavy
     assert _frag_heavy("[1*]C") == 1
     assert _frag_heavy("[1*]Cl") == 1
     assert _frag_heavy("[1*]c1ccccc1") == 6

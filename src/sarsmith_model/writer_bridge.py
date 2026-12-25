@@ -2,7 +2,7 @@
 
 WHICH ROUTE WAS TAKEN, as the execution order asks. Not a reimplementation: our attempts are
 converted into the EXISTING baseline prediction contract through
-``covalentformer_eval.baselines.writers.PredictionStream``, which is the same object every rule
+``sarsmith_eval.baselines.writers.PredictionStream``, which is the same object every rule
 baseline and every language-model baseline writes through. Nothing about the contract, the
 reconciliation or the scoring is re-expressed here.
 
@@ -156,7 +156,7 @@ def attempt_to_stream_row(a: Attempt) -> dict:
 
 def to_stream(run: GenerationRun, n_queries: int):
     """One ``PredictionStream`` per (method, condition, seed), filled and complete."""
-    from covalentformer_eval.baselines.writers import PredictionStream
+    from sarsmith_eval.baselines.writers import PredictionStream
 
     s = PredictionStream(run.method_id, run.checkpoint, run.condition_id, run.root_seed,
                          budget=run.budget, is_stand_in=run.is_stand_in,
@@ -333,7 +333,7 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
     time; shipping a half-filled reference block from the generator is how a reference set
     acquires a member nobody reviewed.
     """
-    from covalentformer_eval.baselines.writers import build_manifest, write_streams
+    from sarsmith_eval.baselines.writers import build_manifest, write_streams
 
     os.makedirs(cfg.out_dir, exist_ok=True)
     nq = len(queries)
@@ -503,8 +503,8 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
 
 def _reference_sets(manifest: dict):
     """The same join the scoring CLI performs, with the manifest's own keys."""
-    from covalentformer_eval.references.build import build_reference_sets, reference_query_id
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.references.build import build_reference_sets, reference_query_id
+    from sarsmith_eval.molkey import mol_key
 
     paper_key = manifest.get("reference_paper_key", "paper_id")
     goal_key = manifest.get("reference_goal_key")
@@ -562,9 +562,9 @@ def multi_reference_report(predictions_path: str, manifest: dict,
     reference set is ever singled out as the answer: there is no "shortest product" and no "most
     successful product" anywhere in this function.
     """
-    from covalentformer_eval.io.predictions import attempts_for_query, load_predictions
-    from covalentformer_eval.molkey import accept_generated, mol_key
-    from covalentformer_eval.stats.paired import clustered_bootstrap_ci, macro_by_cluster
+    from sarsmith_eval.io.predictions import attempts_for_query, load_predictions
+    from sarsmith_eval.molkey import accept_generated, mol_key
+    from sarsmith_eval.stats.paired import clustered_bootstrap_ci, macro_by_cluster
 
     preds = load_predictions(predictions_path)
     queries = manifest.get("queries") or {}
@@ -770,13 +770,13 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
           generation_manifest_path: Optional[str] = None) -> dict:
     """Produce the T1/T2 report at every prefix FROM A SINGLE STORED STREAM.
 
-    One generation run, one prediction file, three cuts. ``covalentformer_eval.cli.run`` already
+    One generation run, one prediction file, three cuts. ``sarsmith_eval.cli.run`` already
     rescores the same stream at each declared K -- ``AttemptStream.prefix(k)`` does the cutting
     and nothing is generated for a prefix -- so Hit@K is nested in K by construction. This entry
     point supplies the prefix grid and the multi-reference companion report; it does not
     reimplement any part of the scoring.
     """
-    from covalentformer_eval.cli import run as eval_run
+    from sarsmith_eval.cli import run as eval_run
 
     with open(manifest_path) as fh:
         manifest = json_load_strict(fh)
@@ -993,7 +993,7 @@ def prefix_stability(stream_a: Sequence[dict], stream_b: Sequence[dict], k: int)
 
 
 # ---------------------------------------------------------------------------------------------
-# CLI -- the shape `bin/covf` routes to
+# CLI -- the shape `bin/sars` routes to
 # ---------------------------------------------------------------------------------------------
 
 def _reference_manifest_from_config(cfg) -> str:
@@ -1024,7 +1024,7 @@ def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> d
 
     The whole SET is attached, never one chosen member.
     """
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
 
     refs = _reference_sets(manifest)
     n_rows = n_with_ref = 0
@@ -1068,25 +1068,25 @@ def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> d
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
-    """`bin/covf score CONFIG PREDICTIONS` and `bin/covf replay CONFIG RUN_DIR`."""
+    """`bin/sars score CONFIG PREDICTIONS` and `bin/sars replay CONFIG RUN_DIR`."""
     import argparse
     from .inference import load_config
 
     ap = argparse.ArgumentParser(
-        prog="python -m covalentformer_model.writer_bridge",
+        prog="python -m sarsmith_model.writer_bridge",
         description="Score a stored stream, or re-derive a shipped run's metrics.")
     sub = ap.add_subparsers(dest="op", required=True)
 
     p_sc = sub.add_parser("score", help="T1/T2 at every k from ONE stored stream")
-    p_sc.add_argument("--config", required=True, help="covf config JSON")
+    p_sc.add_argument("--config", required=True, help="sars config JSON")
     p_sc.add_argument("--predictions", required=True, help="predictions.jsonl to score")
     p_sc.add_argument("--manifest", help="reference manifest (overrides the config)")
     p_sc.add_argument("--generation-manifest", help="the run's manifest_skeleton.json")
     p_sc.add_argument("--out", help="output directory")
 
     p_rp = sub.add_parser("replay", help="re-derive a shipped run's metrics from its own files")
-    p_rp.add_argument("--config", required=True, help="covf config JSON")
-    p_rp.add_argument("--run", required=True, help="a run directory written by `covf infer`")
+    p_rp.add_argument("--config", required=True, help="sars config JSON")
+    p_rp.add_argument("--run", required=True, help="a run directory written by `sars infer`")
     p_rp.add_argument("--manifest", help="reference manifest (overrides the config)")
     p_rp.add_argument("--out", help="output directory (default: <run>/replay)")
 
@@ -1162,7 +1162,7 @@ if __name__ == "__main__":
 # two. Both are correct for their own panel, and a list copied between them is wrong for whichever
 # did not produce it. "The three impossible papers" was never a fact about the corpus.
 
-ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.accept_generated "
+ELIGIBILITY_RULE = ("a reference is recoverable iff sarsmith_eval.molkey.accept_generated "
                     "passes it; a query is eligible iff at least one of its references is "
                     "recoverable. Applied per artifact, never copied between artifacts.")
 
@@ -1192,7 +1192,7 @@ ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.a
 #:
 #: OPEN: the list's completeness is the residual risk. A fragment not on it is "unrecognised",
 #: which is NOT evidence of an extraction defect -- only the absence of a formulation explanation.
-from covalentformer_eval.scoring.cascade import FORMULATION_FRAGMENTS as _COUNTERIONS
+from sarsmith_eval.scoring.cascade import FORMULATION_FRAGMENTS as _COUNTERIONS
 
 
 def _heavy_atoms(frag: str) -> int:
@@ -1268,7 +1268,7 @@ def reference_eligibility(queries: Sequence[dict], *, ref_field: str = "referenc
     than a reason it does not matter -- paper_id passes every test writable today and breaks
     silently on the first paper carrying two queries.
     """
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
 
     per_query, excluded, n_salt, n_other = {}, [], 0, 0
     for q in queries:

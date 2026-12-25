@@ -1,4 +1,4 @@
-# MANIFEST — CovalentFormer evaluation review package v7
+# MANIFEST — SARsmith evaluation review package v7
 
 Date: 2026-12-24. Supersedes `CovalentFormer_evaluation_review_v6.zip` (2026-12-24),
 `..._v5.zip` (2026-12-24), `..._v4.zip` (2026-12-24),
@@ -18,12 +18,12 @@ thresholds stay provisional and stay labelled provisional until specificity vali
 ## 0a. THE EVALUATOR IS COMMITTED. HEAD IS THE EVALUATOR OF RECORD.
 
 **CORRECTED 2026-12-25.** This section previously stated that `git status --porcelain
-src/covalentformer_eval` returns `?? src/covalentformer_eval/` and that the evaluator is
+src/sarsmith_eval` returns `?? src/sarsmith_eval/` and that the evaluator is
 "untracked and has never been committed". **That is false and was false when it was written.**
 Measured now, from a clean process:
 
-* `git ls-files src/covalentformer_eval | wc -l` → **60 tracked files**.
-* `git status --porcelain src/covalentformer_eval` → **empty**.
+* `git ls-files src/sarsmith_eval | wc -l` → **60 tracked files**.
+* `git status --porcelain src/sarsmith_eval` → **empty**.
 * `bfdbd1ad7b0c57d67d31192625be0e3e84027a84` is a real commit: *"One method, one checkpoint —
   and only one copy of the rule"*.
 
@@ -35,9 +35,9 @@ Measured now, from a clean process:
 `bfdbd1ad` and HEAD:
 
 ```
-git diff --stat bfdbd1ad..HEAD -- src/covalentformer_eval/cli.py \
-    src/covalentformer_eval/io src/covalentformer_eval/report \
-    src/covalentformer_eval/scoring src/covalentformer_eval/generation
+git diff --stat bfdbd1ad..HEAD -- src/sarsmith_eval/cli.py \
+    src/sarsmith_eval/io src/sarsmith_eval/report \
+    src/sarsmith_eval/scoring src/sarsmith_eval/generation
 → (no output)
 ```
 
@@ -58,7 +58,7 @@ produced a number needs the scoring path pinned, not the whole tree.
 The deleted sentence routed a reviewer into exactly the failure mode the execution order forbids
 by name — *"Do not fix this by copying old v7 into HEAD"* — and which has already destroyed live
 baselines work in this project once. **Reconcile nothing. Overlay nothing.** If an older review
-ZIP disagrees with HEAD under `src/covalentformer_eval/`, HEAD wins, and the ZIP is a historical
+ZIP disagrees with HEAD under `src/sarsmith_eval/`, HEAD wins, and the ZIP is a historical
 artifact.
 
 ---
@@ -241,13 +241,13 @@ Run from the unpacked package root, `quris` environment, CPU only.
 
 | scope | command | result |
 |---|---|---|
-| full bundled suite | `python -m pytest tests/covalentformer_eval -q` | **853 passed, 10 skipped** |
+| full bundled suite | `python -m pytest tests/sarsmith_eval -q` | **853 passed, 10 skipped** |
 | reviewer's v4 file (byte-identical) | `python -m pytest -q test_covalentformer_v4_review.py` | **6 passed** |
-| reviewer's 7 (byte-identical) | `python -m pytest tests/covalentformer_eval/test_v2_cli_independent.py -q` | **7 passed** |
-| v3-review findings | `python -m pytest tests/covalentformer_eval/test_v4_review.py -q` | **30 passed** |
-| v4-review findings | `python -m pytest tests/covalentformer_eval/test_v5_review.py -q` | **69 passed** |
-| v5-review findings | `python -m pytest tests/covalentformer_eval/test_v6_review.py -q` | **21 passed** |
-| v7 prefix reporting | `python -m pytest tests/covalentformer_eval/test_v7_review.py -q` | **20 passed** |
+| reviewer's 7 (byte-identical) | `python -m pytest tests/sarsmith_eval/test_v2_cli_independent.py -q` | **7 passed** |
+| v3-review findings | `python -m pytest tests/sarsmith_eval/test_v4_review.py -q` | **30 passed** |
+| v4-review findings | `python -m pytest tests/sarsmith_eval/test_v5_review.py -q` | **69 passed** |
+| v5-review findings | `python -m pytest tests/sarsmith_eval/test_v6_review.py -q` | **21 passed** |
+| v7 prefix reporting | `python -m pytest tests/sarsmith_eval/test_v7_review.py -q` | **20 passed** |
 | prefixes exercised, not gated | `python bin/probe_prefixes_exercised.py` | T2 **[1, 3, 5]**, T5 **[1, 3, 5]**, exit **0** |
 | the same probe, v6 tree (recorded) | same command, run in an unpacked v6 package | T2 **[]**, T5 **[]**, exit **1** |
 | dry run, twice | `python bin/eval_dry_run.py --out A; ... --out B; diff -r A B` | empty |
@@ -271,7 +271,7 @@ model: every figure it checks is computed from fixtures.
 Both delivered reviewer files are byte-identical to what was handed over:
 
 ```
-diff <delivered>/test_covalentformer_v2_cli.py  tests/covalentformer_eval/test_v2_cli_independent.py
+diff <delivered>/test_covalentformer_v2_cli.py  tests/sarsmith_eval/test_v2_cli_independent.py
 diff <delivered>/test_covalentformer_v4_review.py  ./test_covalentformer_v4_review.py
 ```
 
@@ -383,7 +383,7 @@ falsification arm be outvoted by the arms it governs.
 
 ## 6. Enforced production schedules
 
-`src/covalentformer_eval/profiles.py`. These values close v4's open question: v4's
+`src/sarsmith_eval/profiles.py`. These values close v4's open question: v4's
 `cli.py::_prefix_budgets` was built to enforce membership in "the approved prefix budgets" and had
 nothing to enforce, because no grid was documented anywhere in the repository.
 
@@ -456,7 +456,7 @@ updated in the same change.
 
 ## 8. Assertions that changed, and what was preserved
 
-Two tests in `tests/covalentformer_eval/test_v4_review.py` were retargeted. Neither claim was
+Two tests in `tests/sarsmith_eval/test_v4_review.py` were retargeted. Neither claim was
 weakened; both were re-pointed at the structure the ruling created.
 
 1. `test_pocket_effects_are_computed_from_the_arm_predictions` — the pocket rows moved from T3 into

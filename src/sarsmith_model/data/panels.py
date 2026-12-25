@@ -58,7 +58,7 @@ from .loader import (D5K, ENGINES, Corpus, LoadError, attach_components, flag, m
 # ---------------------------------------------------------------------------------
 
 #: Columns that must never reach a rendered prompt.  Asserted by ``assert_prompt_clean``
-#: and by tests/covalentformer_model/test_panels.py.
+#: and by tests/sarsmith_model/test_panels.py.
 FORBIDDEN_IN_PROMPT = (
     'engine', 'paper_id', 'doi', 'title', 'journal', 'year', 'paper_note',
     'reading_uid', 'episode_uid', 'pair_uid', 'outcome_uid', 'hypothesis_uid',
@@ -1270,7 +1270,7 @@ def _is_recognised_counterion(frag_smiles: str, remover=None) -> bool:
     missed. That is why the RDKit fallback below is a *supplement* and not the rule.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    from sarsmith_eval.scoring.cascade import _is_formulation_fragment
     m = Chem.MolFromSmiles(frag_smiles)
     if m is None:
         return False
@@ -1345,7 +1345,7 @@ def reference_eligibility(products: Sequence[str], remover=None) -> dict:
     genuinely has no recoverable member keeps its honest 0.0, because that is a
     measurement. A rate computed from an empty denominator is not.
     """
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
     rem = remover or _salt_remover()
     recoverable, excluded = [], []
     for s in products:
@@ -1534,7 +1534,7 @@ def dev_query_inputs(dev: dict) -> dict:
         'derived_from': 'DEV_QUERIES.json',
         'source_sha256': source_stamp(dev),
         'stamp_convention': STAMP_CONVENTION,
-        'verify_with': ('covalentformer_model.data.panels.verify_source_stamp(dev, this) '
+        'verify_with': ('sarsmith_model.data.panels.verify_source_stamp(dev, this) '
                         '-- do not reimplement the hash'),
         'THIS_FILE_IS_NOT_AN_INPUT': (
             'This JSON is the MANIFEST: provenance, the field contract and the stamp. It '
@@ -1594,7 +1594,7 @@ def connectivity_report(ann: pd.DataFrame, rows: Sequence[int]) -> dict:
     is carried so the training owner can decide with the number in front of them rather
     than inheriting my judgement silently.
     """
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
     rem = _salt_remover()
     out = {'n_rows': len(rows), 'parent': {}, 'product': {}}
     tally = {'parent': Counter(), 'product': Counter()}
@@ -1794,7 +1794,7 @@ def dev_queries(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, str], 
             # so it is scorable and stays. Flagged because a model handed a salt and
             # scored against a desalted reference is being asked a different question.
             'parent_is_disconnected': not __import__(
-                'covalentformer_eval.molkey', fromlist=['x']
+                'sarsmith_eval.molkey', fromlist=['x']
             ).accept_generated(g.iloc[0]['parent_smiles']).ok,
         })
     queries.sort(key=lambda q: _stable_rank([q['query_id']], 'devq-order|%d' % seed)[0])
@@ -1975,8 +1975,8 @@ def onetomany_panel(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, st
 
 
 # ---------------------------------------------------------------------------------
-# config entry point:  bin/covf prepare CONFIG
-#   -> python -m covalentformer_model.data.panels --config CONFIG
+# config entry point:  bin/sars prepare CONFIG
+#   -> python -m sarsmith_model.data.panels --config CONFIG
 # ---------------------------------------------------------------------------------
 
 #: Keys this module reads out of the config's ``data`` section, with the value the
@@ -2003,10 +2003,10 @@ def _reject_constant(x):
 
 
 def load_config(path: str) -> dict:
-    """Read a covf config, refusing NaN/Infinity on the way in."""
+    """Read a sars config, refusing NaN/Infinity on the way in."""
     with open(path) as fh:
         cfg = json.load(fh, parse_constant=_reject_constant)
-    must(cfg.get('config_version') == 'covf/1',
+    must(cfg.get('config_version') == 'sars/1',
          'unexpected config_version %r' % cfg.get('config_version'))
     must('data' in cfg, 'config has no "data" section')
     return cfg
@@ -2041,9 +2041,9 @@ def main(argv=None) -> int:
     import argparse
     from . import cli as _cli
     ap = argparse.ArgumentParser(
-        prog='python -m covalentformer_model.data.panels',
-        description='Build/refresh the CovalentFormer v9.3 train+dev panels.')
-    ap.add_argument('--config', required=True, help='covf config JSON (config_version covf/1)')
+        prog='python -m sarsmith_model.data.panels',
+        description='Build/refresh the SARsmith v9.3 train+dev panels.')
+    ap.add_argument('--config', required=True, help='sars config JSON (config_version sars/1)')
     ap.add_argument('--fast', action='store_true',
                     help='skip the fanout + tokenizer pass')
     ap.add_argument('--check-only', action='store_true',

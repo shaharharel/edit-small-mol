@@ -55,10 +55,10 @@ def _package_root() -> Path:
     """Located, never assumed: the repository and an unpacked package sit at different depths."""
     here = Path(__file__).resolve()
     for cand in here.parents:
-        if (cand / "src" / "covalentformer_eval").is_dir():
+        if (cand / "src" / "sarsmith_eval").is_dir():
             return cand
     raise SystemExit(
-        f"cannot locate src/covalentformer_eval above {here}. Run this from the repository or "
+        f"cannot locate src/sarsmith_eval above {here}. Run this from the repository or "
         "from an unpacked review package.")
 
 
@@ -67,7 +67,7 @@ for entry in (str(ROOT), str(ROOT / "src")):
     if entry not in sys.path:
         sys.path.insert(0, entry)
 
-from src.covalentformer_eval.cli import run  # noqa: E402
+from src.sarsmith_eval.cli import run  # noqa: E402
 
 #: Nested, and every value at or below the shipped fixture's own budget of 5, so the grid is legal
 #: under the fixture profile and the probe measures reporting rather than tripping a budget gate.

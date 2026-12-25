@@ -1,4 +1,4 @@
-"""Molecular identity for the CovalentFormer v2 evaluation.
+"""Molecular identity for the SARsmith v2 evaluation.
 
 Spec §2, "Molecular key": pinned RDKit canonical isomeric structures after a documented common
 cleaning policy; preserve charge, stereo and isotopes; reject invalid, disconnected and empty

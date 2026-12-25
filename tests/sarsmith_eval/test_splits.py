@@ -16,12 +16,12 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.splits.assign import (  # noqa: E402
+from src.sarsmith_eval.splits.assign import (  # noqa: E402
     SEED,
     assign_split,
     verify_no_leakage,
 )
-from src.covalentformer_eval.splits.groups import (  # noqa: E402
+from src.sarsmith_eval.splits.groups import (  # noqa: E402
     build_group_graph,
     component_report,
 )
@@ -198,7 +198,7 @@ def test_a_nan_key_is_refused_rather_than_forming_a_clique():
     publications, 25.0% of the corpus, split dragged to 0.677/0.028/0.295."""
     import math
     import pytest
-    from covalentformer_eval.splits.groups import build_group_graph
+    from sarsmith_eval.splits.groups import build_group_graph
     rows = [row("p1", "A", "X"), row("p2", "B", "Y"), row("p3", "C", "Z")]
     for r in rows[1:]:
         r["parent_key"] = math.nan

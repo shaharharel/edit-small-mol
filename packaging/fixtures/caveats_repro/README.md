@@ -1,7 +1,7 @@
 # caveats-check reproduction (built by infer-owner, 2026-12-25)
 
 Five evidence roots for `packaging/verify_package.py`'s `caveats` check. Each is a real
-`report.json` + prediction stream produced by `covalentformer_model.writer_bridge.score`,
+`report.json` + prediction stream produced by `sarsmith_model.writer_bridge.score`,
 differing only in where the run-level statements live.
 
 Run each (the report must be written OUTSIDE the evidence root -- the verifier refuses

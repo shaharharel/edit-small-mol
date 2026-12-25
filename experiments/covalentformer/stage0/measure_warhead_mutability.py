@@ -23,7 +23,7 @@ from crem.crem import mutate_mol
 RDLogger.DisableLog('rdApp.*')
 
 # SAME ROOT AS build_steer_pairs.py:34. My first version derived it from __file__ two levels
-# up, which lands on covalentformer/ and made the pool glob match ZERO files -- pandas then
+# up, which lands on sarsmith/ and made the pool glob match ZERO files -- pandas then
 # raised 'No objects to concatenate', i.e. an empty pool crashing rather than silently scoring 0.
 ROOT = '/Users/shaharharel/Documents/github/edit-small-mol'
 DB = os.path.join(ROOT, 'data/crem_db/chembl33_sa2_f5.db')

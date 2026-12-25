@@ -1,7 +1,7 @@
 """Tests for the Section 6 T1-T5 report tables."""
 import json, os, tempfile
 import pytest
-from src.covalentformer_eval.report.tables import (
+from src.sarsmith_eval.report.tables import (
     REAL, FIXTURE, MIXED, NA_RENDER, PROVISIONAL_NOTE, ReportError, Table,
     fmt, rate_cell, t0_per_query, t1_generation_quality, t2_literature_recovery,
     t3_reasoning, t4_historical_programmes, t5_mol1, render_report, write_report,

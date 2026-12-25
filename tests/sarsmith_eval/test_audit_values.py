@@ -9,7 +9,7 @@ import math
 
 import pytest
 
-from covalentformer_eval.audit.values import Measurement, parse_measurement, to_nanomolar
+from sarsmith_eval.audit.values import Measurement, parse_measurement, to_nanomolar
 
 
 class TestPlainNumbers:
@@ -191,7 +191,7 @@ class TestSharedExponent:
         assert m.value == pytest.approx(1.2e-6)
 
     def test_shared_exponent_comparison_is_not_inverted(self):
-        from covalentformer_eval.audit.silent_errors import Verdict, audit_direction
+        from sarsmith_eval.audit.silent_errors import Verdict, audit_direction
         a = audit_direction("1.2 ± 0.1 × 10⁻⁶",
                             "5.2 ± 0.4 × 10⁻⁷", "decrease")
         assert a.verdict is Verdict.AGREES

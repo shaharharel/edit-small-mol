@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, "src")
 
-from covalentformer_eval.baselines import ids   # noqa: E402
+from sarsmith_eval.baselines import ids   # noqa: E402
 
 
 # The two peptides that actually collided on the live partition. Kept verbatim rather than

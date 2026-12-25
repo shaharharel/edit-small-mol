@@ -99,7 +99,7 @@ def save_trainer_state(out_dir: str, model, optimizer, scheduler, step: int,
                 'scaler': scaler.state_dict() if scaler is not None else None,
                 'rng': _rng_states()}, state_path)
 
-    meta = {'format': 'covalentformer.trainer/1',
+    meta = {'format': 'sarsmith.trainer/1',
             'step': int(step),
             'adapter_name': adapter_name,
             'template_id': template_id,
@@ -140,7 +140,7 @@ def load_trainer_state(ckpt_dir: str, model, adapter_name: str, optimizer=None,
 
     with open(os.path.join(ckpt_dir, 'meta.json')) as fh:
         meta = json.load(fh)
-    if meta.get('format') != 'covalentformer.trainer/1':
+    if meta.get('format') != 'sarsmith.trainer/1':
         raise ValueError('unrecognized trainer state format %r' % meta.get('format'))
     if expect_template_id is not None and meta['template_id'] != expect_template_id:
         raise ValueError('refusing to resume: template changed (%r -> %r)'

@@ -182,7 +182,7 @@ def _planar_fn():
     if _P2D:
         return _P2D[0]
     import importlib.util
-    # FOUR levels: stage0 -> covalentformer -> experiments -> edit-small-mol. Three lands on
+    # FOUR levels: stage0 -> sarsmith -> experiments -> edit-small-mol. Three lands on
     # experiments/ and silently finds nothing -- the same off-by-one that broke the PRIOR path.
     root = os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.dirname(os.path.abspath(__file__)))))

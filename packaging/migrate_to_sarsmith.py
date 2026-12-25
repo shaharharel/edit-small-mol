@@ -9,8 +9,8 @@ that leaves debris. So the mapping is encoded here, dry-run by default.
     python packaging/migrate_to_sarsmith.py            # report, change nothing
     python packaging/migrate_to_sarsmith.py --apply    # rewrite
 
-ORDER MATTERS and the order is longest-token-first. `covalentformer_model` must be rewritten
-before `covalentformer`, or the shorter rule consumes the prefix and leaves `sarsmith_model`
+ORDER MATTERS and the order is longest-token-first. `sarsmith_model` must be rewritten
+before `sarsmith`, or the shorter rule consumes the prefix and leaves `sarsmith_model`
 spelled `sarsmith` + `_model` by two passes instead of one -- which happens to produce the
 same text here, and would not if either target changed. Relying on that coincidence is the
 kind of accident this project has been removing all day.
@@ -31,14 +31,27 @@ RULES = [
     (r'\bCovalentFormer\b', 'SARsmith'),
     (r'\bcovalentformer\b', 'sarsmith'),
     (r'\bCOVALENTFORMER\b', 'SARSMITH'),
-    # covf only as a WHOLE token. The word boundary alone is not enough: \bcovf\b does not
+    # sars only as a WHOLE token. The word boundary alone is not enough: \bcovf\b does not
     # match inside covft, but it DOES match covf_v93_panels, which is a preserved path and
     # is excluded below by name rather than by pattern.
     (r'\bcovf\b', 'sars'),
     (r'\bCF_', 'SARSMITH_'),
 ]
 
-# Never rewritten, checked before any rule runs. A line containing one of these is skipped
+# Never rewritten, checked before any rule runs.
+#
+# MEASURED DEFECT, left in place deliberately and documented rather than quietly fixed:
+# this skips the WHOLE LINE, so a line holding both a preserved literal and a name that
+# must change keeps both. Three such lines exist; two were real renames it dropped --
+# `covalentformer_model.cli` beside `covf_v93_panels` in RUN_CONFIG.md, and
+# `covalentformer_model.trainer` beside `covf_adapters` in GOAL_TO_TEST.tsv. Neither gate
+# saw them: evidence_untouched does not look outside data/, path_literals_resolve checks
+# that paths RESOLVE and `python -m covalentformer_model.cli` is not a path. They were
+# found by classifying every surviving old name by hand. A correct version masks the
+# preserved tokens, applies the rules, then unmasks; the coarse form shipped because the
+# blast radius was three lines and the fix is riskier than the miss on this corpus.
+#
+# A line containing one of these is skipped
 # entirely rather than partially rewritten: a half-rewritten line is worse than an
 # unrewritten one, because it looks deliberate.
 PRESERVED_TOKENS = (
@@ -57,7 +70,7 @@ PRESERVED_TOKENS = (
 #
 # packaging/STATUS.md is the same object in a different place: it is the methodological
 # record, and its entries QUOTE the old names as the history of what was written and when.
-# Rewriting "CovalentFormer" inside a dated finding does not rename a project, it edits a
+# Rewriting "SARsmith" inside a dated finding does not rename a project, it edits a
 # record of what someone said. Found by running this script and reading its own report --
 # 16 changed lines in my own ledger -- which is the only reason it is excluded.
 #
@@ -84,10 +97,10 @@ SKIP_SUFFIXES = ('.png', '.pdf', '.npz', '.ckpt', '.safetensors', '.bin', '.pt',
 # makes it evidence in the sense data/ is evidence, and the order's "preserve immutable
 # evidence, legacy paths, IDs" covers it. Content inside it is still rewritten.
 PATH_MOVES = [
-    ('src/covalentformer_model', 'src/sarsmith_model'),
-    ('src/covalentformer_eval', 'src/sarsmith_eval'),
-    ('tests/covalentformer_model', 'tests/sarsmith_model'),
-    ('tests/covalentformer_eval', 'tests/sarsmith_eval'),
+    ('src/sarsmith_model', 'src/sarsmith_model'),
+    ('src/sarsmith_eval', 'src/sarsmith_eval'),
+    ('tests/sarsmith_model', 'tests/sarsmith_model'),
+    ('tests/sarsmith_eval', 'tests/sarsmith_eval'),
 ]
 
 

@@ -7,7 +7,7 @@ identity. Each returns `Intent` (the design goal) and `Analogue` (a SMILES).
 
 | arm | note |
 |---|---|
-| **CovalentFormer v5** | epoch 1 only - step 2065/4130; training crashed entering epoch 2 |
+| **SARsmith v5** | epoch 1 only - step 2065/4130; training crashed entering epoch 2 |
 | **gpt-4o-2024-08-06** | identical prompt + a two-line format instruction, one call |
 | **gpt-5.4** | identical prompt + the same format instruction, one call |
 | **GOLD** | the v4 label: 3 independent reviewers, then a chair who could adopt, rewrite or reject |
@@ -24,7 +24,7 @@ identity. Each returns `Intent` (the design goal) and `Analogue` (a SMILES).
 - **Analogue:** `COc1ccc(NC(=O)C=C)cc1Nc2cc(ccn2)-c3nc(CCCO)[nH]c3-c4ccc(F)cc4`
 - label agreement: `resolved` &nbsp; category: `SCAFFOLD_SWAP`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Rebuild the cap at a low-burial, solvent-facing position, giving up a real H-bond to Met793 with no confirmed replacement.
 - **Analogue:** `C=CC(=O)Nc1cc(-c2c[nH]c3ncnc(Nc4ccc(O[C@H](C)c5ccccc5)c(Cl)c4)c23)ccc1C`
@@ -136,7 +136,7 @@ Task: propose an analogue.
 - **Analogue:** `C=CC(=O)Nc1ccc(OC)c(Nc2cc(-c3[nH]c(SCCOC)nc3-c3ccc(F)cc3)ccn2)c1`
 - label agreement: `resolved` &nbsp; category: `OTHER`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Trimmed a hydrophobic tail that made no H-bond, cutting cLogP by 1.7.
 - **Analogue:** `C=CC(=O)Nc1ccc(OC)c(Nc2cc(-c3[nH]c(C)c(C)c3)ccn2)c1`
@@ -237,7 +237,7 @@ Task: propose an analogue.
 - **Analogue:** `CN1CCC[C@H]1COc1nc2CN(CCc2c(n1)N1CCN(CC1)C(=O)C=C)c1cccc2ccccc12`
 - label agreement: `resolved` &nbsp; category: `VECTOR_REACH`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Replaces a deeply buried, non-H-bonding cap with a larger, more polar one, modelled to reach Arg68 and Glu63.
 - **Analogue:** `C=CC(=O)N1CCN(CC1)Cc2cccc(c23)cccc3`
@@ -332,7 +332,7 @@ Task: propose an analogue.
 - **Analogue:** `c1[nH]nc(c12)ccc(C)c2-c(c(Cl)c3)cc(c34)ncc5c4N6[C@@H](CO5)CN(CC6)C(=O)C=C`
 - label agreement: `resolved` &nbsp; category: `SCAFFOLD_SWAP`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Replaces a difluorophenyl group with a naphthylmethyl, modelled to reach Tyr96.
 - **Analogue:** `c1ccccc1N2CCN(CC2)C(=O)C=C[C@@H](Nc3ncnc4ccccc34)c3c(Cl)c(F)cc(c34)c4ccccc4`
@@ -426,7 +426,7 @@ Task: propose an analogue.
 - **Analogue:** `ClCC(=O)N1CCN(CC1)S(=O)(=O)c2ccc(Cl)cc2`
 - label agreement: `resolved` &nbsp; category: `OTHER`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Swaps the naphthylmethyl cap for a furanyl at a low-burial, solvent-facing position.
 - **Analogue:** `Cc1ccc(cc1)C(=O)N2CCN(CC2)C(=O)C=C`
@@ -509,7 +509,7 @@ Task: propose an analogue.
 - **Analogue:** `O=C[C@@H](C[C@@H]1CCNC1=O)NC(=O)[C@H](CC1CC1)NC(=O)OCc1cccc(F)c1`
 - label agreement: `resolved` &nbsp; category: `OTHER`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Replaces a deeply buried, non-H-bonding cap with a larger, more lipophilic one, modelled to reach Arg188/Tyr54.
 - **Analogue:** `O=C[C@@H](C[C@@H]1CCNC1=O)NC(=O)[C@H](CC1CC1)NC(=O)OCc1ccccc1`
@@ -606,7 +606,7 @@ Task: propose an analogue.
 - **Analogue:** `NC(=[NH2+])NCCC[C@H](NC(=O)[C@@H]1CCCN1C(=O)[C@H](N)Cc1ccccc1)C(=O)CCl`
 - label agreement: `resolved` &nbsp; category: `WARHEAD_TUNE`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Trims a bulky lipophilic tail that made no H-bond, cutting cLogP by 3.2.
 - **Analogue:** `CC(=O)N[C@H](Cc1ccccc1)C(=O)N1CCC[C@H]1C(=O)N[C@@H](CCCNC)B(O)O`
@@ -703,7 +703,7 @@ Task: propose an analogue.
 - **Analogue:** `c1ccccc1COC(=O)N[C@@H](CC(C)C)CN2C[C@H](C(=O)C2)NC(=O)[C@H](CC(C)C)NC(=O)OCc3ccncc3`
 - label agreement: `resolved` &nbsp; category: `OTHER`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Rebuild the core, giving up a real hinge H-bond to GLY66 and a modelled TRP26 contact, with no confirmed new contact.
 - **Analogue:** `c1ccccc1COC(=O)N[C@@H](CC(C)C)C(=O)N[C@@H]2CN(CC2=O)C(=O)[C@H](CC(C)C)NC(=O)c3ccc(F)cc3`
@@ -811,7 +811,7 @@ Task: propose an analogue.
 - **Analogue:** `[O-][N+](=O)c1ccc(cc1)OS(=O)(=O)/C=C/[C@H](CCc2ccccc2)NC(=O)[C@H](Cc3ccccc3)NC(=O)OCc4ccccc4`
 - label agreement: `ambiguous` &nbsp; category: `HYDROPHOBIC_CONTACT`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Replaces a solvent-exposed, non-H-bonding cap with a more lipophilic one, raising cLogP 2.24->3.02.
 - **Analogue:** `O=S(=O)(Cc1ccccc1)Oc1ccccc1C(=O)N[C@@H](Cc2ccccc2)C(=O)N[C@@H](CCc3ccccc3)\C=C\S(=O)(=O)Nc4ccccc4`
@@ -920,7 +920,7 @@ Task: propose an analogue.
 - **Analogue:** `CC(C)C[C@H](NC(=O)[C@@H](Cc1ccc(CN)cc1)NC(=O)[C@H](Cc1ccccc1)N=[N+]=[N-])C(=O)N[C@H](C=CS(C)(=O)=O)Cc1ccc(CN)cc1`
 - label agreement: `resolved` &nbsp; category: `SCAFFOLD_SWAP`
 
-### CovalentFormer v5 (epoch 1)
+### SARsmith v5 (epoch 1)
 
 - **Intent:** Replaces a deeply buried, non-H-bonding lipophilic cap with a more polar one, cutting cLogP by 2.2.
 - **Analogue:** `CC(C)C[C@H](NC(=O)OCc1ccccc1)C(=O)N[C@@H](CC(C)C)C(=O)N[C@@H](C[C@@H]1CCNC1)C(=O)C(=O)Nc1ccccc1`

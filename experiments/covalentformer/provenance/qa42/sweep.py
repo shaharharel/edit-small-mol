@@ -26,7 +26,7 @@ def run(a):
         return min(d,abs(180.0-d))
     except Exception: return np.nan
 if __name__=='__main__':
-    st=pd.read_csv('/Users/shaharharel/Documents/github/edit-small-mol/paper/reproducibility/metrics/planar_2d/covalentformer.csv')
+    st=pd.read_csv('/Users/shaharharel/Documents/github/edit-small-mol/paper/reproducibility/metrics/planar_2d/sarsmith.csv')
     ok=st[st.msg=='ok'].head(800)
     tgt=ok.planar_dev_deg.values.astype(float); smis=ok.smi.tolist()
     variants=[]

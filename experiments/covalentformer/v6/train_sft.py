@@ -72,6 +72,7 @@ run reports where it stopped instead of quietly appearing to have run straight t
 """
 import argparse
 import json
+import re
 import os
 import sys
 import time
@@ -214,7 +215,9 @@ class AlpacaSFT(Dataset):
     weight cannot fix it.
     """
 
-    def __init__(self, rows, tok, max_length, multiplicity=None):
+    def __init__(self, rows, tok, max_length, multiplicity=None, is_val=False):
+
+        self.is_val = is_val
         self.ex = []
         self.n_label_tokens = 0
         for r in rows:
@@ -235,11 +238,49 @@ class AlpacaSFT(Dataset):
             cut = comp.find(SMILES_MARK)
             n_reason = (len(tok(comp[:cut], add_special_tokens=False)['input_ids'])
                         if cut >= 0 else len(c_ids))
-            seg = ([0] * len(p_ids) + [1] * n_reason + [2] * (len(c_ids) - n_reason))
+            # A row carrying `bridge_char_start` has a computed structural sentence between the
+            # author's rationale and the SMILES line. It becomes segment 3, weighted 1.0, because
+            # it is unique per row and must not be scaled by the rationale's multiplicity.
+            bs = r.get('bridge_char_start')
+            if bs and cut >= 0 and 0 < bs < cut:
+                n_intent = len(tok(comp[:bs], add_special_tokens=False)['input_ids'])
+                n_intent = min(n_intent, n_reason)
+                seg = ([0] * len(p_ids) + [1] * n_intent + [3] * (n_reason - n_intent)
+                       + [2] * (len(c_ids) - n_reason))
+            else:
+                seg = ([0] * len(p_ids) + [1] * n_reason + [2] * (len(c_ids) - n_reason))
+            # --- SITE auxiliary ---------------------------------------------------------------
+            # Segment 4 = the `SITE: <motif>\n` prefix. Segment 5 = the tokens inside the
+            # rationale that spell that motif. Both are carved by TOKENISING PREFIXES, never by
+            # searching the token stream: a motif's tokenisation depends on the preceding
+            # character, so a token-level search lands a token or two out on some rows.
+            site_txt = (r.get('site_aux') or '').strip()
+            if comp.startswith('SITE:'):
+                nl = comp.find('\n')
+                if nl > 0:
+                    n_site = len(tok(comp[:nl + 1], add_special_tokens=False)['input_ids'])
+                    for j in range(len(p_ids), min(len(p_ids) + n_site, len(seg))):
+                        seg[j] = 4
+                    if site_txt:
+                        body = comp[nl + 1:]
+                        base = len(p_ids) + n_site
+                        for mot in [w.strip() for w in site_txt.split(',') if w.strip()]:
+                            for m in re.finditer(r'\b' + re.escape(mot) + r's?\b', body, re.I):
+                                a0 = len(tok(body[:m.start()], add_special_tokens=False)['input_ids'])
+                                a1 = len(tok(body[:m.end()], add_special_tokens=False)['input_ids'])
+                                for j in range(base + a0, min(base + a1, len(seg))):
+                                    if seg[j] == 1:
+                                        seg[j] = 5
             k = (multiplicity or {}).get(r.get('sentence'), 1)
+            # A per-row rationale weight, used by --reason-weight row. `is_val` forces it to 1.0:
+            # masking the measurement instead of the supervision would make this arm's eval_loss
+            # a different functional from every other arm's.
+            rw = 1.0 if self.is_val else float(r.get('reason_w', 1.0))
             self.ex.append({'input_ids': ids,
                             'labels': [-100] * len(p_ids) + c_ids,
-                            'seg': seg, 'k': k, 'pair': r['pair']})
+                            'seg': seg, 'k': k, 'rw': rw, 'pair': r['pair'],
+                            'gid': r.get('mref_gid', r['pair']),
+                            'is_recorded': bool(r.get('mref_is_recorded', True))})
 
     def __len__(self):
         return len(self.ex)
@@ -247,25 +288,61 @@ class AlpacaSFT(Dataset):
     def __getitem__(self, i):
         e = self.ex[i]
         return {'input_ids': e['input_ids'], 'labels': e['labels'],
-                'seg': e['seg'], 'k': e['k']}
+                'seg': e['seg'], 'k': e['k'], 'rw': e.get('rw', 1.0),
+                'gid': e.get('gid'), 'is_recorded': e.get('is_recorded', True)}
+
+
+class GroupedSFT(Dataset):
+    """One item = one multi-reference group, so min-over-references sees all of them at once."""
+
+    def __init__(self, base, max_refs=4):
+        self.base = base
+        self.groups = []
+        by = {}
+        for i, e in enumerate(base.ex):
+            by.setdefault(e.get('gid'), []).append(i)
+        for gid, idxs in by.items():
+            # keep the recorded reference first, then alternatives, then cap
+            idxs = sorted(idxs, key=lambda i: 0 if base.ex[i].get('is_recorded') else 1)
+            self.groups.append(idxs[:max_refs])
+        self.n_label_tokens = base.n_label_tokens
+
+    def __len__(self):
+        return len(self.groups)
+
+    def __getitem__(self, i):
+        return [self.base[j] for j in self.groups[i]]
 
 
 def collate(batch, pad_id=None):
     # Read PAD_ID at call time. A default argument would bind the Llama value at import, before
     # set_special_ids() has had a chance to switch vocabularies.
     pad_id = PAD_ID if pad_id is None else pad_id
+    # GroupedSFT yields a LIST per item; flatten so a group's references share one forward pass
+    flat = []
+    for b in batch:
+        flat.extend(b) if isinstance(b, list) else flat.append(b)
+    batch = flat
     n = max(len(b['input_ids']) for b in batch)
-    ids, lab, att, seg, kk = [], [], [], [], []
+    ids, lab, att, seg, kk, rww = [], [], [], [], [], []
     for b in batch:
         k = n - len(b['input_ids'])
         ids.append(b['input_ids'] + [pad_id] * k)
         lab.append(b['labels'] + [-100] * k)
         seg.append(b.get('seg', [0] * len(b['input_ids'])) + [0] * k)
+        rww.append(float(b.get('rw', 1.0)))
         kk.append(float(b.get('k', 1)))
         att.append([1] * len(b['input_ids']) + [0] * k)
+    # group ids are mapped to contiguous ints so compute_loss can scatter-reduce over them
+    gids = [b.get('gid') for b in batch]
+    uniq = {g: i for i, g in enumerate(dict.fromkeys(gids))}
     return {'input_ids': torch.tensor(ids), 'labels': torch.tensor(lab),
             'attention_mask': torch.tensor(att), 'seg': torch.tensor(seg),
-            'k': torch.tensor(kk)}
+            'rw': torch.tensor(rww),
+            'k': torch.tensor(kk),
+            'gid': torch.tensor([uniq[g] for g in gids]),
+            'is_recorded': torch.tensor([1.0 if b.get('is_recorded', True) else 0.0
+                                         for b in batch])}
 
 
 def build_tokenizer(model_path, model_name=None):
@@ -376,7 +453,8 @@ def main():
                          'so 10 epochs is a 21-hour run to produce ten checkpoints of which the '
                          'last few are deep into memorisation (train_loss hit 0.278 by epoch 10 '
                          'on the 656-row arm).')
-    ap.add_argument('--select', default='val_loss', choices=['val_loss', 'keep_all'],
+    ap.add_argument('--select', default='val_loss',
+                    choices=['val_loss', 'keep_all', 'smiles_loss'],
                     help='val_loss = early-stop on eval_loss and keep the best checkpoint (the '
                          'default every published arm was trained with). keep_all = run all '
                          'epochs, keep every epoch checkpoint, select nothing. Use keep_all on '
@@ -412,7 +490,25 @@ def main():
                          'save points to be a superset of the eval points.')
     # ---- the literature-corpus arms. Each one answers a measured defect; defaults are OFF so
     # every earlier run reproduces from this same script.
-    ap.add_argument('--reason-weight', dest='reason_weight', choices=['none', 'inv_k'],
+    ap.add_argument('--mref', action='store_true',
+                    help='multi-reference loss: score each row against the BEST of its input\'s '
+                         'valid rationales instead of the one it recorded. Requires a corpus '
+                         'built with mref_gid / mref_is_recorded fields.')
+    ap.add_argument('--mref-max-refs', dest='mref_max_refs', type=int, default=4,
+                    help='cap references per group (default 4). A v6 group can hold 18, and 18 '
+                         'sequences of 2816 tokens in one forward OOMs a 40GB A100 on a 14B '
+                         'model. The recorded reference is always kept first.')
+    ap.add_argument('--mref-tau', dest='mref_tau', type=float, default=0.0,
+                    help='0 = hard min over references (default). >0 = soft-min at this '
+                         'temperature, which keeps gradient on every reference and is less prone '
+                         'to collapsing onto one easy one.')
+    ap.add_argument('--site-weight', dest='site_weight', type=float, default=1.0,
+                    help='loss weight on the SITE: prefix tokens (segment 4). >1 optimises the '
+                         'predicted site of change harder than the rest of the completion.')
+    ap.add_argument('--site-echo-weight', dest='site_echo_weight', type=float, default=1.0,
+                    help='loss weight on the rationale tokens that SPELL the predicted site '
+                         '(segment 5). >1 penalises a rationale that ignores its own site.')
+    ap.add_argument('--reason-weight', dest='reason_weight', choices=['none', 'inv_k', 'row'],
                     default='none',
                     help='inv_k scales a row\'s RATIONALE tokens by 1/k, k = how many training '
                          'rows share that rationale. The literature corpus has k = 7.73 on average '
@@ -430,6 +526,13 @@ def main():
                          '(step 201 of a 242-step warmup), so the minimum they name is censored: '
                          'it is somewhere in (0, 201] and a 201-step grid cannot tell 60 from 200.')
     ap.add_argument('--lr', type=float, default=None, help='override CFG lr (default 1e-4)')
+    ap.add_argument('--grad-accum', dest='grad_accum', type=int, default=None,
+                    help='override CFG grad_accum (default 8, i.e. an effective batch of 8). '
+                         'Every literature arm so far stops between 0.70 and 1.02 epochs, and an '
+                         'effective batch of 8 at lr 1e-4 is an aggressive setting for a target '
+                         'whose prose is largely unpredictable: the model fits the style, starts '
+                         'memorising, and val loss turns. A larger batch gives a smoother gradient '
+                         'and fewer, better-estimated steps per epoch.')
     ap.add_argument('--lora-r', dest='lora_r', type=int, default=None,
                     help='override LoRA rank; lora_alpha follows at 2r so the alpha/r ratio, '
                          'which is the effective scale, is held fixed')
@@ -442,6 +545,12 @@ def main():
                          'scratch instead of mid-epoch, which for an 805-step arm is cheaper than '
                          'the disk. The eval CURVE is unaffected: log_history accumulates in '
                          'whichever checkpoint survives.')
+    ap.add_argument('--lr-scheduler', dest='lr_scheduler', default=None,
+                    choices=['cosine', 'constant', 'constant_with_warmup', 'linear'],
+                    help='override the cosine schedule pinned in CFG. Cosine drove the LR to '
+                         '1.16e-07 by step 840 of 857, so the last third of a run barely '
+                         'trains and duration cannot be separated from decay. '
+                         'constant_with_warmup holds the rate flat.')
     ap.add_argument('--warmup-steps', dest='warmup_steps', type=int, default=0,
                     help='absolute warmup, overriding warmup_ratio. The ratio is taken against the '
                          'CONFIGURED schedule, so a run configured for 10 epochs and stopped at 2 '
@@ -470,16 +579,131 @@ def main():
         early stopping selects on is left exactly as it was.
         """
 
-        seg_cfg = {'reason_w': 1.0, 'smiles_w': 1.0, 'inv_k': False}
+        seg_cfg = {'reason_w': 1.0, 'smiles_w': 1.0, 'inv_k': False, 'row': False}
 
         def __init__(self, *args, **kw):
             super().__init__(*args, **kw)
-            self._seg = [0.0, 0, 0.0, 0]   # reason nll, reason n, smiles nll, smiles n
+            # reason nll/n, smiles nll/n, bridge nll/n
+            self._seg = [0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0]
+            # multi-reference diagnostics: best-worst spread, and recorded-only nll
+            self._mref = [0.0, 0, 0.0, 0]
 
         def compute_loss(self, model, inputs, return_outputs=False, **kw):
             seg = inputs.pop('seg')
             kvec = inputs.pop('k')
+            rwvec = inputs.pop('rw')
+            gid = inputs.pop('gid', None)
+            isrec = inputs.pop('is_recorded', None)
             labels = inputs.pop('labels')
+
+            # --- MARGINAL LIKELIHOOD (tau > 0): use every reference, weighted ---------
+            # Scores the group without gradients to get softmax weights, then does one
+            # weighted forward/backward per reference. Exact gradient of -log sum_j P(y_j|x).
+            if (bool(self.seg_cfg.get('mref', False))
+                    and gid is not None
+                    and float(self.seg_cfg.get('mref_tau', 0.0) or 0.0) > 0.0
+                    and model.training
+                    and int(gid.max().item()) + 1 < gid.numel()):
+                tau = float(self.seg_cfg['mref_tau'])
+                nrow = labels.shape[0]
+                with torch.no_grad():
+                    per = []
+                    for i in range(nrow):
+                        one = {k: (v[i:i + 1] if torch.is_tensor(v)
+                                   and v.shape[0] == nrow else v)
+                               for k, v in inputs.items()}
+                        lg = model(**one).logits[:, :-1]
+                        t1 = labels[i:i + 1, 1:]
+                        m1 = t1.ne(-100)
+                        ce = torch.nn.functional.cross_entropy(
+                            lg.reshape(-1, lg.shape[-1]).float(),
+                            t1.reshape(-1).clamp(min=0),
+                            reduction='none').view(t1.shape)
+                        per.append(((ce * m1).sum() / m1.sum().clamp(min=1)).item())
+                        del lg, ce
+                    pt = torch.tensor(per, device=labels.device)
+                    # weights are softmax(-loss/tau) WITHIN each group, and sum to 1 per group
+                    w = torch.zeros_like(pt)
+                    for g in range(int(gid.max().item()) + 1):
+                        idx = (gid == g).nonzero(as_tuple=True)[0]
+                        if idx.numel():
+                            w[idx] = torch.softmax(-pt[idx] / tau, dim=0)
+                    ngroup = int(gid.max().item()) + 1
+                total = torch.zeros((), device=labels.device)
+                for i in range(nrow):
+                    if float(w[i]) < 1e-4:
+                        continue            # negligible weight, skip the forward entirely
+                    one = {k: (v[i:i + 1] if torch.is_tensor(v)
+                               and v.shape[0] == nrow else v)
+                           for k, v in inputs.items()}
+                    lg = model(**one).logits[:, :-1]
+                    t1 = labels[i:i + 1, 1:]
+                    m1 = t1.ne(-100)
+                    ce = torch.nn.functional.cross_entropy(
+                        lg.reshape(-1, lg.shape[-1]).float(),
+                        t1.reshape(-1).clamp(min=0),
+                        reduction='none').view(t1.shape)
+                    li = (ce * m1).sum() / m1.sum().clamp(min=1)
+                    # mean over GROUPS, so the scale matches a one-row-per-group step
+                    total = total + (w[i].detach() * li) / max(1, ngroup)
+                with torch.no_grad():
+                    wmax, wperp = [], []
+                    for g in range(ngroup):
+                        idx = (gid == g).nonzero(as_tuple=True)[0]
+                        if idx.numel() < 2:
+                            continue
+                        wi = w[idx].clamp(min=1e-12)
+                        wmax.append(float(wi.max()))
+                        ent = float(-(wi * wi.log()).sum())
+                        wperp.append(float(torch.exp(torch.tensor(ent))))
+                self.log({'mref_marginal_groups': float(ngroup),
+                          'mref_w_max': (sum(wmax) / len(wmax)) if wmax else 1.0,
+                          'mref_w_perp': (sum(wperp) / len(wperp)) if wperp else 1.0,
+                          'mref_multi_groups': float(len(wmax))})
+                return (total, None) if return_outputs else total
+
+            # --- two-pass hard min -------------------------------------------------------
+            # For a hard min the gradient flows only through the argmin reference, so score the
+            # group without gradients first and then recompute just the winner. Exact, and it
+            # keeps peak memory at roughly one training sequence instead of k.
+            if (bool(self.seg_cfg.get('mref', False))
+                    and gid is not None
+                    and float(self.seg_cfg.get('mref_tau', 0.0) or 0.0) == 0.0
+                    and model.training
+                    and int(gid.max().item()) + 1 < gid.numel()):
+                with torch.no_grad():
+                    # one row per forward: scoring the whole group at once and taking
+                    # log_softmax over k x L x vocab in float32 was itself the OOM.
+                    pr = []
+                    for i in range(labels.shape[0]):
+                        one = {k: (v[i:i + 1] if torch.is_tensor(v)
+                                   and v.shape[0] == labels.shape[0] else v)
+                               for k, v in inputs.items()}
+                        lg = model(**one).logits[:, :-1]
+                        t1 = labels[i:i + 1, 1:]
+                        m1 = t1.ne(-100)
+                        ce = torch.nn.functional.cross_entropy(
+                            lg.reshape(-1, lg.shape[-1]).float(),
+                            t1.reshape(-1).clamp(min=0),
+                            reduction='none').view(t1.shape)
+                        pr.append(((ce * m1).sum() / m1.sum().clamp(min=1)).item())
+                        del lg, ce
+                    per0 = torch.tensor(pr, device=labels.device)
+                keep = []
+                for g in range(int(gid.max().item()) + 1):
+                    idx = (gid == g).nonzero(as_tuple=True)[0]
+                    if idx.numel():
+                        keep.append(int(idx[per0[idx].argmin()].item()))
+                if keep:
+                    sel = torch.tensor(sorted(keep), device=labels.device)
+                    inputs = {k: (v[sel] if torch.is_tensor(v) and v.shape[0] == labels.shape[0]
+                                  else v) for k, v in inputs.items()}
+                    labels, seg = labels[sel], seg[sel]
+                    kvec, rwvec = kvec[sel], rwvec[sel]
+                    gid = torch.arange(sel.numel(), device=labels.device)
+                    if isrec is not None:
+                        isrec = isrec[sel]
+            # -----------------------------------------------------------------------------
             out = model(**inputs)
             logits = out.logits[:, :-1].float()
             tgt, sg = labels[:, 1:], seg[:, 1:]
@@ -487,30 +711,96 @@ def main():
             lp = torch.log_softmax(logits, dim=-1)
             nll = -lp.gather(2, tgt.clamp(min=0).unsqueeze(-1)).squeeze(-1)
             c = self.seg_cfg
-            rw = (1.0 / kvec.clamp(min=1.0)) if c['inv_k'] else torch.ones_like(kvec)
+            if c.get('row'):
+                rw = rwvec.to(kvec.dtype)
+            elif c['inv_k']:
+                rw = 1.0 / kvec.clamp(min=1.0)
+            else:
+                rw = torch.ones_like(kvec)
             rw = rw.to(nll.dtype) * c['reason_w']
             w = torch.where(sg == 1, rw[:, None].expand_as(nll),
                             torch.full_like(nll, float(c['smiles_w'])))
+            # the computed bridge trains at full weight whatever the rationale weighting is
+            w = torch.where(sg == 3, torch.ones_like(nll), w)
+            # SITE auxiliary: the prefix, and the rationale tokens that echo it
+            w = torch.where(sg == 4, torch.full_like(nll, float(c.get('site_w', 1.0))), w)
+            w = torch.where(sg == 5, torch.full_like(nll, float(c.get('site_echo_w', 1.0))), w)
             w = w * keep
-            loss = (nll * w).sum() / w.sum().clamp(min=1e-6)
+            mref = float(self.seg_cfg.get('mref_tau', 0.0) or 0.0) >= 0 \
+                and bool(self.seg_cfg.get('mref', False))
+            tau_cfg = float(self.seg_cfg.get('mref_tau', 0.0) or 0.0)
+            if mref and gid is not None:
+                # per-sequence, LENGTH-NORMALISED loss: min over summed nll would always pick the
+                # shortest reference, which is not the same as picking the best one.
+                num = (nll * w).sum(dim=1)
+                den = w.sum(dim=1).clamp(min=1e-6)
+                per = num / den
+                ng = int(gid.max().item()) + 1
+                tau = float(self.seg_cfg.get('mref_tau', 0.0) or 0.0)
+                big = torch.full((ng,), 1e9, dtype=per.dtype, device=per.device)
+                gmin = big.scatter_reduce(0, gid, per, reduce='amin', include_self=True)
+                if tau > 0:
+                    # soft-min: -tau * log sum_j exp(-per_j / tau), computed per group in a way
+                    # that keeps the gradient on every reference rather than only the argmin.
+                    ex = torch.exp(-(per - gmin[gid]) / tau)
+                    den_g = torch.zeros((ng,), dtype=per.dtype, device=per.device) \
+                        .scatter_add(0, gid, ex)
+                    red = gmin - tau * torch.log(den_g.clamp(min=1e-9))
+                else:
+                    red = gmin
+                red = red[torch.isfinite(red) & (red < 1e8)]
+                loss = red.mean() if red.numel() else (nll * w).sum() / w.sum().clamp(min=1e-6)
+                if not model.training:
+                    gmax = torch.full((ng,), -1e9, dtype=per.dtype, device=per.device) \
+                        .scatter_reduce(0, gid, per, reduce='amax', include_self=True)
+                    sel = (gmax - gmin)
+                    sel = sel[torch.isfinite(sel) & (sel.abs() < 1e8)]
+                    if sel.numel():
+                        self._mref[0] += float(sel.sum()); self._mref[1] += int(sel.numel())
+            else:
+                loss = (nll * w).sum() / w.sum().clamp(min=1e-6)
+            if not model.training and isrec is not None:
+                # the cross-arm number: plain nll against the RECORDED rationale only
+                m = keep & (seg[:, 1:] == 1) & (isrec[:, None].bool())
+                self._mref[2] += float((nll * m).sum()); self._mref[3] += int(m.sum())
             if not model.training:
-                for i, which in ((1, 0), (2, 2)):
+                for i, which in ((1, 0), (2, 2), (3, 4), (4, 6), (5, 8)):
                     m = keep & (sg == i)
                     self._seg[which] += float((nll * m).sum())
                     self._seg[which + 1] += int(m.sum())
             return (loss, out) if return_outputs else loss
 
         def evaluate(self, *args, **kw):
-            self._seg = [0.0, 0, 0.0, 0]
+            self._seg = [0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0, 0.0, 0]
+            self._mref = [0.0, 0, 0.0, 0]
             m = super().evaluate(*args, **kw)
-            r, rn, sm, sn = self._seg
+            r, rn, sm, sn, br, bn, st, stn, se, sen = self._seg
             pref = kw.get('metric_key_prefix', 'eval')
             if rn:
                 m['%s_reason_loss' % pref] = r / rn
             if sn:
                 m['%s_smiles_loss' % pref] = sm / sn
+            if bn:
+                m['%s_bridge_loss' % pref] = br / bn
+                m['%s_bridge_tokens' % pref] = bn
+            # the SITE auxiliary, reported so the new objective is measured and not just applied
+            if stn:
+                m['%s_site_loss' % pref] = st / stn
+                m['%s_site_tokens' % pref] = stn
+            if sen:
+                m['%s_siteecho_loss' % pref] = se / sen
+                m['%s_siteecho_tokens' % pref] = sen
+            if self._mref[1]:
+                # a collapse onto one easy reference shows up as this spread growing
+                m['%s_mref_spread' % pref] = self._mref[0] / self._mref[1]
+                m['%s_mref_groups' % pref] = self._mref[1]
+            if self._mref[3]:
+                # COMPARABLE ACROSS ARMS: nll against the recorded rationale, unweighted
+                m['%s_recorded_loss' % pref] = self._mref[2] / self._mref[3]
             m['%s_reason_tokens' % pref], m['%s_smiles_tokens' % pref] = rn, sn
-            self.log({k: v for k, v in m.items() if 'reason' in k or 'smiles' in k})
+            self.log({k: v for k, v in m.items()
+                      if 'reason' in k or 'smiles' in k or 'bridge' in k
+                      or 'site' in k or 'mref' in k or 'recorded' in k})
             return m
 
     from peft import LoraConfig, get_peft_model
@@ -537,6 +827,12 @@ def main():
     print('rationales: %d distinct over %d rows | multiplicity mean %.2f median %d max %d'
           % (len(mult), len(tr_rows), sum(_k) / max(1, len(_k)), _k[len(_k) // 2], _k[-1]))
     train_ds = AlpacaSFT(tr_rows, tok, max_len, multiplicity=mult)
+    if getattr(a, 'mref', False):
+        _n0 = len(train_ds)
+        train_ds = GroupedSFT(train_ds, max_refs=a.mref_max_refs)
+        print('[mref] %d rows -> %d groups, cap %d refs/group; val left ungrouped so '
+              'eval_recorded_loss stays comparable'
+              % (_n0, len(train_ds), a.mref_max_refs))
     if a.val_limit and len(va_rows) > a.val_limit:
         # deterministic stride, not the head: val is ordered by target, so the first N rows are
         # a handful of targets and the loss would track those rather than the split
@@ -544,7 +840,7 @@ def main():
         va_rows = [va_rows[int(i * step)] for i in range(a.val_limit)]
         # `tag` is built later in main(); printing it here crashed every launch
         print('val subsampled to %d rows for model selection' % len(va_rows))
-    val_ds = AlpacaSFT(va_rows, tok, max_len, multiplicity=mult)
+    val_ds = AlpacaSFT(va_rows, tok, max_len, multiplicity=mult, is_val=True)
     tag = '%s/%s/s%d' % (a.model, a.arm, a.seed)
     print('[%s] train %d  val %d  label tokens train=%d val=%d  (0 truncated by construction)'
           % (tag, len(train_ds), len(val_ds), train_ds.n_label_tokens, val_ds.n_label_tokens))
@@ -555,6 +851,8 @@ def main():
         model.enable_input_require_grads()
     if a.lr:
         CFG['lr'] = a.lr
+    if a.grad_accum:
+        CFG['grad_accum'] = a.grad_accum
     if a.lora_r:
         CFG['lora_r'], CFG['lora_alpha'] = a.lora_r, 2 * a.lora_r
     if a.init_adapter:
@@ -599,7 +897,7 @@ def main():
         per_device_eval_batch_size=CFG['per_device_batch'],
         gradient_accumulation_steps=CFG['grad_accum'],
         learning_rate=CFG['lr'],
-        lr_scheduler_type=CFG['lr_scheduler'],
+        lr_scheduler_type=(a.lr_scheduler or CFG['lr_scheduler']),
         warmup_ratio=CFG['warmup_ratio'] if not a.warmup_steps else 0.0,
         bf16=CFG['bf16'],
         logging_steps=20,
@@ -611,9 +909,13 @@ def main():
         # finer-grained, not rarer, so the checkpoints have to survive long enough to be scored by
         # generation rather than by loss. The supervisor strips optimizer state after scoring.
         save_total_limit=(a.save_total_limit if a.save_total_limit
-                          else (None if (stepwise or a.select != 'val_loss') else 2)),
-        load_best_model_at_end=a.select == 'val_loss',
-        metric_for_best_model='eval_loss',
+                          else (None if (stepwise or a.select == 'keep_all') else 2)),
+        load_best_model_at_end=a.select in ('val_loss', 'smiles_loss'),
+        # Selecting on the SMILES segment rather than the total. The total is dominated by
+        # rationale tokens -- 2.2 nats each against the SMILES line's 0.18, at roughly equal token
+        # counts -- so a prose term that saturates early ends training even if the molecule
+        # objective is still improving. This makes that testable rather than assumed.
+        metric_for_best_model=('eval_smiles_loss' if a.select == 'smiles_loss' else 'eval_loss'),
         greater_is_better=False,
         report_to=[],
         gradient_checkpointing=CFG['gradient_checkpointing'],
@@ -641,7 +943,12 @@ def main():
     if a.select == 'val_loss':
         tr_kwargs['callbacks'] = [EarlyStoppingCallback(early_stopping_patience=patience)]
     SegmentTrainer.seg_cfg = {'reason_w': 1.0, 'smiles_w': a.smiles_weight,
-                              'inv_k': a.reason_weight == 'inv_k'}
+                              'mref': a.mref,
+                              'mref_tau': a.mref_tau,
+                              'site_w': a.site_weight,
+                              'site_echo_w': a.site_echo_weight,
+                              'inv_k': a.reason_weight == 'inv_k',
+                              'row': a.reason_weight == 'row'}
     print('[%s] reason weight %s | smiles weight %.2f | eval every %s steps | warmup %s | lr %g '
           '| lora r %d' % (tag, a.reason_weight, a.smiles_weight, eval_steps,
                            a.warmup_steps or ('%.0f%%' % (100 * CFG['warmup_ratio'])),

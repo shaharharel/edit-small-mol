@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# covf -- the single configuration path for CovalentFormer v9.3 development runs.
+# sars -- the single configuration path for SARsmith v9.3 development runs.
 #
 # Every operation takes ONE config file and nothing else, so a run is reproducible
 # from the config plus the commit. There is no second place to set a value.
 #
-#   bin/covf prepare  CONFIG    build/refresh the train+dev panels and the manifest
-#   bin/covf test     [-k EXPR] the CPU test suite (no GPU, no corpus)
-#   bin/covf overfit  CONFIG    real-weight overfit gate on 8-16 records
-#   bin/covf train    CONFIG    LoRA training with checkpointing
-#   bin/covf resume   CONFIG CKPT   fresh-process resume from a checkpoint
-#   bin/covf infer    CONFIG    generation (M0/M1/M2/M3-R/M3-M or the M3 chain)
-#   bin/covf score    CONFIG PREDICTIONS   T1/T2 at k=1,10,50 from one stored stream
-#   bin/covf replay   CONFIG RUN_DIR       re-derive a shipped run's metrics
-#   bin/covf package  OUTDIR    stage the review archives and hash them
-#   bin/covf verify   CODE EVIDENCE REPORT  offline package verification
+#   bin/sars prepare  CONFIG    build/refresh the train+dev panels and the manifest
+#   bin/sars test     [-k EXPR] the CPU test suite (no GPU, no corpus)
+#   bin/sars overfit  CONFIG    real-weight overfit gate on 8-16 records
+#   bin/sars train    CONFIG    LoRA training with checkpointing
+#   bin/sars resume   CONFIG CKPT   fresh-process resume from a checkpoint
+#   bin/sars infer    CONFIG    generation (M0/M1/M2/M3-R/M3-M or the M3 chain)
+#   bin/sars score    CONFIG PREDICTIONS   T1/T2 at k=1,10,50 from one stored stream
+#   bin/sars replay   CONFIG RUN_DIR       re-derive a shipped run's metrics
+#   bin/sars package  OUTDIR    stage the review archives and hash them
+#   bin/sars verify   CODE EVIDENCE REPORT  offline package verification
 #
 # Config: JSON, see configs/covf_dev_smoke.json. Resolved values are echoed at the
 # start of every operation, so a log says what actually ran rather than what the
@@ -31,21 +31,21 @@ need()  { [ -n "${1:-}" ] || { echo "missing argument: $2" >&2; usage; }; }
 op="${1:-}"; shift || true
 case "$op" in
   prepare) need "${1:-}" CONFIG
-           exec "$PY" -m covalentformer_model.data.panels --config "$1" "${@:2}" ;;
-  test)    exec "$PY" -m pytest tests/covalentformer_model -q "$@" ;;
+           exec "$PY" -m sarsmith_model.data.panels --config "$1" "${@:2}" ;;
+  test)    exec "$PY" -m pytest tests/sarsmith_model -q "$@" ;;
   overfit) need "${1:-}" CONFIG
-           exec "$PY" -m covalentformer_model.cli overfit --config "$1" "${@:2}" ;;
+           exec "$PY" -m sarsmith_model.cli overfit --config "$1" "${@:2}" ;;
   train)   need "${1:-}" CONFIG
-           exec "$PY" -m covalentformer_model.cli train --config "$1" "${@:2}" ;;
+           exec "$PY" -m sarsmith_model.cli train --config "$1" "${@:2}" ;;
   resume)  need "${1:-}" CONFIG; need "${2:-}" CKPT
-           exec "$PY" -m covalentformer_model.cli train --config "$1" --resume "$2" "${@:3}" ;;
+           exec "$PY" -m sarsmith_model.cli train --config "$1" --resume "$2" "${@:3}" ;;
   infer)   need "${1:-}" CONFIG
-           exec "$PY" -m covalentformer_model.inference --config "$1" "${@:2}" ;;
+           exec "$PY" -m sarsmith_model.inference --config "$1" "${@:2}" ;;
   score)   need "${1:-}" CONFIG; need "${2:-}" PREDICTIONS
-           exec "$PY" -m covalentformer_model.writer_bridge score --config "$1" \
+           exec "$PY" -m sarsmith_model.writer_bridge score --config "$1" \
                       --predictions "$2" "${@:3}" ;;
   replay)  need "${1:-}" CONFIG; need "${2:-}" RUN_DIR
-           exec "$PY" -m covalentformer_model.writer_bridge replay --config "$1" \
+           exec "$PY" -m sarsmith_model.writer_bridge replay --config "$1" \
                       --run "$2" "${@:3}" ;;
   package) need "${1:-}" OUTDIR
            exec bash packaging/stage_archives.sh "$1" "${@:2}" ;;

@@ -1,4 +1,4 @@
-# CovalentFormer v6 — pocket-grounded hit→lead pairs from the PDB
+# SARsmith v6 — pocket-grounded hit→lead pairs from the PDB
 
 A matched-pair corpus mined from crystal structures, where both members of a pair were solved
 against the same protein, so every pair carries a real pocket. Not covalent-only: covalent bonds

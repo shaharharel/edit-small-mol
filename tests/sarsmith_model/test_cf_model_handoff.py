@@ -4,9 +4,9 @@ When refactoring, preserve each invariant at the corresponding public entry poin
 """
 import pytest
 import torch
-from covalentformer_model.tasks import Record, TASK_SPECS, eligible_tasks
-from covalentformer_model.masking import field_losses
-from covalentformer_model.sampling import GroupedSampler
+from sarsmith_model.tasks import Record, TASK_SPECS, eligible_tasks
+from sarsmith_model.masking import field_losses
+from sarsmith_model.sampling import GroupedSampler
 
 def row(product='CCN', **updates):
     kw=dict(parent_smiles='CCO',objective='goal',hypothesis='reason',strategy='plan',

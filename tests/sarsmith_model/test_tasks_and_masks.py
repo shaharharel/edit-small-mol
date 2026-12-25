@@ -7,11 +7,11 @@ boundary drift these tests exist to find.
 """
 import pytest
 
-from covalentformer_model.tasks import (COMPLETE_TASKS, PARTIAL_TASKS, TASK_SPECS,
+from sarsmith_model.tasks import (COMPLETE_TASKS, PARTIAL_TASKS, TASK_SPECS,
                                         FieldMissing, Record, eligible_tasks,
                                         render_completion, render_pocket, render_prompt_body)
-from covalentformer_model.masking import assert_round_trip, encode_example
-from covalentformer_model.sampling import GroupedSampler, prompt_group_key, row_uniform_order
+from sarsmith_model.masking import assert_round_trip, encode_example
+from sarsmith_model.sampling import GroupedSampler, prompt_group_key, row_uniform_order
 
 
 class CharTok:
@@ -187,7 +187,7 @@ def test_field_loss_is_zero_where_the_model_is_certain_and_masks_the_prompt():
     """Real torch, tiny tensors. Checks the causal shift is applied once and that a
     masked prompt contributes nothing -- the two ways a mask silently goes wrong."""
     torch = pytest.importorskip('torch')
-    from covalentformer_model.masking import field_losses
+    from sarsmith_model.masking import field_losses
     V, T = 7, 6
     labels = torch.tensor([[-100, -100, 3, 4, 5, 6]])     # first two are prompt
     logits = torch.full((1, T, V), -10.0)
@@ -217,5 +217,5 @@ def test_xy_warmup_carries_no_objective_and_stays_disabled_by_default():
     # Disabled by default, and its instruction is its own -- reusing M1's would imply a
     # goal the record does not carry.
     assert eligible_tasks(rec) == [] and eligible_tasks(rec, include_partial=True) == ['P-XY']
-    from covalentformer_model.tasks import INSTRUCTIONS
+    from sarsmith_model.tasks import INSTRUCTIONS
     assert INSTRUCTIONS['P-XY'] != INSTRUCTIONS['M1']

@@ -6,7 +6,7 @@ backends declare ``is_stand_in = True``, which forces every manifest built from 
 ``source: fixture``, so the stamp does not rely on anyone remembering to set it.
 
 What IS tested for real is the integration with the committed evaluator -- the actual
-``PredictionStream``, the actual ``covalentformer_eval.cli.run``, the actual reference-set join.
+``PredictionStream``, the actual ``sarsmith_eval.cli.run``, the actual reference-set join.
 The import locations and the revision are asserted from a fresh process rather than trusted from
 a filename, which is what the execution order asks for.
 """
@@ -18,12 +18,12 @@ import sys
 
 import pytest
 
-from covalentformer_model.inference import (Attempt, GenerationRun, METHODS, PromptRenderer,
+from sarsmith_model.inference import (Attempt, GenerationRun, METHODS, PromptRenderer,
                                            Query, RunConfig, SeedScriptedBackend,
                                            ST_PLAN_MALFORMED, ST_UNPARSEABLE_OUTPUT,
                                            ST_UNTAGGED_VALID_SMILES, accounting, infer,
                                            run_method)
-from covalentformer_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS_V93,
+from sarsmith_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS_V93,
                                                 NO_REFERENCE, PACKAGE_STATUS_FAILED_PLAN,
                                                 SINGLE_ANSWER,
                                                 assert_no_held_out_programme_in_prompts,
@@ -31,7 +31,7 @@ from covalentformer_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MA
                                                 merge_manifests, multi_reference_report,
                                                 prefix_stability, score, to_contract_status,
                                                 write_run)
-from covalentformer_eval.baselines.lm.decoding import STAND_IN_DECODING
+from sarsmith_eval.baselines.lm.decoding import STAND_IN_DECODING
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
 QUERIES = os.path.join(FIXTURES, "dev_queries.jsonl")
@@ -80,15 +80,15 @@ def test_the_evaluator_import_locations_are_what_we_think_from_a_fresh_process()
     root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
     out = subprocess.run(
         ["python", "-c",
-         "import covalentformer_eval.io.predictions as p, covalentformer_eval.cli as c, "
-         "covalentformer_eval.baselines.writers as w, covalentformer_eval.profiles as f;"
+         "import sarsmith_eval.io.predictions as p, sarsmith_eval.cli as c, "
+         "sarsmith_eval.baselines.writers as w, sarsmith_eval.profiles as f;"
          "print(p.__file__);print(c.__file__);print(w.__file__);print(f.__file__);"
          "print(hasattr(p,'assert_one_checkpoint_per_method'));print(hasattr(c,'run'))"],
         cwd=root, env=dict(os.environ, PYTHONPATH=os.path.join(root, "src")),
         capture_output=True, text=True, check=True)
     lines = out.stdout.strip().splitlines()
     for path in lines[:4]:
-        assert os.path.abspath(path).startswith(os.path.join(root, "src", "covalentformer_eval")), (
+        assert os.path.abspath(path).startswith(os.path.join(root, "src", "sarsmith_eval")), (
             f"the evaluator resolved to {path}, outside this checkout")
     assert lines[4] == "True", "assert_one_checkpoint_per_method is not where we import it from"
     assert lines[5] == "True"
@@ -113,11 +113,11 @@ def test_the_evaluator_import_locations_are_what_we_think_from_a_fresh_process()
 # ---------------------------------------------------------------------------------------------
 
 def test_every_native_status_we_emit_has_a_declared_mapping():
-    from covalentformer_model import inference as inf
+    from sarsmith_model import inference as inf
     emitted = {getattr(inf, n) for n in dir(inf) if n.startswith("ST_")}
     assert emitted == set(NATIVE_TO_CONTRACT_V93), (
         f"undeclared: {emitted - set(NATIVE_TO_CONTRACT_V93)}")
-    from covalentformer_eval.io.predictions import VALID_STATUS
+    from sarsmith_eval.io.predictions import VALID_STATUS
     assert set(NATIVE_TO_CONTRACT_V93.values()) <= VALID_STATUS
 
 
@@ -134,13 +134,13 @@ def test_the_lossy_mappings_say_what_they_cost():
 
 def test_a_structure_never_rides_on_a_non_ok_row(tmp_path):
     """The contract treats status as authoritative; the writer must not hand it a loophole."""
-    from covalentformer_model.inference import Attempt
+    from sarsmith_model.inference import Attempt
     a = Attempt(query_id="Q1", method_id="M1", checkpoint="ck", condition_id="c", seed=1,
                 attempt_index=0, status="unparseable_smiles",
                 product_smiles_raw="CCO", raw_text="<product>CCO</product>")
     row = attempt_to_stream_row(a)
     assert row["status"] == "invalid"
-    from covalentformer_eval.baselines.writers import PredictionStream
+    from sarsmith_eval.baselines.writers import PredictionStream
     s = PredictionStream("M1", "ck", "c", 1, budget=1)
     s.add(row)
     written = s._rows[0]
@@ -149,8 +149,8 @@ def test_a_structure_never_rides_on_a_non_ok_row(tmp_path):
 
 
 def test_an_evidence_field_on_an_attempt_is_refused(tmp_path):
-    from covalentformer_eval.baselines.writers import PredictionStream
-    from covalentformer_eval.io.predictions import PredictionContractError
+    from sarsmith_eval.baselines.writers import PredictionStream
+    from sarsmith_eval.io.predictions import PredictionContractError
     s = PredictionStream("M1", "ck", "c", 1, budget=1)
     with pytest.raises(PredictionContractError):
         s.add({"query_id": "Q1", "attempt_index": 0, "status": "ok",
@@ -270,7 +270,7 @@ def test_a_short_stream_is_refused_rather_than_padded(tmp_path):
     cfg = _cfg(tmp_path, methods=["M1"], out_dir=str(tmp_path / "short"))
     be = SeedScriptedBackend({"M1": PRODUCT_POOL})
     r = PromptRenderer(None, pocket_mode="none")
-    from covalentformer_model.inference import load_queries
+    from sarsmith_model.inference import load_queries
     qs = load_queries(QUERIES)
     run = run_method(be, qs, "M1", cfg, renderer=r, decoding=STAND_IN_DECODING)
     run.attempts.pop()                                          # simulate a lost attempt
@@ -321,7 +321,7 @@ def test_the_shipped_real_config_matches_the_production_profile():
     out to exactly the budget. Checked against the evaluator's own ``check_profile``, so a drift
     in either place fails here rather than at the end of a GPU run.
     """
-    from covalentformer_eval.profiles import PRODUCTION, check_profile
+    from sarsmith_eval.profiles import PRODUCTION, check_profile
     cfg = json.load(open(os.path.join(FIXTURES, "example_real_run_config.json")))
     assert cfg["budget"] == cfg["n_plans"] * cfg["n_products"] == 50
     assert cfg["source"] == "real"
@@ -481,7 +481,7 @@ def test_prefix_stability_fails_loudly_when_n_plans_changes(tmp_path):
 # ---------------------------------------------------------------------------------------------
 
 def test_the_per_method_checkpoint_map_is_one_checkpoint_per_method(written):
-    from covalentformer_eval.io.predictions import (assert_one_checkpoint_per_method,
+    from sarsmith_eval.io.predictions import (assert_one_checkpoint_per_method,
                                                     load_predictions)
     preds = load_predictions(written[0]["predictions_path"])
     ck = assert_one_checkpoint_per_method(preds)
@@ -500,7 +500,7 @@ def test_two_methods_on_different_checkpoints_is_accepted_one_method_on_two_is_n
     comparison. Averaging two checkpoints into ONE method's number attributes the result to
     neither model, and that is what must be refused.
     """
-    from covalentformer_eval.io.predictions import (MixedCheckpointError, assert_one_checkpoint_per_method,
+    from sarsmith_eval.io.predictions import (MixedCheckpointError, assert_one_checkpoint_per_method,
                                                     load_predictions)
     preds = load_predictions(written[0]["predictions_path"])
     assert_one_checkpoint_per_method(preds)                 # two methods, two checkpoints: fine
@@ -515,8 +515,8 @@ def test_two_methods_on_different_checkpoints_is_accepted_one_method_on_two_is_n
 
 def test_a_lost_attempt_reports_as_a_crashed_run_not_a_shorter_one(tmp_path):
     """Missing-attempt handling, explicitly: filled as error and RECORDED as filled."""
-    from covalentformer_eval.baselines.writers import PredictionStream
-    from covalentformer_model.inference import load_queries
+    from sarsmith_eval.baselines.writers import PredictionStream
+    from sarsmith_model.inference import load_queries
     cfg = _cfg(tmp_path, methods=["M1"], out_dir=str(tmp_path / "lost"))
     be = SeedScriptedBackend({"M1": PRODUCT_POOL})
     qs = load_queries(QUERIES)
@@ -525,7 +525,7 @@ def test_a_lost_attempt_reports_as_a_crashed_run_not_a_shorter_one(tmp_path):
     run.attempts = [a for a in run.attempts if a.attempt_index != 7]     # a preemption
     s = PredictionStream(run.method_id, run.checkpoint, run.condition_id, run.root_seed,
                          budget=run.budget, is_stand_in=True)
-    from covalentformer_model.writer_bridge import attempt_to_stream_row
+    from sarsmith_model.writer_bridge import attempt_to_stream_row
     for a in run.attempts:
         s.add(attempt_to_stream_row(a))
     assert s.missing() and all(v == [7] for v in s.missing().values())
@@ -747,7 +747,7 @@ def test_the_held_out_check_still_catches_a_real_leak():
 
 def test_an_all_empty_supplied_plan_set_reports_itself_as_vacuous():
     """rate_any_disclosure == 0.0 over nothing examinable is not 'no disclosure'."""
-    from covalentformer_model.decode import aggregate_disclosure, disclosure_report
+    from sarsmith_model.decode import aggregate_disclosure, disclosure_report
     parent, product = "CCOc1ccc(cc1)C(=O)Nc1ccccc1", "CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1"
     empty = aggregate_disclosure([disclosure_report(None, None, product, parent)
                                   for _ in range(4)])
@@ -798,7 +798,7 @@ def test_the_enriched_package_stream_carries_sets_and_canonical_keys(written, tm
     assert any(len(r.get("reference_set") or []) >= 2 for r in rows), (
         "the ambiguous queries must ship their whole set")
     # Canonical on both sides: anything claimed ok must be a key, not a raw spelling.
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
     for r in rows:
         if r["status"] == "ok" and r["smiles"]:
             assert accept_generated(r["smiles_raw"]).key == r["smiles"]
@@ -913,7 +913,7 @@ def test_no_method_gets_a_looser_parse_policy_than_the_learned_arms():
     case -- a missing tag fails under both policies -- but an asymmetric rule favouring the
     control is the kind the execution order warns about, so the shipped defaults are uniform.
     """
-    from covalentformer_model.inference import load_covf_config
+    from sarsmith_model.inference import load_covf_config
     for name in ("example_run_config.json", "example_real_run_config.json"):
         pol = json.load(open(os.path.join(FIXTURES, name))).get("parse_policy") or {}
         assert set(pol) <= {"_default"}, (
@@ -933,7 +933,7 @@ def test_no_method_gets_a_looser_parse_policy_than_the_learned_arms():
 
 def test_a_nan_in_a_query_file_is_refused_not_carried(tmp_path):
     """It loaded fine before this, and would have rendered the string 'nan' as the molecule."""
-    from covalentformer_model.inference import InferenceError, load_queries
+    from sarsmith_model.inference import InferenceError, load_queries
     good = json.loads(open(QUERIES).readline())
     bad = dict(good, query_id="Q_NAN", parent_smiles=float("nan"))
     p = tmp_path / "nan_queries.jsonl"
@@ -949,7 +949,7 @@ def test_a_nan_in_a_query_file_is_refused_not_carried(tmp_path):
 @pytest.mark.parametrize("value", [float("nan"), float("inf"), float("-inf")])
 def test_a_non_finite_value_cannot_be_written(value):
     """Refusing to emit matters as much as refusing to read: the file would be illegal JSON."""
-    from covalentformer_model.inference import json_dumps_strict
+    from sarsmith_model.inference import json_dumps_strict
     with pytest.raises(ValueError):
         json_dumps_strict({"rate": value})
     assert json_dumps_strict({"rate": 0.5}) == '{"rate": 0.5}'
@@ -957,7 +957,7 @@ def test_a_non_finite_value_cannot_be_written(value):
 
 def test_a_nan_in_a_config_is_refused(tmp_path):
     """Configs go through the same door."""
-    from covalentformer_model.inference import InferenceError, load_config
+    from sarsmith_model.inference import InferenceError, load_config
     p = tmp_path / "cfg.json"
     p.write_text('{"run_id": "x", "budget": NaN}')
     with pytest.raises(InferenceError):
@@ -1062,7 +1062,7 @@ def test_the_correctly_spelled_format_is_never_a_near_miss():
     If it did, every method would carry a near-miss count and the number would stop meaning
     anything -- the same way a check that passes on everything stops being a check.
     """
-    from covalentformer_model.decode import recoverable_despite_format
+    from sarsmith_model.decode import recoverable_despite_format
     S = "CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1"
     assert recoverable_despite_format(f"<product>{S}</product>", ("product",)) is None
     assert recoverable_despite_format(S, ("product",)) is None, (
@@ -1183,7 +1183,7 @@ def test_nothing_to_compare_cannot_impersonate_the_chains_instability_finding():
     is not prefix-stable across a change of n_plans. Two empty streams also returned False, so an
     absent comparison could impersonate that finding.
     """
-    from covalentformer_model.writer_bridge import prefix_stability
+    from sarsmith_model.writer_bridge import prefix_stability
 
     empty = prefix_stability([], [], 10)
     assert empty["stable"] is None and empty["comparable"] is False
@@ -1227,7 +1227,7 @@ def test_eligibility_is_keyed_on_the_query_not_the_paper():
     writable against that panel. A paper carrying one scoreable and one impossible query is where
     they diverge -- paper_id would exclude both, discarding a query that can be scored.
     """
-    from covalentformer_model.writer_bridge import reference_eligibility
+    from sarsmith_model.writer_bridge import reference_eligibility
     qs = [
         {"query_id": "q_ok", "paper_id": "doc_same", "reference_products": ["CCO"]},
         {"query_id": "q_bad", "paper_id": "doc_same", "reference_products": ["CCO.Cl"]},
@@ -1243,7 +1243,7 @@ def test_eligibility_is_keyed_on_the_query_not_the_paper():
 
 def test_both_salt_counts_are_reported_even_when_one_is_zero():
     """A category whose complement is never printed is how a real extraction defect becomes a salt."""
-    from covalentformer_model.writer_bridge import reference_eligibility
+    from sarsmith_model.writer_bridge import reference_eligibility
     r = reference_eligibility([
         {"query_id": "q1", "paper_id": "p", "reference_products": ["CCO.Cl", "CCN.[I-]"]},
     ])
@@ -1256,7 +1256,7 @@ def test_both_salt_counts_are_reported_even_when_one_is_zero():
 
 def test_an_unrecognised_fragment_is_not_called_an_extraction_defect():
     """The classifier cannot tell a bad extraction from a real multi-component species."""
-    from covalentformer_model.writer_bridge import classify_disconnected
+    from sarsmith_model.writer_bridge import classify_disconnected
     salt = classify_disconnected("CCOc1ccccc1.Cl")
     assert salt["counterion_only"] is True
 
@@ -1274,7 +1274,7 @@ def test_an_unrecognised_fragment_is_not_called_an_extraction_defect():
 
 def test_a_list_copied_between_artifacts_stops_the_run():
     """Exclusions are a function applied per artifact, never a list copied between them."""
-    from covalentformer_model.writer_bridge import BridgeError, assert_exclusions_match
+    from sarsmith_model.writer_bridge import BridgeError, assert_exclusions_match
     with pytest.raises(BridgeError, match="never a list copied between them"):
         assert_exclusions_match(["q_from_panel_A"], ["q_from_panel_B"], source="panel A (copied)")
     # The same artifact against itself agrees, or this is a guard nothing can pass.
@@ -1296,7 +1296,7 @@ def test_my_eligibility_agrees_with_the_published_panel_per_query():
     is the durable property: MY independent computation and THEIR published count agree for every
     query, which is the consistency check the exclusion design rests on.
     """
-    from covalentformer_eval.molkey import accept_generated
+    from sarsmith_eval.molkey import accept_generated
     d = json.load(open(_DEV_PANEL))
     qs = d["queries"]
     assert len(qs) == 16, f"the development panel is 16 queries, found {len(qs)}"
@@ -1353,7 +1353,7 @@ def test_the_largest_fragment_is_measured_in_atoms_not_characters():
     because those molecules are 44-60 characters against a 2-4 character counterion: correct on
     the data at hand and wrong in general.
     """
-    from covalentformer_model.writer_bridge import _heavy_atoms, classify_disconnected
+    from sarsmith_model.writer_bridge import _heavy_atoms, classify_disconnected
     assert _heavy_atoms("[I-]") == 1 and _heavy_atoms("CCN") == 3, (
         "string length would rank these the other way round")
     small = classify_disconnected("CCN.[I-]")
@@ -1369,13 +1369,13 @@ def test_the_largest_fragment_is_measured_in_atoms_not_characters():
 # ---------------------------------------------------------------------------------------------
 #
 # The coordinator widened my "does anything take a largest fragment as the molecule" question to
-# the repo and found all three of my bugs live in covalentformer_eval/scoring/cascade.py, on the
+# the repo and found all three of my bugs live in sarsmith_eval/scoring/cascade.py, on the
 # matched comparison's critical path. They asked me to port the fix rather than write a second
 # implementation. No shipped report contains a T5 table, so nothing retrospective is affected.
 
 def test_the_cascade_c1_treats_a_parent_fragment_as_the_parent():
     """C1 compared the WHOLE parent only, so echoing a salt parent's body scored as novel."""
-    from covalentformer_eval.scoring.cascade import Verdict, c1_valid_ligand
+    from sarsmith_eval.scoring.cascade import Verdict, c1_valid_ligand
     parent = "Cl.Cl.O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
     body = "O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
 
@@ -1399,7 +1399,7 @@ def test_the_cascade_c1_treats_a_parent_fragment_as_the_parent():
 def test_the_cascade_picks_the_molecule_by_identity_not_size():
     """A tartrate salt had tartaric acid chosen over the drug, failing C2 for a lost warhead."""
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _largest_fragment, _principal_fragment
+    from sarsmith_eval.scoring.cascade import _largest_fragment, _principal_fragment
 
     tartrate = Chem.MolFromSmiles("CCOc1ccccc1.O=C(O)C(O)C(O)C(=O)O")
     frag, basis = _principal_fragment(tartrate)
@@ -1415,15 +1415,15 @@ def test_the_cascade_picks_the_molecule_by_identity_not_size():
     assert rbasis.startswith("largest_"), "the arbitrary case is detectable by the caller"
 
     # C1's largest_fragment_fraction stays SIZE-based: it asks a genuine question about size.
-    from covalentformer_eval.scoring.cascade import c1_valid_ligand
+    from sarsmith_eval.scoring.cascade import c1_valid_ligand
     r = c1_valid_ligand("CCOc1ccccc1.O=C(O)C(O)C(O)C(=O)O", None)
     assert "largest_fragment_fraction" in r.measurements
 
 
 def test_the_counterion_list_has_exactly_one_copy():
     """Two lists classifying the same molecule differently is the defect, not the fix."""
-    from covalentformer_eval.scoring.cascade import FORMULATION_FRAGMENTS
-    from covalentformer_model.writer_bridge import _COUNTERIONS
+    from sarsmith_eval.scoring.cascade import FORMULATION_FRAGMENTS
+    from sarsmith_model.writer_bridge import _COUNTERIONS
     assert _COUNTERIONS is FORMULATION_FRAGMENTS, (
         "the model package must import the evaluator's list, not keep its own; the evaluator is "
         "the lower layer so the dependency runs that way")
@@ -1441,7 +1441,7 @@ def _corpus_minor_fragments():
     import json
 
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    from sarsmith_eval.scoring.cascade import _is_formulation_fragment
     seen = {}
     for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
         for line in open(f):
@@ -1474,7 +1474,7 @@ def test_every_corpus_counterion_resolves_by_identity_not_by_fallback():
     the vocabulary is short, and nothing failed when it was.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _principal_fragment
+    from sarsmith_eval.scoring.cascade import _principal_fragment
 
     species = _corpus_minor_fragments()
     assert len(species) >= 5, f"too few corpus species to be a real check: {species}"
@@ -1502,8 +1502,8 @@ def test_there_is_exactly_one_counterion_vocabulary():
     """Two lists make 'checkable against an external reference' ambiguous about WHICH list."""
     import inspect
 
-    from covalentformer_model.data import panels
-    from covalentformer_eval.scoring import cascade
+    from sarsmith_model.data import panels
+    from sarsmith_eval.scoring import cascade
 
     src = inspect.getsource(panels)
     assert "_is_formulation_fragment" in src, (
@@ -1512,7 +1512,7 @@ def test_there_is_exactly_one_counterion_vocabulary():
         "EXTRA_COUNTERIONS is a second vocabulary; its six corpus species were missing from the "
         "evaluator and the cascade picked the counterion on tartrate and tosylate until merged")
     # writer_bridge holds the same object, not a copy of its contents.
-    from covalentformer_model.writer_bridge import _COUNTERIONS
+    from sarsmith_model.writer_bridge import _COUNTERIONS
     assert _COUNTERIONS is cascade.FORMULATION_FRAGMENTS
 
 
@@ -1530,7 +1530,7 @@ def test_a_species_matches_in_every_form_the_corpus_writes_it_in():
     stripped) and the burden sits on one function rather than on the completeness of a list.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _principal_fragment
+    from sarsmith_eval.scoring.cascade import _principal_fragment
 
     drug = "CCOc1ccc(C(=O)NCCN)cc1"
     drug_key = Chem.MolToSmiles(Chem.MolFromSmiles(drug))
@@ -1565,7 +1565,7 @@ def test_the_principal_fragment_is_never_itself_a_counterion():
     import json
 
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+    from sarsmith_eval.scoring.cascade import (_is_formulation_fragment,
                                                      _principal_fragment)
     offenders, examined = [], 0
     for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
@@ -1595,7 +1595,7 @@ def test_normalisation_does_not_turn_a_drug_into_a_counterion():
     the species -- so a quaternary-ammonium DRUG beside its iodide must still resolve to the drug.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _principal_fragment
+    from sarsmith_eval.scoring.cascade import _principal_fragment
 
     frag, basis = _principal_fragment(Chem.MolFromSmiles("[I-].C[N+](C)(C)Cc1ccccc1"))
     assert Chem.MolToSmiles(frag) == Chem.MolToSmiles(
@@ -1627,8 +1627,8 @@ def test_paper_id_joins_from_the_scoring_artifact_and_says_so():
 
     import pytest
 
-    from covalentformer_model.inference import load_queries
-    from covalentformer_model.writer_bridge import _queries_block
+    from sarsmith_model.inference import load_queries
+    from sarsmith_model.writer_bridge import _queries_block
     inp = "data/e1dev_panel/supplied/E1Dev_inputs.json"
     ident = "data/e1dev_panel/supplied/E1Dev_scoring_only.json"
     if not (os.path.isfile(inp) and os.path.isfile(ident)):
@@ -1652,8 +1652,8 @@ def test_an_unjoinable_paper_id_is_a_named_absence_not_a_null():
     """An absence with no note is indistinguishable from an omission -- and so is a value."""
     import json
 
-    from covalentformer_model.inference import Query
-    from covalentformer_model.writer_bridge import _queries_block
+    from sarsmith_model.inference import Query
+    from sarsmith_model.writer_bridge import _queries_block
     q = Query(query_id="q1", parent_smiles="CCO", objective="x")
 
     # nothing configured
@@ -1680,8 +1680,8 @@ def test_the_input_panel_wins_over_the_join():
     import json
     import tempfile
 
-    from covalentformer_model.inference import Query
-    from covalentformer_model.writer_bridge import _queries_block
+    from sarsmith_model.inference import Query
+    from sarsmith_model.writer_bridge import _queries_block
     p = f"{tempfile.mkdtemp()}/ident.json"
     json.dump({"q1": {"paper_id": "doc_FROM_SCORING"}}, open(p, "w"))
     q = Query(query_id="q1", parent_smiles="CCO", objective="x", paper_id="doc_FROM_INPUT")
@@ -1700,7 +1700,7 @@ def test_a_failed_canonicalisation_does_not_preempt_the_normalised_lookup():
     that falls back on a miss cannot report that it missed.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring import cascade
+    from sarsmith_eval.scoring import cascade
 
     calls = []
     real = cascade.Chem.MolToSmiles
@@ -1732,7 +1732,7 @@ def test_a_lone_counterion_parent_is_never_classified_away():
     it is pinned here rather than trusted.
     """
     from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+    from sarsmith_eval.scoring.cascade import (_is_formulation_fragment,
                                                      _principal_fragment)
     acetate = Chem.MolFromSmiles("CC(=O)O")
     assert _is_formulation_fragment(acetate) is True, "acetate is a counterion, correctly"

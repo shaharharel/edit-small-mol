@@ -190,7 +190,10 @@ def units_field_unit(units):
     return toks.pop() if len(toks) == 1 else None
 
 
-_CENSOR = re.compile(r'^\s*(>=|<=|≥|≤|>|<|~|ca\.?)\s*')
+#: WS-A 2026-12-20: `≫`/`≪`/`>>`/`<<` added, LONGEST FIRST so `>>` is not eaten as `>`. Before
+#: this, ASCII `>>10` set censor `>` and then failed to find a number in the remaining `>10`
+#: (point None), while the Unicode `≫10` matched nothing at all and was invisible to every rule.
+_CENSOR = re.compile(r'^\s*(≫|≪|>>|<<|>=|<=|≥|≤|>|<|~|ca\.?)\s*')
 #: A bound written in words. doc_124288/e1/p6-p9 store '6 or above' against a pEC50 of 6.2: read as
 #: a point value that is a 0.2-log DECREASE, read as the bound it is it decides nothing at all.
 _PROSE_CENSOR = [
@@ -198,8 +201,46 @@ _PROSE_CENSOR = [
     (re.compile(r'(?i)\b(?:or\s+(?:below|less|lower|fewer)|and\s+below|at\s+most|up\s+to)\b'), '<='),
 ]
 _PLAIN = re.compile(r'^[-+]?\d*\.?\d+$')
-_PM = re.compile(r'(?P<v>[-+]?\d*\.?\d+)\s*(?:±|\+/-|\+-)\s*(?P<e>\d*\.?\d+)')
+#: WS-A 2026-12-20. THOUSANDS SEPARATORS. Every numeric pattern in this module is built from
+#: `\d*\.?\d+`, which stops dead at a comma, so `283,039 ± 22,586` parsed as 283 and `1,250 nM`
+#: as 1 -- a silent 1000x error in the one direction that inverts nothing and is therefore
+#: invisible. Measured on the external run: 12 direction verdicts rode on comma-grouped cells.
+#: ONLY the grouping shape is stripped: 1-3 digits then one or more `,ddd` groups, not followed by
+#: another digit. A comma that is NOT that shape is left alone AND the cell is refused, because
+#: `3,77` is a European decimal comma in some journals and a typo in others; reading it as 3 (the
+#: old behaviour), as 377 or as 3.77 all invent a number. No decimal-comma cell occurs in the
+#: measured corpus, so this refuses nothing that run produced.
+#: Grouping is also printed with a SPACE -- plain, thin (U+2009), non-breaking (U+00A0) or narrow
+#: no-break (U+202F). An internal reading found `24 000` parsing as 24 beside a plain `17400` in
+#: ONE column, which yields a confident wrong direction with nothing to flag it. Same shape as the
+#: comma rule, so `5 10` (two numbers) and `100 ug` are untouched: the groups must be exactly 3.
+_THOUSANDS = re.compile(
+    r'(?<![\d.])(\d{1,3}(?:[,\u2009\u00a0\u202f ]\d{3})+)(?!\d)')
+_GROUPING_CHARS = ',\u2009\u00a0\u202f '
+_COMMA_BETWEEN_DIGITS = re.compile(r'\d,\d')
+
+
+def _strip_thousands(s):
+    """(normalised, ambiguous_comma_remains)."""
+    def _ungroup(m):
+        t = m.group(1)
+        for ch in _GROUPING_CHARS:
+            t = t.replace(ch, '')
+        return t
+    out = _THOUSANDS.sub(_ungroup, s)
+    return out, bool(_COMMA_BETWEEN_DIGITS.search(out))
+#: WS-A 2026-12-20: `\(?` / `\)?` added. `10.77 (±0.18)` kept its point and LOST its interval,
+#: because the space before `(` defeated `\s*` and `_DISPERSION_IN_PARENS` (which wants digits
+#: ADJACENT to the bracket, and reads `4.9(4)` as +-0.4, not +-4) correctly declined it. Rule
+#: 9c-quater makes overlapping stated error bars decisive for `unchanged`, so dropping the
+#: interval turned 6 legitimate `unchanged` outcomes into hard errors on the external run.
+_PM = re.compile(r'(?P<v>[-+]?\d*\.?\d+)\s*\(?\s*(?:±|\+/-|\+-)\s*(?P<e>\d*\.?\d+)\s*\)?')
 _PAREN_RANGE = re.compile(r'\(\s*(?P<lo>\d*\.?\d+)\s*[-–—]\s*(?P<hi>\d*\.?\d+)\s*\)')
+#: WS-A 2026-12-20. A 95% CI is printed in SQUARE brackets as often as round ones -- `3.0 [2.4-3.8]`
+#: -- and no pattern here read them, so the interval vanished and 9c-quater's overlap test could
+#: never fire. Comma OR dash inside, because `[12.3, 45.6]` and `[12.3-45.6]` are both printed.
+_BRACKET_RANGE = re.compile(
+    r'\[\s*(?P<lo>\d*\.?\d+)\s*(?:[-–—]|,)\s*(?P<hi>\d*\.?\d+)\s*\]')
 _INLINE_UNIT = re.compile(
     r'(?<=[\d\s])(nM|[uµμ]M|mM|pM|nmol/L|mol/L|µg/mL|ug/mL|mg/mL|mg/kg|mL/min|min|hours?|%|kcal)'
     r'(?![A-Za-z])')
@@ -358,6 +399,12 @@ def parse_value(raw):
     s = _fold_value_glyphs(str(raw)).strip()
     if not s or s.lower() in _NOT_A_NUMBER:
         return Measurement(raw)
+    s, _ambiguous_comma = _strip_thousands(s)
+    if _ambiguous_comma:
+        # A comma between digits that is not thousands grouping. Refuse rather than pick a reading.
+        head_amb = re.match(r'\s*(' + _NUM + r')', s)
+        return Measurement(raw, point=_to_float(head_amb.group(1)) if head_amb else None,
+                           different_quantity=True)
 
     cu = _DISPERSION_IN_PARENS.match(s)
     if cu:
@@ -393,7 +440,8 @@ def parse_value(raw):
             break
     m = _CENSOR.match(s)
     if m:
-        censor = {'≥': '>=', '≤': '<=', 'ca.': '~', 'ca': '~'}.get(m.group(1), m.group(1))
+        censor = {'≥': '>=', '≤': '<=', 'ca.': '~', 'ca': '~',
+                  '≫': '>>', '≪': '<<'}.get(m.group(1), m.group(1))
         s = s[m.end():]
 
     interval = None
@@ -409,11 +457,16 @@ def parse_value(raw):
         interval = (v - e, v + e)
         point = v
     else:
-        pr = _PAREN_RANGE.search(s)
+        pr = _PAREN_RANGE.search(s) or _BRACKET_RANGE.search(s)
         head = re.match(r'\s*(' + _NUM + r')', s)
         point = _to_float(head.group(1)) if head else None
         if pr:
-            interval = (float(pr.group('lo')), float(pr.group('hi')))
+            lo, hi = float(pr.group('lo')), float(pr.group('hi'))
+            if hi >= lo:
+                interval = (lo, hi)
+            if point is None:
+                # A bare `[lo, hi]` with no leading point: the interval IS the measurement.
+                point = None
 
     # More than one distinct unit inside one cell means the cell is not a single measurement.
     if len({_canonical_unit(u) for u in unit_hits}) > 1:

@@ -11,7 +11,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 BASE = '/Users/shaharharel/Documents/github/edit-small-mol/paper/reproducibility/metrics/planar_2d'
 # the five COVALENT generator cohorts (mol2mol_base is the non-covalent baseline, held out)
-COV = ['covalentformer.csv','v1_covaFT.csv','v1_DAP.csv','v2_cond_DAP.csv','v2_cond.csv']
+COV = ['sarsmith.csv','v1_covaFT.csv','v1_DAP.csv','v2_cond_DAP.csv','v2_cond.csv']
 
 def load_pool(n_per=1200, seed=7):
     rng = np.random.RandomState(seed)

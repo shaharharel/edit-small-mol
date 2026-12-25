@@ -20,7 +20,7 @@ import pytest
 torch = pytest.importorskip('torch')
 rdkit = pytest.importorskip('rdkit')
 
-from covalentformer_model.contrastive import (ContrastiveConfig, ContrastCandidate,
+from sarsmith_model.contrastive import (ContrastiveConfig, ContrastCandidate,
                                               EXCLUSION_REASONS, apply_aux,
                                               assert_no_product_in_prompt,
                                               contrastive_aux_loss, contrastive_loss,
@@ -30,7 +30,7 @@ from covalentformer_model.contrastive import (ContrastiveConfig, ContrastCandida
                                               plan_product_score, score_plan_pair,
                                               screen_contrast, strategy_similarity,
                                               symmetric_contrastive_term)
-from covalentformer_model.tasks import Record
+from sarsmith_model.tasks import Record
 
 
 # ---------------------------------------------------------------------------
@@ -322,7 +322,7 @@ def test_causal_shift_is_off_by_none():
     """
     tok, model = TinyTok(), EchoLM()
     rec = _rec(product='CCO')
-    from covalentformer_model.collate import encode_example_offsets
+    from sarsmith_model.collate import encode_example_offsets
     ex = encode_example_offsets(tok, rec, 'M3-M', pocket_mode='none')
     t0, t1 = [(a, b) for n, a, b in ex['field_spans'] if n == 'product'][0]
     ids = ex['input_ids']
@@ -684,7 +684,7 @@ def test_unparseable_parent_gets_its_own_reason():
 
 def test_present_normalizes_every_flavour_of_missing():
     import pandas as pd
-    from covalentformer_model.contrastive import present
+    from sarsmith_model.contrastive import present
     for v in (None, float('nan'), pd.NA, '', '   ', '\t\n'):
         assert present(v) is None, repr(v)
     assert present('  CCO ') == 'CCO'
@@ -722,7 +722,7 @@ def test_two_missing_objectives_do_not_count_as_the_same_objective():
 
 
 def test_nan_fields_never_reach_a_text_routine():
-    from covalentformer_model.contrastive import _norm_text, _tokens
+    from sarsmith_model.contrastive import _norm_text, _tokens
     nan = float('nan')
     assert _norm_text(nan) is None
     assert _tokens(nan) == set()

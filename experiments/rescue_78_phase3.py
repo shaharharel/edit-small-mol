@@ -2,7 +2,7 @@
 
 Adapts experiments/compute_full_boltz_metrics.py + compute_pose_extras_for_f4.py
 + run_mmgbsa_838.py to operate on the 78 rescue cofold CIFs at
-data/boltz_rescue_78/<rescue_row_id>/<rescue_row_id>_model_0.cif.
+data/boltz_rescue_78/<rescue_row_id>/<rescue_row_id>_model_{SAMPLE}.cif.
 
 Phases:
   3.1 boltz_iptm/ligand_iptm/protein_iptm/ptm/confidence/plddt/iplddt/pde/ipde
@@ -56,6 +56,12 @@ WORKING = ROOT / "data/tier4_scored/rescue_78_working.csv"
 STATE = ROOT / "data/tier4_scored/rescue_78_state.json"
 LOG = ROOT / "data/tier4_scored/rescue_78_progress.log"
 BOLTZ_DIR = ROOT / "data/boltz_rescue_78"
+
+# Which diffusion sample to read. rescue-78 ran Boltz with --diffusion_samples 1 and
+# could therefore hardcode model_0; the sec7 cohort keeps all 5, because a pose number
+# quoted from a single sample carries no self-consistency estimate. This driver is run
+# once per sample and the per-sample CSVs are reduced to median + spread downstream.
+SAMPLE = int(os.environ.get("BOLTZ_SAMPLE", "0"))
 
 
 def now_z() -> str:
@@ -115,7 +121,7 @@ def compute_extended_mpae(pred_dir: Path, rid: str, smiles: str) -> dict:
         "mPAE_proxy_kind": None,
         "mPAE_min_available": False,
     }
-    pae_npz = pred_dir / f"pae_{rid}_model_0.npz"
+    pae_npz = pred_dir / f"pae_{rid}_model_{SAMPLE}.npz"
     if not pae_npz.exists():
         return out
     try:
@@ -168,9 +174,9 @@ def build_rescue_index() -> dict:
     """Return dict rescue_row_id → pred_dir Path.
 
     Expected layout (after Phase 2.4 pull):
-      data/boltz_rescue_78/boltz_results_<rid>/predictions/<rid>/<rid>_model_0.cif
+      data/boltz_rescue_78/boltz_results_<rid>/predictions/<rid>/<rid>_model_{SAMPLE}.cif
     OR (simpler layout used by pull script):
-      data/boltz_rescue_78/<rid>/<rid>_model_0.cif
+      data/boltz_rescue_78/<rid>/<rid>_model_{SAMPLE}.cif
 
     Both are supported.
     """
@@ -183,11 +189,11 @@ def build_rescue_index() -> dict:
         if sub.name.startswith("boltz_results_"):
             rid = sub.name[len("boltz_results_"):]
             pred_dir = sub / "predictions" / rid
-            if (pred_dir / f"{rid}_model_0.cif").exists():
+            if (pred_dir / f"{rid}_model_{SAMPLE}.cif").exists():
                 index[rid] = pred_dir
         else:
             rid = sub.name
-            if (sub / f"{rid}_model_0.cif").exists():
+            if (sub / f"{rid}_model_{SAMPLE}.cif").exists():
                 index[rid] = sub
     return index
 
@@ -254,7 +260,7 @@ def phase_3_main():
     from compute_pose_extras_for_f4 import compute_pose_cols
     pose_args = []
     for rid in have:
-        cif = index[rid] / f"{rid}_model_0.cif"
+        cif = index[rid] / f"{rid}_model_{SAMPLE}.cif"
         pose_args.append((rid, smi_by_rid[rid], str(cif)))
 
     pose_results = []
@@ -292,8 +298,8 @@ def phase_3_main():
     for rid in have:
         cof_dir = cov_root / "from_r" / rid
         cof_dir.mkdir(exist_ok=True)
-        src_cif = index[rid] / f"{rid}_model_0.cif"
-        dst_cif = cof_dir / f"{rid}_model_0.cif"
+        src_cif = index[rid] / f"{rid}_model_{SAMPLE}.cif"
+        dst_cif = cof_dir / f"{rid}_model_{SAMPLE}.cif"
         if not dst_cif.exists():
             try:
                 dst_cif.symlink_to(src_cif.resolve())
@@ -384,7 +390,7 @@ def phase_3_7_mmgbsa():
     # Write a manifest the wrapper expects: row_id_api, row_id_semantic, smiles, cif_filename
     manifest = pd.DataFrame([
         {"row_id_api": rid, "row_id_semantic": rid, "smiles": smis[rid],
-         "cif_filename": f"{rid}_model_0.cif"}
+         "cif_filename": f"{rid}_model_{SAMPLE}.cif"}
         for rid in have
     ])
     tmp_manifest = ROOT / "data/tier4_scored/rescue_78_mmgbsa_manifest.csv"
@@ -394,8 +400,8 @@ def phase_3_7_mmgbsa():
     flat_dir = ROOT / "data/tier4_scored/rescue_78_cifs_flat"
     flat_dir.mkdir(parents=True, exist_ok=True)
     for rid in have:
-        src = index[rid] / f"{rid}_model_0.cif"
-        dst = flat_dir / f"{rid}_model_0.cif"
+        src = index[rid] / f"{rid}_model_{SAMPLE}.cif"
+        dst = flat_dir / f"{rid}_model_{SAMPLE}.cif"
         if not dst.exists():
             try:
                 dst.symlink_to(src.resolve())
@@ -500,7 +506,29 @@ PHASES = {
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("phase", choices=list(PHASES) + ["all"])
+    # Same override set phase1 gained, for the same reason: the sec7 cohort reuses this
+    # driver unchanged and only needs to be pointed at its own CSV, state file and
+    # cofold tree. Defaults keep the rescue-78 behaviour byte-identical.
+    ap.add_argument("--working", default=None)
+    ap.add_argument("--state", default=None)
+    ap.add_argument("--log", default=None)
+    ap.add_argument("--boltz-dir", default=None)
+    ap.add_argument("--sample", type=int, default=None,
+                    help="diffusion sample index to read (overrides $BOLTZ_SAMPLE)")
     args = ap.parse_args()
+
+    global WORKING, STATE, LOG, BOLTZ_DIR, SAMPLE
+    if args.working:
+        WORKING = Path(args.working)
+    if args.state:
+        STATE = Path(args.state)
+    if args.log:
+        LOG = Path(args.log)
+    if args.boltz_dir:
+        BOLTZ_DIR = Path(args.boltz_dir)
+    if args.sample is not None:
+        SAMPLE = args.sample
+
     if args.phase == "all":
         for ph in PHASES:
             print(f"\n=== running phase {ph} ===")

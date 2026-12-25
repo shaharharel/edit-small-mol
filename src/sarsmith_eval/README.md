@@ -1,12 +1,12 @@
-# CovalentFormer evaluation — review package v7
+# SARsmith evaluation — review package v7
 
 Everything below runs **from this extracted directory alone**. No repository checkout, no network,
 no GPU, no credentials. Python 3.11 with `rdkit`, `numpy`, `pandas`, `pyarrow` and `pytest`; the
 project's own environment is the conda env `quris`.
 
 ```
-src/covalentformer_eval/   the evaluation library under review
-tests/covalentformer_eval/ the test suite, including the independent reviewer's seven
+src/sarsmith_eval/   the evaluation library under review
+tests/sarsmith_eval/ the test suite, including the independent reviewer's seven
                            (test_v2_cli_independent.py, byte-identical), the eight v3-review
                            findings (test_v4_review.py), the v4-review findings
                            (test_v5_review.py), the v5-review findings
@@ -14,7 +14,7 @@ tests/covalentformer_eval/ the test suite, including the independent reviewer's 
                            (test_v7_review.py)
 test_covalentformer_v4_review.py
                            the independent reviewer's v4 file, BYTE-IDENTICAL as delivered
-tests/covalentformer_eval/fixtures/
+tests/sarsmith_eval/fixtures/
                            the committed C3/C4 pose fixture (1 KB molblock + its anchor geometry)
 bin/eval_dry_run.py        regenerates dry_run/ end to end
 bin/make_pose_fixtures.py  regenerates the pose fixture (deterministic, run once)
@@ -27,11 +27,11 @@ MANIFEST.md                what changed, which test pins it, and the measured co
 
 ```bash
 cd <this directory>
-python -m pytest tests/covalentformer_eval -q
+python -m pytest tests/sarsmith_eval -q
 ```
 
-`PYTHONPATH=src` is not required: `tests/covalentformer_eval/conftest.py` locates the package
-root by walking up for `src/covalentformer_eval` and runs the suite from there, so the invocation
+`PYTHONPATH=src` is not required: `tests/sarsmith_eval/conftest.py` locates the package
+root by walking up for `src/sarsmith_eval` and runs the suite from there, so the invocation
 works from any working directory and in both layouts (repository and unpacked package).
 
 Expected: **`853 passed, 10 skipped`**. The 10 skips are the `test_reference_adapter.py`
@@ -52,7 +52,7 @@ failed against v4; MANIFEST.md §1 records the exact failure text each produced,
 ## 3. Run only the independent reviewer's seven regressions
 
 ```bash
-python -m pytest tests/covalentformer_eval/test_v2_cli_independent.py -q
+python -m pytest tests/sarsmith_eval/test_v2_cli_independent.py -q
 ```
 
 Expected: `7 passed`. This file is still **byte-identical to the delivered
@@ -61,7 +61,7 @@ Expected: `7 passed`. This file is still **byte-identical to the delivered
 ## 4. Run only the eight v3-review findings
 
 ```bash
-python -m pytest tests/covalentformer_eval/test_v4_review.py -q
+python -m pytest tests/sarsmith_eval/test_v4_review.py -q
 ```
 
 Expected: `30 passed`. Every one of these was written RED against the v3 tree and confirmed to
@@ -73,7 +73,7 @@ claim each still pins.
 ## 5. Run only the v4-review findings
 
 ```bash
-python -m pytest tests/covalentformer_eval/test_v5_review.py -q
+python -m pytest tests/sarsmith_eval/test_v5_review.py -q
 ```
 
 Expected: `69 passed`. These pin the four reviewer requirements plus the retrospective protocol,
@@ -82,7 +82,7 @@ the pocket panel, the production schedule table and the T3a/T3b split.
 ## 5b. Run only the v5-review findings
 
 ```bash
-python -m pytest tests/covalentformer_eval/test_v6_review.py -q
+python -m pytest tests/sarsmith_eval/test_v6_review.py -q
 ```
 
 Expected: `21 passed`. These pin the production budget gate on every task (one refusal test per
@@ -132,7 +132,7 @@ from per-arm candidates.
 ## 7. Run the CLI directly on your own inputs
 
 ```bash
-python -m src.covalentformer_eval.cli \
+python -m src.sarsmith_eval.cli \
     --predictions dry_run/mock_predictions.jsonl \
     --manifest    dry_run/manifest.json \
     --out         /tmp/report
@@ -142,7 +142,7 @@ python -m src.covalentformer_eval.cli \
 `pocket_experiment` block (with its separately declared `scheduled_attempts` and per-query
 `approved_edit`), the retrospective programme card, the measured programme references and the
 inline Mol1 poses. The schema
-is documented in the module docstring of `src/covalentformer_eval/cli.py`.
+is documented in the module docstring of `src/sarsmith_eval/cli.py`.
 
 ## 8. Check for machine-specific paths
 

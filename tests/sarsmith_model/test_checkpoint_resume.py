@@ -18,10 +18,10 @@ import os
 import pytest
 import torch
 
-from covalentformer_model import backbone
-from covalentformer_model.checkpoint import load_trainer_state, save_trainer_state
-from covalentformer_model.sampling import GroupedSampler, TEMPLATE_VERSION
-from covalentformer_model.trainer import TrainConfig, build_optimizer, generate_greedy, train
+from sarsmith_model import backbone
+from sarsmith_model.checkpoint import load_trainer_state, save_trainer_state
+from sarsmith_model.sampling import GroupedSampler, TEMPLATE_VERSION
+from sarsmith_model.trainer import TrainConfig, build_optimizer, generate_greedy, train
 
 from conftest import make_record
 
@@ -170,7 +170,7 @@ def test_checkpoint_records_everything_the_spec_asks_for(tmp_path):
     for key in ('step', 'adapter_name', 'template_id', 'data_fingerprint',
                 'sampler_state', 'consumed_example_ids', 'config', 'extra'):
         assert key in meta, key
-    assert meta['sampler_state']['format'] == 'covalentformer.sampler/2'
+    assert meta['sampler_state']['format'] == 'sarsmith.sampler/2'
     assert meta['n_consumed'] == 4
     st = torch.load(os.path.join(ck, 'trainer_state.pt'), map_location='cpu',
                     weights_only=False)

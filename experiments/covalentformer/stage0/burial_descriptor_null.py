@@ -45,7 +45,7 @@ from rdkit import Chem, RDLogger
 from rdkit.Chem import rdFingerprintGenerator
 RDLogger.DisableLog('rdApp.*')
 
-os.chdir(os.environ.get('CF_ROOT', '/Users/shaharharel/Documents/github/edit-small-mol'))
+os.chdir(os.environ.get('SARSMITH_ROOT', '/Users/shaharharel/Documents/github/edit-small-mol'))
 rows = list(csv.DictReader(open(RECORDS)))
 have = set(f[:-4].upper() for f in os.listdir(PDB_DIR) if f.lower().endswith('.pdb'))
 gen = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=2048)

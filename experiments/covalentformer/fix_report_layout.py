@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Five layout fixes to the covalentformer report, each with its own reason.
+"""Five layout fixes to the sarsmith report, each with its own reason.
 
 1. SECTION 3 AND EVERYTHING AFTER IT RUNS FULL-BLEED. Between `.page` opening and section 3
    there are 113 `<div>` and 115 `</div>`: the wrapper is closed twice over by injected

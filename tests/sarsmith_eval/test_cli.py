@@ -1,9 +1,9 @@
 """The CLI computes every reported number from the prediction files."""
 import json, os, subprocess, sys, tempfile
 import pytest
-from src.covalentformer_eval.cli import CliError, run
-from src.covalentformer_eval.io.predictions import parse_row, write_predictions
-from src.covalentformer_eval.molkey import mol_key
+from src.sarsmith_eval.cli import CliError, run
+from src.sarsmith_eval.io.predictions import parse_row, write_predictions
+from src.sarsmith_eval.molkey import mol_key
 
 PARENT = "c1ccc(CC(=O)N)cc1"
 REF = "c1cc(F)c(CC(=O)N)cc1"
@@ -113,7 +113,7 @@ def test_runs_as_a_module_without_source_edits():
     with tempfile.TemporaryDirectory() as d:
         p, m = _write(d, _rows([(REF, "ok")]), BASE_MAN)
         out = subprocess.run(
-            [sys.executable, "-m", "src.covalentformer_eval.cli",
+            [sys.executable, "-m", "src.sarsmith_eval.cli",
              "--predictions", p, "--manifest", m, "--out", os.path.join(d, "o")],
             capture_output=True, text=True, cwd=os.getcwd())
         assert out.returncode == 0, out.stderr

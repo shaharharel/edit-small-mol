@@ -28,7 +28,7 @@ def fetch_one(pid, dst, timeout=30):
     if os.path.exists(path) and os.path.getsize(path) >= MIN_BYTES:
         return 'cached', os.path.getsize(path)
     try:
-        req = urllib.request.Request(URL % pid, headers={'User-Agent': 'covalentformer/1.0'})
+        req = urllib.request.Request(URL % pid, headers={'User-Agent': 'sarsmith/1.0'})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             data = r.read()
     except urllib.error.HTTPError as e:

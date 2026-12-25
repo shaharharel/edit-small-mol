@@ -26,8 +26,8 @@ import pytest
 sys.path.insert(0, os.path.join(
     os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "src"))
 
-from covalentformer_eval.adapters import structure_based as sb
-from covalentformer_eval.generation.interface import GenerationQuery, Mode
+from sarsmith_eval.adapters import structure_based as sb
+from sarsmith_eval.generation.interface import GenerationQuery, Mode
 
 PARENT = "Cc1ccc(C(=O)Nc2ccccc2)cc1"       # tolyl anilide: a methyl and an anilide to delete
 POCKET_CENTRE = (31.250, 18.400, 42.100)   # deliberately far from the origin
@@ -264,7 +264,7 @@ def test_10_every_structure_command_names_its_checkpoint(tmp_path):
 # =============================================================================================
 
 def test_11_paired_arms_share_the_same_draw():
-    from covalentformer_eval.baselines.lm.backends import attempt_seed
+    from sarsmith_eval.baselines.lm.backends import attempt_seed
     a = attempt_seed("q1", "control", 1, 0)
     b = attempt_seed("q1", "h_a", 1, 0)
     assert a == b, (
@@ -273,19 +273,19 @@ def test_11_paired_arms_share_the_same_draw():
 
 
 def test_11_attempts_within_an_arm_still_differ():
-    from covalentformer_eval.baselines.lm.backends import attempt_seed
+    from sarsmith_eval.baselines.lm.backends import attempt_seed
     seeds = {attempt_seed("q1", "control", 1, i) for i in range(8)}
     assert len(seeds) == 8, "attempts inside one arm must be independent draws"
 
 
 def test_11_replicate_seeds_and_queries_still_separate():
-    from covalentformer_eval.baselines.lm.backends import attempt_seed
+    from sarsmith_eval.baselines.lm.backends import attempt_seed
     assert attempt_seed("q1", "control", 1, 0) != attempt_seed("q1", "control", 2, 0)
     assert attempt_seed("q1", "control", 1, 0) != attempt_seed("q2", "control", 1, 0)
 
 
 def test_11_unpaired_mode_is_available_and_separates_arms():
-    from covalentformer_eval.baselines.lm.backends import attempt_seed
+    from sarsmith_eval.baselines.lm.backends import attempt_seed
     a = attempt_seed("q1", "control", 1, 0, paired_arms=False)
     b = attempt_seed("q1", "h_a", 1, 0, paired_arms=False)
     assert a != b
@@ -293,8 +293,8 @@ def test_11_unpaired_mode_is_available_and_separates_arms():
 
 def test_11_the_adapter_hands_the_backend_identical_seeds_across_arms():
     """The property that matters is the one the backend sees, not the helper's return value."""
-    from covalentformer_eval.baselines.lm import adapters as ad
-    from covalentformer_eval.baselines.lm.backends import ScriptedBackend
+    from sarsmith_eval.baselines.lm import adapters as ad
+    from sarsmith_eval.baselines.lm.backends import ScriptedBackend
 
     def seeds_for(cond):
         be = ScriptedBackend(['PRODUCT: "CCO"'] * 3,
@@ -309,7 +309,7 @@ def test_11_the_adapter_hands_the_backend_identical_seeds_across_arms():
 
 def test_11_attempt_uid_still_separates_arms_and_checkpoints():
     """The guard the reviewer warned not to break: uid keeps condition_id AND the checkpoint."""
-    from covalentformer_eval.baselines.lm.adapters import LMAttempt
+    from sarsmith_eval.baselines.lm.adapters import LMAttempt
     kw = dict(query_id="q1", method_id="m", seed=1, attempt_index=0, status="ok")
     assert (LMAttempt(checkpoint="ck_a", condition_id="control", **kw).attempt_uid
             != LMAttempt(checkpoint="ck_b", condition_id="control", **kw).attempt_uid)
@@ -456,7 +456,7 @@ def test_9_an_empty_contact_shell_is_itself_the_wrong_frame_signal():
 # =============================================================================================
 
 def test_checkpoints_json_does_not_drift_from_checkpoints_py():
-    from covalentformer_eval.baselines.lm import checkpoints as ckmod
+    from sarsmith_eval.baselines.lm import checkpoints as ckmod
     path = os.path.join(os.path.dirname(os.path.abspath(ckmod.__file__)), "CHECKPOINTS.json")
     with open(path) as fh:
         on_disk = json.load(fh)
@@ -478,7 +478,7 @@ def test_checkpoints_json_does_not_drift_from_checkpoints_py():
 
 def test_checkpoints_json_weight_file_hashes_match_the_module():
     """The part that actually settles provenance, pinned separately from the prose."""
-    from covalentformer_eval.baselines.lm import checkpoints as ckmod
+    from sarsmith_eval.baselines.lm import checkpoints as ckmod
     path = os.path.join(os.path.dirname(os.path.abspath(ckmod.__file__)), "CHECKPOINTS.json")
     with open(path) as fh:
         on_disk = json.load(fh)

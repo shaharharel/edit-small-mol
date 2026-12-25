@@ -38,7 +38,7 @@ import json
 import os
 import sys
 
-# Find the root that holds src/covalentformer_eval by walking upward, rather than assuming a
+# Find the root that holds src/sarsmith_eval by walking upward, rather than assuming a
 # fixed depth. This file sits three levels down in the repository and one level down in the
 # review package, so a hardcoded "../../.." works in exactly one of the two layouts -- and it
 # fails at import, before any message explains why.
@@ -46,24 +46,24 @@ def _project_root():
     here = os.path.dirname(os.path.abspath(__file__))
     cur = here
     for _ in range(6):
-        if os.path.isdir(os.path.join(cur, "src", "covalentformer_eval")):
+        if os.path.isdir(os.path.join(cur, "src", "sarsmith_eval")):
             return cur
         parent = os.path.dirname(cur)
         if parent == cur:
             break
         cur = parent
     raise SystemExit(
-        f"cannot locate src/covalentformer_eval above {here}. Run this from the repository or "
+        f"cannot locate src/sarsmith_eval above {here}. Run this from the repository or "
         f"from an unpacked review package.")
 
 
 sys.path.insert(0, _project_root())
 
-from src.covalentformer_eval.cli import run                      # noqa: E402
-from src.covalentformer_eval.io.predictions import (             # noqa: E402
+from src.sarsmith_eval.cli import run                      # noqa: E402
+from src.sarsmith_eval.io.predictions import (             # noqa: E402
     parse_row, write_predictions,
 )
-from src.covalentformer_eval.molkey import mol_key               # noqa: E402
+from src.sarsmith_eval.molkey import mol_key               # noqa: E402
 
 SEED = 20261223
 BUDGET = 5
@@ -81,7 +81,7 @@ def K(s):
     return mol_key(s).key
 
 
-POSE_FIXTURE_DIR = os.path.join(_project_root(), "tests", "covalentformer_eval", "fixtures")
+POSE_FIXTURE_DIR = os.path.join(_project_root(), "tests", "sarsmith_eval", "fixtures")
 POSE_LIGAND_FILE = "pose_ligand.mol"
 
 
@@ -416,7 +416,7 @@ def build_manifest():
         # asserts `primary == [1.0]`; two prefixes make that `[1.0, 1.0]` and the file fails.
         # That file is byte-identical to what was handed over and must stay passing, so the dry
         # run keeps a single-K literature schedule and the per-prefix path is exercised by
-        # tests/covalentformer_eval/test_v7_review.py instead.
+        # tests/sarsmith_eval/test_v7_review.py instead.
         #
         # This is a fixture-shape collision, not a defect in either: an undeclared grid still
         # reports exactly one row per group, which is the v6 behaviour the file was written

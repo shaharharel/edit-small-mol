@@ -39,21 +39,21 @@ import numpy as np
 import pytest
 from rdkit import Chem
 
-from src.covalentformer_eval.cli import ManifestEvidenceError, CliError, run
-from src.covalentformer_eval.interventions.pocket import (
+from src.sarsmith_eval.cli import ManifestEvidenceError, CliError, run
+from src.sarsmith_eval.interventions.pocket import (
     DIRECTIONAL_EDIT_PREDICATES, OPPOSED_PREDICATES, PocketError, edit_satisfies, edit_yield,
     falsification_from_panel, paired_contrast,
 )
-from src.covalentformer_eval.molkey import mol_key
-from src.covalentformer_eval.profiles import (
+from src.sarsmith_eval.molkey import mol_key
+from src.sarsmith_eval.profiles import (
     PRODUCTION_PROFILES, ProfileError, assert_single_ordered_stream, check_profile,
 )
-from src.covalentformer_eval.programs.historical import (
+from src.sarsmith_eval.programs.historical import (
     PROTOCOL_CHRONOLOGICAL, PROTOCOL_RETROSPECTIVE, RECOVERY_IMPROVED, RECOVERY_UNKNOWN,
     RECOVERY_UNSUCCESSFUL, ImprovementCriterion, ProgrammeError, build_steps, classify_outcome,
     improvement_fold, measurement_interval, score_step,
 )
-from src.covalentformer_eval.scoring.cascade import (
+from src.sarsmith_eval.scoring.cascade import (
     POSE_ADDUCT, POSE_EXACT, POSE_MISMATCH, PROGRAM_CARDS, Verdict, check_pose_identity,
     run_cascade, summarise,
 )

@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.scoring.maxtan import (  # noqa: E402
+from src.sarsmith_eval.scoring.maxtan import (  # noqa: E402
     FINGERPRINT_VERSION,
     aggregate_maxtan,
     all_miss_mask,
@@ -19,7 +19,7 @@ from src.covalentformer_eval.scoring.maxtan import (  # noqa: E402
     paired_gain_over_parent,
     parent_baseline_maxtan,
 )
-from src.covalentformer_eval.scoring.metrics import AttemptStream  # noqa: E402
+from src.sarsmith_eval.scoring.metrics import AttemptStream  # noqa: E402
 
 PARENT = "c1ccccc1CC(=O)N"
 REF_A = "c1ccccc1CC(=O)NC"
@@ -69,7 +69,7 @@ def test_exact_recovery_scores_one_and_is_marked_identical():
 
 def test_nonidentical_score_one_is_counted_as_a_collision():
     """A 1.0 that is not the same molecule is a fingerprint collision, not a hit."""
-    from src.covalentformer_eval.scoring.maxtan import MaxTanResult
+    from src.sarsmith_eval.scoring.maxtan import MaxTanResult
     res = MaxTanResult(query_id="q", k=50, value=1.0, exact_identity=False, collision=True)
     agg = aggregate_maxtan([res])
     assert agg["n_nonidentical_score_1"] == 1
@@ -118,7 +118,7 @@ def test_parent_is_excluded_from_u_k():
 
 def test_winning_pair_and_attempt_rank_are_recorded():
     """The winner is stored as a CANONICAL key, which is what makes it joinable downstream."""
-    from src.covalentformer_eval.molkey import mol_key
+    from src.sarsmith_eval.molkey import mol_key
     r = max_tan_at_k(stream([FAR, REF_A]), [REF_A], k=50, reference_ids=["refA"])
     assert r.winning_generated == mol_key(REF_A).key
     assert r.winning_reference == "refA"

@@ -1,4 +1,4 @@
-# CovalentFormer — HANDOFF (2026-09-16)
+# SARsmith — HANDOFF (2026-09-16)
 
 **Goal: a generative editor that follows a covalent-medchem steering instruction.**
 Not "invent sophisticated covalent descriptors". Every param below is judged against

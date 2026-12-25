@@ -34,6 +34,14 @@ import re
 import subprocess
 import sys
 import tempfile
+
+# WHICH DIFFUSION SAMPLE THIS MODULE READS. It used to be `model_0`, hardcoded in four places,
+# while rescue_78_phase3.py accepted a `--sample` flag that set only ITS OWN global -- so running
+# the pose stage five times with --sample 0..4 produced five BYTE-IDENTICAL CSVs, all of them
+# model_0, and the five-sample aggregate then reported a spread of exactly 0.000 for every column.
+# A spread of zero across five diffusion samples is the tell; nothing else about the run looked
+# wrong. Both files now read the same environment variable, and --sample still overrides it there.
+BOLTZ_SAMPLE = int(os.environ.get("BOLTZ_SAMPLE", "0"))
 import traceback
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -738,9 +746,9 @@ def compute_row(row_id: str, pred_dir: Path, smiles: str | None,
     }
     # Find cofold name from pred_dir
     cofold_name = pred_dir.name
-    cif = pred_dir / f"{cofold_name}_model_0.cif"
-    pae = pred_dir / f"pae_{cofold_name}_model_0.npz"
-    conf = pred_dir / f"confidence_{cofold_name}_model_0.json"
+    cif = pred_dir / f"{cofold_name}_model_{BOLTZ_SAMPLE}.cif"
+    pae = pred_dir / f"pae_{cofold_name}_model_{BOLTZ_SAMPLE}.npz"
+    conf = pred_dir / f"confidence_{cofold_name}_model_{BOLTZ_SAMPLE}.json"
     skip_marker = pred_dir / "_SKIP_DUP_MARKER"
 
     if skip_marker.exists():
@@ -880,7 +888,7 @@ def main():
                 # No cofold pulled yet — skip but mark in output later
                 continue
             pred_dir = index[row_id]
-            cif = pred_dir / f"{pred_dir.name}_model_0.cif"
+            cif = pred_dir / f"{pred_dir.name}_model_{BOLTZ_SAMPLE}.cif"
             if not cif.exists():
                 continue
             smi = r.get("smiles") or r.get("seed_smi")

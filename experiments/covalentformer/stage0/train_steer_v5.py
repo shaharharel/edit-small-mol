@@ -46,8 +46,8 @@ sys.path.insert(0, REINVENT)
 from reinvent.models.transformer.core.network.encode_decode.model import EncoderDecoder  # noqa
 from reinvent.models.transformer.core.vocabulary import Vocabulary, SMILESTokenizer      # noqa
 
-# FOUR levels up, not three: train_phaseA.py lives in covalentformer/ but this file lives in
-# covalentformer/stage0/, so copying its path arithmetic lands on experiments/models/ and
+# FOUR levels up, not three: train_phaseA.py lives in sarsmith/ but this file lives in
+# sarsmith/stage0/, so copying its path arithmetic lands on experiments/models/ and
 # every arm dies with FileNotFoundError before a single step runs.
 PRIOR = os.path.join(os.path.dirname(os.path.dirname(ROOT)),
                      'models/reinvent4_mol2mol_warhead_tokens.prior')

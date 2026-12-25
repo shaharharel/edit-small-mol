@@ -178,7 +178,7 @@ def _largest_fragment(mol: Chem.Mol) -> Optional[Chem.Mol]:
 
 
 #: Fragments that come from how a compound was salted, solvated or co-crystallised rather than
-#: from its chemistry. Canonical copy: covalentformer_model.writer_bridge imports it FROM HERE so
+#: from its chemistry. Canonical copy: sarsmith_model.writer_bridge imports it FROM HERE so
 #: there is one list, not two that drift.
 #:
 #: THE CRITERION, settled with the data owner: a minor fragment is a counterion or solvate IFF it

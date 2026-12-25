@@ -36,7 +36,7 @@ for T in M1:192 M3-M:192 M2:384 M3-R:256; do
   task=${T%%:*}; mnt=${T#*:}
   d=$R/g1_overfit_$task
   log "=== overfit $task on the real panel (accum $ACCUM, max_new_tokens $mnt) ==="
-  $PY -u -m covalentformer_model.cli overfit --records "$P" --run-dir "$d" \
+  $PY -u -m sarsmith_model.cli overfit --records "$P" --run-dir "$d" \
       --tasks "$task" --rank 32 --alpha 64 --lr 1e-4 --accum "$ACCUM" --steps 60 \
       --dropout 0.0 --max-new-tokens "$mnt" --save-adapter 2>&1 | grep -vE 'it/s\]|it\]'
   persist_resolved "$d"
@@ -51,20 +51,20 @@ done
 # --- checkpoint reload / resume against an uninterrupted control -------------------
 d=$R/g2_resume
 log "=== resume control ==="
-$PY -u -m covalentformer_model.cli resume --records "$P" --run-dir "$d" --tasks M1 \
+$PY -u -m sarsmith_model.cli resume --records "$P" --run-dir "$d" --tasks M1 \
     --rank 32 --alpha 64 --lr 1e-4 --accum 4 --steps 8 2>&1 | grep -vE 'it/s\]|it\]'
 require_file "$d/resume_control.json" "control curve"
 log "=== resume, FRESH PROCESS ==="
-$PY -u -m covalentformer_model.cli resume --records "$P" --run-dir "$d" --tasks M1 \
+$PY -u -m sarsmith_model.cli resume --records "$P" --run-dir "$d" --tasks M1 \
     --rank 32 --alpha 64 --lr 1e-4 --accum 4 --steps 8 \
     --resume-from "$d/ck_step_004" 2>&1 | grep -vE 'it/s\]|it\]'
-$PY -u -m covalentformer_model.cli resume-compare --run-dir "$d"
+$PY -u -m sarsmith_model.cli resume-compare --run-dir "$d"
 require_verdict "$d/resume_comparison.json" PASS
 
 # --- one-to-many: real groups plus the LABELLED synthetic imbalance ----------------
 d=$R/g3_onetomany
 log "=== one-to-many (real + labelled synthetic imbalance) ==="
-$PY -u -m covalentformer_model.cli onetomany --records "$O" --run-dir "$d" --tasks M3-M \
+$PY -u -m sarsmith_model.cli onetomany --records "$O" --run-dir "$d" --tasks M3-M \
     --rank 32 --alpha 64 --lr 1e-4 --accum 8 --steps 30 --k 8 --temperature 1.0 \
     --top-p 0.95 --max-new-tokens 192 2>&1 | grep -vE 'it/s\]|it\]'
 require_file "$d/one_to_many.json" "one-to-many report"

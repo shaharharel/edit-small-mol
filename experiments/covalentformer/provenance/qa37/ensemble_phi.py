@@ -48,7 +48,7 @@ if __name__=='__main__':
     rng=np.random.RandomState(11)
     d=pd.read_csv(f'{BASE}/v2_cond.csv'); d=d[(d.smi.notna())&(d.acryl_match==True)]
     s1=[Chem.MolToSmiles(Chem.MolFromSmiles(s)) for s in d.smi.tolist()[:4000]]
-    d2=pd.read_csv(f'{BASE}/covalentformer.csv'); d2=d2[(d2.smi.notna())&(d2.acryl_match==True)]
+    d2=pd.read_csv(f'{BASE}/sarsmith.csv'); d2=d2[(d2.smi.notna())&(d2.acryl_match==True)]
     s2=[Chem.MolToSmiles(Chem.MolFromSmiles(s)) for s in d2.smi.tolist()[:4000]]
     pool=sorted(set(s1))[:0]+[]
     u1=sorted(set(s1)); u2=sorted(set(s2))

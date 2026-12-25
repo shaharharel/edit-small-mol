@@ -35,7 +35,7 @@ import json
 
 import pytest
 
-from src.covalentformer_eval.cli import run
+from src.sarsmith_eval.cli import run
 
 from .test_v4_review import (
     FIXTURES, PARENT, REF_A, REF_B, WRONG, base_rows, manifest, pred, report,
@@ -230,7 +230,7 @@ class TestT5FullStreamSummaryIsPreserved:
         top-level table would silently repoint their t[4]/t[5]."""
         p = tmp_path / "p.jsonl"
         m = tmp_path / "m.json"
-        from src.covalentformer_eval.io.predictions import write_predictions
+        from src.sarsmith_eval.io.predictions import write_predictions
         write_predictions(str(p), base_rows())
         m.write_text(json.dumps(manifest(mol1=mol1_graded())))
         run(str(p), str(m), str(tmp_path / "out"))

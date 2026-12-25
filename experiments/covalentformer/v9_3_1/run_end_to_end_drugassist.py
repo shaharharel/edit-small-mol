@@ -80,7 +80,7 @@ def _set_method(name: str) -> None:
     generation as a confusing AttributeError after a 28 GB model load.
     """
     global METHOD_ID
-    from covalentformer_eval.baselines.lm import adapters as ad
+    from sarsmith_eval.baselines.lm import adapters as ad
     try:
         ad.get(name)
     except Exception as exc:                                             # noqa: BLE001
@@ -113,7 +113,7 @@ def op_export(a) -> int:
         print(f"REFUSED: {a.queries_from} holds {len(queries)} queries, expected {a.n_queries}")
         return 2
 
-    from covalentformer_eval.baselines.ids import stable_query_id
+    from sarsmith_eval.baselines.ids import stable_query_id
 
     out, rederived = [], 0
     for qid in sorted(queries):
@@ -160,9 +160,9 @@ def _sha256(path: str) -> str:
 
 def op_generate(a) -> int:
     import torch
-    from covalentformer_eval.baselines.lm import adapters as ad
-    from covalentformer_eval.baselines.lm.backends import HFCausalBackend
-    from covalentformer_eval.generation.interface import GenerationQuery, Mode
+    from sarsmith_eval.baselines.lm import adapters as ad
+    from sarsmith_eval.baselines.lm.backends import HFCausalBackend
+    from sarsmith_eval.generation.interface import GenerationQuery, Mode
 
     payload = json.load(open(a.queries))
     queries = payload["queries"]
@@ -246,7 +246,7 @@ def _as_attempt(d: dict):
     dataclass directly would fail on any field the running code has added since the run, which
     is exactly the situation a replay has to survive.
     """
-    from covalentformer_eval.baselines.lm.adapters import LMAttempt
+    from sarsmith_eval.baselines.lm.adapters import LMAttempt
     import dataclasses
     known = {f.name for f in dataclasses.fields(LMAttempt)}
     unknown = set(d) - known
@@ -258,9 +258,9 @@ def _as_attempt(d: dict):
 
 
 def op_score(a) -> int:
-    from covalentformer_eval import cli
-    from covalentformer_eval.baselines import writers
-    from covalentformer_eval.baselines.lm import adapters as ad
+    from sarsmith_eval import cli
+    from sarsmith_eval.baselines import writers
+    from sarsmith_eval.baselines.lm import adapters as ad
 
     man_src = json.load(open(a.queries_from))
     atts = [json.loads(l) for l in open(a.attempts) if l.strip()]
@@ -305,7 +305,7 @@ def op_score(a) -> int:
     # manifest, because the delta IS a finding and hiding it would waste it.
     reparse_delta = None
     if not a.no_reparse:
-        from covalentformer_eval.baselines.lm.parsing import parse_generation
+        from sarsmith_eval.baselines.lm.parsing import parse_generation
         before_st = Counter(d.get("status") for d in atts)
         before_ti = Counter(d.get("parse_tier") for d in atts)
         changed = 0
@@ -375,13 +375,13 @@ def op_score(a) -> int:
     manifest["profile"] = man_src.get("profile", "production")
     manifest["k_values"] = man_src.get("k_values", [1, 10, 50])
     manifest["evaluator_commit"] = _git_rev()
-    from covalentformer_eval.baselines.provenance import generator_record
+    from sarsmith_eval.baselines.provenance import generator_record
     manifest["generator"] = generator_record(REPO, __file__)
 
     # Comparability is MEASURED by the shared helper, so this runner and the rules runner
     # cannot drift in how they establish it -- the rules stream shipped once with no identity
     # block at all because this measurement lived only here.
-    from covalentformer_eval.baselines.provenance import scoring_path_identity
+    from sarsmith_eval.baselines.provenance import scoring_path_identity
     manifest["scoring_path_identity"] = scoring_path_identity(
         REPO, EVALUATOR_COMMIT_OF_RECORD, _git_rev(), manifest)
     _spi = manifest["scoring_path_identity"]

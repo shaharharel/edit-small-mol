@@ -1,6 +1,6 @@
 """Tests for Section 4 reasoning interventions."""
 import pytest
-from src.covalentformer_eval.interventions.reasoning import (
+from src.sarsmith_eval.interventions.reasoning import (
     CONTROL, HYPOTHESIS_REPLACEMENT, OBJECTIVE_REPLACEMENT, PARAPHRASE,
     CONFLICTING_PREMISE, INTERVENTIONS, InterventionError,
     build_manifest, paraphrase, paired_arms, manifest_report,

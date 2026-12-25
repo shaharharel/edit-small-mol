@@ -8,12 +8,12 @@ is explained rather than left to be discovered.
 
 | from | to | surface |
 |---|---|---|
-| `covalentformer_model` | `sarsmith_model` | 50 files |
-| `covalentformer_eval` | `sarsmith_eval` | 76 files |
-| `CovalentFormer` | `SARsmith` | 154 files |
-| `covalentformer` (other) | `sarsmith` | within the 481-file set |
-| `covf` **as a whole token** | `sars` | 129 files |
-| `CF_` env prefix | `SARSMITH_` | 4 live (1 is quoted order text) |
+| `sarsmith_model` | `sarsmith_model` | 50 files |
+| `sarsmith_eval` | `sarsmith_eval` | 76 files |
+| `SARsmith` | `SARsmith` | 154 files |
+| `sarsmith` (other) | `sarsmith` | within the 481-file set |
+| `sars` **as a whole token** | `sars` | 129 files |
+| `SARSMITH_` env prefix | `SARSMITH_` | 4 live (1 is quoted order text) |
 | CLI entry point | `sarsmith` | `bin/`, package metadata |
 
 Scope: `src/`, `experiments/`, `scripts/`, `tests/`, `bin/`, `configs/`, `packaging/`, `manuscript/`,
@@ -22,7 +22,7 @@ is what makes `src` a package and creates the second class identity.
 
 ## 2. Never substituted
 
-**`covalent` as a scientific term — 21,547 occurrences against `covalentformer`'s 3,047.** Every
+**`covalent` as a scientific term — 21,547 occurrences against `sarsmith`'s 3,047.** Every
 replacement anchors on the compound token. Covalent chemistry, covalent inhibitors, covalent docking
 and covalent anchors keep their names; the project no longer shares them.
 
@@ -30,7 +30,7 @@ and covalent anchors keep their names; the project no longer shares them.
 `samples_covft.csv`, `m1a_v2_vs_covft`). A substring rewrite of `covf` renames these to `sarst…`,
 **corrupting stored result column names.** It needs a literal exclusion and not a gate, because the
 columns would be renamed **consistently on both sides of a before/after comparison**, so every
-execution gate below passes while the evidence is silently altered. `covf` is replaced only where it
+execution gate below passes while the evidence is silently altered. `sars` is replaced only where it
 stands as a whole token.
 
 ## 3. `data/` is evidence and is not renamed at all
@@ -60,7 +60,7 @@ number. So:
 
 Old import paths and the old CLI name forward for one release, as the order permits, **because
 saved adapters and queued jobs reference them.** The shim exposes **the same class objects**, not
-re-declarations: `sarsmith_eval.baselines.writers.StreamError is covalentformer_eval.baselines.writers.StreamError`
+re-declarations: `sarsmith_eval.baselines.writers.StreamError is sarsmith_eval.baselines.writers.StreamError`
 must be `True`, or `except` clauses across the two spellings stop catching each other. Measured
 today on the current dual identity: `A is B` → **False**, `raise A` caught by `except B` → **NO**,
 with 48+ `pytest.raises` on our own exception classes live in one suite. The saving grace is
@@ -132,7 +132,7 @@ compatibility shim exists for is the population the static alias fails.**
 
 **Identical semantics, different result.** In the failing rows the submodule is executed a second
 time under the old name and becomes a distinct module object with distinct copies of every class, so
-`except covalentformer_eval...StreamError` stops catching `sarsmith_eval...StreamError` — the exact
+`except sarsmith_eval...StreamError` stops catching `sarsmith_eval...StreamError` — the exact
 dual-identity bug this migration removes, rebuilt by the shim meant to bridge it.
 
 **A bridge whose correctness depends on the syntax at a call site we do not control is not a

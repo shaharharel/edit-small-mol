@@ -12,6 +12,7 @@ Each test is an assertion about a property that would otherwise fail silently.
 import json
 import os
 
+import os
 import pathlib
 import sys
 
@@ -32,6 +33,22 @@ from conftest import make_record
 # ---------------------------------------------------------------------------------
 # Loss mechanics
 # ---------------------------------------------------------------------------------
+
+
+import importlib.util as _ilu
+
+#: Loaded BY PATH, never as `packaging.archive_context`: `packaging` is also an installed
+#: PyPI distribution and wins the dotted import, so the dotted form raises
+#: ModuleNotFoundError naming OUR module for a collision we did not cause.
+_AC_SPEC = _ilu.spec_from_file_location(
+    '_sarsmith_archive_context',
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
+_AC = _ilu.module_from_spec(_AC_SPEC)
+_AC_SPEC.loader.exec_module(_AC)
+
+#: The build that ships the launchers, for disclosures about tests that read them.
+LAUNCHER_BUILD = 'SARsmith_code_review_v4 (ships experiments/, where the launchers live)'
 
 
 def _require_input(path, *, guarantee=None):

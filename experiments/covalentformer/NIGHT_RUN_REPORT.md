@@ -1,4 +1,4 @@
-# CovalentFormer night run — results
+# SARsmith night run — results
 
 All numbers recompute from artifacts in `experiments/covalentformer/data/` and
 `.../data/replicates/`. Anything that samples was seeded and replicated; single-draw numbers are

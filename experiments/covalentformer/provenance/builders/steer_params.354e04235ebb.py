@@ -167,13 +167,13 @@ def phi_planar_dev(smi, i_know_this_is_a_seed_lottery=False):
 
     TWO CLAIMS THAT USED TO BE IN THIS DOCSTRING WERE FALSE, both refuted with numbers:
       - "the ORIGINAL producer of every planar_dev_deg value in .../planar_2d/*.csv". FALSE for
-        covalentformer.csv, which carries msg='unparseable' -- a string compute_planar_2d_e2.py
+        sarsmith.csv, which carries msg='unparseable' -- a string compute_planar_2d_e2.py
         cannot emit (it emits 'smi_parse_fail') -- and is dated Sep 13 against Jun 29-Jul 2 for the
         five that DO reproduce. Its producer is not on disk. The 24.15 figure comes from that file.
       - "the ~18% non-exact rows are the useRandomCoords retry". FALSE three ways: disabling the
-        retry changes nothing bit-for-bit; the retry fires on 0 of 9,771 v1_DAP rows; covalentformer
+        retry changes nothing bit-for-bit; the retry fires on 0 of 9,771 v1_DAP rows; sarsmith
         has zero embed_fail rows, so it has no retry population at all. 100% of the 4,945 non-exact
-        rows are inside covalentformer.
+        rows are inside sarsmith.
       What IS true: the other five cohorts reproduce on EVERY ROW, not merely in mean and median.
 
     TO MAKE THIS USABLE: embed an ensemble (50-100 conformers), minimise to convergence, and report
@@ -409,7 +409,7 @@ def self_test(smis, verbose=True):
 if __name__ == '__main__':
     import sys, pandas as pd
     src = sys.argv[1] if len(sys.argv) > 1 else \
-        '/Users/shaharharel/Documents/github/edit-small-mol/paper/reproducibility/metrics/planar_2d/covalentformer.csv'
+        '/Users/shaharharel/Documents/github/edit-small-mol/paper/reproducibility/metrics/planar_2d/sarsmith.csv'
     smis = pd.read_csv(src).smi.dropna().head(200).tolist()
     print('steer_params self-test on %d molecules from %s' % (len(smis), src.split('/')[-1]))
     print('stamp: %s\n' % stamp())

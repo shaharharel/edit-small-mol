@@ -755,7 +755,7 @@ def _ci(lo: object, hi: object) -> str:
         return NA_RENDER
 
 
-def render_report(tables: Sequence[Table], title: str = "CovalentFormer evaluation") -> str:
+def render_report(tables: Sequence[Table], title: str = "SARsmith evaluation") -> str:
     """Render the full report, with a provenance banner when anything is not real."""
     out = [f"# {title}", ""]
     srcs = {t.source for t in tables}
@@ -769,7 +769,7 @@ def render_report(tables: Sequence[Table], title: str = "CovalentFormer evaluati
 
 
 def write_report(tables: Sequence[Table], md_path: str, json_path: Optional[str] = None,
-                 title: str = "CovalentFormer evaluation") -> None:
+                 title: str = "SARsmith evaluation") -> None:
     with open(md_path, "w") as fh:
         fh.write(render_report(tables, title))
     if json_path:

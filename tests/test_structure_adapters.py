@@ -15,8 +15,8 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from covalentformer_eval.adapters import structure_based as sb
-from covalentformer_eval.generation.interface import GenerationQuery, Mode
+from sarsmith_eval.adapters import structure_based as sb
+from sarsmith_eval.generation.interface import GenerationQuery, Mode
 
 PARENT = "Cc1ccc(C(=O)Nc2ccccc2)cc1"      # a tolyl anilide: several anchors, nothing exotic
 FULLY_SUBSTITUTED = "FC(F)(F)C(F)(F)F"     # no hydrogens anywhere -> no anchor

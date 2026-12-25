@@ -21,7 +21,7 @@ from rdkit.Geometry import Point3D
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 
-from src.covalentformer_eval.scoring.cascade import (  # noqa: E402
+from src.sarsmith_eval.scoring.cascade import (  # noqa: E402
     BD_TOLERANCES_DEG,
     IMPOSED_BOND_MAX_A,
     PROGRAM_CARDS,
@@ -303,27 +303,27 @@ def test_program_cards_exist_for_zap70_and_historical():
 # ---------------------------------------------------------------------------
 def test_both_cs_windows_are_retained():
     """The legacy interval must survive for sensitivity reporting, not be replaced."""
-    from src.covalentformer_eval.scoring.cascade import CS_BOND_WINDOWS
+    from src.sarsmith_eval.scoring.cascade import CS_BOND_WINDOWS
     assert CS_BOND_WINDOWS["legacy"] == (1.70, 1.95)
     assert CS_BOND_WINDOWS["candidate_2026_12_23"] == (1.60, 1.95)
 
 
 def test_provisional_default_is_the_approved_candidate():
     """Approved as the PROVISIONAL default; a later change must update this test on purpose."""
-    from src.covalentformer_eval.scoring.cascade import DEFAULT_CS_WINDOW, cs_bond_window
+    from src.sarsmith_eval.scoring.cascade import DEFAULT_CS_WINDOW, cs_bond_window
     assert DEFAULT_CS_WINDOW == "candidate_2026_12_23"
     assert cs_bond_window() == (1.60, 1.95)
 
 
 def test_named_window_overrides_the_default():
     """Sensitivity analysis runs the legacy window by name, without editing module state."""
-    from src.covalentformer_eval.scoring.cascade import cs_bond_window
+    from src.sarsmith_eval.scoring.cascade import cs_bond_window
     assert cs_bond_window("legacy") == (1.70, 1.95)
 
 
 def test_unknown_window_name_raises():
     import pytest as _pytest
-    from src.covalentformer_eval.scoring.cascade import cs_bond_window
+    from src.sarsmith_eval.scoring.cascade import cs_bond_window
     with _pytest.raises(KeyError):
         cs_bond_window("whatever_fits_the_result")
 
@@ -333,7 +333,7 @@ def test_widening_only_moved_the_lower_bound():
 
     Guards against reintroducing it: the two windows must share their upper bound.
     """
-    from src.covalentformer_eval.scoring.cascade import CS_BOND_WINDOWS
+    from src.sarsmith_eval.scoring.cascade import CS_BOND_WINDOWS
     lo_a, hi_a = CS_BOND_WINDOWS["legacy"]
     lo_b, hi_b = CS_BOND_WINDOWS["candidate_2026_12_23"]
     assert hi_a == hi_b, "upper bound must not move: the >1.95 A tail is heme/nucleotide, not warhead"

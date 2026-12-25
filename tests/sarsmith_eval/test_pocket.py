@@ -1,6 +1,6 @@
 """Tests for Section 8 pocket-awareness experiments."""
 import pytest
-from src.covalentformer_eval.interventions.pocket import (
+from src.sarsmith_eval.interventions.pocket import (
     POCKET_GIVEN, POCKET_OMITTED, CONSENSUS_GEOMETRY, ALTERNATIVE_POSE,
     COUNTERFACTUAL_POCKET, POCKET_CONDITIONS, PocketError,
     build_manifest, paired_arms, manifest_report, sequence_identity,

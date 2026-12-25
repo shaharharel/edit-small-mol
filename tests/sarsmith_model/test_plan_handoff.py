@@ -27,16 +27,16 @@ import os
 
 import pytest
 
-from covalentformer_model.decode import POLICY_STRICT, escape_field_text, parse_completion
-from covalentformer_model.inference import (METHODS, PromptRenderer, Query, ScriptedPlanBackend,
+from sarsmith_model.decode import POLICY_STRICT, escape_field_text, parse_completion
+from sarsmith_model.inference import (METHODS, PromptRenderer, Query, ScriptedPlanBackend,
                                            ST_PLAN_MALFORMED, autonomous_record, decode_chain,
                                            plan_record)
-from covalentformer_model.tasks import Record
-from covalentformer_eval.baselines.lm.decoding import STAND_IN_DECODING
+from sarsmith_model.tasks import Record
+from sarsmith_eval.baselines.lm.decoding import STAND_IN_DECODING
 
 CHEMDFM_ID = "OpenDFM/ChemDFM-v2.0-14B"
 ARTIFACT_DIR = os.environ.get(
-    "CF_HANDOFF_ARTIFACTS",
+    "SARSMITH_HANDOFF_ARTIFACTS",
     os.path.join(os.path.dirname(os.path.abspath(__file__)), "artifacts", "plan_handoff"))
 
 

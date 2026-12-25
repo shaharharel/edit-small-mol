@@ -64,10 +64,10 @@ def exblock(e):
 </tbody></table></div>'''
 
 
-HTML = f'''<title>CovalentFormer v4</title>
+HTML = f'''<title>SARsmith v4</title>
 {CSS}
 <div class="wrap">
-<h1>CovalentFormer v4</h1>
+<h1>SARsmith v4</h1>
 <p class="sub">Qwen2.5-7B + LoRA (r=16, &alpha;=32) · 234,647-row mixed corpus · 7,110 steps on one
 A100-40GB · evaluated on a molecule-disjoint fold against a no-adapter control · internal report,
 2 Oct 2026</p>

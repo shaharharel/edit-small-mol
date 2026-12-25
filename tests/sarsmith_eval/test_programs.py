@@ -2,7 +2,7 @@
 import json, os, tempfile
 from datetime import date
 import pytest
-from src.covalentformer_eval.programs.historical import (
+from src.sarsmith_eval.programs.historical import (
     ProgrammeError, ProgrammeStep, ZAP70_ANCHOR_RESIDUE, ZAP70_HONEST_BASELINE_MAE,
     ZAP70_RETRACTED_MAE, load_programme_card, build_steps, is_echo, score_step,
     echo_rate, summarise, assert_no_hindsight, check_mol1_split,

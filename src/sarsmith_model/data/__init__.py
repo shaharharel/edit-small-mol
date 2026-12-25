@@ -1,4 +1,4 @@
-"""Training/development panels for CovalentFormer v9.3, built from the D5K source tables.
+"""Training/development panels for SARsmith v9.3, built from the D5K source tables.
 
 Entry points:
     loader.load_corpus()       both engines' seven tables, typed and validated

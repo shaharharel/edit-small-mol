@@ -118,13 +118,13 @@ def _default_out():
     here = os.path.dirname(os.path.abspath(__file__))
     cur = here
     for _ in range(6):
-        if os.path.isdir(os.path.join(cur, "tests", "covalentformer_eval")):
-            return os.path.join(cur, "tests", "covalentformer_eval", "fixtures")
+        if os.path.isdir(os.path.join(cur, "tests", "sarsmith_eval")):
+            return os.path.join(cur, "tests", "sarsmith_eval", "fixtures")
         nxt = os.path.dirname(cur)
         if nxt == cur:
             break
         cur = nxt
-    raise SystemExit(f"cannot locate tests/covalentformer_eval above {here}")
+    raise SystemExit(f"cannot locate tests/sarsmith_eval above {here}")
 
 
 if __name__ == "__main__":
