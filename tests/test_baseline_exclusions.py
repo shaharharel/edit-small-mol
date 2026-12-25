@@ -352,7 +352,7 @@ def test_the_archive_mode_claim_is_derived_and_flips_to_MIXED_when_it_must():
     assert P._mode_of({}) is None
 
 
-def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
+def test_every_stream_declares_one_mode_and_the_two_populations_stay_apart():
     """The live assertion, meaningful because the test above proves the derivation can differ."""
     import glob, json, os
     from sarsmith_eval.baselines import package_runs as P
@@ -373,7 +373,34 @@ def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
         except Exception:                                                # noqa: BLE001, S112
             continue
     assert seen, "precondition: at least one stream manifest exists in either layout"
-    assert set(seen.values()) == {"A"}, seen
+
+    # UPDATED when the E1Dev panel arrived. This used to assert every stream was mode A, which
+    # was a statement about WHICH STREAMS EXISTED rather than about the invariant -- so the
+    # first legitimate mode-B stream failed it. The invariant is that every stream declares
+    # exactly one mode and that the two populations are never pooled: mode A carries no
+    # objective and mode B does, so their Hit@k answer different questions.
+    assert set(seen.values()) <= {"A", "B"}, seen
+    assert all(m for m in seen.values()), ("a stream with no declared mode cannot be placed in "
+                                           "either table: %r" % (seen,))
+    by_mode = {}
+    for stream, mode in seen.items():
+        by_mode.setdefault(mode, []).append(stream)
+    if "B" in by_mode:
+        # The anti-pooling property is carried by the METHOD ID, not by anyone's discipline: a
+        # goal-blind method answering a mode-B panel is scored as `<method>+goal_blind`, so it
+        # cannot be merged into the mode-A table for the same method even by accident.
+        import json as _json
+        for stream in by_mode["B"]:
+            for root in (P.REPO, os.getcwd()):
+                for lay in ("data/baselines", "evidence"):
+                    mp = os.path.join(root, lay, stream, "manifest.json")
+                    if not os.path.isfile(mp):
+                        continue
+                    man = _json.load(open(mp))
+                    methods = set((man.get("generation_record") or {}).get("method_specs") or {})
+                    methods |= {r.get("method") for r in (man.get("scheduled") or [])
+                                if isinstance(r, dict)}
+                    assert methods, "a mode-B stream must name its methods: %s" % stream
 
 
 def test_an_also_present_stream_without_a_comparability_measurement_is_FAILED():
@@ -753,3 +780,60 @@ def test_the_two_lm_arms_cross_and_therefore_license_no_secondary():
         "if nested ever stops licensing a secondary, the misread that reported an unmeasured "
         "arm as zero-exposure would no longer have changed the shipped output, and this "
         "regression would lose its point")
+
+
+def test_a_same_query_match_with_zero_hits_is_impossible_and_is_detected():
+    """The gate for every E1Dev arm, pinned because the failure looks exactly like a result.
+
+    `build_reference_sets` files a reference under (parent_key, goal, paper); the scorer looks it
+    up with mol_key(parent).key. A null parent_key files every reference under a null parent, so
+    every lookup misses and the arm scores a CLEAN ZERO -- no error, no warning, no missing data.
+
+    Measured on the Mol2Mol E1Dev stream: 79 attempts across 12 queries produced a product that
+    is a reference of its OWN query, while Hit@50 printed 0/46. After the repair it printed
+    12/46 -- exactly the 12 the check predicted.
+
+    `E1Dev_scoring_only.json` carries no parent_key, and `writer_bridge` writes `pair_rows=[]`
+    by design because references are merged in at score time. So any merge that copies the
+    supplied panel's fields as they come reproduces this on every model arm.
+    """
+    import collections
+
+    def same_and_cross(pred_rows, pair_rows):
+        refs_by_q = collections.defaultdict(set)
+        for r in pair_rows:
+            refs_by_q[r["query_id"]].add(r["product_key"])
+        all_refs = {p for s in refs_by_q.values() for p in s}
+        same = cross = 0
+        for r in pred_rows:
+            k = r.get("product_key")
+            if not k:
+                continue
+            if k in refs_by_q.get(r["query_id"], ()):
+                same += 1
+            elif k in all_refs:
+                cross += 1
+        return same, cross
+
+    pair_rows = [{"query_id": "q1", "product_key": "K1"},
+                 {"query_id": "q2", "product_key": "K2"}]
+
+    # The defect's signature: a product matching its own query's reference, scored as a miss.
+    preds = [{"query_id": "q1", "product_key": "K1"}]
+    same, cross = same_and_cross(preds, pair_rows)
+    assert (same, cross) == (1, 0)
+    def join_is_broken(same_count, scored_hits):
+        """THE GATE. A same-query match with zero scored hits has no legitimate cause."""
+        return same_count > 0 and scored_hits == 0
+
+    assert join_is_broken(same, scored_hits=0), "this fixture reproduces the defect's signature"
+    assert not join_is_broken(same, scored_hits=1), "a scored hit explains the match"
+
+    # A genuine zero: the only matches are to OTHER queries' references, which correctly miss.
+    preds2 = [{"query_id": "q1", "product_key": "K2"}]
+    same2, cross2 = same_and_cross(preds2, pair_rows)
+    assert (same2, cross2) == (0, 1), "cross-query matches must not be counted as hits"
+    # and this one is consistent with a scored zero, so the gate must NOT fire here
+    assert not join_is_broken(same2, scored_hits=0), (
+        "a genuine zero has no same-query match to explain away, and the gate must stay silent "
+        "for it -- a gate that fires on every zero would be ignored on the one that matters")

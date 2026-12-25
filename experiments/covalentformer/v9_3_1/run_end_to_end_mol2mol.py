@@ -139,6 +139,12 @@ def pick_problems(n: int, seed: int):
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n-queries", type=int, default=20)
+    ap.add_argument("--queries", default=None,
+                    help="an INPUTS-ONLY E1Dev panel (E1Dev_inputs.json). Mutually exclusive "
+                         "with the sampled mode-A population: these are different experiments "
+                         "and their Hit@k answer different questions.")
+    ap.add_argument("--scoring-only", default=None,
+                    help="E1Dev_scoring_only.json. Scoring side only; never reaches a worker.")
     # 50 is the APPROVED PRODUCTION LITERATURE BUDGET (profiles.PROFILES["literature"]), with
     # prefixes 1/10/50. A manifest declaring source="real" is refused under any other budget, so
     # this default is the only one that yields a production-labelled result.
@@ -172,17 +178,68 @@ def main() -> int:
     print(f"checkpoint OK  {v['path']}\n  bytes={v['size_bytes']} sha256={v['sha256']}")
 
     # ---- the population --------------------------------------------------------------------
-    problems, pop = pick_problems(a.n_queries, a.seed)
-    if not problems:
-        print("BLOCKED: no design problems survived selection.")
-        return 2
-    print(f"design problems: {len(problems)} of {pop['design_problems_available']} available; "
-          f"|D| band sizes {pop['band_sizes']}")
+    if a.queries:
+        # ---- E1Dev: the SUPPLIED mode-B panel -------------------------------------------
+        # Mol2Mol has no goal channel, so it runs here as a CONTEXT-BLIND control: the panel
+        # is mode B, the method consumes X only, and those are two separate facts. The adapter
+        # encodes the second one in the scored id (`+goal_blind`) and in a mandatory stream
+        # disclosure, which is also what keeps this stream from ever merging with the legacy
+        # 48-parent mode-A stream -- they carry different method ids by construction, not by
+        # anyone remembering to keep two tables apart.
+        from sarsmith_eval.baselines import e1dev as E
+        from sarsmith_eval.generation.interface import Mode, build_query
+        from sarsmith_eval.molkey import mol_key
+
+        rows, scoring = E.resolve_panel(a.queries, a.scoring_only)
+        shape = E.panel_shape(rows, scoring)
+        print("E1Dev panel: " + json.dumps(shape))
+        if not shape["ids_match_scoring_side"]:
+            print("BLOCKED: the inputs panel and the scoring panel name different queries.")
+            return 2
+
+        queries, qmeta, pair_rows = [], {}, []
+        refs_by_q = {}
+        for row in E.pair_rows(scoring):
+            refs_by_q.setdefault(row["query_id"], []).append(row["product_key"])
+        for rec in rows:
+            qid = E.query_id(rec)
+            # Only the two prompt-legal fields are taken, NAMED not enumerated.
+            pi = E.prompt_inputs(rec, goal_aware=True)
+            queries.append((qid, build_query(query_id=qid,
+                                             parent_smiles=pi["parent_smiles"],
+                                             mode=Mode.B, goal_text=pi["objective"])))
+            sc = scoring.get(qid, {})
+            # THE PARENT KEY IS THE JOIN. build_reference_sets files a reference under
+            # (parent_key, goal, paper); the scorer looks it up with mol_key(parent).key. A None
+            # here files every reference under a null parent, the lookup misses, and the arm
+            # scores a clean 0 that looks exactly like a model that found nothing. Measured on
+            # this very stream: 79 attempts across 12 queries produced a product that IS a
+            # reference of its own query while Hit@50 printed 0/46.
+            pkey = mol_key(pi["parent_smiles"]).key
+            qmeta[qid] = {"parent_smiles": pi["parent_smiles"], "paper_id": sc.get("paper_id"),
+                          "episode_uid": None, "mode": "B", "split": "dev",
+                          "parent_key": pkey, "n_reference": len(refs_by_q.get(qid, [])),
+                          "objective_consumed_by_this_method": False}
+            for pk in sorted(refs_by_q.get(qid, [])):
+                pair_rows.append({"paper_id": sc.get("paper_id"), "episode_uid": None,
+                                  "query_id": qid, "parent_key": pkey, "product_key": pk})
+        mode_for_stream = Mode.B
+        pop = {"source": "E1Dev supplied panel", **shape}
+    else:
+        problems, pop = pick_problems(a.n_queries, a.seed)
+        if not problems:
+            print("BLOCKED: no design problems survived selection.")
+            return 2
+        mode_for_stream = None  # set below, after the mode-A build
+    if not a.queries:
+      print(f"design problems: {len(problems)} of {pop['design_problems_available']} available; "
+            f"|D| band sizes {pop['band_sizes']}")
 
     from sarsmith_eval.baselines.ids import stable_query_id
 
-    queries, qmeta, pair_rows = [], {}, []
-    for g in problems:
+    if not a.queries:
+      queries, qmeta, pair_rows = [], {}, []
+      for g in problems:
         # CONTENT-ADDRESSED, not positional. This was `f"q{i:04d}"`, which names a query by its
         # ROW ORDER in a sample. Two consequences, both measured on the 2026-12-25 stream:
         #   * the name does not bind to a parent, so it cannot be checked against one; and
@@ -205,12 +262,16 @@ def main() -> int:
         for pk in sorted(g["products"]):
             pair_rows.append({"paper_id": g["paper_id"], "episode_uid": g["episode_uid"],
                               "parent_key": g["parent_key"], "product_key": pk})
+      mode_for_stream = Mode.A
 
     # ---- REAL INFERENCE --------------------------------------------------------------------
     stream = writers.PredictionStream(
-        method_id=adapter.scored_id(Mode.A), checkpoint=adapter.checkpoint_id,
+        # RESOLVED, not hardcoded: in mode B a goal-blind method's scored id gains the
+        # `+goal_blind` qualifier and the stream gains its disclosure, which is what stops an
+        # E1Dev control stream from being pooled with the legacy mode-A one.
+        method_id=adapter.scored_id(mode_for_stream), checkpoint=adapter.checkpoint_id,
         condition_id="direct", seed=a.seed, budget=a.attempts, is_stand_in=False,
-        policy_disclosure=adapter.stream_disclosure(Mode.A))
+        policy_disclosure=adapter.stream_disclosure(mode_for_stream))
 
     t0 = time.time()
     status_counts = {}
@@ -250,7 +311,16 @@ def main() -> int:
     manifest["k_values"] = [1, 10, 50]
     manifest["evaluator_commit"] = _git_rev()
     manifest["reference_paper_key"] = "paper_id"
-    manifest["reference_episode_key"] = "episode_uid"
+    # E1Dev HAS NO EPISODE LEVEL. Its references are the per-query `direct` set from the
+    # scoring panel, so declaring an episode key would make the evaluator demand a field the
+    # panel does not carry -- and the right answer is to stop claiming a level we do not have,
+    # not to invent an id to satisfy the check. The guard is correct either way: it refuses to
+    # score against an empty set rather than printing the join failure as "unavailable".
+    manifest["reference_episode_key"] = None if a.queries else "episode_uid"
+    manifest["reference_level_note"] = (
+        "matched-subset recovery against E1Dev_scoring_only.json `direct`; there is no episode "
+        "or full-paper level in this panel and none is implied" if a.queries else
+        "episode-keyed reference sets from the sampled mode-A population")
     manifest["merge_reference_papers"] = False
     manifest["run_record"] = {
         "date": time.strftime("%Y-%m-%d %H:%M:%S"),
