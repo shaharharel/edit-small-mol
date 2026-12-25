@@ -124,6 +124,16 @@ def recompute_closures(corpus: Corpus, *, verbose: bool = True) -> dict:
             # component, and that pair teaches the held-out chemistry under another
             # document id.
             d['pair_uids_list'] = sorted(ex.pair_uids)
+            # MOLECULE-LEVEL list, requested by the baselines owner. as_dict() reports
+            # only n_molecules, and a count cannot be intersected against anything -- a
+            # consumer testing their own molecules against a number has to either skip
+            # the check or test against a SAMPLE, which is the "broken match reads as a
+            # legitimate empty result" trap wearing a different hat. Spelled with the
+            # same mol_key() the scorer uses, so the two are comparable byte for byte.
+            d['molecules'] = sorted(ex.molecules)
+            d['molecule_key_spelling'] = ('covalentformer_eval.molkey.mol_key -- '
+                                          'isomeric, stereo/charge/isotope preserving')
+            d['scaffolds'] = sorted(ex.scaffolds)
             d['corpus_pairs'] = int(len(p))
             d['corpus_papers'] = int(p['paper_id'].nunique())
             res[prog]['closures'][cname] = d
@@ -156,6 +166,32 @@ def _load_json(path: str, default=None):
         return default
     with open(path) as fh:
         return json.load(fh)
+
+
+#: The config's ``data.held_out_programs`` names, mapped onto the programme definitions
+#: this module actually computes. A name with no mapping is an ERROR, not a no-op: a
+#: silently-unresolved programme is an exclusion that removes nothing, which is
+#: indistinguishable from one that was never applied.
+CONFIG_PROGRAMMES = {
+    'FGFR4': ('excluded', ('FGFR4_PILOT',)),
+    'ZAP70': ('excluded', ('ZAP70_MOL1',)),
+    'historical_evaluation': ('reserved_test', ('W4_CALIBRATION',
+                                                'V931_PRODUCTION_FRESH_50')),
+}
+
+
+def resolve_config_programmes(names: Sequence[str]) -> dict:
+    """Map config programme names onto this module's definitions, or refuse."""
+    unknown = [n for n in names if n not in CONFIG_PROGRAMMES]
+    must(not unknown,
+         'config names held-out programme(s) this module cannot resolve: %r. Known: %r. '
+         'An unresolved programme would silently exclude nothing.'
+         % (unknown, sorted(CONFIG_PROGRAMMES)))
+    out = {'excluded': [], 'reserved_test': []}
+    for n in names:
+        kind, keys = CONFIG_PROGRAMMES[n]
+        out[kind].extend(keys)
+    return out
 
 
 def reserved_papers(corpus: Corpus, closures: dict, *, verbose: bool = True) -> dict:

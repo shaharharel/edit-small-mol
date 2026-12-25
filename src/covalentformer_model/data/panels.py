@@ -72,6 +72,42 @@ FORBIDDEN_IN_PROMPT = (
 )
 
 #: Relationship types that are provenance or representation links, not design attempts.
+#: Spellings of a held-out programme that `packaging/verify_package.py` greps every
+#: shipped prompt for. Kept IDENTICAL to that checker's HELD_OUT_PROGRAMS on purpose:
+#: if the two drift, the panel passes a check the reviewer's copy fails.
+HELD_OUT_PROGRAMME_PATTERN = re.compile(
+    r'FGFR[-\s]?4|ZAP[-\s]?70|fisogatinib|BLU[-\s]?554', re.I)
+
+
+def names_a_held_out_programme(objective, hypothesis, strategy) -> bool:
+    """Does any field that enters a prompt name a held-out programme?
+
+    THIS IS NOT THE MOLECULAR CLOSURE AND DOES NOT REPLACE IT. The closure excludes
+    papers that share chemistry with FGFR4/ZAP70; this excludes papers that merely say
+    the words. The two catch different things, and the gap between them is real:
+    measured on this corpus, 20 episode objectives match the pattern, 18 on closure
+    papers and **2 on doc_122709, which is NOT in the closure** because it shares no
+    molecules -- its objectives describe OTHER groups' FGFR4 programmes ("The reported
+    Blueprint Medicines program sought isoform-selective FGFR4 inhibitors"). That is a
+    legitimate mention, not leaked chemistry.
+
+    It is excluded anyway, for a reason that is about the checker rather than the
+    science: `verify_package.py` greps shipped prompts for these strings, so such a row
+    fails the reviewer's leakage check whatever its provenance. Before this predicate the
+    row was kept out only by the population filter (it is `author_interpretation`, hence
+    `filtered_out`) while sitting in the `train` partition -- so anything training on
+    BROAD would have shipped it. An accident is not a guarantee.
+
+    The alternative was to relax the checker. That would be the wrong trade: the checker
+    is cheap and the thing it protects is expensive, and 2 rows of 139,360 is not a cost
+    worth weakening it for.
+    """
+    for t in (objective, hypothesis, strategy):
+        if t and HELD_OUT_PROGRAMME_PATTERN.search(t):
+            return True
+    return False
+
+
 NON_DESIGN_RELATIONSHIPS = ('synthetic_relationship', 'representation_variant')
 
 #: Parent bases that do not support the recorded parent.
@@ -706,11 +742,18 @@ def build_populations(ann: pd.DataFrame, *, verbose: bool = True) -> Populations
     add('no_product_structure', ann['product_smiles'].eq(''))
     add('parent_equals_product', ann['parent_smiles'].eq(ann['product_smiles']) &
         ann['parent_smiles'].ne(''))
+    add('names_a_held_out_programme',
+        pd.Series([names_a_held_out_programme(o, h, st) for o, h, st in
+                   zip(ann['objective'], ann['hypothesis'], ann['strategy'])],
+                  index=ann.index),
+        'a prompt field names FGFR4/ZAP70; see names_a_held_out_programme() -- this is '
+        'a PROMPT-TEXT guard, separate from and additional to the molecular closure')
 
     broad_excl = ['structure_unresolved_or_null_edit', 'non_design_relationship',
                   'direction_unsupported', 'unresolved_comparison',
                   'identity_defect_quarantine', 'no_parent_structure',
-                  'no_product_structure', 'parent_equals_product']
+                  'no_product_structure', 'parent_equals_product',
+                  'names_a_held_out_programme']
     broad = pd.Series(True, index=ann.index)
     for r in broad_excl:
         broad &= ~reasons[r]
@@ -1276,3 +1319,98 @@ def onetomany_panel(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, st
                          'the most-written-about product cannot quietly become the gold '
                          'answer'),
                 'seed': seed}}
+
+
+# ---------------------------------------------------------------------------------
+# config entry point:  bin/covf prepare CONFIG
+#   -> python -m covalentformer_model.data.panels --config CONFIG
+# ---------------------------------------------------------------------------------
+
+#: Keys this module reads out of the config's ``data`` section, with the value the
+#: panels were actually built with. A config that disagrees is refused rather than
+#: quietly honoured on some keys and ignored on others.
+CONFIG_CONTRACT = {
+    'panel_dir': 'data/covf_v93_panels',
+    'population': 'matched_core',
+    'split_seed': 20261222,
+    'split_fractions': [0.75, 0.10, 0.15],
+    'split_group_by': 'paper_id',
+    'held_out_programs': ['FGFR4', 'ZAP70', 'historical_evaluation'],
+    'max_train_episodes': 512,
+    'pocket_mode': 'none',
+    'enable_partial_tasks': False,
+}
+
+
+def _reject_constant(x):
+    raise LoadError(
+        'the config contains the non-JSON literal %r. Python\'s json accepts and emits '
+        'NaN/Infinity, which no other parser will read, and a NaN that reaches a record '
+        'renders the string "nan" into a prompt as an input molecule.' % x)
+
+
+def load_config(path: str) -> dict:
+    """Read a covf config, refusing NaN/Infinity on the way in."""
+    with open(path) as fh:
+        cfg = json.load(fh, parse_constant=_reject_constant)
+    must(cfg.get('config_version') == 'covf/1',
+         'unexpected config_version %r' % cfg.get('config_version'))
+    must('data' in cfg, 'config has no "data" section')
+    return cfg
+
+
+def check_config(cfg: dict) -> dict:
+    """Compare the config's data section against what the panels were built with.
+
+    Deliberately strict on `split_seed`, `split_fractions` and `held_out_programs`: those
+    three decide which rows a model may see, so a disagreement between the config and the
+    artifacts is a reproducibility defect and not a preference. ``population``,
+    ``max_train_episodes`` and ``pocket_mode`` are reported as requested-vs-built so a
+    caller can see what they would change.
+    """
+    d = cfg['data']
+    report, mismatches = {}, []
+    for k, built in CONFIG_CONTRACT.items():
+        got = d.get(k, '<<absent>>')
+        same = (got == built)
+        report[k] = {'config': got, 'panels_built_with': built, 'agrees': bool(same)}
+        if not same and k in ('split_seed', 'split_fractions', 'split_group_by',
+                              'held_out_programs', 'panel_dir'):
+            mismatches.append(k)
+    must(not mismatches,
+         'config disagrees with the built panels on %r -- these decide which rows a '
+         'model may see, so this is a reproducibility defect, not a preference: %s'
+         % (mismatches, {k: report[k] for k in mismatches}))
+    return report
+
+
+def main(argv=None) -> int:
+    import argparse
+    from . import cli as _cli
+    ap = argparse.ArgumentParser(
+        prog='python -m covalentformer_model.data.panels',
+        description='Build/refresh the CovalentFormer v9.3 train+dev panels.')
+    ap.add_argument('--config', required=True, help='covf config JSON (config_version covf/1)')
+    ap.add_argument('--fast', action='store_true',
+                    help='skip the fanout + tokenizer pass')
+    ap.add_argument('--check-only', action='store_true',
+                    help='validate the config against the built panels and stop')
+    ns = ap.parse_args(argv)
+
+    cfg = load_config(ns.config)
+    rep = check_config(cfg)
+    print('=== config %s (run_id %s) ===' % (ns.config, cfg.get('run_id')))
+    for k, v in rep.items():
+        print('   %-20s %-28r %s' % (k, v['config'], 'ok' if v['agrees']
+                                     else 'DIFFERS (built: %r)' % v['panels_built_with']))
+    from .splits import resolve_config_programmes
+    prog = resolve_config_programmes(cfg['data']['held_out_programs'])
+    print('   held-out programmes resolve to: excluded=%r reserved_test=%r'
+          % (prog['excluded'], prog['reserved_test']))
+    if ns.check_only:
+        return 0
+    return _cli.main(['--fast'] if ns.fast else [])
+
+
+if __name__ == '__main__':                                   # pragma: no cover
+    raise SystemExit(main())

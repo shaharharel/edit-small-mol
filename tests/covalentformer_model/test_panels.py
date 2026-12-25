@@ -91,10 +91,20 @@ def test_three_state_flag_keeps_never_ran_distinct_from_did_not_fire():
                       three_state=True, verbose=False)
     assert out.isna().sum() == 1
     assert out.dropna().tolist() == [0, 1]
-    # and the collapsed form is NOT the same object
+
+    # The point of the three-state form, stated as an assertion rather than a comment:
+    # COLLAPSING DESTROYS THE DISTINCTION. In the collapsed series, row 2 (the detector
+    # never ran) and row 0 (the detector ran and did not fire) become the same value, so
+    # a consumer reading the collapsed form cannot tell "no evidence of a contradiction"
+    # from "no evidence at all". 361 Claude rows sit in that state.
     collapsed = loader.flag(df, 'unit_self_contradiction', engine='claude', verbose=False)
     assert collapsed.tolist() == [0, 1, 0]
-    assert int(out.isna().sum()) != int((collapsed == 0).sum()) - 1 or True
+    assert collapsed.iloc[2] == collapsed.iloc[0], \
+        'the collapsed form should fuse never-ran with did-not-fire'
+    assert pd.isna(out.iloc[2]) and out.iloc[0] == 0, \
+        'the three-state form must keep them apart'
+    assert out.notna().sum() == collapsed.notna().sum() - 1, \
+        'exactly one row is distinguishable in three-state form and not in the collapsed'
 
 
 # ---------------------------------------------------------------------------------
@@ -581,3 +591,168 @@ def test_a_short_parent_cannot_mask_a_real_leak():
     assert outside and not inside
     with pytest.raises(LoadError):
         panels.assert_prompt_clean([_rec(objective='Make CCOCCO')])
+
+
+# ---------------------------------------------------------------------------------
+# the NA hazard is DTYPE-DEPENDENT: the guard must hold under both
+# ---------------------------------------------------------------------------------
+
+_NA_VALUES = ['design_analogue', None, pd.NA, 'synthetic_relationship']
+
+
+def test_raw_comparison_disagrees_across_dtypes_and_text_does_not():
+    """The difference between the two dtypes IS the bug, so assert it in both directions.
+
+    Verified on pandas 2.3.3 with these values:
+
+        dtype=object   cmp dtype=bool      has_NA=False   [True, True, True, False]
+        dtype=string   cmp dtype=boolean   has_NA=True    [True, <NA>, <NA>, False]
+
+    On object dtype the missing entries are KEPT; on a nullable dtype they become <NA>,
+    which is falsy in ``df[mask]`` and SILENTLY DROPS them. A guard that only ever runs
+    against object dtype passes while the corpus arrives in the other -- one
+    ``.astype('string')`` or ``convert_dtypes()`` anywhere upstream flips it. So the
+    contract asserted here is: THE SAME FILTER KEEPS THE SAME ROWS UNDER BOTH DTYPES.
+    """
+    obj = pd.DataFrame({'relationship_type': _NA_VALUES})
+    nul = pd.DataFrame({'relationship_type': pd.array(_NA_VALUES, dtype='string')})
+
+    raw_obj = obj['relationship_type'] != 'synthetic_relationship'
+    raw_nul = nul['relationship_type'] != 'synthetic_relationship'
+    # the hazard, stated as an assertion: the RAW comparison is not dtype-stable
+    assert not raw_obj.isna().any() and raw_nul.isna().any()
+    assert len(obj[raw_obj]) == 3 and len(nul[raw_nul.fillna(False)]) == 1, \
+        'the raw comparison must be shown to disagree, or this test guards nothing'
+
+    # and the fix: identical kept rows under both dtypes
+    keep_obj = loader.text(obj, 'relationship_type') != 'synthetic_relationship'
+    keep_nul = loader.text(nul, 'relationship_type') != 'synthetic_relationship'
+    assert keep_obj.isna().sum() == 0 and keep_nul.isna().sum() == 0
+    assert keep_obj.tolist() == keep_nul.tolist() == [True, True, True, False]
+    assert len(obj[keep_obj]) == len(nul[keep_nul]) == 3
+
+
+def test_loader_refuses_a_nullable_extension_dtype_on_a_filtered_column():
+    """Measured on this snapshot: 0 of 323 loaded columns are a nullable dtype.
+
+    That is why the hazard is latent rather than live, and why it needs a guard that
+    fails when a future reader change makes it live.
+    """
+    good = pd.DataFrame({'relationship_type': _NA_VALUES})
+    loader.assert_filterable_dtypes({'e': {'pairs': good}})
+    bad = pd.DataFrame({'relationship_type': pd.array(_NA_VALUES, dtype='string')})
+    with pytest.raises(LoadError):
+        loader.assert_filterable_dtypes({'e': {'pairs': bad}})
+
+
+# ---------------------------------------------------------------------------------
+# R17: program exclusions held out BEFORE sampling
+# ---------------------------------------------------------------------------------
+
+def test_r17_programme_closures_left_every_partition():
+    """The closure papers must appear in NO partition, not merely in the test fold."""
+    rep = _artifact('SPLITS.json')
+    held = rep['held_out_programme']
+    assert held['rows_removed'] > 0, \
+        'an exclusion that removes nothing is indistinguishable from one never applied'
+    assert held['publications_removed'] > 0
+    assignment = _artifact('SPLIT_ASSIGNMENT.json')
+    assignment = assignment.get('assignment', assignment)
+    closure_papers = set()
+    for blob in rep['closures'].values():
+        closure_papers |= set(blob['closures']['combined'].get('papers', []) or [])
+    assert closure_papers, 'no closure papers were recorded at all'
+    leaked = sorted(closure_papers & set(assignment))
+    assert not leaked, 'held-out programme publications reached a partition: %r' % leaked
+
+
+def test_r17_closure_pair_uids_in_other_publications_are_also_removed():
+    """A closure is a MOLECULAR component, so it reaches pairs in unnamed publications.
+
+    Excluding only the named papers would leave the held-out chemistry in training under
+    another document id. Measured on this build: 166 of the removed rows are of exactly
+    that kind.
+    """
+    held = _artifact('SPLITS.json')['held_out_programme']
+    assert held['closure_pair_uids_removed_in_other_publications'] > 0
+
+
+def test_r17_closure_publishes_the_molecule_level_list_not_only_a_count():
+    """A count cannot be intersected; a consumer given only n_molecules must guess."""
+    for prog, blob in _artifact('SPLITS.json')['closures'].items():
+        if not blob.get('found_in_corpus'):
+            continue
+        for arm, c in blob['closures'].items():
+            assert isinstance(c.get('molecules'), list), \
+                '%s/%s publishes n_molecules but no molecules list' % (prog, arm)
+            assert len(c['molecules']) == c['n_molecules'], \
+                'the materialised list must match the count it is published beside'
+            assert 'mol_key' in c['molecule_key_spelling']
+
+
+def test_r17_an_unresolvable_programme_name_is_refused():
+    """A config naming a programme the code cannot resolve must fail, not no-op."""
+    from covalentformer_model.data.splits import resolve_config_programmes
+    got = resolve_config_programmes(['FGFR4', 'ZAP70', 'historical_evaluation'])
+    assert got['excluded'] == ['FGFR4_PILOT', 'ZAP70_MOL1']
+    assert got['reserved_test'] == ['W4_CALIBRATION', 'V931_PRODUCTION_FRESH_50']
+    with pytest.raises(LoadError):
+        resolve_config_programmes(['FGFR4', 'KRAS_G12C'])
+
+
+def test_config_disagreement_on_a_row_deciding_key_is_refused():
+    """split_seed / fractions / held_out_programs decide which rows a model may see."""
+    base = {'config_version': 'covf/1', 'data': dict(panels.CONFIG_CONTRACT)}
+    assert panels.check_config(base)['split_seed']['agrees']
+    bad = {'config_version': 'covf/1',
+           'data': dict(panels.CONFIG_CONTRACT, split_seed=1234)}
+    with pytest.raises(LoadError):
+        panels.check_config(bad)
+    dropped = {'config_version': 'covf/1',
+               'data': dict(panels.CONFIG_CONTRACT, held_out_programs=['FGFR4'])}
+    with pytest.raises(LoadError):
+        panels.check_config(dropped)
+
+
+def test_json_artifacts_carry_no_nan_or_infinity():
+    """Python's json emits bare NaN/Infinity, which no other parser accepts."""
+    def refuse(x):
+        raise AssertionError('non-JSON literal %r in a shipped artifact' % x)
+    import glob
+    paths = sorted(glob.glob(os.path.join(PANEL_DIR, '*.json')))
+    if not paths:
+        pytest.skip('panels not built')
+    for p in paths:
+        with open(p) as fh:
+            json.load(fh, parse_constant=refuse)
+
+
+def test_a_prompt_field_naming_a_held_out_programme_is_excluded():
+    """Separate from the molecular closure, and it must be: they catch different rows.
+
+    doc_122709 shares no molecule with the FGFR4 closure, so the closure correctly leaves
+    it in, but its objective says "The reported Blueprint Medicines program sought
+    isoform-selective FGFR4 inhibitors" -- which `verify_package.py` greps for.
+    """
+    assert panels.names_a_held_out_programme(
+        'The reported Blueprint Medicines program sought isoform-selective FGFR4 '
+        'inhibitors.', None, None)
+    for spelling in ('FGFR-4', 'FGFR 4', 'fgfr4', 'ZAP-70', 'ZAP70', 'fisogatinib',
+                     'BLU-554', 'BLU554'):
+        assert panels.names_a_held_out_programme('about %s here' % spelling, None, None), \
+            spelling
+    # and it must not fire on unrelated chemistry
+    assert not panels.names_a_held_out_programme(
+        'Improve FGFR1 potency', 'A polar group helps', 'Add a hydroxyl')
+
+
+def test_the_prompt_guard_matches_the_shipped_checkers_spelling():
+    """If the two drift, the panel passes a check the reviewer's copy fails."""
+    src = open(os.path.join(os.path.dirname(PANEL_DIR) if False else '',
+                            'packaging/verify_package.py')).read()
+    line = [l for l in src.splitlines() if l.startswith('HELD_OUT_PROGRAMS')]
+    assert line, 'verify_package.py no longer declares HELD_OUT_PROGRAMS'
+    for token in ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554'):
+        assert token in line[0], token
+        assert panels.names_a_held_out_programme(token, None, None), \
+            'the checker greps %r but our guard does not catch it' % token

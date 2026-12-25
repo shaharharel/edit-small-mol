@@ -308,6 +308,43 @@ def check_join(left: pd.DataFrame, right: pd.DataFrame, lkey: str, rkey: str, *,
     return rep
 
 
+#: Columns the pipeline builds a mask from with ``!=`` or ``==``. On a nullable dtype
+#: those comparisons return ``<NA>`` for a missing value, which is falsy in ``df[mask]``
+#: and drops the row silently. Measured on this snapshot: all 323 loaded columns are
+#: object/int64/float64 and none is a nullable extension dtype, so the hazard is LATENT.
+#: One ``convert_dtypes()`` or ``dtype='string'`` in a future reader makes it live.
+FILTERED_COLUMNS = (
+    'relationship_type', 'pair_basis', 'parent_basis', 'direction_basis',
+    'intent_class', 'hypothesis_role', 'decision_type', 'outcome_kind',
+    'objective_met_basis', 'desired_direction', 'checker_status', 'reading_role',
+)
+
+NULLABLE_DTYPES = ('string', 'boolean', 'Int64', 'Int32', 'Float64', 'Float32')
+
+
+def assert_filterable_dtypes(tables: Dict[str, Dict[str, pd.DataFrame]]) -> List[dict]:
+    """Refuse a nullable extension dtype on any column the pipeline filters on.
+
+    This is the dtype half of the NA-mask trap. ``text()`` makes an individual comparison
+    safe, but it only protects the call sites that use it; a column arriving as
+    ``string`` dtype makes every bare ``!=`` in the pipeline silently lossy at once.
+    Catching it at load is cheaper than auditing every filter afterwards.
+    """
+    found = []
+    for engine, tabs in tables.items():
+        for tname, df in tabs.items():
+            for col in df.columns:
+                if col in FILTERED_COLUMNS and str(df[col].dtype) in NULLABLE_DTYPES:
+                    found.append({'engine': engine, 'table': tname, 'column': col,
+                                  'dtype': str(df[col].dtype)})
+    if found:
+        raise LoadError(
+            'filtered column(s) arrived as a NULLABLE extension dtype, where `col != x` '
+            'returns <NA> for a missing value and df[mask] drops the row without a '
+            'warning: %r' % found)
+    return found
+
+
 def assert_null_discipline(df: pd.DataFrame, cols: Iterable[str], *, engine: str,
                            table: str) -> dict:
     """W5 measured: true NULL only, zero empty strings, zero whitespace-only, both engines.
@@ -448,6 +485,9 @@ def load_corpus(*, verbose: bool = True) -> Corpus:
             null_diag.append(assert_null_discipline(
                 df, [c for c in df.columns if df[c].dtype == object],
                 engine=engine, table=tbl))
+
+    # -- dtypes of every column a mask is built from --------------------------------
+    dtype_diag = assert_filterable_dtypes(tables)
 
     # -- typed booleans, asserted -------------------------------------------------
     if verbose:
