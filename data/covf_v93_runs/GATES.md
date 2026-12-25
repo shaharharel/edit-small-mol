@@ -1750,3 +1750,47 @@ Recorded from the coordinator because it generalises: `\bCovalentFormer\b` does 
 preserved evidence in one direction and silently refused an instruction in the other, and the
 dry run reported neither — because a dry run shows what *will* change and is blind to what
 *should have* changed and did not. **A diff cannot show an omission.**
+
+### The archive skip construction, applied to my six sites
+
+A gate that cannot go green is not a gate, and `pytest.skip` on a bare `exists()` is the
+wrong repair because it cannot tell *deliberately excluded* from *lost*. `_require_input`
+gates on the **archive's positive declaration**, never on the filesystem:
+
+```
+present                                  -> run. Any wrongness FAILS; the skip never
+                                            reached the read.
+absent + archive DECLARES dir excluded   -> SKIP, declaration quoted.
+absent + no such declaration              -> FAIL.
+PROVENANCE.json present but unreadable    -> FAIL (an exclusion that cannot be confirmed
+                                            does not excuse an absence).
+```
+
+Mutation-tested in a copied tree, all four states:
+
+```
+present                      47 passed
+declared excluded            SKIPPED "...'data' is declared excluded by PROVENANCE.json"
+declared, dir not listed      FAILED  "no archive declares 'data' excluded"
+no PROVENANCE.json at all     FAILED  "declaration source: none found"
+```
+
+**The leakage-adjacent test does not get a bare skip.** `_require_input(..., guarantee=...)`
+makes the skip read:
+
+> `GUARANTEE NOT VERIFIED IN THIS ARCHIVE: no paper_id planted in join_keys reaches the
+> rendered Query. It was verified in build b-2026-12-25-01; this skip is a disclosure, not a
+> pass.`
+
+**A skip that points at its own evidence elsewhere is a disclosure; a skip that points
+nowhere is an absence with better manners.** Same discipline as `ABSENT_COLUMNS.json` keying
+on the introducing commit — the identity of the build where it *was* verified is what makes
+the difference checkable rather than asserted.
+
+**One correction on scope.** The two tests named in the ruling —
+`test_the_shipped_inputs_jsonl_is_loadable_and_gold_free` and
+`test_no_paper_id_reaches_a_prompt_rendered_from_the_SHIPPED_inputs` — are both in
+`tests/sarsmith_model/test_panels.py`, **the data owner's file, which I do not edit.** My
+own filesystem-gated sites number **six, not four**: the one-to-many panel, CONNECTIVITY,
+the projection pair, and three on E1Dev. The construction is applied to mine; the two named
+ones still need their owner.

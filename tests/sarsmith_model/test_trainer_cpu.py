@@ -33,6 +33,59 @@ from conftest import make_record
 # Loss mechanics
 # ---------------------------------------------------------------------------------
 
+
+def _require_input(path, *, guarantee=None):
+    """Three states for a missing input, gating on the ARCHIVE'S DECLARATION, not the disk.
+
+    The clean-extraction gate cannot go green by construction: every test that reads under
+    ``data/`` or ``experiments/`` fails in an archive that deliberately excludes them, so
+    either the gate has been discounted on every build or archives have shipped red. **A
+    gate that always fails is not a gate.**
+
+    But `pytest.skip` on a bare `exists()` check is the wrong repair, because it cannot
+    distinguish *deliberately excluded* from *lost*. So:
+
+      * present                                   -> run. Any wrongness FAILS; the skip
+                                                     never reached the read.
+      * absent, archive DECLARES the dir excluded  -> skip, with the declaration quoted.
+      * absent, no such declaration                -> FAIL. An input that vanished without
+                                                     anyone saying it would is a defect.
+
+    ``guarantee`` names a property this test verifies. A leakage check that skips when its
+    input is missing is indistinguishable from one that passes, to a reader who has been
+    scrolling past SKIPPED for however long it has printed. So when a guarantee is named the
+    skip states that it is **NOT VERIFIED in this archive** and carries the identity of the
+    build where it was -- a skip that points at its own evidence elsewhere is a disclosure;
+    a skip that points nowhere is an absence with better manners.
+    """
+    import json as _json
+
+    path = pathlib.Path(path)
+    if path.exists():
+        return path
+    top = path.parts[0] if path.parts else ''
+    prov = pathlib.Path('PROVENANCE.json')
+    declared, decl_src = [], None
+    if prov.exists():
+        try:
+            declared = _json.loads(prov.read_text()).get('excluded_top_level_dirs') or []
+            decl_src = str(prov)
+        except Exception as exc:                  # noqa: BLE001 - reported, never silent
+            pytest.fail('%s is unreadable (%s), so the exclusion cannot be confirmed and '
+                        'the absence of %s cannot be excused' % (prov, exc, path))
+    if top not in declared:
+        pytest.fail(
+            '%s is missing and no archive declares %r excluded (declaration source: %s). '
+            'An input that vanished without anyone saying it would is a defect, not a skip.'
+            % (path, top, decl_src or 'none found'))
+    msg = ('%s absent: %r is declared excluded by %s' % (path, top, decl_src))
+    if guarantee:
+        build = _json.loads(prov.read_text()).get('build_id') or 'UNIDENTIFIED BUILD'
+        msg += ('. GUARANTEE NOT VERIFIED IN THIS ARCHIVE: %s. It was verified in build %s; '
+                'this skip is a disclosure, not a pass.' % (guarantee, build))
+    pytest.skip(msg)
+
+
 def test_masked_prompt_labels_contribute_nothing(real_tok, tiny_model):
     """Change the PROMPT's label values to real token ids: loss must not move, because
     the mask -- not the content -- is what keeps the prompt out of the objective."""
@@ -1421,9 +1474,7 @@ def test_the_supplied_panel_loads_natively_and_join_keys_stay_sealed(tmp_path):
 
     from sarsmith_model.inference import load_queries
 
-    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
-    if not supplied.exists():
-        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+    supplied = _require_input('data/e1dev_panel/supplied/E1Dev_inputs.json')
 
     qs = load_queries(str(supplied))
     assert len(qs) == 46, len(qs)
@@ -1465,9 +1516,9 @@ def test_a_null_field_is_stamped_with_why_and_a_partial_null_is_not(tmp_path):
     from sarsmith_model.cli import absent_field_stamp
     from sarsmith_model.inference import load_queries
 
-    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
-    if not supplied.exists():
-        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+    supplied = _require_input(
+        'data/e1dev_panel/supplied/E1Dev_inputs.json',
+        guarantee='no paper_id planted in join_keys reaches the rendered Query')
     qs = load_queries(str(supplied))
 
     # Absent on every row: stamped, and the stamp says this run did NOT join it.
@@ -1641,9 +1692,7 @@ def test_infer_reads_a_query_panel_and_records_are_a_different_artifact(tmp_path
 
     from sarsmith_model import cli
 
-    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
-    if not supplied.exists():
-        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+    supplied = _require_input('data/e1dev_panel/supplied/E1Dev_inputs.json')
     panel = tmp_path / 'two.json'
     panel.write_text(_json.dumps(_json.loads(supplied.read_text())[:2]))
 
