@@ -305,6 +305,65 @@ def test_a_run_level_statement_in_the_manifest_satisfies_it(tmp_path):
     assert c['run_level_statements_by_run']['evidence/e2e_arm'] == ['by_native_status']
 
 
+def test_the_prefixed_stream_name_is_recognised_as_a_scored_run(tmp_path):
+    """The packaging view spells a stream <run_id>.predictions.jsonl. An exact-name
+    detector reported 0 scored runs on that layout and skipped the whole requirement
+    while printing a cheerful 'all 0 scored runs carry run-level statements'."""
+    root = _scored_run(tmp_path, {'seed': 1})
+    d = root / 'evidence' / 'e2e_arm'
+    (d / 'predictions.jsonl').rename(d / 'run0001.predictions.jsonl')
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'FAIL', 'a prefixed stream must still count as a scored run'
+    assert c['scored_runs_missing_run_level_statements'] == ['evidence/e2e_arm']
+
+
+def test_a_mock_stream_is_not_a_scored_run(tmp_path):
+    """The control in the other direction: a bare endswith makes
+    mock_predictions.jsonl in a dry-run directory a scored run, which would fail a
+    package for a dry run that legitimately has no run-level caveats. The separator
+    must be a dot."""
+    root = _scored_run(tmp_path, {'seed': 1})
+    d = root / 'evidence' / 'e2e_arm'
+    (d / 'predictions.jsonl').rename(d / 'mock_predictions.jsonl')
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    assert _only(rep, 'caveats')['status'] == 'OK'
+
+
+def test_a_key_the_report_already_writes_cannot_satisfy_the_requirement(tmp_path):
+    """The defect that survived two rounds: 'k_values' was on the accepted list and
+    every evaluator report writes it inside a table's own notes, so the requirement was
+    satisfied by the very file whose insufficiency prompted the check -- permanently,
+    for any scored run with a report."""
+    assert 'k_values' not in vp.RUN_LEVEL_STATEMENTS
+    for generic in ('is_smoke', 'real_inputs', 'single_stream'):
+        assert generic not in vp.RUN_LEVEL_STATEMENTS, generic
+    root = _scored_run(tmp_path, {'seed': 1})
+    d = root / 'evidence' / 'e2e_arm' / 'report' / 'report.json'
+    doc = json.loads(d.read_text())
+    doc['tables'][0]['notes'] = {'k_values': [1, 5, 10], 'budget': 10}
+    d.write_text(json.dumps(doc), encoding='utf-8')
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    assert _only(rep, 'caveats')['status'] == 'FAIL', \
+        'a key inside the report must not satisfy the run-level requirement'
+
+
+def test_the_report_itself_cannot_satisfy_the_requirement(tmp_path):
+    """Belt and braces for the same hole: even a genuinely run-level key does not count
+    when it is only inside report.json, the file the check exists to supplement."""
+    root = _scored_run(tmp_path, {'seed': 1})
+    d = root / 'evidence' / 'e2e_arm' / 'report' / 'report.json'
+    doc = json.loads(d.read_text())
+    doc['format_compliance_caveats'] = ['M0 near zero reflects format compliance']
+    d.write_text(json.dumps(doc), encoding='utf-8')
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    assert _only(rep, 'caveats')['status'] == 'FAIL'
+
+
 def test_a_nested_run_level_statement_still_counts(tmp_path):
     """Real manifests nest these under a generation record. A top-level-only check
     would report a statement missing that is in fact on disk -- which is how the first

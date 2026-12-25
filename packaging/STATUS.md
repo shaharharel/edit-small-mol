@@ -608,6 +608,33 @@ caveats sidecar and a run manifest both qualify: the requirement is that the sta
 a reader, not that a particular filename exist. On archive C all three scored runs satisfy it
 from their manifests, and the check names which key in which file for each.
 
+**Three rounds on one check, and the third found two more causes — both in the detector
+rather than the requirement.** The same negative control, run against the *fixed* check, still
+passed on a directory with every run-level caveat deleted:
+
+1. **The scored-run detector never fired on that layout.** It matched the exact filename
+   `predictions.jsonl`, while the packaging view of a stream is legitimately
+   `<run_id>.predictions.jsonl`. The directory reported **0 scored runs** and the entire
+   run-level requirement was skipped — **while printing a cheerful "all 0 scored run(s) carry
+   run-level statements too"**. A bare `endswith` fixes that and introduces the opposite false
+   positive, since `mock_predictions.jsonl` in a dry-run directory then counts as a scored
+   run; the separator must be a **dot**. Both directions are now tests.
+2. **`k_values` was on the accepted list, and every evaluator report already writes it**
+   inside a table's own `notes`. Under any-of semantics **the requirement was satisfied by the
+   very file whose insufficiency prompted the check** — permanently, for any scored run with a
+   report. Measured: `k_values` appears in **4 of 4** shipped `report.json` files and none of
+   the other candidates appears in any. It is removed, along with `is_smoke`, `real_inputs`
+   and `single_stream` as generic enough to collide the same way, and **`report.json` is now
+   excluded from the search by construction** — it cannot be both the problem and the proof.
+
+**And the diagnosis of why my own mutation test had passed is the sharpest part:** it stripped
+keys **recursively from the manifest**, so `k_values` went with them. It never tested the case
+where **the report survives intact and only the run-level artifact is gone**, which is exactly
+the defect's shape. **A recursive strip of everything is a strictly weaker control than
+deleting the one artifact under test.** Re-run with only `by_native_status` removed from one
+manifest and nothing else: `FAIL … scored runs with no run-level statement on disk: 1`, naming
+the run.
+
 **Two of my own mutation attempts produced false passes before one produced a failure**, and
 both were my fault rather than the check's: a top-level `dict.pop` could not remove
 `by_native_status`, which real manifests nest under `generation_record/streams[0]`, so the

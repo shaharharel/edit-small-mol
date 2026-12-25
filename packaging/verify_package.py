@@ -45,10 +45,15 @@ HELD_OUT_PROGRAMS = ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554')
 #: returned instead of to a file; table-level caveats were never at risk. A scored run
 #: must carry at least one of these on disk, in a caveats sidecar or in its manifest --
 #: the check is on the statement reaching a reader, not on a filename.
+#: Deliberately NARROW. 'k_values' was here and had to be removed: every evaluator
+#: report already writes it inside a table's own notes, so an any-of rule was satisfied
+#: by the very file whose insufficiency prompted this check -- permanently, for any
+#: scored run with a report. 'is_smoke', 'real_inputs' and 'single_stream' went with it
+#: as generic enough to collide the same way. A key qualifies only if it names a
+#: statement ABOUT the run that no table would carry.
 RUN_LEVEL_STATEMENTS = (
     'format_compliance_caveats', 'no_backfill_evidence', 'by_native_status',
-    'native_status_note', 'source_stamp_statement', 'is_smoke', 'real_inputs',
-    'single_stream', 'k_values', 'READ_ME_FIRST',
+    'native_status_note', 'source_stamp_statement', 'READ_ME_FIRST',
 )
 # Modules a package must be able to import, BY ARCHIVE. An archive is not required to
 # contain the others' code: deliverable C ships the baselines and the evaluator and has
@@ -730,13 +735,21 @@ def check_caveats(rep, ev_root):
     # sidecar and a run manifest both qualify; a filename convention does not.
     scored_dirs, run_level = [], {}
     for dirpath, _dirs, files in os.walk(ev_root):
-        if 'predictions.jsonl' not in files:
+        # Exact name OR <run_id>.predictions.jsonl, which is how the packaging view spells
+        # it: an exact match alone reported 0 scored runs on that layout, skipping the whole
+        # requirement while printing a cheerful 'all 0'. The separator must be a DOT, not any
+        # prefix -- a bare endswith makes mock_predictions.jsonl in a dry-run directory count
+        # as a scored run, which is a false positive in the opposite direction.
+        if not any(fn == 'predictions.jsonl' or fn.endswith('.predictions.jsonl')
+                   for fn in files):
             continue
         rel = os.path.relpath(dirpath, ev_root)
         scored_dirs.append(rel)
         found = {}
         for fn in sorted(files):
-            if not fn.endswith('.json'):
+            # The report is excluded by construction: it is the file whose insufficiency
+            # prompted this check, so it cannot also be what satisfies it.
+            if not fn.endswith('.json') or fn == 'report.json':
                 continue
             try:
                 txt = open(os.path.join(dirpath, fn), encoding='utf-8').read()
