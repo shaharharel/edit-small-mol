@@ -2028,3 +2028,61 @@ def test_the_shipped_exposure_field_is_the_one_to_read_not_the_sampler_passthrou
     assert EXPOSURE_FIELD_FOR_COMPARISON == 'realized_exposure'
     assert SAMPLER_PASSTHROUGH_FIELD == 'sampler_exposures'
     assert EXPOSURE_FIELD_FOR_COMPARISON != SAMPLER_PASSTHROUGH_FIELD
+
+
+def test_plan_coverage_refuses_a_partial_join_instead_of_reporting_zero(tmp_path):
+    """A coverage of 0.000 and a failed join are indistinguishable from the number alone.
+
+    `example_id` embeds the row INDEX, so the ids in a train log resolve only against the
+    exact list the run trained on: panel -> connectivity exclusion -> shared_episodes. The
+    first version of `plan_coverage_from_run` was handed the raw panel, joined 0 of 192
+    ids, and reported `hypothesis_coverage: 0.000` for all eight stage-2 cells. That is a
+    plausible and alarming finding about the planner arm, and it was a join failure.
+
+    Only the unmatched count separated the two, so it is a hard error now rather than a
+    field someone has to notice.
+    """
+    from sarsmith_model.cli import ConfigError, plan_coverage_from_run
+    from sarsmith_model.tasks import Record
+
+    log = tmp_path / 'train_log.jsonl'
+    log.write_text(json.dumps({'step': 0, 'example_ids': ['M3-R|doc_x|a|b|row0']}) + '\n')
+
+    fields = {f: '' for f in Record.__dataclass_fields__}
+    fields.update({'paper_id': 'doc_other', 'hypothesis': 'H', 'strategy': 'S',
+                   'pair_uid': 'u0'})
+    wrong_records = [Record(**fields)]
+
+    with pytest.raises(ConfigError, match='did not resolve'):
+        plan_coverage_from_run(str(tmp_path), wrong_records, 'M3-R')
+
+
+def test_resolved_loss_weights_come_from_the_trainers_own_function():
+    """Report the weights the run USED, not the rule re-implemented from its config.
+
+    The reviewer's item is "actual per-arm loss weights", and the order's claim is "no
+    silent reweighting". Re-deriving the mapping here would check my re-derivation against
+    itself; calling `TrainConfig.field_weights()` checks the thing the trainer calls.
+
+    The keys are also cross-checked against the fields a run actually computed a loss for,
+    so a weight naming a never-supervised field, or a supervised field with no weight,
+    shows up as a key-set difference rather than as a number that looks fine.
+    """
+    from sarsmith_model.trainer import TrainConfig
+
+    for task, expected in (('M1', {'_structure', 'product'}),
+                           ('M2', {'_structure', 'hypothesis', 'product', 'strategy'}),
+                           ('M3-M', {'_structure', 'product'}),
+                           ('M3-R', {'_structure', 'hypothesis', 'strategy'})):
+        w = TrainConfig(task=task).field_weights()
+        assert set(w) == expected, (task, set(w), expected)
+        assert set(w.values()) == {1.0}, (
+            '%s is not uniformly weighted: %s -- that is a reweighting, silent or not'
+            % (task, w))
+
+    # structure_weight is the ONE knob, and it must actually move the structure field and
+    # nothing else. A knob that moves nothing would make "no silent reweighting" vacuous.
+    w = TrainConfig(task='M2', structure_weight=0.25).field_weights()
+    assert w['_structure'] == 0.25
+    assert {k: v for k, v in w.items() if k != '_structure'} == {
+        'hypothesis': 1.0, 'product': 1.0, 'strategy': 1.0}

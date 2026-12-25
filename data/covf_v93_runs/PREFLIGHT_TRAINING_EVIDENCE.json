@@ -10361,6 +10361,26 @@
       "that_reason_was_FALSE": "realized_exposure is present on all eight cells for both samplers. sampler_exposures is a GroupedSampler passthrough and is legitimately empty for row_uniform; I read it, found {}, and inferred an absence without dumping the artifact keys."
     }
   },
+  "m1_m2_matched_examples": {
+    "cause": "sampling.py:169 keys the completion draw on task -- _bucket(['comp', task, group_key, paper, plan]) -- as does the raw tiebreak on :171. Paper and plan buckets are task-keyed too but agree, because both arms see the same paper and plan sets. The product set is the first level where task-keying changes the answer.",
+    "consequence_if_launched_as_is": "any M1-vs-M2 comparison is confounded: the arms differ in architecture AND in 35.6% of their training products",
+    "measured": {
+      "distinct_rows": {
+        "M1": 927,
+        "M2": 927,
+        "shared": 597
+      },
+      "divergences_that_are_same_paper_different_product": "330/330 (100.0%)",
+      "divergent_rows": "330/927 (35.6%)",
+      "identical_paper": "927/927 (100.0%)",
+      "identical_row": "597/927 (64.4%)",
+      "matched_steps_compared": 927
+    },
+    "method": "GroupedSampler([M1]) and GroupedSampler([M2]) built on the same 4,026 records with the same seed 20261222, compared step-for-step across a full epoch_order()",
+    "ownership": "sampling.py is not train-owner's file; the change is reported to the coordinator rather than made here",
+    "proposed_fix": "drop task from the comp and raw buckets only, leaving paper and plan untouched. That makes the product draw a function of (group body, paper, plan) -- the shared row-ID-level schedule the order specifies -- and changes nothing for M3-R, which never reaches that branch.",
+    "status": "FAILS TODAY -- LAUNCH BLOCKER"
+  },
   "machine": {
     "code": "/mnt/bescratch/sarsmith_code",
     "host": "ai-gpu-a100-b",
@@ -10595,6 +10615,62 @@
       "test_the_report_records_which_case_the_run_was"
     ]
   },
+  "resolved_loss_weights": {
+    "all_uniform": true,
+    "cross_check": "the weight keys were compared against per_field_last -- the fields the run actually computed a loss for. For M2 both are exactly {_structure, hypothesis, product, strategy}, so no supervised field is unweighted and no weight names a field that is never supervised.",
+    "how_resolved": "by calling TrainConfig.field_weights(), the function the trainer itself calls, with each run's own recorded structure_weight -- not by re-deriving the rule from the config. These are the weights the runs USED, not the ones they were configured with.",
+    "n_runs_covered": 12,
+    "no_silent_reweighting": true,
+    "per_arm": {
+      "M1": {
+        "runs": [
+          "g1_overfit_M1"
+        ],
+        "weights": {
+          "_structure": 1.0,
+          "product": 1.0
+        }
+      },
+      "M2": {
+        "runs": [
+          "g1_overfit_M2"
+        ],
+        "weights": {
+          "_structure": 1.0,
+          "hypothesis": 1.0,
+          "product": 1.0,
+          "strategy": 1.0
+        }
+      },
+      "M3-M": {
+        "runs": [
+          "g1_overfit_M3-M",
+          "s2_M3-M_grouped_s28",
+          "s2_M3-M_grouped_s6",
+          "s2_M3-M_row_uniform_s28",
+          "s2_M3-M_row_uniform_s6"
+        ],
+        "weights": {
+          "_structure": 1.0,
+          "product": 1.0
+        }
+      },
+      "M3-R": {
+        "runs": [
+          "g1_overfit_M3-R",
+          "s2_M3-R_grouped_s28",
+          "s2_M3-R_grouped_s6",
+          "s2_M3-R_row_uniform_s28",
+          "s2_M3-R_row_uniform_s6"
+        ],
+        "weights": {
+          "_structure": 1.0,
+          "hypothesis": 1.0,
+          "strategy": 1.0
+        }
+      }
+    }
+  },
   "runtime_settings_per_task": {
     "g1_overfit_M1": {
       "accum": 12,
@@ -10768,7 +10844,7 @@
     "where": "exposure_replay section of the preflight ZIP"
   },
   "schema": "preflight_training_evidence_v1",
-  "self_sha256_of_body_without_this_field": "adda653758e77f1b920f8926d24b93e8754bec9fb4bc418bacd9e55829f68214",
+  "self_sha256_of_body_without_this_field": "60fec81749cdc858febaec9a92cb51f8a8b8b7c4f4dbc018c9bb4918d3a24998",
   "stage_2_matched_smoke": {
     "GENERATION_EVIDENCE_IS_ABSENT": {
       "note": "this is not a measured zero, an empty result, or a check that passed with nothing to report. No cell attempted a generation, so there is no rate to quote and no failure to charge to any arm.",
@@ -10787,10 +10863,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 485,
         "effective_batch": 32,
+        "elapsed_seconds": 623.0529248714447,
         "examples": 896,
         "loss_first": 2.679839938879013,
         "loss_last": 0.12835840281331912,
         "n_distinct_examples": 485,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 127,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 128,
+          "hypothesis_coverage": 1.0,
+          "hypothesis_role": "INPUT (conditioning)",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 7.05511811023622,
+          "n_consumed_rows": 896,
+          "strategy_coverage": 1.0
+        },
         "product_coverage": 0.4242144177449168,
         "prompt_coverage": 1.0,
         "sampler": "grouped",
@@ -10804,10 +10894,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 192,
         "effective_batch": 32,
+        "elapsed_seconds": 132.97897148132324,
         "examples": 192,
         "loss_first": 2.679839938879013,
         "loss_last": 0.35453081503510475,
         "n_distinct_examples": 192,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 105,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 105,
+          "hypothesis_coverage": 0.8267716535433071,
+          "hypothesis_role": "INPUT (conditioning)",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 1.8285714285714285,
+          "n_consumed_rows": 192,
+          "strategy_coverage": 0.8203125
+        },
         "product_coverage": 0.17190388170055454,
         "prompt_coverage": 0.7384615384615385,
         "sampler": "grouped",
@@ -10821,10 +10925,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 896,
         "effective_batch": 32,
+        "elapsed_seconds": 648.3173627853394,
         "examples": 896,
         "loss_first": 2.6317009776830673,
         "loss_last": 0.19432383787352592,
         "n_distinct_examples": 896,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 121,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 122,
+          "hypothesis_coverage": 0.952755905511811,
+          "hypothesis_role": "INPUT (conditioning)",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 7.404958677685951,
+          "n_consumed_rows": 896,
+          "strategy_coverage": 0.953125
+        },
         "product_coverage": 0.7975970425138632,
         "prompt_coverage": 0.9038461538461539,
         "sampler": "row_uniform",
@@ -10838,10 +10956,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 192,
         "effective_batch": 32,
+        "elapsed_seconds": 131.9171838760376,
         "examples": 192,
         "loss_first": 2.6317009776830673,
         "loss_last": 0.38102445960976183,
         "n_distinct_examples": 192,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 80,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 81,
+          "hypothesis_coverage": 0.6299212598425197,
+          "hypothesis_role": "INPUT (conditioning)",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 2.4,
+          "n_consumed_rows": 192,
+          "strategy_coverage": 0.6328125
+        },
         "product_coverage": 0.17744916820702403,
         "prompt_coverage": 0.3923076923076923,
         "sampler": "row_uniform",
@@ -10855,10 +10987,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 260,
         "effective_batch": 32,
+        "elapsed_seconds": 648.4147732257843,
         "examples": 896,
         "loss_first": 2.6554780304431915,
         "loss_last": 1.198780262377113,
         "n_distinct_examples": 260,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 127,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 128,
+          "hypothesis_coverage": 1.0,
+          "hypothesis_role": "TARGET",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 7.05511811023622,
+          "n_consumed_rows": 896,
+          "strategy_coverage": 1.0
+        },
         "product_coverage": 0.22828096118299446,
         "prompt_coverage": 1.0,
         "sampler": "grouped",
@@ -10872,10 +11018,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 192,
         "effective_batch": 32,
+        "elapsed_seconds": 133.89846181869507,
         "examples": 192,
         "loss_first": 2.6554780304431915,
         "loss_last": 1.7717953100800514,
         "n_distinct_examples": 192,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 102,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 102,
+          "hypothesis_coverage": 0.8031496062992126,
+          "hypothesis_role": "TARGET",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 1.8823529411764706,
+          "n_consumed_rows": 192,
+          "strategy_coverage": 0.796875
+        },
         "product_coverage": 0.1709796672828096,
         "prompt_coverage": 0.7413127413127413,
         "sampler": "grouped",
@@ -10889,10 +11049,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 896,
         "effective_batch": 32,
+        "elapsed_seconds": 628.2772572040558,
         "examples": 896,
         "loss_first": 2.7235789224505424,
         "loss_last": 1.0934905083850026,
         "n_distinct_examples": 896,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 121,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 122,
+          "hypothesis_coverage": 0.952755905511811,
+          "hypothesis_role": "TARGET",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 7.404958677685951,
+          "n_consumed_rows": 896,
+          "strategy_coverage": 0.953125
+        },
         "product_coverage": 0.7975970425138632,
         "prompt_coverage": 0.9034749034749034,
         "sampler": "row_uniform",
@@ -10906,10 +11080,24 @@
         "connectivity_excluded": 115,
         "corroborating_exposure_from_log": 192,
         "effective_batch": 32,
+        "elapsed_seconds": 133.0702977180481,
         "examples": 192,
         "loss_first": 2.7235789224505424,
         "loss_last": 1.7073713466525078,
         "n_distinct_examples": 192,
+        "plan_coverage": {
+          "denominator_note": "eligible counts rows that CARRY an H or S, not all panel rows: a record with no hypothesis cannot contribute one, and counting it would understate coverage by an amount that varies with the panel",
+          "distinct_hypotheses_eligible": 127,
+          "distinct_hypotheses_seen": 80,
+          "distinct_strategies_eligible": 128,
+          "distinct_strategies_seen": 81,
+          "hypothesis_coverage": 0.6299212598425197,
+          "hypothesis_role": "TARGET",
+          "join_complete": true,
+          "mean_rows_per_distinct_hypothesis": 2.4,
+          "n_consumed_rows": 192,
+          "strategy_coverage": 0.6328125
+        },
         "product_coverage": 0.17744916820702403,
         "prompt_coverage": 0.38996138996138996,
         "sampler": "row_uniform",

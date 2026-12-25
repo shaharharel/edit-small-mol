@@ -263,6 +263,109 @@ def exposures_from_consumed_log(run_dir: str) -> dict:
     }
 
 
+def eligible_records_for_run(panel_path: str, arms, n_episodes: int, seed: int,
+                             exclude_disconnected: bool = True):
+    """Rebuild the EXACT record list a run trained on, in order.
+
+    Three stages, and the order matters because each one renumbers the rows the next uses:
+    load the panel, drop the data owner's connectivity exclusions, then take
+    `shared_episodes`. `example_id` embeds a row index, so skipping any stage produces ids
+    that resolve against nothing -- silently, as a coverage of zero.
+    """
+    recs = load_records(panel_path)
+    if exclude_disconnected:
+        conn = derive_connectivity_exclusions(
+            recs, connectivity_json=resolve_connectivity_json(None, panel_path))
+        drop = set(conn['excluded_query_ids'])
+        recs = [r for r in recs
+                if (getattr(r, 'query_id', None) or r.pair_uid) not in drop]
+    return shared_episodes(recs, arms, n_episodes, seed)
+
+
+def plan_coverage_from_run(run_dir: str, records, task: str) -> dict:
+    """Distinct hypotheses and strategies a cell actually trained on, against eligible.
+
+    Prompt and product coverage do not describe the planner arm. M3-R's whole question is
+    how many distinct H and S it saw: a cell that revisits one hypothesis fifty times has
+    the same prompt coverage as one that saw fifty, and the two are not the same training
+    run. For M3-M, H and S are INPUTS rather than targets, so the same counts describe the
+    diversity of conditioning it was given.
+
+    Eligible is the denominator from the records the panel offers for this task, not from
+    the whole file: a record with no hypothesis cannot contribute one, and counting it in
+    the denominator would understate coverage by an amount that varies with the panel.
+    """
+    import json as _json
+    import os as _os
+
+    from .trainer import example_id
+
+    path = _os.path.join(run_dir, 'train_log.jsonl')
+    if not _os.path.exists(path):
+        raise ConfigError('no train_log.jsonl in %s: plan coverage is unmeasured, not '
+                          'zero' % run_dir)
+
+    by_id = {}
+    for row, rec in enumerate(records):
+        by_id[example_id(rec, task, row)] = rec
+
+    consumed = []
+    unmatched = []
+    for line in open(path):
+        line = line.strip()
+        if not line:
+            continue
+        for eid in (_json.loads(line).get('example_ids') or []):
+            rec = by_id.get(eid)
+            if rec is None:
+                unmatched.append(eid)
+            else:
+                consumed.append(rec)
+
+    # REFUSE on a partial join rather than reporting coverage over what happened to match.
+    # `example_id` embeds the row INDEX, so the ids only resolve against the exact list the
+    # run trained on: panel -> connectivity exclusion -> shared_episodes(max_episodes).
+    # Passing the raw panel gives a 0/192 join, and the first version of this function
+    # reported that as "hypothesis_coverage 0.000" for all eight cells -- a plausible
+    # finding about the planner arm that was really a join failure. Only the unmatched
+    # count distinguished the two, which is why it is a hard error now and not a field.
+    if unmatched:
+        raise ConfigError(
+            'plan coverage: %d of %d example_ids did not resolve against the records '
+            'given (e.g. %r). example_id embeds a row index, so `records` must be the '
+            'EXACT eligible list the run used -- panel, then connectivity exclusion, then '
+            'shared_episodes. Coverage over a partial join is not a measurement.'
+            % (len(unmatched), len(unmatched) + len(consumed), unmatched[0]))
+
+    def _norm(v):
+        return ' '.join(str(v).split()) if v else None
+
+    elig_h = {_norm(r.hypothesis) for r in records if _norm(r.hypothesis)}
+    elig_s = {_norm(r.strategy) for r in records if _norm(r.strategy)}
+    seen_h = {_norm(r.hypothesis) for r in consumed if _norm(r.hypothesis)}
+    seen_s = {_norm(r.strategy) for r in consumed if _norm(r.strategy)}
+
+    return {
+        'task': task,
+        'n_consumed_rows': len(consumed),
+        'n_example_ids_unmatched': 0,
+        'join_complete': True,
+        'distinct_hypotheses_seen': len(seen_h),
+        'distinct_hypotheses_eligible': len(elig_h),
+        'hypothesis_coverage': (len(seen_h) / len(elig_h)) if elig_h else None,
+        'distinct_strategies_seen': len(seen_s),
+        'distinct_strategies_eligible': len(elig_s),
+        'strategy_coverage': (len(seen_s) / len(elig_s)) if elig_s else None,
+        'mean_rows_per_distinct_hypothesis': (len(consumed) / len(seen_h)) if seen_h else None,
+        'hypothesis_role': ('TARGET' if task in ('M2', 'M3-R') else
+                            'INPUT (conditioning)' if task == 'M3-M' else 'absent'),
+        'denominator_note': ('eligible counts rows that CARRY an H or S, not all panel '
+                             'rows: a record with no hypothesis cannot contribute one, '
+                             'and counting it would understate coverage by an amount '
+                             'that varies with the panel'),
+    }
+
+
 def exposure_crosscheck(run_dir: str, sampler_exposures: Optional[dict]) -> dict:
     """Compare log-derived exposures with the sampler's own, where both exist.
 

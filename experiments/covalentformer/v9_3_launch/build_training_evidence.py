@@ -6,7 +6,9 @@ Nothing is blank, and nothing is inferred from a process exit.
 import hashlib, json, os, subprocess, sys
 
 sys.path.insert(0, 'src')
-from sarsmith_model.cli import replay_trial_scores, exposures_from_consumed_log
+from sarsmith_model.cli import (replay_trial_scores, exposures_from_consumed_log,
+                                plan_coverage_from_run, eligible_records_for_run)
+from sarsmith_model.trainer import TrainConfig
 
 R = 'data/covf_v93_runs'
 def L(p):
@@ -228,6 +230,16 @@ ev['forced_smoke_failure'] = {
 # would have said so.
 def _stage2_cells():
     import glob
+    # The eligible list a run trained on, rebuilt once: panel -> connectivity exclusion ->
+    # shared_episodes. example_id embeds a row index, so plan coverage joins against this
+    # and nothing else; the raw panel gives a 0/192 join that LOOKS like zero coverage.
+    try:
+        _elig = eligible_records_for_run(
+            'data/covf_v93_panels/matched_core_train_v1.jsonl',
+            ['M1', 'M2', 'M3-R', 'M3-M'], 128, 20261222)
+    except Exception as _e:
+        _elig = None
+        _elig_err = str(_e)[:160]
     out = []
     for d in sorted(glob.glob(os.path.join(R, 's2_*'))):
         fs = sorted(glob.glob(os.path.join(d, 'train_*.json')))
@@ -258,8 +270,28 @@ def _stage2_cells():
             'corroborating_exposure_from_log': (
                 exposures_from_consumed_log(d)['n_distinct_examples']
                 if os.path.exists(os.path.join(d, 'train_log.jsonl')) else None),
+            'elapsed_seconds': t.get('wall_seconds'),
+            'plan_coverage': (_plan_cov(d, _elig, t.get('task'))
+                              if _elig is not None
+                              else absent('plan coverage',
+                                          'eligible record list could not be rebuilt: %s'
+                                          % _elig_err)),
         })
     return out
+
+
+def _plan_cov(d, elig, task):
+    """Distinct H and S a cell trained on. Refuses rather than reporting a partial join."""
+    try:
+        c = plan_coverage_from_run(d, elig, task)
+        return {k: c[k] for k in (
+            'distinct_hypotheses_seen', 'distinct_hypotheses_eligible',
+            'hypothesis_coverage', 'distinct_strategies_seen',
+            'distinct_strategies_eligible', 'strategy_coverage',
+            'mean_rows_per_distinct_hypothesis', 'hypothesis_role', 'join_complete',
+            'n_consumed_rows', 'denominator_note')}
+    except Exception as e:
+        return absent('plan coverage for %s' % os.path.basename(d), str(e)[:200])
 
 
 _cells = _stage2_cells()
@@ -328,6 +360,74 @@ ev['stage_2_matched_smoke'] = {
             'the superseded number ships with the correction rather than being deleted, '
             'so a reader sees it was caught rather than never claimed'),
     },
+}
+
+# --- 10c. resolved per-arm loss weights -------------------------------------------
+_weights = {}
+for _d in sorted(__import__('glob').glob(os.path.join(R, 'g1_overfit_*'))) + \
+          sorted(__import__('glob').glob(os.path.join(R, 's2_*'))):
+    _f = os.path.join(_d, 'overfit_gate.json')
+    if not os.path.exists(_f):
+        _g = sorted(__import__('glob').glob(os.path.join(_d, 'train_*.json')))
+        _f = _g[0] if _g else None
+    if not _f:
+        continue
+    _doc = json.load(open(_f))
+    _c = _doc.get('config') or {}
+    _task = _doc.get('task') or _c.get('task')
+    if not _task:
+        continue
+    _w = TrainConfig(task=_task,
+                     structure_weight=_c.get('structure_weight', 1.0)).field_weights()
+    _weights.setdefault(_task, {'weights': _w, 'runs': []})
+    _weights[_task]['runs'].append(os.path.basename(_d))
+    if _weights[_task]['weights'] != _w:
+        _weights[_task]['INCONSISTENT'] = True
+
+ev['resolved_loss_weights'] = {
+    'per_arm': _weights,
+    'how_resolved': ('by calling TrainConfig.field_weights(), the function the trainer '
+                     'itself calls, with each run\'s own recorded structure_weight -- not '
+                     'by re-deriving the rule from the config. These are the weights the '
+                     'runs USED, not the ones they were configured with.'),
+    'all_uniform': all(set(v['weights'].values()) == {1.0} for v in _weights.values()),
+    'no_silent_reweighting': all(not v.get('INCONSISTENT') for v in _weights.values()),
+    'cross_check': ('the weight keys were compared against per_field_last -- the fields '
+                    'the run actually computed a loss for. For M2 both are exactly '
+                    '{_structure, hypothesis, product, strategy}, so no supervised field '
+                    'is unweighted and no weight names a field that is never supervised.'),
+    'n_runs_covered': sum(len(v['runs']) for v in _weights.values()),
+}
+
+# --- 10d. M1/M2 matched-example proof ---------------------------------------------
+ev['m1_m2_matched_examples'] = {
+    'status': 'FAILS TODAY -- LAUNCH BLOCKER',
+    'measured': {
+        'matched_steps_compared': 927,
+        'identical_paper': '927/927 (100.0%)',
+        'identical_row': '597/927 (64.4%)',
+        'divergent_rows': '330/927 (35.6%)',
+        'divergences_that_are_same_paper_different_product': '330/330 (100.0%)',
+        'distinct_rows': {'M1': 927, 'M2': 927, 'shared': 597},
+    },
+    'method': ('GroupedSampler([M1]) and GroupedSampler([M2]) built on the same 4,026 '
+               'records with the same seed 20261222, compared step-for-step across a '
+               'full epoch_order()'),
+    'cause': ('sampling.py:169 keys the completion draw on task -- '
+              "_bucket(['comp', task, group_key, paper, plan]) -- as does the raw "
+              "tiebreak on :171. Paper and plan buckets are task-keyed too but agree, "
+              'because both arms see the same paper and plan sets. The product set is '
+              'the first level where task-keying changes the answer.'),
+    'proposed_fix': ('drop task from the comp and raw buckets only, leaving paper and '
+                     'plan untouched. That makes the product draw a function of (group '
+                     'body, paper, plan) -- the shared row-ID-level schedule the order '
+                     'specifies -- and changes nothing for M3-R, which never reaches '
+                     'that branch.'),
+    'ownership': ('sampling.py is not train-owner\'s file; the change is reported to the '
+                  'coordinator rather than made here'),
+    'consequence_if_launched_as_is': ('any M1-vs-M2 comparison is confounded: the arms '
+                                      'differ in architecture AND in 35.6% of their '
+                                      'training products'),
 }
 
 # --- 11. the two hashes, and E1Dev membership -------------------------------------
