@@ -1325,6 +1325,66 @@ def derived_connectivity_membership_crosscheck(recs: List[Record],
             'checks': 'MEMBERSHIP ONLY -- the salt/defect label is theirs, not recomputed'}
 
 
+def verify_projection(projection_path: str, source_path: str) -> dict:
+    """Check a projection against its source HERE, in the consumer, not in the publisher.
+
+    The publisher's staleness test compares two fresh computations and a mutated source; it
+    never reads the published file, so it verifies that the stamp mechanism responds to
+    content and would pass unchanged if the shipped artifact were stale. That is a property
+    asserted where the STATE is what matters -- the inverse of the usual shape here.
+
+    Two states, deliberately not one boolean. A stale `source_sha256` with identical
+    renderable inputs means the source was regenerated for reasons that do not touch what a
+    renderer reads; the projection is USABLE and its provenance is wrong. A renderable-field
+    difference means it is not usable at all. Collapsing those into `stale: True` would
+    either block a sound run or wave through an unsound one, and which of those it did
+    would depend on how the reader felt about the word.
+    """
+    import hashlib
+    import json as _json
+    proj = _json.load(open(projection_path))
+    src_bytes = open(source_path, 'rb').read()
+    src = _json.loads(src_bytes)
+    src_q = src['queries'] if isinstance(src, dict) and 'queries' in src else src
+    by_src = {q['query_id']: q for q in src_q}
+    fields = proj['renderable_fields']
+    mismatch, missing = [], []
+    for q in proj['queries']:
+        qid = q['join_keys']['query_id']
+        s = by_src.get(qid)
+        if s is None:
+            missing.append(qid)
+            continue
+        for f in fields:
+            if q['inputs'].get(f) != s.get(f):
+                mismatch.append({'query_id': qid, 'field': f})
+    got = hashlib.sha256(src_bytes).hexdigest()
+    stamp_ok = (got == proj.get('source_sha256'))
+    usable = not mismatch and not missing
+    return {
+        'projection': projection_path, 'source': source_path,
+        'n_projection': len(proj['queries']), 'n_source': len(src_q),
+        'renderable_fields': fields,
+        'source_stamp_matches': stamp_ok,
+        'source_sha256_stamped': proj.get('source_sha256'),
+        'source_sha256_recomputed': got,
+        'renderable_inputs_identical': usable,
+        'renderable_mismatches': mismatch, 'query_ids_absent_from_source': missing,
+        'USABLE': usable,
+        'verdict': ('OK' if (stamp_ok and usable) else
+                    'USABLE_PROVENANCE_STALE' if usable else
+                    'NOT_USABLE_INPUTS_DIFFER'),
+        'verdict_note': (
+            'OK: stamp and inputs both agree. '
+            'USABLE_PROVENANCE_STALE: the source was regenerated without changing any '
+            'field a renderer reads, so this projection still renders the right prompts '
+            'and its source_sha256 names a file that no longer exists in that form -- '
+            'proceed, and fix the stamp. '
+            'NOT_USABLE_INPUTS_DIFFER: a renderable field or a query_id moved; rebuild '
+            'before running anything.'),
+    }
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
