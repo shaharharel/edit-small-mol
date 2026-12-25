@@ -1,0 +1,227 @@
+"""Held-out programme exclusion: the three doors a document-id filter leaves open.
+
+Written against synthetic tables, deliberately. A test that asserts "doc_124539 is excluded" on the
+real corpus passes for a filter that excludes nothing else, which is exactly the filter that was
+shipped. These tables contain a planted sister paper, a planted shared compound and a planted
+re-drawn analogue, so a filter that misses any of the three fails here.
+"""
+from __future__ import annotations
+
+import os
+import sys
+
+import pandas as pd
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+from covalentformer_eval.baselines import exclusions as ex
+
+HELD_OUT = {"doc_held": "the held-out pilot programme"}
+
+# Two spellings of the held-out target plus an unrelated one, so a name match that is too loose
+# fails here as well as one that is too tight.
+PHENOL = "Oc1ccccc1"
+CRESOL = "Cc1ccc(O)cc1"
+ANILINE = "Nc1ccccc1"
+NAPHTHOL = "Oc1ccc2ccccc2c1"
+BIPHENYLOL = "Oc1ccc(-c2ccccc2)cc1"
+# Same Murcko scaffold as BIPHENYLOL, different molecule: a re-drawn analogue of the series.
+BIPHENYL_AMINE = "Nc1ccc(-c2ccccc2)cc1"
+UNRELATED = "CCCCCCO"
+
+
+def _tables():
+    pairs = pd.DataFrame([
+        # The held-out programme itself.
+        ("p1", "doc_held", BIPHENYLOL, PHENOL),
+        ("p2", "doc_held", PHENOL, CRESOL),
+        # A SISTER PAPER on the same target, different document id.
+        ("p3", "doc_sister", NAPHTHOL, ANILINE),
+        # A third paper that shares a compound with the programme: the pair-graph door.
+        ("p4", "doc_bridge", CRESOL, NAPHTHOL),
+        # A paper holding a re-drawn analogue of the series: the scaffold door.
+        ("p5", "doc_analogue", BIPHENYL_AMINE, UNRELATED),
+        # Genuinely unrelated chemistry on an unrelated target.
+        ("p6", "doc_far", UNRELATED, "CCCCCCCO"),
+    ], columns=["pair_uid", "paper_id", "parent_smiles", "product_smiles"])
+    outcomes = pd.DataFrame([
+        ("doc_held", "FGFR4 kinase IC50"),
+        ("doc_sister", "FGFR-4 enzymatic IC50"),
+        ("doc_bridge", "EGFR IC50"),
+        ("doc_analogue", "CYP3A4 inhibition"),
+        ("doc_far", "solubility"),
+    ], columns=["paper_id", "endpoint"])
+    return pairs, outcomes
+
+
+def _build(**kw):
+    pairs, outcomes = _tables()
+    kw.setdefault("seed_papers", HELD_OUT)
+    kw.setdefault("target_names", ("FGFR4", "FGFR-4"))
+    return ex.build_exclusion(pairs, outcomes, **kw)
+
+
+# --------------------------------------------------------------------------------------------
+# Door 1: other papers on the same target
+# --------------------------------------------------------------------------------------------
+
+def test_a_sister_paper_on_the_same_target_is_excluded():
+    e = _build()
+    assert "doc_sister" in e.papers, "a document-id filter would have kept the sister paper"
+    assert "endpoint text names the held-out target" in " ".join(e.reasons["doc_sister"])
+
+
+def test_target_names_match_literally_not_as_regex():
+    """'FGFR-4' must match as text. As a regex the hyphen is harmless, but a name with a bracket or
+    a dot would fail open -- it would match nothing and the filter would look like it worked."""
+    pairs, outcomes = _tables()
+    hits = ex.papers_naming_target(outcomes, ("FGFR-4",))
+    assert set(hits) == {"doc_sister"}
+
+
+def test_an_unrelated_target_is_not_excluded():
+    e = _build()
+    assert "doc_far" not in e.papers
+    assert "doc_bridge" not in e.papers
+
+
+# --------------------------------------------------------------------------------------------
+# Door 2: the pair graph
+# --------------------------------------------------------------------------------------------
+
+def test_a_pair_sharing_a_compound_with_the_programme_is_excluded():
+    """doc_bridge is not on the target and is not the held-out document, but its pair starts from
+    CRESOL, which the programme's own pair produced. That pair teaches the programme's chemistry."""
+    e = _build()
+    assert "p4" in e.pair_uids
+    assert e.excludes_pair("p4", "doc_bridge")
+
+
+def test_the_component_is_transitive_through_the_pair_graph():
+    """CRESOL reaches NAPHTHOL through doc_bridge's pair, so NAPHTHOL joins the component even
+    though no held-out paper mentions it directly."""
+    from covalentformer_eval.molkey import mol_key
+    e = _build()
+    assert mol_key(NAPHTHOL).key in e.molecules
+    assert e.counts["closure_rounds"] >= 1
+
+
+def test_a_paper_contributing_an_excluded_pair_is_reported_but_not_excluded_by_default():
+    e = _build()
+    assert "doc_bridge" in e.papers_touched
+    assert "doc_bridge" not in e.papers, (
+        "whole-paper contagion must be opt-in: one shared analogue should not delete a paper")
+
+
+def test_paper_contagion_when_asked_for_excludes_the_touched_paper():
+    e = _build(paper_contagion=True)
+    assert "doc_bridge" in e.papers
+    assert "contagion enabled" in " ".join(e.reasons["doc_bridge"])
+
+
+# --------------------------------------------------------------------------------------------
+# Door 3: scaffold identity
+# --------------------------------------------------------------------------------------------
+
+def test_a_redrawn_analogue_sharing_the_scaffold_is_caught():
+    from covalentformer_eval.molkey import mol_key
+    e = _build()
+    assert mol_key(BIPHENYL_AMINE).key in e.molecules
+    assert "p5" in e.pair_uids
+
+
+def test_disabling_scaffold_expansion_lets_the_analogue_through():
+    """The control for the test above: without the scaffold step the analogue is missed, which is
+    what makes that step load-bearing rather than decorative."""
+    from covalentformer_eval.molkey import mol_key
+    e = _build(use_scaffold=False)
+    assert mol_key(BIPHENYL_AMINE).key not in e.molecules
+
+
+def test_scaffold_expansion_is_not_transitive_by_default():
+    """UNRELATED enters the component through doc_analogue's pair. If the scaffold step were then
+    re-applied to it, every acyclic molecule in the corpus would follow."""
+    e_default = _build()
+    e_trans = _build(scaffold_transitive=True)
+    assert e_default.counts["component_molecules"] <= e_trans.counts["component_molecules"]
+
+
+def test_an_acyclic_molecule_does_not_link_through_an_empty_scaffold():
+    """Murcko returns an empty scaffold for an acyclic molecule. Used as a link it would merge the
+    whole aliphatic corpus in one step, so it must not be used at all."""
+    assert ex._scaffold("CCCCCCO") is None
+    assert ex._scaffold(PHENOL) is not None
+
+
+# --------------------------------------------------------------------------------------------
+# Honesty about what could not be resolved
+# --------------------------------------------------------------------------------------------
+
+def test_an_unresolvable_compound_id_is_reported_not_silently_ignored():
+    e = _build(compound_ids=("CHEMBL_DOES_NOT_EXIST",))
+    assert "NOT FOUND in the corpus" in " ".join(e.reasons["compound:CHEMBL_DOES_NOT_EXIST"])
+
+
+def test_a_missing_required_column_is_an_error():
+    pairs, outcomes = _tables()
+    with pytest.raises(ValueError, match="missing required column"):
+        ex.build_exclusion(pairs.drop(columns=["parent_smiles"]), outcomes,
+                           seed_papers=HELD_OUT)
+
+
+def test_counts_are_internally_consistent():
+    e = _build()
+    assert e.counts["pairs_total"] == 6
+    assert e.counts["pairs_excluded"] == len(e.pair_uids)
+    assert e.counts["papers_excluded"] == len(e.papers)
+    assert e.counts["component_molecules"] == len(e.molecules)
+    assert len(e.pair_uids) <= e.counts["pairs_total"]
+
+
+def test_the_document_filter_alone_is_strictly_weaker():
+    """The claim the module exists to make, as a number rather than an argument."""
+    doc_only = _build(target_names=(), use_scaffold=False)
+    full = _build()
+    assert len(doc_only.pair_uids) < len(full.pair_uids)
+    assert len(doc_only.papers) < len(full.papers)
+
+
+# --------------------------------------------------------------------------------------------
+# Count overlap: fields a reader will add must actually partition
+#
+# THE DEFECT THIS PINS. On the real corpus `counts` reported seed_papers=1 and
+# papers_named_by_target=4 alongside papers_excluded=4. The seed document is ALSO named by the
+# target, so it is counted in both category fields; added, they overstate the exclusion by one
+# paper. This is the same error as the rule baseline's doubled parent count -- one thing counted
+# once per category it falls into, under names that read as a partition.
+# --------------------------------------------------------------------------------------------
+
+def test_the_seed_paper_that_also_names_the_target_is_not_counted_twice():
+    e = _build()
+    c = e.counts
+    # doc_held is a seed AND its endpoint says "FGFR4 kinase IC50", so it falls in both.
+    assert "doc_held" in e.papers
+    assert c["seed_papers"] + c["papers_named_by_target"] > c["papers_excluded"], \
+        "fixture no longer exercises the overlap; the test below would prove nothing"
+
+    # The partitioned fields must add up to the total, exactly.
+    assert (c["papers_seed_only"] + c["papers_named_only"] + c["papers_seed_and_named"]
+            == c["papers_excluded"]), c
+    assert c["papers_seed_and_named"] == 1
+
+
+def test_overlapping_count_fields_are_labelled_as_overlapping():
+    """A reader must be able to tell which fields partition and which do not."""
+    e = _build()
+    assert "doc_held" in e.counts_overlap_note
+    assert "seed_papers" in e.counts_overlap_note or "overlap" in e.counts_overlap_note.lower()
+
+
+def test_counts_partition_holds_when_there_is_no_overlap():
+    """Negative control: with no seed paper naming the target, the overlap term is zero."""
+    e = _build(target_names=("NOTHING_MATCHES_THIS",))
+    c = e.counts
+    assert c["papers_seed_and_named"] == 0
+    assert c["papers_named_only"] == 0
+    assert c["papers_seed_only"] == c["papers_excluded"]
