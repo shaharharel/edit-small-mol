@@ -1467,7 +1467,9 @@ def test_the_monitor_split_is_labelled_supplied_not_measured():
         # prepare_e1.py against this panel, so the honest label changed with the facts
         assert len(m['monitor_papers_reproduced']) == 24
         assert 'prepare_e1' in m['reproduction']
-        assert m['what_was_not_verified'].startswith('nothing further')
+        # NOT "nothing further": the isolation claim covers papers with fit rows, and
+        # what it does not cover has to be the thing this field names
+        assert 'OUTSIDE the fit panel' in m['what_was_not_verified']
     else:
         assert 'not reproduced here' in m['what_was_verified']
         assert 'which papers are in the monitor' in m['what_was_not_verified']
@@ -1756,3 +1758,23 @@ def test_reserved_cross_split_rows_are_preserved_and_in_the_ledger():
     steps = {s['step']: s for s in ev['exclusion_ledger']['steps']}
     st = steps['reserved_cross_split_molecule_overlap']
     assert st['remaining'] == st['denominator'] - st['removed'] == 3887
+
+
+def test_verified_and_not_verified_are_written_as_a_pair():
+    """Each field can be true alone while the pair is impossible.
+
+    One was made conditional when the selection was reproduced and the other left static,
+    so the block claimed both 'only the sum was checked' and 'nothing further is
+    unverified'. Same shape as a PASS covering seven of ten tasks.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    m = ev['monitor_split']
+    v, nv = m['what_was_verified'], m['what_was_not_verified']
+    if m.get('monitor_papers_reproduced'):
+        assert 'was reproduced here' in v
+        assert 'not reproduced here' not in v, 'stale: contradicts the reproduction'
+        assert 'nothing further' not in nv, (
+            'a block that verified only a sum cannot also have nothing unverified')
+        assert nv.strip(), 'NOT-verified must never be empty'
+    else:
+        assert 'ONLY that the supplied counts sum' in v

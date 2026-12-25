@@ -52,9 +52,9 @@ is a generation-side rule and the parent is an input the model is handed.
 
 Status: `supplied_and_reconciled`. Supplied fit 3647 + monitor 240 = 3887, which matches this panel.
 
-**Verified:** ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module
+**Verified:** the supplied counts sum to the panel this module built, AND the monitor SELECTION was reproduced here by running the order's own prepare_e1.py against this panel -- rows, papers and episodes matched and the 24 monitor paper ids were identical. Molecule isolation was then measured at panel scope and, separately, at manifest scope
 
-**NOT verified:** nothing further -- the split was reproduced independently with the order's own prepare_e1.py and the monitor paper list matched
+**NOT verified:** that the monitor is isolated from papers OUTSIDE the fit panel: 15 monitor molecules are shared with papers that have no fit rows, which are not leaks but are also not covered by the isolation claim
 
 ## Cross-split leakage
 

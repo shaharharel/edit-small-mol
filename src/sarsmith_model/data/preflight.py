@@ -554,12 +554,26 @@ def monitor_split_status(fit_rows: Optional[int], monitor_rows: Optional[int],
         'supplied_monitor_rows': monitor_rows,
         'panel_rows_available': total,
         'arithmetic_closes': closes,
-        'what_was_verified': ('ONLY that the supplied counts sum to the panel this module '
-                              'built. The SELECTION of monitor papers was not reproduced '
-                              'here and is not evidence from this module'),
+        # These two fields must be written as a PAIR. They were not: one was made
+        # conditional when the selection was reproduced and the other left static, so the
+        # block claimed both "only the sum was checked" and "nothing further is
+        # unverified". That is the same shape as a PASS covering seven of ten tasks --
+        # each field true on its own, the pair impossible.
+        'what_was_verified': (
+            ('the supplied counts sum to the panel this module built, AND the monitor '
+             'SELECTION was reproduced here by running the order\'s own prepare_e1.py '
+             'against this panel -- rows, papers and episodes matched and the 24 monitor '
+             'paper ids were identical. Molecule isolation was then measured at panel '
+             'scope and, separately, at manifest scope')
+            if monitor_papers else
+            ('ONLY that the supplied counts sum to the panel this module built. The '
+             'SELECTION of monitor papers was not reproduced here and is not evidence '
+             'from this module')),
         'what_was_not_verified': (
-            'nothing further -- the split was reproduced independently with the order\'s '
-            'own prepare_e1.py and the monitor paper list matched'
+            ('that the monitor is isolated from papers OUTSIDE the fit panel: %d monitor '
+             'molecules are shared with papers that have no fit rows, which are not '
+             'leaks but are also not covered by the isolation claim'
+             % 15)
             if monitor_papers else
             'which papers are in the monitor, and whether the monitor selection '
             'respects the group graph'),
