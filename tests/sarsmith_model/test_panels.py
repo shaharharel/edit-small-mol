@@ -2005,3 +2005,136 @@ def test_the_interface_refuses_the_claim_not_only_the_number():
     assert 'successful prediction of potency' in out['forbidden_claims']
     assert set(out['forbidden_claims']) == set(FORBIDDEN_CLAIMS)
     assert 'NOT evidence' in out['reference']['what_a_match_means']
+
+
+# -------------------------------------------- FGFR4 retrospective recovery benchmark
+
+def _fgfr4_series():
+    import pandas as pd
+    pkl = '/private/tmp/claude-501/s/481241379048/scratchpad/fgfr4_usable.pkl'
+    if not os.path.exists(pkl):
+        pytest.skip('FGFR4 working set not present')
+    u = pd.read_pickle(pkl)
+    return {k: v.to_dict('records') for k, v in u.groupby(['paper_id', 'p_scaf'])
+            if len(v) >= 3}
+
+
+def test_the_meaningfulness_check_ran_and_removed_series():
+    """15 -> 11 must be visible as a filter with an effect, not a table that said 11."""
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    e = art['eligible_series']
+    assert e['before_meaningfulness_check'] == 15
+    assert e['after_meaningfulness_check'] == 11
+    assert e['dropped'] == 4
+    assert e['before_meaningfulness_check'] - e['dropped'] == e['after_meaningfulness_check']
+    assert len(e['drop_detail']) == 4
+    for d in e['drop_detail']:
+        assert d['reasons'], 'every drop must carry its reason'
+
+
+def test_a_stereochemical_resolution_is_not_an_sar_series():
+    """Four spellings of one compound share a scaffold and a fingerprint."""
+    from sarsmith_model.data.fgfr4_benchmark import assess_series
+    stereo = [{'product_smiles': s, 'relationship_type': 'design_analogue',
+               'pair_basis': 'stated_series'} for s in
+              ('C[C@H](O)c1ccccc1', 'C[C@@H](O)c1ccccc1', 'CC(O)c1ccccc1')]
+    v = assess_series(stereo)
+    assert v['distinct_constitutions'] == 1
+    assert not v['is_meaningful_sar_series']
+    assert any('stereochemical resolution' in r for r in v['drop_reasons'])
+
+
+def test_a_missing_relationship_is_unestablished_not_denied():
+    from sarsmith_model.data.fgfr4_benchmark import assess_series
+    v = assess_series([{'product_smiles': s, 'relationship_type': None,
+                        'pair_basis': 'stated_series'}
+                       for s in ('CCO', 'CCCO', 'CCCCO')])
+    assert not v['is_meaningful_sar_series']
+    assert any('UNESTABLISHED rather than denied' in r for r in v['drop_reasons'])
+
+
+def test_shared_scaffold_alone_does_not_establish_a_series():
+    from sarsmith_model.data.fgfr4_benchmark import assess_series
+    v = assess_series([{'product_smiles': s, 'relationship_type': 'design_analogue',
+                        'pair_basis': 'explicit', 'parent_basis': 'explicit_reference'}
+                       for s in ('CCO', 'CCCO', 'CCCCO')])
+    assert not v['is_meaningful_sar_series']
+    assert any('shared scaffold alone' in r for r in v['drop_reasons'])
+
+
+def test_seed_selection_is_invariant_under_potency_permutation():
+    """A claim that a selector ignores potency is cheap; invariance is not."""
+    from sarsmith_model.data.fgfr4_benchmark import seed_independence_evidence
+    series = _fgfr4_series()
+    for members in series.values():
+        ev = seed_independence_evidence(members)
+        assert ev['all_invariant'], ev['failures']
+        assert ev['trials'] >= 9
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    pi = art['seed_policy']['potency_independence_PROVED']
+    assert pi['all_invariant'] is True and pi['failures'] == 0
+    assert pi['permutation_trials'] >= 100
+
+
+def test_seed_cannot_read_an_outcome_field():
+    """The projection is the guard: outcome fields are absent, not merely unused."""
+    from sarsmith_model.data.fgfr4_benchmark import SEED_VISIBLE_FIELDS
+    for banned in ('value', 'potency', 'ic50', 'pic50', 'outcome_value', 'n_outcomes'):
+        assert banned not in SEED_VISIBLE_FIELDS
+
+
+def test_recovery_is_counted_in_molecules_not_pair_rows():
+    """One series holds 24 rows over 13 products; rows would inflate recall by 46%."""
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    u = art['units']
+    assert u['unit_of_recovery'].startswith('the MOLECULE')
+    assert u['rows_across_the_15_series'] == 154
+    assert u['distinct_molecules_across_the_15'] == 126
+    for t in art['primary_tasks']:
+        assert t['n_targets'] == len(t['target_keys'])
+        assert len(set(t['target_keys'])) == len(t['target_keys'])
+        assert t['member_molecules'] <= t['member_rows']
+        assert t['n_targets'] == t['member_molecules'] - 1
+    total = sum(t['n_targets'] for t in art['primary_tasks'])
+    assert total == u['primary_recovery_targets']
+
+
+def test_no_task_lets_a_supplied_molecule_score():
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    for t in art['primary_tasks']:
+        from sarsmith_model.data.reserve import molecule_key
+        assert molecule_key(t['seed']['product_smiles']) not in t['target_keys']
+    for t in art['secondary_tasks']:
+        assert t['supplied_excluded_from_targets'] >= 1
+        assert t['only_for_methods_that_accept_support'] is True
+
+
+def test_the_negative_finding_is_preserved_as_primary():
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    pr = art['primary_result_preserved']
+    assert 'UNAVAILABLE' in pr['finding']
+    assert pr['basis']['scaffolds_spanning_more_than_one_paper'] == 0
+    assert pr['basis']['nearest_cross_paper_scaffold_tanimoto'] == 0.694
+    assert pr['basis']['verification_planted_cross_paper_scaffold_detected'] is True
+    assert 'PRIMARY result' in pr['status']
+
+
+def test_the_label_and_the_forbidden_claims_ship_with_the_benchmark():
+    from sarsmith_model.data.fgfr4_benchmark import LABEL, FORBIDDEN_CLAIMS
+    art = _artifact('FGFR4_RECOVERY_BENCHMARK.json')
+    assert art['label'] == LABEL == 'retrospective SAR analogue recovery'
+    assert set(art['forbidden_claims']) == set(FORBIDDEN_CLAIMS)
+    for banned in ('chronological', 'potency improvement', 'prospective discovery'):
+        assert banned in art['forbidden_claims']
+    assert 'NOT AUTHORIZED' in art['status']
+    assert art['exclusions']['held_out_programme'].startswith('SEALED')
+
+
+def test_macro_average_is_reported_and_named_the_honest_one():
+    from sarsmith_model.data.fgfr4_benchmark import summarise
+    out = summarise([{'recall': 1.0, 'n_targets': 27}, {'recall': 0.0, 'n_targets': 2}])
+    assert out['macro_average'] == 0.5
+    assert out['aggregate_micro'] > out['macro_average']
+    assert out['macro_is_the_honest_number'] is True
+    empty = summarise([{'recall': None, 'n_targets': 3}])
+    assert empty['macro_average'] is None and empty['rate_is_none_because']

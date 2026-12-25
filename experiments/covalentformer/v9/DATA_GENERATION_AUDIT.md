@@ -7828,3 +7828,71 @@ not zero**. The four instances — `sha256("")` welding 744 papers into one comp
 nothing — share no code and no subsystem. What they share is that each produced a plausible number,
 and each was caught only by a quantity stated in advance that could contradict it. **Invariants are
 to be written down before an arm runs, not after it looks wrong.**
+
+### 2026-12-25 — FGFR4 retrospective SAR analogue recovery benchmark (prepared, not run)
+
+**The primary result is unchanged and stands first:** chronological cross-publication FGFR4
+series completion is **unavailable in the current dataset** — 0 of 97 scaffolds and 0 of 219
+products cross a paper boundary, verified by a planted cross-paper scaffold (detected) and
+a nearest-cross-paper-pair check (Tanimoto 0.694). What follows is a separately labelled
+secondary experiment approved under modified option 3. **Evaluation is NOT authorized; no
+scoring has been run and the held-out programme stays sealed.**
+
+**Label, everywhere including captions and file names: retrospective SAR analogue
+recovery.** Forbidden: chronological, potency improvement, prospective discovery,
+"predicted the next compound".
+
+**The meaningfulness check ran and removed 4 of 15 series — 15 → 11.** Shared scaffold does
+not establish series membership, and existing annotations were sufficient to test it (no
+new curation):
+
+| paper | members | why dropped |
+|---|---|---|
+| doc_124893 | 4 | **1 distinct constitution** — a stereochemical resolution of one compound, already annotated `isolation_or_resolution` |
+| doc_123759 | 4 | **2 distinct constitutions** — stereochemical resolution |
+| doc_128958 | 17 | 8 of 17 carry no `relationship_type`: the analogue relationship is UNESTABLISHED, not denied |
+| doc_124682 | 3 | 3 of 3 carry no `relationship_type` |
+
+The two stereochemical cases are worth recording: four members sharing a scaffold **and a
+Morgan fingerprint** (median pairwise Tanimoto 1.000) look exactly like a four-member
+series until stereochemistry is stripped. They are one compound written racemic, (R) and
+(S), with one duplicate.
+
+**Unit correction — the molecule, not the pair row.** The same product appears in several
+pair rows with different parents: one series holds **24 rows over 13 distinct products**,
+and another 17 rows over 9. A row-based denominator overstates what there is to recover by
+up to 46% and would have inflated every recall figure. Across the 15 series: **154 rows,
+126 distinct molecules.** The 11 kept series hold **109 molecules and 98 recovery targets**.
+
+**Tasks.** Primary single-lead exploration, 11 tasks: one seed plus the series objective,
+no hypothesis/strategy/product attached, recovering the remaining members. Secondary
+few-shot completion, 5 tasks (series with ≥8 molecules), fixed hash-selected support —
+**offered only to methods that accept a support set**, since synthesising that capability
+for a method that lacks it would compare two tasks and call it one.
+
+**Seeds cannot encode the answer, and this is proved rather than asserted.** Preference is
+the author's stated series parent (**9 of 11**); the remaining 2 fall back to a
+deterministic hash where the paper names no parent. `seed_independence_evidence` permutes
+every potency-shaped field — reversed, rotated, flattened to a constant — and re-selects:
+**225 trials over 15 series, all invariant, 0 failures.** The selector is additionally
+handed a projection containing only `SEED_VISIBLE_FIELDS`, so outcome fields are absent
+rather than merely unused.
+
+**Exclusions.** Every supplied molecule is removed from its own target set by canonical
+identity. All 98 targets confirmed inside the sealed FGFR4 reserve. The training-exclusion
+closure is preserved — all 8 papers remain out of training.
+
+**Reporting policy fixed in the artifact:** per-series results plus a macro average, with
+the macro named the honest number and the aggregate named as dominated by the largest
+series, which holds **27.6%** of all targets.
+
+**Recorded here as instructed: the `structures_resolved` dtype defect.** The column holds
+`1` (int), `'1'` (str) and `'0'` (str). A naive `== 1` reported **153 usable pairs across 5
+papers** against a true **259 across 8** — silently discarding 41% of the rows and three
+entire papers while looking perfectly clean. It would have produced *"too sparse to
+complete"*: **the right answer by accident, which is worse than a wrong one, because
+nothing downstream would ever have contradicted it.** Fix is a `truthy()` normaliser at the
+boundary, not vigilance at every comparison.
+
+**Limits honoured:** no new extraction, no external search, no new curation, sealed
+partition untouched, and this yields if it ever competes with training readiness.

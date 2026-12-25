@@ -1,0 +1,675 @@
+{
+  "dtype_defect_recorded": {
+    "column": "structures_resolved",
+    "effect": "silently discarded 41% of rows and 3 entire papers while looking clean",
+    "fix": "a truthy() normaliser at the boundary, not vigilance at every comparison",
+    "measured": {
+      "naive_papers": 5,
+      "naive_usable_pairs": 153,
+      "true_papers": 8,
+      "true_usable_pairs": 259
+    },
+    "naive_filter": "== 1",
+    "values_in_one_column": [
+      "1 (int)",
+      "'1' (str)",
+      "'0' (str)"
+    ],
+    "why_it_is_the_worst_kind": "it would have produced \"too sparse to complete\" -- the RIGHT ANSWER BY ACCIDENT, which is worse than a wrong one, because nothing downstream would ever have contradicted it"
+  },
+  "eligible_series": {
+    "after_meaningfulness_check": 11,
+    "before_meaningfulness_check": 15,
+    "drop_detail": [
+      {
+        "members": 4,
+        "paper_id": "doc_123759",
+        "reasons": [
+          "only 2 distinct constitution(s) among 4 members: a stereochemical resolution of one compound, not an SAR series"
+        ]
+      },
+      {
+        "members": 3,
+        "paper_id": "doc_124682",
+        "reasons": [
+          "3 of 3 members carry no relationship_type, so the analogue relationship is UNESTABLISHED rather than denied"
+        ]
+      },
+      {
+        "members": 4,
+        "paper_id": "doc_124893",
+        "reasons": [
+          "only 1 distinct constitution(s) among 4 members: a stereochemical resolution of one compound, not an SAR series",
+          "non-analogue relationship(s) present: ['isolation_or_resolution']"
+        ]
+      },
+      {
+        "members": 17,
+        "paper_id": "doc_128958",
+        "reasons": [
+          "8 of 17 members carry no relationship_type, so the analogue relationship is UNESTABLISHED rather than denied"
+        ]
+      }
+    ],
+    "dropped": 4,
+    "note": "the check RAN and removed 4 series; this is a filter with an effect, not a table that always said 11"
+  },
+  "exclusions": {
+    "all_targets_inside_the_sealed_reserve": true,
+    "fgfr4_training_exclusion_closure": "PRESERVED -- all 8 papers remain excluded from training",
+    "held_out_programme": "SEALED until evaluation is authorized",
+    "supplied_molecules_excluded_from_their_own_targets": "by canonical identity, every task"
+  },
+  "forbidden_claims": [
+    "chronological",
+    "predicted the next compound",
+    "potency improvement",
+    "prospective discovery",
+    "successful prediction of potency"
+  ],
+  "label": "retrospective SAR analogue recovery",
+  "limits": [
+    "no new extraction or external data search",
+    "no new curation -- the meaningfulness check reuses existing annotations only",
+    "must not delay training readiness; yields if it competes with the launch path"
+  ],
+  "preserve_for_visualization": [
+    "generated cohorts",
+    "reasoning",
+    "structures",
+    "nearest hidden analogues (MaxTan on misses)"
+  ],
+  "primary_result_preserved": {
+    "basis": {
+      "nearest_cross_paper_scaffold_tanimoto": 0.694,
+      "of_products": 219,
+      "of_scaffolds": 97,
+      "products_in_more_than_one_paper": 0,
+      "scaffolds_spanning_more_than_one_paper": 0,
+      "verification_planted_cross_paper_scaffold_detected": true
+    },
+    "finding": "chronological cross-publication FGFR4 series completion is UNAVAILABLE in the current dataset",
+    "status": "this stands as the PRIMARY result; what follows is a separately-labelled secondary experiment"
+  },
+  "primary_tasks": [
+    {
+      "duplicate_rows_collapsed": 1,
+      "member_molecules": 23,
+      "member_rows": 24,
+      "n_targets": 22,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_103918",
+      "scaffold": "c1ccc(COc2cnc(Nc3ccccc3)nc2)cc1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 11,
+        "pair_uid": "62342922215d59fd",
+        "potency_was_not_consulted": true,
+        "product_smiles": "C=CC(=O)Nc1cccc(OCC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "C=CC(=O)Nc1c(C)cccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(C(F)(F)F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(C)ccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(Cl)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1ccc(C)cc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(C(F)(F)F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(CC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)ccc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)cccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)cc(OC)c2)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)ccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2ccccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(OC(C)C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(OC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1ccccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 28,
+      "member_rows": 28,
+      "n_targets": 27,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_119039",
+      "scaffold": "O=C(Nc1ccccn1)N1CCCc2cccnc21",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 5,
+        "pair_uid": "52b17f96f66d95ff",
+        "potency_was_not_consulted": true,
+        "product_smiles": "CC(=O)N(Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(OC(C)C)c(C#N)cn1)CCC2)C(C)C",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "CC(=O)N(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NC(C)C)c(C#N)cn1)CCC2",
+        "CC(C)Oc1cc(NC(=O)N2CCCc3cc(CN(C)S(C)(=O)=O)c(C=O)nc32)ncc1C#N",
+        "CC(C)Oc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "CCN(Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NCCOC)c(C#N)cn1)CCC2)C(C)=O",
+        "CN(C)CCOc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "CN(C)CCOc1cc(NC(=O)N2CCCc3cccnc32)ncc1C#N",
+        "CN(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(C(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(=O)C(C)C)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(=O)COC)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(C)=O)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(Br)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(C(F)(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(C(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CN(C)C(C)=O)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(COC)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "COc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "Cc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(CC(=O)O)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(Cl)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(N)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3ccc(C=O)nc32)nc1",
+        "O=Cc1ccc2c(n1)N(C(=O)Nc1ccc(C(F)(F)F)cn1)CCC2"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 4,
+      "member_rows": 4,
+      "n_targets": 3,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_119039",
+      "scaffold": "O=C1CNCCN1Cc1cnc2c(c1)CCCN2C(=O)Nc1ccccn1",
+      "seed": {
+        "basis": "deterministic_hash_no_stated_parent",
+        "candidates_considered": 4,
+        "pair_uid": "ee89dd3e5edb1836",
+        "potency_was_not_consulted": true,
+        "product_smiles": "COC[C@@H](C)Nc1cc(NC(=O)N2CCCc3cc(CN4CCN(C)CC4=O)c(C=O)nc32)ncc1C#N",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CN4C(=O)CN(C)CC4(C)C)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CN4CCN(C)C(C)(C)C4=O)c(C=O)nc32)ncc1C#N",
+        "COC[C@H](C)Nc1cc(NC(=O)N2CCCc3cc(CN4CCN(C)CC4=O)c(C=O)nc32)ncc1C#N"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 2,
+      "member_molecules": 5,
+      "member_rows": 7,
+      "n_targets": 4,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_123759",
+      "scaffold": "c1ccc(Nc2ncccc2-c2ncnc(Nc3ccc(N4CCNCC4)cc3)n2)cc1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 4,
+        "pair_uid": "26d53a089863369d",
+        "potency_was_not_consulted": true,
+        "product_smiles": "COc1cc(N2C[C@@H](C)N[C@@H](C)C2)ccc1Nc1ncnc(-c2cccnc2Nc2c(Cl)c(OC)cc(OC)c2Cl)n1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "CCN1CCN(c2ccc(Nc3ncnc(-c4cccnc4Nc4c(Cl)c(OC)cc(OC)c4Cl)n3)cc2)CC1",
+        "COc1cc(N2CCN(C)CC2)ccc1Nc1ncnc(-c2cccnc2Nc2c(Cl)c(OC)cc(OC)c2Cl)n1",
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3ccc(N4CCN(C(C)=O)CC4)cc3)n2)c1Cl",
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3ccc(N4C[C@@H](C)N[C@@H](C)C4)cc3)n2)c1Cl"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 3,
+      "member_rows": 3,
+      "n_targets": 2,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_123759",
+      "scaffold": "c1ccc(Nc2ncccc2-c2ncnc(Nc3cn[nH]c3)n2)cc1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 3,
+        "pair_uid": "fe85ea775d38c4fe",
+        "potency_was_not_consulted": true,
+        "product_smiles": "C=CCn1cc(Nc2ncnc(-c3cccnc3Nc3c(Cl)c(OC)cc(OC)c3Cl)n2)cn1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3cnn(C)c3)n2)c1Cl",
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3cnn(CCCN(C)C)c3)n2)c1Cl"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 4,
+      "member_rows": 4,
+      "n_targets": 3,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_123759",
+      "scaffold": "c1ccc(Nc2ncnc(-c3cccnc3Nc3ccccc3)n2)cc1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 4,
+        "pair_uid": "8c4668d31640de25",
+        "potency_was_not_consulted": true,
+        "product_smiles": "COc1ccccc1Nc1ncnc(-c2cccnc2Nc2c(Cl)c(OC)cc(OC)c2Cl)n1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3ccc(N(C)C)cc3)n2)c1Cl",
+        "COc1cc(OC)c(Cl)c(Nc2ncccc2-c2ncnc(Nc3ccccc3)n2)c1Cl",
+        "COc1cccc(Nc2ncnc(-c3cccnc3Nc3c(Cl)c(OC)cc(OC)c3Cl)n2)c1"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 1,
+      "member_molecules": 11,
+      "member_rows": 12,
+      "n_targets": 10,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_124539",
+      "scaffold": "c1ccc(Nc2n[nH]c3ccc(OCc4ccncc4)cc23)cc1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 11,
+        "pair_uid": "8626eccf85655f36",
+        "potency_was_not_consulted": true,
+        "product_smiles": "C=CC(=O)Nc1cc(N(C)CCOC)cc(F)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "C=CC(=O)Nc1ccc(OC)cc1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(C)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(CC)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(F)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(OC)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1ccccc1Nc1n[nH]c2ccc(OC(CC)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1ccccc1Nc1n[nH]c2ccc(OCc3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1ccccc1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "CCC(=O)Nc1ccccc1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 3,
+      "member_rows": 3,
+      "n_targets": 2,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_124893",
+      "scaffold": "O=C(Nc1cc(OCc2ccccc2)ccn1)c1cn(CCN2CCOCC2)c2cccnc12",
+      "seed": {
+        "basis": "deterministic_hash_no_stated_parent",
+        "candidates_considered": 3,
+        "pair_uid": "342100f54484f867",
+        "potency_was_not_consulted": true,
+        "product_smiles": "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)ccc(F)c1Cl",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cc(F)cc1Cl",
+        "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cccc1Cl"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 0,
+      "member_molecules": 12,
+      "member_rows": 12,
+      "n_targets": 11,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_124893",
+      "scaffold": "O=C(Nc1ccccn1)c1c[nH]c2cccnc12",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 1,
+        "pair_uid": "2c832f724c918cc0",
+        "potency_was_not_consulted": true,
+        "product_smiles": "COCCNc1cc(NC(=O)c2cn(C)c3cc(Br)c(C=O)nc23)ncc1C#N",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "CC(C)Oc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "CCCn1cc(C(=O)Nc2cc(NCCOC)c(C#N)cn2)c2nc(C=O)ccc21",
+        "CCn1cc(C(=O)Nc2cc(NCCOC)c(C#N)cn2)c2nc(C=O)ccc21",
+        "CN(C)CCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2c[nH]c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C(F)(F)F",
+        "COCCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1Cl",
+        "COCCNc1cc(NC(=O)c2cn(CC(C)C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(CCOC)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1ccnc(NC(=O)c2cn(C)c3ccc(C=O)nc23)c1"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 2,
+      "member_molecules": 3,
+      "member_rows": 5,
+      "n_targets": 2,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_127217",
+      "scaffold": "O=C(Nc1ccc(Oc2ccnc3ccc(C4=CCNCC4)cc23)cc1)NC1CC1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 4,
+        "pair_uid": "5c5b28cc3b2abd46",
+        "potency_was_not_consulted": true,
+        "product_smiles": "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1=CCN(C(=O)CCl)CC1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "C=CC(=O)N1CC=C(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+        "C=CS(=O)(=O)N1CC=C(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1"
+      ],
+      "task": "single_lead_exploration"
+    },
+    {
+      "duplicate_rows_collapsed": 11,
+      "member_molecules": 13,
+      "member_rows": 24,
+      "n_targets": 12,
+      "objective_source": "the series objective as recorded, with no hypothesis, strategy or product information attached",
+      "paper_id": "doc_127217",
+      "scaffold": "O=C(Nc1ccc(Oc2ccnc3ccc(C4CCNCC4)cc23)cc1)NC1CC1",
+      "seed": {
+        "basis": "author_stated_series_parent",
+        "candidates_considered": 22,
+        "pair_uid": "6a96dca03a4b23e8",
+        "potency_was_not_consulted": true,
+        "product_smiles": "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)c(C#N)cnc3cc2OC)CC1",
+        "selection_read_only": [
+          "pair_uid",
+          "paper_id",
+          "product_smiles",
+          "parent_smiles",
+          "parent_basis",
+          "pair_basis",
+          "relationship_type"
+        ]
+      },
+      "supplied_excluded_from_targets": 1,
+      "target_keys": [
+        "C=C(F)C(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC(C)C)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)C(C)C1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OCC(F)(F)F)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OCC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(F)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(OCC)c4)ccnc3cc2OC)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)/C=C/C(F)(F)F)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)/C=C/CN(C)C)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)C(F)(F)F)CC1",
+        "[2H]C([2H])([2H])Oc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)C=C)CC1"
+      ],
+      "task": "single_lead_exploration"
+    }
+  ],
+  "reporting_policy": {
+    "aggregate_is_dominated_by": "the largest series",
+    "largest_series_share_of_targets": 0.276,
+    "macro_is_the_honest_number": true,
+    "per_series_and_macro_required": true
+  },
+  "secondary_note": "few-shot completion is offered ONLY for methods that accept a support set; synthesising that capability for a method that lacks it would compare two different tasks and call it one",
+  "secondary_tasks": [
+    {
+      "member_molecules": 23,
+      "n_targets": 19,
+      "only_for_methods_that_accept_support": true,
+      "paper_id": "doc_103918",
+      "scaffold": "c1ccc(COc2cnc(Nc3ccccc3)nc2)cc1",
+      "supplied_excluded_from_targets": 4,
+      "support_size": 4,
+      "target_keys": [
+        "C=CC(=O)Nc1c(C)cccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(C(F)(F)F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(C)ccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cc(F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1ccc(C)cc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(C(F)(F)F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(CC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)ccc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)cccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)ccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2ccccc2Cl)cn1",
+        "C=CC(=O)Nc1cccc(F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(OC(C)C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1cccc(OC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+        "C=CC(=O)Nc1ccccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1"
+      ],
+      "task": "few_shot_series_completion"
+    },
+    {
+      "member_molecules": 28,
+      "n_targets": 24,
+      "only_for_methods_that_accept_support": true,
+      "paper_id": "doc_119039",
+      "scaffold": "O=C(Nc1ccccn1)N1CCCc2cccnc21",
+      "supplied_excluded_from_targets": 4,
+      "support_size": 4,
+      "target_keys": [
+        "CC(=O)N(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NC(C)C)c(C#N)cn1)CCC2",
+        "CC(C)Oc1cc(NC(=O)N2CCCc3cc(CN(C)S(C)(=O)=O)c(C=O)nc32)ncc1C#N",
+        "CC(C)Oc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "CCN(Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NCCOC)c(C#N)cn1)CCC2)C(C)=O",
+        "CN(C)CCOc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "CN(C)CCOc1cc(NC(=O)N2CCCc3cccnc32)ncc1C#N",
+        "CN(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(C(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(=O)C(C)C)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(=O)COC)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CN(C)C(C)=O)c(C=O)nc32)ncc1C#N",
+        "COCCNc1cc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(C(F)(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(C(F)F)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CN(C)C(C)=O)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)ncc1C#N",
+        "COCCOc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+        "COc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "Cc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(CC(=O)O)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(CO)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(Cl)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3cc(N)c(C=O)nc32)nc1",
+        "N#Cc1ccc(NC(=O)N2CCCc3ccc(C=O)nc32)nc1"
+      ],
+      "task": "few_shot_series_completion"
+    },
+    {
+      "member_molecules": 11,
+      "n_targets": 8,
+      "only_for_methods_that_accept_support": true,
+      "paper_id": "doc_124539",
+      "scaffold": "c1ccc(Nc2n[nH]c3ccc(OCc4ccncc4)cc23)cc1",
+      "supplied_excluded_from_targets": 3,
+      "support_size": 3,
+      "target_keys": [
+        "C=CC(=O)Nc1ccc(OC)cc1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(C)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(Cl)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(F)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1cccc(OC)c1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1ccccc1Nc1n[nH]c2ccc(OC(CC)c3c(Cl)cncc3Cl)cc12",
+        "C=CC(=O)Nc1ccccc1Nc1n[nH]c2ccc(OCc3c(Cl)cncc3Cl)cc12",
+        "CCC(=O)Nc1ccccc1Nc1n[nH]c2ccc(O[C@H](C)c3c(Cl)cncc3Cl)cc12"
+      ],
+      "task": "few_shot_series_completion"
+    },
+    {
+      "member_molecules": 12,
+      "n_targets": 8,
+      "only_for_methods_that_accept_support": true,
+      "paper_id": "doc_124893",
+      "scaffold": "O=C(Nc1ccccn1)c1c[nH]c2cccnc12",
+      "supplied_excluded_from_targets": 4,
+      "support_size": 4,
+      "target_keys": [
+        "CC(C)Oc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "CCCn1cc(C(=O)Nc2cc(NCCOC)c(C#N)cn2)c2nc(C=O)ccc21",
+        "CN(C)CCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2c[nH]c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1Cl",
+        "COCCNc1cc(NC(=O)c2cn(CC(C)C)c3ccc(C=O)nc23)ncc1C#N",
+        "COCCNc1cc(NC(=O)c2cn(CCOC)c3ccc(C=O)nc23)ncc1C#N"
+      ],
+      "task": "few_shot_series_completion"
+    },
+    {
+      "member_molecules": 13,
+      "n_targets": 9,
+      "only_for_methods_that_accept_support": true,
+      "paper_id": "doc_127217",
+      "scaffold": "O=C(Nc1ccc(Oc2ccnc3ccc(C4CCNCC4)cc23)cc1)NC1CC1",
+      "supplied_excluded_from_targets": 4,
+      "support_size": 4,
+      "target_keys": [
+        "C=C(F)C(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OCC(F)(F)F)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(F)c4)ccnc3cc2OC)CC1",
+        "C=CC(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(OCC)c4)ccnc3cc2OC)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)/C=C/C(F)(F)F)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)/C=C/CN(C)C)CC1",
+        "COc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)C(F)(F)F)CC1",
+        "[2H]C([2H])([2H])Oc1cc2nccc(Oc3ccc(NC(=O)NC4CC4)c(Cl)c3)c2cc1C1CCN(C(=O)C=C)CC1"
+      ],
+      "task": "few_shot_series_completion"
+    }
+  ],
+  "seed_policy": {
+    "potency_independence_PROVED": {
+      "all_invariant": true,
+      "failures": 0,
+      "method": "each potency-shaped field is reversed, rotated and flattened to a constant and the seed re-selected; a claim that a selector ignores a field is cheap, invariance under scrambling is not",
+      "permutation_trials": 225,
+      "series_tested": 15
+    },
+    "preference": "the author-stated series parent; failing that a deterministic hash",
+    "seed_basis_breakdown": {
+      "author_stated_series_parent": 9,
+      "deterministic_hash_no_stated_parent": 2,
+      "note": "a bool here would have read as \"all seeds are author-stated\" being simply false, hiding that 9 of 11 are. The fallback is used only where the paper names no series parent"
+    },
+    "why": "seeding on potency builds the answer into the question: the most potent member is usually the compound the paper was written around"
+  },
+  "status": "BENCHMARK PREPARED -- EVALUATION NOT AUTHORIZED. No scoring has been run.",
+  "units": {
+    "distinct_molecules_across_the_15": 126,
+    "molecules_in_the_11_kept_series": 109,
+    "primary_recovery_targets": 98,
+    "rows_across_the_15_series": 154,
+    "unit_of_recovery": "the MOLECULE, by canonical key",
+    "why": "the same product appears in several pair rows with different parents. One series holds 24 rows over 13 distinct products, so a row-based denominator would overstate what there is to recover by up to 46% and inflate every recall figure"
+  }
+}
