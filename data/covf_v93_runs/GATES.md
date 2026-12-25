@@ -808,3 +808,33 @@ corpus data". It does not — the real product-side defect count is **1** on the
 panel. Retracted to them directly. The number was wrong in the direction that would have
 made their defect surface look seven times larger than it is, which is the direction that
 wastes their time, and I had quoted it to them as support.
+
+### The contested formate call cannot move the training population
+
+The coordinator flagged that the salt/defect boundary is now **contested** — the data
+owner's reclassification makes formic acid a counterion, the inference owner's classifier
+still calls it substantive — and told both not to settle it by one adopting the other's
+list. Since I had just adopted the data owner's lists, I checked whether that put me on a
+side of an unsettled question. **It does not, for two independent reasons, and the second
+holds even if the first stops being true.**
+
+| panel | excluded | formate-bearing |
+|---|---|---|
+| `matched_core_train_v1` | 115 | **0** |
+| `matched_core_dev_v1` | 33 | 8 |
+
+1. **The disputed rows are not on the training panel at all.** All 8 formate cases sit on
+   the dev panel. The matched training comparison is untouched by the judgement either way.
+2. **Membership is decided by `n_fragments > 1`, which the judgement does not move.** A
+   formate solvate is a disconnected product under both readings; the dispute is over what
+   to *call* the second fragment, not over whether there is one. So the contested call
+   moves the reported salt/defect **breakdown** and never the set of rows trained on.
+
+This is worth stating because it is the opposite of the usual situation: a disagreement
+that looks like it should block a dependent run and provably cannot. **Reporting it as
+"unaffected" without the second reason would have been luck rather than an argument** — if
+a formate row later appears on the training panel, point 1 fails and point 2 still holds.
+
+Nothing here resolves the dispute, and this file takes no position on it. The reported
+breakdown for the dev panel should be read as provisional until they produce the criterion
+the coordinator asked for.
