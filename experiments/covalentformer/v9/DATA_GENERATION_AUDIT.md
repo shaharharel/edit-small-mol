@@ -8023,3 +8023,66 @@ meaningless number. `frozen_backbone`, `adapters_attached: []`, `n_trainable_ten
 `resolved_max_new_tokens: 192` and the 0.27% truncation tail were all correct and all verified.
 **Not one of those fields can see a prompt that contradicts the parser** — the defect lives between
 two subsystems that are each internally consistent.
+
+### Finding 6 — M0-Y under both declared conditions: the tag requirement alone is worth 6/46
+
+**Method.** One generation, two readings. `experiments/covalentformer/v9_3_1/run_end_to_end_frozen.py`
+parses the same 2,300 `raw_text` values under `parse_generation(allow_tier3=False)` and
+`(allow_tier3=True)`. Nothing regenerated: same tokens, same seed, same checkpoint.
+
+**The invariant, stated in advance, checked before anything was scored.** 46 × 50 = 2,300.
+`budget_k` recorded 50, `n_queries` 46, attempts 2,300, uniform 50 per query — **reconciles**.
+`budget_k` had to be read from the *output*, because it is absent from `resolved_config.json`
+(reported to infer-owner: the one artifact whose purpose is to state what the run was configured
+to do cannot answer the question the reconciliation asks).
+
+| condition | Hit@50 | join gate | parse tiers |
+|---|---|---|---|
+| **`contract_strict`** (PRIMARY) | **0 / 46** | 0 same / 0 cross | none 2,300 |
+| `tier3_sole_candidate` | **6 / 46** | 34 same / 0 cross | tier3 2,219, none 81 |
+
+**Result.** 2,187 of 2,300 attempts (95.1%) are valid untagged SMILES; **0 of 2,300 have a product
+extracted under the strict reading.** The declared contract converts six genuine hits into zero.
+
+**Interpretation, and the sentence that must travel with the number.** The M1 and M2 prompts are
+**identical for frozen and trained arms** and neither mentions the tag, so the gap is attributable
+to **training, not to prompt variation**: it measures whether training installs an unstated output
+contract. That is a real and reportable finding, and it is **not a chemistry finding**. It must
+never sit in a table that reads as design ability. **M2 − M1 is unaffected; both arms are trained.**
+
+**Why two conditions rather than a parser fix.** `contract_strict` stays primary: reporting only
+the strict reading would publish a zero that measures tag emission, and reporting only the
+permissive one would hide that the contract was not met. Regenerating with a tag-requesting prompt
+would cost ~100 min of A100 per arm to answer what the captured `raw_text` already answers, and
+changing the prompt is a methodology change nobody here is authorised to make.
+
+**Tier 3 predates this run — the provenance that separates a condition from a rationalisation.**
+`parsing.py` declared `tier1_marker` / `tier2_code_fence` / `tier3_sole_candidate` before any
+frozen arm ran, and its `parse_generation(allow_tier3=...)` switch exists so the result *"can be
+recomputed under the strict reading"* with *"both numbers reportable"* — **the two-condition design
+is the parser's documented intent.** The mode-A ChemDFM stream used tier 3 (tier1 2,368 / tier3 6 /
+none 26 of 2,400). And this was found **before any K=50 score existed**; after a score it would
+have been parser-tuning whatever the dates said.
+
+**E1Dev mode-B, 46 queries, Hit@50.** Never pooled with the legacy mode-A 48-parent panel — they
+answer different questions.
+
+| arm | Hit@50 |
+|---|---|
+| mol2mol + goal_blind | 12 / 46 |
+| M0-Y `tier3_sole_candidate` | 6 / 46 |
+| **M0-Y `contract_strict`** | **0 / 46** (primary) |
+| frequent_edit | 0 / 46 |
+| random_edit | 0 / 46 |
+
+**M0-HSY: held, not run.** Tier 3 recovers a product from *one* untagged SMILES, which is why M0-Y
+has a meaningful second condition. M0-HSY must emit **three fields in an order given in prose with
+no delimiter specified**, so there is nothing for a sole-candidate rule to resolve: it is null under
+**both** conditions, not merely the strict one. Spending ~100+ min of A100 on a run that cannot
+produce a scoreable number either way is exactly what *convergence over completeness* exists to
+prevent. Fixing the frozen prompt is a methodology change and is surfaced to the user as a decision
+with its cost, not taken.
+
+**Limitation.** One arm, one task, one panel. The 6/46 is a floor on what a shared parser recovers,
+not an estimate of the frozen model's design ability; `n_candidates_seen` is 1 by construction under
+a sole-candidate rule, so a generation containing two molecules is still unresolvable.
