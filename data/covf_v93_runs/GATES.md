@@ -672,3 +672,58 @@ tell apart:
 
 The driver does not read `PASS`, so nothing downstream breaks; a consumer treating `None`
 as falsy still fails safe, and one that checks can now distinguish.
+
+## Two framings that belong in the artifact, in words
+
+The coordinator asked for both of these to be stated here rather than left for a reader to
+infer from a number. Each is a case where the figure is correct and reads wrong alone.
+
+**Equal epochs is what produced unequal steps.** The sampler comparison ran 221 grouped
+units against 927 row-uniform rows at the same accumulation, which is **six optimizer
+steps against twenty-eight** — a comparison of step counts wearing a sampler's name. The
+budget looked matched on the axis someone chose to equalize. Steps, effective batch and
+the LR schedule are now set once from `--steps` and shared, so selection is the only
+difference.
+
+**The supervised-token difference is a consequence of selection, not a budget mismatch.**
+A matched pair still reports different supervised-token totals (2547 vs 2306 on the CPU
+check) because the examples each sampler chose differ in length. Without this sentence the
+next reader sees two unequal numbers under a heading that claims a match, and discounts
+the result for a mismatch that is not there.
+
+**Why a uniform row count can hide a non-uniform effect.** The connectivity exclusion
+removes 2.9% of rows from every arm — a figure that looks reassuringly uniform and is. But
+M3-R carries **128 distinct targets over 927 rows** where M1, M2 and M3-M each carry ~900
+with at most 3 rows apiece, so **any episode-level operation hits M3-R about 7× harder per
+unit than the other three.** Measured here: M3-R loses 17 of 512 distinct targets (3.3%)
+against 2.9% elsewhere, which is small only because this particular exclusion turns out to
+be pair-level — an episode loses rows rather than vanishing. The generalisation is the
+point: the row count is uniform, the structural cost is not, and the row count alone will
+never tell a reader that. Per-arm counts are therefore reported separately for anything
+episode-level, not only for exclusions.
+
+## Arm M0 cannot be served by the baselines panel, and the reason is the populations
+
+The frozen-ChemDFM baseline runs **2,400 attempts = 48 records × 50** on the baselines
+panel — the same 48 that gave DrugAssist 1-of-48. Arm M0 is **16 dev queries × 50 = 800
+attempts**. Same frozen backbone, different populations, so one cannot stand in for the
+other whatever the prompts say. Wired up on the strength of "it is the same frozen
+backbone", the control in the matched table would have been scored on a different query set
+from the three trained arms beside it — **and every arm would still have had a number.**
+
+The workable version is one load emitting two separately-written streams, which is better
+than two loads because it cannot drift between them. Conditions are recorded in
+`M0_PROMPT_CONTRACT.json` so they can be checked rather than inferred:
+
+| | check | on mismatch |
+|---|---|---|
+| prompt bytes | 32 per-row sha256 + aggregate `60ec2074…` | different control; M0 runs here |
+| decoding | resolved config per method, recorded | same |
+| dtype | **realized**, not requested | same |
+
+**The trap named in that file:** M0-Y resolves to `max_new_tokens` 192 and **M0-HSY to
+384**, because M0-HSY runs the M2 task and M2 exceeds 192 in 8.1% of gold corpus rows. A
+run applying a flat 192 to both truncates the M0-HSY stream relative to my arm **while
+still producing a number for every query.** This is the defect I already shipped once — a
+budget keyed on the METHOD instead of the TASK — so it is named in the contract rather than
+left to be rediscovered by whoever reads the table.
