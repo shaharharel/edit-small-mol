@@ -25,6 +25,13 @@ require_file "$P" "real overfit panel (12 records)"
 mkdir -p "$R"
 
 # --- four overfit gates on REAL records -------------------------------------------
+# --max-new-tokens IS honoured here, unlike in `infer`. op_overfit passes a.max_new_tokens
+# straight to generate_greedy, whereas op_infer resolves the budget from the MethodSpec via
+# inference.decoding_for_method and ignores the flag (measured: passing 8 still yields 192).
+# The no-op is specific to ONE path, so do not delete this flag on the strength of the
+# comment in run_00_arm_m0.sh -- M2 at 384 and M3-R at 256 depend on it, and a silent fall
+# back to 192 would truncate products and depress exact recovery for a reason that looks
+# like the model failing.
 for T in M1:192 M3-M:192 M2:384 M3-R:256; do
   task=${T%%:*}; mnt=${T#*:}
   d=$R/g1_overfit_$task

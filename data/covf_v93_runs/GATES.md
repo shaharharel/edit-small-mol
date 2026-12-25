@@ -1481,3 +1481,36 @@ sent.
 
 Incidental, theirs not mine: **`invalid` is running at 205/1250 = 16.4%** on the frozen M0
 mode-A baseline.
+
+### Auditing the other launchers found the same debris in stage 2
+
+`bash -n` is necessary and not sufficient, so I audited all four launchers for the defect
+class rather than the instance. **`run_02_matched_smoke.sh` had it too** — a line that was
+exactly `PYEOF'`, followed by the **old single-step-point report block** that my two-point
+rewrite replaced and did not delete. It read `s2_<task>_<samp>` while the loop creates
+`s2_<task>_<samp>_s<STEPS>`.
+
+Stage 2 would have failed after stage 1 completed — loudly, with `FileNotFoundError`, which
+is the only reason it was survivable. **Replaced with a block that loops both points and
+asserts steps, effective batch and example budget from each artifact.**
+
+**My audit grep was wrong on its first form.** `grep -c "PYEOF'$"` counts legitimate
+openers, because `$PY - ... <<'PYEOF'` also ends in `PYEOF'`. It reported "2 stray" on a
+file I had just repaired. The discriminator is a line that is *only* a terminator:
+`^[A-Z]+'$`. Corrected audit across all five files: **zero**.
+
+### A no-op flag in one path is not a no-op flag
+
+`run_01` passes `--max-new-tokens` per task (M1 192, M3-M 192, M2 384, M3-R 256) and **it is
+honoured there**: `op_overfit` passes `a.max_new_tokens` straight to `generate_greedy`. The
+no-op I measured and documented in `run_00` is specific to `op_infer`, which resolves the
+budget from the MethodSpec through `inference.decoding_for_method`.
+
+**The risk runs the wrong way from what the comment implies.** A reader who takes "the flag
+is a no-op" as general would delete it from `run_01`, M2 would silently fall back to 192,
+products would truncate, and **exact recovery would drop for a reason that reads as the
+model failing.** Noted in `run_01` itself, next to the loop that depends on it, rather than
+only here.
+
+Verified while there: all four CLI subcommands `run_01` calls are registered, and all five
+`lib_gate.sh` helpers it uses are defined.
