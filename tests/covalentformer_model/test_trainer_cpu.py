@@ -1620,3 +1620,51 @@ def test_truncation_exposure_and_cost_are_two_rates_not_one():
     assert 'decoding_policy' in h['charged_to']
     assert 'parse_reason' in h['precedence'], (
         'the precedence rule must name the classification that would hide the confound')
+
+
+def test_infer_reads_a_query_panel_and_records_are_a_different_artifact(tmp_path):
+    """`infer` must accept a QUERY panel; `--records` reads a groups panel and is not it.
+
+    Found by the 2-query CPU smoke the order requires before arm M0 launches, which is
+    exactly what that smoke is for: `op_infer` had NO query path at all -- no `--queries`
+    flag, and `load_queries` was never called anywhere in this module -- so arm M0 could not
+    have run a single token. `load_records` raised `AttributeError: 'list' object has no
+    attribute 'get'` on the supplied panel's first record.
+
+    Note how it escaped the preflight, which is the more useful half. The preflight
+    validated the panel with `load_queries` while the run called `load_records`, so it
+    proved the panel was good for a loader the run does not use. **A preflight that
+    exercises a different code path than the run is not a preflight** -- the same drifted
+    scope as `bash -n`, one layer up.
+    """
+    import json as _json
+
+    from covalentformer_model import cli
+
+    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
+    if not supplied.exists():
+        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+    panel = tmp_path / 'two.json'
+    panel.write_text(_json.dumps(_json.loads(supplied.read_text())[:2]))
+
+    # Both supplied is a configuration error, not a silent preference: the manifest
+    # records its own input and a quiet winner makes that record unreliable.
+    from covalentformer_model.cli import ConfigError
+
+    class _Both:
+        op, run_dir, tasks = 'infer', str(tmp_path), ['M1']
+        records = queries = str(panel)
+        frozen, adapter_path, scoring_only = True, None, None
+        model, dtype, device_map = 'unused', 'float32', 'cpu'
+        decoding, n_products, method = 'chemdfm_base', 1, 'M0-Y'
+
+    with pytest.raises(ConfigError) as ei:
+        cli.op_infer(_Both())
+    assert 'not both' in str(ei.value), str(ei.value)
+
+    # And the query path itself: reading the supplied panel must yield Records whose
+    # paper_id never arrived, proving the loader used was load_queries and not load_records.
+    from covalentformer_model.inference import load_queries
+    qs = load_queries(str(panel))
+    assert len(qs) == 2 and all(q.paper_id is None for q in qs)
+    assert [q.record() for q in qs], 'Query.record() must produce the Records infer needs'

@@ -1601,3 +1601,44 @@ And its sibling, from my 16.4% flag: **an explanation that fits is not evidence,
 absence of a competing explanation is not support for the one you have.** I inferred
 configuration from the absence of a training explanation on a frozen backbone; the
 measurement came back **92.5% against me.**
+
+## The 2-query CPU smoke found that arm M0 could not run at all
+
+The order requires a tiny smoke on 2 queries before launching anything. Run on CPU against a
+tiny on-disk Qwen2 with the real tokenizer, on 2 records drawn from the **real supplied
+panel** so the shape is the real shape. It failed immediately:
+
+```
+load_records('E1Dev_inputs.json')
+  AttributeError: 'list' object has no attribute 'get'   (at panel.get('groups', []))
+```
+
+**`op_infer` had no query path at all** — no `--queries` flag, and `load_queries` was never
+called anywhere in `cli.py`. Arm M0 would not have produced a single token. Queries and
+records are different artifacts with different loaders, and the generating arms run on
+queries.
+
+**How it escaped the preflight is the more useful half.** My preflight validated the panel
+with `load_queries`; the run called `load_records`. So the preflight **proved the panel was
+good for a loader the run does not use.** That is the same drifted scope as `bash -n`, one
+layer up: a check whose subject is adjacent to, but not identical with, the thing it
+licenses. **A preflight that exercises a different code path than the run is not a
+preflight.**
+
+Fixed: `--queries` reads the panel through `inference.load_queries` (so its input-only guard
+still runs) and maps `Query.record()`. Supplying both `--queries` and `--records` raises
+rather than preferring one — a silent winner would make the manifest's record of its own
+input unreliable.
+
+**Full arm M0 path now verified end to end on CPU, both invocations:**
+
+```
+M0-Y   (task M1)  method=M0-Y    budget=192  frozen=True  adapters=[]  trainable=0
+M0-HSY (task M2)  method=M0-HSY  budget=384  frozen=True  adapters=[]  trainable=0
+absent_fields.paper_id: n_rows 2, absent_by_design, this_manifest_joined_it True
+```
+
+The task-keyed budgets resolve correctly and differ, which is the thing the CLI flag cannot
+instruct and the artifact therefore has to assert. **Launcher corrected from `--records` to
+`--queries`** — as written it would have failed on its first invocation after the preflight
+printed a clean bill of health.

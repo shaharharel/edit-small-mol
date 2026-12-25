@@ -86,7 +86,7 @@ for MB in M0-Y:M1:192 M0-HSY:M2:384; do
   d=$R/a0_${method}
   log "=== arm M0 / $method (task $task, max_new_tokens $mnt, $N attempts/query) ==="
   $PY -u -m covalentformer_model.cli infer \
-      --model "$CKPT" --records "$QUERIES" --run-dir "$d" \
+      --model "$CKPT" --queries "$QUERIES" --run-dir "$d" \
       --tasks "$task" --method "$method" --frozen --scoring-only "$SCORING_ONLY" \
       --dtype bfloat16 --device-map auto \
       --decoding chemdfm_base --n-products "$N" 2>&1 | grep -vE 'it/s\]|it\]'

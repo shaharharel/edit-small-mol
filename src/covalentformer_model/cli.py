@@ -933,7 +933,25 @@ def op_infer(a):
     """
     from .checkpoint import load_trainer_state
     tasks = a.tasks or ['M1']
-    recs = load_records(a.records)
+    # Queries and records are DIFFERENT artifacts with different loaders, and the arms that
+    # generate run on queries. `load_records` reads a groups panel; feeding it a query panel
+    # raises AttributeError on the first record. Caught by the 2-query CPU smoke, which is
+    # precisely what that smoke is for -- and note how it escaped the preflight: the
+    # preflight validated the panel with `load_queries` while this ran `load_records`, so it
+    # proved the panel was good for a loader the run does not use. **A preflight that
+    # exercises a different code path than the run is not a preflight.**
+    if getattr(a, 'queries', None):
+        if a.records:
+            raise ConfigError('pass --queries or --records, not both: they are different '
+                              'artifacts and silently preferring one would make the '
+                              'manifest\'s record of its own input unreliable')
+        from .inference import load_queries as _load_queries
+        _qs = _load_queries(a.queries)
+        recs = [q.record() for q in _qs]
+        _query_objs = _qs
+    else:
+        recs = load_records(a.records)
+        _query_objs = None
     # Arm M0 is FROZEN ChemDFM: no adapter, ever. Without this branch the task name
     # becomes an adapter name and a fresh LoRA gets attached. A freshly-initialised LoRA
     # has B=0 and is mathematically the identity, so the outputs would very likely be
@@ -1133,7 +1151,9 @@ def op_infer(a):
             'no adapter attached and %s trainable tensors. NOT relying on a fresh LoRA '
             'being the identity by virtue of its B=0 init -- that is a property of PEFT\'s '
             'default, not of our intent.' % out['n_trainable_tensors'])
-    out['absent_fields'] = absent_field_stamp(recs, getattr(a, 'scoring_only', None))
+    out['absent_fields'] = absent_field_stamp(_query_objs if _query_objs is not None
+                                              else recs,
+                                              getattr(a, 'scoring_only', None))
     return dump(out, os.path.join(a.run_dir, 'infer_%s.json' % '_'.join(tasks)))
 
 
@@ -1797,6 +1817,11 @@ def main(argv=None):
                    help='decode under this METHOD id (M0-Y, M0-HSY, ...) instead of the '
                         'method whose id equals the task. Required for arm M0, whose two '
                         'methods run tasks M1 and M2 on the frozen backbone.')
+    p.add_argument('--queries', default=None,
+                   help='an INPUTS-ONLY query panel (E1Dev_inputs.json or a flat JSONL), '
+                        'read with inference.load_queries so its input-only guard runs. '
+                        'Mutually exclusive with --records, which reads a groups panel: '
+                        'they are different artifacts and the generating arms use this one.')
     p.add_argument('--scoring-only', default=None,
                    help='path to E1Dev_scoring_only.json. Supplying it records in the '
                         'manifest that THIS run joined the absent paper_id through it; '
@@ -1894,8 +1919,10 @@ def main(argv=None):
 
     if not a.run_dir:
         p.error('--run-dir is required (or set hardware.scratch and run_id in --config)')
-    if a.op != 'resume-compare' and not a.records:
-        p.error('--records is required for op %r (or set data.panel_dir in --config)' % a.op)
+    if (a.op not in ('resume-compare',) and not a.records
+            and not (a.op == 'infer' and getattr(a, 'queries', None))):
+        p.error('--records is required for op %r (or --queries for infer, or set '
+                'data.panel_dir in --config)' % a.op)
     # Seed BEFORE anything builds a model: LoRA A is kaiming-initialized at attach time,
     # so seeding later leaves the adapter's starting point process-dependent and two
     # "identical" runs diverge from step 1 even with dropout off. (Found by the CPU
