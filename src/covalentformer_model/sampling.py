@@ -20,7 +20,44 @@ import random
 from collections import OrderedDict, defaultdict
 from typing import Dict, Iterable, List, Optional, Sequence, Tuple
 
-from .tasks import Record, TASK_SPECS, render_prompt_body
+from .tasks import Record, TASK_SPECS, render_completion, render_prompt_body
+
+
+def canonical_product(smiles: Optional[str]) -> Optional[str]:
+    """Canonical form for dedup, so two spellings of one molecule are one reference.
+
+    Falls back to the raw string when RDKit cannot parse it -- an unparseable product is
+    still a distinct reference and must not be silently merged with another.
+    """
+    if not smiles:
+        return smiles
+    try:
+        from rdkit import Chem
+        from rdkit import RDLogger
+        RDLogger.DisableLog('rdApp.*')
+        m = Chem.MolFromSmiles(smiles)
+        if m is not None:
+            return Chem.MolToSmiles(m)
+    except Exception:
+        pass
+    return smiles
+
+
+def completion_key(rec: Record, task: str) -> str:
+    """The SUPERVISED COMPLETION of this task, canonicalized -- what the model is asked
+    to produce, not what the row happens to contain.
+
+    This is the fix for a real defect: fanout used to count ROWS, so one plan with the
+    products [A, A, B] reported a fanout of three for the PLANNER too, even though the
+    planner's completion is the plan and there is exactly one of it. Counting rows
+    overstates planner supervision and hides that A is a duplicate reference.
+    """
+    _, outputs = TASK_SPECS[task]
+    parts = []
+    for name in outputs:
+        v = rec.get_field(name)
+        parts.append(canonical_product(v) if name == 'product' else v)
+    return hashlib.sha256('\x00'.join(p or '' for p in parts).encode('utf-8')).hexdigest()[:32]
 
 TEMPLATE_VERSION = 'chemdfm-official-v1'
 
@@ -47,7 +84,13 @@ def plan_key(rec: Record) -> str:
 
 
 class GroupedSampler:
-    """Deterministic, resumable, rotation-based sampler over prompt groups."""
+    """Deterministic, resumable, rotation-based sampler over prompt groups.
+
+    Nesting is group -> paper -> plan -> DISTINCT COMPLETION -> [raw row indices].
+    The last level preserves raw-to-canonical lineage: duplicate spellings of one
+    product collapse into one reference for sampling and counting, while every original
+    row remains reachable for provenance.
+    """
 
     def __init__(self, records: Sequence[Record], tasks: Sequence[str],
                  pocket_mode: str = 'none', seed: int = 20261222,
@@ -55,9 +98,8 @@ class GroupedSampler:
         self.seed = seed
         self.pocket_mode = pocket_mode
         self.template_version = template_version
-        # group -> paper -> plan -> [record indices]
-        self.groups: Dict[Tuple[str, str], Dict[str, Dict[str, List[int]]]] = OrderedDict()
         self.tasks = list(tasks)
+        self.groups: Dict[Tuple[str, str], Dict[str, Dict[str, Dict[str, List[int]]]]] = OrderedDict()
         for i, rec in enumerate(records):
             for task in tasks:
                 required, outputs = TASK_SPECS[task]
@@ -66,92 +108,154 @@ class GroupedSampler:
                 gk = (task, prompt_group_key(rec, task, pocket_mode, template_version))
                 paper = rec.paper_id or '_nopaper'
                 self.groups.setdefault(gk, OrderedDict()).setdefault(paper, OrderedDict()) \
-                    .setdefault(plan_key(rec), []).append(i)
-        self._cursor: Dict[tuple, int] = defaultdict(int)
+                    .setdefault(plan_key(rec), OrderedDict()) \
+                    .setdefault(completion_key(rec, task), []).append(i)
+        self._cursor: Dict[str, int] = {}
         self.epoch = 0
         self.seen_groups: set = set()
+        self.dataset_fingerprint = self._fingerprint()
+
+    # --- identity, so a resume cannot land on a different dataset ----------------------
+    def _fingerprint(self) -> str:
+        h = hashlib.sha256()
+        h.update(('%s|%s|%s' % (self.template_version, self.pocket_mode,
+                                ','.join(self.tasks))).encode('utf-8'))
+        for gk in self.groups:                      # insertion order IS group ordering
+            h.update(('%s|%s' % gk).encode('utf-8'))
+            for paper, plans in self.groups[gk].items():
+                h.update(paper.encode('utf-8'))
+                for pk, comps in plans.items():
+                    h.update(pk.encode('utf-8'))
+                    for ck in comps:
+                        h.update(ck.encode('utf-8'))
+        return h.hexdigest()[:32]
 
     # --- rotation without replacement -------------------------------------------------
-    def _rotate(self, bucket_key: tuple, items: Sequence) -> object:
-        """Return the next item for this bucket, cycling in a deterministically
-        permuted order. Without replacement WITHIN a pass, so every reference is
-        presented before any is repeated."""
+    @staticmethod
+    def _bucket(parts: Sequence[str]) -> str:
+        return '|'.join(parts)
+
+    def _rotate(self, bucket: str, items: Sequence) -> object:
+        """Next item for this bucket, cycling in a deterministically permuted order.
+        Without replacement WITHIN a pass, so every distinct reference is presented
+        before any is repeated."""
         n = len(items)
-        c = self._cursor[bucket_key]
+        c = self._cursor.get(bucket, 0)
         pass_i, off = divmod(c, n)
-        rng = random.Random('%s|%s|%d' % (self.seed, bucket_key, pass_i))
+        rng = random.Random('%s|%s|%d' % (self.seed, bucket, pass_i))
         order = list(range(n))
         rng.shuffle(order)
-        self._cursor[bucket_key] = c + 1
+        self._cursor[bucket] = c + 1
         return items[order[off]]
 
     def sample(self, group_key: Tuple[str, str]) -> Tuple[int, str]:
-        """One draw from one group: pick a paper, a plan, then a product.
+        """One draw: paper, then plan, then -- for product tasks -- one DISTINCT
+        completion, then a raw row carrying it.
 
-        R tasks stop at the plan -- which is what makes a 10-product plan weigh the
-        same as a 1-product plan.
+        R tasks stop at the plan, which is what makes a ten-product plan weigh the same
+        as a one-product plan.
         """
         task = group_key[0]
-        papers = list(self.groups[group_key].keys())
-        paper = self._rotate(('paper', group_key), papers)
-        plans = list(self.groups[group_key][paper].keys())
-        plan = self._rotate(('plan', group_key, paper), plans)
-        rows = self.groups[group_key][paper][plan]
+        g = self.groups[group_key]
+        papers = list(g.keys())
+        paper = self._rotate(self._bucket(['paper', task, group_key[1]]), papers)
+        plans = list(g[paper].keys())
+        plan = self._rotate(self._bucket(['plan', task, group_key[1], paper]), plans)
+        comps = g[paper][plan]
         _, outputs = TASK_SPECS[task]
         if 'product' not in outputs:
-            idx = rows[0]              # plan-level: one unit per distinct plan
+            idx = next(iter(comps.values()))[0]      # plan-level: one unit per plan
         else:
-            idx = self._rotate(('prod', group_key, paper, plan), rows)
+            ck = self._rotate(self._bucket(['comp', task, group_key[1], paper, plan]),
+                              list(comps.keys()))
+            rows = comps[ck]
+            idx = rows[0] if len(rows) == 1 else self._rotate(
+                self._bucket(['raw', task, group_key[1], paper, plan, ck]), rows)
         self.seen_groups.add(group_key)
         return idx, plan
 
     def epoch_order(self) -> List[Tuple[str, str]]:
-        """Groups in a deterministic per-epoch permutation. One visit per group per
-        epoch, so group coverage is exactly the group count and adjacent draws are
-        unlikely to repeat an input within an effective batch."""
         keys = list(self.groups.keys())
         random.Random('%s|epoch|%d' % (self.seed, self.epoch)).shuffle(keys)
         return keys
 
-    # --- reporting and resume --------------------------------------------------------
+    # --- reporting --------------------------------------------------------------------
     def fanout_report(self) -> dict:
-        """Fractions of prompts with 1, 2-3, 4-9, 10+ distinct completions, plus plans
-        per prompt and products per plan. Reported BEFORE training, by task."""
+        """Fractions of prompts with 1, 2-3, 4-9, 10+ DISTINCT TASK COMPLETIONS.
+
+        Counted over distinct completions, never over rows -- see completion_key. Also
+        reports realized exposures so the plan written about most cannot quietly become
+        the gold answer.
+        """
         out = {}
         for task in self.tasks:
             gks = [g for g in self.groups if g[0] == task]
             buckets = {'1': 0, '2-3': 0, '4-9': 0, '10+': 0}
-            plans_per_prompt, prods_per_plan, max_fanout = [], [], 0
+            plans_pp, comps_pplan, raw_dupes, max_fanout = [], [], 0, 0
             for g in gks:
-                n_rows = sum(len(r) for p in self.groups[g].values() for r in p.values())
+                n_comp = sum(len(c) for p in self.groups[g].values() for c in p.values())
                 n_plans = sum(len(p) for p in self.groups[g].values())
-                plans_per_prompt.append(n_plans)
+                n_rows = sum(len(r) for p in self.groups[g].values()
+                             for c in p.values() for r in c.values())
+                raw_dupes += n_rows - n_comp
+                plans_pp.append(n_plans)
                 for p in self.groups[g].values():
-                    prods_per_plan.extend(len(r) for r in p.values())
-                max_fanout = max(max_fanout, n_rows)
-                buckets['1' if n_rows == 1 else '2-3' if n_rows <= 3 else
-                        '4-9' if n_rows <= 9 else '10+'] += 1
+                    comps_pplan.extend(len(c) for c in p.values())
+                max_fanout = max(max_fanout, n_comp)
+                buckets['1' if n_comp == 1 else '2-3' if n_comp <= 3 else
+                        '4-9' if n_comp <= 9 else '10+'] += 1
             n = len(gks) or 1
             out[task] = {'n_groups': len(gks),
                          'fanout_fractions': {k: v / n for k, v in buckets.items()},
                          'max_fanout': max_fanout,
-                         'mean_plans_per_prompt': sum(plans_per_prompt) / n,
-                         'mean_products_per_plan': (sum(prods_per_plan) / len(prods_per_plan))
-                                                   if prods_per_plan else 0.0}
+                         'duplicate_raw_rows_collapsed': raw_dupes,
+                         'mean_plans_per_prompt': sum(plans_pp) / n,
+                         'mean_completions_per_plan': (sum(comps_pplan) / len(comps_pplan))
+                                                      if comps_pplan else 0.0}
         return out
 
-    def state_dict(self) -> dict:
-        return {'seed': self.seed, 'epoch': self.epoch,
-                'cursor': {repr(k): v for k, v in self._cursor.items()},
-                'seen_groups': sorted('%s|%s' % g for g in self.seen_groups)}
+    def realized_exposures(self) -> Dict[str, int]:
+        """How many times each rotation bucket has actually been drawn. The check that
+        multiple references were PRESENTED, not merely present in the data."""
+        return dict(self._cursor)
 
-    def load_state_dict(self, st: dict) -> None:
+    # --- resume: structured JSON, no eval() -------------------------------------------
+    def state_dict(self) -> dict:
+        """JSON-safe state. The previous version stored tuple keys with repr() and
+        restored them with eval(), which executes whatever the file contains -- a
+        deserialization hazard in a checkpoint that travels between machines."""
+        return {'format': 'covalentformer.sampler/2',
+                'seed': self.seed,
+                'epoch': self.epoch,
+                'tasks': list(self.tasks),
+                'pocket_mode': self.pocket_mode,
+                'template_version': self.template_version,
+                'dataset_fingerprint': self.dataset_fingerprint,
+                'cursor': {str(k): int(v) for k, v in sorted(self._cursor.items())},
+                'seen_groups': sorted('%s|%s' % g for g in self.seen_groups),
+                'python_rng_state': None}
+
+    def load_state_dict(self, st: dict, strict: bool = True) -> None:
+        if not isinstance(st, dict) or st.get('format') != 'covalentformer.sampler/2':
+            raise ValueError('unrecognized sampler state format %r; refusing to restore'
+                             % (st.get('format') if isinstance(st, dict) else type(st)))
+        for key, mine in (('template_version', self.template_version),
+                          ('pocket_mode', self.pocket_mode),
+                          ('dataset_fingerprint', self.dataset_fingerprint)):
+            theirs = st.get(key)
+            if strict and theirs is not None and theirs != mine:
+                raise ValueError(
+                    'refusing to resume: %s changed (%r -> %r). The sampler cursor '
+                    'indexes positions in a specific dataset, template and group '
+                    'ordering; replaying it against a different one silently samples '
+                    'the wrong records.' % (key, theirs, mine))
+        if strict and list(st.get('tasks') or []) != list(self.tasks):
+            raise ValueError('refusing to resume: task list changed (%r -> %r)'
+                             % (st.get('tasks'), self.tasks))
         self.seed = st['seed']
         self.epoch = st['epoch']
-        self._cursor = defaultdict(int)
-        for k, v in st['cursor'].items():
-            self._cursor[eval(k)] = v  # keys are tuples of str/int written by repr
-        self.seen_groups = {tuple(s.split('|', 1)) for s in st.get('seen_groups', [])}
+        self._cursor = {str(k): int(v) for k, v in (st.get('cursor') or {}).items()}
+        self.seen_groups = {tuple(x.split('|', 1)) for x in (st.get('seen_groups') or [])}
 
 
 def row_uniform_order(records: Sequence[Record], tasks: Sequence[str],

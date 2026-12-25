@@ -126,10 +126,41 @@ class Record:
     meta: dict = _field(default_factory=dict)
 
     def get_field(self, name: str) -> Optional[str]:
+        """Normalize to a present string or None. NEVER to the text of a missing value.
+
+        float('nan') used to become the supervised string 'nan' -- str() on a scalar
+        missing value produces a plausible-looking token and nothing downstream could
+        tell it from a real answer. pandas.NA, numpy.nan and None all arrive here from
+        the corpus, so each is normalized BEFORE any string conversion.
+
+        A non-string, non-scalar value (list, dict, Record) is a structural error in the
+        caller, not a field value, and is refused rather than stringified.
+        """
         v = getattr(self, name, None)
         if v is None:
             return None
-        v = str(v).strip()
+        if isinstance(v, (list, dict, tuple, set)):
+            raise TypeError('%s is %s; a field value must be a string or a missing '
+                            'scalar, never a container' % (name, type(v).__name__))
+        if isinstance(v, bool):
+            raise TypeError('%s is a bool; a text field must not carry a flag' % name)
+        if not isinstance(v, str):
+            # float('nan'), numpy.nan, pandas.NA, Decimal('NaN'): all missing.
+            try:
+                if v != v:                      # NaN is the only value unequal to itself
+                    return None
+            except (TypeError, ValueError):
+                return None                     # pandas.NA raises on comparison
+            if v is NotImplemented:
+                return None
+            try:
+                import pandas as _pd            # optional; corpus loads bring it anyway
+                if _pd.isna(v):
+                    return None
+            except Exception:
+                pass
+            v = str(v)
+        v = v.strip()
         # Whitespace-only is ABSENT, not present-and-empty. The corpus carries both.
         return v or None
 

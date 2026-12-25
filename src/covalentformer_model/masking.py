@@ -73,25 +73,68 @@ def encode_example(tok, rec: Record, task: str, pocket_mode: str = 'none',
             'n_prompt_tokens': len(prompt_ids), 'task': task, 'pocket_mode': pocket_mode}
 
 
-def field_losses(logits, labels, field_spans) -> Dict[str, float]:
+def field_losses(logits, labels, field_spans, weights=None, reduction_detached=False):
     """Mean token cross entropy WITHIN each supervised field, then a weighted mean over
     the fields actually present (equal weights initially).
 
-    Causal shift is applied here once, explicitly: position i predicts token i+1.
+    RETURNS A DIFFERENTIABLE TENSOR under ``_weighted_mean``. The earlier version called
+    float() on each field mean, which silently severed the graph: the loss printed fine,
+    backward() had nothing to propagate, and no curve would have shown it. Metrics are
+    detached copies under ``_metrics``; the tensor is what you call .backward() on.
+
+    Causal shift is applied here ONCE and explicitly: position i predicts token i+1, so a
+    label span [t0, t1) is scored from logit positions [t0-1, t1-1).
+
+    field_spans may be per-example -- a list of lists, one per batch row -- or a single
+    list applied to row 0. Padding contributes nothing: positions are taken from the
+    spans, and IGNORE_INDEX labels inside a span are excluded from that field's mean, so
+    a longer example cannot dilute a shorter one.
     """
     import torch
     import torch.nn.functional as F
-    shift_logits = logits[..., :-1, :].contiguous()
-    shift_labels = labels[..., 1:].contiguous()
-    flat = F.cross_entropy(shift_logits.view(-1, shift_logits.size(-1)),
-                           shift_labels.view(-1), reduction='none',
+
+    if logits.dim() == 2:
+        logits = logits.unsqueeze(0)
+    if labels.dim() == 1:
+        labels = labels.unsqueeze(0)
+    B = labels.size(0)
+    per_row = field_spans if (field_spans and isinstance(field_spans[0], list)) \
+        else [field_spans] + [[]] * (B - 1)
+
+    shift_logits = logits[..., :-1, :]
+    shift_labels = labels[..., 1:]
+    # cross_entropy over the flattened batch; ignore_index keeps padding out of the sum.
+    flat = F.cross_entropy(shift_logits.reshape(-1, shift_logits.size(-1)),
+                           shift_labels.reshape(-1), reduction='none',
                            ignore_index=IGNORE_INDEX).view(shift_labels.shape)
-    out = {}
-    for name, t0, t1 in field_spans:
-        # -1 for the shift: the token at position t is predicted from position t-1.
-        seg = flat[..., max(t0 - 1, 0):max(t1 - 1, 0)]
-        if seg.numel():
-            out[name] = float(seg.mean())
-    if out:
-        out['_weighted_mean'] = sum(out.values()) / len(out)
+    active = (shift_labels != IGNORE_INDEX)
+
+    sums: Dict[str, object] = {}
+    counts: Dict[str, int] = {}
+    for b in range(B):
+        for name, t0, t1 in per_row[b]:
+            lo, hi = max(t0 - 1, 0), max(t1 - 1, 0)
+            if hi <= lo:
+                continue
+            m = active[b, lo:hi]
+            if not bool(m.any()):
+                continue
+            seg = flat[b, lo:hi][m]
+            sums[name] = seg.sum() if name not in sums else sums[name] + seg.sum()
+            counts[name] = counts.get(name, 0) + int(m.sum())
+
+    if not sums:
+        z = logits.sum() * 0.0          # keeps the graph alive with zero value
+        return {'_weighted_mean': z, '_metrics': {}}
+
+    means = {k: sums[k] / counts[k] for k in sums}
+    w = {k: float(weights.get(k, 1.0)) for k in means} if weights else {k: 1.0 for k in means}
+    tot = sum(w.values())
+    wm = sum(means[k] * w[k] for k in means) / tot
+
+    out: Dict[str, object] = dict(means)
+    out['_weighted_mean'] = wm.detach() if reduction_detached else wm
+    out['_metrics'] = {k: float(v.detach()) for k, v in means.items()}
+    out['_metrics']['_weighted_mean'] = float(wm.detach())
+    out['_token_counts'] = dict(counts)
     return out
