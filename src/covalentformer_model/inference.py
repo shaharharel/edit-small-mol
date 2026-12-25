@@ -1722,6 +1722,17 @@ def _load_nested_queries(path: str, known) -> List["Query"]:
     The whitelist-by-purpose holds on this path too: an undeclared field inside ``inputs`` is
     REFUSED, not dropped, for the same reason it is on the flat path -- an enumerated list of bad
     names fails on the name nobody thought of.
+
+    KNOWN AND DEFERRED, recorded here because memory is what loses an item like this -- the
+    coordinator spent part of today relaying "owed and NOT done" from their recollection of a
+    record they had already superseded, and nothing prompted them to re-read it.
+    ``join_keys`` is NOT whitelisted. Gold planted there is accepted and DISCARDED rather than
+    refused, so safety holds and nothing reaches a prompt. The hazard is the ASYMMETRY, not the
+    acceptance: ``inputs`` refuses an undeclared field while ``join_keys`` silently swallows one,
+    so two compartments of one file have opposite failure behaviour -- which is exactly the thing
+    a producer gets wrong. The fix is to mirror this whitelist onto ``join_keys`` so there is one
+    mechanism rather than two policies, and it is deliberately scheduled AFTER the E1 runs:
+    touching this loader now would disturb the path those runs were just unblocked on.
     """
     try:
         data = json.loads(open(path).read())
