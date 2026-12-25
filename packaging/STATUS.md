@@ -49,6 +49,38 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
    snapshot, they may understate other completed work too — r07 through r10 were recorded as
    "RAN TO COMPLETION, NOT COLLECTED" and all four have since collected and passed.
 
+## Two corrections to this document, 2026-12-25
+
+**I reported "no shipped baseline number is affected" by the salt-echo defect. That was wrong.**
+I searched `E2E_SUMMARY.json`, found none of the metrics in its `result` dict, and reported that
+*the stream* carries none. That summary's keys include **`report_json` and `report_md`** — pointers
+to the real report, which I saw in the key list and did not follow. `report/report.json` carries
+`non_parent_yield` per query and `distinct_non_parent_yield` in the aggregate, and `validity` per
+query, which I had explicitly named among the metrics I claimed were absent.
+
+Corrected and independently verified with RDKit on the shipped stream: `q_0efe3ed093bd53f3`
+(sodium salt) `non_parent_yield` **0.42 → 0.40**, `q_f2602903d45bf6a4` (dihydrochloride)
+**0.14 → 0.12**, three echoes of the principal fragment each, scored novel. On the dihydrochloride
+the model returned its own input **9 times in 35 parsed attempts — 26%** — and the shipped report
+calls a third of those novel. Not re-run: two points on two of 48 queries does not warrant GPU
+time, so the recommendation stands on sound reasoning instead of the unsound reasoning that first
+produced it. **The original values are kept beside the corrected ones.**
+
+Two things make this mine rather than unlucky. `verify_package.py` has `FIELD_ALIASES` and walks
+nested structure **precisely because a metric lives under a path you did not expect** — the
+instrument was built for this failure and I ran a flat regex over a single file instead. And the
+rule this document enforces on every check — **nothing to examine SKIPs with a reason and the row
+count read, never OK** — is what would have caught it: my search returned zero hits and I reported
+*absent*. **Zero hits in the wrong artifact is not evidence of absence.**
+
+**And a ninth instance, of a new shape.** I asked that the salt complement be *printed* even when
+empty; the inference owner implemented it as an assertion that the complement is **non-empty**,
+which failed the moment a republication legitimately made it zero. **A test that demands a
+category be non-empty forbids the clean case.** Not a number meaning something other than its
+label — a *test that cannot pass on correct data*. It shares a root with the dtype verdict whose
+negative branch was unreachable: ask the diff **"what correct state would make this fail?"**, the
+mirror of **"can this fail at all?"**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
