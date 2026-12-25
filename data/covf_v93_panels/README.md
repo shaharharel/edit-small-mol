@@ -55,3 +55,30 @@ text) · `PANEL_MANIFEST.json` (what was written, from what, when).
    publications, 456 rows) are removed from every partition before keys, groups, splits or
    sampling — not placed in a test fold, because this phase has no test-fold access and a
    fold would be an access path rather than a guard.
+
+## Which of these files are in git, and which you must regenerate
+
+`data/` is gitignored, so every file here was force-added individually — and **the two largest
+were not**, because committing 3.7 MB of training rows into the repo is the wrong trade. The
+split is by size and it was implicit until someone noticed that the panel the primary matched
+comparison runs on is one of the two:
+
+| file | in git | why |
+|---|---|---|
+| every `*.json` artifact | yes | provenance, contracts and stamps; small |
+| `dev_query_inputs_v1.jsonl` (4 KB) | yes | the model's input; the smoke config resolves it |
+| `overfit_v1.jsonl`, `dev_regression_v1.jsonl` | yes | small, and gates run against them directly |
+| **`matched_core_train_v1.jsonl` (3.2 MB)** | **no** | **regenerate before the matched comparison** |
+| **`matched_core_dev_v1.jsonl` (511 KB)** | **no** | **regenerate with it** |
+
+**To regenerate either:** `python -m covalentformer_model.data.panels --config configs/covf_dev_smoke.json`
+(~5 min). The run rebuilds every artifact here, and the `*.json` files come back byte-identical
+apart from `PANEL_MANIFEST.json`'s `generated`, `elapsed_seconds` and `git_rev` — so a dirty diff
+on anything else after a rebuild means an input moved, not that the rebuild is noisy.
+
+**Why this is written down rather than fixed by committing them.** A consumer cloning this repo
+gets every panel except the two the primary comparison needs, and nothing in the tree says so: the
+files are simply absent, which reads as "not built yet" rather than "deliberately not tracked".
+That is the stale-artifact family one step out — not a file disagreeing with its generator, but a
+file *absent* where a reader expects the set to be complete. An absence with no note is
+indistinguishable from an omission.
