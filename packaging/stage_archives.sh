@@ -113,9 +113,16 @@ if [ "$SKIP_CLEAN" != "--skip-clean-test" ]; then
   echo "clean-extraction artifacts left in $T for inspection"
 fi
 
+# Hash AND size, both read from the file just written, emitted as one pasteable pair and
+# also written to <archive>.identity.txt beside the zip -- outside it, since an archive
+# cannot contain its own hash. A fresh hash quoted next to a stale size looks checked,
+# because the hash verifies and nobody re-measures a byte count; that cost two rounds on
+# the baselines archive. Quote the generated file, never retype either number.
 echo
 for z in "$OUT"/CovalentFormer_*.zip; do
   [ -f "$z" ] || continue
-  printf '%s  %s bytes  ' "$(basename "$z")" "$(wc -c < "$z" | tr -d ' ')"
-  shasum -a 256 "$z" | awk '{print $1}'
+  sz=$(wc -c < "$z" | tr -d ' ')
+  sha=$(shasum -a 256 "$z" | awk '{print $1}')
+  { echo "$sha  $(basename "$z")"; echo "$sz bytes  $(basename "$z")"; } > "$z.identity.txt"
+  printf '%s  %s bytes  %s\n' "$sha" "$sz" "$(basename "$z")"
 done
