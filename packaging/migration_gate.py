@@ -175,6 +175,20 @@ def gate_no_orphan_heredocs(report):
     error two lines later, and it still fires when a future edit does balance the quote.
     But a gate asserting a comparison its own tests never made is the thing this file
     exists to prevent.
+
+    COMMENT AND STRING AWARENESS, measured after the baseline owner's observation that a
+    test asserting on source text cannot tell code from a comment about code:
+
+        '#PYEOF\''  inside a comment        -> NOT flagged (correct)
+        'PYEOF\''   closing a quoted string -> FLAGGED (false positive)
+
+    The first is correct because the match requires the line to be ONLY the terminator and
+    a comment line begins with '#'. The second is a real false positive and is left
+    unfixed on purpose: the gate is differential, so a pre-existing instance enters the
+    baseline and never fires, and a token rename cannot introduce a new multi-line quoted
+    string whose continuation is exactly a heredoc tag. Building shell string parsing into
+    a gate that runs twice would cost more than the case is worth. Written down because an
+    unmeasured limitation and an accepted one are different objects.
     """
     files = [f for f in _run('git', 'ls-files').splitlines() if f.endswith('.sh')]
     pat_open = re.compile(r"<<-?\s*'?([A-Za-z_][A-Za-z0-9_]*)'?")
