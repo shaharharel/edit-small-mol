@@ -387,6 +387,28 @@ Neither changed directory sits on the path from a stored `predictions.jsonl` to 
 This is **not** the same statement as "the checkout was clean", and it must not be written
 as one.
 
+### A duplicate implementation agreed on the hard part and differed on the budget
+
+Two M3 chain implementations both got the difficult thing right — the decoded plan enters
+the generator, the gold never does, a malformed plan is a failed slot. **They disagreed on
+the budget.** One drew a single greedy plan per record; the scored profile draws `n_plans`
+and allocates K slots round-robin. **A scored run through the first would have reported a
+1 × 10 stream as a 5 × 10 result, with nothing in the artifact saying so.** `op_infer --tasks
+M3` now calls one chain and raises unless `n_plans × n_products == budget_k`.
+
+The test that was supposed to guard this **grepped `op_infer`'s own source for the string
+`"failed_slot"`** — it could pass on any file containing that text and fail on any correct
+implementation that spelled it differently. It now drives the chain with a scripted backend
+and asserts plan 0's three slots are spent **with no generation call at all**, that no
+product is recovered from a failed slot, and that the plan entering the generator is the
+decoded one.
+
+This is the fourth entry under the same heading in the failure ledger, and the common thread
+is stated there: **every one was caught by comparing against an independently computed
+expectation** — offsets against prefix counting, supervised-token count against span tiling,
+resume against an uninterrupted control, slot map against the declared budget. **None was
+caught by inspecting the output on its own.**
+
 ### The rule this session actually earned
 
 Two reviewers agreed that a check was too narrow, and widening it deleted the only check
