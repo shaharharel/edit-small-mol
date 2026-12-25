@@ -762,6 +762,36 @@ there are the generalisable part:
 
   > **A rate whose denominator is zero is `None`, never `0.0`.**
 
+  **The rule has a boundary, and finding it was the first time today that applying a shared
+  finding produced a WRONG change.** Sweeping the inference modules with it, one site was
+  changed from counting every supplied plan to counting only those with text — reasoning
+  exactly as about never-generated slots — and a test named
+  `keeps_every_plan_in_the_denominator` failed. **The test was right.**
+
+  **An empty plan handed to the generator is a real trial with a real outcome**: the
+  generator was given nothing, which is a genuine non-disclosure. A never-generated slot had
+  no trial at all. Dropping the empty plans would have **overstated** the leak rate by
+  discarding exactly the cases that honestly did not leak — and an overstated leak rate on
+  that diagnostic argues for discarding a result that may be sound. So:
+
+  > The rule is about zero **trials**, not zero **examinable content**. A bucket counting
+  > attempts that genuinely happened and produced nothing has a zero that **is** a
+  > measurement, and converting it to `None` erases real evidence.
+
+  "The rate is honest" and "the diagnostic was not exercised" are two different true
+  statements, and the all-empty set keeps **both**: its `0.0` and its vacuous flag.
+
+  **This package's own site is on the zero-trials side**, checked rather than assumed: `n` in
+  a shipped `hit_direct` row is the number of queries, so `n == 0` means none were asked, and
+  excluding the row is correct. The control that the exclusion keys on the denominator rather
+  than on the rate being zero is what keeps it there.
+
+  **And what caught the wrong change was not a negative control** — it was a test written
+  earlier with **the decision in its name**. Negative controls found nearly everything else
+  today; this one needed a test that recorded *why* a choice had been made, which is a
+  different instrument and the only one that can object to a change that looks like an
+  improvement.
+
   **Applying that rule to this package's own verifier found the consuming side of it.**
   `hit_direct` is a rate and `n` its denominator, so a shipped row with `n == 0` yields
   `rate * 0 == 0` for *any* rate — and `replay` would have recorded 0 hits, then found that
