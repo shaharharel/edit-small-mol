@@ -207,6 +207,36 @@ category's emptiness was partly self-fulfilling, and a `warhead_matches_on_large
 wrong fragment while looking like chemistry. **In each the instrument was reporting its own
 construction.**
 
+## A value-preserving substitution is invisible to every check that looks at values
+
+The baselines owner found that adding a corrected rules stream **silently repointed `random_edit`
+and `frequent_edit` at it**, and that the substitution **would have validated under replay.** Three
+checks were in place and all three were blind, each for its own reason:
+
+| check | why it was blind |
+|---|---|
+| **replay** | it recomputes reported metrics from shipped rows; the substituted rows produce the same metrics — both reports hash to `75c0c3078aeb` |
+| **`verify_package.py` `_check_methods`** | it checks one *checkpoint* per method, and the share is DECLARED — see below |
+| **scoring-path hash identity** | sameness is the thing being preserved, so it cannot distinguish preserved-because-correct from preserved-because-substituted |
+
+**A value-preserving substitution cannot be detected by looking at values. Only provenance can see
+it.** So "stream of record keeps the slot, the re-run ships as `also_present`" is not tidiness; it
+is the only layer at which the defect exists to be found.
+
+**The gap in my own verifier is worse than an omission.** `_check_methods` states in its docstring
+that `random_edit` and `frequent_edit` sharing one development vocabulary is NORMAL and must be
+*declared* rather than failed, because failing it "would train a reviewer to ignore the check".
+That reasoning is still right. But it means **those two methods reach the check already carrying a
+declared share, so it passes while saying nothing about which stream each one's rows came from.
+The declaration that stops the check crying wolf is what would have waved the substitution
+through.** A whitelist written to keep a check credible became the hole in it.
+
+**Owed and NOT done:** a check that each method's rows carry a stream-of-record identity matching
+the manifest's declaration for that slot. Not written, because a check whose negative branch has
+not been exercised is worth nothing — today's eighth instance. **Until it exists, package
+verification does not cover stream substitution, and this document should not be read as saying
+otherwise.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
