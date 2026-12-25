@@ -1254,8 +1254,24 @@ def derive_connectivity_exclusions(recs: List[Record], policy: str = 'product_di
             hit.append({'pair_uid': uid, 'paper_id': r.paper_id, 'reason': reason})
         if uid in flagged:
             flag_hit.append(uid)
-    salt = reasons.get('salt_or_counterion', 0)
-    defect = reasons.get('multiple_substantive_fragments', 0)
+    # The reason vocabulary is the data owner's and it has already changed once, from
+    # {salt_or_counterion, multiple_substantive_fragments} to {formulation_artifact,
+    # extraction_or_encoding_error}. Read with .get() defaults, that change turned a
+    # correct breakdown into "115 excluded, 0 salt, 0 defect" -- membership still right,
+    # both named counts silently zero, and a zero reads as a measured fact. So the mapping
+    # is explicit and an UNKNOWN reason raises rather than defaulting.
+    SALT_REASONS = ('salt_or_counterion', 'formulation_artifact')
+    DEFECT_REASONS = ('multiple_substantive_fragments', 'extraction_or_encoding_error')
+    unknown = set(reasons) - set(SALT_REASONS) - set(DEFECT_REASONS) - {'unparseable'}
+    if unknown:
+        raise ConfigError(
+            'unknown connectivity reason value(s) %s in %s. Defaulting them to zero would '
+            'report a breakdown that reads as measured and is a vocabulary mismatch -- '
+            'which is what happened when the vocabulary last changed. Map them here, or '
+            'ask the data owner which bucket they belong to.' % (sorted(unknown),
+                                                                 connectivity_json))
+    salt = sum(reasons.get(k, 0) for k in SALT_REASONS)
+    defect = sum(reasons.get(k, 0) for k in DEFECT_REASONS)
     return {
         'policy': policy,
         'source': connectivity_json,
@@ -1268,7 +1284,10 @@ def derive_connectivity_exclusions(recs: List[Record], policy: str = 'product_di
         # dropping published salts or losing molecules, and those call for opposite
         # responses.
         'excluded_multiple_substantive_fragments': defect,
+        # Verbatim, so the named buckets above can always be checked against the source
+        # vocabulary rather than trusted.
         'reason_counts': reasons,
+        'reason_vocabulary_seen': sorted(reasons),
         'n_parent_disconnected_FLAGGED_not_excluded': len(flag_hit),
         'parent_policy_note': ('parents are flagged and kept: accept_generated is a '
                                'generation-side rule and salt parents occur throughout '

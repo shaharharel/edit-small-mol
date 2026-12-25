@@ -1301,6 +1301,21 @@ def test_connectivity_artifact_carries_the_keys_THIS_consumer_reads():
     # The reason vocabulary is read by name, so an unknown value would be dropped silently
     # from the salt/defect split rather than raising.
     seen = {r['reason'] for r in doc['excluded_pair_uids_product_disconnected']}
-    known = {'salt_or_counterion', 'multiple_substantive_fragments', 'unparseable'}
+    known = {'salt_or_counterion', 'formulation_artifact',
+             'multiple_substantive_fragments', 'extraction_or_encoding_error',
+             'unparseable'}
     assert seen <= known, 'unknown reason value(s) would vanish from the split: %s' % (
         seen - known)
+
+    # This assertion already earned itself: within an hour of being written the vocabulary
+    # changed from {salt_or_counterion, multiple_substantive_fragments} to
+    # {formulation_artifact, extraction_or_encoding_error}, and the consumer -- reading
+    # with .get() defaults -- reported "115 excluded, 0 salt, 0 defect". Membership stayed
+    # correct and both named counts silently became zero, which reads as a measured fact.
+    # The consumer now RAISES on an unmapped reason instead of defaulting it.
+    r = cli.derive_connectivity_exclusions(
+        cli.load_records('data/covf_v93_panels/matched_core_train_v1.jsonl'))
+    assert r['excluded_salt_containing'] + r['excluded_multiple_substantive_fragments'] \
+        == r['n_excluded'], (
+            'the named buckets do not account for every excluded row: %s'
+            % r['reason_counts'])

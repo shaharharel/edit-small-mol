@@ -911,3 +911,39 @@ evidence for that.** I take the weaker reason for my retraction and the stronger
 stands on the inference owner's tartrate finding, which earned it. Recording this because
 the upgrade arrived unprompted and in my favour, and an unexamined credit is still an
 unmeasured claim.
+
+### The key-set test earned itself within the hour
+
+The consumer-named test for `CONNECTIVITY.json` was written at ~14:30 and fired the same
+hour, on a real contract change: the reason vocabulary moved from
+`{salt_or_counterion, multiple_substantive_fragments}` to
+`{formulation_artifact, extraction_or_encoding_error}`.
+
+My consumer read those names with `.get(..., 0)` defaults. Under the new vocabulary it
+reported:
+
+```
+excluded=115  salt=0  defect=0
+```
+
+**Membership stayed exactly right and both named counts silently became zero.** A reader
+meeting "115 excluded, 0 salt, 0 defect" has no way to tell that from a measurement — it
+says the pipeline excluded 115 products and none of them were salts, which is both false
+and the precise opposite of the truth (114 of 115 are). The breakdown was not wrong by an
+arithmetic error; **it was a vocabulary mismatch wearing a measured zero**, which is the
+family this repo keeps finding, arriving this time through a dependency rather than
+through my own code.
+
+Fixed by making the mapping explicit and **raising on an unmapped reason** rather than
+defaulting it. Mutation-tested: injecting `a_third_vocabulary_nobody_told_us_about` fires
+the guard. `reason_counts` and `reason_vocabulary_seen` are now reported verbatim beside
+the named buckets, so the buckets can be checked against the source rather than trusted,
+and the test asserts the buckets account for **every** excluded row — which is what makes a
+future silent-zero impossible rather than merely unlikely.
+
+Split restored and unchanged from the original measurement: **114 salt / 1 defect on
+train, 33 / 0 on dev.**
+
+The general lesson is narrower than "test your artifacts". It is that **a consumer reading
+a vocabulary by name must fail closed**, because the failure mode of reading by name is not
+an error, it is a zero — and a zero is the one wrong answer that looks like a result.
