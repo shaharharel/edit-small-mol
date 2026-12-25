@@ -2330,3 +2330,94 @@ def test_field_correspondence_is_measured_by_pair_cardinality_not_equal_marginal
     assert max(len(v) for v in h2s.values()) > 1, (
         'no hypothesis carries more than one strategy, which would make the pair count '
         'and the H count agree; they do not, so something else is being counted')
+
+
+def test_no_launcher_trains_without_a_monitor_panel():
+    """A `train` call with no --monitor cannot early-stop, and says so in no artifact.
+
+    run_03 passed the monitor panel to SELECTION and omitted it from TRAINING: the
+    launcher proved the fit/monitor split and then ran without using it. Early stopping
+    had nothing to evaluate on, so every arm would have trained its full schedule and
+    reported `max_epochs_reached` -- which is exactly what a run that genuinely never
+    improved reports. The two are indistinguishable after the fact.
+    """
+    import glob
+    import re
+    bad = []
+    for sh in glob.glob('experiments/covalentformer/v9_3_launch/*.sh'):
+        src = open(sh).read()
+        # each `cli train` invocation, through its line continuations
+        for m in re.finditer(r'cli train\b((?:[^\n]*\\\n)*[^\n]*)', src):
+            call = m.group(1)
+            if '--monitor' not in call:
+                bad.append('%s: %s' % (os.path.basename(sh), call.strip()[:90]))
+    assert not bad, (
+        'these launchers train with no monitor panel, so early stopping cannot run:\n'
+        + '\n'.join(bad))
+
+
+def test_the_selection_call_and_the_training_call_use_the_same_panels():
+    """Selection must prove the population that training actually fits on.
+
+    A dry-run that validates one panel while training consumes another is a preflight
+    exercising a different code path than the run -- it can only ever report PASS about
+    something that did not happen.
+    """
+    import re
+    src = open('experiments/covalentformer/v9_3_launch/run_03_matched_512.sh').read()
+    sel = re.search(r'cli select-dryrun\b((?:[^\n]*\\\n)*[^\n]*)', src)
+    trn = re.search(r'cli train\b((?:[^\n]*\\\n)*[^\n]*)', src)
+    assert sel and trn
+    for flag in ('--records "$TRAIN"', '--monitor "$MONITOR"'):
+        assert flag in sel.group(1), 'selection is missing %s' % flag
+        assert flag in trn.group(1), 'training is missing %s' % flag
+
+
+def test_no_launcher_passes_a_flag_the_cli_does_not_have():
+    """An unsupported flag kills the run at argparse, after the queue has been claimed.
+
+    run_e1_sequencer passed --dev-records and --early-stop. Neither exists: the monitor
+    panel is --monitor, and early stopping is enabled BY passing it, not by a separate
+    switch. Both would have aborted every arm the moment it launched.
+    """
+    import glob
+    import re
+    import subprocess
+    import sys
+    env = dict(os.environ, PYTHONPATH='src')
+    helps = {}
+    for op in ('train', 'select-dryrun'):
+        r = subprocess.run([sys.executable, '-m', 'sarsmith_model.cli', op, '--help'],
+                           capture_output=True, text=True, env=env)
+        helps[op] = set(re.findall(r'--[a-z][a-z-]+', r.stdout))
+    bad = []
+    for sh in glob.glob('experiments/covalentformer/v9_3_launch/*.sh'):
+        src = open(sh).read()
+        for op in helps:
+            for m in re.finditer(r'cli %s\b((?:[^\n]*\\\n)*[^\n]*)' % re.escape(op), src):
+                for flag in re.findall(r'--[a-z][a-z-]+', m.group(1)):
+                    if flag not in helps[op]:
+                        bad.append('%s: `cli %s` does not accept %s'
+                                   % (os.path.basename(sh), op, flag))
+    assert not bad, '\n'.join(sorted(set(bad)))
+
+
+def test_no_launcher_fits_on_a_pre_split_panel():
+    """matched_core_train_* contains the monitor papers.
+
+    Fitting on it leaks the monitor set into training, so early stopping selects
+    checkpoints on papers the model was trained on. run_03 refuses the panel by name;
+    run_e1_sequencer loaded it silently as its default PANEL.
+    """
+    import glob
+    bad = []
+    for sh in glob.glob('experiments/covalentformer/v9_3_launch/*.sh'):
+        for i, line in enumerate(open(sh), 1):
+            st = line.strip()
+            if st.startswith('#') or 'matched_core_train_' not in st:
+                continue
+            # a refusal that NAMES the panel is the point, not a violation
+            if any(w in st for w in ('REFUSED', 'die ', 'case ', ')', 'PRE-SPLIT')):
+                continue
+            bad.append('%s:%d %s' % (os.path.basename(sh), i, st[:80]))
+    assert not bad, 'launchers fitting on a pre-split panel:\n' + '\n'.join(bad)

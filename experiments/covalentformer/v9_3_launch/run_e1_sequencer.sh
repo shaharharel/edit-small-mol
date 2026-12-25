@@ -16,9 +16,18 @@ RUNS=$ROOT/covf_v93_runs
 CODE=$ROOT/sarsmith_code
 PY=${COVF_PYTHON:-$HOME/miniconda3/envs/quris/bin/python}
 CKPT=$ROOT/_lm_checkpoints_baselines/ChemDFM-v2.0-14B
-PANEL=$ROOT/covf_v93_panels/matched_core_train_v3.jsonl
-DEV=$ROOT/covf_v93_panels/matched_core_dev_v1.jsonl
+# THE FIT-ONLY PANEL, not matched_core_train_*. This read matched_core_train_v3, which
+# is the PRE-SPLIT population: it contains the monitor papers. Fitting on it leaks the
+# monitor set into training, so early stopping would have been selecting checkpoints on
+# papers the model had already been trained on -- and run_03 refuses that panel BY NAME
+# while this sequencer loaded it silently. The dev panel was additionally still v1.
+PANEL=${TRAIN:-$ROOT/covf_v93_panels/fit_only_v3.jsonl}
+MONITOR=${MONITOR:-$ROOT/covf_v93_panels/monitor_only_v3.jsonl}
 QUERIES=${QUERIES:-$ROOT/covf_v93_panels/DEV_QUERY_INPUTS.json}
+case "$(basename "$PANEL")" in
+  matched_core_train_*) echo "REFUSED: PANEL is $(basename "$PANEL"), a PRE-SPLIT panel \
+containing monitor papers; use fit_only_v3.jsonl" >&2; exit 79;;
+esac
 APPROVAL=$RUNS/E1_PREFLIGHT_APPROVAL.json
 HORIZON=${HORIZON:-24}            # 12 or 24
 SEQ_LOG=$RUNS/sequencer.log
@@ -163,9 +172,9 @@ run_arm() {   # run_arm <name> <task> <extra args...>
   log "=== $name (task $task) ==="
   mkdir -p "$d"
   ( cd "$CODE" && PYTHONPATH=$CODE/src "$PY" -u -m sarsmith_model.cli train \
-      --model "$CKPT" --records "$PANEL" --dev-records "$DEV" \
+      --model "$CKPT" --records "$PANEL" --monitor "$MONITOR" \
       --tasks "$task" --run-dir "$d" --sampler grouped \
-      --accum 16 --epochs 3 --early-stop --exclude-disconnected \
+      --accum 16 --epochs 3 --steps 0 --exclude-disconnected \
       --dtype bfloat16 --device-map cuda:0 "$@" ) 2>&1 \
     | grep -vE 'it/s\]|it\]' | tee -a "$d/console.log"
   [ -f "$d/train_${task}.json" ] || { log "FAILED: $name produced no artifact"; exit 75; }

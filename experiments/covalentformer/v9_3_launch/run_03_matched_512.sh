@@ -92,7 +92,13 @@ log "stages 1 verified; connectivity policy declared frozen by the caller"
 for task in M1 M2 M3-R M3-M; do
   d=$R/s3_${task}
   log "=== matched arm $task: $EPISODES episodes, accum $ACCUM, up to $EPOCHS epochs ==="
-  $PY -u -m sarsmith_model.cli train --records "$TRAIN" --run-dir "$d" \
+  # --monitor IS REQUIRED HERE. Without it early stopping has nothing to evaluate on
+  # and silently does not run: the arm trains its full schedule and the evidence says
+  # max_epochs_reached, which is indistinguishable from a run that genuinely never
+  # improved. The monitor panel was passed to SELECTION and omitted from TRAINING --
+  # so the launcher proved the fit/monitor split it then did not use.
+  $PY -u -m sarsmith_model.cli train --records "$TRAIN" --monitor "$MONITOR" \
+      --run-dir "$d" \
       --tasks "$task" --arms M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
       --sampler grouped --pocket-mode none --exclude-disconnected \
       --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 \
