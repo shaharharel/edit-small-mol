@@ -23,7 +23,7 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
 | Baseline replay | `report.md` and `report.json` byte-identical on re-run; Hit@50 **10 / 8 / 4** recounted independently, and again through the model-side path | 48 queries × K=50, three methods | **mode A** (parent only). NOT a head-to-head with goal-conditioned models |
 | Prefix stability | direct arms unconditional; chain stable only while `n_plans` fixed; **NOT** stable across 5×10 → 10×10 | measured | `assert_prefix_compatible` raises rather than plotting it |
 | Multi-reference scoring | frequent_edit 0.219 ambiguous vs 0.063 single-answer; random_edit reverses (0.063 vs 0.125) | real baseline data | pooling would have averaged this away |
-| Edit region E | map coverage 74.5% (745/1,000), 69.9% with a confident positive; 100% of pairs preserved for the core tasks | Claude ingest | DISABLED by default; 47 MCS timeouts are a function of the 5 s budget |
+| Edit region E | map coverage **77.2%** (772/1,000), 72.3% with a confident positive; 100% of pairs preserved for the core tasks | 1,000 random real D5K pairs, seed 20261222 | DISABLED by default. **A second ceiling multiplies with the first** — see below |
 | Contrastive | **0 eligible of 3,086 screened** (same_paper_campaign 2,874, different_objective 212) | 14,042 episodes, Claude ingest | scoped to that ingest, NOT established for D5K. Retained as evaluation only |
 
 ## Defects found and fixed — all one pattern
@@ -65,6 +65,12 @@ cleanliness by going blind.
   correct — but M0's score therefore measures format compliance as well as chemistry, and
   the untagged-but-valid count is the quantity separating the two. No lenient parse mode
   was given to M0 that the learned arms do not get.
+- **E is roughly two-fifths usable, not three-quarters.** Map coverage is 77.2%, but
+  against the pinned tokenizer **54.5% of atoms (5,844/10,726) share a BPE token with a
+  neighbour** and are therefore indistinguishable to a per-atom head. The two ceilings
+  multiply: about 42% of atoms are both mapped and separately addressable. A reader who
+  sees 77.2% alone will believe E is three times more usable than it is. The core is kept
+  independent of E, which section 7 explicitly allows.
 - **Salt handling is a cross-cutting weakness**, found independently from two directions:
   71 unresolved salts unscored in E, and 2 of 48 baseline parents dead for the same reason.
 
