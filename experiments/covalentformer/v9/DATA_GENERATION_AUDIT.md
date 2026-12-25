@@ -7368,3 +7368,116 @@ formulation artifact iff exactly one fragment is unrecognised"), which was chose
 identity-over-size; the safe direction came with it. Recorded because a future rule change could
 lose it silently, and because the same charge-state miss that was **live** in the evaluator's
 cascade was only **latent** here for exactly this reason.
+
+## 2026-12-25 — Frozen ChemDFM M0 scored 9/48; an absence read as a zero changed what we were allowed to report
+
+**Motivation.** Close the baselines queue: run the frozen M0 control on the same 48 mode-A
+parents as the other arms, then rebuild the review package.
+
+**Method.** `OpenDFM/ChemDFM-v2.0-14B@b3b1d2143bb3`, unmodified weights, pinned ChatML,
+bfloat16 on A100-B, seed 20261225, 48 queries x 50 attempts = 2,400 attempts, 9,270 s,
+**peak 27.846 GiB allocated of 40 GB — the precision was NOT lowered to make it fit**, so the
+control is comparable to the arms without a per-number footnote. Stream
+`data/baselines/e2e_chemdfm_m0`; all 2,400 accounted for; 48/48 queries uniform at 50.
+
+**Result.** Hit@50 **9/48 = 0.1875**; corrected denominator **9/46 = 0.1957** (the two
+zero-reachable-reference problems; neither is among the 9, so the numerator is unchanged).
+**Hit@1 = 0 and Hit@10 = 0.** On the same mode-A population: mol2mol 10, chemdfm 9,
+frequent_edit 8, random_edit 4, drugassist 1.
+
+**Limitation, and it is not fixable by re-running.** These 48 problems carry **no objective**.
+The number is a mode-A control and cannot be set against a goal-conditioned arm. Scientific
+readiness is therefore PARTIAL while engineering is complete — a method can be complete for
+engineering and still blocked for scientific use.
+
+**Quality.** invalid 351/2400 = 14.6%, split before anything was concluded from it:
+unparseable_product 281 and emitted_nothing 20 (method's), truncated_at_budget 49 and
+policy_declined 1 (ours) — **301 attributable to the method (85.8%), 50 to us (14.2%)**.
+Reported as a column, never softened into the single 14.6%: the two shares answer different
+questions and a reader who sees only the total attributes it to whichever side they already
+believed. Parse tiers: tier1 2,368, tier3 6, none 26; 0.29% of `ok` needed a fallback.
+
+### Finding 1 — the wrong file produced the MORE PERMISSIVE answer
+
+`hit_token_limit` lives on the **raw evidence rows**, not on `predictions.jsonl`. Reading
+predictions reported drugassist — a 2,400-attempt arm — as having **zero** truncation exposure.
+It has **82 attempts over 9 queries**.
+
+The consequence is not lost information, it is a changed entitlement. Zero exposure for one arm
+makes the exposure relation **NESTED**, and under the policy pre-registered on 2026-12-25
+(before any of these numbers existed) nested **licenses a secondary**. The measured relation is
+**CROSSING** — chemdfm 10 queries, drugassist 9, only 6 shared — which licenses **none**.
+The secondary would have shipped.
+
+```
+chemdfm_base   10 exposed    only chemdfm      4
+drugassist      9 exposed    only drugassist   3
+shared          6            RELATION: CROSSING -> ship_secondary = False
+```
+
+So what ships is the primary over the full scheduled budget, both subsets by id, and
+"the budget confound is NOT SEPARABLE on this population" — weaker than either exclusion would
+license, and the true one. mol2mol and the rule arms carry no `hit_token_limit` field because
+neither decodes freely; they are **excluded from the comparison rather than entered as zeros**.
+
+**Fix:** `truncation_affected_queries` now REFUSES rows that do not carry the field. "Measured,
+nothing truncated" and "the field is not here" licensed opposite conclusions and both returned
+`set()`. This is the MISSING-versus-SKIPPED rule applied to data instead of to checks.
+
+**It was caught by the pre-registration, not by inspection** — which is the argument for
+pre-registering the next one.
+
+### Finding 2 — the join had no key, and the match rate is what said so
+
+`predictions.jsonl` and `raw_log.jsonl` share **no field at all**: the join matched **0/2400**.
+Printed before anything was built on it, per the standing rule. `query_id` is a segment inside
+the composite `attempt_uid`; it is parsed and the parse **validated against predictions on all
+2,400 rows** before use.
+
+### Finding 3 — comparability is measured by replay, not argued from a diff
+
+Scoring ran post-migration, so the stream's commit is not the commit of record and the package
+verifier **failed it**. Correctly: a per-file diff read in a terminal is an argument, not
+evidence in the archive.
+
+Measured instead — the same 2,400 attempts re-scored with the **commit-of-record versions of
+every genuinely-differing scoring file** (`cli.py`, `molkey.py`, `report/tables.py`,
+`scoring/cascade.py`, `scoring/metrics.py`), with only the namespace rename normalised so the old
+code imports under the new name. **T0, T1 and T2 returned identical content hashes.** Of the 13
+flagged files, 8 are byte-identical after normalisation, 4 differ by one report-title or
+docstring string, and 1 is the salt fix in `cascade.py`, unreachable here (`mol1` is None, no T5).
+
+The acceptance branch **re-derives the shipped hashes from the report in the archive** before
+believing the record; a forged hash and `identical=False` were planted and each produced two
+independent failures. Without that re-derivation the branch would be a way to **declare**
+comparability rather than measure it.
+
+Also recorded per moved file: identical-after-normalisation, or the **changed lines themselves** —
+"cosmetic" is a judgement a reviewer must be able to check rather than accept. An empty file and
+a missing file are separated with `git cat-file -e`, because `if not content` calls a
+legitimately empty file absent; four 0-byte package inits were briefly misreported that way.
+
+### Finding 4 — a hand-written status went wrong exactly as its neighbour's comment predicted
+
+`G09 frozen ChemDFM as M0` sat at **BLOCKED**, evidence `"(none -- never executed)"`, **while
+the stream it describes was being scored.** G07's own comment says why: *"A hand-written status
+is a status that is wrong one build later -- and this one in particular flips the moment a
+blocked run is collected, which is exactly when nobody remembers to edit a table."* G09 is now
+DERIVED from whether the stream is in the build, like G07. **This is better evidence for
+deriving statuses than any argument for it.**
+
+### Ops note — two claims that are not the same claim
+
+I reported "A100-B is free. Nothing of mine is running on it." The first clause did not follow
+from the second: the training owner's stage-1 overfit gate (PID 258076, 30.8 GB of 41 GB at 38%)
+was on the card. **"Nothing of mine is running there" is a statement about my jobs; "the card is
+free" is a statement about the machine, and I had only checked the former.** Had the Qwen3 smoke
+been launched on that reading it would have landed on top of a gate whose verdicts stages 2 and 3
+depend on. Qwen3 is held; weights stay staged at `/mnt/bescratch/_lm_ckpt/Qwen__Qwen3-8B`.
+
+**Artifacts.** `SARsmith_baseline_runs_v4.zip`, sha256
+`e9cb63f9c0fd32e33cacabe5266df0b35cc9d1e3956a363d1bdc46bb82766eaf`, 1,652,058 bytes;
+76/76 package checks, 3 disclosed gaps, 0 failures; clean extraction from an empty directory
+566/69/18 passed, all three tranches exit 0. Run record:
+`data/covf_adapters/real_inference/chemdfm_base_a100b_2026-12-25.json`, whose `prompt` field is
+the **verbatim prompt preserved from the run**, not one re-rendered afterwards.
