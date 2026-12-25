@@ -498,6 +498,52 @@ measured: passing 8 still resolves 192. The launcher was passing 192 and 384 exp
 resolution had gone wrong.** It now asserts the resolved value from each artifact. **A no-op flag is
 worse than no flag, because it manufactures confidence precisely in the failure case.**
 
+## An artifact verified only against its producer is not verified
+
+The data owner published `DEV_QUERY_INPUTS.json` with nested `join_keys` / `inputs` — **structurally
+correct for the `paper_id` requirement and unloadable by the consumer's loader.** Every one of their
+tests passed, **because each checked the projection against the schema they had just invented.**
+
+**That is the instrument reporting its own construction, relocated into a build step.** The producer
+wrote the schema, the tests, and the artifact, so the three agreed perfectly and the only party who
+could have disagreed — the consumer — was never asked. Their fix is the right shape: **the builder
+now calls the consumer's `load_queries` and fails at build time if it refuses.** A round trip, not a
+richer schema.
+
+**It found a second defect within a minute of existing**, in the consumer's own refusal message: the
+config section is `infer`, and the message told the reader to set **`inference.queries`**. Written
+in the same commit that removed a default pointing at a file nobody had published — so **a fix for a
+missing file pointed at a field nobody has, behind a refusal that looked correct.**
+
+### The same rule applied to my own artifacts, and a fourth crude probe caught in time
+
+`packaging/GOAL_TO_TEST.tsv` names 14 tests. I checked whether they exist and my probe reported
+**10 of 14 missing** — because it matched `test_*` names against `def test_*` definitions only,
+while ten of them are test **modules**. All fourteen resolve: four functions, ten tracked files.
+**Fourth time today a probe too crude to distinguish its target from a near-miss produced a finding
+I nearly reported**, and the fourth time the recovery was checking the specific claim rather than
+the neighbourhood.
+
+**But the round-trip gap in that artifact is real: nothing verifies those names automatically.** It
+is correct today because I have just read it, which is the same standing as the projection before
+the build-time check. **Owed, and this time verified before being claimed:** `verify_package` should
+resolve every name in `GOAL_TO_TEST.tsv` against collected tests and fail on one that does not.
+
+### Every green count today carried an unstated selection
+
+`tests/packaging` had never been run alongside the other suites. Run together, **53 evaluator tests
+failed** — pre-existing, reproducing before any of today's changes, caused by a fixture directory
+named `src` poisoning `sys.modules['src']` for every later import. **So every "N tests pass" any of
+us reported today, mine included, was a narrower selection than it sounded, and the selection is
+invisible in the number** — the same shape as a rate without its denominator. The honest form is
+**1,485 pass / 2 fail / 1 skip combined**, against 34 / 527 / 926 alone.
+
+The two residual failures are **dual module identity**: `verify_package` puts the package's own
+`src` on `sys.path`, so one file becomes two module objects and therefore **two distinct exception
+classes**, and `pytest.raises` reports DID NOT RAISE while the code behaved correctly. Per-test
+eviction cannot reach it because the import happens at collection. **The fix is one import spelling
+across the suites — an owners' decision, deliberately held until the matched comparison is running.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
