@@ -207,6 +207,16 @@ def parse_generation(text: Optional[str], *, allow_tier3: bool = True) -> Parsed
     # compliant answers, it was discarding twenty valid products and understating validity.
     # (An earlier draft of this comment claimed acceptance was unchanged. It was wrong, and the
     # measurement above is why the claim is stated with numbers now.)
+    #
+    # THE GENERAL LESSON, which is the least obvious part of the mechanism: neither rule was
+    # wrong on its own. Matching the marker exactly is defensible. Requiring tier 3 to see a
+    # SOLE candidate is defensible, and deliberately so -- choosing among several would be the
+    # selection this module refuses. The twenty lost products came from the two COMPOSING: a
+    # missed marker demotes the row to the fallback, and the prose that the missed marker left
+    # behind is precisely the text that offers more than one candidate, so the fallback then
+    # refuses it. Two strict rules produced a third failure neither intended, and the failure is
+    # invisible from either rule's own tests. (Observed by infer-owner, 2026-12-25, who found
+    # the same defect class in the model-side tag parser.)
     marker_hits = re.findall(rf"{re.escape(ANSWER_MARKER)}\s*(.*)", body, flags=re.IGNORECASE)
     if marker_hits:
         if len({h.strip() for h in marker_hits if h.strip()}) > 1:

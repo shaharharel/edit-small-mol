@@ -213,3 +213,24 @@ def test_a_generation_with_no_marker_at_all_is_still_not_tier_one():
     from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
     p = parse_generation('START: "CCOc1ccccc1"')
     assert p.tier != TIER_MARKER, "nothing here is a product marker"
+
+
+def test_a_miscased_marker_with_noisy_prose_is_not_lost_to_two_rules_composing():
+    """The exact shape of the twenty products the old path discarded.
+
+    Neither rule was wrong alone. Matching the marker exactly is defensible; requiring tier 3 to
+    see a SOLE candidate is deliberate, because choosing among several would be the selection
+    this module refuses. They composed: a miscased marker demoted the row to the fallback, and
+    the prose the missed marker left behind is exactly the text carrying extra candidate tokens,
+    so the fallback then refused it too. Invisible from either rule's own tests.
+    """
+    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    # Miscased marker AND prose mentioning another molecule-shaped token.
+    raw = ('Strategy: replace the c1ccccc1 ring with a pyridine.\n\n'
+           'Product: "CCOc1ccncc1"')
+    p = parse_generation(raw)
+    assert p.status == "ok" and p.tier == TIER_MARKER, (
+        "the marked product must be read from the marker, not competed for by prose tokens; "
+        "this is the composed failure that silently discarded 20 valid products (p=%r, %r)"
+        % (p.status, p.reason))
+    assert p.smiles, "a product was named and must be returned"
