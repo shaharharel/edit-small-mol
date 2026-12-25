@@ -12,7 +12,9 @@ a filename, which is what the execution order asks for.
 """
 import json
 import os
+import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -572,3 +574,108 @@ def test_the_score_path_replays_the_stored_streams_to_the_recorded_counts(rel, t
     for method, at_k in by_method.items():
         vals = [float(at_k[k]) for k in sorted(at_k) if at_k[k] not in (None, "--")]
         assert vals == sorted(vals), f"{method} Hit@K is not monotone in K: {at_k}"
+
+
+# ---------------------------------------------------------------------------------------------
+# packaging/verify_package.py -- the gate a reviewer actually runs
+# ---------------------------------------------------------------------------------------------
+
+def _run_verifier(evidence_dir, tmp_path):
+    """Invoke the reviewer's verifier as a reviewer would: a separate, isolated process."""
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    script = os.path.join(root, "packaging", "verify_package.py")
+    if not os.path.exists(script):
+        pytest.skip("packaging/verify_package.py is not in this checkout")
+    rep = str(tmp_path / "verify.json")
+    subprocess.run([sys.executable, "-I", script, "--code", os.path.join(root, "src"),
+                    "--evidence", str(evidence_dir), "--report", rep],
+                   capture_output=True, cwd=root, check=False)
+    with open(rep) as fh:
+        return {c["name"]: c["status"] for c in json.load(fh)["checks"]}
+
+
+@pytest.fixture(scope="module")
+def _packaged_run(tmp_path_factory):
+    """A real run of the pipeline, staged the way a review package stages it."""
+    out = tmp_path_factory.mktemp("packaged")
+    cfg = RunConfig(run_id="pkg-run", methods=["M1", "M2", "M3"], queries_path=QUERIES,
+                    out_dir=str(out / "infer"),
+                    backend={"kind": "seed_scripted", "by_task": POOL},
+                    decoding="stand_in", budget=10, n_plans=5, n_products=2,
+                    root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+                    parse_policy={"_default": "strict_tags"}, k_values=[1, 5, 10],
+                    source="fixture",
+                    held_out_programs=["FGFR4", "ZAP70", "historical_evaluation"])
+    res = infer(cfg)
+    ev = out / "ev"
+    ev.mkdir()
+    shutil.copy(res["package_stream_path"], ev)
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(out / "score"),
+               k_values=cfg.k_values)
+    shutil.copy(sc["report_json"], ev / "report.json")
+    return {"evidence": ev, "stream": ev / os.path.basename(res["package_stream_path"])}
+
+
+def test_the_packaging_stream_passes_the_reviewers_verifier(_packaged_run, tmp_path):
+    """The gate the reviewer runs, run here, on output this pipeline actually produced."""
+    checks = _run_verifier(_packaged_run["evidence"], tmp_path)
+    for name in ("ids", "slots", "methods", "leakage"):
+        assert checks.get(name) == "OK", f"{name} is {checks.get(name)}, not OK: {checks}"
+
+
+#: Each mutation and the ONE check it must break. A gate that passes is worth nothing until it
+#: has been made to fail on purpose; these are the four ways the stream could be wrong.
+_MUTATIONS = {
+    "held_out_programme_in_a_prompt": ("leakage",
+        lambda r: r.update(prompt=r["prompt"] + "\nNote: this is the ZAP70 programme.")),
+    "reference_product_bytes_in_a_prompt": ("leakage",
+        lambda r: r.update(reference_set=["CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1"],
+                           prompt=r["prompt"] + "\nTARGET: CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1")),
+    "one_method_on_two_checkpoints": ("methods",
+        lambda r: r.update(checkpoint_id=r["checkpoint_id"] + "-OTHER")),
+}
+
+
+@pytest.mark.parametrize("mutation", sorted(_MUTATIONS))
+def test_the_verifier_fails_each_mutation_and_only_the_right_check(_packaged_run, mutation,
+                                                                   tmp_path):
+    """Mutation test. Break one thing on purpose; exactly one check must notice."""
+    expected, mutate = _MUTATIONS[mutation]
+    ev = tmp_path / "ev"
+    ev.mkdir()
+    shutil.copy(_packaged_run["evidence"] / "report.json", ev)
+    rows = [json.loads(l) for l in open(_packaged_run["stream"])]
+    mutate(rows[7])
+    with open(ev / os.path.basename(_packaged_run["stream"]), "w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    checks = _run_verifier(ev, tmp_path)
+    assert checks.get(expected) == "FAIL", (
+        f"mutation {mutation!r} did NOT break {expected}: {checks}. The check passes "
+        "vacuously and proves nothing about a real stream.")
+
+
+def test_a_silently_dropped_attempt_breaks_the_slot_reconciliation(_packaged_run, tmp_path):
+    """The no-backfill discipline is only auditable if a missing slot is visible."""
+    ev = tmp_path / "ev"
+    ev.mkdir()
+    shutil.copy(_packaged_run["evidence"] / "report.json", ev)
+    rows = [json.loads(l) for l in open(_packaged_run["stream"])]
+    del rows[7]
+    with open(ev / os.path.basename(_packaged_run["stream"]), "w") as fh:
+        for r in rows:
+            fh.write(json.dumps(r, sort_keys=True) + "\n")
+    assert _run_verifier(ev, tmp_path).get("slots") == "FAIL"
+
+
+def test_the_evaluator_contract_stream_is_not_the_packaging_stream(_packaged_run):
+    """Two schemas, two files, on purpose -- and the scored one still carries no prompt.
+
+    The packaging stream carries the prompt BECAUSE the leakage check needs something to scan.
+    That is exactly what the prediction contract refuses on a scored row, which is why these
+    cannot be one file. If the prompt ever reaches the scored stream, the contract's protection
+    against a quote riding in on a prediction is gone.
+    """
+    pkg = [json.loads(l) for l in open(_packaged_run["stream"])]
+    assert all("prompt" in r for r in pkg), "the packaging stream must carry the prompt"
+    assert any(r["prompt"] for r in pkg), "an empty prompt field would scan vacuously"

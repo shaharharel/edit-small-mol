@@ -175,6 +175,73 @@ def _queries_block(queries: Sequence[Query], cfg: RunConfig) -> Dict[str, dict]:
     return out
 
 
+#: ``packaging/verify_package.py`` reads a DIFFERENT schema from the frozen evaluator's: it wants
+#: ``method``/``checkpoint_id``/``smiles``/``plan_id``/``attempts_scheduled`` and the ``prompt``
+#: and ``reference_set`` on the row, while the prediction contract requires
+#: ``method_id``/``checkpoint``/``product_smiles_raw`` and REFUSES raw output and evidence on a
+#: scored row -- deliberately, so a quote cannot reach the scorer by riding on a prediction.
+#:
+#: The two cannot be one file, so the packaging view is written as its own stream from the same
+#: attempts. It carries the prompt on purpose: the leakage check needs something to scan, and a
+#: check with nothing to scan reports OK.
+PACKAGE_STATUS_FAILED_PLAN = "failed_plan"
+
+
+def attempt_to_package_row(a: Attempt, *, scheduled: int, stage: str) -> dict:
+    """One attempt in the packaging verifier's schema. Derived, never a second source of truth."""
+    row = {
+        "query_id": a.query_id,
+        "method": a.method_id,
+        "checkpoint_id": a.checkpoint,
+        "attempt_index": int(a.attempt_index),
+        "stage": stage,
+        "attempts_scheduled": int(scheduled),
+        "status": (PACKAGE_STATUS_FAILED_PLAN if a.status == "plan_malformed"
+                   else "ok" if a.product_smiles_raw else "failed"),
+        "native_status": a.status,
+        "smiles": a.product_smiles_raw or "",
+        "prompt": a.prompt or "",
+        "seed": int(a.seed),
+        "condition_id": a.condition_id,
+    }
+    if a.plan_id:
+        row["plan_id"] = a.plan_id
+        row["plan_index"] = a.plan_index
+        row["plan_rng_seed"] = a.plan_rng_seed
+    row["product_rng_seed"] = a.product_rng_seed
+    return row
+
+
+def assert_no_held_out_programme_in_prompts(runs: Sequence[GenerationRun],
+                                            programmes: Sequence[str]) -> dict:
+    """Refuse to write a run whose prompts name a held-out programme.
+
+    Checked here, at write time, rather than left to the reviewer's verifier. By the time a
+    package is being verified the GPU hours are spent; the cheap place to catch a leaked
+    programme name is before the stream is written.
+    """
+    hits: List[str] = []
+    for r in runs:
+        for a in r.attempts:
+            low = (a.prompt or "").lower()
+            for prog in programmes:
+                if prog and prog.lower() in low:
+                    hits.append(f"{r.method_id}/{a.query_id}#{a.attempt_index}: {prog}")
+        for p in r.plans:
+            low = (p.prompt or "").lower()
+            for prog in programmes:
+                if prog and prog.lower() in low:
+                    hits.append(f"{r.method_id}/plan {p.plan_id}: {prog}")
+    if hits:
+        raise BridgeError(
+            f"{len(hits)} prompt(s) name a held-out programme, e.g. {hits[:5]}. These programmes "
+            "and their exclusion closures are held out before sampling; a prompt that names one "
+            "makes the run unusable for the comparison. Fix the panel, not the prompt.")
+    return {"programmes_checked": list(programmes),
+            "n_prompts_scanned": sum(len(r.attempts) + len(r.plans) for r in runs),
+            "hits": 0}
+
+
 def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunConfig) -> dict:
     """Write predictions, raw log, traces, plans, accounting and the run record.
 
@@ -187,6 +254,8 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
 
     os.makedirs(cfg.out_dir, exist_ok=True)
     nq = len(queries)
+    # Before anything is written: no held-out programme name may appear in a prompt.
+    leak_check = assert_no_held_out_programme_in_prompts(runs, cfg.held_out_programs)
     streams = [to_stream(r, nq) for r in runs]
     for s in streams:
         miss = s.missing()
@@ -235,6 +304,22 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
                 json.dump(d, fh, indent=2, sort_keys=True)
             n_handoff += 1
 
+    # The packaging view of the same attempts, in packaging/verify_package.py's schema.
+    # Separate file, because the prediction contract refuses the prompt on a scored row and the
+    # leakage check needs a prompt to scan. Derived from the attempts, never re-decided.
+    pkg_path = os.path.join(cfg.out_dir, f"{cfg.run_id}.predictions.jsonl")
+    n_pkg = 0
+    with open(pkg_path, "w") as fh:
+        for r in runs:
+            stage = "M3" if r.method_id in ("M3", "M3-R", "M3-M") else r.method_id
+            per_query = {}
+            for a in r.attempts:
+                per_query[a.query_id] = per_query.get(a.query_id, 0) + 1
+            for a in r.attempts:
+                row = attempt_to_package_row(a, scheduled=per_query[a.query_id], stage=stage)
+                fh.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+                n_pkg += 1
+
     source = cfg.source
     manifest = build_manifest(
         streams, _queries_block(queries, cfg), budget=cfg.budget, source=source,
@@ -248,6 +333,29 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
         } for r in runs})
     manifest["k_values"] = list(cfg.k_values)
     manifest["profile"] = "production" if manifest["source"] == "real" else "fixture"
+    # THE SOURCE STAMP, IN PLAIN WORDS.
+    #
+    # The evaluator's enum has exactly two values, 'real' and 'fixture', and no third closer to
+    # "real held-out inputs at a non-production attempt budget" -- checked, not assumed. A smoke
+    # run on real weights must therefore be stamped 'fixture', and 'fixture' reads as "synthetic
+    # data" to anyone who has not read cli.run. It will be misread exactly once, by the reviewer,
+    # permanently, so the sentence that corrects it travels with the run rather than in a reply.
+    real_inputs = bool(cfg.source == "real" and not any(r.is_stand_in for r in runs))
+    manifest["generation_record"]["source_stamp_statement"] = (
+        ("The inputs to this run are REAL held-out queries from the development panel. The "
+         f"'{manifest['source']}' stamp reflects the ATTEMPT BUDGET, not the data: the evaluator "
+         "accepts source='real' only on the production profile (50 attempts, prefixes 1/10/50), "
+         f"and this run used {cfg.budget} attempts at prefixes {sorted(cfg.k_values)}. It is a "
+         "DEV SMOKE run and is labelled smoke wherever it is reported. Nothing here is synthetic.")
+        if (real_inputs and manifest["source"] == "fixture") else
+        ("The inputs to this run are FIXTURES and the generator is a stand-in. Nothing here is a "
+         "result about any model."
+         if not real_inputs else
+         "Real held-out inputs at the production attempt budget. A comparable dev result."))
+    manifest["generation_record"]["is_smoke"] = bool(cfg.smoke)
+    manifest["generation_record"]["real_inputs"] = real_inputs
+    if cfg.covf_path:
+        manifest["generation_record"]["covf_config_path"] = cfg.covf_path
     manifest["reference_episode_key"] = "episode_uid"
     manifest["generation_record"]["run_id"] = cfg.run_id
     manifest["generation_record"]["config"] = cfg.as_dict()
@@ -255,6 +363,15 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
     manifest["generation_record"]["status_mapping"] = {
         "table": dict(NATIVE_TO_CONTRACT_V93),
         "lossy": {k: {"to": v[0], "cost": v[1]} for k, v in LOSSY_MAPPINGS_V93.items()},
+    }
+    manifest["generation_record"]["held_out_programme_check"] = leak_check
+    manifest["generation_record"]["package_stream"] = {
+        "path": os.path.basename(pkg_path), "n_rows": n_pkg,
+        "schema": "packaging/verify_package.py",
+        "note": ("A SECOND VIEW of the same attempts, not a second result. The prediction "
+                 "contract refuses the prompt and evidence on a scored row; the packaging "
+                 "leakage check needs a prompt to scan. One file cannot be both, so the "
+                 "packaging view is written separately and derived from the same attempts."),
     }
     manifest["generation_record"]["references_note"] = (
         "pair_rows is EMPTY by design. The generator does not supply its own references; they "
@@ -274,6 +391,11 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
         "manifest_skeleton_path": man_path,
         "plan_handoff_dir": handoff_dir if n_handoff else None,
         "n_plan_handoff_artifacts": n_handoff,
+        "package_stream_path": pkg_path,
+        "n_package_rows": n_pkg,
+        "held_out_programme_check": leak_check,
+        "by_native_status": {m: a["by_native_status"] for m, a in accts.items()},
+        "is_smoke": bool(cfg.smoke),
         "n_predictions": wrote["n_rows"],
         "methods": [r.method_id for r in runs],
         "source": manifest["source"],
@@ -584,6 +706,32 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     with open(mref_path, "w") as fh:
         json.dump(mref, fh, indent=2, sort_keys=True, default=str)
 
+    # by_native_status BELONGS IN THE SHIPPED REPORT, not only in traces.jsonl.
+    #
+    # plan_malformed -> error is the one mapping that loses a fact, and the fact it loses is the
+    # one that makes no-backfill verifiable: a scheduled slot whose plan failed, with no
+    # generation call made, is not a generation that was attempted and failed. If it is only
+    # visible as "error" in the shipped numbers, a reader cannot tell whether the invalid plan
+    # cost its slots or was quietly resampled, and the discipline becomes unauditable.
+    gen = (manifest.get("generation_record") or {})
+    accts = gen.get("accounting") or {}
+    native = {m: a.get("by_native_status") for m, a in accts.items() if a.get("by_native_status")}
+    if native:
+        res["by_native_status"] = native
+        res["native_status_note"] = (
+            "Native statuses BEFORE the contract mapping. 'plan_malformed' is a scheduled slot "
+            "whose owning plan failed to parse: no generation call was made and the slot was "
+            "NOT backfilled. It maps to the contract's 'error', which cannot express that "
+            "distinction, so the unmapped counts are reported here as well. "
+            "plan_malformed + the generated statuses = the scheduled budget, per method.")
+        res["no_backfill_evidence"] = {
+            m: {"attempts_scheduled": a.get("attempts_scheduled"),
+                "failed_downstream_slots": a.get("failed_downstream_slots"),
+                "n_malformed_plans": a.get("n_malformed_plans")}
+            for m, a in accts.items() if a.get("n_malformed_plans") is not None}
+    for key in ("source_stamp_statement", "is_smoke", "real_inputs"):
+        if key in gen:
+            res[key] = gen[key]
     res["generation_manifest_path"] = gen_path
     res["multi_reference_path"] = mref_path
     res["k_values"] = ks
@@ -626,3 +774,94 @@ def prefix_stability(stream_a: Sequence[dict], stream_b: Sequence[dict], k: int)
         "first_divergence_index": first_diff,
         "prefix_a": pa, "prefix_b": pb,
     }
+
+
+# ---------------------------------------------------------------------------------------------
+# CLI -- the shape `bin/covf` routes to
+# ---------------------------------------------------------------------------------------------
+
+def _reference_manifest_from_config(cfg) -> str:
+    """Where the data owner's reference manifest lives for this config."""
+    cand = getattr(cfg, "reference_manifest", None)
+    if cand and os.path.exists(cand):
+        return cand
+    raise BridgeError(
+        "no reference manifest. Scoring needs the data owner's manifest (pair_rows); the "
+        "generation run record deliberately ships an EMPTY pair_rows so the generator cannot "
+        "supply its own references. Pass --manifest explicitly.")
+
+
+def main(argv: Optional[Sequence[str]] = None) -> int:
+    """`bin/covf score CONFIG PREDICTIONS` and `bin/covf replay CONFIG RUN_DIR`."""
+    import argparse
+    from .inference import load_config
+
+    ap = argparse.ArgumentParser(
+        prog="python -m covalentformer_model.writer_bridge",
+        description="Score a stored stream, or re-derive a shipped run's metrics.")
+    sub = ap.add_subparsers(dest="op", required=True)
+
+    p_sc = sub.add_parser("score", help="T1/T2 at every k from ONE stored stream")
+    p_sc.add_argument("--config", required=True, help="covf config JSON")
+    p_sc.add_argument("--predictions", required=True, help="predictions.jsonl to score")
+    p_sc.add_argument("--manifest", help="reference manifest (overrides the config)")
+    p_sc.add_argument("--generation-manifest", help="the run's manifest_skeleton.json")
+    p_sc.add_argument("--out", help="output directory")
+
+    p_rp = sub.add_parser("replay", help="re-derive a shipped run's metrics from its own files")
+    p_rp.add_argument("--config", required=True, help="covf config JSON")
+    p_rp.add_argument("--run", required=True, help="a run directory written by `covf infer`")
+    p_rp.add_argument("--manifest", help="reference manifest (overrides the config)")
+    p_rp.add_argument("--out", help="output directory (default: <run>/replay)")
+
+    a = ap.parse_args(argv)
+    cfg = load_config(a.config)
+
+    if a.op == "score":
+        man = a.manifest or _reference_manifest_from_config(cfg)
+        out = a.out or os.path.join(os.path.dirname(os.path.abspath(a.predictions)), "score")
+        res = score(a.predictions, man, out, k_values=cfg.k_values,
+                    generation_manifest_path=a.generation_manifest)
+    else:
+        run_dir = os.path.abspath(a.run)
+        preds = os.path.join(run_dir, "predictions.jsonl")
+        gen = os.path.join(run_dir, "manifest_skeleton.json")
+        for path, what in ((preds, "predictions.jsonl"), (gen, "manifest_skeleton.json")):
+            if not os.path.exists(path):
+                raise BridgeError(
+                    f"{run_dir} is not a run directory: no {what}. Replay re-derives metrics from "
+                    "a run's OWN stored stream; it does not generate anything.")
+        man = a.manifest or _reference_manifest_from_config(cfg)
+        out = a.out or os.path.join(run_dir, "replay")
+        res = score(preds, man, out, k_values=cfg.k_values, generation_manifest_path=gen)
+        res["replayed_from"] = run_dir
+        # A replay that silently differs from the shipped report is the thing replay exists to
+        # catch, so compare rather than just recompute.
+        shipped = os.path.join(run_dir, "score", "report.json")
+        if os.path.exists(shipped):
+            res["agrees_with_shipped"] = _reports_agree(shipped, res["report_json"])
+
+    print(json.dumps(res, indent=2, sort_keys=True, default=str))
+    return 0
+
+
+def _reports_agree(shipped_path: str, replayed_path: str) -> dict:
+    """Compare the metric rows of two reports, ignoring paths and timestamps."""
+    def rows(path):
+        with open(path) as fh:
+            rep = json.load(fh)
+        out = {}
+        for t in rep.get("tables") or []:
+            for r in t.get("rows") or []:
+                key = (t["table_id"], r.get("method"), r.get("k"), r.get("query_id"))
+                out[str(key)] = {k: v for k, v in r.items()
+                                 if k not in ("method", "k", "query_id")}
+        return out
+    a, b = rows(shipped_path), rows(replayed_path)
+    diffs = [k for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
+    return {"agree": not diffs, "n_rows": len(a), "n_differing": len(diffs),
+            "examples": diffs[:10]}
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

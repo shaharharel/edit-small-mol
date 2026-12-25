@@ -1054,6 +1054,19 @@ class RunConfig:
     k_values: Sequence[int] = (1, 10, 50)
     source: str = "fixture"
     keep_m_inputs: bool = True
+    #: Set when the config came from a covf file. Recorded so the run says which file produced it.
+    covf_path: Optional[str] = None
+    #: Programme names that must never appear in a prompt. Checked at write time, not assumed.
+    held_out_programs: Sequence[str] = ()
+    #: The resampling cluster for paper-level aggregates.
+    cluster_unit: str = "paper_id"
+    multi_reference: bool = True
+    #: The data owner's reference manifest. Supplied, never built here: the generator shipping
+    #: its own references is how a reference set acquires a member nobody reviewed.
+    reference_manifest: Optional[str] = None
+    #: A run at a budget the production profile does not accept. Labelled smoke everywhere it is
+    #: reported, kept in its own file with its own run id, and never merged into a comparable one.
+    smoke: bool = False
 
     #: Input paths resolved against the config file when they are not found from the working
     #: directory. A review package is unpacked in a new temporary directory and must run there,
@@ -1089,6 +1102,132 @@ class RunConfig:
 
     def as_dict(self) -> dict:
         return {k: (list(v) if isinstance(v, tuple) else v) for k, v in asdict(self).items()}
+
+
+# ---------------------------------------------------------------------------------------------
+# The covf config (configs/covf_dev_smoke.json) -- the single configuration path
+# ---------------------------------------------------------------------------------------------
+
+#: Values the handoff FIXES. A config that disagrees is refused rather than honoured: these are
+#: not preferences, they are the conditions under which the comparison means anything.
+COVF_REQUIRED = {
+    ("infer", "allocation"): "round_robin_across_plans",
+    ("infer", "backfill_failed_plans"): False,
+}
+EVALUATOR_COMMIT = "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"
+
+
+def load_covf_config(path: str) -> RunConfig:
+    """Translate a ``configs/covf_*.json`` into a RunConfig, checking the fixed values.
+
+    One config file, as ``bin/covf`` requires, and this is the only place its keys are read. Other
+    owners' sections (``train``, ``data``, ``lora``, ``hardware``) are passed over rather than
+    rejected -- the file is shared, and refusing a key that is not mine would make the shared
+    config unusable the moment somebody else adds one. Mine are ``infer`` and ``score``.
+
+    ``infer.allocation`` and ``infer.backfill_failed_plans`` are CHECKED, not read. Round-robin
+    allocation and no-backfill are what make a positional prefix a fair cross-section of the plan
+    set and what make an invalid plan cost its slots; a config that turned either off would
+    silently produce a differently-shaped result under the same name.
+    """
+    with open(path) as fh:
+        cfg = json.load(fh)
+    inf = dict(cfg.get("infer") or {})
+    sc = dict(cfg.get("score") or {})
+    data = dict(cfg.get("data") or {})
+    bb = dict(cfg.get("backbone") or {})
+    lora = dict(cfg.get("lora") or {})
+
+    problems = []
+    for (section, key), want in COVF_REQUIRED.items():
+        got = {"infer": inf, "score": sc}[section].get(key, want)
+        if got != want:
+            problems.append(f"{section}.{key} is {got!r}; this run requires {want!r}")
+    k_vals = sorted({int(k) for k in (sc.get("k_values") or [1, 10, 50])})
+    budget = int(inf.get("budget_k", 50))
+    plans = int(inf.get("plans", 5))
+    per_plan = int(inf.get("products_per_plan", 10))
+    if plans * per_plan != budget:
+        problems.append(
+            f"infer: {plans} plans x {per_plan} products = {plans * per_plan}, which is not "
+            f"budget_k {budget}. The shape IS the budget for the chain; a mismatch leaves slots "
+            "with no plan.")
+    if any(k > budget for k in k_vals):
+        problems.append(
+            f"score.k_values {k_vals} exceeds budget_k {budget}: a metric labelled @K cannot be "
+            "computed over fewer attempts than K.")
+    declared_commit = sc.get("evaluator_commit")
+    if declared_commit and declared_commit != EVALUATOR_COMMIT:
+        problems.append(
+            f"score.evaluator_commit is {declared_commit!r}; this code integrates with "
+            f"{EVALUATOR_COMMIT!r}. Scoring against a different evaluator than the one declared "
+            "makes the run record wrong about what produced the numbers.")
+    if problems:
+        raise InferenceError(
+            f"{path} cannot run this comparison:\n  - " + "\n  - ".join(problems))
+
+    methods = list(inf.get("methods") or ["M0-Y", "M1", "M2", "M3"])
+    if inf.get("diagnostic_supplied_reasoning"):
+        if "M3-M-supplied" not in methods:
+            methods.append("M3-M-supplied")
+    else:
+        methods = [m for m in methods if m != "M3-M-supplied"]
+
+    backend = dict(inf.get("backend") or {})
+    if not backend:
+        backend = {"kind": "arm", "model_id": bb.get("path"), "revision": bb.get("revision"),
+                   "dtype": bb.get("dtype", "bfloat16"),
+                   "device_map": inf.get("device_map", "cuda:0"),
+                   "rank": lora.get("r", 32), "alpha": lora.get("alpha", 64)}
+        if bb.get("load_in_4bit"):
+            backend["quantization"] = "nf4"
+    queries = inf.get("queries") or os.path.join(
+        data.get("panel_dir", "data/covf_v93_panels"), "dev_queries.jsonl")
+    out_dir = inf.get("out_dir") or os.path.join(
+        cfg.get("run_dir") or "runs", str(cfg.get("run_id") or "run"), "infer")
+
+    rc = RunConfig(
+        run_id=str(cfg.get("run_id") or "run"), methods=methods, queries_path=queries,
+        out_dir=out_dir, backend=backend, adapters=dict(inf.get("adapters") or {}),
+        decoding=inf.get("decoding", "chemdfm_base"), budget=budget, n_plans=plans,
+        n_products=per_plan, root_seed=int(inf.get("seed_root", 20261222)),
+        condition_id=inf.get("condition_id", f"p0_{data.get('pocket_mode', 'none')}"),
+        pocket_mode=data.get("pocket_mode", "none"),
+        parse_policy=dict(inf.get("parse_policy") or {"_default": POLICY_STRICT,
+                                                      "M0-Y": "tags_anywhere",
+                                                      "M0-HSY": "tags_anywhere"}),
+        oracle_plans_path=inf.get("oracle_plans"),
+        tokenizer_id=inf.get("tokenizer_id"), k_values=k_vals,
+        source=inf.get("source", "real"), keep_m_inputs=True)
+    rc.covf_path = os.path.abspath(path)
+    rc.held_out_programs = list(data.get("held_out_programs") or [])
+    rc.cluster_unit = sc.get("cluster_unit", "paper_id")
+    ref = sc.get("reference_manifest") or os.path.join(
+        data.get("panel_dir", "data/covf_v93_panels"), "manifest.json")
+    rc.reference_manifest = ref
+    rc.multi_reference = bool(sc.get("multi_reference", True))
+    rc.smoke = bool(inf.get("smoke", budget != 50 or k_vals != [1, 10, 50]))
+    for key in ("queries_path", "oracle_plans_path"):
+        v = getattr(rc, key)
+        if v and not os.path.isabs(v) and not os.path.exists(v):
+            cand = os.path.join(os.path.dirname(rc.covf_path), v)
+            if os.path.exists(cand):
+                setattr(rc, key, cand)
+    return rc
+
+
+def load_config(path: str) -> RunConfig:
+    """Load either config shape, deciding by what the file declares rather than by its name.
+
+    A covf config has ``config_version``; the flat shape is the one this module's own fixtures
+    use. Detected rather than guessed from the path, because a config named anything at all must
+    load as what it IS.
+    """
+    with open(path) as fh:
+        head = json.load(fh)
+    if "config_version" in head or "infer" in head or "score" in head:
+        return load_covf_config(path)
+    return RunConfig.load(path)
 
 
 def load_queries(path: str) -> List[Query]:
@@ -1322,11 +1461,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         prog="python -m covalentformer_model.inference",
         description=__doc__, epilog=RUNBOOK,
         formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="op", required=True)
+    # `bin/covf infer CONFIG` calls `python -m covalentformer_model.inference --config CONFIG`
+    # with no subcommand, so --config is accepted at the top level and `infer` is kept as an
+    # explicit alias for anyone invoking the module directly.
+    ap.add_argument("--config", help="covf config JSON (configs/covf_*.json)")
+    ap.add_argument("--out", help="override the output directory")
+    ap.add_argument("--methods", nargs="*", default=None,
+                    help="override infer.methods, e.g. --methods M1 M3")
+    sub = ap.add_subparsers(dest="op", required=False)
 
     p_inf = sub.add_parser("infer", help="decode methods and write predictions + traces")
     p_inf.add_argument("--config", required=True, help="run configuration JSON")
     p_inf.add_argument("--out", help="override out_dir")
+    p_inf.add_argument("--methods", nargs="*", default=None)
 
     p_sc = sub.add_parser("score", help="replay a stored stream through the frozen evaluator")
     p_sc.add_argument("--predictions", required=True)
@@ -1339,10 +1486,16 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     a = ap.parse_args(argv)
     from . import writer_bridge
-    if a.op == "infer":
-        cfg = RunConfig.load(a.config)
+    if a.op in (None, "infer"):
+        if not a.config:
+            ap.error("infer needs --config (a covf config JSON)")
+        cfg = load_config(a.config)
         if a.out:
             cfg.out_dir = a.out
+        if a.methods:
+            cfg.methods = list(a.methods)
+        print(json.dumps({"resolved_config": cfg.as_dict()}, indent=2, sort_keys=True,
+                         default=str))
         res = infer(cfg)
     else:
         ks = [int(x) for x in a.k.split(",") if x.strip()] or None
