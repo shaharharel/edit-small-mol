@@ -1599,3 +1599,37 @@ def test_a_resolved_config_can_answer_the_audit_without_the_output_file():
     assert cfg["flag_provenance"]["k"] == "declared_on_command_line"
     assert cfg["flag_provenance"]["budget_k"] == "parser_default_not_passed"
     assert cfg.get("output_contract_version"), "the prompt contract is part of a run's identity"
+
+
+def test_a_string_or_empty_expected_is_refused_not_parsed():
+    """`expected` is Sequence[str], and a bare str satisfies that hint while iterating CHARACTERS.
+
+    Routed by the baselines owner from their own bug: `parse_completion(text, 'M2', ...)` parsed
+    against the fields 'M' and '2' and returned the same error for every attempt -- 50/50 under
+    both policies, clean and plausible and entirely fabricated. The training owner audited every
+    caller on the surface and all pass tuples, so this guards recurrence rather than a live
+    defect: the next caller who writes 'M2' would get a result that reads as a model problem
+    rather than a call problem, which is the expensive kind of wrong.
+    """
+    from sarsmith_model.decode import ParsePolicyError, parse_completion
+    text = "<hypothesis>h</hypothesis><strategy>s</strategy>"
+
+    for bad in ("M2", b"M2"):
+        try:
+            parse_completion(text, bad, policy="strict_tags")
+            raise AssertionError(f"accepted {bad!r} as a field sequence")
+        except ParsePolicyError as e:
+            assert "SEQUENCE" in str(e) and "single characters" in str(e), str(e)
+
+    # THE WORSE CASE, found while testing the one above: an empty `expected` returned ok=True for
+    # ANY text, because nothing was required and so nothing was missing -- a parse that examined
+    # nothing, reporting success.
+    try:
+        parse_completion("literally anything", (), policy="strict_tags")
+        raise AssertionError("an empty expected parsed as ok, having checked nothing")
+    except ParsePolicyError as e:
+        assert "vacuous" in str(e), str(e)
+
+    # And the correct call is untouched.
+    ok = parse_completion(text, ("hypothesis", "strategy"), policy="strict_tags")
+    assert ok.ok is True, ok
