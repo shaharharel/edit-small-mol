@@ -134,6 +134,43 @@ a measurement. **A figure correct for one thing and presented as describing anot
 from inside the sentence that wrote it**, which is the presentation-defect argument arriving at
 the level of a single number.
 
+## Agreement on a failure is strong where agreement on an answer is weak
+
+The standing rule in this document is that **two implementations agreeing is not evidence about a
+number** — convergent error is the common case when one choice is more obvious. Today produced
+what looks like a counterexample and is not, and the distinction matters enough to state.
+
+Three owners independently wrote a size proxy for "which fragment is the spectator", and all three
+were wrong in the same direction:
+
+| route | the proxy | how it failed |
+|---|---|---|
+| counterion vocabulary | RDKit's 15 salt definitions | 8 formate solvates called extraction defects |
+| parent-copy detection | `max(frags, key=len)`, then heavy atoms | `[I-]` — four characters, ONE atom — over `CCN`; then tartaric acid (10) over a 9-atom drug; then a racemate's tie broken by position |
+| training exclusion | second-largest fragment ≤ 6 heavy atoms | a 7-atom counterion beside a 43-atom drug read as a defect |
+
+**Agreement on an *answer* can come from a shared wrong assumption. Agreement on a *failure mode*,
+reached independently from different starting points, says the mode is intrinsic to the approach
+rather than to any implementation.** So "a size threshold cannot distinguish a published counterion
+from a broken extraction — only the vocabulary can" is a finding about the method, not three lists
+that happen to agree. It is now a stated criterion checkable against an external reference
+(`panels.COUNTERION_CRITERION`), not a list.
+
+**A related shape, from the same exchange.** The `minor_fragments` field existed *specifically to
+make the label auditable*, and on the tartrate case it named the drug as the minor fragment — the
+label was right only because a fallback rescued it. **A field naming the drug as the spectator is
+worse than no field**: an audit trail that is wrong does not merely fail to help, it misleads the
+one reader it exists for.
+
+**And the dispute did not need resolving.** The contested call (is formate a counterion or a
+co-crystal former?) turns on charge state, which **this corpus does not record** — 305 of 336 minor
+fragments are written neutral, *all 190 hydrochlorides among them*, and formate by the same
+convention. But the category separates "present because of how the compound was isolated" from
+"present because the extraction is wrong", and formate is explained by isolation under **either**
+reading. **The contested axis is orthogonal to the one the category decides**, so the chemistry can
+stay open while the classification is sound — recorded as `what_the_criterion_does_not_decide`
+rather than settled by fiat. A verdict would have put a decision in the artifact dressed as a fact.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
