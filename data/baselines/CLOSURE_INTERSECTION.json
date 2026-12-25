@@ -1,0 +1,86 @@
+{
+ "answer": "NO. Zero intersection on every arm of both programmes, molecule AND scaffold.",
+ "arms": {
+  "FGFR4_PILOT/claude_only": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 160,
+   "n_closure_scaffolds": 59,
+   "n_papers": 6,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  },
+  "FGFR4_PILOT/combined": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 258,
+   "n_closure_scaffolds": 105,
+   "n_papers": 8,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  },
+  "FGFR4_PILOT/production_only": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 99,
+   "n_closure_scaffolds": 56,
+   "n_papers": 4,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  },
+  "ZAP70_MOL1/claude_only": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 51,
+   "n_closure_scaffolds": 10,
+   "n_papers": 2,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  },
+  "ZAP70_MOL1/combined": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 185,
+   "n_closure_scaffolds": 16,
+   "n_papers": 3,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  },
+  "ZAP70_MOL1/production_only": {
+   "molecules_hit_total": 0,
+   "n_closure_molecules": 34,
+   "n_closure_scaffolds": 9,
+   "n_papers": 2,
+   "parents_hit": 0,
+   "products_hit": 0,
+   "scaffolds_hit": 0
+  }
+ },
+ "closure_source": "data/covf_v93_panels/SPLITS.json (data owner; molecule-level lists materialised 2026-12-25)",
+ "generated": "2026-12-25T03:41:25",
+ "git_rev": "738746062f45fbf07752184645b5e0b58a287eff",
+ "key_spelling": {
+  "cross_check_query_parents_equal_pair_row_parents": true,
+  "note": "The closure's `molecules` and the manifests' `parent_key`/`product_key` are BOTH already in covalentformer_eval.molkey.mol_key spelling, so these sets are compared BYTE FOR BYTE. Nothing was re-canonicalised: a second canonicalisation is a second chance to disagree."
+ },
+ "limitation": "Current-snapshot, not frozen: the data owner could not certify that d5k-ingest has stopped writing. LOAD_DIAGNOSTICS.json carries the sha256 of every input table if drift needs checking later.",
+ "ours": {
+  "n_distinct_molecules_scored": 294,
+  "n_distinct_murcko_scaffolds": 134,
+  "n_parents": 48,
+  "n_reference_products": 246
+ },
+ "paper_level_cross_check": {
+  "n_closure_papers_combined_fgfr4": 8,
+  "note": "Independently, the paper-level check: ZERO of the 48 scored queries and ZERO of the 246 pair_rows sit on any of the 8 papers named by the combined FGFR4 closure. The closure widened from 4 to 8 papers and 99 to 258 molecules; the scored runs excluded only the original 4, and the widening changes nothing because the overlap was already empty."
+ },
+ "trap_check": {
+  "hits_after_spiking": 1,
+  "passes": true,
+  "positive_control": "spike one real closure molecule into our set and re-intersect",
+  "probe_is_genuinely_absent_from_ours": true,
+  "probe_molecule": "C=C(F)C(=O)N1CCC(c2cc3c(Oc4ccc(NC(=O)NC5CC5)c(Cl)c4)ccnc3cc2OC)CC1",
+  "why": "A broken join returns zero and reads as a legitimate empty result. This zero is only believable if the same join can return non-zero on data that should match."
+ },
+ "what": "Does any molecule in the scored 48-problem development streams fall inside the FGFR4 or ZAP70 held-out exclusion closures, at molecule or scaffold level?"
+}

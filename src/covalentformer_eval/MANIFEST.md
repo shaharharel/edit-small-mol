@@ -15,26 +15,51 @@ thresholds stay provisional and stay labelled provisional until specificity vali
 
 ---
 
-## 0a. THIS PACKAGE IS THE AUTHORITATIVE COPY OF THE EVALUATOR
+## 0a. THE EVALUATOR IS COMMITTED. HEAD IS THE EVALUATOR OF RECORD.
 
-Not only a review artifact. `git status --porcelain src/covalentformer_eval` in the project
-repository returns `?? src/covalentformer_eval/` — the whole evaluator is **untracked and has
-never been committed**, and the working tree there predates v5: it has no `profiles.py`, no
-`ZAP70_PREFIXES`, and `tests/covalentformer_eval/` holds neither `test_v5_review.py` nor
-`test_v6_review.py`. The v5, v6 and v7 work exists only inside the review ZIPs.
+**CORRECTED 2026-12-25.** This section previously stated that `git status --porcelain
+src/covalentformer_eval` returns `?? src/covalentformer_eval/` and that the evaluator is
+"untracked and has never been committed". **That is false and was false when it was written.**
+Measured now, from a clean process:
 
-**v7 supersedes the live tree for everything under `src/covalentformer_eval/` — EXCEPT
-`src/covalentformer_eval/baselines/`.** That one directory carries newer work in the live tree
-than this package does (its `INCREMENTAL_CLM_FINDING.md` and
-`tests/covalentformer_eval/test_baseline_review_corrections.py` exist only there, and `rules.py`,
-`exclusions.py`, `readiness.py`, `lm/adapters.py`, `lm/checkpoints.py`, `READINESS.json`,
-`READINESS.md` and `REGISTRY.md` all differ), so the live `baselines/` must be **preserved**, not
-overwritten from here.
+* `git ls-files src/covalentformer_eval | wc -l` → **60 tracked files**.
+* `git status --porcelain src/covalentformer_eval` → **empty**.
+* `bfdbd1ad7b0c57d67d31192625be0e3e84027a84` is a real commit: *"One method, one checkpoint —
+  and only one copy of the rule"*.
 
-Reconciliation is therefore path-selective and is not attempted inside this package: nothing in
-v7 was built by merging the two trees, and no file under `baselines/` was touched while v7 was
-made. v7 is reproducible from a clean extraction on its own terms (§3), which is what makes the
-selective merge safe to do afterwards.
+### What a reviewer needs instead
+
+**HEAD is the evaluator of record.** The scoring path as committed — `cli.py`, `io/`, `report/`,
+`scoring/`, `metrics`, `generation/`, `references/`, `adapters/`, `audit/`, `interventions/`,
+`pocket/`, `programs/`, `stats/` — is **byte-identical** between the commit of record
+`bfdbd1ad` and HEAD:
+
+```
+git diff --stat bfdbd1ad..HEAD -- src/covalentformer_eval/cli.py \
+    src/covalentformer_eval/io src/covalentformer_eval/report \
+    src/covalentformer_eval/scoring src/covalentformer_eval/generation
+→ (no output)
+```
+
+Only two directories differ at all, and **neither is on the path that turns a stored
+`predictions.jsonl` into a score**:
+
+| path | what changed | on the scoring path? |
+|---|---|---|
+| `baselines/` (6 files) | readiness matrix, findings document, the package builder, and `writers.py` gaining `no_match_kind` | **No.** `writers.py` WRITES streams; replay re-scores stored ones. |
+| `splits/groups.py` | refuses a non-string group key instead of admitting `nan` | **No.** |
+
+That is the precise claim, and it is the one that was verified. It is **not** the same as "the
+checkout was clean", and the difference matters: a reviewer who needs to know which bytes
+produced a number needs the scoring path pinned, not the whole tree.
+
+### DO NOT OVERLAY AN OLDER ZIP ONTO HEAD
+
+The deleted sentence routed a reviewer into exactly the failure mode the execution order forbids
+by name — *"Do not fix this by copying old v7 into HEAD"* — and which has already destroyed live
+baselines work in this project once. **Reconcile nothing. Overlay nothing.** If an older review
+ZIP disagrees with HEAD under `src/covalentformer_eval/`, HEAD wins, and the ZIP is a historical
+artifact.
 
 ---
 

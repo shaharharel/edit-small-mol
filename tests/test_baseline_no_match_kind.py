@@ -143,3 +143,33 @@ def test_stored_streams_agree_with_the_reconstruction():
     # The finding itself, pinned: not one of the 420 was the vocabulary running out of options.
     assert n_uncovered == 0
     assert n_inconsistent == 420
+
+
+def test_the_field_is_declared_in_RAW_FIELDS_not_merely_present_in_one_row():
+    """Guard the DECLARATION, not just the behaviour.
+
+    Requested by team-lead 2026-12-25, and the reason is specific: this field's docstring in
+    ``rules.py`` ALREADY claimed the split was recorded on the attempt rather than re-derived
+    downstream, while ``writers._RAW_FIELDS`` silently did not list it. The claim and the code
+    had drifted apart, and every test above would still pass if someone special-cased
+    ``no_match_kind`` into a single row while leaving the declared schema wrong again.
+
+    So this asserts the schema itself.
+    """
+    assert "no_match_kind" in writers._RAW_FIELDS, (
+        "no_match_kind must be DECLARED in writers._RAW_FIELDS. The raw log's schema is what "
+        "makes the uncovered-versus-inconsistent split durable; a row that happens to carry the "
+        "field is not the same guarantee.")
+    assert "no_match_kind" not in writers._CONTRACT_FIELDS, (
+        "it must NOT be a contract field: a scored row carries REQUIRED_FIELDS and "
+        "OPTIONAL_FIELDS only, and the kind is diagnostic.")
+
+
+def test_the_docstring_claim_and_the_schema_cannot_drift_apart_again():
+    """The pairing the previous defect broke: rules.py promises it, writers.py must deliver it."""
+    from covalentformer_eval.baselines import rules
+    doc = (rules.Attempt.__doc__ or "") + (getattr(rules, "__doc__", "") or "")
+    if "no_match_kind" in doc:
+        assert "no_match_kind" in writers._RAW_FIELDS, (
+            "rules.py documents no_match_kind as recorded on the attempt, so the writer must "
+            "declare it. This exact pair is what came apart before.")

@@ -123,5 +123,19 @@ For the four language models: prompts are verified against the real tokenizers, 
 
 For Delete and Diffleop: the weights are present and hash-verified, and the ADAPTER INTERFACE is tested on CPU, but neither checkpoint has been loaded — deliberately, since a `.pt` is a pickle and loading it executes code. 'Checkpoint DONE' on those rows means the right bytes are on disk under a known licence, and nothing more.
 
+## CONFIRMED DEFECT, BLOCKED ON A DECISION — the shipped extractor tool is not the repo's program
+
+Not a method row, recorded here because it is the only one of the 28 outstanding `tests/test_v9_3_1_*` failures individually CONFIRMED as a real defect rather than a stale pin, and because it gates an artifact.
+
+**Measured 2026-12-25.** `outcome_semantics.py`'s censoring regex in the WORKING TREE is `^\s*(U+226B|U+226A|>>|<<|>=|<=|U+2265|U+2264|>|<|~|ca\.?)\s*`; at HEAD and in every shipped bundle it is `^\s*(>=|<=|U+2265|U+2264|>|<|~|ca\.?)\s*`. Glyph count for U+226B: working tree 4, HEAD 0, and 0 in ALL **25** shipped copies — the 12 internal extractor bundles in two copies each, plus `data/v9_3_1_external/candidate_bundle`. So the tool an extractor runs does not treat `>>10 uM` as censored while the repo checker does.
+
+**`data/v9_3_1_external/candidate_bundle` is NOT SHIPPABLE until this is reconciled.**
+
+Deliberately unresolved, and both obvious fixes are ruled out by evidence: 15 completed answer files already exist, produced under the OLD tool, so rebuilding the internal bundles would make the shipped program differ from the one that produced existing submissions; and reverting would destroy an uncommitted improvement that is probably correct on the merits. Adding those spellings changes what counts as a censored value, which is an EXTRACTION-CONTRACT change, and contract changes are frozen this sprint — so the decision is the user's, not ours. The test is correctly red and MUST STAY RED; patching it would convert the project's one confirmed defect into a stale-looking pin.
+
+External extraction is gated behind the 100-paper internal pilot regardless, so this blocks nothing that was about to happen.
+
+The other 27 failures are NOT confirmed stale. They look like pinned-digest-versus-moved-corpus, but 'look like' is not a confirmation, and recording it as one is exactly how a stale-test pile becomes a hiding place for a real defect — which is what happened here.
+
 For the two rule baselines: they now run over a real mined vocabulary, but a PROVISIONAL one (`is_frozen` False). Scoring against it would produce a number that cannot be a benchmark result, however well the code works.
 

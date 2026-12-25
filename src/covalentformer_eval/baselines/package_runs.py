@@ -502,6 +502,28 @@ shipped run's own.
 '''
 
 
+def _checkpoint_of(preds_path: str, method: str) -> Optional[str]:
+    """The checkpoint a method's rows actually name, read from the stream.
+
+    Taken from the rows rather than from the manifest because the rows are what a reviewer
+    rescores, and because a manifest key that is simply absent yields None silently -- which is
+    how the shared-asset declaration first shipped empty while two methods really did share a
+    vocabulary.
+    """
+    found = set()
+    with open(preds_path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            d = json.loads(line)
+            if d.get("method_id") == method and d.get("checkpoint"):
+                found.add(d["checkpoint"])
+    if len(found) > 1:
+        raise SystemExit("%s names %d checkpoints in one stream: %s"
+                         % (method, len(found), sorted(found)))
+    return found.pop() if found else None
+
+
 def _status_md(stage: str, methods: Dict[str, dict]) -> str:
     """One page: what actually ran, what is blocked, what hardware, what next."""
     import datetime
@@ -530,6 +552,61 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
         L.append(f"| `{method}` | {sched} | {hits.get(1, '--')} | {hits.get(10, '--')} | "
                  f"**{hits.get(50, '--')}** | 48 | {sci.get(method, '--')} |")
     L += ["",
+          "## READ THIS BEFORE QUOTING ANY NUMBER ABOVE", "",
+          "### 1. The rule baselines' validity and yield are depressed by OUR OWN defect", "",
+          "**The reported rule validity (0.872 for `frequent_edit`, 0.850 for `random_edit`) and "
+          "`distinct_non_parent_yield` MUST NOT be quoted as the rule baseline's chemistry.** "
+          "They are depressed by a salt-handling bug in our applier. Four separate facts, which "
+          "must not be merged:", "",
+          "1. **uncovered 0, inconsistent 420, of 420.** Of the 4,800 rule attempts, 420 were "
+          "reported as contract `empty` / native `no_match`. Every one of the 420 had at least "
+          "one applicable transform. **Not one** was the vocabulary running out of options.",
+          "2. **200 of the 420 trace to two salt parents.** The applier drops the disconnected "
+          "counterion, and the atom-conservation gate then rejects the product for the "
+          "counterion's exact heavy-atom mass. **Those two queries score 0/50 on BOTH rule "
+          "methods for a reason that is ours, not the vocabulary's — 4.2% of the 48-problem "
+          "denominator, dead on arrival.**",
+          "3. **220 of the 420 are genuine fragment loss** (204 single-component, plus 16 where "
+          "the product collapsed to one heavy atom) and are legitimately inapplicable. The gate "
+          "is doing its job on these.",
+          "4. **Hit@50 is unaffected.** Those two problems recover nothing either way, so 8 and "
+          "4 stand exactly as replayed.", "",
+          "> Why this is stated first and not in a footnote: the accounting column was reporting "
+          "the OPPOSITE of what it measured. A flat `no_match: 420` reads as \"the vocabulary "
+          "had nothing to offer\"; in all 420 cases it had something and our applier rejected "
+          "it. That is this project's recurring failure mode — a broken step reading as a "
+          "legitimate empty result — and a reader who quotes 0.872 as the rule baseline's "
+          "validity has been misled by us.", "",
+          "### 2. `data/v9_3_1_external/candidate_bundle` is NOT SHIPPABLE", "",
+          "A CONFIRMED DEFECT, blocked on a decision that is the user's. The repo's censoring "
+          "regex gained the spellings `>>`, `<<`, `U+226B` and `U+226A` in an **uncommitted** "
+          "working-tree change; all **25** shipped tool bundles — the 12 internal extractor "
+          "bundles in two copies each, plus the external candidate bundle — carry the old set. "
+          "The shipped tool therefore does not flag `\">>10 uM\"` as censored while the repo "
+          "checker does.", "",
+          "Deliberately NOT resolved, and the reasons rule out both obvious fixes: 15 completed "
+          "answer files already exist, produced under the OLD tool, so rebuilding the internal "
+          "bundles would make the shipped program differ from the one that produced existing "
+          "submissions; and reverting would destroy an improvement that is probably correct on "
+          "the merits. Adding those spellings changes what counts as a censored value, which is "
+          "an extraction-contract change, and contract changes are frozen this sprint. The test "
+          "`test_the_bundle_on_disk_is_the_same_program` is **correctly red and must stay red**. "
+          "External extraction is gated behind the 100-paper internal pilot regardless, so this "
+          "blocks nothing that was about to happen.", "",
+          "### 3. Query ids do not join across the two packages", "",
+          "`e2e_mol2mol_v7` names queries POSITIONALLY (`q0000`..`q0047`); `e2e_rules` names the "
+          "same problems by content (`q_<16hex>`). **A join on `query_id` across the two "
+          "packages returns ZERO rows until `MOL2MOL_QUERY_ID_MAP.json` is applied.** The stored "
+          "ids were NOT rewritten: the replay proved those exact bytes reproduce the shipped "
+          "reports, and rewriting them would destroy that property.", "",
+          "What was checked, stated exactly: **the 48 `(parent_smiles, paper_id, episode_uid)` "
+          "triples are identical across the two manifests** (set equality, intersection 48), and "
+          "both carry the same 246 `pair_rows`. That is strong evidence the naming is the only "
+          "difference. It is NOT the same claim as the stored ids being derivable from content — "
+          "0 of 48 of them are.", "",
+          "The two manifests also disagree on `split`: `e2e_mol2mol_v7` declares `\"dev\"` and "
+          "`e2e_rules` declares none, so T1/T2 print split `dev` against `--` for the same 48 "
+          "problems. **Neither manifest was edited to reconcile this.**", "",
           "> **Counts of 48 problems, not rates.** The mol2mol-over-frequent_edit margin is TWO "
           "PROBLEMS and is not a significant difference; quoting 0.208 against 0.167 as a ranking "
           "quotes noise.",
@@ -681,6 +758,8 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                           "manifest": f"evidence/{name}/manifest.json",
                           "report": f"evidence/{name}/report/report.json",
                           "scheduled": man["scheduled"][m],
+                          "checkpoint": _checkpoint_of(
+                              os.path.join(REPO, src_dir, "predictions.jsonl"), m),
                           "evaluator_commit": man.get("evaluator_commit")}
 
     # ---- 4. vocabulary provenance, checkpoint map, readiness -----------------------------
@@ -730,6 +809,31 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     # Derived from READINESS.json and from the shipped reports themselves so they cannot drift
     # away from the artifacts they describe. A hand-written status page is a status page that is
     # wrong one commit later.
+    # SHARED_ASSETS.json -- packaging/verify_package.py FAILS an asset used by two methods
+    # unless the package says why. random_edit and frequent_edit genuinely draw on ONE
+    # development vocabulary and that vocabulary is what their checkpoint field names; the
+    # check is right to demand the reason rather than special-case the pair, because a silent
+    # pass here is indistinguishable from an arm scored with another arm's weights.
+    shared = {}
+    by_ck = {}
+    for m, meta in methods.items():
+        by_ck.setdefault(meta.get("checkpoint") or "", []).append(m)
+    for ck, ms in by_ck.items():
+        if len(ms) > 1 and ck:
+            shared[ck] = (
+                "INTENTIONAL. %s are two different SELECTION RULES over one shared "
+                "development transform vocabulary (9,268 transforms, fingerprint "
+                "1cdbfe4bed5aca67, is_frozen=false). The vocabulary IS the checkpoint for a "
+                "rule baseline, so the two methods naming it is correct and expected; what "
+                "differs is which transform each picks, not what either was built from. "
+                "Scoring one arm with another arm's weights would look identical in this "
+                "field, which is why the reason is written out rather than inferred."
+                % " and ".join("`%s`" % m for m in sorted(ms)))
+    staged.append(_write(stage, "SHARED_ASSETS.json",
+                         json.dumps(shared, indent=1, sort_keys=True) + "\n"))
+    staged.append(_write(stage, os.path.join("evidence", "SHARED_ASSETS.json"),
+                         json.dumps(shared, indent=1, sort_keys=True) + "\n"))
+
     staged.append(_write(stage, "STATUS.md", _status_md(stage, methods)))
     staged.append(_write(stage, "BLOCKERS.md", _blockers_md()))
     staged.append(_write(stage, "RETRACTIONS.md", RETRACTIONS_MD))
