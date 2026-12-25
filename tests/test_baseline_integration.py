@@ -423,3 +423,87 @@ class TestEndToEndWithRealSMILES:
         emb = FingerprintEmbedder(fp_type="morgan", n_bits=256, radius=2)
         v = emb.encode("c1ccc(O)cc1").reshape(-1)
         np.testing.assert_array_equal(v, emb.encode("c1ccc(O)cc1").reshape(-1))
+
+
+def test_op_score_runs_end_to_end_as_a_subprocess():
+    """Run the REAL scoring entry point as a subprocess, because nothing else in this suite does.
+
+    This exists because a block replacement of mine reached past the block it was removing and
+    deleted the computation of `tiers`. Every unit test passed, the package built, both verifiers
+    reported green, and the defect surfaced as a NameError the next time a human ran `score`.
+    The suite could not catch it because no test invoked `op_score` at all -- the real path was
+    the one thing never exercised.
+
+    The attempts are SYNTHESISED rather than taken from a shipped stream. The committed artifact
+    is the raw log, which deliberately carries no `query_id` or `attempt_index` (the scored
+    contract keeps those off raw rows), and the runner correctly refuses it. Rebuilding a scored
+    stream out of evidence fields would be testing a reconstruction, not the path; a small
+    synthetic stream tests the path.
+    """
+    import dataclasses, json, os, subprocess, sys, tempfile
+    import pytest
+    from covalentformer_eval.baselines.lm.adapters import LMAttempt
+
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
+    if not os.path.isfile(queries):
+        pytest.skip("query manifest absent from this checkout")
+    qman = json.load(open(queries))
+    # `queries` is a MAPPING of query_id -> query, not a list. Read, not assumed.
+    qids = sorted(qman["queries"])[:3]
+    assert qids, "precondition: the query manifest names at least one query"
+
+    # The budget is 50 because the production profile for T1/T2 literature REQUIRES it: the
+    # runner rejects a smaller one rather than clamping it, on the grounds that a metric labelled
+    # @50 cannot be computed over fewer attempts. A test that worked around that guard by
+    # shrinking the profile would be testing a configuration no run uses.
+    budget = 50
+    rows = []
+    for qi, qid in enumerate(qids):
+        for i in range(budget):
+            ok = i % 2 == 0
+            rows.append(dataclasses.asdict(LMAttempt(
+                query_id=qid, method_id="drugassist",
+                checkpoint="blazerye/DrugAssist-7B@83337f83d30c",
+                condition_id="direct", seed=20261225, attempt_index=i,
+                status="ok" if ok else "invalid",
+                product_smiles_raw="CCO" if ok else "not-a-molecule",
+                parse_tier="tier1_marker" if ok else "none",
+                tokens=42, runtime=2.5, n_candidates_seen=1,
+                raw_text="PRODUCT: CCO" if ok else "PRODUCT: not-a-molecule",
+                prompt="synthetic prompt %d/%d" % (qi, i))))
+
+    with tempfile.TemporaryDirectory() as td:
+        att = os.path.join(td, "attempts.jsonl")
+        with open(att, "w") as fh:
+            for r in rows:
+                fh.write(json.dumps(r) + "\n")
+        out = os.path.join(td, "scored")
+        proc = subprocess.run(
+            [sys.executable,
+             os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
+                          "run_end_to_end_drugassist.py"),
+             "score", "--attempts", att, "--queries", queries,
+             "--budget", str(budget), "--out", out],
+            capture_output=True, text=True, cwd=repo,
+            env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")), timeout=1800)
+        assert proc.returncode == 0, (proc.returncode, proc.stdout[-2500:], proc.stderr[-2500:])
+
+        man = json.load(open(os.path.join(out, "manifest.json")))
+
+        # The field whose computation was deleted. Asserted on CONTENT: an empty dict would
+        # satisfy a presence check and tell a reviewer nothing.
+        tiers = man["parse_accounting"]
+        assert tiers["n_attempts"] == len(rows), (tiers["n_attempts"], len(rows))
+        assert sum(tiers["tiers"]["by_tier"].values()) == len(rows), tiers["tiers"]
+        assert tiers["by_status"], tiers
+
+        # The two provenance blocks that separate defects left missing on shipped streams.
+        assert man["generator"]["path"].endswith("run_end_to_end_drugassist.py")
+        assert man["generator"]["tracked_in_git_at_generation_time"] is True
+        assert man["scoring_path_identity"]["commit_of_record"]
+
+        rep = json.load(open(os.path.join(out, "report", "report.json")))
+        t0 = [t for t in rep["tables"] if t.get("table_id") == "T0"][0]
+        assert len(t0["rows"]) == len(qman["queries"]), (len(t0["rows"]),
+                                                         len(qman["queries"]))

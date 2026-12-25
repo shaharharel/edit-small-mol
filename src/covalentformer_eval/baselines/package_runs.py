@@ -508,7 +508,25 @@ shipped run's own.
 GENERATOR_FIELD_INTRODUCED = "2026-12-25"
 
 
-def _check_generator(check, label: str, man: dict) -> None:
+#: Streams allowed to report a DISCLOSED GAP for a missing `generator` field, each with the
+#: measured reason. A gap is EARNED, not automatic: a stream not named here that omits the field
+#: FAILS. Without this list the third state is just the escape hatch again under a calmer name --
+#: any future stream that forgets the field would inherit the exemption, which is precisely the
+#: defect the inference owner removed from the date branch. Adding an entry is a deliberate,
+#: reviewable act and the reason must say why no later fix recovers it.
+GENERATOR_GAP_ALLOWED = {
+    "e2e_rules": ("run_end_to_end_rules.py was untracked when it produced this stream, so its "
+                  "revision is in no commit; and the salt fix changed rule behaviour, so the "
+                  "current revision cannot re-derive the field -- re-running yields a different "
+                  "stream. Unrecoverable."),
+    "e2e_mol2mol_v7": ("run_end_to_end_mol2mol.py IS tracked and this stream predates the field "
+                       "by hours. Re-scorable, at the cost of moving evaluator_commit off the "
+                       "commit of record for a replay that reproduces 10/8/4 exactly. Trade "
+                       "declined deliberately; this is a choice, not an impossibility."),
+}
+
+
+def _check_generator(check, label: str, man: dict, stream_name: str = "") -> None:
     """Require that a manifest naming a generator names a TRACKED one.
 
     `run_end_to_end_rules.py` produced the evidence of record for frequent_edit 8 and
@@ -560,7 +578,13 @@ def _check_generator(check, label: str, man: dict) -> None:
             # the untracked generator: the stream of record for frequent_edit 8 and random_edit
             # 4 cannot have its producing revision identified, and no later fix recovers that.
             # A pass engineered around it would be worth less than a visible accurate failure.
-            check(label + ":generator_named", False, gap=True, detail=
+            # EARNED, not automatic: only a stream on the allow-list may report a gap.
+            allowed = GENERATOR_GAP_ALLOWED.get(stream_name or "")
+            check(label + ":generator_named", False, gap=bool(allowed), detail=(
+                  ("DISCLOSED GAP -- %s " % allowed) if allowed else
+                  ("NOT on the generator-gap allow-list, so this is a FAILURE and not a "
+                   "disclosed gap: a stream that simply omits the field does not inherit "
+                   "another stream's exemption. ")) + (
                   "records no generator and cannot be shown to predate the field "
                   "(run_record.date %s, field introduced %s), so the PREDATES disclosure "
                   "does not apply. What is "
@@ -568,7 +592,7 @@ def _check_generator(check, label: str, man: dict) -> None:
                   "cannot now be supplied differs per stream and is stated in BLOCKERS.md "
                   "(for the rules streams the script was untracked when it ran AND the salt fix "
                   "changed behaviour, so re-running yields a different stream)."
-                  % (when[:10] or "absent", GENERATOR_FIELD_INTRODUCED))
+                  % (when[:10] or "absent", GENERATOR_FIELD_INTRODUCED)))
         return
     check(label + ":generator_named", bool(g.get("path")), str(g.get("path")))
     check(label + ":generator_tracked", g.get("tracked_in_git_at_generation_time") is True,
@@ -1580,7 +1604,7 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                 check(label + ":report_belongs_to_this_stream", inside,
                       f"{rep_rel} is {'inside' if inside else 'NOT inside'} {sd}")
 
-            _check_generator(check, label, eman)
+            _check_generator(check, label, eman, os.path.basename(sd))
 
     # ---- the direction nobody looks for: a finished run shipped and reported as ABSENT --------
     #
@@ -1641,7 +1665,8 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
         # assertion that the stream is comparable.
         ec = man.get("evaluator_commit")
         spi = man.get("scoring_path_identity") or {}
-        _check_generator(check, method, man)
+        _check_generator(check, method, man,
+                         os.path.basename(meta.get("stream_dir") or ""))
         if ec == EVALUATOR_COMMIT_OF_RECORD:
             check(f"{method}:evaluator_commit_of_record", True, str(ec))
         elif spi.get("identical") is True and spi.get("git_diff_stat") == "" and \
