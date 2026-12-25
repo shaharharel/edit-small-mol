@@ -20,7 +20,8 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
 | Template | ChatML renders byte-identically under transformers 4.46.3 and 5.9.0; no Alpaca path in the shipped modules | pinned checkpoint | — |
 | Field spans | `_structure` mask verified on the real tokenizer; straddling token inside the field; tags and EOS trained exactly once | pinned Qwen2 BPE vocabulary | — |
 | Panels | all 7 reconciliation targets reproduce exactly, no count forced: 4,886 papers / 139,360 pair rows / 133,372 structural / 42,737 +G+H / 15,504 G/H/S / 13,465 quantitative over 1,749 episodes | D5K snapshot | 2 of the 7 have no published definition; every admissible reading is reported |
-| Splits | 0.7501 / 0.0999 / 0.1501, largest component 50 papers (1.06%), zero parent/product/molecule/directed-pair/rendered-prompt overlap | 4,886 papers, seed 20261222, grouped by paper | PROVISIONAL. Splits are not frozen |
+| Splits | 0.7501 / 0.0999 / 0.1501, largest component 50 papers (1.06%); overlap across partitions: parent 0, product 0, molecule-any-role 0, directed pairs 0/130,480, **reversed** pairs 0, rendered prompt 0/45,384 | 4,886 papers, seed 20261222, grouped by paper | PROVISIONAL, not frozen. Scaffold overlap is non-zero BY DESIGN (346 parent, 553 product) and is not leakage |
+| Program holdouts | FGFR4 and ZAP70 closures recomputed on D5K (8 and 3 publications; the FGFR4 widening to 8 papers / 258 molecules reproduces the audit exactly), removed from every partition **before** keys, groups, splits or sampling — 456 rows, 166 of them closure pairs sitting in *other* publications | D5K | deliberately NOT placed in a test fold: this phase has no test-fold access, so a fold would be an access path rather than a guard |
 | Baseline replay | `report.md` and `report.json` byte-identical on re-run; Hit@50 **10 / 8 / 4** recounted independently, and again through the model-side path | 48 queries × K=50, three methods | **mode A** (parent only). NOT a head-to-head with goal-conditioned models |
 | Prefix stability | direct arms unconditional; chain stable only while `n_plans` fixed; **NOT** stable across 5×10 → 10×10 | measured | `assert_prefix_compatible` raises rather than plotting it |
 | Multi-reference scoring | frequent_edit 0.219 ambiguous vs 0.063 single-answer; random_edit reverses (0.063 vs 0.125) | real baseline data | pooling would have averaged this away |
@@ -83,6 +84,32 @@ cleanliness by going blind.
   independent of E, which section 7 explicitly allows.
 - **Salt handling is a cross-cutting weakness**, found independently from two directions:
   71 unresolved salts unscored in E, and 2 of 48 baseline parents dead for the same reason.
+
+## Findings that limit what the first comparison can claim
+
+These come from hand-reading records and from the fanout tables, not from a test failure.
+
+- **PROXY_FILTERED admits pairs that are not matched pairs.** A similarity-search episode
+  — parent and product sharing no core, hypothesis being the generic similar-property
+  principle — sits inside it with every evidence column clean. Measured rather than
+  patched: **11.6% of PROXY_FILTERED pairs are below Tanimoto 0.40 and only 40.4% share a
+  Murcko scaffold.** Nothing was removed; a scaffold hop is a real design move and this
+  corpus records them. But "matched pair" is not what this population means.
+- **M3-R's fanout is clean and its supervision is not.** 98.6% of M3-R prompt groups are
+  single-answer, which looks ideal — but its most-repeated targets carry 106, 97, 76, 69
+  and 64 raw rows each. **One rationale is the gold answer for up to 106 rows.** Low
+  fanout and high target repetition are different problems, and M3-R has the second one.
+- **The extraction engine is a token pattern inside the supervision target.** Claude writes
+  epistemic hedges into the hypothesis *field* ("the authors state this as a possibility,
+  not an established mechanism") where GPT states the claim. The engine is kept out of
+  prompts, but it is present in what the model is trained to produce.
+- **AUDITED is 12 rows, all GPT, none Claude**, because W4 sampled GPT-arm readings. Any
+  engine comparison on AUDITED would measure which arm humans happened to read.
+- **A leak check fired 53 times on real data, and both obvious fixes were wrong.** All 53
+  were the product SMILES occurring inside the *given* parent, which discloses nothing —
+  but stripping the parent before searching would let a short parent erase a real leak
+  from its own product. The check now tests span containment, with a fixture pinning the
+  failure mode.
 
 ## Open blockers
 
