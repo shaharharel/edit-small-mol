@@ -1794,3 +1794,60 @@ the difference checkable rather than asserted.
 own filesystem-gated sites number **six, not four**: the one-to-many panel, CONNECTIVITY,
 the projection pair, and three on E1Dev. The construction is applied to mine; the two named
 ones still need their owner.
+
+## STAGE 1 COMPLETE — six gates PASS — and the rename differential is IDENTICAL
+
+```
+g1_overfit_M1     PASS  exact_recovery        1.000  (threshold 0.80)
+g1_overfit_M3-M   PASS  exact_recovery        1.000
+g1_overfit_M2     PASS  exact_recovery        1.000   <- at max_new_tokens 384
+g1_overfit_M3-R   PASS  well_formed_plan_rate 1.000
+                        all four: GATE_not_examinable = False
+g2_resume         PASS  4 steps, logit deltas EXACTLY 0.0 both pairs, top-5 ids match,
+                        greedy identical, per-step sample ids identical
+g3_onetomany      M3-M, 43 records: grouped exact_recovery 0.900, parse 1.000,
+                        valid 1.000, contract_failure 0.000,
+                        mean_reference_recall 0.733, top_output_share 0.464
+```
+
+**M2 passing at 384 is the pinned flag doing its job.** Had anyone deleted `--max-new-tokens`
+from `run_01` on the strength of my `run_00` no-op comment, this is the gate that would have
+failed — and it would have read as the model failing.
+
+### The rename differential: the only thing that stood between the rename and a GPU path
+
+Same gate, same panel, same seed, on the migrated tree at `/mnt/bescratch/sarsmith_code`
+(a **separate directory**, so `covf_code` survives as the control rather than being destroyed
+by the thing testing against it):
+
+```
+field                          pre-migration   migrated
+PASS                           True            True        MATCH
+n_steps_compared               4               4           MATCH
+final_greedy_identical         True            True        MATCH
+greedy_at_reload_identical     True            True        MATCH
+next_sample_ids_identical      True            True        MATCH
+per_step_sample_ids_identical  [[4,True]...]   [[4,True]…] MATCH
+next_step_loss                 abs_diff 0.0    abs_diff 0.0 MATCH
+per_step_loss_abs_diff         ...             ...         MATCH
+logit deltas                   (0.0,0.0,True)  (0.0,0.0,True)
+                                       DIFFERENTIAL: IDENTICAL
+```
+
+**The rename is no longer a confound for anything downstream.** Every local gate that passed
+on the migrated tree was a rendering-side check; this is the first to drive it through a GPU
+training path — optimizer, checkpoint write, fresh-process reload, logit comparison — and it
+reproduces to the bit.
+
+### Two interface guesses, each costing a round
+
+I guessed `--control` for the resume flag; it does not exist. **The correct invocation was in
+`run_01_gates.sh`, which had just run successfully** — the authority was not merely
+published, it was the very thing that produced the artifact I was trying to reproduce. Before
+that I printed `?=?` and `{}` reading the stage-1 verdicts, having guessed `exact_recovery`
+and `final_step` as key names instead of dumping them.
+
+**Same move twice in ten minutes, on the day I wrote *"when an artifact states a quantity,
+the only safe comparison is the one computed by whoever stated it."*** I had scoped that rule
+to numbers. **It applies to interfaces identically, and I did not extend it until it cost two
+rounds.**
