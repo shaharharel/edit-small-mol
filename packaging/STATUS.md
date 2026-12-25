@@ -1684,3 +1684,21 @@ today was right" recorded as a calibration fact. All four guards live in **one s
 one standard**, so it is evidence about the prediction contract's authors, not about guards
 generally. The prior that actually updates is narrower: *refusals in the baselines writer have
 earned the benefit of the doubt.* Elsewhere the old prior stands, and it was earned the hard way.
+
+## Classification order decides attribution
+
+The baseline owner's split of the frozen ChemDFM invalid rate charged 8 rows to our decoding policy
+and 99 to the method. The 8 truncated rows **did** emit a `PRODUCT:` marker and were cut mid-SMILES,
+so they satisfy both `truncated_at_budget` and `rdkit_unparseable`. **Truncation takes precedence,
+because a SMILES cut in half is unparseable *because* it was cut, and the remedy is the budget, not
+the model.** Classifying on `parse_reason` first would have charged all 8 to ChemDFM's chemistry and
+hidden the confound inside the method's own column — a breakdown that reads as a confident
+attribution while silently lumping two causes. The rule for any future breakdown: **when a row
+satisfies two categories, the one that CAUSED the other wins, and the order has to be stated.**
+
+**And the ruling's worry cut the other way, which is the part that goes in the write-up.** I raised
+the 16.4% invalid rate as a formatting confound that could carry an arms-beat-baseline result. The
+split says **92.5% is ChemDFM's own output and 7.5% is ours**, zero backend errors. So the honest
+sentence is *"7.5% of the invalid rate is our configuration, and here is which 7.5%"* — not *"the
+invalid rate is a confound."* Figures above are the 550-row partial, for method validation only; the
+reportable split runs on the full 2,400.
