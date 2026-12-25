@@ -1124,42 +1124,24 @@ ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.a
 #:
 #: A disconnected record is a FORMULATION artifact if every fragment but one comes from how the
 #: compound was salted, solvated or co-crystallised. It is an EXTRACTION OR ENCODING error if two
-#: or more fragments are substantive species. That is the question the two exclusion categories
-#: are actually asking, and it can be applied per molecule by either of us independently.
+#: or more fragments are substantive species. Applied per molecule by either owner independently.
 #:
 #: I first adopted this set to match the data owner's republished count, on the grounds that they
-#: had given me "a rule". On re-reading they gave a PROCEDURE -- enumerate the minor fragments
-#: actually present in the panel (HCl 190, TFA 26, HI 24, HBr 20, formic 13, tartaric 11,
-#: mesylate 10, water 7, oxalic 6, acetic 6, ...). That is not a criterion, and it is CIRCULAR
-#: with respect to the thing being measured: if a fragment counts as a counterion because it
-#: recurs, then "likely extraction defect" can only ever hold RARE fragments, whatever the
-#: chemistry. Their 8 -> 0 is therefore partly guaranteed by the construction.
+#: had given me "a rule". They gave a PROCEDURE -- enumerate the minor fragments actually present
+#: in the panel -- which is CIRCULAR with respect to what it measures: if a fragment counts as a
+#: counterion because it recurs, "likely extraction defect" can only ever hold RARE fragments.
+#: Frequency is a good PROXY (there are only ~20 pharmaceutically common counterions), which is
+#: why their list is right even though the procedure does not establish it.
 #:
-#: Frequency is a good PROXY for the criterion -- there are only ~20 pharmaceutically common
-#: counterions, so they recur -- which is why their list is right even though their stated
-#: procedure does not establish it. The criterion above is what I believe the evidence was a
-#: proxy for, and it is what this set implements.
-#:
-#: A pure charge test cannot decide it: verified that HCl and formic acid are written NEUTRAL, so
-#: only [Na+]/[O-] and [I-]/[N+] register as ion pairs. Papers write salts neutrally, so charge
-#: alone would reject the hydrochlorides everyone agrees are salts.
+#: SINGLE COPY: imported from the evaluator, which is the lower layer, so the scoring cascade and
+#: this report cannot drift into classifying the same molecule differently. Used ONLY to classify
+#: an exclusion for reporting -- never to strip anything. Desalting is out of scope, and for a
+#: quaternary ammonium it would also be WRONG: removing the iodide changes the charge state rather
+#: than removing a spectator. Those are different grounds; record both.
 #:
 #: OPEN: the list's completeness is the residual risk. A fragment not on it is "unrecognised",
 #: which is NOT evidence of an extraction defect -- only the absence of a formulation explanation.
-#:
-#: Used ONLY to classify an exclusion for reporting -- never to strip anything. Desalting is out
-#: of scope, and for a quaternary ammonium it would also be WRONG: removing the iodide changes the
-#: charge state rather than removing a spectator. Those are different grounds; record both.
-_COUNTERIONS = frozenset("""
-Cl Br I F [Cl-] [Br-] [I-] [F-] [Na+] [K+] [Li+] [NH4+] [OH-] O
-[O-]S(=O)(=O)O OS(=O)(=O)O CS(=O)(=O)O [O-]S(=O)(=O)C
-OC(=O)C(F)(F)F O=C(O)C(F)(F)F OC(=O)C O=C(O)C CC(=O)O
-O=CO OC=O C(=O)O
-OC(=O)C(O)C(O)C(=O)O O=C(O)C(O)C(O)C(=O)O
-OC(=O)C(=O)O O=C(O)C(=O)O
-OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O
-[Ca+2] [Mg+2] [Zn+2] [Ca++] [Mg++]
-""".split())
+from covalentformer_eval.scoring.cascade import FORMULATION_FRAGMENTS as _COUNTERIONS
 
 
 def _heavy_atoms(frag: str) -> int:

@@ -1356,3 +1356,68 @@ def test_the_largest_fragment_is_measured_in_atoms_not_characters():
     # The real panel's shape must still classify the same way it did before the fix.
     big = classify_disconnected("CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]")
     assert big["counterion_only"] is True and big["other_fragments"] == ["[I-]"]
+
+
+# ---------------------------------------------------------------------------------------------
+# The shared scoring cascade -- ported fix, tested here because the test file is mine
+# ---------------------------------------------------------------------------------------------
+#
+# The coordinator widened my "does anything take a largest fragment as the molecule" question to
+# the repo and found all three of my bugs live in covalentformer_eval/scoring/cascade.py, on the
+# matched comparison's critical path. They asked me to port the fix rather than write a second
+# implementation. No shipped report contains a T5 table, so nothing retrospective is affected.
+
+def test_the_cascade_c1_treats_a_parent_fragment_as_the_parent():
+    """C1 compared the WHOLE parent only, so echoing a salt parent's body scored as novel."""
+    from covalentformer_eval.scoring.cascade import Verdict, c1_valid_ligand
+    parent = "Cl.Cl.O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
+    body = "O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1"
+
+    whole = c1_valid_ligand(parent, parent)
+    assert whole.verdict is Verdict.FAIL and whole.reason == "output is the parent"
+    echo = c1_valid_ligand(body, parent)
+    assert echo.verdict is Verdict.FAIL, "echoing the body must not pass C1 as a novel ligand"
+    assert echo.reason == "output is a fragment of the parent", (
+        "and it is reported as the FRAGMENT case, so the two are distinguishable")
+
+    # A genuine analogue of the same salt parent still passes.
+    analogue = c1_valid_ligand(body.replace("c1ccc(NC2=NCCN2)cc1", "c1ccc(F)cc1"), parent)
+    assert analogue.verdict is Verdict.PASS
+
+    # Either half of a racemate-as-two-enantiomers parent is the input coming back.
+    rac = "N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1"
+    for half in ("N[C@@H]1C[C@H]1c1ccccc1", "N[C@H]1C[C@@H]1c1ccccc1"):
+        assert c1_valid_ligand(half, rac).verdict is Verdict.FAIL
+
+
+def test_the_cascade_picks_the_molecule_by_identity_not_size():
+    """A tartrate salt had tartaric acid chosen over the drug, failing C2 for a lost warhead."""
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _largest_fragment, _principal_fragment
+
+    tartrate = Chem.MolFromSmiles("CCOc1ccccc1.O=C(O)C(O)C(O)C(=O)O")
+    frag, basis = _principal_fragment(tartrate)
+    assert Chem.MolToSmiles(frag) == "CCOc1ccccc1"
+    assert basis == "sole_substantive_fragment"
+    assert Chem.MolToSmiles(_largest_fragment(tartrate)) != Chem.MolToSmiles(frag), (
+        "size and identity must still disagree here, or this has stopped testing anything")
+
+    # Two substantive fragments: the choice IS arbitrary and must say so rather than be confident.
+    rac = Chem.MolFromSmiles("N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1")
+    _, rbasis = _principal_fragment(rac)
+    assert rbasis == "largest_of_several_substantive"
+    assert rbasis.startswith("largest_"), "the arbitrary case is detectable by the caller"
+
+    # C1's largest_fragment_fraction stays SIZE-based: it asks a genuine question about size.
+    from covalentformer_eval.scoring.cascade import c1_valid_ligand
+    r = c1_valid_ligand("CCOc1ccccc1.O=C(O)C(O)C(O)C(=O)O", None)
+    assert "largest_fragment_fraction" in r.measurements
+
+
+def test_the_counterion_list_has_exactly_one_copy():
+    """Two lists classifying the same molecule differently is the defect, not the fix."""
+    from covalentformer_eval.scoring.cascade import FORMULATION_FRAGMENTS
+    from covalentformer_model.writer_bridge import _COUNTERIONS
+    assert _COUNTERIONS is FORMULATION_FRAGMENTS, (
+        "the model package must import the evaluator's list, not keep its own; the evaluator is "
+        "the lower layer so the dependency runs that way")

@@ -165,10 +165,87 @@ def _angle_deg(v1: np.ndarray, v2: np.ndarray) -> float:
 
 
 def _largest_fragment(mol: Chem.Mol) -> Optional[Chem.Mol]:
+    """Biggest fragment by heavy atoms. Correct for SIZE questions only -- see _principal_fragment.
+
+    Kept because C1's ``largest_fragment_fraction`` is a genuine question about how concentrated
+    the heavy atoms are. It must NOT be used to decide which fragment is the molecule.
+    """
     frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
     if not frags:
         return None
     return max(frags, key=lambda m: m.GetNumHeavyAtoms())
+
+
+#: Fragments that come from how a compound was salted, solvated or co-crystallised rather than
+#: from its chemistry. Canonical copy: covalentformer_model.writer_bridge imports it FROM HERE so
+#: there is one list, not two that drift.
+#:
+#: THE CRITERION: a disconnected record is a formulation artifact if every fragment but one is of
+#: this kind, and an extraction or encoding error if two or more fragments are substantive. A pure
+#: charge test cannot decide it -- HCl and formic acid are written NEUTRAL, so only [Na+]/[O-] and
+#: [I-]/[N+] register as ion pairs, and papers write salts neutrally.
+FORMULATION_FRAGMENTS = frozenset("""
+Cl Br I F [Cl-] [Br-] [I-] [F-] [Na+] [K+] [Li+] [NH4+] [OH-] O
+[O-]S(=O)(=O)O OS(=O)(=O)O CS(=O)(=O)O [O-]S(=O)(=O)C
+OC(=O)C(F)(F)F O=C(O)C(F)(F)F OC(=O)C O=C(O)C CC(=O)O
+O=CO OC=O C(=O)O
+OC(=O)C(O)C(O)C(=O)O O=C(O)C(O)C(O)C(=O)O
+OC(=O)C(=O)O O=C(O)C(=O)O
+OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O
+[Ca+2] [Mg+2] [Zn+2] [Ca++] [Mg++]
+""".split())
+
+
+def _is_formulation_fragment(frag: Chem.Mol) -> bool:
+    try:
+        return Chem.MolToSmiles(frag) in _FORMULATION_KEYS
+    except Exception:                                          # noqa: BLE001
+        return False
+
+
+def _canon_or_none(smi: str) -> Optional[str]:
+    m = Chem.MolFromSmiles(smi, sanitize=False)
+    try:
+        return Chem.MolToSmiles(m) if m is not None else None
+    except Exception:                                          # noqa: BLE001
+        return None
+
+
+#: Canonicalised once so membership does not depend on how the list above was typed.
+_FORMULATION_KEYS = frozenset(
+    k for k in (_canon_or_none(s) for s in FORMULATION_FRAGMENTS) if k)
+
+
+def _principal_fragment(mol: Chem.Mol):
+    """WHICH FRAGMENT IS THE MOLECULE -- decided by identity, never by size.
+
+    Size was never the property that makes something a counterion, and this exact function was
+    wrong three ways for three different size proxies:
+
+      * tartaric acid is 10 heavy atoms against ethoxybenzene's 9, so a genuine tartrate salt had
+        its DRUG reported as the minor fragment and C2 failed it for "warhead present only on a
+        minor fragment";
+      * doc_46215's parent is a RACEMATE written as two enantiomer fragments, equal in size, so
+        max() broke the tie by position and C2 ran on an arbitrary enantiomer;
+      * (in the model package, string length ranked [I-] above CCN).
+
+    Returns ``(fragment, basis)``. ``basis`` is reported rather than hidden, because when two or
+    more substantive fragments are present the choice IS arbitrary and a reader must see that
+    rather than receive a confident answer.
+    """
+    frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
+    if not frags:
+        return None, "none"
+    if len(frags) == 1:
+        return frags[0], "sole_fragment"
+    substantive = [f for f in frags if not _is_formulation_fragment(f)]
+    if len(substantive) == 1:
+        return substantive[0], "sole_substantive_fragment"
+    # Two or more substantive fragments: a multi-component record. Falling back to size would
+    # reproduce exactly the tie-break this function exists to remove, so the basis says so.
+    pool = substantive or list(frags)
+    return (max(pool, key=lambda m: m.GetNumHeavyAtoms()),
+            "largest_of_several_substantive" if substantive else "largest_all_formulation")
 
 
 def _flat_key(mol: Optional[Chem.Mol]) -> Optional[str]:
@@ -300,9 +377,26 @@ def c1_valid_ligand(smiles: str, parent_smiles: Optional[str] = None) -> StageRe
         return StageResult("C1", Verdict.FAIL,
                            f"largest fragment is {frac:.0%} of heavy atoms", meas)
     if parent_smiles:
+        # THE PARENT IS ANY OF ITS FRAGMENTS, not only the whole string.
+        #
+        # This compared the whole parent only, so on a salt parent a model echoing the BODY scored
+        # as a valid NOVEL ligand. Measured on the shipped DrugAssist stream: the dihydrochloride
+        # query returned its own input 9 times in 35 parsed attempts, and a third of those were
+        # counted as novel. Echoing any piece of the input is echoing the input.
+        #
+        # Nothing is desalted: the parent is passed through untouched. This only widens what
+        # counts as the input coming back.
+        out_key = Chem.MolToSmiles(mol)
         p = Chem.MolFromSmiles(parent_smiles)
-        if p is not None and Chem.MolToSmiles(p) == Chem.MolToSmiles(mol):
-            return StageResult("C1", Verdict.FAIL, "output is the parent", meas)
+        if p is not None:
+            parent_forms = {Chem.MolToSmiles(p): "whole"}
+            for f in Chem.GetMolFrags(p, asMols=True, sanitizeFrags=False):
+                parent_forms.setdefault(Chem.MolToSmiles(f), "parent_fragment")
+            form = parent_forms.get(out_key)
+            if form:
+                return StageResult("C1", Verdict.FAIL,
+                                   "output is the parent" if form == "whole"
+                                   else "output is a fragment of the parent", meas)
     return StageResult("C1", Verdict.PASS, "", meas)
 
 
@@ -317,14 +411,24 @@ def c2_warhead_retained(smiles: str, card: ProgramCard) -> StageResult:
     if mol is None:
         return StageResult("C2", Verdict.FAIL, "unparseable")
     patt = Chem.MolFromSmarts(card.warhead_smarts)
-    largest = _largest_fragment(mol)
+    # Which fragment is the MOLECULE, by identity. The bias toward one fragment is deliberate and
+    # stays -- a warhead on a counterion must not count, and the standing caveat is to report the
+    # principal-fragment percentage and never an anywhere-SMARTS. Only the CHOICE changes: a
+    # tartrate salt previously had tartaric acid chosen over the drug, so a molecule carrying its
+    # warhead correctly was failed for "warhead present only on a minor fragment".
+    principal, basis = _principal_fragment(mol)
     n_any = len(mol.GetSubstructMatches(patt)) if patt else 0
-    n_largest = len(largest.GetSubstructMatches(patt)) if (patt and largest) else 0
+    n_principal = len(principal.GetSubstructMatches(patt)) if (patt and principal) else 0
     meas = {"warhead_matches_anywhere": float(n_any),
-            "warhead_matches_on_largest": float(n_largest)}
-    if n_largest == 0:
+            "warhead_matches_on_largest": float(n_principal),
+            "warhead_matches_on_principal_fragment": float(n_principal),
+            "principal_fragment_is_arbitrary": float(basis.startswith("largest_"))}
+    if n_principal == 0:
         why = ("warhead present only on a minor fragment" if n_any
                else "no programme warhead present")
+        if basis.startswith("largest_"):
+            why += (f" (which fragment is the molecule was decided by SIZE, basis={basis}: this "
+                    "record has two or more substantive fragments, so the choice is arbitrary)")
         return StageResult("C2", Verdict.FAIL, why, meas)
     return StageResult("C2", Verdict.PASS, "", meas)
 
