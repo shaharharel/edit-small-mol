@@ -434,15 +434,38 @@ def _m1_m2_proof():
                 'identical_row': sum(1 for a, b in zip(d1, d2) if a[0] == b[0]),
                 'identical_plan': sum(1 for a, b in zip(d1, d2) if a[1] == b[1]),
             })
-        out[panel] = {
+        clean = all(e['identical_row'] == e['matched_steps'] and
+                    e['identical_plan'] == e['matched_steps'] for e in per_epoch)
+        entry = {
             'rows_in_panel': len(recs),
             'per_epoch': per_epoch,
-            'all_epochs_100pct': all(e['identical_row'] == e['matched_steps'] and
-                                     e['identical_plan'] == e['matched_steps']
-                                     for e in per_epoch),
+            'all_epochs_100pct': clean,
+            'VERDICT': 'MATCHED' if clean else 'REGRESSION_DETECTED',
         }
+        if not clean:
+            # Say that the expectation is broken, in words, at the top of the entry. A
+            # 575/888 appearing where 888/888 belongs is only obviously wrong to a reader
+            # who remembers what it should be, and the point of recomputing the proof is
+            # that it survives readers who do not.
+            worst = min(min(e['identical_row'], e['identical_plan']) for e in per_epoch)
+            steps = per_epoch[0]['matched_steps']
+            entry['REGRESSION'] = {
+                'expected': 'identical row AND plan at every matched step (%d/%d)'
+                            % (steps, steps),
+                'observed_worst': '%d/%d' % (worst, steps),
+                'meaning': ('M1 and M2 no longer consume matched underlying training '
+                            'examples. Any M1-vs-M2 contrast computed against this '
+                            'sampler is confounded by product selection, and the '
+                            'matched-examples claim in this package DOES NOT HOLD.'),
+                'first_thing_to_check': ('whether sampler_source_sha256 in this section '
+                                         'still matches src/sarsmith_model/sampling.py; '
+                                         'the shared schedule lives there'),
+            }
+        out[panel] = entry
     return out
 
+
+_M1M2 = _m1_m2_proof()
 
 ev['m1_m2_matched_examples'] = {
     'status': 'RESOLVED -- fixed in sampling.py f483e85, verified independently here',
@@ -460,7 +483,11 @@ ev['m1_m2_matched_examples'] = {
         'that produced it instead of looking like a flaky sampler.'),
     'claim': ('M1 and M2 consume matched underlying training examples: the same row id '
               'at every matched step'),
-    'measured_now': _m1_m2_proof(),
+    'measured_now': _M1M2,
+    'VERDICT': ('MATCHED on every panel'
+                if all(v.get('VERDICT') == 'MATCHED' for v in _M1M2.values()
+                       if isinstance(v, dict) and v.get('status') != 'ABSENT')
+                else 'REGRESSION_DETECTED on at least one panel -- see measured_now'),
     'measurement_is_live': ('recomputed from the current sampler each time this file is '
                             'built, so a regression reports itself rather than leaving a '
                             'result that was true when written'),

@@ -10374,9 +10374,11 @@
       "the_groupings_diverge_theory": "reported as 853 equivalence classes against 858, and WRONG. The partitions are identical: 890 of 890 groups share membership, all rows reachable by both. The 853/858 came from walking a dict of task-keyed COMPLETION KEYS as though it held row indices, so two namespaced string sets were compared and overlapped at zero. The tell was that the group-size distributions were exactly identical while the intersection read zero -- identical distributions with zero overlap is a namespacing bug, not a finding. Had it been believed, a day would have gone into redesigning grouping that was never broken.",
       "the_one_line_fix": "dropping `task` from all four bucket lists was applied and measured at 570/890 -- slightly WORSE -- while still moving M3-R's draws. `group_key[1]` is prompt_group_key(rec, task), which already carries the task, so removing the literal is cosmetic. Reverted rather than kept as defence in depth."
     },
+    "VERDICT": "MATCHED on every panel",
     "claim": "M1 and M2 consume matched underlying training examples: the same row id at every matched step",
     "measured_now": {
       "v1": {
+        "VERDICT": "MATCHED",
         "all_epochs_100pct": true,
         "per_epoch": [
           {
@@ -10401,6 +10403,7 @@
         "rows_in_panel": 4026
       },
       "v2": {
+        "VERDICT": "MATCHED",
         "all_epochs_100pct": true,
         "per_epoch": [
           {
@@ -10425,6 +10428,7 @@
         "rows_in_panel": 3889
       },
       "v3": {
+        "VERDICT": "MATCHED",
         "all_epochs_100pct": true,
         "per_epoch": [
           {
@@ -10924,7 +10928,7 @@
     "where": "exposure_replay section of the preflight ZIP"
   },
   "schema": "preflight_training_evidence_v1",
-  "self_sha256_of_body_without_this_field": "31bfcf09be7db617ab2cd2af5dc850bb20ad1300159562597c87d96e029d3358",
+  "self_sha256_of_body_without_this_field": "fe774cf8742cc17fcef4e8718c86b61adac36d28b465d5ca26106031a16e3781",
   "stage_2_matched_smoke": {
     "GENERATION_EVIDENCE_IS_ABSENT": {
       "note": "this is not a measured zero, an empty result, or a check that passed with nothing to report. No cell attempted a generation, so there is no rate to quote and no failure to charge to any arm.",
