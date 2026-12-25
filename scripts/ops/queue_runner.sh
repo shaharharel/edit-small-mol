@@ -46,13 +46,30 @@ while read -r id kind task extra; do
           "$id" "$task" "$TRAIN" "$MONITOR" >> "$RUNS/${id}_launch.log" 2>&1 &
       log "launched pid $!"; exit 0 ;;
     gen)
-      # DELIBERATELY NOT IMPLEMENTED YET. run_frozen_sharded.py has NO --adapter flag --
-      # it is a frozen-model driver only. The real path is `cli.py infer --adapter-path`,
-      # whose exact flags the inference owner is verifying. A gen branch written from a
-      # guessed flag set is the BLOCKER-3 defect: it would pass the gate, claim the GPU,
-      # and die at argparse.
-      log "SKIP gen $id: generation branch awaiting verified flags from the inference owner"
-      continue ;;
+      # VERIFIED against canonical HEAD, not guessed:
+      #  - --adapter-path is NAME=PATH (cli.py:1438 does spec.split('=',1)). A bare path
+      #    raises ValueError AFTER argparse succeeds, so it would claim the GPU then die.
+      #  - NAME, --tasks and --adapter must all say the same thing: the attach list is
+      #    adapters = tuple(sorted(set(tasks))).
+      #  - The path is the PEFT subdirectory (holding adapter_config.json), not its parent.
+      #  - Budget comes from the MethodSpec via cli.py:1557 decoding_for_method, NOT from
+      #    --max-new-tokens, which never reaches this path. M1/M3-M 192, M3-R 256, M2 384.
+      out="$RUNS/gen_$id/infer_${task}.json"
+      [ -s "$out" ] && continue
+      ad="$extra"
+      [ -f "$ad/adapter_config.json" ] || { log "SKIP gen $id: no adapter_config.json at $ad"; continue; }
+      [ -f "$QUERIES" ] || { log "SKIP gen $id: queries panel absent: $QUERIES"; continue; }
+      mkdir -p "$RUNS/gen_$id"
+      log "LAUNCHING gen $task as $id from $ad"
+      cd "$CODE" || exit 1
+      PYTHONPATH="$CODE/src" nohup "$PY" -u -m sarsmith_model.cli infer \
+        --model "$CKPT" --tasks "$task" --adapter "$task" \
+        --adapter-path "${task}=${ad}" \
+        --queries "$QUERIES" --scoring-only "$SCORING" \
+        --method "$task" --k 50 --dtype bfloat16 --device-map cuda:0 \
+        --out "$out" >> "$RUNS/gen_${id}.log" 2>&1 &
+      log "launched pid $!"
+      exit 0 ;;
     *) log "REFUSED: unknown kind '$kind' for $id"; continue ;;
   esac
 done < "$JOBS"

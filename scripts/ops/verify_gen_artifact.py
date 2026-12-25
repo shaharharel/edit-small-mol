@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Refuse a generation artifact that was decoded by the FROZEN BACKBONE under an adapter's name.
+
+Why this exists
+---------------
+`inference.py:534-542` resolves a checkpoint id in three branches:
+
+    if adapter in ids:            return f"{backbone}+{adapter}@{ids[adapter]}"   # step NNN
+    if adapter in self._loaded:   return f"{backbone}+{adapter}@UNSTATED"
+    raise InferenceError("... would silently fall through to the frozen backbone ...")
+
+The third branch is the guard, and it is UNREACHABLE for the case that actually happens.
+Run `cli.py infer --tasks M1` WITHOUT `--adapter-path` and `build_arm` attaches a FRESH
+LoRA: `_loaded == ['M1']`, `_attached_ids == {}`. The second branch fires. A freshly
+initialised LoRA has B = 0 and is mathematically the identity, so every token comes from
+the frozen backbone -- and the artifact is complete, well-formed, correctly row-counted,
+parses at the normal rate, and is filed under method `M1`.
+
+`@UNSTATED` reads as "the step was not recorded". It actually means "no trained weights
+were ever loaded". Those are opposite in meaning and identical in every other observable:
+file size, row count, parse rate, Hit@50 shape. Nothing downstream can tell them apart.
+
+So the invariant is stated here, ahead of the measurement, and the artifact is quarantined
+rather than scored. An absent value must not present as a measurement.
+
+Exit codes
+----------
+0  verified: a trained adapter demonstrably produced this artifact
+3  QUARANTINED: frozen-backbone output under an adapter's name
+4  cannot decide (file missing, unreadable, or carries no checkpoint id at all)
+
+A file this cannot read is NOT a pass. Silence is exit 4, never exit 0.
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+UNSTATED = "@UNSTATED"
+STEP_RE = re.compile(r"@step(\d+)\b")
+LOADED_RE = re.compile(r"\[infer\] loaded adapter (\S+) from (\S+) at step (\d+)")
+
+
+def _checkpoint_ids(obj):
+    """Every checkpoint-id-looking string anywhere in the artifact."""
+    found = []
+
+    def walk(o, path="$"):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k in ("checkpoint", "checkpoint_id", "ckpt", "adapter_checkpoints") \
+                        and isinstance(v, str):
+                    found.append((f"{path}.{k}", v))
+                walk(v, f"{path}.{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o[:200]):
+                walk(v, f"{path}[{i}]")
+        elif isinstance(o, str) and ("@step" in o or UNSTATED in o):
+            found.append((path, o))
+
+    walk(obj)
+    return found
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("artifact", help="infer_<task>.json to verify")
+    ap.add_argument("--log", default=None,
+                    help="the run's stdout log; the '[infer] loaded adapter' line is the "
+                         "cheapest independent tripwire and is checked when given")
+    ap.add_argument("--expect-step", type=int, default=None,
+                    help="require this exact training step (e.g. 27 for M1's best snapshot)")
+    ap.add_argument("--quarantine", action="store_true",
+                    help="rename a failing artifact to .QUARANTINED so nothing scores it")
+    a = ap.parse_args()
+
+    if not os.path.exists(a.artifact):
+        print(f"CANNOT DECIDE: no such file: {a.artifact}")
+        return 4
+    if os.path.getsize(a.artifact) == 0:
+        print(f"CANNOT DECIDE: empty file: {a.artifact}")
+        return 4
+    try:
+        with open(a.artifact, encoding="utf-8") as fh:
+            obj = json.load(fh)
+    except Exception as exc:                                  # noqa: BLE001
+        print(f"CANNOT DECIDE: unreadable ({exc.__class__.__name__}: {exc})")
+        return 4
+
+    ids = _checkpoint_ids(obj)
+    if not ids:
+        # No id at all is not a pass. It means this check could not run, which is exactly
+        # the state that must never be reported as success.
+        print("CANNOT DECIDE: artifact carries no checkpoint id; this check did not run")
+        return 4
+
+    bad = [(p, v) for p, v in ids if UNSTATED in v]
+    good = [(p, v) for p, v in ids if STEP_RE.search(v)]
+
+    print(f"checkpoint ids found: {len(ids)}")
+    for p, v in ids[:6]:
+        print(f"  {p} = {v}")
+
+    if bad:
+        print(f"\nQUARANTINE: {len(bad)} checkpoint id(s) carry {UNSTATED}.")
+        print("A fresh LoRA has B=0 and is the identity, so this artifact is FROZEN BACKBONE")
+        print("output filed under an adapter's method id. It is not a weak result; it is")
+        print("not a result. Do not score it, do not report its Hit@50.")
+        if a.quarantine:
+            dst = a.artifact + ".QUARANTINED"
+            os.rename(a.artifact, dst)
+            print(f"renamed -> {dst}")
+        return 3
+
+    if not good:
+        print("\nCANNOT DECIDE: no id matched @stepNNN and none said UNSTATED either.")
+        return 4
+
+    steps = sorted({int(m.group(1)) for _, v in good for m in [STEP_RE.search(v)] if m})
+    print(f"\ntrained steps present: {steps}")
+
+    if a.expect_step is not None and a.expect_step not in steps:
+        print(f"QUARANTINE: expected step {a.expect_step}, artifact carries {steps}.")
+        print("A real adapter loaded, but not the one this job was supposed to generate from.")
+        if a.quarantine:
+            dst = a.artifact + ".QUARANTINED"
+            os.rename(a.artifact, dst)
+            print(f"renamed -> {dst}")
+        return 3
+
+    if a.log:
+        if not os.path.exists(a.log):
+            print(f"CANNOT DECIDE: --log given but absent: {a.log}")
+            return 4
+        with open(a.log, encoding="utf-8", errors="replace") as fh:
+            hits = LOADED_RE.findall(fh.read())
+        if not hits:
+            print("CANNOT DECIDE: no '[infer] loaded adapter ... at step N' line in the log.")
+            print("The artifact's id says a step, so the two disagree. Resolve before scoring.")
+            return 4
+        print(f"log confirms: {len(hits)} adapter load(s)")
+        for name, path, step in hits[:4]:
+            print(f"  {name} <- {path} at step {step}")
+
+    print("\nVERIFIED: a trained adapter produced this artifact.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
