@@ -68,8 +68,13 @@ for p in src/covalentformer_model src/covalentformer_eval src/data tests/covalen
   mkdir -p "$A/$(dirname "$p")"
   rsync -a "${EXCLUDES[@]}" "$p" "$A/$(dirname "$p")/"
 done
-for f in tests/test_baseline_integration.py tests/test_multi_method_checkpoints.py \
+# tests/test_multi_method_checkpoints.py does not exist -- the file is under
+# tests/covalentformer_eval/, which the directory sweep already ships. A guarded `cp`
+# skipped it silently for the whole session while GOAL_TO_TEST.tsv cited the wrong path
+# and recorded the requirement as NOT_RUN. Paths named here are now asserted.
+for f in tests/test_baseline_integration.py \
          requirements.txt pyproject.toml setup.py; do
+  case "$f" in tests/*) [ -e "$f" ] || { echo "FATAL: $f named for archive A but absent" >&2; exit 1; };; esac
   [ -f "$f" ] && { mkdir -p "$A/$(dirname "$f")"; cp "$f" "$A/$f"; }
 done
 [ -f packaging/GOAL_TO_TEST.tsv ] && cp packaging/GOAL_TO_TEST.tsv "$A/GOAL_TO_TEST.tsv"
