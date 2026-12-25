@@ -1420,3 +1420,46 @@ positives, launchers covered.
 Also worth recording: **I reported "28 of 47 missed" inside the comment that widened the
 scan, before checking whether the widened version was sound.** It was not. The count was
 right and the conclusion drawn from it was premature in the same sentence.
+
+### RETRACTED before sending: a 13-hour ETA that was a line count
+
+Checking whether the armed chain was waiting on progress or on a hang, I computed the
+waited-on job's remaining time as **789 minutes (13.1 hours)** and was about to report that
+stage 1 would not fire until tomorrow morning.
+
+**Wrong by a factor of ten.** I took the query count from `wc -l` on `queries_m0.jsonl`,
+which is **pretty-printed JSON** — 262 was its line count, not its record count. The file
+holds a dict whose `queries` list has **48** records:
+
+```
+wc -l queries_m0.jsonl              262   <- LINES of pretty-printed JSON
+json.load(...)['queries']            48   <- records
+n_queries (the file's own field)     48   <- and it says so itself
+```
+
+```
+48 x 50 = 2,400 attempts | 1,250 done at 4.05 s/attempt -> ~78 min remaining, not 789
+```
+
+**The file states `n_queries: 48` in its own header and I counted lines instead of reading
+it.** That is the same error I was retracted on this morning — `ls ... 2>/dev/null | wc -l`
+turning a missing directory into the number 0 — and the same shape as everything else
+today: **a count taken from the wrong unit, which arrives looking exactly like a
+measurement.** `wc -l` returned a true fact about the file and a false fact about the
+panel.
+
+It is also the error the coordinator and I had just finished naming. The authority for
+"how many queries" was **in the artifact, published by its producer**, and I derived it
+myself from a proxy. *When an artifact states a quantity, the only safe comparison is the
+one computed by whoever stated it.*
+
+**What was true and still is:** the job is alive (`Rl`, 100% CPU, GPU 55%), writing, and
+not hung. Writes arrive in **per-query blocks of 50** — 1,250 is exactly 25 x 50 — so a
+25-second window showing no growth is expected and is NOT evidence of a stall. Confirming
+across a window longer than one block (~200 s) before drawing any conclusion about progress.
+
+**Their panel is mode A, 48 queries, `q_<hash>` ids, and carries NO `objective` field**,
+sourced from `data/baselines/e2e_rules/manifest.json`. So it is a different axis from the
+46-query objective-conditioned E1Dev comparison, not a superseded version of it — worth
+stating because my first reading of "262 queries, no objectives" was heading toward
+reporting that their run was on the wrong panel.
