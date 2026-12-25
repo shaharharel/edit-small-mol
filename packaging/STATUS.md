@@ -374,6 +374,32 @@ matters more than the number.
   the known tail. The verdict is now three-valued — `OK`, `KNOWN_TAIL` (proceed),
   `RAISE_MAX_NEW_TOKENS_AND_RERUN` (abort) — against the per-task threshold above.
 
+  **Whether a truncated-but-parsed completion is harmless was then settled by measurement,
+  and the answer differs between the two parsers.** The question: does a parser reject an M2
+  completion cut off before its product, or accept it as a partial record and let it enter
+  scoring missing the only field the comparison is about?
+
+  | completion | scored parser | gate parser (before fix) |
+  |---|---|---|
+  | product present | `ok=True`, product returned | product returned, `malformed: []` |
+  | **cut before product** | **`ok=False`, `missing_tag:product`, `fields={}`** | **`product: None`, `malformed: []`** |
+  | cut mid-product | `ok=False`, `unclosed_tag:product` | `malformed: ['opening tag with no close']` |
+
+  On the **scored** path a product-less M2 cannot reach scoring as a parsed row: it is
+  rejected *and* returns an **empty** field dict, so not even the hypothesis and strategy it
+  did produce come back and a partial record cannot be assembled downstream. There,
+  `truncated_but_parsed` genuinely means the completion survived. **The gate parser accepted
+  it** as a clean partial record — no scored number was at risk, since a missing product
+  scores as a miss, but the gate's `parse_rate` would have counted a step that dropped the
+  comparison's only field as *parsed*.
+
+  The fix is the generalisable part: **the parser is now given the task's expected completion
+  fields**, because absence is correct for M1 (which has no hypothesis) and a failure for M2,
+  and **nothing in the raw text says which** — the parser could not have judged it without
+  being told. A required-but-absent field lands in `malformed`, and `contract_failure_rate`
+  is reported **separately from `parse_rate`**, so **"it parsed" cannot stand in for "it
+  answered"**.
+
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
   was missed, and the fallback then refused them because it demands a **sole** candidate —
