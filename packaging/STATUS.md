@@ -181,6 +181,32 @@ matters more than the number.
   requirement, and the Jaccard numbers are why that requirement is correct rather than
   merely conservative.
 
+### What the baseline numbers do and do not mean
+
+- **Hit@50 of 10 / 8 / 4 reproduces exactly** — both stored reports came back byte-identical,
+  independently recounted from per-query hits, prefixes monotone, 2,400 scheduled = 2,400
+  emitted per method with no gaps. Nothing was regenerated.
+- **The rule baselines' reported validity is depressed by a defect of ours, and must not be
+  quoted as their chemistry.** All 420 attempts reported as "no match" had at least one
+  applicable transform; **none** was the vocabulary running out of options. Every one was a
+  transform that applied and whose product the atom-conservation gate then rejected. 200 of
+  the 420 come from **two of the 48 parents, both salts**, whose counterion the applier
+  drops — those two score 0/50 on both rule methods for a reason that is ours. Hit@50 is
+  unaffected.
+- **26.5% of accepted DrugAssist rows were admitted by a fallback, not by the format.** 100
+  of 378 came in through a `tier3_sole_candidate` path that takes a lone SMILES from a
+  generation that emitted **no marker at all**. A parser demanding the marker moves all 100
+  to invalid. Validity can no longer be read from this stream without that split beside it.
+- **Everything in `RULE_BASELINE_YIELD_FINDINGS.md` before Appendix D — Appendix C included —
+  was measured on a sample sharing ZERO of the 48 parents with the scored stream** (different
+  sampler, seed and population unit). Those numbers are not the shipped run's accounting, and
+  a reader would have taken them for it.
+- **The query-id defect is a naming defect only.** `e2e_mol2mol_v7` named queries positionally
+  (q0000..q0047), so 0 of 48 re-derive from content and a join against the rules stream on
+  `query_id` returns nothing. The populations are provably identical — both manifests carry
+  the same 246 pair_rows and the same 48 (parent, paper, episode) triples. A reversible map
+  ships; the stored stream keeps its names rather than being rewritten.
+
 ## Open blockers
 
 | # | Blocker | Owner of the decision |
