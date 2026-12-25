@@ -976,14 +976,54 @@ resource being unavailable* — and it also survives the resource being **wrong*
 co-location does not. One shared process would have produced two streams that agreed with
 each other whether or not either matched the contract.
 
-### A present config.json is not evidence of weights
+### RETRACTED as an incident: the path I called empty does not exist
 
-The staged-checkpoint path I was given (`/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B`) has
-**zero shards** — the real copy is one level down under `OpenDFM__ChemDFM-v2.0-14B`, and
-the original dispatch path `_lm_checkpoints_baselines/ChemDFM-v2.0-14B` has all six. My
-launcher checked `config.json`, which **the empty path would have passed**, and the next
-symptom would have been a load error whose obvious hypothesis is a bad revision pin — the
-wrong one, exactly as in the `hf download --include` trap.
+~~I reported that `/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B` has zero shards and that my
+launcher's `config.json` check "would have passed" on it.~~ **Both halves are wrong, and
+the second is impossible:** a `config.json` check cannot pass on a path that does not
+exist, because there is no file to find. The coordinator could not reproduce it because
+there is nothing to reproduce — both real copies are complete at six shards.
+
+**How I produced the zero, reproduced exactly:**
+
+```
+$ ls /mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B/*.safetensors 2>/dev/null | wc -l
+0
+$ ls /mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B/*.safetensors
+ls: cannot access '...': No such file or directory          (exit 2)
+```
+
+**My own `2>/dev/null` converted "that path does not exist" into "0 shards", and I read the
+zero as a measurement.** It is the day's sentence in my own command line — a suppressed
+error becoming a confident number — and I wrote it while reporting the same family in four
+other places. Suppressing stderr to keep output tidy is exactly a defaulted read: it cannot
+distinguish *empty* from *absent*, and only one of those is a count.
+
+**And the path was CONSTRUCTED, not copied.** I was sent
+`/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B` twice. I took the directory from that
+message, appended the model name I already knew from my dispatch path, and **dropped the
+`OpenDFM__` vendor prefix** — pattern-matching on the model rather than copying the string.
+The coordinator asked which of these it was because the template version recurs: the same
+construction applied to the other staged model gives `Qwen3-8B`, where the real directory
+is `Qwen__Qwen3-8B`. So the template is the defect, and it is live for the next model, not
+just for this one.
+
+**What stands and what does not.** `require_checkpoint` stays: verifying against the
+index's own `weight_map` plus the byte total catches a **truncated or still-downloading
+shard**, which `config.json` genuinely cannot see. But it is now labelled a **reasoned
+precaution, not an observed incident**, and its citation is the baselines owner's real one
+— `hf download --include` exiting 0 having fetched 5 MB and none of six shards. That is the
+measured version of what I hypothesised.
+
+A measured defect and a hypothesised one are both worth fixing and are not interchangeable
+in a record. The precedent is my own withdrawn staleness rule, one section above.
+
+### Why require_checkpoint exists (reasoned, not observed)
+
+Both staged copies are complete: `_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B` and
+`_lm_checkpoints_baselines/ChemDFM-v2.0-14B`, six shards each. The check guards a hazard
+that is real on other grounds — a partial download leaves `config.json` present and shards
+missing or truncated, and `config.json` cannot see either.
 
 `require_checkpoint` now verifies against the index's own `weight_map` (the only thing that
 knows how many shards there should be) **and** the byte total, catching a truncated or

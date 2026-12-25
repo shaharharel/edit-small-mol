@@ -77,6 +77,11 @@ is not a pass." ;;
 # weight_map, which is the only thing that knows how many shards there should be.
 require_checkpoint() {
   local d="$1"
+  # ABSENT and EMPTY are different states and a glob with stderr suppressed reports both
+  # as zero. I made exactly that mistake reading a staged path: `ls .../*.safetensors
+  # 2>/dev/null | wc -l` printed 0 for a directory that did not exist, and I read the zero
+  # as a count. Say which it is.
+  [ -d "$d" ] || die "checkpoint directory does not exist: $d (NOT an empty checkpoint -- absent. If this path was built by appending a model name to a parent directory, check the vendor prefix: the staged copies are OpenDFM__ChemDFM-v2.0-14B and Qwen__Qwen3-8B.)"
   require_file "$d/config.json" "checkpoint config"
   require_file "$d/model.safetensors.index.json" "shard index"
   "$PY" - "$d" <<'PYEOF'
