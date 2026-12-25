@@ -194,6 +194,9 @@ class EditRegionLabel:
     negative: FrozenSet[int]
     masked: FrozenSet[int]
     deleted_parent_atoms: FrozenSet[int]
+    # NOTE THE FRAME: these index the canonical PRODUCT, not the parent. They exist to
+    # size the transformation (`change_size`), never to be scored -- the head only ever
+    # predicts over parent positions, and E is defined over X.
     added_product_atoms: FrozenSet[int]
     changed_bonds: Tuple[Tuple[int, int, str], ...]   # (parent_i, parent_j, kind)
     n_regions: int
@@ -202,6 +205,11 @@ class EditRegionLabel:
     deleted_policy: str
     map_source: Optional[str]   # 'mmp_core' | 'bounded_mcs' | 'bounded_mcs_any_bond'
     n_mapped_atoms: int
+    # The canonical SMILES every atom index in this label refers to.  A span map built
+    # from a different spelling of the same molecule is a different frame; pass this
+    # string to `smiles_atom_char_spans` / `build_parent_atom_span_map`, or check with
+    # `assert_label_matches_span_map`.
+    parent_canonical_smiles: Optional[str] = None
     ambiguous_atoms: FrozenSet[int] = frozenset()
     # Symmetry-equivalent alternatives.  Each frozenset holds atoms that the candidate
     # maps disagree about but that are interchangeable by the parent's own graph
@@ -286,6 +294,7 @@ class EditRegionLabel:
             'deleted_policy': self.deleted_policy,
             'map_source': self.map_source,
             'n_mapped_atoms': self.n_mapped_atoms,
+            'parent_canonical_smiles': self.parent_canonical_smiles,
             'ambiguous_atoms': sorted(self.ambiguous_atoms),
             'equivalence_classes': [sorted(c) for c in self.equivalence_classes],
             'change_size': self.change_size,
@@ -295,13 +304,15 @@ class EditRegionLabel:
 
 
 def _unscored(n_atoms: int, reason: str, map_source: Optional[str] = None,
-              notes: Sequence[str] = ()) -> EditRegionLabel:
+              notes: Sequence[str] = (),
+              parent_canonical_smiles: Optional[str] = None) -> EditRegionLabel:
     return EditRegionLabel(
         n_parent_atoms=n_atoms, positive=frozenset(), negative=frozenset(),
         masked=frozenset(range(n_atoms)), deleted_parent_atoms=frozenset(),
         added_product_atoms=frozenset(), changed_bonds=(), n_regions=0,
         scored=False, unscored_reason=reason, deleted_policy='mask',
-        map_source=map_source, n_mapped_atoms=0, notes=tuple(notes))
+        map_source=map_source, n_mapped_atoms=0, notes=tuple(notes),
+        parent_canonical_smiles=parent_canonical_smiles)
 
 
 # ---------------------------------------------------------------------------
@@ -468,26 +479,39 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
     if mol_a is None or mol_b is None:
         return _unscored(mol_a.GetNumAtoms() if mol_a is not None else 0, 'parse_failure')
 
+    # EVERY ATOM INDEX BELOW IS IN THE CANONICAL FRAME, and the label carries the
+    # canonical string that defines it.  Without this the indices would follow whatever
+    # order the INPUT string happened to use, while `smiles_atom_char_spans` only works
+    # on the canonical string -- so a caller that canonicalized before building the span
+    # map would attach every label to the wrong atom, silently.  Re-parsing the
+    # canonical SMILES makes the two frames the same frame by construction, and
+    # `assert_label_matches_span_map` lets a caller check it rather than assume it.
+    parent_canonical = Chem.MolToSmiles(mol_a)
+    product_canonical = Chem.MolToSmiles(mol_b)
+    mol_a = Chem.MolFromSmiles(parent_canonical)
+    mol_b = Chem.MolFromSmiles(product_canonical)
+    if mol_a is None or mol_b is None:
+        return _unscored(0, 'parse_failure', notes=['canonical SMILES did not re-parse'],
+                         parent_canonical_smiles=parent_canonical)
+
     n_a = mol_a.GetNumAtoms()
     if n_a == 0:
-        return _unscored(0, 'parse_failure')
+        return _unscored(0, 'parse_failure', parent_canonical_smiles=parent_canonical)
 
     # Unresolved salts / mixtures.  A counterion mapped as a ligand atom is how
     # site_of_change went wrong before; refuse instead of mapping.
     if len(Chem.GetMolFrags(mol_a)) > 1 or len(Chem.GetMolFrags(mol_b)) > 1:
-        return _unscored(n_a, 'multi_fragment')
+        return _unscored(n_a, 'multi_fragment', parent_canonical_smiles=parent_canonical)
 
-    can_a = Chem.MolToSmiles(mol_a)
-    can_b = Chem.MolToSmiles(mol_b)
-    if can_a == can_b:
-        return _unscored(n_a, 'null_edit')
+    if parent_canonical == product_canonical:
+        return _unscored(n_a, 'null_edit', parent_canonical_smiles=parent_canonical)
     flat_a = Chem.MolToSmiles(mol_a, isomericSmiles=False)
     flat_b = Chem.MolToSmiles(mol_b, isomericSmiles=False)
     if flat_a == flat_b:
         # Graph-identical, stereochemistry differs.  E is a set of POSITIONS; a graph
         # mapper cannot see this change at all, so it is left unscored rather than
         # reported as "no atoms edited".
-        return _unscored(n_a, 'pure_stereo_change')
+        return _unscored(n_a, 'pure_stereo_change', parent_canonical_smiles=parent_canonical)
 
     # ---- candidate atom maps -------------------------------------------------
     map_source: str
@@ -497,8 +521,14 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
     fast_check: Optional[dict] = None
     if mmp and mmp.get('core_smiles'):
         extract_atom_mapping_fast = _load_fast_mapper()
+        # The CANONICAL strings, not the inputs: the fast mapper returns atom indices
+        # in the frame of whatever string it is handed, and every index in this function
+        # is canonical-frame. Handing it `parent_smiles` made its `removed_atoms_A`
+        # incomparable with `del_inter`, which the cross-check below then reported as a
+        # mapper disagreement -- the same frame defect this canonicalization exists to
+        # prevent, caught by its own guard.
         fast = fast_check = extract_atom_mapping_fast(
-            parent_smiles, product_smiles, mmp['core_smiles'],
+            parent_canonical, product_canonical, mmp['core_smiles'],
             mmp.get('removed_fragment', ''), mmp.get('added_fragment', ''),
             int(mmp.get('num_cuts', 1)))
         # The fast mapper FILTERS mapped_pairs to the edit neighbourhood once the core
@@ -527,7 +557,7 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
     if map_source == 'bounded_mcs':
         if cfg.mcs_timeout_s <= 0:
             return _unscored(n_a, 'mapping_timeout', 'bounded_mcs',
-                             ['non-positive MCS budget'])
+                             ['non-positive MCS budget'], parent_canonical_smiles=parent_canonical)
         min_core = max(1, cfg.min_core_fraction * n_a)
         # Pass 1 keeps bond order and aromaticity exact.  Pass 2 frees bond ORDER while
         # keeping elements exact: that is the only way a bond-order change (ring
@@ -537,7 +567,7 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
         # never mistaken for a strict one.
         res = _find_mcs(mol_a, mol_b, cfg.mcs_timeout_s, bond_mode='exact')
         if getattr(res, 'canceled', False):
-            return _unscored(n_a, 'mapping_timeout', 'bounded_mcs')
+            return _unscored(n_a, 'mapping_timeout', 'bounded_mcs', parent_canonical_smiles=parent_canonical)
         # The relaxed pass can only ever match MORE atoms (it allows a superset of bond
         # pairings), so it is worth running whenever the strict core is not already the
         # whole parent, and the larger core wins.  Taking the first core that merely
@@ -547,28 +577,28 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
         if cfg.allow_any_bond_retry and res.numAtoms < cfg.any_bond_retry_core_fraction * n_a:
             alt = _find_mcs(mol_a, mol_b, cfg.mcs_timeout_s, bond_mode='any')
             if getattr(alt, 'canceled', False):
-                return _unscored(n_a, 'mapping_timeout', 'bounded_mcs_any_bond')
+                return _unscored(n_a, 'mapping_timeout', 'bounded_mcs_any_bond', parent_canonical_smiles=parent_canonical)
             if alt.smartsString and alt.numAtoms > res.numAtoms:
                 extra_notes.append('bond order relaxed: core %d -> %d atoms'
                                    % (res.numAtoms, alt.numAtoms))
                 res, map_source = alt, 'bounded_mcs_any_bond'
         if res is None or not res.smartsString or res.numAtoms == 0:
-            return _unscored(n_a, 'little_common_core', map_source, ['MCS is empty'])
+            return _unscored(n_a, 'little_common_core', map_source, ['MCS is empty'], parent_canonical_smiles=parent_canonical)
         if res.numAtoms < min_core:
             return _unscored(
                 n_a, 'little_common_core', map_source,
-                ['core %d/%d atoms < %.2f' % (res.numAtoms, n_a, cfg.min_core_fraction)])
+                ['core %d/%d atoms < %.2f' % (res.numAtoms, n_a, cfg.min_core_fraction)], parent_canonical_smiles=parent_canonical)
         query = Chem.MolFromSmarts(res.smartsString)
         if query is None:
             return _unscored(n_a, 'mcs_match_failed', map_source,
-                             ['MCS SMARTS did not parse'])
+                             ['MCS SMARTS did not parse'], parent_canonical_smiles=parent_canonical)
         parent_matches = list(mol_a.GetSubstructMatches(
             query, uniquify=False, maxMatches=cfg.max_matches_per_side + 1))
         product_matches = list(mol_b.GetSubstructMatches(
             query, uniquify=False, maxMatches=cfg.max_matches_per_side + 1))
 
     if not parent_matches or not product_matches:
-        return _unscored(n_a, 'mcs_match_failed', map_source)
+        return _unscored(n_a, 'mcs_match_failed', map_source, parent_canonical_smiles=parent_canonical)
     if (len(parent_matches) > cfg.max_matches_per_side
             or len(product_matches) > cfg.max_matches_per_side):
         return _unscored(n_a, 'ambiguous_map_unbounded', map_source,
@@ -584,9 +614,11 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
     # ---- one label per candidate map, then reconcile -------------------------
     results = []
     seen_maps = set()
+    n_size_mismatch = 0
     for pa in parent_matches:
         for pb in product_matches:
             if len(pa) != len(pb):
+                n_size_mismatch += 1
                 continue
             amap = dict(zip(pa, pb))
             key = tuple(sorted(amap.items()))
@@ -596,7 +628,7 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
             results.append(_label_from_map(mol_a, mol_b, amap))
     if not results:
         return _unscored(n_a, 'mcs_match_failed', map_source,
-                         ['parent and product core matches have different sizes'])
+                         ['parent and product core matches have different sizes'], parent_canonical_smiles=parent_canonical)
 
     pos_sets = [r[0] for r in results]
     del_sets = [r[1] for r in results]
@@ -623,26 +655,49 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
     equivalence_classes: Tuple[FrozenSet[int], ...] = ()
     if ambiguous:
         ranks = list(Chem.CanonicalRankAtoms(mol_a, breakTies=False))
-        rank_sigs = {tuple(sorted(ranks[i] for i in s)) for s in pos_sets}
-        if len(rank_sigs) == 1:
-            by_rank: Dict[int, Set[int]] = {}
-            for i in ambiguous:
-                by_rank.setdefault(ranks[i], set()).add(i)
-            equivalence_classes = tuple(frozenset(v) for _, v in sorted(by_rank.items())
-                                        if len(v) > 1)
-            notes.append('%d atoms masked as symmetry-equivalent across %d classes'
-                         % (len(ambiguous), len(equivalence_classes)))
-        else:
+        # THE SIGNATURE MUST COVER EVERY DISAGREEMENT IT IS GATING.  An earlier version
+        # built it from the positive sets alone, so two maps that agreed on every
+        # positive atom but deleted DIFFERENT atoms produced one signature trivially,
+        # passed the gate, and emitted scored=True with a deletion set intersected down
+        # to whatever the maps happened to share -- wrong change_size, wrong stratum,
+        # and a negative set derived from an unvetted map family.  Added atoms and
+        # changed bonds live in the product, where parent ranks say nothing, so those
+        # are compared by count, which is enough to catch a disagreement.
+        def _sig(k):
+            pos, dele, add, bonds = results[k]
+            return (tuple(sorted(ranks[i] for i in pos)),
+                    tuple(sorted(ranks[i] for i in dele)),
+                    len(add), len(bonds))
+        sigs = {_sig(k) for k in range(len(results))}
+        if len(sigs) != 1:
             return _unscored(
                 n_a, 'ambiguous_map', map_source,
                 notes + ['%d candidate maps disagree non-equivalently (%d distinct '
-                         'canonical-rank signatures)' % (len(results), len(rank_sigs))])
+                         'canonical-rank signatures over positives, deletions, added '
+                         'count and bond-change count)' % (len(results), len(sigs))],
+                parent_canonical_smiles=parent_canonical)
+        # Classes are built from the POSITIVE disagreement only.  Deletion-derived
+        # ambiguity stays masked and out of `equivalence_classes`, because
+        # `edit_region_metrics` credits a top-site prediction landing anywhere in a
+        # class -- and under deleted_policy='mask' a deleted atom is explicitly not a
+        # positive, so crediting one would inflate the class metric with exactly the
+        # atoms the policy excludes.
+        pos_ambiguous = pos_union - pos_inter
+        by_rank: Dict[int, Set[int]] = {}
+        for i in pos_ambiguous:
+            by_rank.setdefault(ranks[i], set()).add(i)
+        equivalence_classes = tuple(frozenset(v) for _, v in sorted(by_rank.items())
+                                    if len(v) > 1)
+        notes.append('%d atoms masked as mapping-ambiguous, of which %d in %d '
+                     'symmetry-equivalent positive classes'
+                     % (len(ambiguous), sum(len(c) for c in equivalence_classes),
+                        len(equivalence_classes)))
 
     if not pos_inter and not equivalence_classes and pos_union:
         return _unscored(n_a, 'ambiguous_map', map_source,
-                         notes + ['no atom is positive under every candidate map'])
+                         notes + ['no atom is positive under every candidate map'], parent_canonical_smiles=parent_canonical)
     if not pos_union and not del_union and not set.union(*[set(s) for s in add_sets]):
-        return _unscored(n_a, 'no_change_detected', map_source, notes)
+        return _unscored(n_a, 'no_change_detected', map_source, notes, parent_canonical_smiles=parent_canonical)
 
     # Everything agreed on is confident; `deleted` follows the configured policy.
     positive = set(pos_inter)
@@ -688,6 +743,7 @@ def derive_edit_region(parent_smiles: str, product_smiles: str,
         ambiguous_atoms=frozenset(ambiguous),
         equivalence_classes=equivalence_classes,
         notes=tuple(notes),
+        parent_canonical_smiles=parent_canonical,
     )
 
 
@@ -903,20 +959,29 @@ def verify_parent_atom_span_map(span_map: Sequence[Tuple[int, int, int]],
 
     WHAT IS DELIBERATELY NOT CHECKED, AND WHY
     -----------------------------------------
-    * Monotonic token starts in ATOM-INDEX order.  An earlier version asserted that and
-      it was wrong: ``_smilesAtomOutputOrder`` means atom 13 can be written before atom
-      12, so token starts are monotonic in STRING position, not in atom index.
-      Measured against the pinned Qwen2TokenizerFast on 300 real D5K parents, that false
-      assertion rejected 5 perfectly good span maps.  Removed, not loosened.
+    * Monotonic token STARTS.  An earlier version asserted that and it was wrong:
+      ``_smilesAtomOutputOrder`` means atom 13 can be written before atom 12, so token
+      starts are monotonic in STRING position, not in atom index, and the rows are in
+      atom-index order.  Measured against the pinned Qwen2TokenizerFast on 300 real D5K
+      parents, that false assertion rejected 5 perfectly good span maps.  Removed --
+      but the ROW ORDER requirement below is not the same thing and is still enforced.
     * Overlap BETWEEN atoms.  One BPE token covers ``CC``, so two carbons legitimately
       share it; dropping the token would leave both atoms unscorable.  The overlap is a
       ceiling, not an error -- ``span_map_collisions`` reports it, and on those same 300
       parents 54.6% of atoms (5,776/10,582) sit in a collision group.
     """
+    # ROW ORDER IS LOAD-BEARING, so the comparison is deliberately unsorted.
+    # ``pool_atoms`` emits one vector per ROW in row order and the head's logits inherit
+    # that order, while ``as_target`` and ``edit_region_metrics`` index by ATOM INDEX.
+    # A permuted span map therefore attaches every label to the wrong atom -- silently,
+    # with no NaN and no shape error, which is the exact failure this function exists to
+    # prevent.  An earlier version called sorted() here and threw that property away.
     seen = [a for a, _, _ in span_map]
-    if sorted(seen) != list(range(n_atoms)):
-        raise ValueError('span map covers atoms %r, expected 0..%d'
-                         % (sorted(seen), n_atoms - 1))
+    if seen != list(range(n_atoms)):
+        raise ValueError(
+            'span map rows must be atom 0..%d in that order; got %r. Row order is how '
+            'pooled vectors are matched to atoms, so a permutation mislabels everything '
+            'without raising anywhere.' % (n_atoms - 1, seen))
     for a, t0, t1 in span_map:
         if t1 <= t0:
             raise ValueError('atom %d has empty token span [%d, %d)' % (a, t0, t1))
@@ -966,7 +1031,10 @@ class EditRegionHead:
                 super().__init__()
                 self.atom_proj = nn.Linear(hidden_size, proj_dim)
                 self.plan_proj = nn.Linear(hidden_size, proj_dim)
-                self.no_plan = nn.Parameter(torch.zeros(proj_dim))
+                # Small random init, not zeros: at zeros the docstring's "explicit
+                # absence" would be indistinguishable from a zero vector, and
+                # `atoms * plan` would be identically zero for every no-plan row.
+                self.no_plan = nn.Parameter(torch.randn(proj_dim) * 0.02)
                 self.score = nn.Sequential(
                     nn.Linear(3 * proj_dim, proj_dim), nn.GELU(), nn.Linear(proj_dim, 1))
 
@@ -992,6 +1060,11 @@ class EditRegionHead:
                     if p is None:
                         plan = self.no_plan
                     else:
+                        if not (0 <= p < hidden_states.size(1)):
+                            raise ValueError(
+                                'plan position %r outside 0..%d; a negative index would '
+                                'wrap to the end of the sequence and read product tokens'
+                                % (p, hidden_states.size(1) - 1))
                         plan = self.plan_proj(hidden_states[b, p])
                     plan = plan.unsqueeze(0).expand(atoms.size(0), -1)
                     feats = torch.cat([atoms, plan, atoms * plan], dim=-1)
@@ -1018,6 +1091,13 @@ def masked_balanced_bce(logits, target, mask):
         logits = [logits]
         target = [target]
         mask = [mask]
+    if not (len(logits) == len(target) == len(mask)):
+        # zip() would truncate to the shortest and the loss would quietly be computed
+        # over fewer examples than the batch holds, with nothing downstream able to tell
+        # "31 examples had both classes" from "one got dropped".
+        raise ValueError('masked_balanced_bce got %d logit rows, %d targets and %d '
+                         'masks; zip would silently drop the surplus'
+                         % (len(logits), len(target), len(mask)))
     terms = []
     n_skipped = 0
     n_pos = n_neg = 0
@@ -1046,7 +1126,13 @@ def masked_balanced_bce(logits, target, mask):
         w[neg] = 0.5 / nn_
         terms.append((bce * w).sum())
     if not terms:
-        z = (logits[0].sum() * 0.0) if len(logits) else None
+        # A detached zero, NOT logits[0].sum() * 0.0: a non-finite logit anywhere in row
+        # zero -- including on a masked atom, the very case the indexing above exists
+        # for -- would make that product NaN and `edit_region_aux_loss` would hand NaN
+        # to the trainer.  Nothing was scored, so nothing should enter the graph either;
+        # `edit_region_aux_loss` turns n_scored == 0 into None.
+        dev = logits[0].device if len(logits) else None
+        z = torch.zeros((), dtype=torch.float32, device=dev)
         return {'loss': z, 'n_scored': 0, 'n_skipped': n_skipped,
                 'n_pos': 0, 'n_neg': 0}
     loss = torch.stack(terms).mean()
@@ -1071,7 +1157,10 @@ def edit_region_aux_loss(cfg: EditRegionConfig, logits=None, target=None, mask=N
     if logits is None:
         return None
     out = masked_balanced_bce(logits, target, mask)
-    if out['loss'] is None:
+    if out['loss'] is None or out['n_scored'] == 0:
+        # Nothing was scorable. Return None rather than a zero: a zero would still be a
+        # term in the trainer's sum, and this branch is reached routinely (a batch of
+        # all-masked labels is normal at 74.5% coverage).
         return None
     return out['loss'] * cfg.aux_weight
 

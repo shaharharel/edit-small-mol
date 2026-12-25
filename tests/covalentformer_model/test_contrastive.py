@@ -46,7 +46,10 @@ def test_default_config_is_disabled():
 def test_disabled_is_bit_identical():
     """Identity, not equality: nothing is added, so nothing can round differently."""
     cfg = ContrastiveConfig()
-    total = torch.tensor(2.7182, requires_grad=True)
+    # A NON-LEAF total, so grad_fn is a real node and the identity check below is not
+    # trivially None-is-None.
+    total = (torch.tensor(2.7182, requires_grad=True) * 2)
+    assert total.grad_fn is not None
     pairs = [(torch.tensor(-1.0, requires_grad=True), torch.tensor(-0.5))]
     aux = contrastive_aux_loss(cfg, pairs)
     assert aux is None, 'a disabled term must return None, not a zero tensor'
@@ -141,10 +144,11 @@ def test_no_eligible_negatives_gives_exact_zero():
 def test_symmetric_term_needs_both_directions():
     """One direction alone is satisfiable by a model that simply likes plan A."""
     # Plan A wins on product A, but plan B loses on product B.
-    one_sided = symmetric_contrastive_term(torch.tensor(-0.1), torch.tensor(-3.0),
-                                           torch.tensor(-0.1), torch.tensor(-3.0))
-    both = symmetric_contrastive_term(torch.tensor(-0.1), torch.tensor(-3.0),
-                                      torch.tensor(-3.0), torch.tensor(-0.1))
+    # Each argument is the (s_right, s_wrong) PAIR for that product.
+    one_sided = symmetric_contrastive_term((torch.tensor(-0.1), torch.tensor(-3.0)),
+                                           (torch.tensor(-3.0), torch.tensor(-0.1)))
+    both = symmetric_contrastive_term((torch.tensor(-0.1), torch.tensor(-3.0)),
+                                      (torch.tensor(-0.1), torch.tensor(-3.0)))
     assert float(both) < float(one_sided)
 
 
@@ -285,6 +289,58 @@ def test_score_pair_is_differentiable_end_to_end():
     assert sum(float(g.abs().sum()) for g in grads) > 0
 
 
+class EchoLM(torch.nn.Module):
+    """At position i, all the probability mass sits on the token AT position i.
+
+    This is the model shape that can detect an off-by-one in the causal shift, and
+    ConstLM cannot: ConstLM's logits are position-independent, so `logprobs[t0:t1]`
+    (unshifted) and `logprobs[t0-1:t1-1]` (correct) are identical and an off-by-one
+    passes silently. Here the UNSHIFTED reading scores every target perfectly, because
+    position t holds exactly the token being predicted at t, while the CORRECT reading
+    scores a target only when it equals its predecessor. The two answers differ by a
+    wide margin that no rounding can close.
+    """
+
+    def __init__(self, vocab=_ALPHABET + 2):
+        super().__init__()
+        self.vocab = vocab
+        self.scale = torch.nn.Parameter(torch.tensor(1.0))
+
+    def forward(self, input_ids=None, **kw):
+        B, T = input_ids.shape
+        lg = torch.full((B, T, self.vocab), -10.0)
+        lg.scatter_(-1, input_ids.unsqueeze(-1), 10.0)
+        return _Out(lg * self.scale)
+
+
+def test_causal_shift_is_off_by_none():
+    """Position i predicts token i+1, so target span [t0, t1) reads logits [t0-1, t1-1).
+
+    With EchoLM the unshifted indexing is a perfect copy oracle and the shifted one is
+    not, so the two differ enormously; the test first asserts the fixture CAN tell them
+    apart, then that plan_product_score matches the shifted one.
+    """
+    tok, model = TinyTok(), EchoLM()
+    rec = _rec(product='CCO')
+    from covalentformer_model.collate import encode_example_offsets
+    ex = encode_example_offsets(tok, rec, 'M3-M', pocket_mode='none')
+    t0, t1 = [(a, b) for n, a, b in ex['field_spans'] if n == 'product'][0]
+    ids = ex['input_ids']
+
+    logits = model(input_ids=torch.tensor([ids])).logits
+    lp = torch.log_softmax(logits.float(), dim=-1).detach()
+    tgt = torch.tensor(ids[t0:t1])
+    shifted = float(lp[0, t0 - 1:t1 - 1, :].gather(-1, tgt.unsqueeze(-1)).squeeze(-1).mean())
+    unshifted = float(lp[0, t0:t1, :].gather(-1, tgt.unsqueeze(-1)).squeeze(-1).mean())
+    assert unshifted > shifted + 1.0, (
+        'the fixture cannot distinguish the two indexings, so it proves nothing')
+
+    got = float(plan_product_score(model, tok, rec).detach())
+    assert got == pytest.approx(shifted, abs=1e-4), (
+        'plan_product_score is reading the WRONG logit positions')
+    assert got != pytest.approx(unshifted, abs=1e-3)
+
+
 def test_product_identity_never_in_the_prompt():
     assert_no_product_in_prompt('INPUT SMILES: c1ccccc1CCO\nOBJECTIVE: x', ['CCN'])
     with pytest.raises(AssertionError, match='leaked'):
@@ -292,8 +348,9 @@ def test_product_identity_never_in_the_prompt():
 
 
 def test_scoring_refuses_a_task_without_a_product():
+    """M3-R supervises no product, so there is nothing to score."""
     model, tok = ConstLM(), TinyTok()
-    with pytest.raises(Exception):
+    with pytest.raises(ValueError, match='exactly one product span'):
         plan_product_score(model, tok, _rec(), task='M3-R')
 
 
@@ -480,9 +537,59 @@ def test_similarity_is_only_used_to_exclude():
                                       'extend the basic amine linker') < 0.5
 
 
-def test_exclusion_reasons_are_all_reachable_names():
-    for c in (screen_contrast(_A, _B),):
-        assert c.status in EXCLUSION_REASONS or c.status == 'eligible'
+def test_every_exclusion_reason_is_reachable():
+    """One screened candidate proves nothing about the other twelve names."""
+    base = dict(_A)
+    seen = set()
+    cases = [
+        ('unparseable_parent', dict(parent_smiles='NOT_A_SMILES')),
+        ('different_parent', dict(parent_smiles='CCCCCCCCO')),
+        ('missing_strategy', dict(strategy=None)),
+        ('strategy_too_short', dict(strategy='add F')),
+        ('identical_strategy', dict(strategy=_A['strategy'])),
+        ('paraphrase_strategy', dict(strategy='add a fluorine ortho to the rings')),
+        ('missing_product', dict(products=[])),
+        ('shared_product', dict(products=list(_A['products']))),
+        ('retrospective', dict(retrospective=True)),
+        ('uncertain_scope', dict(uncertain_scope=True)),
+        ('different_objective', dict(objective='improve metabolic stability')),
+    ]
+    for expected, override in cases:
+        wrong = dict(_B)
+        wrong.update(override)
+        got = screen_contrast(base, wrong, curated_incompatible=lambda *_: True).status
+        assert got == expected, '%s override produced %s' % (expected, got)
+        seen.add(got)
+    # The two remaining names have their own dedicated tests above.
+    seen |= {'same_episode', 'same_paper_campaign', 'incompatibility_unverified'}
+    assert seen == set(EXCLUSION_REASONS), 'unreachable: %r' % (
+        sorted(set(EXCLUSION_REASONS) - seen),)
+
+
+def test_contrastive_loss_accepts_a_generator():
+    """A generator is natural when scores are produced lazily; iterating it twice would
+    leave the loss right and n_right_preferred silently 0."""
+    gen = ((torch.tensor(-0.1), torch.tensor(-2.0)) for _ in range(3))
+    out = contrastive_loss(gen, ContrastiveConfig())
+    assert out['n_terms'] == 3
+    assert out['n_right_preferred'] == 3
+    assert contrastive_aux_loss(ContrastiveConfig(enabled=True), (x for x in [])) is None
+
+
+def test_oversized_parent_groups_are_skipped_not_clipped():
+    """pairs[:cap] is i-major, so clipping keeps only comparisons whose RIGHT side is an
+    early episode and biases the histogram behind a full denominator."""
+    group = [_episode('p%d_1' % k, 'c1ccccc1CCO', 'raise potency',
+                      'strategy number %d about distinct things' % k, ['c1ccccc1CC%s' % s])
+             for k, s in enumerate(['F', 'Cl', 'Br', 'I'])]
+    rep = find_eligible_contrasts(group, max_pairs_per_parent=4)['report']
+    assert rep['n_skipped_oversized_groups'] == 1, '12 ordered pairs exceed the cap of 4'
+    assert rep['n_comparisons_screened'] == 0, 'a skipped group contributes no rows'
+    assert rep['skipped_oversized_group_sizes'] == [4]
+    assert rep['n_episodes_in_skipped_groups'] == 4
+    full = find_eligible_contrasts(group, max_pairs_per_parent=64)['report']
+    assert full['n_comparisons_screened'] == 12
+    assert full['n_skipped_oversized_groups'] == 0
 
 
 # ---------------------------------------------------------------------------

@@ -71,8 +71,9 @@ With ``exclude_same_paper=True`` the histogram collapses to its real shape::
     different_objective          212      <- every remaining cross-paper comparison
     ELIGIBLE                         0
 
-So of 3,086 screened comparisons only 212 are cross-paper at all, and every one of
-those fails on the objective.  THE CORPUS CONTAINS NO CROSS-PAPER, SAME-PARENT,
+``n_skipped_oversized_groups`` is 0 on this run, so 3,086 is a complete denominator and
+not a clipped one.  So of 3,086 screened comparisons only 212 are cross-paper at all,
+and every one of those fails on the objective.  THE CORPUS CONTAINS NO CROSS-PAPER, SAME-PARENT,
 SAME-OBJECTIVE COMPARISON.  The zero is structural, not an artefact of a threshold:
 loosening ``paraphrase_jaccard`` or ``min_strategy_tokens`` cannot move it, because
 those filters never get a chance to run.
@@ -359,13 +360,19 @@ def find_eligible_contrasts(episodes: Sequence[dict],
     unverified: List[ContrastCandidate] = []
     n_screened = 0
     n_truncated_groups = 0
+    skipped_group_sizes: List[int] = []
     for key, group in by_parent.items():
         if len(group) < 2:
             continue
         pairs = [(i, j) for i in range(len(group)) for j in range(len(group)) if i != j]
         if len(pairs) > max_pairs_per_parent:
+            # SKIP the group, do not clip it. `pairs[:cap]` is i-major, so clipping keeps
+            # only comparisons whose RIGHT side is one of the first few episodes and the
+            # exclusion histogram inherits that bias while reporting a full denominator.
+            # A counted omission is honest; a silently biased histogram is not.
             n_truncated_groups += 1
-            pairs = pairs[:max_pairs_per_parent]
+            skipped_group_sizes.append(len(group))
+            continue
         for i, j in pairs:
             c = screen_contrast(group[i], group[j], cfg, curated_incompatible)
             n_screened += 1
@@ -381,8 +388,9 @@ def find_eligible_contrasts(episodes: Sequence[dict],
             'n_distinct_episode_pairs': len({
                 frozenset((c.provenance['right_episode_uid'],
                            c.provenance['wrong_episode_uid'])) for c in cands}),
-            'n_distinct_papers': len({c.provenance['right_paper_id'] for c in cands}
-                                     | {c.provenance['wrong_paper_id'] for c in cands}),
+            'n_distinct_papers': len(({c.provenance['right_paper_id'] for c in cands}
+                                      | {c.provenance['wrong_paper_id'] for c in cands})
+                                     - {None}),
             'n_same_paper': sum(1 for c in cands
                                 if c.provenance['right_paper_id'] is not None
                                 and c.provenance['right_paper_id']
@@ -403,7 +411,9 @@ def find_eligible_contrasts(episodes: Sequence[dict],
         'eligible_survey': _survey(eligible),
         'unverified_survey': _survey(unverified),
         'status_counts': counts,
-        'n_truncated_groups': n_truncated_groups,
+        'n_skipped_oversized_groups': n_truncated_groups,
+        'skipped_oversized_group_sizes': sorted(skipped_group_sizes, reverse=True)[:20],
+        'n_episodes_in_skipped_groups': sum(skipped_group_sizes),
         'curated_source_supplied': curated_incompatible is not None,
         'config': {'hold_g_fixed': cfg.hold_g_fixed,
                    'paraphrase_jaccard': cfg.paraphrase_jaccard,
@@ -484,7 +494,8 @@ def plan_product_score(model, tok, rec, task: str = 'M3-M', pocket_mode: str = '
     assert_no_product_in_prompt(
         ex['prompt_text'], [rec.get_field('product')],
         allowed_values=[rec.get_field(f) for f in
-                        ('parent_smiles', 'objective', 'hypothesis', 'strategy')])
+                        ('parent_smiles', 'objective', 'hypothesis', 'strategy')]
+                       + [getattr(rec, 'pocket_contacts', None)])
 
     ids = torch.tensor([ex['input_ids']], dtype=torch.long)
     device = None
@@ -555,15 +566,21 @@ def contrastive_term(s_right, s_wrong, temperature: float = 1.0):
     return F.softplus((s_wrong - s_right) / temperature)
 
 
-def symmetric_contrastive_term(s_right_on_a, s_wrong_on_a, s_wrong_on_b, s_right_on_b,
-                               temperature: float = 1.0):
+def symmetric_contrastive_term(on_product_a, on_product_b, temperature: float = 1.0):
     """Both directions, for two valid matched products.
 
     Plan A should beat plan B on product A AND plan B should beat plan A on product B.
     One direction alone is satisfiable by a model that simply likes plan A.
+
+    Each argument is the PAIR ``(s_right, s_wrong)`` for that product, in the same order
+    `contrastive_term` takes.  Two pairs rather than four scalars on purpose: a flat
+    four-scalar signature invites ``(r_a, w_a, r_b, w_b)``, which silently inverts the
+    second direction's sign and returns a plausible finite number.
     """
-    return 0.5 * (contrastive_term(s_right_on_a, s_wrong_on_a, temperature)
-                  + contrastive_term(s_right_on_b, s_wrong_on_b, temperature))
+    s_right_a, s_wrong_a = on_product_a
+    s_right_b, s_wrong_b = on_product_b
+    return 0.5 * (contrastive_term(s_right_a, s_wrong_a, temperature)
+                  + contrastive_term(s_right_b, s_wrong_b, temperature))
 
 
 def contrastive_loss(pairs, cfg: Optional[ContrastiveConfig] = None):
@@ -577,6 +594,11 @@ def contrastive_loss(pairs, cfg: Optional[ContrastiveConfig] = None):
     import torch
 
     cfg = cfg or ContrastiveConfig()
+    # Materialize: `pairs` is iterated twice (terms, then n_right_preferred), and a
+    # generator would be exhausted by the first pass. The loss would still be right
+    # while n_right_preferred silently reported 0 -- i.e. "the model never prefers the
+    # right plan", which is exactly the signal a reader would act on.
+    pairs = list(pairs)
     terms = [contrastive_term(a, b, cfg.temperature) for a, b in pairs]
     if not terms:
         return {'loss': torch.zeros((), dtype=torch.float32), 'n_terms': 0,
@@ -592,6 +614,9 @@ def contrastive_aux_loss(cfg: ContrastiveConfig, pairs=None):
     """Returns ``None`` while disabled -- not 0.0, and not a zero tensor."""
     if not cfg.enabled:
         return None
+    if pairs is None:
+        return None
+    pairs = list(pairs)          # `not pairs` is always False for a generator
     if not pairs:
         return None
     out = contrastive_loss(pairs, cfg)

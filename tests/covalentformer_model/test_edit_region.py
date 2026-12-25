@@ -159,7 +159,10 @@ def test_addition():
     assert lab.added_product_atoms, 'the added chlorine must be recorded'
     assert lab.equivalence_classes, 'the two meta positions are symmetry-equivalent'
     cls = set().union(*lab.equivalence_classes)
-    assert cls == {1, 3}, 'the meta carbons of c1ccccc1C(=O)O are atoms 1 and 3'
+    # Indices are in the CANONICAL frame the label names: O=C(O)c1ccccc1, where the ring
+    # runs 3..8, ipso is 3 and the two meta carbons are 5 and 7.
+    assert lab.parent_canonical_smiles == 'O=C(O)c1ccccc1'
+    assert cls == {5, 7}, 'the meta carbons of O=C(O)c1ccccc1 are atoms 5 and 7'
     assert cls <= lab.masked, 'ambiguous atoms are masked, never guessed'
     assert not (cls & lab.negative)
 
@@ -175,8 +178,9 @@ def test_addition_unambiguous_site():
 def test_deletion():
     lab = derive_edit_region('c1ccc(Cl)cc1C(=O)O', 'c1ccccc1C(=O)O')
     assert lab.scored
-    assert lab.positive == frozenset({3}), 'the ipso carbon that bore the Cl'
-    assert lab.deleted_parent_atoms == frozenset({4}), 'the Cl itself, recorded separately'
+    assert lab.parent_canonical_smiles == 'O=C(O)c1cccc(Cl)c1'
+    assert lab.positive == frozenset({7}), 'the ipso carbon that bore the Cl'
+    assert lab.deleted_parent_atoms == frozenset({8}), 'the Cl itself, recorded separately'
     assert lab.n_regions == 1
 
 
@@ -184,9 +188,12 @@ def test_substitution():
     """2-phenylethanol -> 2-phenylethylamine: O leaves, N arrives at the same carbon."""
     lab = derive_edit_region('c1ccccc1CCO', 'c1ccccc1CCN')
     assert lab.scored
-    assert lab.positive == frozenset({7}), 'the carbon bearing the swapped heteroatom'
-    assert lab.deleted_parent_atoms == frozenset({8})
-    assert lab.added_product_atoms == frozenset({8})
+    assert lab.parent_canonical_smiles == 'OCCc1ccccc1'
+    assert lab.positive == frozenset({1}), 'the carbon bearing the swapped heteroatom'
+    assert lab.deleted_parent_atoms == frozenset({0}), 'the hydroxyl oxygen'
+    # A DIFFERENT FRAME: added atoms index the canonical product NCCc1ccccc1, where the
+    # incoming nitrogen is atom 0.
+    assert lab.added_product_atoms == frozenset({0})
     assert lab.change_size == 2
     assert lab.n_regions == 1
 
@@ -399,7 +406,7 @@ def test_verify_refuses_span_reaching_into_the_completion():
 
 
 def test_verify_refuses_missing_atom():
-    with pytest.raises(ValueError, match='covers atoms'):
+    with pytest.raises(ValueError, match='atom 0..2 in that order'):
         verify_parent_atom_span_map([(0, 0, 1), (2, 1, 2)], 3, 10)
 
 
@@ -411,6 +418,9 @@ def test_verify_accepts_atom_index_order_that_is_not_string_order():
     reason.  This is the regression.
     """
     verify_parent_atom_span_map([(0, 5, 6), (1, 7, 8), (2, 2, 3)], 3, 10)
+    # ROW order, however, is load-bearing: pooled vectors are matched to atoms by row.
+    with pytest.raises(ValueError, match='in that order'):
+        verify_parent_atom_span_map([(2, 2, 3), (0, 5, 6), (1, 7, 8)], 3, 10)
 
 
 def test_verify_refuses_empty_and_negative_spans():
@@ -613,6 +623,7 @@ def test_mmp_fast_path_agrees_with_the_mcs_path():
     fast = derive_edit_region('c1ccc(Cl)cc1C(=O)O', 'c1ccccc1C(=O)O', mmp=mmp)
     slow = derive_edit_region('c1ccc(Cl)cc1C(=O)O', 'c1ccccc1C(=O)O')
     assert fast.map_source == 'mmp_core' and slow.map_source == 'bounded_mcs'
+    assert fast.parent_canonical_smiles == slow.parent_canonical_smiles
     assert fast.positive == slow.positive
     assert fast.deleted_parent_atoms == slow.deleted_parent_atoms
     assert not any('mmp mapper removed' in n for n in fast.notes), (
@@ -638,8 +649,12 @@ def test_masked_atom_with_a_nonfinite_logit_does_not_poison_the_loss():
 
 @pytest.mark.parametrize('name,a,b,expected', [
     ('adamantane', 'C1C2CC3CC1CC(C2)C3', 'OC12CC3CC(CC(C3)C1)C2', [[1, 3, 5, 7]]),
+    # Hexamethyl -> pentamethylbenzene: the six RING carbons are the positive-derived
+    # class.  The six methyls are the DELETION disagreement; they stay masked and out
+    # of equivalence_classes, because deleted_policy='mask' says a deleted atom is not
+    # a positive and the class metric credits anything inside a class.
     ('hexamethylbenzene', 'Cc1c(C)c(C)c(C)c(C)c1C', 'Cc1c(C)c(C)c(C)c(C)c1',
-     [[0, 3, 5, 7, 9, 11], [1, 2, 4, 6, 8, 10]]),
+     [[1, 2, 4, 6, 8, 10]]),
     ('triazine', 'c1ncncn1', 'Cc1ncncn1', [[0, 2, 4]]),
 ])
 def test_highly_symmetric_parents_give_the_right_orbits(name, a, b, expected):
@@ -718,3 +733,58 @@ def test_disabled_changes_nothing_a_trainer_can_observe():
     assert torch.equal(with_f[1], without[1]), 'gradients differ'
     assert torch.equal(with_f[2], without[2]), 'the RNG stream diverged'
     assert with_f[3] is None, 'the disabled head received a gradient'
+
+
+def test_deletion_disagreement_alone_is_non_equivalent(monkeypatch):
+    """The rank signature must cover the DELETION disagreement, not only positives.
+
+    Regression for a real defect: the signature was built from the positive sets alone,
+    so two candidate maps that agreed on every positive atom while deleting differently
+    RANKED atoms produced one signature trivially, passed the gate, and emitted
+    scored=True with the deletion set intersected down to whatever they happened to
+    share -- wrong change_size, wrong stratum, and a negative set derived from an
+    unvetted map family.
+
+    No real pair produces this cheaply (the product fixes the retained element multiset,
+    so disagreeing deletions are usually symmetry images), so the gate is driven
+    directly: two crafted candidate labels, identical positives, deletions on atoms of
+    different canonical rank.
+    """
+    calls = {'n': 0}
+    real = E._label_from_map
+
+    def fake(mol_a, mol_b, amap):
+        calls['n'] += 1
+        # Same positive atom both times; deletions differ and are NOT symmetry images
+        # (atom 0 is the carbonyl oxygen, atom 4 a ring carbon, in O=C(O)c1ccccc1).
+        deleted = {0} if calls['n'] == 1 else {4}
+        return ({6}, deleted, set(), [])
+
+    monkeypatch.setattr(E, '_label_from_map', fake)
+    lab = derive_edit_region('c1ccccc1C(=O)O', 'c1ccc(Cl)cc1C(=O)O')
+    assert calls['n'] >= 2, 'the fixture needs at least two candidate maps to disagree'
+    assert lab.scored is False
+    assert lab.unscored_reason == 'ambiguous_map'
+    assert lab.negative == frozenset(), 'an unvetted map family must not produce negatives'
+    assert any('non-equivalently' in n for n in lab.notes)
+    monkeypatch.setattr(E, '_label_from_map', real)
+
+
+def test_symmetry_equivalent_deletions_still_pass_the_gate(monkeypatch):
+    """The counterpart: deletions that differ but share a canonical rank ARE symmetry
+    images, and must still be scored rather than thrown away by the stricter gate."""
+    calls = {'n': 0}
+
+    def fake(mol_a, mol_b, amap):
+        calls['n'] += 1
+        # Atoms 5 and 7 are the two meta carbons of O=C(O)c1ccccc1: same rank.
+        return ({6}, {5} if calls['n'] == 1 else {7}, set(), [])
+
+    monkeypatch.setattr(E, '_label_from_map', fake)
+    lab = derive_edit_region('c1ccccc1C(=O)O', 'c1ccc(Cl)cc1C(=O)O')
+    assert lab.scored is True, lab.unscored_reason
+    assert lab.positive == frozenset({6})
+    assert {5, 7} <= lab.masked, 'the disagreeing deletions stay masked'
+    assert not (set().union(*lab.equivalence_classes) & {5, 7}) \
+        if lab.equivalence_classes else True, (
+        'deletion-derived ambiguity must not enter equivalence_classes')
