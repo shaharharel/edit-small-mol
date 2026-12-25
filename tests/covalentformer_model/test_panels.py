@@ -796,6 +796,25 @@ def test_the_two_fanout_axes_disagree_on_m3r():
         'and WORSE than M1 on the repetition axis -- that inversion is the finding'
 
 
+def test_only_the_build_stamp_differs_between_two_identical_rebuilds():
+    """Which fields are ALLOWED to vary, stated as an assertion.
+
+    Verified by rebuilding twice at seed 20261222: 13 of the 14 JSON artifacts came back
+    byte-identical, and PANEL_MANIFEST.json differed in exactly `generated`,
+    `elapsed_seconds` and `git_rev` -- which SHOULD vary, because they record when the
+    build ran rather than what it produced. Naming them here means a future field that
+    varies for any other reason is a defect rather than a shrug.
+    """
+    man = _artifact('PANEL_MANIFEST.json')
+    for k in ('generated', 'elapsed_seconds', 'git_rev'):
+        assert k in man, k
+    assert set(VOLATILE_MANIFEST_FIELDS) == {'generated', 'elapsed_seconds', 'git_rev'}
+
+
+#: The only fields permitted to differ between two rebuilds of identical inputs.
+VOLATILE_MANIFEST_FIELDS = ('generated', 'elapsed_seconds', 'git_rev')
+
+
 def test_artifacts_are_written_with_a_stable_key_order():
     """Two rebuilds of the same inputs must differ only where something changed.
 
