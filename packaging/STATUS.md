@@ -1725,3 +1725,43 @@ candidates; the second produces a finding.**
 Nothing to patch in the four. The `slots` ruling stands separately: the field is accepted on
 condition it comes from the scheduler's own accounting and not from the manifest, it does NOT go
 into the in-flight stream, and the four legacy streams stay skipped with the reason recorded.
+
+## The budget-exposure analysis is pre-registered, and the pre-registration is verifiable
+
+The interpretation of every outcome of the per-arm truncation-overlap analysis was fixed in code
+before the data that decides it existed. Checked rather than taken on trust:
+
+```
+prereg commit  c1aea3c  2026-12-25 13:37:49 UTC
+               "A pre-registration enforced by memory is not enforced"
+               src/covalentformer_eval/baselines/budget_exposure.py  RELATION_POLICY
+live stream    /mnt/bescratch/covf_m0/m0_attempts.jsonl  1,750 rows at 13:38:14 UTC
+               (of 2,400; 34 of 48 queries)
+```
+
+**The stronger statement is not the timestamp.** The relation is a property of the overlap between
+**two arms' exposed query sets**, and at commit time **the second arm did not exist** — arm M0 had
+only just been made runnable, so M0-Y and M0-HSY had produced no attempts at all. The relation was
+therefore not merely unobserved but unobservable, by anyone, in principle.
+
+**What the policy fixes**, with three of the four relations refusing the excluded-subset secondary
+rather than discouraging it:
+
+| relation | ships |
+|---|---|
+| `identical` | primary only — a secondary that cannot differ reads as a hedge |
+| `nested` | both, plus the set difference by id as the budget-attributable exposure |
+| `crossing` | primary, both subsets, and **not separable** — excluding the union over-corrects against the arm with the smaller subset, excluding the intersection under-corrects |
+| `disjoint` | the strongest form of crossing, said plainly rather than corrected |
+
+**`crossing` is the reason this had to be written in advance.** It is the only outcome that licenses
+no clean secondary, so it is the one where a reader of the data would be tempted to pick whichever
+exclusion makes the comparison legible — **the parser-tuning move performed on the analysis instead
+of the code.** The baseline owner's enforcement goes further than the ruling: an unrecognised
+relation **raises** rather than defaulting to the conservative branch, because *a typo silently
+taking the safe branch is how a policy stops being checked.*
+
+**And their addition to the ruling closed a hole in it.** I specified the exclusion and said nothing
+about what to check in the excluded set; they report **the hit count among excluded queries**, so
+dropping them cannot hide a success. An exclusion that reports nothing about what it excluded is the
+coverage defect pointed at a subset.
