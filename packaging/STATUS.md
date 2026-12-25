@@ -879,6 +879,35 @@ because a guard against "the fix is not reached" is worthless until it has been 
 when the fix is not reached. That is the planted-failure rule below, arrived at independently
 from the other direction.
 
+### An absent comparison impersonating a shipped finding
+
+`prefix_stability` is a **claimed proof** in this package, and `stable: False` is a finding
+shipped on purpose: the M3 chain is not prefix-stable across a change of `n_plans`. **Two
+empty streams also returned `False`** — conservative, and right not to claim stability, but
+it collapsed into **the same value as the real finding**. The mirror of the gate metric one
+desk over: that one fabricated a failure *of the model*, this one could fabricate a *finding
+about the architecture*.
+
+Now `stable: None` with `comparable: False` and a verdict stating this is the absence of a
+comparison rather than evidence of instability. It fires when **either side is short of `k`**,
+not only when empty — *ten rows against one is as uncomparable as ten against none*, which is
+the case a fix handling only the empty set would have missed.
+
+### What the six instances do and do not show
+
+**All six were in code written the same day**, under pressure, by two people handing each
+other a sharpened version of one idea. A suite catches regressions in **settled** code and
+none of this was settled, so "none was found by a passing test suite" is true and the
+inference from it must stay narrow: **the cross-check found defects in new code faster than
+either owner could alone.** That is a claim about velocity and independence. The stronger
+version argues for writing fewer tests, which is wrong.
+
+**The sharper characterisation is that every one of the six was a presentation defect —
+arithmetically correct, semantically wrong. Not one was a calculation error.** A `0.0` that
+should have been `None`, a `False` that should have been "not comparable", a count labelled as
+a statement. Tests check calculations well and presentation badly, which is why they were
+quiet, and why **every fix was a sentence in the artifact rather than a changed number**.
+
 ### The rule this session actually earned
 
 Two reviewers agreed that a check was too narrow, and widening it deleted the only check
