@@ -20,6 +20,64 @@ vp = importlib.util.module_from_spec(_spec)
 sys.modules['verify_package'] = vp
 _spec.loader.exec_module(vp)
 
+@pytest.fixture(autouse=True)
+def _restore_import_state():
+    """verify_package MUTATES sys.path, and the mutation outlived the test that caused it.
+
+    It inserts the package's `src` on sys.path and removes `code_root` again in a finally block
+    (lines ~199-243). Both leak into the rest of the pytest process, and the removal is the
+    damaging half: a module already imported as `src.covalentformer_eval.*` can no longer resolve
+    its own parent package, so `from .maxtan import ...` dies with "No module named
+    'src.covalentformer_eval'".
+
+    MEASURED, and it is nobody's new bug: 53 evaluator tests fail when this suite runs first in
+    the same process, 0 when either suite runs alone, and the behaviour is identical before the
+    stream-of-record check was added. It had simply never been triggered, because nothing ran
+    `tests/packaging` and `tests/covalentformer_eval` together -- which is also why my own earlier
+    "1,448 passed" counts were a narrower selection than they sounded.
+
+    Fixed here rather than in verify_package: the path mutation is how that tool loads the code it
+    is verifying, and is correct in its own process. What is wrong is letting a test leave it
+    behind.
+    """
+    repo = os.path.abspath(os.path.join(_HERE, '..', '..'))
+    path_before = list(sys.path)
+    modules_before = set(sys.modules)
+    try:
+        yield
+    finally:
+        sys.path[:] = path_before
+        # AND evict any `src` package that was imported FROM A FIXTURE DIRECTORY. That is the
+        # actual poison, located by printing sys.modules rather than by reasoning about it after
+        # two wrong guesses: a test here builds a fake package tree under tmp_path containing its
+        # own src/__init__.py and imports it, so sys.modules['src'] becomes
+        #   .../pytest-928/test_a_package_needing_the_rep0/pkg/src/__init__.py
+        # and every later `from src.covalentformer_eval import ...` resolves against a temporary
+        # directory that holds no such subpackage. Restoring sys.path cannot repair that, because
+        # an entry already in sys.modules is never looked up on the path again.
+        #
+        # Scoped by FILE LOCATION, not by name: the repo's own `src` must survive untouched, and
+        # only a copy living outside the repo is evicted.
+        for name in [n for n in sys.modules
+                     if n == 'src' or n.startswith('src.')]:
+            mod = sys.modules.get(name)
+            f = getattr(mod, '__file__', None) or ''
+            if f and not os.path.abspath(f).startswith(repo + os.sep):
+                sys.modules.pop(name, None)
+        # AND the duplicate SPELLING. verify_package puts the package's own `src` directory on
+        # sys.path, so the repo's modules get a second identity as top-level
+        # `covalentformer_eval.*` beside the `src.covalentformer_eval.*` the test suite imports.
+        # Two module objects for one file means two distinct exception CLASSES, and a later
+        # `pytest.raises(src....ReferenceIntegrityError)` does not catch the one raised by the
+        # other copy -- it reports DID NOT RAISE while the code under test raised correctly.
+        #
+        # Only entries this test introduced are evicted; anything imported before it is left
+        # alone, so a suite that legitimately uses the top-level spelling keeps working.
+        for name in sorted(set(sys.modules) - modules_before, reverse=True):
+            if name.split('.')[0] in ('covalentformer_eval', 'covalentformer_model'):
+                sys.modules.pop(name, None)
+
+
 PARENT = 'c1ccccc1'
 HIT = 'c1ccc(Cl)cc1'          # a reference product, spelled canonically below
 MISS = 'CCO'
