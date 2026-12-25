@@ -337,7 +337,32 @@ matters more than the number.
   that tested our budget.**
 
   The pre-flight is kept anyway — M3-R alone at K=5, reading `plans_truncated` — because gold
-  is a floor and not a ceiling for what a model emits.
+  is a floor and not a ceiling for what a model emits. It **aborts** rather than warns: a
+  warning a human has to notice is not a gate. Proven on CPU, where a randomly-initialised
+  stand-in never emits EOS, so all 24 attempts hit the cap and the block reported
+  `slots_spent_by_truncated_plans: 240` with the instruction attached — **that is the
+  machinery proven, not a measurement of ChemDFM.**
+
+  **The same defect, mirrored, was then found in the fix.** `M0-HSY` is the frozen control
+  but it runs the **M2 task** — hypothesis, strategy and product in one completion. A budget
+  keyed on the *method* gave M2 384 and left `M0-HSY` on 192, **truncating the control while
+  the arm it is compared against ran with room**. The budget is therefore keyed on the
+  **task**, a test asserts every method on a task shares that task's budget, and the recorded
+  reason is keyed on the task too, so **a control and its arm hash identically** — matched
+  arms must differ by their *prompt*, not by how they were decoded. Three decoding
+  fingerprints across eight methods, one per task. Separately, the chain had been passing one
+  profile to both stages, so the planner would have run at the generator's 192 — the case
+  where the cost is ten slots rather than one.
+
+  **The gate's verdict is a RATE, not a nonzero count.** Corpus maxima (527 for M1/M3-M, 607
+  for M2) sit far above their p99s, so even at 384 a handful of long rows truncate on a real
+  run. That is expected tail behaviour. Stated as a bare nonzero check, the abort would fire
+  on three rows in four thousand and send a finished run back to the GPU for nothing. The
+  threshold is **per task, not pooled** — M2's 8.1% against M1's 0.5% would otherwise average
+  into a single meaningless figure — and it differs by panel: **above ~1% on a corpus-scale
+  run**, and **any truncation at all on the 12-record gate panel**, where gold maxes at 71
+  tokens against a 256 cap and so a single truncation is a genuine anomaly rather than a
+  tail.
 
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
