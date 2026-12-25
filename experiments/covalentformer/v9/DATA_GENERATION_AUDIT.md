@@ -8149,3 +8149,111 @@ guard**: I had placed `hypothesis` and `strategy` in the panel's `inputs`, and t
 both tasks — M2 is supposed to *generate* them. The guard refused the file rather than dropping the
 fields, which is the behaviour that makes it a boundary rather than a filter: *a gold field in an
 input file is one careless line away from a prompt.* It caught me, not a hypothetical someone.
+
+### Finding 8 — Removing the prompt's self-contradiction changed M1 by exactly nothing
+
+**Motivation.** Finding 7 showed M1 emitting 0/10 tags under `contract_v1`. The instruction still
+ended *"Answer with the product only"* while the contract block beside it required
+`<product>…</product>`: the prompt contained two contradictory instructions and the model obeyed
+the more direct one. `contract_v2` removes the contradiction from all ten task instructions, so the
+derived format block is the single statement of how to answer.
+
+**Method.** The same two non-benchmark queries, 5 attempts each, frozen ChemDFM on A. Only the
+prompt differs between the two runs.
+
+| | `<product>` open | `</product>` close |
+|---|---|---|
+| v1 M1 | 0/10 | 0/10 |
+| **v2 M1** | **0/10** | **0/10** |
+| v1 M2 | 10/10 | 2/10 |
+| **v2 M2** | **10/10** | **0/10** |
+
+**Result and interpretation.** **The contradiction was a real defect and was not the cause.** M1
+emits the identical bare SMILES with the contract as the only formatting instruction present.
+**A frozen ChemDFM does not follow an explicit output contract even when nothing argues against
+it** — measured on the format axis, with the format supplied, across two prompt versions. This is
+a controlled comparison rather than a single observation, and it is the honest frozen-control
+result: not "the model cannot design", but "the model cannot adopt an unstated-then-stated output
+contract without training".
+
+M2 is unchanged: **opening tags 30/30 across all three fields**, closing unreliable, nothing
+truncated. The prior flag at `masking.py:44` about the tag/value tokenization boundary predicted
+the `</hustum>` and U+FFFD failures observed here; a prior flag that predicts an observed failure
+is evidence the flag was right.
+
+**Budget risk, closed with numbers.** Contract cost measured against the real tokenizer: **+40
+(M1) / +57 (M2) tokens**, against **1,628 / 1,400 tokens of headroom** to `max_len` 2048.
+Empirically `hit_token_limit` is **0/10 in both arms**, longest output 696 chars against a
+384-token budget. The contract is not what drives truncation at these lengths.
+
+**Three defects fixed alongside, each a different entry point of the same class.**
+1. **The parse-policy fallback.** `inference.py` defaulted M0-Y and M0-HSY to `tags_anywhere` while
+   everything else got `strict_tags`. `STATUS.md` records this asymmetry as *"found and removed"*
+   and a test refuses any shipped **config** carrying a per-method policy — **the hardcoded
+   fallback was never touched**, so every run launched from CLI flags still got it. Measured effect
+   on the real M0-Y run: **0 of 2,300 under either policy, identical reason distributions**; the
+   bias ran in the frozen arm's favour and cannot have manufactured its zero. Deleted, with a test
+   on the fallback path specifically. *A fix verified at one entry point, with the guard written at
+   that same entry point, leaves every other path exactly as it was — and the artifact saying
+   "removed" is the part that makes it dangerous.*
+2. **The resolved config could not answer the audit.** Three times in one day: `k` absent (the
+   2,300 reconciliation had to read the output file) and the parse policy absent entirely (so
+   "identical primary parsing policy within a matched comparison" could not be checked
+   config-to-config as specified). It now records `k`, `budget_k`, `parse_policy_resolved`,
+   `output_contract_version` and **`flag_provenance`**, so `budget_k: 50` cannot read as a budget
+   someone chose when it is a default that governs nothing. The test asserts a reconciliation is
+   possible **from the config alone**.
+3. **A backend-operational gate**, refusing rather than writing. `--device-map auto` **exited 0 and
+   wrote a 19-second evidence file while every attempt failed** with `input_ids` on CPU against a
+   CUDA model. It deliberately does **not** key on parsed products: a gate that did scored a real
+   M0-Y run with **110 valid SMILES of 128 as zero-usable and read it as a dead backend**.
+   `generated_nothing` is fatal; **generated-but-unparseable is a contract finding, not a hardware
+   fault** — conflating them sends someone to debug CUDA.
+
+**Sampling diversity, checked before anything was scored and cleared.** A concern that K=50 might
+be one attempt repeated 50 times would have invalidated every Hit@50, diversity and yield number.
+Measured on the scored M0-Y run: **1,153 distinct `raw_text` across 2,300 attempts, mean 25.1
+distinct per query (median 26, range 9–49)**. Sampling varies; nothing is invalidated. The
+triggering observation — three byte-identical attempts in the smoke — was one query drawing 2
+distinct of 5, the low tail of that distribution: a real observation generalised from a sample of
+three. **The residual finding is that per-query redundancy is high and variable (~50% duplication
+on average), which belongs in diversity and unique-yield reporting so a low yield is not misread
+as a pipeline defect.**
+
+### Finding 9 — The 12 Mol2Mol hits are not explained by reference count, edit difficulty or scaffold familiarity
+
+**Method.** Per-query analysis of the E1Dev Mol2Mol stream (12 hits / 34 misses), CPU only.
+
+| axis | hits (12) | misses (34) | test |
+|---|---|---|---|
+| reference count | 5.5 | 6.7 | p = 0.445 two-sided |
+| edit difficulty (max parent–reference Tanimoto) | 0.756 | 0.712 | p = 0.254 one-sided |
+| scaffold in train | 1/12 (8.3%) | 3/34 (8.8%) | — |
+
+**Result.** A clean negative on all three. The Tanimoto medians differ in the predicted direction
+and the test does not support it, so it is **not** reported as a finding — the medians alone would
+have invited "hits are closer edits". **Reference count runs the wrong way**: hits have *fewer*
+references, so the 12 are not explained by more chances. Misses span 0.29–1.00 parent–reference
+similarity while hits sit in a 0.60–0.83 band, so there are misses whose reference is nearly
+identical to the parent.
+
+**The more useful number is a panel characteristic.** Only **4 of 46 E1Dev parents (8.7%)** carry a
+Murcko scaffold appearing anywhere in the train partition. The panel is largely out-of-scaffold
+relative to training. It is flat across hits and misses, so it describes the benchmark rather than
+explaining the result — and it should be stated wherever M1/M2 recovery is reported.
+
+**Pretraining overlap: UNKNOWN, recorded as unknown.** The Mol2Mol prior ships as weights; its
+training corpus is not distributed and we hold no copy, so whether an E1Dev parent or reference
+appeared in it cannot be determined from anything in this repository. **This is not a claim of no
+overlap** — the prior is trained on ChEMBL matched pairs and E1Dev comes from the medicinal
+chemistry literature, so overlap is plausible and unmeasured. Settling it needs the prior's
+training SMILES set, or a documented cutoff plus per-paper publication dates for every reference.
+
+**Limitation.** n = 12 hits. These tests can refuse a claim; they cannot establish absence of an
+effect, and a real effect of this size would need roughly an order of magnitude more hits to detect.
+
+**One defect caught by its own output.** The first run recovered **zero** reference SMILES, because
+`direct` holds SMILES strings and the extractor filtered on `isinstance(d, dict)`. It surfaced as a
+**null median rather than an error** and would have read as "no signal" from an empty join. The
+script now refuses to emit an analysis at zero recovery and prints the recovery count first — 295
+across 46 queries, matching the panel's 295 exactly — before any statistic is computed.
