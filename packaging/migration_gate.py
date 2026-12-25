@@ -35,7 +35,7 @@ import re
 import subprocess
 import sys
 
-ROSTER = ('evidence_untouched', 'path_literals_resolve')
+ROSTER = ('evidence_untouched', 'path_literals_resolve', 'no_orphan_heredocs')
 
 
 SNAP = None
@@ -148,6 +148,74 @@ def gate_path_literals_resolve(report):
                   'snapshot' % (len(missing), n))
 
 
+def gate_no_orphan_heredocs(report):
+    """No shell file may contain a line that is only a heredoc terminator.
+
+    The training owner's discriminator, and it is theirs because their first form was
+    wrong in the instructive way: `grep -c "PYEOF'$"` also counts the LEGITIMATE opener,
+    since `python - <<'PYEOF'` ends in exactly those characters, so it reported two stray
+    terminators in a file they had just repaired. A detector that counts the healthy case
+    alongside the sick one is the drifted-scope family arriving inside the tool built to
+    catch it. The discriminator is a line that is ONLY a terminator.
+
+    This gate exists because the migration is a 481-file text substitution and that is the
+    edit that leaves debris. `bash -n` passes over it -- the stray quote opens a shell
+    string that swallows the orphaned block -- so a parse check cannot stand in. Treating
+    it as a class rather than an instance is what found the second one: stage 2 carried
+    the same defect, with an old single-step report block the two-point rewrite had
+    replaced and never deleted.
+
+    LIMIT OF WHAT I VERIFIED, stated because the first version of this message claimed
+    more. It said 'bash -n cannot see these'. I planted two forms of the debris and
+    `bash -n` caught BOTH -- the stray quote left something unbalanced at EOF each time,
+    and I could not construct a case it passes over. So the added coverage over `bash -n`
+    rests on the training owner's measurement of their own file, where the quote opened a
+    string that downstream content closed, and NOT on any plant of mine. The gate is
+    worth having either way: it names the debris directly instead of reporting a syntax
+    error two lines later, and it still fires when a future edit does balance the quote.
+    But a gate asserting a comparison its own tests never made is the thing this file
+    exists to prevent.
+    """
+    files = [f for f in _run('git', 'ls-files').splitlines() if f.endswith('.sh')]
+    pat_open = re.compile(r"<<-?\s*'?([A-Za-z_][A-Za-z0-9_]*)'?")
+    orphans = []
+    for f in files:
+        try:
+            lines = open(os.path.join(REPO, f), encoding='utf-8').read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            continue
+        open_count = {}
+        for l in lines:
+            for tag in pat_open.findall(l):
+                open_count[tag] = open_count.get(tag, 0) + 1
+        seen = {}
+        for i, l in enumerate(lines, 1):
+            bare = l.strip()
+            # A line that is ONLY a terminator, with or without the stray quote that
+            # makes the debris invisible to bash -n.
+            m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)'?", bare)
+            if not m or not bare.isupper() and not bare.rstrip("'").isupper():
+                continue
+            tag = m.group(1)
+            if tag not in open_count:
+                continue
+            seen[tag] = seen.get(tag, 0) + 1
+            if seen[tag] > open_count[tag] or bare.endswith("'"):
+                orphans.append('%s:%d  %s' % (f, i, bare))
+    base = _baseline('no_orphan_heredocs')
+    if base is None:
+        return report('no_orphan_heredocs', 'OK',
+                      'snapshot: %d orphan terminator(s) across %d shell file(s)'
+                      % (len(orphans), len(files)), snapshot=sorted(orphans))
+    new = [o for o in orphans if o not in base]
+    if new:
+        return report('no_orphan_heredocs', 'FAIL',
+                      '%d orphan heredoc terminator(s) introduced' % len(new),
+                      examples=new[:10])
+    return report('no_orphan_heredocs', 'OK',
+                  '%d shell file(s), no orphan terminator introduced' % len(files))
+
+
 def main():
     global REPO, SNAP
     REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
@@ -170,6 +238,7 @@ def main():
 
     gate_evidence_untouched(report)
     gate_path_literals_resolve(report)
+    gate_no_orphan_heredocs(report)
 
     # Same discipline as the packaging verifier: a roster name with no verdict is a hole
     # in this gate, not a statement about the migration, so it fails rather than vanishes.
