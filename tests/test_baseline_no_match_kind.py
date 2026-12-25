@@ -330,3 +330,67 @@ def test_invalid_breakdown_attributes_truncation_to_us_not_the_method():
 
     # `ok` rows are never counted: the denominator is the budget, not the failures.
     assert invalid_breakdown([dict(status="ok")])["n_invalid"] == 0
+
+
+def test_identical_concentration_across_arms_is_not_a_confound():
+    """The distinction a concentration index cannot make.
+
+    Two arms truncating heavily on the SAME queries cannot have a budget difference carrying any
+    gap between them; two arms truncating mildly on DIFFERENT queries can. A concentration
+    summary reports the first as alarming and the second as benign, which is backwards.
+    """
+    from covalentformer_eval.baselines.budget_exposure import exposure_by_arm
+
+    def att(qid, truncated):
+        return {"query_id": qid, "hit_token_limit": truncated, "status": "invalid"}
+
+    # Heavily concentrated, IDENTICAL: not a confound.
+    same = exposure_by_arm({
+        "m1": [att("q1", True)] * 25 + [att("q2", False)] * 25,
+        "m2": [att("q1", True)] * 25 + [att("q2", False)] * 25,
+    })
+    assert same["pairwise"][0]["relation"] == "identical", same["pairwise"]
+    assert same["n_any_arm_affected"] == 1, same
+
+    # Mild, DIFFERENT queries: this is the confound.
+    cross = exposure_by_arm({
+        "m1": [att("q1", True), att("q2", False)],
+        "m2": [att("q1", False), att("q2", True)],
+    })
+    assert cross["pairwise"][0]["relation"] == "disjoint", cross["pairwise"]
+    assert cross["n_any_arm_affected"] == 2, cross
+
+    # Nested: the exposure difference IS the set difference, a number not an adjective.
+    nested = exposure_by_arm({
+        "m1": [att("q1", True), att("q2", True)],
+        "m2": [att("q1", True), att("q2", False)],
+    })
+    p = nested["pairwise"][0]
+    assert p["relation"] == "nested", p
+    assert p["only_in_m1"] == ["q2"] and p["only_in_m2"] == [], p
+
+    # Partial overlap is NOT nested: no single exclusion makes the arms comparable.
+    crossing = exposure_by_arm({
+        "m1": [att("q1", True), att("q2", True), att("q3", False)],
+        "m2": [att("q1", True), att("q2", False), att("q3", True)],
+    })
+    assert crossing["pairwise"][0]["relation"] == "crossing", crossing["pairwise"]
+
+
+def test_the_excluded_hit_rate_never_ships_without_its_primary():
+    """Both denominators, or the secondary is just a shrunk one."""
+    from covalentformer_eval.baselines.budget_exposure import hits_excluding
+    hits = {"q1": True, "q2": False, "q3": True, "q4": False}
+    out = hits_excluding(hits, ["q2", "q4"])
+    assert out["primary"] == {"hits": 2, "n": 4,
+                              "what_it_answers": "is the method better"}
+    sec = out["secondary_excluding_budget_affected"]
+    assert sec["hits"] == 2 and sec["n"] == 2, sec
+    assert sec["excluded_ids"] == ["q2", "q4"], sec
+    # Hits among the EXCLUDED queries are reported, so dropping them cannot hide a success.
+    assert sec["hits_among_excluded"] == 0, sec
+    out2 = hits_excluding(hits, ["q1"])
+    assert out2["secondary_excluding_budget_affected"]["hits_among_excluded"] == 1, out2
+    # An id not in the set does not silently inflate the exclusion list.
+    assert hits_excluding(hits, ["nope"])["secondary_excluding_budget_affected"][
+        "excluded_ids"] == []

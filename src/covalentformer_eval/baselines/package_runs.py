@@ -1173,6 +1173,28 @@ def _blockers_md() -> str:
          "cost of the untracked generator, stated here rather than engineered into a pass. "
          "Streams produced after the field exists carry it; these two cannot.",
          "",
+         "## One query carries disproportionate decoding-budget exposure", "",
+         "**`q_b767ea9fd6243b09`** is flagged by id so it does not have to be rediscovered. "
+         "Measured on the frozen-ChemDFM stream at the 192-token budget: **43 of 50 attempts "
+         "invalid, and 25 of 50 hit the token ceiling**, against a stream-wide "
+         "`hit_token_limit` of 1.82%. Mean tokens 131 against 71.5 stream-wide, max at the 192 "
+         "ceiling, prompt 1,165 characters.",
+         "",
+         "So **24 of its 43 invalid attempts are truncation, which is ours and not the model's "
+         "chemistry.** Whether prompt length predicts exposure generally is NOT established by "
+         "one query and is measured on the full stream, not asserted here. If it does, this is "
+         "the first evidence; if it does not, it is an outlier that needed saying.",
+         "",
+         "**The reportable object is per-arm OVERLAP, not concentration.** Concentration says a "
+         "rate is lumpy; it cannot say whether the lumps explain a gap between arms. A perfectly "
+         "concentrated profile that is identical across arms confounds nothing, and a mild one "
+         "falling on different queries per arm confounds everything -- so the confound is "
+         "per-arm non-overlap, which a concentration index cannot see. "
+         "`baselines/budget_exposure.py` reports the affected subset per arm by id, the pairwise "
+         "relation (identical / nested / crossing / disjoint), and Hit@k with that subset "
+         "excluded as a **stated secondary with both denominators written out** -- never "
+         "substituting for the primary, and reporting how many hits sat among the excluded "
+         "queries so an exclusion cannot hide a success.", "",
          "## Slot reconciliation is permanently SKIPPED on these four streams", "",
          "`packaging/verify_package.py`'s `slots` check reports **SKIPPED** for every stream in "
          "this archive, because our prediction rows carry no `attempts_scheduled` field. Slot "
