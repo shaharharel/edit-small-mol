@@ -1427,3 +1427,62 @@ def test_the_counterion_list_has_exactly_one_copy():
     assert _COUNTERIONS is FORMULATION_FRAGMENTS, (
         "the model package must import the evaluator's list, not keep its own; the evaluator is "
         "the lower layer so the dependency runs that way")
+
+
+def test_every_corpus_counterion_resolves_by_identity_not_by_fallback():
+    """ASSERTING THAT SIZE AND IDENTITY DISAGREE WAS NECESSARY AND NOT SUFFICIENT.
+
+    My earlier test pinned that _largest_fragment and _principal_fragment disagree on a tartrate
+    salt. They did -- but the identity path never reached a verdict there: the vocabulary was
+    short by six species the data owner had enumerated FROM THE CORPUS, so the lookup recognised
+    neither fragment, concluded "several substantive" and FELL THROUGH to size, picking tartaric
+    acid. The assertion was satisfied while the behaviour was exactly what it was written to
+    prevent, which is this morning's "the instrument reports its own construction" arriving in
+    the test written to stop it.
+
+    An unmatched vocabulary entry fails OPEN into the size fallback, so a short list is silent.
+    What has to be pinned is the BASIS: a species the corpus actually contains must resolve as
+    sole_substantive_fragment. `largest_of_several_substantive` on a plain salt means the
+    vocabulary is short, and nothing failed when it was.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _principal_fragment
+    from covalentformer_model.data import panels
+
+    drug = "CCOc1ccc(C(=O)NCCN)cc1"
+    species = set(panels.EXTRA_COUNTERIONS)
+    # The stereo form is the one the corpus writes; the list carried only the flat form, which
+    # canonicalises differently, so this entry is the regression that started it.
+    species.add("O=C(O)[C@H](O)[C@@H](O)C(=O)O")
+    assert species, "no corpus species to check"
+
+    fell_through = []
+    for smi in sorted(species):
+        mol = Chem.MolFromSmiles(f"{smi}.{drug}")
+        if mol is None:
+            continue
+        frag, basis = _principal_fragment(mol)
+        if basis != "sole_substantive_fragment" or Chem.MolToSmiles(frag) != Chem.MolToSmiles(
+                Chem.MolFromSmiles(drug)):
+            fell_through.append((smi, basis, Chem.MolToSmiles(frag)))
+    assert not fell_through, (
+        "these corpus species are not in the evaluator's vocabulary, so the identity rule "
+        f"silently deferred to size: {fell_through}")
+
+
+def test_the_two_counterion_vocabularies_do_not_disagree():
+    """Two lists make 'checkable against an external reference' ambiguous about WHICH list."""
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    from covalentformer_model.data import panels
+
+    unknown = []
+    for smi in panels.EXTRA_COUNTERIONS:
+        m = Chem.MolFromSmiles(smi, sanitize=False)
+        if m is not None and not _is_formulation_fragment(m):
+            unknown.append(smi)
+    assert not unknown, (
+        f"panels knows these and the evaluator does not: {unknown}. Neither list alone is "
+        "complete -- the evaluator carries the base salts panels gets from RDKit, and panels "
+        "carries species enumerated from the corpus -- so the union is required, in the "
+        "evaluator, with panels importing it.")

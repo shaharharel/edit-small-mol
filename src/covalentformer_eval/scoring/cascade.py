@@ -205,12 +205,26 @@ OC(=O)C(O)C(O)C(=O)O O=C(O)C(O)C(O)C(=O)O
 OC(=O)C(=O)O O=C(O)C(=O)O
 OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O
 [Ca+2] [Mg+2] [Zn+2] [Ca++] [Mg++]
+Cc1ccc(S(=O)(=O)O)cc1 NS(=O)(=O)O O=S(O)O CCOC(C)=O O=C(O)/C=C/C(=O)O
 """.split())
 
 
 def _is_formulation_fragment(frag: Chem.Mol) -> bool:
+    """Membership is STEREO-BLIND, and that was not a refinement -- it was the live defect.
+
+    This list already held tartaric acid as the flat "OC(=O)C(O)C(O)C(=O)O". The corpus writes it
+    with stereocentres, "O=C(O)[C@H](O)[C@@H](O)C(=O)O", which canonicalises to a different
+    string -- so the entry never matched, the lookup recognised NEITHER fragment of a tartrate
+    salt, concluded "several substantive" and fell through to size, picking tartaric acid at 10
+    heavy atoms. The exact failure the identity rule was written to remove, surviving it on the
+    very molecule used to demonstrate it, because an unmatched entry fails OPEN into the fallback.
+
+    L- and D-tartaric acid are both tartaric acid for this purpose, so the key is built without
+    stereochemistry and a counterion matches however the record happens to write it.
+    """
     try:
-        return Chem.MolToSmiles(frag) in _FORMULATION_KEYS
+        return (Chem.MolToSmiles(frag, isomericSmiles=False) in _FORMULATION_KEYS
+                or Chem.MolToSmiles(frag) in _FORMULATION_KEYS)
     except Exception:                                          # noqa: BLE001
         return False
 
@@ -223,9 +237,19 @@ def _canon_or_none(smi: str) -> Optional[str]:
         return None
 
 
-#: Canonicalised once so membership does not depend on how the list above was typed.
+def _canon_flat(smi: str):
+    m = Chem.MolFromSmiles(smi, sanitize=False)
+    try:
+        return Chem.MolToSmiles(m, isomericSmiles=False) if m is not None else None
+    except Exception:                                          # noqa: BLE001
+        return None
+
+
+#: Canonicalised once, with AND without stereochemistry, so membership depends neither on how the
+#: list above was typed nor on how a record writes the species. See _is_formulation_fragment.
 _FORMULATION_KEYS = frozenset(
-    k for k in (_canon_or_none(s) for s in FORMULATION_FRAGMENTS) if k)
+    k for k in ([_canon_or_none(s) for s in FORMULATION_FRAGMENTS]
+                + [_canon_flat(s) for s in FORMULATION_FRAGMENTS]) if k)
 
 
 def _principal_fragment(mol: Chem.Mol):
