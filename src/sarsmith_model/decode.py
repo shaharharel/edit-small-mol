@@ -169,6 +169,33 @@ def parse_completion(text: Optional[str], expected: Sequence[str], *,
             f"parse policy must be one of {PARSE_POLICIES}, got {policy!r}. The policy changes "
             "which outputs count as failures and is recorded with every run; defaulting it would "
             "let two runs under two rules be compared as one.")
+    # A STRING IS A PERFECTLY GOOD Sequence[str], AND IT ITERATES AS CHARACTERS.
+    #
+    # The type hint is satisfied, no checker complains, and `parse_completion(text, 'M2')` parses
+    # against the fields 'M' and '2'. The baselines owner hit it: every attempt returned the same
+    # error, 50/50 under both policies -- clean, plausible, fabricated, and one message from being
+    # reported as a finding about the model rather than about the call. A positive control caught
+    # it only because the control returned the SAME error, which it could not legitimately do.
+    #
+    # Raised rather than warned, on their and the training owner's argument: a silently-wrong
+    # parse that returns a tidy uniform result is strictly worse than a crash, and a warning in a
+    # 2,300-attempt log is not seen. Every caller on the surface was audited clean, so this guards
+    # against recurrence rather than fixing a live defect.
+    if isinstance(expected, (str, bytes)):
+        raise ParsePolicyError(
+            f"expected must be a SEQUENCE of field names, not {type(expected).__name__}: "
+            f"{expected!r} iterates as {list(expected)!r} and would parse against single "
+            "characters, returning a uniform result that reads as a model failure.")
+    expected = tuple(expected)
+    # AND AN EMPTY `expected` IS THE WORSE CASE, found while testing the one above: it returns
+    # ok=True for ANY text, because nothing was required and so nothing was missing. A parse that
+    # examined nothing reporting success is the vacuous pass this codebase has spent the day
+    # hunting. No task or method declares empty expected fields, so nothing legitimate is refused.
+    if not expected:
+        raise ParsePolicyError(
+            "expected is empty, so every completion would parse as ok having been checked "
+            "against nothing. A parse with no required field is not a lenient parse, it is a "
+            "vacuous one.")
     unknown = [f for f in expected if f not in TAGS]
     if unknown:
         raise ParsePolicyError(f"no marker is defined for field(s) {unknown}")

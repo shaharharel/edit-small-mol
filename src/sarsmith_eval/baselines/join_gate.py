@@ -92,6 +92,33 @@ def assert_join_is_sound(prediction_rows: Iterable[Mapping],
     It stays SILENT on a genuine zero -- one with no same-query match to explain away -- because
     a gate that fires on every zero is a gate that gets read past on the one that matters.
     """
+    # VACUOUS-PASS GUARD. Before this, all three empty cases PASSED, including the one this gate
+    # exists to catch: predictions present, NO references loaded, 0 hits. With no references
+    # there are no matches, so the "same-query matches coexist with Hit@k == 0" condition can
+    # never fire -- A REFERENCE SET THAT FAILED TO LOAD IS INDISTINGUISHABLE FROM ONE WITH NO
+    # MATCHES, and the gate reports soundness either way.
+    #
+    # That is the null `parent_key` defect wearing a different hat. There, every reference filed
+    # under a null key and Mol2Mol scored 0/46 instead of 12/46. Had the load returned EMPTY
+    # instead of null-keyed, this gate would have waved it through.
+    #
+    # A gate whose check cannot fail on absent input is not a weaker gate; it is a gate that
+    # reports success for the worst case it was built to detect.
+    _pr = list(prediction_rows)
+    _xr = list(pair_rows)
+    if not _xr:
+        raise ReferenceJoinError(
+            "%s: the reference side of the join is EMPTY (%d prediction rows, 0 reference rows). "
+            "A join against no references cannot be sound -- it is absent, not clean. Every "
+            "downstream Hit@k would be 0 and would read as a model that recovered nothing. "
+            "Print the reference load's row count and match rate before trusting any score."
+            % (label or "join", len(_pr)))
+    if not _pr:
+        raise ReferenceJoinError(
+            "%s: there are NO prediction rows (0 predictions, %d reference rows). A stream that "
+            "generated nothing scores 0 for reasons that have nothing to do with the model."
+            % (label or "join", len(_xr)))
+    prediction_rows, pair_rows = _pr, _xr
     rows = list(prediction_rows)
     assert_no_null_parent_key(pair_rows)
     m = same_and_cross_query_matches(rows, pair_rows, key_field=key_field)

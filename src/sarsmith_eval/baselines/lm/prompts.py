@@ -275,6 +275,20 @@ def assert_prompt_clean(prompt: str, forbidden_substrings: Sequence[str] = ()) -
     free-text field and a product SMILES pasted into one would pass every key check on its way to
     the model. Callers pass the reference products for the query's paper.
     """
+    # AN EMPTY PROMPT IS TRIVIALLY CLEAN, and that is the problem. Every loop below iterates
+    # nothing, so the function reports a clean prompt for a prompt that does not exist. A prompt
+    # is at minimum the parent SMILES, so empty means construction failed -- and the model would
+    # then generate from nothing, score 0, and read as a model failure rather than a harness one.
+    #
+    # This is the reachability rule: the instrument must have a failing branch reachable from the
+    # data it is handed. On empty input every branch here is unreachable.
+    if not (prompt or "").strip():
+        raise LeakageRefusal(
+            "the rendered prompt is EMPTY, so every cleanliness check below examined nothing and "
+            "would report it clean. A prompt is at minimum the parent SMILES; empty means prompt "
+            "construction failed upstream. Generating from an empty prompt scores 0 and reads as "
+            "a model result.")
+
     low = prompt.lower()
     for s in forbidden_substrings:
         if s and str(s).strip() and str(s) in prompt:

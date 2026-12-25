@@ -53,6 +53,29 @@ class MaxTanResult:
         return not self.na
 
 
+
+def _refuse_a_bare_string(references, *, param: str = "references"):
+    """A `str` satisfies `Iterable[str]`, so a single SMILES passed bare iterates as CHARACTERS.
+
+    MEASURED, not hypothetical. `max_tanimoto_at_k(stream, references=REF, k=1)` returns **0.0**
+    where `references=[REF]` returns **1.0** on the same data: a perfect match reads as a total
+    miss. Nothing raises, nothing warns, and the result is a SCORING NUMBER -- plausible,
+    publishable and wrong, with the same signature as a genuine zero.
+
+    That is strictly worse than the `parse_completion(text, 'M2')` case that motivated this, where
+    a bad call at least produced an error eventually. Here it produces a number, and a zero on this
+    axis is exactly what a real failure looks like.
+
+    Every current caller passes a list or `sorted(...)`. This exists so the next one cannot do it
+    silently -- the type hint is satisfied and no checker complains.
+    """
+    if isinstance(references, str):
+        raise TypeError(
+            "%s must be a SEQUENCE of SMILES, not a single string: %r would iterate as %r and be "
+            "scored against individual characters, returning a plausible 0.0 instead of raising. "
+            "Pass [%r]." % (param, references, list(references)[:6], references))
+
+
 def max_tan_at_k(
     stream: AttemptStream,
     references: Iterable[str],
@@ -60,6 +83,7 @@ def max_tan_at_k(
     reference_ids: Optional[Sequence[str]] = None,
 ) -> MaxTanResult:
     """MaxTan for one query at budget K, with the winning pair and its provenance."""
+    _refuse_a_bare_string(references)
     u_k, *_ = unique_non_parent(stream, k)
     refs = [r for r in references if r]
     ref_ids = list(reference_ids) if reference_ids is not None else list(refs)
@@ -167,6 +191,7 @@ def parent_baseline_maxtan(
     Copying the parent cannot score as a hit, but this says how close doing nothing already gets,
     which is the baseline any MaxTan gain is measured against.
     """
+    _refuse_a_bare_string(references)
     refs = [r for r in references if r]
     if not refs:
         return None
