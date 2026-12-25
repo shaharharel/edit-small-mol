@@ -1839,3 +1839,32 @@ Their check for my coarse-skip defect used `grep -rn`, which **prints the file p
 `experiments/covalentformer/…` — so every hit matched on the path, not the content. Nine hits,
 annotated "none above = clean" in the same breath. `grep -rh` gives 0. After the self-matching
 `pgrep` and the self-matching `PYEOF'` audit, **the corpus was the filename this time.**
+
+## 2026-12-25 — the same word boundary that protected one name blocked eight others
+
+`\bCovalentFormer\b` does not match `CovalentFormer_code_review_v3`, because `_` is a word
+character. **That boundary is why `~/Downloads/covalentformer_labelling_task` survived the rename
+intact — a real directory, 37 references — and it is also why the review-package names the order
+explicitly requires to change did not.** One mechanism, protecting evidence in one direction and
+silently refusing an instruction in the other, with nothing in the dry run distinguishing them.
+
+Eight names were blocked. Five are **already-delivered zips** sitting in `~/Downloads`, so every
+reference to one records what was sent and must not move. The names that are **future output** live
+in exactly two places, both of which write archives:
+
+```
+packaging/stage_archives.sh                    9 occurrences
+src/sarsmith_eval/baselines/package_runs.py    2 occurrences
+
+CovalentFormer_code_review_v3     -> SARsmith_code_review_v4
+CovalentFormer_model_runs_v1      -> SARsmith_model_runs_v2
+CovalentFormer_baseline_runs_v3   -> SARsmith_baseline_runs_v4
+```
+
+**Versions bump rather than carry over.** The post-migration content differs from the zip already in
+the user's hands, and distinct content must not share a version number with a delivered artifact —
+the same rule that keeps `data/` unrenamed.
+
+The distinction that decided each case is not the brand and not the spelling: **does this string name
+something that already happened, or something we are about to produce?** A delivered zip, a Downloads
+directory and a `command.txt` are all the first. An output filename in a build script is the second.

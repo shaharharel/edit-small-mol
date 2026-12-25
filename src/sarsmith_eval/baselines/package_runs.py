@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Build deliverable C -- CovalentFormer_baseline_runs_v3.zip -- and PROVE it stands alone.
+"""Build deliverable C -- SARsmith_baseline_runs_v4.zip -- and PROVE it stands alone.
 
 WHAT WENT WRONG LAST TIME, and what this module does about each of it.
 
@@ -12,10 +12,10 @@ WHAT WENT WRONG LAST TIME, and what this module does about each of it.
 2.  **No dependency closure.** Seven test modules failed collection in isolation. The cause is not
     a missing file list, it is that TWO IMPORT SPELLINGS coexist in this repository:
 
-        tests/test_baseline_*.py            import ``covalentformer_eval.*``   (needs src/ on path)
-        tests/covalentformer_eval/test_*.py import ``src.covalentformer_eval.*`` (needs the root)
+        tests/test_baseline_*.py            import ``sarsmith_eval.*``   (needs src/ on path)
+        tests/sarsmith_eval/test_*.py import ``src.sarsmith_eval.*`` (needs the root)
 
-    ``tests/covalentformer_eval/conftest.py`` already locates the root and puts BOTH spellings on
+    ``tests/sarsmith_eval/conftest.py`` already locates the root and puts BOTH spellings on
     ``sys.path``, but it only governs its own directory, and the previous archive flattened those
     files out of it. So this archive keeps the directory structure AND ships a top-level
     ``conftest.py`` doing the same location, which makes the archive work from any depth and
@@ -23,7 +23,7 @@ WHAT WENT WRONG LAST TIME, and what this module does about each of it.
     actually tested.
 
 3.  **An unrelated test was counted as evidence.** ``tests/test_baseline_integration.py`` is not a
-    CovalentFormer test. Its "baseline" is the SUBTRACTION BASELINE of the edit-effect paper --
+    SARsmith test. Its "baseline" is the SUBTRACTION BASELINE of the edit-effect paper --
     ``src.embedding.fingerprints`` and ``src.models.predictors.*`` -- a property-prediction control
     that has nothing to do with generative chemistry. It is shipped in its own ``optional/``
     tranche with its own four-file closure and its own runner, it is counted separately, and
@@ -70,21 +70,21 @@ BASELINE_TESTS = (
     "tests/test_probe_loop.py",
     "tests/test_sequence_adapters.py",
     "tests/test_structure_adapters.py",
-    "tests/covalentformer_eval/test_baseline_review_corrections.py",
-    "tests/covalentformer_eval/test_lm_adapters.py",
-    "tests/covalentformer_eval/test_multi_method_checkpoints.py",
-    "tests/covalentformer_eval/test_readiness_matrix.py",
-    "tests/covalentformer_eval/test_baseline_rules.py",
-    "tests/covalentformer_eval/test_baseline_vocabulary.py",
-    "tests/covalentformer_eval/test_lm_prediction_writers.py",
-    "tests/covalentformer_eval/test_predictions.py",
-    "tests/covalentformer_eval/test_cascade.py",
-    "tests/covalentformer_eval/test_maxtan.py",
-    "tests/covalentformer_eval/test_metrics.py",
-    "tests/covalentformer_eval/test_references.py",
-    "tests/covalentformer_eval/test_reference_isolation.py",
-    "tests/covalentformer_eval/test_report.py",
-    "tests/covalentformer_eval/test_generation.py",
+    "tests/sarsmith_eval/test_baseline_review_corrections.py",
+    "tests/sarsmith_eval/test_lm_adapters.py",
+    "tests/sarsmith_eval/test_multi_method_checkpoints.py",
+    "tests/sarsmith_eval/test_readiness_matrix.py",
+    "tests/sarsmith_eval/test_baseline_rules.py",
+    "tests/sarsmith_eval/test_baseline_vocabulary.py",
+    "tests/sarsmith_eval/test_lm_prediction_writers.py",
+    "tests/sarsmith_eval/test_predictions.py",
+    "tests/sarsmith_eval/test_cascade.py",
+    "tests/sarsmith_eval/test_maxtan.py",
+    "tests/sarsmith_eval/test_metrics.py",
+    "tests/sarsmith_eval/test_references.py",
+    "tests/sarsmith_eval/test_reference_isolation.py",
+    "tests/sarsmith_eval/test_report.py",
+    "tests/sarsmith_eval/test_generation.py",
 )
 
 #: The separately-scoped tranche. NOT evidence for any generative baseline. See the module
@@ -160,7 +160,7 @@ def import_closure(seeds: Sequence[str]) -> Tuple[List[str], Dict[str, List[str]
         seen.add(path)
         for mod in _local_imports(path):
             top = mod.split(".")[0]
-            if top in ("src", "covalentformer_eval", "covalentformer_model", "tests"):
+            if top in ("src", "sarsmith_eval", "sarsmith_model", "tests"):
                 resolved = _module_to_path(mod)
                 if resolved:
                     queue.append(resolved)
@@ -269,14 +269,14 @@ def _git(*args: str) -> str:
 
 TOP_CONFTEST = '''"""Make this package's tests importable from any depth and with no PYTHONPATH.
 
-The repository has two import spellings for the same code -- ``covalentformer_eval.*`` (installed
-layout) and ``src.covalentformer_eval.*`` (repository layout) -- and tests of both kinds are
-shipped here. ``tests/covalentformer_eval/conftest.py`` already resolves both, but only for its
+The repository has two import spellings for the same code -- ``sarsmith_eval.*`` (installed
+layout) and ``src.sarsmith_eval.*`` (repository layout) -- and tests of both kinds are
+shipped here. ``tests/sarsmith_eval/conftest.py`` already resolves both, but only for its
 own directory; a test sitting one level up got whichever spelling the invoking shell happened to
 support. That is why the previous archive needed ``PYTHONPATH=src`` on the command line, and why
 seven modules failed collection without it.
 
-The root is LOCATED by walking up for ``src/covalentformer_eval`` rather than assumed from a
+The root is LOCATED by walking up for ``src/sarsmith_eval`` rather than assumed from a
 fixed number of parents, because the repository and an unpacked archive sit at different depths
 and a hardcoded depth works in exactly one of them.
 """
@@ -289,9 +289,9 @@ from pathlib import Path
 def _package_root() -> Path:
     here = Path(__file__).resolve()
     for cand in [here.parent, *here.parents]:
-        if (cand / "src" / "covalentformer_eval").is_dir():
+        if (cand / "src" / "sarsmith_eval").is_dir():
             return cand
-    raise RuntimeError(f"cannot locate src/covalentformer_eval at or above {here}")
+    raise RuntimeError(f"cannot locate src/sarsmith_eval at or above {here}")
 
 
 ROOT = _package_root()
@@ -322,17 +322,17 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$HERE"
 PY="${PYTHON:-python3}"
-NET='tests/covalentformer_eval/test_lm_adapters.py'
+NET='tests/sarsmith_eval/test_lm_adapters.py'
 
 echo "=== resolved module paths (no PYTHONPATH is set) ==="
 env -u PYTHONPATH "$PY" - <<'EOF'
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path.cwd()))
 sys.path.insert(0, str(pathlib.Path.cwd() / "src"))
-import covalentformer_eval, covalentformer_eval.baselines.rules as r
-import covalentformer_eval.baselines.writers as w, covalentformer_eval.cli as c
-import covalentformer_eval.baselines.lm.adapters as la
-for m in (covalentformer_eval, r, w, c, la):
+import sarsmith_eval, sarsmith_eval.baselines.rules as r
+import sarsmith_eval.baselines.writers as w, sarsmith_eval.cli as c
+import sarsmith_eval.baselines.lm.adapters as la
+for m in (sarsmith_eval, r, w, c, la):
     print(f"  {m.__name__:52s} {m.__file__}")
 print(f"  sys.prefix                                           {sys.prefix}")
 print(f"  sys.path[:4]                                         {sys.path[:4]}")
@@ -369,7 +369,7 @@ PACKAGE_SCOPE_MD = '''# What is in this archive, and what each part is evidence 
 
 ## The boundary that was previously crossed
 
-`tests/test_baseline_integration.py` is **not a CovalentFormer test**. Its "baseline" is the
+`tests/test_baseline_integration.py` is **not a SARsmith test**. Its "baseline" is the
 **subtraction baseline of the edit-effect property-prediction paper**: predict a property for
 molecule A and for molecule B with a fingerprint model and subtract. It imports
 `src.embedding.fingerprints` and `src.models.predictors.*`, it is about regression on measured
@@ -465,7 +465,7 @@ Two independent reasons, either of which is sufficient:
 1. **Its generator was not reproducible.** The same seed and the same budget returned different
    molecules. Mol2Mol is also not prefix-stable across budgets -- measured: the first 4 of a k=8
    run is not a k=4 run -- so a prefix must never be obtained by re-running at a smaller k.
-2. **The evaluator that scored it cannot be identified.** `src/covalentformer_eval/` was untracked
+2. **The evaluator that scored it cannot be identified.** `src/sarsmith_eval/` was untracked
    at the time, so there is no commit to name. The archive's shipped streams all carry
    `evaluator_commit: bfdbd1ad7b0c57d67d31192625be0e3e84027a84`; that one cannot.
 
@@ -490,7 +490,7 @@ methods reports `no_match: 217 / 203` with no breakdown, and a flat `no_match` r
 coverage. For this stream it is 0% coverage and 100% our own applier rejecting products it had
 built. The reported validity and distinct-non-parent yield are depressed by our own salt-handling
 defect and must not be quoted as the rule baselines' chemistry. See
-`src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md`, Appendix D.
+`src/sarsmith_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md`, Appendix D.
 
 ## SCOPE CORRECTION — the findings document describes a different sample
 
@@ -688,12 +688,12 @@ def _checkpoint_of(preds_path: str, method: str) -> Optional[str]:
 # filename is not a claim.
 _G2T = [
  ("G01 replay the three scored streams exactly, do not regenerate them",
-  "covalentformer_eval.cli.run",
+  "sarsmith_eval.cli.run",
   "verify_baseline_runs.py verify --root . (check: scoring_replay_matches_shipped_report)",
   "PASS", "evidence/e2e_rules/report/report.json",
   "none -- report.md AND report.json came back byte-identical for both packages"),
  ("G02 Hit@50 of 10 / 8 / 4 on the 48 mode-A problems",
-  "covalentformer_eval.cli (T2 literature recovery)",
+  "sarsmith_eval.cli (T2 literature recovery)",
   "verify_baseline_runs.py verify --root .", "PASS",
   "evidence/e2e_mol2mol_v7/report/report.json",
   "COUNTS of 48, not rates; the mol2mol-over-frequent_edit margin is TWO PROBLEMS and is not a "
@@ -706,7 +706,7 @@ _G2T = [
  ("G04 distinguish a genuine absence of applicable transforms from a rejected application",
   "baselines.rules.Attempt.no_match_kind; writers._RAW_FIELDS",
   "tests/test_baseline_no_match_kind.py (9 tests)", "PASS",
-  "src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md",
+  "src/sarsmith_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md",
   "The split for the SHIPPED streams is a documented POST-HOC reconstruction: their raw log "
   "predates the fix and the streams were deliberately not regenerated. uncovered 0 / "
   "inconsistent 420 of 420, and reported validity 0.872 / 0.850 is depressed by our own salt bug"),
@@ -733,60 +733,60 @@ _G2T = [
   "CLAIMED -- 0 hits on 10 of 48 queries is a partial denominator, not a null"),
  ("G08 Qwen3 non-thinking: verify the exact chat-template flags",
   "baselines.lm.prompts.render(CHATML, enable_thinking=...)",
-  "tests/covalentformer_eval/test_lm_adapters.py (9 tests, 0 skipped)", "PASS",
-  "src/covalentformer_eval/baselines/lm/prompts.py",
+  "tests/sarsmith_eval/test_lm_adapters.py (9 tests, 0 skipped)", "PASS",
+  "src/sarsmith_eval/baselines/lm/prompts.py",
   "Verified BYTE- and TOKEN-identical to Qwen3-8B's own template at pinned revision b968826d in "
   "BOTH thinking modes. The GENERATION is unrun: 16.38 GB does not fit the V100"),
  ("G09 frozen ChemDFM as M0 and as a baseline",
   "baselines.lm.adapters.CHEMDFM_BASE", "(none -- never executed)", "BLOCKED",
-  "src/covalentformer_eval/baselines/READINESS.md",
+  "src/sarsmith_eval/baselines/READINESS.md",
   "29.54 GB; needs A100-B, which belongs to the training owner and was not contended for. "
   "A100-A is cofolding and must not be touched"),
  ("G10 PROBE against the real intended backend with budgeted tool calls",
   "baselines.lm.adapters.ProbeAdapter", "tests/test_probe_loop.py (interface only)", "BLOCKED",
-  "src/covalentformer_eval/baselines/READINESS.md",
+  "src/sarsmith_eval/baselines/READINESS.md",
   "Needs a served OpenAI-compatible endpoint; intended model is 16.38 GB against 15.77 GiB "
   "usable. verified_against is empty and a test asserts it STAYS empty, so a green stub suite "
   "cannot quietly become a claim"),
  ("G11 separate MolOpt single-turn from genuinely agentic MolAct",
   "baselines.lm.adapters.MOLOPT_SINGLE_TURN / molact_agentic",
-  "tests/covalentformer_eval/test_lm_adapters.py", "PARTIAL",
+  "tests/sarsmith_eval/test_lm_adapters.py", "PARTIAL",
   "RETRACTIONS.md",
   "The IDENTITIES are separated and the bare id `molact` is refused by name. Whether "
   "molact_agentic reproduces the published workflow is UNVERIFIED and is reported as "
   "unverified; a scripted single-turn backend is never promoted as agentic"),
  ("G12 Delete and Diffleop on real compatible assets",
   "baselines.adapters (structure adapters)", "tests/test_structure_adapters.py", "BLOCKED",
-  "src/covalentformer_eval/baselines/READINESS.md",
+  "src/sarsmith_eval/baselines/READINESS.md",
   "Weights present and hash-verified and the interface is tested on CPU, but neither checkpoint "
   "has been LOADED -- deliberately: a .pt is a pickle and loading it executes code"),
  ("G13 incremental CLM",
   "baselines.lm.adapters (incremental_clm)", "(none -- not applicable)", "NOT_RUN",
-  "src/covalentformer_eval/baselines/READINESS.md",
+  "src/sarsmith_eval/baselines/READINESS.md",
   "UNSUPPORTED, not blocked: it is history-dependent, so a single-shot Hit@K over independent "
   "queries is not a defined quantity for it. ELIGIBILITY ONLY, no training this sprint. Held "
   "OUT of the denominator and never counted as a miss"),
  ("G14 a per-method readiness matrix that says what may be USED, not only what runs",
   "baselines.readiness.SCIENTIFIC_READINESS",
-  "tests/covalentformer_eval/test_readiness_matrix.py (12 tests)", "PASS",
-  "src/covalentformer_eval/baselines/READINESS.json",
+  "tests/sarsmith_eval/test_readiness_matrix.py (12 tests)", "PASS",
+  "src/sarsmith_eval/baselines/READINESS.json",
   "ZERO of twelve methods are scientifically DONE. Five axes; a method can be complete for "
   "engineering and still blocked for scientific use"),
  ("G15 refresh the FGFR4 exclusion closure before using any new vocabulary or split",
-  "covalentformer_eval.molkey.mol_key", "(measured intersection, shipped as evidence)", "PASS",
+  "sarsmith_eval.molkey.mol_key", "(measured intersection, shipped as evidence)", "PASS",
   "evidence/CLOSURE_INTERSECTION.json",
   "ZERO overlap on all six arms of both programmes, molecule AND scaffold, over 294 distinct "
   "scored molecules. Carries a POSITIVE CONTROL because a broken join returns zero and reads as "
   "a legitimate empty result. Current-snapshot, not frozen"),
  ("G16 preserve the development-vocabulary label on the rule baselines",
   "baselines.vocabulary.VocabularyProvenance",
-  "tests/covalentformer_eval/test_baseline_vocabulary.py", "PASS",
+  "tests/sarsmith_eval/test_baseline_vocabulary.py", "PASS",
   "evidence/vocab_dev_full.report.json",
   "9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen=FALSE. Scoring against a "
   "provisional vocabulary cannot produce a benchmark result however well the code works"),
  ("G17 never present mode A as a head-to-head against a goal-conditioned model",
-  "covalentformer_eval.generation.interface.Mode",
-  "tests/covalentformer_eval/test_generation.py", "PASS",
+  "sarsmith_eval.generation.interface.Mode",
+  "tests/sarsmith_eval/test_generation.py", "PASS",
   "evidence/e2e_rules/manifest.json",
   "All three scored streams are mode A (parent only, no objective). The manifest carries "
   "mode_note; the two modes must never be pooled"),
@@ -807,7 +807,7 @@ _G2T = [
  ("G20 the shipped extractor tool is the same program as the repo source",
   "experiments/covalentformer/v9_3_1/outcome_semantics.py",
   "tests/test_v9_3_1_shipped_tool_program_identity.py", "FAIL",
-  "src/covalentformer_eval/baselines/READINESS.md",
+  "src/sarsmith_eval/baselines/READINESS.md",
   "CONFIRMED DEFECT, BLOCKED ON A DECISION that is the user's. All 25 shipped bundles lack the "
   "censoring spellings >> << U+226B U+226A that the working-tree source has. "
   "data/v9_3_1_external/candidate_bundle is NOT SHIPPABLE until reconciled. The test is "
@@ -923,7 +923,7 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
     except Exception:
         sci, eng = {}, {}
 
-    L = ["# STATUS — CovalentFormer baseline runs v3", "",
+    L = ["# STATUS — SARsmith baseline runs v3", "",
          f"Generated {datetime.date.today().isoformat()}. Generated, not written: every number "
          "below is read back out of the artifacts shipped beside it.", "",
          "## What actually ran and scored", "",
@@ -1039,7 +1039,7 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
           "> **All mode A** — parent only, no objective. Never a head-to-head against a "
           "goal-conditioned model, and the two modes are never pooled.",
           "> **Zero of twelve methods are scientifically DONE.** Read "
-          "`src/covalentformer_eval/baselines/READINESS.md` column (e) before using any number "
+          "`src/sarsmith_eval/baselines/READINESS.md` column (e) before using any number "
           "here in an argument.", "",
           "## Engineering readiness, all twelve", "",
           "| method | implementation | checkpoint | real inference | end-to-end eval | SCIENTIFIC |",
@@ -1068,7 +1068,7 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
           "PYTHON=env/bin/python bash run_tests.sh --all",
           "",
           "# rescore any shipped stream independently",
-          "PYTHONPATH=src python3 -m covalentformer_eval.cli \\",
+          "PYTHONPATH=src python3 -m sarsmith_eval.cli \\",
           "    --predictions evidence/e2e_rules/predictions.jsonl \\",
           "    --manifest    evidence/e2e_rules/manifest.json --out /tmp/replay",
           "```", "",
@@ -1278,14 +1278,14 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     missing_tests = [t for t in BASELINE_TESTS if not os.path.isfile(os.path.join(REPO, t))]
     code, unresolved = closure_with_inits(seeds)
     # The evaluator CLI is reached by subprocess in places, not only by import.
-    for extra in ("src/covalentformer_eval/cli.py", "src/covalentformer_eval/molkey.py",
-                  "src/covalentformer_eval/profiles.py", "src/__init__.py",
-                  "tests/__init__.py", "tests/covalentformer_eval/__init__.py",
-                  "tests/covalentformer_eval/conftest.py"):
+    for extra in ("src/sarsmith_eval/cli.py", "src/sarsmith_eval/molkey.py",
+                  "src/sarsmith_eval/profiles.py", "src/__init__.py",
+                  "tests/__init__.py", "tests/sarsmith_eval/__init__.py",
+                  "tests/sarsmith_eval/conftest.py"):
         if os.path.isfile(os.path.join(REPO, extra)):
             code.append(extra)
     # Everything under the eval tree, so a reviewer is never missing a sibling module.
-    for dirpath, dirnames, filenames in os.walk(os.path.join(REPO, "src/covalentformer_eval")):
+    for dirpath, dirnames, filenames in os.walk(os.path.join(REPO, "src/sarsmith_eval")):
         dirnames[:] = [d for d in dirnames if d not in BANNED_NAMES]
         for fn in filenames:
             rel = os.path.relpath(os.path.join(dirpath, fn), REPO)
@@ -1368,12 +1368,12 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                 "data/baselines/FGFR4_CLOSURE_COMBINED.json",
                 "data/baselines/CLOSURE_INTERSECTION.json",
                 "data/baselines/checkpoints_upstream/PROVENANCE.json",
-                "src/covalentformer_eval/baselines/lm/CHECKPOINTS.json",
-                "src/covalentformer_eval/baselines/READINESS.json",
-                "src/covalentformer_eval/baselines/READINESS.md",
-                "src/covalentformer_eval/baselines/REGISTRY.md",
-                "src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md",
-                "src/covalentformer_eval/baselines/INCREMENTAL_CLM_FINDING.md"):
+                "src/sarsmith_eval/baselines/lm/CHECKPOINTS.json",
+                "src/sarsmith_eval/baselines/READINESS.json",
+                "src/sarsmith_eval/baselines/READINESS.md",
+                "src/sarsmith_eval/baselines/REGISTRY.md",
+                "src/sarsmith_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md",
+                "src/sarsmith_eval/baselines/INCREMENTAL_CLM_FINDING.md"):
         if os.path.isfile(os.path.join(REPO, rel)):
             dest = rel if rel.startswith("src/") else "evidence/" + rel.split("data/baselines/")[-1]
             staged.append(_copy(rel, stage, dest))
@@ -1447,7 +1447,7 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     staged.append(_write(stage, "conftest.py", TOP_CONFTEST))
     staged.append(_write(stage, "run_tests.sh", RUN_TESTS_SH))
     os.chmod(os.path.join(stage, "run_tests.sh"), 0o755)
-    staged.append(_copy("src/covalentformer_eval/baselines/package_runs.py", stage,
+    staged.append(_copy("src/sarsmith_eval/baselines/package_runs.py", stage,
                         "verify_baseline_runs.py"))
     # The archive-level mode is DERIVED from the streams actually present. It used to be the
     # literal "A" with a note asserting "Every scored stream here is MODE A" -- a correctness
@@ -1493,7 +1493,7 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
         "mode_note": mode_note,
     }))
     staged.append(_write_json(stage, "PACKAGE_MANIFEST.json", {
-        "archive": "CovalentFormer_baseline_runs_v3",
+        "archive": "SARsmith_baseline_runs_v4",
         "review_package_commit": _git("rev-parse", "HEAD"),
         "branch": _git("rev-parse", "--abbrev-ref", "HEAD"),
         "dirty_files": len([l for l in _git("status", "--porcelain").splitlines() if l]),
@@ -1810,7 +1810,7 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
 
         # scoring replay against the shipped report
         try:
-            from covalentformer_eval import cli as eval_cli
+            from sarsmith_eval import cli as eval_cli
             import tempfile
             with tempfile.TemporaryDirectory() as td:
                 res = eval_cli.run(preds_p, man_p, td)
@@ -1829,11 +1829,11 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
     # required imports resolve from inside the archive
     resolved = {}
     try:
-        import covalentformer_eval
-        import covalentformer_eval.baselines.rules as _r
-        import covalentformer_eval.baselines.writers as _w
-        import covalentformer_eval.cli as _c
-        for m in (covalentformer_eval, _r, _w, _c):
+        import sarsmith_eval
+        import sarsmith_eval.baselines.rules as _r
+        import sarsmith_eval.baselines.writers as _w
+        import sarsmith_eval.cli as _c
+        for m in (sarsmith_eval, _r, _w, _c):
             resolved[m.__name__] = m.__file__
         inside = all(os.path.abspath(p).startswith(os.path.abspath(root))
                      for p in resolved.values())
