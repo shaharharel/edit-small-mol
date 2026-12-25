@@ -695,3 +695,61 @@ def test_coverage_uses_the_path_already_proven_to_exist():
     assert "_check_coverage(check, method, preds_p, method)" in src, \
         "coverage no longer reads the validated predictions path"
     assert "if os.path.isfile(_prd)" not in src, "the silent guard is back"
+
+
+def test_unmeasured_exposure_is_not_zero_exposure():
+    """An empty exposure set has two causes that license OPPOSITE conclusions.
+
+    "Measured, nothing truncated" says a decoding-budget difference cannot be carrying a gap
+    between two arms. "The field is not on these rows" says nothing whatsoever. Both used to
+    return set().
+
+    This is not hypothetical. The field lives on the RAW evidence rows, and reading
+    predictions.jsonl instead reported a 2,400-attempt arm as having ZERO exposure. That turned
+    a CROSSING relation -- under which the pre-registered policy ships NO secondary, because no
+    exclusion makes the arms comparable -- into a NESTED one, under which a secondary IS
+    licensed. The wrong file produced the more permissive answer, which is the direction that
+    does not announce itself.
+    """
+    import pytest
+    from sarsmith_eval.baselines.budget_exposure import truncation_affected_queries
+
+    # measured and nothing truncated: a real empty set, no complaint
+    assert truncation_affected_queries(
+        [{"query_id": "q1", "hit_token_limit": False},
+         {"query_id": "q2", "hit_token_limit": False}]) == set()
+
+    # the field is simply not here: refuse rather than return the same empty set
+    with pytest.raises(ValueError) as e:
+        truncation_affected_queries([{"query_id": "q1"}, {"query_id": "q2"}])
+    assert "UNMEASURED" in str(e.value)
+    assert "raw_log.jsonl" in str(e.value)
+
+    # rows that cannot be attributed to a query at all
+    with pytest.raises(ValueError) as e2:
+        truncation_affected_queries([{"hit_token_limit": True}])
+    assert "attempt_uid" in str(e2.value)
+
+    # no rows at all is not a measurement claim either way, and must not raise
+    assert truncation_affected_queries([]) == set()
+
+
+def test_the_two_lm_arms_cross_and_therefore_license_no_secondary():
+    """The measured relation on the shipped streams, pinned so a later edit cannot soften it.
+
+    chemdfm_base is exposed on 10 queries, drugassist on 9, and they SHARE only 6. Each arm is
+    exposed where the other is not, so excluding the union over-corrects against the smaller
+    subset and excluding the intersection leaves each arm's private exposure in place. The
+    honest output is the primary, both subsets by id, and "not separable on this population".
+    """
+    from sarsmith_eval.baselines.budget_exposure import RELATION_POLICY
+
+    chemdfm = {"q_24ce3c79a9977bd2", "q_6bfae30379061a8c", "q_9610c16ea9038c6c", "q_x4"}
+    drugassist = {"q_03011c4a1f34c2b9", "q_2b39cfaadf894d9a", "q_be1e97b05c6df29a", "q_x4"}
+    assert chemdfm & drugassist
+    assert not (chemdfm <= drugassist or drugassist <= chemdfm)
+    assert RELATION_POLICY["crossing"]["ship_secondary"] is False
+    assert RELATION_POLICY["nested"]["ship_secondary"] is True, (
+        "if nested ever stops licensing a secondary, the misread that reported an unmeasured "
+        "arm as zero-exposure would no longer have changed the shipped output, and this "
+        "regression would lose its point")

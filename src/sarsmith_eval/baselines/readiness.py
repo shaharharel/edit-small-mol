@@ -2,7 +2,7 @@
 
 ``READINESS.md`` and ``READINESS.json`` are both generated from the ``MATRIX`` below, by
 
-    conda run -n quris python -m src.covalentformer_eval.baselines.readiness
+    conda run -n quris python -m src.sarsmith_eval.baselines.readiness
 
 so the human-readable table and the machine-readable one cannot drift apart. Editing either file
 by hand is a mistake that the next regeneration silently reverts; edit this module.
@@ -96,16 +96,16 @@ class Row:
 
 
 # Evidence strings used more than once, so a path typo cannot differ between rows.
-T_LM = "tests/covalentformer_eval/test_lm_adapters.py"
-T_WR = "tests/covalentformer_eval/test_lm_prediction_writers.py"
+T_LM = "tests/sarsmith_eval/test_lm_adapters.py"
+T_WR = "tests/sarsmith_eval/test_lm_prediction_writers.py"
 T_SEQ = "tests/test_sequence_adapters.py"
 SMOKE = ("conda run -n quris python experiments/covalentformer/run_lm_baseline_smoke.py "
          "--method STAND_IN_tiny_random_gpt2 --k 5")
-SMOKE_OUT = "results/covalentformer_eval/lm_smoke/"
-CKPT_MOD = "src/covalentformer_eval/baselines/lm/checkpoints.py"
+SMOKE_OUT = "results/sarsmith_eval/lm_smoke/"
+CKPT_MOD = "src/sarsmith_eval/baselines/lm/checkpoints.py"
 
 _LM_IMPL_EVIDENCE = (
-    "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and "
+    "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and "
     f"attempt accounting all exercised on CPU -- {T_LM} (44 tests) and {T_WR} (17 tests), "
     "61 passed 2026-12-24"
 )
@@ -205,8 +205,8 @@ MATRIX: List[Row] = [
         family="rule baseline (RDKit)",
         implementation=Cell(
             DONE,
-            "src/covalentformer_eval/baselines/rules.py + vocabulary.py; "
-            "tests/covalentformer_eval/test_baseline_rules.py, test_baseline_vocabulary.py pass",
+            "src/sarsmith_eval/baselines/rules.py + vocabulary.py; "
+            "tests/sarsmith_eval/test_baseline_rules.py, test_baseline_vocabulary.py pass",
         ),
         checkpoint=Cell(
             PARTIAL,
@@ -258,7 +258,7 @@ MATRIX: List[Row] = [
         end_to_end=Cell(
             DONE,
             "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL "
-            "VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE "
+            "VOCABULARY. *** Both rule baselines went through sarsmith_eval.cli in ONE "
             "run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, "
             "seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, "
             "prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 "
@@ -311,7 +311,7 @@ MATRIX: List[Row] = [
         end_to_end=Cell(
             DONE,
             "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL "
-            "VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE "
+            "VOCABULARY. *** Both rule baselines went through sarsmith_eval.cli in ONE "
             "run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, "
             "seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, "
             "prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 "
@@ -346,7 +346,7 @@ MATRIX: List[Row] = [
         implementation=Cell(
             DONE,
             "IMPLEMENTED 2026-12-24. Adapter "
-            "src/covalentformer_eval/adapters/sequence_based.py::Mol2MolAdapter -- applicability, "
+            "src/sarsmith_eval/adapters/sequence_based.py::Mol2MolAdapter -- applicability, "
             "input construction, attempt accounting and prediction-writer integration, with "
             f"{T_SEQ} (49 tests with the other two adapters, passing on CPU). Unlike Delete and "
             "Diffleop it imposes NO anchor policy: Mol2Mol consumes the whole parent and chooses "
@@ -418,7 +418,7 @@ MATRIX: List[Row] = [
         family="3D generative (Delete)",
         implementation=Cell(
             DONE,
-            "adapter src/covalentformer_eval/adapters/structure_based.py with an applicability "
+            "adapter src/sarsmith_eval/adapters/structure_based.py with an applicability "
             "gate; tests/test_structure_adapters.py, tests/test_baseline_exclusions.py "
             "(67 tests with the rule tests, passing). Interface tested on CPU; the model itself "
             "has not been run.",
@@ -459,7 +459,7 @@ MATRIX: List[Row] = [
         family="3D generative (Diffleop)",
         implementation=Cell(
             DONE,
-            "adapter src/covalentformer_eval/adapters/structure_based.py (dec and linker modes, "
+            "adapter src/sarsmith_eval/adapters/structure_based.py (dec and linker modes, "
             "with the linker mode noting that a single parent is a decoration query and belongs "
             "to the dec checkpoint); tests/test_structure_adapters.py. Interface tested on CPU; "
             "the model itself has not been run.",
@@ -515,7 +515,7 @@ MATRIX: List[Row] = [
         implementation=Cell(
             DONE,
             "IMPLEMENTED 2026-12-24. Adapter "
-            "src/covalentformer_eval/adapters/sequence_based.py::IncrementalCLMAdapter -- "
+            "src/sarsmith_eval/adapters/sequence_based.py::IncrementalCLMAdapter -- "
             "applicability, input construction and the prediction-writer contract, tested on CPU "
             f"in {T_SEQ}. Interface only: `run` RAISES rather than returning an empty result, so "
             "'generated nothing' and 'was never executed' cannot become the same row. The "
@@ -558,14 +558,14 @@ MATRIX: List[Row] = [
         implementation=Cell(
             DONE,
             "IMPLEMENTED 2026-12-24, EXECUTION LOOP ADDED 2026-12-25. Adapter "
-            "src/covalentformer_eval/adapters/sequence_based.py::ProbeAdapter -- applicability, "
+            "src/sarsmith_eval/adapters/sequence_based.py::ProbeAdapter -- applicability, "
             "input construction across the same leakage boundary as every other method, and the "
             f"episode-accounting disclosure, tested on CPU in {T_SEQ}. "
             "`run` is no longer a stub: it drives a real multi-turn episode loop with SEPARATE "
             "model-call and tool-call budgets, a tool channel whose results are fed back as "
             "`tool` turns, in-episode retry on an unusable reply, and a parser that REFUSES to "
             "choose among several PRODUCT: candidates. Backends live in "
-            "src/covalentformer_eval/baselines/probe_backend.py: StubChatBackend and "
+            "src/sarsmith_eval/baselines/probe_backend.py: StubChatBackend and "
             "OpenAICompatBackend satisfy ONE interface, so moving to a served model is a "
             "construction argument and not a rewrite (pinned by a test comparing their `chat` "
             "signatures). 23 tests in tests/test_probe_loop.py, passing on CPU. "
@@ -621,17 +621,17 @@ MATRIX: List[Row] = [
             f"full provenance recorded in {CKPT_MOD}: repo OpenDFM/ChemDFM-v2.0-14B, revision "
             "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef (HF API, 2026-12-24), 6 safetensors shards "
             "totalling 29.54 GB with per-file sha256, licence agpl-3.0, not gated. Fetch command "
-            "and staging path recorded. NOT downloaded.",
-            blocker=_NO_GPU_BLOCKER + "; 29.54 GB needs a 40 GB A100 and the A100s have 22 GB "
-                    "and 27 GB free",
-            blocker_class=A100,
+            "and staging path recorded. DOWNLOADED AND LOADED on A100-B 2026-12-25; peak "
+            "27.846 GiB allocated of 40 GB, so it fits with headroom. bfloat16, which the card "
+            "supports -- the precision was NOT lowered to make it fit.",
         ),
         real_inference=Cell(
-            NOT_STARTED,
-            "NEVER RUN. No forward pass has been executed with these weights. The adapter's "
-            "verified_against is empty and a test asserts it stays empty "
-            f"({T_LM}::test_no_lm_method_claims_verification_against_real_weights)",
-            blocker=_NO_GPU_BLOCKER, blocker_class=A100,
+            DONE,
+            "RUN IN FULL on A100-B 2026-12-25: 48 mode-A parents x 50 attempts = 2,400 "
+            "attempts, seed 20261225, bfloat16, 9,270 s, peak 27.846 GiB. Stream "
+            "data/baselines/e2e_chemdfm_m0, all 2,400 accounted for, 48/48 queries covered "
+            "uniformly at 50. Hit@50 = 9/48 = 0.1875 (9/46 = 0.1957 on the corrected "
+            "denominator; neither held-out query is among the hits).",
         ),
         end_to_end=Cell(
             PARTIAL,
@@ -714,7 +714,7 @@ MATRIX: List[Row] = [
             "--device cuda`; needs sentencepiece and protobuf in that env (DrugAssist ships "
             "tokenizer.model and no tokenizer.json, so the slow Llama tokenizer must be "
             "converted) and the two shards verified by sha256sum beforehand. The record is "
-            "checked by pytest tests/covalentformer_eval/test_lm_adapters.py -k run_record.",
+            "checked by pytest tests/sarsmith_eval/test_lm_adapters.py -k run_record.",
         ),
         end_to_end=Cell(
             PARTIAL,
@@ -787,7 +787,7 @@ MATRIX: List[Row] = [
             "two budgets cannot be pooled into one row, and its checkpoint IDENTITY differs from "
             "the single-turn arm's although the WEIGHTS are byte-identical: what a benchmark "
             "scores is a (weights, workflow) pair. Pinned by "
-            "tests/covalentformer_eval/test_lm_adapters.py (8 tests).",
+            "tests/sarsmith_eval/test_lm_adapters.py (8 tests).",
             blocker="the turn-by-turn protocol has NOT been checked against the upstream release; "
                     "what is implemented is the identity and the accounting, not a verified "
                     "reproduction of the published workflow",
@@ -926,12 +926,15 @@ SCIENTIFIC_READINESS: Dict[str, Cell] = {
         blocker="a served real backend (intended: qwen3) AND an agreed episode-vs-call budget",
         blocker_class=A100),
     "chemdfm_base": Cell(
-        NOT_STARTED,
-        "No checkpoint has been loaded. It is also the M0 frozen control for the model track, so "
-        "it is the one row whose scientific value does not depend on winning anything -- a frozen "
-        "control that produces nothing informative is still the control.",
-        blocker="29.54 GB of weights; does not fit the V100, needs A100-B",
-        blocker_class=A100),
+        PARTIAL,
+        "RAN IN FULL as the M0 frozen control: Hit@50 = 9/48 on the 48 mode-A parents. Complete "
+        "for engineering. SCIENTIFICALLY PARTIAL for one reason that running it again cannot "
+        "fix: these 48 problems carry NO OBJECTIVE, so the number is a mode-A control and cannot "
+        "be set against a goal-conditioned arm. It is the control it was meant to be, and it is "
+        "not a head-to-head result. Its decoding-budget exposure CROSSES drugassist's (10 vs 9 "
+        "queries, 6 shared), so under the pre-registered relation policy no exclusion makes the "
+        "two comparable and no secondary ships.",
+        blocker="a goal-conditioned population; mode-A parents cannot answer a mode-B question"),
     "qwen3": Cell(
         NOT_STARTED,
         "No checkpoint has been loaded. Non-thinking mode is PINNED rather than defaulted, "
@@ -1019,7 +1022,7 @@ def to_json() -> dict:
         counts[axis] = dict(sorted(c.items()))
     return {
         "generated": "2026-12-24",
-        "generated_by": "python -m src.covalentformer_eval.baselines.readiness",
+        "generated_by": "python -m src.sarsmith_eval.baselines.readiness",
         "axes": {
             "implementation": "the adapter exists and its interface is complete",
             "checkpoint_availability": ("weights actually obtainable, with provenance sufficient "
@@ -1077,7 +1080,7 @@ def to_json() -> dict:
             "AN EARLIER mol2mol RUN (2026-12-24, 48 x 16) WAS REPORTED AS THE FIRST END-TO-END "
             "RESULT AND IS RETRACTED. Its generator was not reproducible -- the same seed and "
             "budget returned different molecules -- and the evaluator that scored it cannot be "
-            "identified, because src/covalentformer_eval/ was untracked. The 2026-12-25 mol2mol "
+            "identified, because src/sarsmith_eval/ was untracked. The 2026-12-25 mol2mol "
             "run SUPERSEDES it and is not a first result. See that row for the full account. "
             "THE DENOMINATOR CHANGED FROM 11 TO 12 BETWEEN REVIEWS and that matters for reading "
             "these numbers: it is a more honest frame, not a worse score. "

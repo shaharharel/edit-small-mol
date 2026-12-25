@@ -33,6 +33,13 @@ def _get(a, key):
     return getattr(a, key, None) if hasattr(a, "status") else a.get(key)
 
 
+def _has(a, field: str) -> bool:
+    """Whether the row CARRIES the field, regardless of its value."""
+    if isinstance(a, Mapping):
+        return field in a
+    return hasattr(a, field)
+
+
 def truncation_affected_queries(attempts: Iterable) -> Set[str]:
     """Query ids where AT LEAST ONE attempt hit the token ceiling.
 
@@ -40,12 +47,39 @@ def truncation_affected_queries(attempts: Iterable) -> Set[str]:
     query, and the question this feeds is whether a budget difference could explain a gap -- not
     whether it usually does.
     """
+    rows = list(attempts)
     out: Set[str] = set()
-    for a in attempts:
+    n_field = 0
+    n_qid = 0
+    for a in rows:
+        if _has(a, "hit_token_limit"):
+            n_field += 1
+        qid = _get(a, "query_id")
+        if qid is not None:
+            n_qid += 1
         if _get(a, "hit_token_limit"):
-            qid = _get(a, "query_id")
             if qid is not None:
                 out.add(str(qid))
+
+    # AN EMPTY SET HAS TWO CAUSES AND THEY LICENSE OPPOSITE CONCLUSIONS. "Measured, nothing
+    # truncated" says a budget difference cannot be carrying a gap; "the field is not on these
+    # rows" says nothing at all. Returning set() for both is how an unmeasured arm became a
+    # zero-exposure arm, turned a CROSSING relation into a NESTED one, and licensed a secondary
+    # the pre-registered policy forbids. The field lives on the RAW evidence rows, not on
+    # predictions.jsonl, so passing the wrong file is the easy way to land here.
+    if rows and n_field == 0:
+        raise ValueError(
+            "no attempt carries `hit_token_limit`: exposure is UNMEASURED on these rows, not "
+            "zero. Pass the raw evidence rows (raw_log.jsonl), not predictions.jsonl. If the "
+            "method genuinely has no decode ceiling, exclude the arm rather than passing rows "
+            "that read as unexposed."
+        )
+    if rows and n_qid == 0:
+        raise ValueError(
+            "no attempt carries `query_id`: these rows cannot be attributed to a query. On a "
+            "raw evidence file the id is embedded in `attempt_uid`; parse it and validate the "
+            "parse against predictions.jsonl before trusting the result."
+        )
     return out
 
 
