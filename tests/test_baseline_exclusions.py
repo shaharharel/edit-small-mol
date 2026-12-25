@@ -837,3 +837,81 @@ def test_a_same_query_match_with_zero_hits_is_impossible_and_is_detected():
     assert not join_is_broken(same2, scored_hits=0), (
         "a genuine zero has no same-query match to explain away, and the gate must stay silent "
         "for it -- a gate that fires on every zero would be ignored on the one that matters")
+
+
+def test_the_join_gate_refuses_rather_than_warns_and_stays_silent_on_a_genuine_zero():
+    """Ruling: the same-query/cross-query comparison is a HARD GATE on every E1Dev arm.
+
+    Checkable without knowing the true answer, which is what makes it a gate and not an oracle:
+    a product equal to a reference of its OWN query is a hit by definition, so a positive
+    same-query count and a zero scored hit count cannot both be right.
+
+    The consequence that justifies the cost: the defect hits every E1Dev arm identically, because
+    writer_bridge writes pair_rows=[] by design and references are merged at score time from a
+    panel carrying no parent_key. Unnoticed, THE E1a PRIMARY CONTRAST WOULD HAVE BEEN
+    M2 - M1 = 0 - 0 = 0 -- a null result on the headline claim, manufactured by a join.
+    """
+    import pytest
+    from sarsmith_eval.baselines.join_gate import (ReferenceJoinError, assert_join_is_sound,
+                                                   assert_no_null_parent_key)
+
+    pair_rows = [{"query_id": "q1", "parent_key": "P1", "product_key": "K1"},
+                 {"query_id": "q2", "parent_key": "P2", "product_key": "K2"}]
+
+    # 1. The defect: a same-query match scored as a miss. REFUSES, does not warn.
+    with pytest.raises(ReferenceJoinError) as e:
+        assert_join_is_sound([{"query_id": "q1", "product_key": "K1"}], pair_rows, 0, label="x")
+    assert "REFUSING to emit a score" in str(e.value)
+    assert "q1" in str(e.value), "the gate must name the affected queries, not just complain"
+
+    # 2. A GENUINE zero: only cross-query matches, which correctly miss. The gate stays SILENT.
+    #    A gate that fires on every zero is one that gets read past on the zero that matters.
+    m = assert_join_is_sound([{"query_id": "q1", "product_key": "K2"}], pair_rows, 0, label="x")
+    assert (m["n_same_query_matches"], m["n_cross_query_matches"]) == (0, 1)
+
+    # 3. A same-query match WITH a scored hit is consistent; no refusal.
+    m2 = assert_join_is_sound([{"query_id": "q1", "product_key": "K1"}], pair_rows, 1, label="x")
+    assert m2["n_same_query_matches"] == 1
+
+    # 4. An absent value must not participate in a lookup as though it were one.
+    with pytest.raises(ReferenceJoinError) as e2:
+        assert_no_null_parent_key([{"query_id": "q1", "product_key": "K1"}])
+    assert "parent_key" in str(e2.value) and "mol_key(parent_smiles).key" in str(e2.value)
+
+
+def test_the_shipped_e1dev_stream_passes_the_join_gate_and_the_broken_state_does_not():
+    """The gate against the real artifact, both ways. A check never seen to fail is not a check."""
+    import copy
+    import glob
+    import json
+    import os
+
+    import pytest
+    from sarsmith_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines.join_gate import (ReferenceJoinError, assert_join_is_sound,
+                                                   gate_a_scored_stream)
+
+    found = []
+    for root in (P.REPO, os.getcwd()):
+        found += glob.glob(os.path.join(root, "data", "baselines", "e1dev_*", "manifest.json"))
+        found += glob.glob(os.path.join(root, "evidence", "e1dev_*", "manifest.json"))
+    if not found:
+        pytest.skip("no E1Dev stream in this tree or archive")
+
+    for man_path in sorted(set(found)):
+        d = os.path.dirname(man_path)
+        preds, rep = os.path.join(d, "predictions.jsonl"), os.path.join(d, "report", "report.json")
+        if not (os.path.isfile(preds) and os.path.isfile(rep)):
+            continue
+        g = gate_a_scored_stream(preds, man_path, rep, label=os.path.basename(d))
+        assert g["scored_hits_at_max_k"] >= 0
+
+        # and the same artifact with parent_key nulled must be REFUSED
+        man = json.load(open(man_path))
+        broken = copy.deepcopy(man.get("pair_rows") or [])
+        if not broken:
+            continue
+        for r in broken:
+            r["parent_key"] = None
+        with pytest.raises(ReferenceJoinError):
+            assert_join_is_sound([], broken, 0, label="planted")

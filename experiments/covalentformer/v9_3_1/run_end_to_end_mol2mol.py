@@ -356,6 +356,19 @@ def main() -> int:
     # ---- SCORING ---------------------------------------------------------------------------
     report_dir = os.path.join(a.out, "report")
     res = cli.run(preds_path, man_path, report_dir)
+
+    # THE REFERENCE-JOIN GATE. Refuses to let a score out when a broken join could explain it:
+    # a product equal to a reference of its OWN query is a hit by definition, so same-query
+    # matches with a zero Hit@k cannot both be right. Rejected, not warned about -- a warning
+    # beside a plausible zero gets read past, and 0/46 for a context-blind control is the most
+    # plausible zero there is.
+    from sarsmith_eval.baselines.join_gate import gate_a_scored_stream
+    _gate = gate_a_scored_stream(preds_path, man_path,
+                                 os.path.join(report_dir, "report.json"),
+                                 label=os.path.basename(a.out))
+    print("join gate: %d same-query / %d cross-query matches over %d queries -- PASSED"
+          % (_gate["n_same_query_matches"], _gate["n_cross_query_matches"],
+             _gate["n_queries_with_a_same_query_match"]))
     print(f"\nSCORED. report -> {report_dir}")
     summary = {"checkpoint": v, "run_record": manifest["run_record"],
                "report_dir": report_dir, "predictions": preds_path,

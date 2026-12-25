@@ -1,0 +1,152 @@
+"""The reference-join gate: refuse to emit a score that a broken join could explain.
+
+WHY THIS IS A PRECONDITION AND NOT A WARNING. `build_reference_sets` files a reference under
+(parent_key, goal, paper); the scorer looks it up with ``mol_key(parent).key``. A null parent_key
+files every reference under a null parent, every lookup misses, and the arm scores a CLEAN ZERO
+-- no exception, no warning, no missing data. Measured on the Mol2Mol E1Dev stream: Hit@50
+printed 0/46 while 79 attempts across 12 queries had produced a product that IS a reference of
+its own query. The true number was 12/46.
+
+A context-blind control scoring 0 on a goal-conditioned panel is exactly the result nobody
+questions, so a warning printed beside it would be read past. This refuses, in the same shape as
+the budget guard that refuses to score a fixture-budget run as real: rejected, not clamped.
+
+THE CONSEQUENCE THAT JUSTIFIES THE COST. The defect hits every E1Dev arm identically, because
+`writer_bridge` writes ``pair_rows=[]`` by design and the references are merged in at score time
+from a panel that carries no parent_key. Unnoticed, **the E1a primary contrast would have been
+M2 - M1 = 0 - 0 = 0**: a null result on the headline claim, manufactured by a join.
+
+WHERE GUARDS BELONG. The evaluator already refuses to score a query that does not declare the
+reference key it is keyed on -- and that guard worked, and this walked straight past it, because
+**it checks that the QUERY declares a key, not that the REFERENCE was filed under a reachable
+one.** A guard on the declaring side cannot see a failure on the filing side. Both sides need
+one, which is why this module checks filing and the evaluator keeps checking declaration.
+"""
+from __future__ import annotations
+
+import collections
+from typing import Dict, Iterable, List, Mapping, Optional, Sequence
+
+
+class ReferenceJoinError(RuntimeError):
+    """Raised instead of emitting a score the reference join cannot support."""
+
+
+def assert_no_null_parent_key(pair_rows: Sequence[Mapping]) -> None:
+    """No reference may be filed under a null parent key.
+
+    An absent value must not participate in a lookup as though it were one. The next person to
+    meet this meets it as a zero, not as an exception -- unless it raises here.
+    """
+    bad = [i for i, r in enumerate(pair_rows) if not r.get("parent_key")]
+    if bad:
+        raise ReferenceJoinError(
+            "%d of %d reference rows carry no parent_key (first at index %d). "
+            "build_reference_sets files references under (parent_key, goal, paper) and the "
+            "scorer looks them up with mol_key(parent).key, so a null files every reference "
+            "under a null parent and the arm scores a clean zero. DERIVE it with "
+            "mol_key(parent_smiles).key from the inputs panel; do not copy it from a scoring "
+            "panel that does not carry one." % (len(bad), len(pair_rows), bad[0]))
+
+
+def same_and_cross_query_matches(prediction_rows: Iterable[Mapping],
+                                 pair_rows: Sequence[Mapping],
+                                 key_field: str = "product_key") -> Dict[str, object]:
+    """Count products that match a reference of their OWN query versus of ANOTHER query."""
+    refs_by_q: Dict[str, set] = collections.defaultdict(set)
+    for r in pair_rows:
+        qid = r.get("query_id")
+        if qid is not None:
+            refs_by_q[str(qid)].add(r["product_key"])
+    all_refs = {p for s in refs_by_q.values() for p in s}
+
+    same = cross = 0
+    same_queries: set = set()
+    for row in prediction_rows:
+        k = row.get(key_field)
+        if not k:
+            continue
+        qid = str(row.get("query_id"))
+        if k in refs_by_q.get(qid, ()):
+            same += 1
+            same_queries.add(qid)
+        elif k in all_refs:
+            cross += 1
+    return {"n_same_query_matches": same, "n_cross_query_matches": cross,
+            "queries_with_a_same_query_match": sorted(same_queries),
+            "n_queries_with_a_same_query_match": len(same_queries),
+            "reference_rows": len(pair_rows), "queries_with_references": len(refs_by_q)}
+
+
+def assert_join_is_sound(prediction_rows: Iterable[Mapping],
+                         pair_rows: Sequence[Mapping],
+                         scored_hits_at_max_k: int,
+                         key_field: str = "product_key",
+                         label: str = "") -> Dict[str, object]:
+    """THE GATE. Refuse to emit a score when same-query matches exist but Hit@k is zero.
+
+    Checkable WITHOUT knowing the true answer, which is what makes it a gate rather than an
+    oracle: a product that equals a reference of its own query is a hit by definition, so a
+    positive same-query count and a zero scored hit count cannot both be right.
+
+    It stays SILENT on a genuine zero -- one with no same-query match to explain away -- because
+    a gate that fires on every zero is a gate that gets read past on the one that matters.
+    """
+    rows = list(prediction_rows)
+    assert_no_null_parent_key(pair_rows)
+    m = same_and_cross_query_matches(rows, pair_rows, key_field=key_field)
+    m["scored_hits_at_max_k"] = int(scored_hits_at_max_k)
+    m["label"] = label
+
+    if m["n_same_query_matches"] > 0 and int(scored_hits_at_max_k) == 0:
+        raise ReferenceJoinError(
+            "%s: %d attempts across %d queries produced a product that IS a reference of their "
+            "OWN query, yet Hit@k scored 0. That cannot happen for any legitimate reason -- the "
+            "reference join is broken, most often a parent_key that was copied from a panel "
+            "which does not carry one instead of derived with mol_key(parent_smiles).key. "
+            "Affected queries: %s. REFUSING to emit a score; the number would be a join, not a "
+            "result." % (label or "reference join", m["n_same_query_matches"],
+                         m["n_queries_with_a_same_query_match"],
+                         ", ".join(m["queries_with_a_same_query_match"][:6])))
+    return m
+
+
+def gate_a_scored_stream(predictions_path: str, manifest_path: str, report_path: str,
+                         label: str = "", hit_field: str = "hit_D") -> Dict[str, object]:
+    """Run the gate over shipped artifacts: predictions, manifest references, scored report.
+
+    Reads the SCORED report rather than taking a caller's count, so the number under test is the
+    one that would actually be published.
+    """
+    import json
+
+    from ..molkey import mol_key
+
+    manifest = json.load(open(manifest_path))
+    pair_rows = manifest.get("pair_rows") or []
+    assert_no_null_parent_key(pair_rows)
+
+    preds: List[dict] = []
+    with open(predictions_path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            smiles = row.get("product_smiles_raw")
+            if row.get("status") != "ok" or not smiles:
+                continue
+            try:
+                preds.append({"query_id": row.get("query_id"),
+                              "product_key": mol_key(smiles).key})
+            except Exception:                                             # noqa: BLE001
+                continue
+
+    report = json.load(open(report_path))
+    t0 = [t for t in report.get("tables", []) if t.get("table_id") == "T0"]
+    if not t0:
+        raise ReferenceJoinError(
+            "%s: the report has no T0 table, so there is no per-query hit column to gate. A "
+            "stream that cannot show its per-query hits cannot be cleared by this check."
+            % (label or "reference join"))
+    hits = sum(1 for r in t0[0].get("rows", []) if r.get(hit_field))
+    return assert_join_is_sound(preds, pair_rows, hits, label=label)

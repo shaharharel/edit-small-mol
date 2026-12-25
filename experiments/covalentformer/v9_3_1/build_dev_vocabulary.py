@@ -68,7 +68,17 @@ def main() -> int:
     ap.add_argument("--out", default="data/baselines/vocab_dev.json")
     ap.add_argument("--min-papers", type=int, default=1,
                     help="Minimum DISTINCT supporting papers for a transform to enter the vocabulary.")
+    ap.add_argument("--split-assignment", default=None,
+                    help="SPLIT_ASSIGNMENT.json. With --only-split, every paper NOT explicitly "
+                         "assigned to that split is excluded from mining.")
+    ap.add_argument("--only-split", default=None,
+                    help="build from this split alone, e.g. 'train'. Required for any benchmark "
+                         "vocabulary: a rule control mined over the evaluation papers has seen "
+                         "their transforms, and its Hit@k is then a measure of that exposure.")
     a = ap.parse_args()
+    if bool(a.only_split) != bool(a.split_assignment):
+        raise SystemExit("--only-split and --split-assignment must be given together: a split "
+                         "name with no table silently restricts nothing.")
 
     from covalentformer_eval.adapters.v93_reference import V93Reference
     from covalentformer_eval.baselines import mine_transforms
@@ -99,10 +109,29 @@ def main() -> int:
     rows = ({"parent_smiles": r[c_par], "product_smiles": r[c_pro], "paper_id": r[c_pid]}
             for _, r in sub[[c_par, c_pro, c_pid]].dropna().iterrows())
 
+    excluded = set(_held_out_papers(ref))
+    split_note = "no split restriction: mined over every paper in the structural view"
+    if a.only_split:
+        assign = json.load(open(a.split_assignment))["assignment"]
+        present = {str(r) for r in sub[c_pid].dropna().unique()}
+        # EXCLUDE WHAT IS NOT EXPLICITLY THE CHOSEN SPLIT, rather than excluding the splits we
+        # happen to know about. A paper missing from the assignment table is not evidence that
+        # it is training data, and treating "unlabelled" as "safe to mine" is the same
+        # absence-as-determination that scores a broken join as zero.
+        keep = {p for p in present if assign.get(p) == a.only_split}
+        excluded |= (present - keep)
+        split_note = ("restricted to split=%r from %s: %d of %d papers in the structural view "
+                      "are explicitly that split; the other %d are excluded, including any the "
+                      "table does not mention" % (a.only_split, a.split_assignment, len(keep),
+                                                  len(present), len(present) - len(keep)))
+        print(split_note, flush=True)
+
     vocab = mine_transforms.mine(
         rows,
-        partition="PROVISIONAL_dev_2026-12-24_gpt3k_structural",
-        excluded_papers=_held_out_papers(ref),
+        partition=("TRAIN_ONLY_%s_seed_from_assignment_structural_fgfr4component_excluded"
+                   % a.only_split) if a.only_split else
+                  "PROVISIONAL_dev_2026-12-24_gpt3k_structural",
+        excluded_papers=excluded,
         excluded_components=["fgfr4_pilot_doc_124539"],
         min_papers=a.min_papers,
     )
@@ -123,8 +152,13 @@ def main() -> int:
             "no_single_region": p.n_pairs_no_single_region,
             "fragment_too_large": p.n_pairs_fragment_too_large,
         },
-        "excluded_papers": sorted(_held_out_papers(ref)),
-        "exclusion_method": "connected_component_via_exclusions.fgfr4_exclusion",
+        "excluded_papers_held_out": sorted(_held_out_papers(ref)),
+        "n_excluded_total": len(excluded),
+        "split_restriction": split_note,
+        "only_split": a.only_split,
+        "exclusion_method": "connected_component_via_exclusions.fgfr4_exclusion"
+                            + ("; plus every paper not explicitly in the chosen split"
+                               if a.only_split else ""),
     }, indent=2))
     return 0
 

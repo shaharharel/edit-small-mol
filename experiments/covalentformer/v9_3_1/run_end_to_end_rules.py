@@ -59,6 +59,11 @@ def main() -> int:
                     help="production literature budget; prefixes 1/10/50 are derived from it")
     ap.add_argument("--seed", type=int, default=20261225)
     ap.add_argument("--vocab", default="data/baselines/vocab_dev_full.json")
+    ap.add_argument("--queries", default=None,
+                    help="an INPUTS-ONLY E1Dev panel. The sampled mode-A population and this "
+                         "panel are different experiments; their Hit@k are not pooled.")
+    ap.add_argument("--scoring-only", default=None,
+                    help="E1Dev_scoring_only.json. Scoring side only; never reaches a worker.")
     ap.add_argument("--profile", default="production", choices=("production", "fixture"))
     ap.add_argument("--out", default="data/baselines/e2e_rules")
     a = ap.parse_args()
@@ -82,21 +87,56 @@ def main() -> int:
     ck = f"vocab/{os.path.basename(a.vocab)}@{fingerprint}"
     print(f"vocabulary: {len(vocab.transforms):,} transforms   checkpoint id: {ck}")
 
-    problems, popmeta = pick_problems(a.n_queries, a.seed)
-    print(f"design problems: {len(problems)}  (available {popmeta['design_problems_available']})")
-    if not problems:
-        print("BLOCKED: no eligible design problems")
-        return 2
-
-    # One query id per design problem, derived from the WHOLE canonical parent plus its context.
     qmeta, queries = {}, []
-    for g in problems:
-        qid = stable_query_id(g["parent_smiles"], paper_id=g["paper_id"],
-                              episode_uid=g["episode_uid"])
-        queries.append((qid, g))
-        qmeta[qid] = {"mode": "A", "parent_smiles": g["parent_smiles"],
-                      "paper_id": g["paper_id"], "parent_key": g["parent_key"],
-                      "episode_uid": g["episode_uid"], "n_reference": len(g["products"])}
+    if a.queries:
+        # ---- E1Dev: the supplied mode-B panel, answered by two CONTEXT-BLIND controls --------
+        # The rule methods consume X only. The objective is withheld at the boundary rather than
+        # passed and ignored, so "these controls did not see G" is a property of the code.
+        from sarsmith_eval.baselines import e1dev as E
+        from sarsmith_eval.molkey import mol_key
+
+        rows, scoring = E.resolve_panel(a.queries, a.scoring_only)
+        shape = E.panel_shape(rows, scoring)
+        print("E1Dev panel: " + json.dumps(shape))
+        if not shape["ids_match_scoring_side"]:
+            print("BLOCKED: the inputs panel and the scoring panel name different queries.")
+            return 2
+        refs_by_q = {}
+        for row in E.pair_rows(scoring):
+            refs_by_q.setdefault(row["query_id"], []).append(row["product_key"])
+        for rec in rows:
+            qid = E.query_id(rec)
+            pi = E.prompt_inputs(rec, goal_aware=False)      # X only, withheld at the boundary
+            sc = scoring.get(qid, {})
+            # parent_key is THE JOIN: build_reference_sets files references under it and the
+            # scorer looks them up with mol_key(parent).key. A None here files every reference
+            # under a null parent and the arm scores a clean 0 that looks like a real result --
+            # measured on the Mol2Mol E1Dev stream, 0/46 where the truth was 12/46.
+            pkey = mol_key(pi["parent_smiles"]).key
+            g = {"parent_smiles": pi["parent_smiles"], "paper_id": sc.get("paper_id"),
+                 "parent_key": pkey, "episode_uid": None,
+                 "products": sorted(refs_by_q.get(qid, []))}
+            queries.append((qid, g))
+            qmeta[qid] = {"mode": "B", "parent_smiles": g["parent_smiles"],
+                          "paper_id": g["paper_id"], "parent_key": pkey,
+                          "episode_uid": None, "n_reference": len(g["products"]),
+                          "objective_consumed_by_this_method": False}
+        popmeta = {"source": "E1Dev supplied panel", **shape}
+    else:
+        problems, popmeta = pick_problems(a.n_queries, a.seed)
+        print(f"design problems: {len(problems)}  (available {popmeta['design_problems_available']})")
+        if not problems:
+            print("BLOCKED: no eligible design problems")
+            return 2
+
+        # One query id per design problem, derived from the WHOLE canonical parent plus its context.
+        for g in problems:
+            qid = stable_query_id(g["parent_smiles"], paper_id=g["paper_id"],
+                                  episode_uid=g["episode_uid"])
+            queries.append((qid, g))
+            qmeta[qid] = {"mode": "A", "parent_smiles": g["parent_smiles"],
+                          "paper_id": g["paper_id"], "parent_key": g["parent_key"],
+                          "episode_uid": g["episode_uid"], "n_reference": len(g["products"])}
 
     t0 = time.time()
     streams, status_counts = [], {}
@@ -150,7 +190,9 @@ def main() -> int:
                           "provisional": PROVISIONAL}
                       for m in ("random_edit", "frequent_edit")})
     manifest["reference_paper_key"] = "paper_id"
-    manifest["reference_episode_key"] = "episode_uid"
+    # E1Dev has no episode level; declaring one makes the evaluator demand a field the panel
+    # does not carry. Stop claiming a level we do not have rather than inventing an id.
+    manifest["reference_episode_key"] = None if a.queries else "episode_uid"
     manifest["merge_reference_papers"] = False
     manifest["profile"] = a.profile
     manifest["k_values"] = [1, 10, 50]              # the key the evaluator reads (cli.py:1407)
@@ -192,6 +234,19 @@ def main() -> int:
 
     print(f"\nscoring through sarsmith_eval.cli at {_git_rev()[:12]} ...")
     res = cli.run(preds_path, man_path, report_dir)
+
+    # THE REFERENCE-JOIN GATE. Refuses to let a score out when a broken join could explain it:
+    # a product equal to a reference of its OWN query is a hit by definition, so same-query
+    # matches with a zero Hit@k cannot both be right. Rejected, not warned about -- a warning
+    # beside a plausible zero gets read past, and 0/46 for a context-blind control is the most
+    # plausible zero there is.
+    from sarsmith_eval.baselines.join_gate import gate_a_scored_stream
+    _gate = gate_a_scored_stream(preds_path, man_path,
+                                 os.path.join(report_dir, "report.json"),
+                                 label=os.path.basename(a.out))
+    print("join gate: %d same-query / %d cross-query matches over %d queries -- PASSED"
+          % (_gate["n_same_query_matches"], _gate["n_cross_query_matches"],
+             _gate["n_queries_with_a_same_query_match"]))
     print(f"SCORED -> {report_dir}")
 
     with open(os.path.join(out_dir, "E2E_SUMMARY.json"), "w") as fh:
