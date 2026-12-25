@@ -1901,3 +1901,21 @@ But that converts seven present failures into passes, and the only question that
 change is **which failures become passes under this** — the lesson from endorsing a third state
 earlier today without asking it. These are the training and baselines owners' test files; the
 reclassification is theirs to make, with the question put that way round.
+
+### A diff cannot show an omission
+
+The training owner's generalisation of the word-boundary finding, recorded as theirs because it
+names the structural limit of the method I had been trusting all afternoon:
+
+> A dry run shows what will change and is blind to what should have changed and did not.
+
+My `migrate_to_sarsmith.py --apply` dry run was read three times and each read found something, but
+**every one of those was a line it listed.** The archive names it silently refused to rename were
+not in the output at all, and could not have been. The same holds for the 499 broken literals: the
+dry run showed `experiments/covalentformer` → `experiments/sarsmith` as an intended change, which is
+exactly what it was, and nothing in a changed-lines report can say that the target does not exist.
+
+**What catches an omission is a list of what should be true, checked independently** — the order's
+"no unexplained old names", run as a classification of every surviving occurrence rather than as a
+grep for zero. That is what found all three of the remaining defects, and it is the only method
+today that found something the dry run structurally could not have shown.
