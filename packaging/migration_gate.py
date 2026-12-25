@@ -176,19 +176,24 @@ def gate_no_orphan_heredocs(report):
     But a gate asserting a comparison its own tests never made is the thing this file
     exists to prevent.
 
-    COMMENT AND STRING AWARENESS, measured after the baseline owner's observation that a
-    test asserting on source text cannot tell code from a comment about code:
+    COMMENT AND HEREDOC-BODY AWARENESS. I first measured this blindness and ACCEPTED it,
+    reasoning that a token rename cannot introduce a quoted block whose continuation is a
+    heredoc tag. The baseline owner's argument beat that one, and it is about cost rather
+    than reachability: **a false positive in a damage report costs more than a false
+    negative in a style check**, because this gate's whole purpose is telling someone
+    their file is damaged, and a gate that cries debris at an intact file teaches its
+    reader to stop believing it.
 
-        '#PYEOF\''  inside a comment        -> NOT flagged (correct)
-        'PYEOF\''   closing a quoted string -> FLAGGED (false positive)
+    So I wrote the test instead of the note, and the test found a real false positive the
+    manual probes had missed. The original implementation COUNTED openers against
+    terminator-looking lines; with one opener and the tag appearing twice -- once inside
+    the heredoc body, once as the real terminator -- the body occurrence consumed the
+    budget and THE REAL TERMINATOR was reported as debris. Replaced by tracking heredoc
+    state, so a line is only a terminator when a heredoc with that tag is open.
 
-    The first is correct because the match requires the line to be ONLY the terminator and
-    a comment line begins with '#'. The second is a real false positive and is left
-    unfixed on purpose: the gate is differential, so a pre-existing instance enters the
-    baseline and never fires, and a token rename cannot introduce a new multi-line quoted
-    string whose continuation is exactly a heredoc tag. Building shell string parsing into
-    a gate that runs twice would cost more than the case is worth. Written down because an
-    unmeasured limitation and an accepted one are different objects.
+    Their mechanism is what made it reachable after all: their own blindness had not
+    bitten either, until they wrote the comment that bit it -- written while explaining
+    the fix, which is exactly when a person reaches for the literal they just removed.
     """
     files = [f for f in _run('git', 'ls-files').splitlines() if f.endswith('.sh')]
     pat_open = re.compile(r"<<-?\s*'?([A-Za-z_][A-Za-z0-9_]*)'?")
@@ -198,23 +203,33 @@ def gate_no_orphan_heredocs(report):
             lines = open(os.path.join(REPO, f), encoding='utf-8').read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
-        open_count = {}
-        for l in lines:
-            for tag in pat_open.findall(l):
-                open_count[tag] = open_count.get(tag, 0) + 1
-        seen = {}
+        # Track heredoc state instead of counting. Counting was wrong and a test caught
+        # it: with one opener and the tag appearing twice -- once inside the body, once
+        # as the real terminator -- the body occurrence consumed the budget and THE REAL
+        # TERMINATOR was reported as debris. A false accusation against an intact file,
+        # which is the direction that costs the most in a damage report.
+        pending = []          # tags opened on this line, not yet closed
+        inside = None         # tag currently being closed
         for i, l in enumerate(lines, 1):
             bare = l.strip()
-            # A line that is ONLY a terminator, with or without the stray quote that
-            # makes the debris invisible to bash -n.
-            m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)'?", bare)
-            if not m or not bare.isupper() and not bare.rstrip("'").isupper():
+            if inside is not None:
+                if bare == inside or bare == inside + "'":
+                    # The real terminator. A trailing quote here is still debris.
+                    if bare.endswith("'"):
+                        orphans.append('%s:%d  %s' % (f, i, bare))
+                    inside = None
                 continue
-            tag = m.group(1)
-            if tag not in open_count:
+            if pending:
+                inside = pending.pop(0)
+            opened = pat_open.findall(l)
+            if opened:
+                pending.extend(opened)
+                if inside is None:
+                    inside = pending.pop(0)
                 continue
-            seen[tag] = seen.get(tag, 0) + 1
-            if seen[tag] > open_count[tag] or bare.endswith("'"):
+            m = re.fullmatch(r"([A-Za-z_][A-Za-z0-9_]*)'", bare)
+            if m and bare.rstrip("'").isupper():
+                # A terminator-with-stray-quote outside any heredoc: debris.
                 orphans.append('%s:%d  %s' % (f, i, bare))
     base = _baseline('no_orphan_heredocs')
     if base is None:
