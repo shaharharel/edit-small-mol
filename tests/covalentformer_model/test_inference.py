@@ -1211,15 +1211,61 @@ def test_a_dihydrochloride_parent_is_handled_as_three_fragments():
         "a counterion in SECOND position must not be taken for the species")
     assert check_product(na_body, na).is_parent_copy is True
 
-    # FORMIC ACID IS DELIBERATELY NOT A COUNTERION HERE, and that is agreement, not an oversight.
-    # The data owner files formic-acid co-crystals (doc_37284) under
-    # multiple_substantive_fragments rather than salt_or_counterion. My classifier must reach the
-    # same verdict as theirs or we are back to two lists disagreeing about the same molecule --
-    # so I assert their classification rather than adding formic acid to my set.
+    # FORMIC ACID IS A COUNTERION HERE -- reversed from what this test first asserted, on a rule.
+    #
+    # It first asserted the opposite, matching the panel's earlier publication. The data owner
+    # then rebuilt the list from evidence: RDKit's SaltRemover ships 15 definitions and formate is
+    # not among them, so every formate solvate was being filed as a likely extraction defect.
+    # I asked for the rule before aligning, because matching their count by quietly editing my set
+    # would have produced agreement without either of us deciding anything. They gave the rule, so
+    # the change is theirs and the agreement is real.
     from covalentformer_model.writer_bridge import classify_disconnected
-    cocrystal = classify_disconnected("O=CO.c1ccc(C(=O)NCCN)cc1")
-    assert cocrystal["counterion_only"] is False, (
-        "formic acid is a substantive co-former, which is how the published panel classifies it")
-    assert cocrystal["unrecognised_fragments"] == ["O=CO"]
+    solvate = classify_disconnected("O=CO.c1ccc(C(=O)NCCN)cc1")
+    assert solvate["counterion_only"] is True, "formate is a counterion by the evidence-based list"
+    assert solvate["species_fragment"] == "c1ccc(C(=O)NCCN)cc1"
     real = classify_disconnected("c1ccccc1CCN.c1ccc(C(=O)NCCN)cc1")
-    assert real["counterion_only"] is False
+    assert real["counterion_only"] is False and real["n_substantive_fragments"] == 2
+
+
+def test_every_parent_fragment_counts_as_the_input_coming_back():
+    """A racemate written as two enantiomers has no spectator fragment.
+
+    The principal-fragment rule assumed one real molecule plus spectators, which is the salt case.
+    doc_46215's parent is a RACEMATE encoded as two enantiomer fragments, both 10 atoms, so max()
+    broke the tie by position: echoing the first enantiomer was caught and echoing the second
+    scored as a novel product. Echoing any piece of the input is echoing the input.
+    """
+    from covalentformer_model.decode import check_product
+    rac = "N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1"
+    for half in ("N[C@@H]1C[C@H]1c1ccccc1", "N[C@H]1C[C@@H]1c1ccccc1"):
+        c = check_product(half, rac)
+        assert c.is_parent_copy is True, f"echoing {half} must not score as novel"
+    # A real analogue of the same parent is still novel.
+    assert check_product("N[C@@H]1C[C@H]1c1ccc(F)cc1", rac).is_parent_copy is False
+
+
+def test_a_counterion_is_identified_not_inferred_from_size():
+    """Tartaric acid is bigger than a small drug, so size was never the property.
+
+    Keying on the largest fragment assumed the counterion is the smaller piece. Tartaric acid is
+    10 heavy atoms and beats ethoxybenzene's 8, so a genuine tartrate salt was reported with the
+    DRUG as the unrecognised fragment. Same assumption as the [I-] bug pointed the other way --
+    once measured by string length, once by atom count, wrong both times.
+    """
+    from covalentformer_model.writer_bridge import classify_disconnected
+    tartrate = classify_disconnected("OC(=O)C(O)C(O)C(=O)O.CCOc1ccccc1")
+    assert tartrate["counterion_only"] is True
+    assert tartrate["species_fragment"] == "CCOc1ccccc1", (
+        "the species is the fragment that is NOT a counterion, whatever its size")
+    assert tartrate["largest_fragment"] != tartrate["species_fragment"], (
+        "this is the case where size and identity disagree; if they stop disagreeing the test "
+        "has stopped testing anything")
+
+    # Formate adopted from the data owner's evidence-based list, so our reports agree.
+    assert classify_disconnected("O=CO.c1ccc(C(=O)NCCN)cc1")["counterion_only"] is True
+
+    # Their two genuine multi-component findings must still read as substantive.
+    rac = classify_disconnected("N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1")
+    assert rac["counterion_only"] is False and rac["n_substantive_fragments"] == 2
+    appended = classify_disconnected("c1ccc(C(=N)N)cc1.CCOc1ccc(C(=O)NCCN)cc1")
+    assert appended["counterion_only"] is False and appended["n_substantive_fragments"] == 2

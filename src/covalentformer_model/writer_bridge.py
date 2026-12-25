@@ -1120,10 +1120,28 @@ ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.a
 #: quaternary ammonium it would also be WRONG: removing the iodide changes the charge state
 #: rather than removing a spectator. Those are different grounds and the weaker one is "out of
 #: scope"; record both.
+#: Counterions, rebuilt by the data owner FROM EVIDENCE rather than from a library default, and
+#: adopted here so our two reports classify the same molecule the same way.
+#:
+#: Their rule, which is why I changed mine: RDKit's SaltRemover ships 15 definitions and formate
+#: is not among them, so every formate solvate was being filed as a likely extraction defect.
+#: Enumerating the minor fragments actually present in the panel gives HCl 190, TFA 26, HI 24,
+#: HBr 20, formic 13, tartaric 11, mesylate 10, water 7, oxalic 6, acetic 6 and the rest. I asked
+#: for a stated rule before aligning, because matching their numbers by quietly editing my set
+#: would have produced agreement without either of us deciding anything.
+#:
+#: Used ONLY to classify an exclusion for reporting -- never to strip anything. Desalting is out
+#: of scope, and for a quaternary ammonium it would also be WRONG: removing the iodide changes the
+#: charge state rather than removing a spectator. Those are different grounds; record both.
 _COUNTERIONS = frozenset("""
 Cl Br I F [Cl-] [Br-] [I-] [F-] [Na+] [K+] [Li+] [NH4+] [OH-] O
-[O-]S(=O)(=O)O OS(=O)(=O)O OC(=O)C(F)(F)F O=C(O)C(F)(F)F OC(=O)C O=C(O)C
-OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O [Ca+2] [Mg+2] [Zn+2] [Br-].[Br-]
+[O-]S(=O)(=O)O OS(=O)(=O)O CS(=O)(=O)O [O-]S(=O)(=O)C
+OC(=O)C(F)(F)F O=C(O)C(F)(F)F OC(=O)C O=C(O)C CC(=O)O
+O=CO OC=O C(=O)O
+OC(=O)C(O)C(O)C(=O)O O=C(O)C(O)C(O)C(=O)O
+OC(=O)C(=O)O O=C(O)C(=O)O
+OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O
+[Ca+2] [Mg+2] [Zn+2] [Ca++] [Mg++]
 """.split())
 
 
@@ -1161,17 +1179,30 @@ def classify_disconnected(smiles: str) -> dict:
     if len(frags) < 2:
         return {"n_fragments": len(frags), "counterion_only": False,
                 "note": "not disconnected; this classifier does not apply"}
+    # IDENTIFY THE COUNTERIONS, DO NOT INFER THEM FROM SIZE.
+    #
+    # Keying on the largest fragment assumed a counterion is always the smaller piece. Tartaric
+    # acid is 10 heavy atoms and beats a small drug, so a genuine tartrate salt was reported with
+    # the DRUG as the unrecognised fragment. Same size assumption as the [I-] bug, pointed the
+    # other way -- once by string length, once by atom count, and wrong both times because size
+    # was never the property that makes something a counterion.
+    #
+    # A record is a salt iff exactly one fragment is NOT a recognised counterion. Two or more
+    # substantive fragments is the genuine multi-component case.
+    unknown = sorted(f for f in frags if f not in _COUNTERIONS)
     largest = max(frags, key=_heavy_atoms)
-    rest = list(frags)
-    rest.remove(largest)
-    unknown = sorted(f for f in rest if f not in _COUNTERIONS)
+    species = unknown[0] if len(unknown) == 1 else None
+    rest = [f for f in frags if f != (species or largest)]
     return {
         "n_fragments": len(frags),
         "largest_fragment": largest,
+        "species_fragment": species,
         "other_fragments": rest,
-        "counterion_only": not unknown,
-        "unrecognised_fragments": unknown,
-        "note": ("every fragment but the largest is a recognised counterion" if not unknown else
+        "counterion_only": len(unknown) == 1,
+        "unrecognised_fragments": unknown if len(unknown) != 1 else [],
+        "n_substantive_fragments": len(unknown),
+        "note": ("exactly one fragment is not a recognised counterion, so this is its salt"
+                 if len(unknown) == 1 else
                  "carries a fragment this classifier does not recognise as a counterion; that is "
                  "NOT a positive finding of an extraction defect, only the absence of a salt "
                  "explanation"),

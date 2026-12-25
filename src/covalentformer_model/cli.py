@@ -29,6 +29,7 @@ from .collate import (STRUCTURE_FIELD, collate_batch, decoded_span_table,
                       encode_example_offsets, encode_prompt_only, length_report)
 from .masking import field_losses
 from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_uniform_order
+CONNECTIVITY_JSON = 'data/covf_v93_panels/CONNECTIVITY.json'
 from .tasks import COMPLETE_TASKS, Record, TASK_SPECS
 from .trainer import (TrainConfig, generate_greedy, parse_fields, plan_quality,
                       product_recovery, train)
@@ -1169,61 +1170,103 @@ def matched_exposure_report(recs: List[Record], consumed_ids: Sequence[str], tas
     }
 
 
-def derive_connectivity_exclusions(recs: List[Record], policy: str = 'product_disconnected') -> dict:
-    """Derive THIS artifact's exclusion list. Never copy another artifact's list.
+def derive_connectivity_exclusions(recs: List[Record], policy: str = 'product_disconnected',
+                                   connectivity_json: str = CONNECTIVITY_JSON) -> dict:
+    """Apply the data owner's connectivity lists. Do NOT re-derive the classification.
 
-    Decided by the coordinator after the inference owner measured that `DEV_QUERIES.json`
-    yields three impossible papers while `matched_core_dev_v1` yields **five with
-    different membership** -- both correct for their own artifact. Exclusions are a
-    function applied per artifact, so the training panel gets its own derived list and
-    keys on `query_id`.
+    Two deliberate choices, both theirs and both adopted after checking:
 
-    The salt count is reported WITH ITS COMPLEMENT even when the complement is zero: on
-    the dev panel it is 6 of 6 counterions and 0 of 6 extraction defects. "6 excluded" on
-    its own does not tell a reader whether the pipeline is dropping salts or losing
-    molecules, and those call for opposite responses. No desalting -- a counter-ion is not
-    stripped to rescue a row.
+    **Exclude on the PRODUCT, flag the PARENT.** The product is the supervision target, so
+    a disconnected product trains the model to emit exactly what `accept_generated` always
+    rejects -- those rows actively train the failure mode. The parent is an input the model
+    is handed; `accept_generated` is a generation-side rule, and applying it to an input
+    over-extends it. Their decisive case is `doc_16427`: a salt parent with ten clean
+    references, which a naive "disconnected -> exclude" rule would have dropped for an
+    input property. Excluding on both sides would cost ~287 of 4,610 rows (6.2%) to buy
+    nothing.
+
+    **The salt/defect split comes from their fragment vocabulary, not from a size
+    threshold.** My own first version keyed on "second-largest fragment <= 6 heavy atoms"
+    and agreed with their list on membership for all 148 rows while disagreeing on the
+    LABEL for 31 of them -- calling 7-heavy-atom counterions beside 40-atom drugs
+    "multi-fragment defects". That is the same error, in the same direction, as the one
+    they had already found and fixed in their own classifier (8 formate solvates called
+    defects because RDKit's SaltRemover ships 15 definitions and formic acid is not one).
+    An arbitrary size cutoff cannot tell a published counterion from a broken extraction;
+    only the vocabulary can. So the classification is consumed, never recomputed.
+
+    `derived_connectivity_membership_crosscheck` keeps the part of my implementation that
+    was worth having: an independent check that the same ROWS are selected.
     """
-    from rdkit import Chem
-    excluded, kept, salt, defect, unparseable = [], 0, 0, 0, 0
+    import json as _json
+    import os as _os
+    doc = _json.load(open(connectivity_json)) if _os.path.exists(connectivity_json) else None
+    if doc is None:
+        raise ConfigError(
+            'connectivity lists not found at %s. The classification is the data owner\'s '
+            'and is consumed, not re-derived -- a second implementation of their policy is '
+            'the convergent-error case we already paid for.' % connectivity_json)
+    excl = {r['pair_uid']: r for r in doc['excluded_pair_uids_product_disconnected']}
+    flagged = {r['pair_uid'] for r in doc['flagged_pair_uids_parent_disconnected']}
+    hit, flag_hit, reasons = [], [], {}
     for r in recs:
-        smi = r.product
-        if not smi:
-            kept += 1          # no product to judge; task eligibility handles this
-            continue
-        m = Chem.MolFromSmiles(smi)
-        if m is None:
-            unparseable += 1
-            excluded.append({'query_id': getattr(r, 'query_id', None) or r.pair_uid,
-                             'paper_id': r.paper_id, 'reason': 'unparseable'})
-            continue
-        frags = Chem.GetMolFrags(m, asMols=True, sanitizeFrags=False)
-        if len(frags) > 1:
-            # A counterion is a salt; anything else multi-fragment is an extraction defect.
-            # The distinction is the whole point of printing the complement.
-            sizes = sorted(f.GetNumHeavyAtoms() for f in frags)
-            is_salt = sizes[-2] <= 6
-            salt += int(is_salt)
-            defect += int(not is_salt)
-            excluded.append({'query_id': getattr(r, 'query_id', None) or r.pair_uid,
-                             'paper_id': r.paper_id,
-                             'reason': 'salt' if is_salt else 'multi_fragment_defect',
-                             'n_fragments': len(frags), 'heavy_atom_sizes': sizes})
-        else:
-            kept += 1
+        uid = getattr(r, 'query_id', None) or r.pair_uid
+        if uid in excl:
+            reason = excl[uid].get('reason')
+            reasons[reason] = reasons.get(reason, 0) + 1
+            hit.append({'pair_uid': uid, 'paper_id': r.paper_id, 'reason': reason})
+        if uid in flagged:
+            flag_hit.append(uid)
+    salt = reasons.get('salt_or_counterion', 0)
+    defect = reasons.get('multiple_substantive_fragments', 0)
     return {
         'policy': policy,
-        'derived_for_this_artifact': True,
-        'note': ('derived from THIS panel, not copied from the dev panel -- the two give '
-                 'different membership and both are correct for their own artifact'),
-        'n_records_in': len(recs), 'n_kept': kept, 'n_excluded': len(excluded),
+        'source': connectivity_json,
+        'classification_owner': 'data-owner (consumed, not recomputed)',
+        'side': 'product only -- the parent is FLAGGED, not excluded',
+        'n_records_in': len(recs),
+        'n_excluded': len(hit), 'n_kept': len(recs) - len(hit),
         'excluded_salt_containing': salt,
-        'excluded_multi_fragment_defect': defect,   # the complement, printed even at zero
-        'excluded_unparseable': unparseable,
-        'desalting': 'none -- a counterion is never stripped to rescue a row',
-        'excluded_query_ids': [e['query_id'] for e in excluded],
-        'excluded_detail': excluded[:200],
+        # Printed even at zero: "N excluded" alone does not say whether the pipeline is
+        # dropping published salts or losing molecules, and those call for opposite
+        # responses.
+        'excluded_multiple_substantive_fragments': defect,
+        'reason_counts': reasons,
+        'n_parent_disconnected_FLAGGED_not_excluded': len(flag_hit),
+        'parent_policy_note': ('parents are flagged and kept: accept_generated is a '
+                               'generation-side rule and salt parents occur throughout '
+                               'the published literature'),
+        'desalting': 'none -- no desalting, no repair, no regeneration, by contract',
+        'excluded_query_ids': [h['pair_uid'] for h in hit],
+        'excluded_detail': hit[:200],
     }
+
+
+def derived_connectivity_membership_crosscheck(recs: List[Record],
+                                               connectivity_json: str = CONNECTIVITY_JSON) -> dict:
+    """Independently select the same ROWS, to check their list against this panel.
+
+    Membership only. The salt/defect LABEL is deliberately not reproduced here -- a size
+    threshold cannot distinguish a published counterion from a broken extraction, which is
+    exactly how my first attempt mislabelled 31 rows the vocabulary gets right.
+    """
+    import json as _json
+    from rdkit import Chem
+    theirs = {r['pair_uid'] for r in _json.load(open(connectivity_json))
+              ['excluded_pair_uids_product_disconnected']}
+    mine = set()
+    for r in recs:
+        if not r.product:
+            continue
+        m = Chem.MolFromSmiles(r.product)
+        if m is None or len(Chem.GetMolFrags(m)) > 1:
+            mine.add(getattr(r, 'query_id', None) or r.pair_uid)
+    panel_theirs = theirs & {getattr(r, 'query_id', None) or r.pair_uid for r in recs}
+    return {'n_mine': len(mine), 'n_theirs_on_this_panel': len(panel_theirs),
+            'agree': sorted(mine) == sorted(panel_theirs),
+            'only_mine': sorted(mine - panel_theirs)[:20],
+            'only_theirs': sorted(panel_theirs - mine)[:20],
+            'checks': 'MEMBERSHIP ONLY -- the salt/defect label is theirs, not recomputed'}
 
 
 def op_train(a):

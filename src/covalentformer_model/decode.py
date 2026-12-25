@@ -403,16 +403,27 @@ def _parent_forms(parent_smiles: Optional[str]):
         return []
     forms = [("whole", parent_smiles)]
     frags = [f for f in parent_smiles.split(".") if f]
-    if len(frags) > 1:
-        try:
-            from rdkit import Chem
-            sized = [(Chem.MolFromSmiles(f, sanitize=False), f) for f in frags]
-            best = max((x for x in sized if x[0] is not None),
-                       key=lambda x: x[0].GetNumAtoms(), default=(None, None))[1]
-        except Exception:                                      # noqa: BLE001
-            best = None
-        if best:
-            forms.append(("principal_fragment", best))
+    if len(frags) < 2:
+        return forms
+    # EVERY fragment, not only the largest.
+    #
+    # The principal-fragment rule assumed one real molecule plus spectators, which is the salt
+    # case. doc_46215's parent is a RACEMATE written as two enantiomer fragments --
+    # "N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1" -- where both fragments are 10 atoms and
+    # neither is a spectator. max() breaks the tie by position, so echoing the FIRST enantiomer
+    # was caught and echoing the second scored as a novel product. Echoing any piece of the input
+    # is echoing the input, so every fragment counts and the matched one is named.
+    try:
+        from rdkit import Chem
+        sized = [(Chem.MolFromSmiles(f, sanitize=False), f) for f in frags]
+        sized = [(m.GetNumAtoms(), f) for m, f in sized if m is not None]
+    except Exception:                                          # noqa: BLE001
+        sized = []
+    if not sized:
+        return forms
+    top = max(n for n, _ in sized)
+    for n, f in sized:
+        forms.append(("principal_fragment" if n == top else "other_parent_fragment", f))
     return forms
 
 

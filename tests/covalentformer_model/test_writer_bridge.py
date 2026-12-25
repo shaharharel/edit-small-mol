@@ -1260,10 +1260,14 @@ def test_an_unrecognised_fragment_is_not_called_an_extraction_defect():
     salt = classify_disconnected("CCOc1ccccc1.Cl")
     assert salt["counterion_only"] is True
 
+    # Two organic fragments: BOTH are substantive, and both are reported. This assertion was
+    # rewritten when counterion identification stopped keying on size -- it previously named only
+    # the smaller fragment, which presumed one of the two was a spectator.
     other = classify_disconnected("CCOc1ccccc1.c1ccccc1C(=O)NCCN")
     assert other["counterion_only"] is False
-    assert other["unrecognised_fragments"] == ["CCOc1ccccc1"], (
-        "the LARGER fragment is the species; the smaller unrecognised one is what is reported")
+    assert other["n_substantive_fragments"] == 2
+    assert set(other["unrecognised_fragments"]) == {"CCOc1ccccc1", "c1ccccc1C(=O)NCCN"}, (
+        "neither fragment is a counterion, so neither may be silently cast as the species")
     assert "NOT a positive finding of an extraction defect" in other["note"], (
         "absence of a salt explanation is not evidence of a defect")
 
@@ -1324,6 +1328,14 @@ def test_my_eligibility_agrees_with_the_published_panel_per_query():
         assert isinstance(rep[key], int)
     assert "NOT performed" in rep["desalting"]
     assert "never pooled" in rep["salt_vs_defect_note"]
+
+    # THE ZERO IS A MEASUREMENT, PROVEN BY A POSITIVE CONTROL -- the data owner's, adopted on
+    # their suggestion. My earlier `count > 0` was a proxy for "the detector works", and it was a
+    # proxy their fix invalidated: the eight multi-fragment exclusions were all formate solvates
+    # misfiled because RDKit's SaltRemover has no formate definition. Asserting the control fires
+    # is the property I actually wanted.
+    pc = rep["multi_fragment_detector_positive_control"]
+    assert pc["detector_verified"] is True, pc.get("probes")
 
 
 def test_the_largest_fragment_is_measured_in_atoms_not_characters():

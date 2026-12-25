@@ -1222,3 +1222,34 @@ def test_the_recorded_dtype_is_the_realized_one_and_can_disagree(tiny_model_fact
     mixed = realized_dtypes(m2)
     assert len(mixed) == 2, mixed
     assert sorted(mixed, key=lambda k: -mixed[k])[0] == 'torch.float64'
+
+
+def test_the_salt_defect_label_is_consumed_not_recomputed():
+    """The classification is the data owner's; only membership is cross-checked here.
+
+    My first version keyed the split on "second-largest fragment <= 6 heavy atoms". It
+    agreed with their list on MEMBERSHIP for all 148 rows and disagreed on the LABEL for
+    31, calling 7-heavy-atom counterions beside 40-atom drugs "multi-fragment defects" --
+    the same error, in the same direction, as the one they had already found and fixed in
+    their own classifier (8 formate solvates called defects because RDKit's SaltRemover
+    ships 15 definitions and formic acid is not one of them).
+
+    A size threshold cannot tell a published counterion from a broken extraction. Only the
+    fragment vocabulary can. So this pins that the label is read from their artifact, and
+    that no heavy-atom cutoff has crept back in.
+    """
+    import inspect
+
+    from covalentformer_model import cli
+
+    src = inspect.getsource(cli.derive_connectivity_exclusions)
+    assert 'GetMolFrags' not in src, 'the label is being recomputed, not consumed'
+    assert 'heavy' not in src.lower().split('"""')[-1], 'a size cutoff has returned'
+    assert "excluded_pair_uids_product_disconnected" in src
+    # The parent is FLAGGED, never excluded -- accept_generated is a generation-side rule.
+    assert 'flagged_pair_uids_parent_disconnected' in src
+    assert 'n_parent_disconnected_FLAGGED_not_excluded' in src
+
+    # Membership is still checked independently; that is the half worth keeping.
+    cross = inspect.getsource(cli.derived_connectivity_membership_crosscheck)
+    assert 'MEMBERSHIP ONLY' in cross
