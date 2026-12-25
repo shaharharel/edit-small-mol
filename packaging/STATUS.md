@@ -443,6 +443,61 @@ five streams — it would have read as a contradiction of a correct claim. A key
 NONE. **A probe too crude to distinguish presence from coincidence does not get to speak**, which is
 the same rule as a join returning zero.
 
+## A vocabulary mismatch wearing a measured zero
+
+The purest instance of the family, and the only one that required **nobody to make a mistake.**
+
+The reason vocabulary in `CONNECTIVITY.json` moved from `{salt_or_counterion,
+multiple_substantive_fragments}` to `{formulation_artifact, extraction_or_encoding_error}` — an
+improvement, correctly made. A consumer reading those names with `.get(..., 0)` then reported:
+
+```
+excluded=115   salt=0   defect=0
+```
+
+**Membership stayed exactly right and both named counts silently became zero.** "115 products
+excluded, none of them salts" is indistinguishable from a measurement and is the precise opposite of
+the truth: 114 of the 115 are salts. The true split is 114 salt / 1 defect.
+
+**Reading a vocabulary by name fails as a zero, not as an error.** That is a property of `.get()`
+with a default, and it is in a great deal of code. Every earlier instance lived in something one of
+us had written that week; this one arrived **through a dependency**, so no review of anyone's own
+diff could have reached it.
+
+**Fix:** explicit mapping that **raises on an unmapped reason**, mutation-tested by injecting a
+third vocabulary; `reason_counts` and `reason_vocabulary_seen` now ship verbatim beside the named
+buckets so the buckets can be **checked rather than trusted**; and the test asserts the buckets
+account for **every** excluded row, which makes a future silent zero impossible rather than unlikely.
+
+**The narrow key-set rule has now earned itself twice in a day, in two different ways** —
+`DEV_QUERIES.json` by a **missing** key, `CONNECTIVITY.json` by a **present** key whose values had
+changed meaning. **The second is the harder one: nothing was absent, so no shape check would have
+caught it.** Only naming the vocabulary did.
+
+### Swept for other instances — and the sweep is weak, which is the point
+
+72 total/parts groups across the panel, baseline and run artifacts: **0** where a positive total has
+all named parts zero. **But this check only fires on the extreme form.** A mismatch that zeroes one
+bucket while another stays positive passes it, and no structural heuristic can know which keys are
+parts of which total. **The mechanical version is weak and the per-consumer assertion is the real
+one** — the same conclusion as the staleness sweep, reached twice from opposite directions.
+
+### An identity by accident, and a flag that asked for nothing
+
+**`--frozen` attaches no adapter. Without it the task name becomes an adapter name and a fresh LoRA
+is attached — whose B=0 init makes it mathematically the identity, so the numbers would very likely
+have been right.** The eleventh shape, concretely: a correct result resting on an accident, here
+PEFT's default rather than our intent. Then the same shape one layer in — **the flag prevented the
+wrong behaviour and did not record the right one**; the artifact now carries `frozen_backbone`,
+`method_id`, `adapters_attached` and realized dtype, and **asserts 0 trainable tensors rather than
+trusting the flag that asked for it.**
+
+**And the budget flag was a no-op.** `--max-new-tokens` does not survive `decoding_for_method` —
+measured: passing 8 still resolves 192. The launcher was passing 192 and 384 explicitly, so it
+**read as control it did not have, and would have looked most reassuring exactly when the per-task
+resolution had gone wrong.** It now asserts the resolved value from each artifact. **A no-op flag is
+worse than no flag, because it manufactures confidence precisely in the failure case.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
