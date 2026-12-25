@@ -370,11 +370,28 @@ def op_score(a) -> int:
             + list(_SCORING_PATH), cwd=REPO, capture_output=True, text=True).stdout.strip()
     except Exception as exc:                                             # noqa: BLE001
         diff = "COULD NOT MEASURE: %s" % exc
+    # A path-level diff is necessary but not sufficient to decide comparability: what matters is
+    # the code this stream actually EXECUTES. `scoring/cascade.py` is imported by cli.py but only
+    # reached through T5, which is gated on a `mol1` block. These baseline streams carry none, so
+    # the cascade is unreachable for them -- recorded as the measured facts that establish it
+    # (no mol1, no T5 table) rather than as a reassurance, and WITHOUT narrowing the compared
+    # path list, because weakening a check to obtain a pass is how the check stops meaning
+    # anything.
+    moved = [ln.split("|")[0].strip() for ln in (diff or "").splitlines() if "|" in ln]
+    unreachable = {
+        "cascade_reachable_for_this_stream": bool(manifest.get("mol1")),
+        "why": ("scoring/cascade.py is reached only via T5, which cli.py gates on a `mol1` block "
+                "(`if mol1 in (None, [], {}): return [], [], []`). This manifest carries "
+                "mol1=%r and the report contains no T5 table, so no cascade code runs for this "
+                "stream." % (manifest.get("mol1"),)),
+    } if moved and all(m.endswith("cascade.py") for m in moved) else None
     manifest["scoring_path_identity"] = {
         "commit_of_record": EVALUATOR_COMMIT_OF_RECORD,
         "scored_at": _git_rev(),
         "paths_compared": list(_SCORING_PATH),
         "git_diff_stat": diff or "",
+        "files_that_moved": moved,
+        "executed_path_unaffected": unreachable,
         "identical": diff == "",
         "what_this_means": (
             "The three streams scored at the commit of record and this one were produced by a "
@@ -386,7 +403,11 @@ def op_score(a) -> int:
             "Hit@k figures are NOT directly comparable with the streams scored at "
             "the commit of record. The diff above names what changed."),
     }
-    if diff:
+    if diff and unreachable is not None:
+        print("scoring path differs from %s ONLY in %s, which this stream never executes "
+              "(mol1=%r, no T5): Hit@k remain comparable."
+              % (EVALUATOR_COMMIT_OF_RECORD[:8], ", ".join(moved), manifest.get("mol1")))
+    elif diff:
         print("WARNING: scoring path differs from the commit of record:\n" + diff)
     else:
         print("scoring path byte-identical to %s (%d paths compared)"

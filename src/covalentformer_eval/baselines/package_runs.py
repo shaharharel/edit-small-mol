@@ -1393,6 +1393,21 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                   "scored at %s, NOT the commit of record, but the scoring path is "
                   "byte-identical across %d measured paths (git diff --stat empty), so the "
                   "Hit@k figures are comparable" % (ec, len(spi.get("paths_compared") or [])))
+        elif (spi.get("commit_of_record") == EVALUATOR_COMMIT_OF_RECORD
+              and (spi.get("executed_path_unaffected") or {}).get(
+                  "cascade_reachable_for_this_stream") is False
+              and spi.get("files_that_moved")
+              and all(str(f).endswith("cascade.py") for f in spi["files_that_moved"])):
+            # A THIRD, weaker case: the compared path moved, but only in code this stream does
+            # not execute. Accepted only on the recorded evidence that it is unreachable -- the
+            # absent `mol1` block that gates T5 -- and never by narrowing the compared path list
+            # to make the diff disappear.
+            check(f"{method}:evaluator_commit_of_record", True,
+                  "scored at %s; the compared scoring path moved ONLY in %s, which this stream "
+                  "never executes (no mol1 block, so T5 and the cascade are unreachable). "
+                  "Weaker than a byte-identical path: comparability rests on the reachability "
+                  "evidence recorded in scoring_path_identity.executed_path_unaffected."
+                  % (ec, ", ".join(spi["files_that_moved"])))
         else:
             check(f"{method}:evaluator_commit_of_record", False,
                   "scored at %s, which is not the commit of record, and no empty scoring-path "
