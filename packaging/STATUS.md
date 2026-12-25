@@ -1963,3 +1963,43 @@ out, and it fails silently in the same direction.
 
 **And the gate's own insertion was reported as done when it was not** — I printed "gate added" from a
 script whose registration step had already printed `NOT FOUND` two lines above.
+
+## 2026-12-25 — the skip ruling needed a field the archive did not have
+
+The baselines owner's ruling is sound and I endorse it **because they measured the question that
+decides it**, not because the construction reads well: absence and wrongness are separable at
+`test_the_shipped_inputs_jsonl_is_loadable_and_gold_free` (existence asserted first) and **not
+separable** at the leakage canary, where an absent file and a present-but-empty one fail
+identically. That measurement is what makes "gate on declaration, evaluate on content" the right
+shape rather than a preference.
+
+**But the declaration did not exist.** `PROVENANCE.json` carried eleven keys and not one of them
+said what the archive omits:
+
+```
+archive  branch  deterministic_seeds  dirty_file_count  evaluator_commit_of_record
+note  platform  producing_run_commit  python  review_package_commit  staged_utc
+```
+
+So the ruling was unimplementable as written — a skip keyed on a field with no source. Added
+`declare_exclusions`, which **measures the list by diffing the repository's own top level against
+the staged tree** rather than retyping it. Retyping would make it a second spelling of the
+exclusions, which is exactly how `_prd` and `preds_p` came to disagree in precisely the substitution
+case. Measured on the built archive:
+
+```
+excluded_top_level_dirs: [..., 'data', ..., 'experiments', ...]
+excluded_is_not: "a statement that these are empty or unused. ... must NEVER decide that
+                  from the filesystem: an absent file and a present-but-empty file fail
+                  identically at most assertion sites."
+```
+
+The `excluded_is_not` text is there for the same reason the training owner's `ABSENT_COLUMNS.json`
+carries `is_not: 'a measured zero'`: **the field will be read by someone who was not in this
+conversation**, and a bare list of excluded directories invites exactly the inference the ruling
+exists to prevent.
+
+**Their symmetry is the sharpest thing either of us found today.** `\bCovalentFormer\b` failed to
+match `CovalentFormer_baseline_runs_v3` because **the boundary held where I needed it broken**; their
+segmented path broke because **it broke where they needed it held.** One regex property, opposite
+failures, and both invisible to the scan that was watching.

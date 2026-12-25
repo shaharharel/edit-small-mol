@@ -56,6 +56,42 @@ provenance() {  # $1 = root, $2 = archive label
 JSON
 }
 
+# Declare what this archive does NOT ship, MEASURED from the staged tree rather than
+# retyped. The baselines owner's ruling needs this field and the archive did not have
+# it: a skip keyed on the filesystem swallows a present-but-empty file, so the skip has
+# to be decided from a positive declaration before any read. Retyping the list would
+# make it a second spelling of the exclusions, which is how _prd and preds_p came to
+# disagree exactly in the substitution case -- so this diffs the repository's own top
+# level against the archive's.
+declare_exclusions() {  # $1 = staged root
+  local absent
+  absent=$(python3 - "$REPO" "$1" <<'PYEOF'
+import json, os, sys
+repo, root = sys.argv[1], sys.argv[2]
+top = {d for d in os.listdir(repo) if not d.startswith('.')
+       and os.path.isdir(os.path.join(repo, d))}
+shipped = {d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d))}
+print(json.dumps(sorted(top - shipped)))
+PYEOF
+)
+  python3 - "$1/PROVENANCE.json" "$absent" <<'PYEOF'
+import json, sys
+p, absent = sys.argv[1], json.loads(sys.argv[2])
+d = json.load(open(p))
+d['excluded_top_level_dirs'] = absent
+d['excluded_patterns'] = ['__pycache__', '*.pyc', '.pytest_cache', '*.pt', '*.bin',
+                          '*.safetensors', '*.ckpt', '*.pkl', '*.prior', '*.npz',
+                          '*.parquet', '*.pdf', '*.png', '*.jpg', '*.db', 'optimizer*',
+                          '*.env', '*credential*', '.DS_Store']
+d['excluded_is_not'] = ('a statement that these are empty or unused. A test whose input '
+                        'lives under an excluded directory may report SKIPPED against '
+                        'this field, and must NEVER decide that from the filesystem: an '
+                        'absent file and a present-but-empty file fail identically at '
+                        'most assertion sites.')
+json.dump(d, open(p, 'w'), indent=2, sort_keys=True)
+PYEOF
+}
+
 # --- A: code -------------------------------------------------------------------------
 A="$STAGE/A"; mkdir -p "$A"
 # src/data is NOT optional: sarsmith_model/edit_region.py imports
@@ -81,6 +117,7 @@ done
 [ -f packaging/STATUS.md ] && cp packaging/STATUS.md "$A/STATUS.md"
 python3 -m pip freeze > "$A/pip_freeze.txt" 2>/dev/null || echo "pip freeze unavailable" > "$A/pip_freeze.txt"
 provenance "$A" SARsmith_code_review_v4
+declare_exclusions "$A"
 hash_tree "$A"
 
 # --- B: model runs -------------------------------------------------------------------
@@ -93,6 +130,7 @@ done
 [ -f src/sarsmith_model/IMPLEMENTATION_STATUS.md ] && cp src/sarsmith_model/IMPLEMENTATION_STATUS.md "$B/"
 cp -R configs "$B/configs"
 provenance "$B" SARsmith_model_runs_v2
+declare_exclusions "$B"
 hash_tree "$B"
 
 # --- zip ------------------------------------------------------------------------------
