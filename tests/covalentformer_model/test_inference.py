@@ -806,8 +806,14 @@ def test_a_truncated_plan_is_reported_as_our_budget_not_the_planners_failure(tmp
     assert blk["slots_spent_by_truncated_plans"] == 20, (
         "two truncated plans on a 2x10 shape spend twenty slots; that multiplication is the "
         "whole reason this is reported separately from a product truncation")
-    assert "RAISE max_new_tokens AND RERUN" in blk["action"], (
+    # The verdict states WHICH RULE it applied, so a reader is not left inferring it.
+    v = blk["plans"]
+    assert v["abort"] is True and v["panel"] == "gate", v
+    assert "RAISE max_new_tokens AND RERUN" in v["verdict"], (
         "a truncated plan is an instruction to rerun, not a finding about the model")
+    assert "ANY truncation aborts" in v["rule_applied"]
+    assert v["task"] == "M3-R" and v["max_new_tokens"] == 256, (
+        "the plan verdict must be reported against the PLANNER's task and budget")
 
 
 def test_an_untruncated_run_reports_no_truncation(tmp_path):
@@ -816,7 +822,9 @@ def test_an_untruncated_run_reports_no_truncation(tmp_path):
     acct = _chain_run(tmp_path, [_PLAN_GOOD])
     blk = acct["truncated_by_our_token_budget"]
     assert blk["plans_truncated"] == 0 and blk["products_truncated"] == 0
-    assert "action" not in blk, "no action should be suggested when nothing was truncated"
+    assert blk["abort"] is False
+    assert blk["products"]["abort"] is False and blk["plans"]["abort"] is False
+    assert blk["products"]["verdict"].startswith("OK:")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -888,3 +896,58 @@ def test_no_override_leaves_the_profile_untouched():
     same = decoding_for_method(base, METHODS["M1"])      # M1 wants 192, the profile's own value
     assert same is base, "an unchanged budget must return the profile itself, not a copy"
     assert same.fingerprint() == base.fingerprint()
+
+
+# ---------------------------------------------------------------------------------------------
+# The abort threshold: per task, two regimes, and the rule stated in the verdict
+# ---------------------------------------------------------------------------------------------
+#
+# Set by the coordinator after I pointed out that an unqualified "abort on truncation" fires on
+# three rows in four thousand. Corpus scale: abort above ~1%, the known tail, since the corpus
+# maxima (527 and 607) sit far above their p99s. Gate panel: abort on ANY, since gold tops out at
+# 71 against a 256 cap there -- and because 1-in-12 is 8.3%, which a 1% rule catches only by
+# accident, while the same single row on a 200-query panel slips under it.
+
+@pytest.mark.parametrize("n_bad,n_total,n_queries,abort,panel", [
+    (0, 4000, 500, False, "corpus"),       # clean
+    (3, 4000, 500, False, "corpus"),       # 0.075%: the known tail, NOT a rerun
+    (40, 4000, 500, False, "corpus"),      # 1.0% exactly: at the threshold, not over it
+    (41, 4000, 500, True, "corpus"),       # just over
+    (325, 4000, 500, True, "corpus"),      # M2's 8.1%, the defect that prompted all this
+    (0, 12, 12, False, "gate"),            # clean gate panel
+    (1, 12, 12, True, "gate"),             # ONE truncation aborts the gate panel
+    (1, 200, 12, True, "gate"),            # 0.5% by rate, still aborts: panel decides the rule
+])
+def test_the_abort_threshold_depends_on_the_panel_not_only_the_rate(
+        n_bad, n_total, n_queries, abort, panel):
+    from covalentformer_model.inference import _truncation_verdict
+    v = _truncation_verdict(n_bad, n_total, n_queries)
+    assert v["panel"] == panel, f"{n_queries} queries classified as {v['panel']}"
+    assert v["abort"] is abort, (
+        f"{n_bad}/{n_total} on a {panel} panel -> abort={v['abort']}, expected {abort}: "
+        f"{v['verdict']}")
+
+
+def test_the_verdict_states_which_rule_it_applied():
+    """A reader must see the rule, not infer it from the number."""
+    from covalentformer_model.inference import _truncation_verdict
+    corpus = _truncation_verdict(3, 4000, 500)
+    gate = _truncation_verdict(1, 12, 12)
+    assert "corpus scale" in corpus["rule_applied"] and "1%" in corpus["rule_applied"]
+    assert "gate panel" in gate["rule_applied"] and "ANY truncation" in gate["rule_applied"]
+    # A nonzero count that does NOT abort must say so, or it reads as a silent pass.
+    assert "known long tail, NOT a reason to rerun" in corpus["verdict"]
+    assert corpus["threshold"] == 0.01 and gate["threshold"] == 0.0
+
+
+def test_the_two_tasks_of_a_chain_are_never_pooled(tmp_path):
+    """M2's 8.1% and M1's 0.5% averaged would describe neither; same for a chain's two stages."""
+    from covalentformer_model.inference import METHODS
+    acct = _chain_run(tmp_path, [_PLAN_GOOD])
+    blk = acct["truncated_by_our_token_budget"]
+    assert blk["plans"]["task"] == "M3-R" and blk["products"]["task"] != "M3-R", (
+        "the planner and generator stages must be reported against their OWN tasks")
+    assert blk["plans"]["max_new_tokens"] == METHODS["M3-R"].max_new_tokens
+    assert blk["max_new_tokens"] == METHODS["M3"].max_new_tokens
+    assert blk["plans"]["n_considered"] != blk["products"]["n_considered"], (
+        "plans and products have different denominators; one pooled rate would hide both")

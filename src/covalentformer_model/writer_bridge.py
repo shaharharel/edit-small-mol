@@ -360,6 +360,16 @@ def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunC
             "checkpoint": r.checkpoint, "shape": list(r.shape) if r.shape else None,
             "parse_policy": r.parse_policy, "template_version": r.template_version,
             "decoding_fingerprint": r.decoding_fingerprint,
+            # WHAT THIS CERTIFIES, stated because "fingerprint" implies more than it carries:
+            # a match means two runs used the same sampling settings AND THE SAME TASK'S
+            # generation budget -- not the same budget in the ordinary sense. Budgets are keyed
+            # on the task (a product alone, a plan, or both in one completion), so M0-HSY and M2
+            # match while M1 and M2 do not, even though all three ran the same profile. That is
+            # the property wanted: a control and its arm must be provably decoded alike, and a
+            # method emitting more fields must be provably given more room.
+            "decoding_fingerprint_certifies": (
+                "same sampling settings and same TASK's max_new_tokens; NOT the same absolute "
+                "max_new_tokens across different tasks"),
             "decoding_source": r.decoding_source, "pocket_mode": r.pocket_mode,
             "policy_disclosure": r.policy_disclosure or None,
         } for r in runs})
@@ -804,6 +814,21 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     if caveats:
         res["format_compliance_caveats"] = caveats
 
+    # A run that should be RERUN must say so in the shipped report, not only in accounting.
+    aborts = {}
+    for m, a in accts.items():
+        t = a.get("truncated_by_our_token_budget") or {}
+        if t.get("abort"):
+            aborts[m] = {k: t[k] for k in ("task", "max_new_tokens", "products", "plans")
+                         if k in t}
+    if aborts:
+        res["truncation_aborts"] = aborts
+        res["truncation_abort_statement"] = (
+            "One or more methods were truncated by OUR max_new_tokens above the threshold for "
+            "this panel. The affected numbers measure the token budget, not the model. Raise "
+            "max_new_tokens and rerun before reading them. Each verdict states which rule it "
+            "applied and against which task.")
+
     for key in ("source_stamp_statement", "is_smoke", "real_inputs"):
         if key in gen:
             res[key] = gen[key]
@@ -830,6 +855,37 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     res["single_stream_note"] = (
         f"Every prefix in {ks} is a cut of the ONE stored stream at {predictions_path}; no "
         "attempt was generated per K.")
+
+    # EVERY CAVEAT ABOVE MUST EXIST AS A FILE.
+    #
+    # Found 2026-12-25, and it was mine: report.json as the evaluator writes it has exactly two
+    # keys, `tables` and `title`. Everything this function attaches -- the no-backfill evidence,
+    # the format-compliance caveat that stops M0's low score being read as incapacity, the source
+    # stamp, the truncation abort -- was being attached to the dict score() RETURNS. My tests read
+    # that dict, so they passed; a reviewer opening the directory would have found none of it.
+    #
+    # A caveat that exists only in a return value is not a caveat, it is a comment. The same
+    # vacuity pattern as every other defect this week: a step that produces a plausible artifact
+    # instead of an error.
+    #
+    # Written as its OWN file rather than merged into report.json, because report.json is
+    # compared byte-for-byte between packages elsewhere in the evaluator and is not mine to
+    # reshape.
+    caveat_keys = ("truncation_aborts", "truncation_abort_statement", "format_compliance_caveats",
+                   "by_native_status", "native_status_note", "no_backfill_evidence",
+                   "source_stamp_statement", "is_smoke", "real_inputs", "single_stream",
+                   "single_stream_note", "k_values")
+    caveats_doc = {k: res[k] for k in caveat_keys if k in res}
+    caveats_doc["READ_ME_FIRST"] = (
+        "These qualify the numbers in report.json, which carries only `tables` and `title`. Read "
+        "this file alongside it. If `truncation_aborts` is present, the affected numbers measure "
+        "OUR token budget rather than the model and must not be read before a rerun.")
+    caveats_doc["report_json"] = res.get("report_json")
+    cav_path = os.path.join(out_dir, "generation_caveats.json")
+    with open(cav_path, "w") as fh:
+        json.dump(caveats_doc, fh, allow_nan=False, indent=2, sort_keys=True, default=str)
+    res["generation_caveats_path"] = cav_path
+
     return res
 
 

@@ -1040,7 +1040,57 @@ def decode_supplied_reasoning(backend, query: Query, *, renderer: PromptRenderer
 # Accounting
 # ---------------------------------------------------------------------------------------------
 
-def _truncation_block(run: GenerationRun, n_products: int) -> dict:
+#: Truncation abort thresholds, set by the coordinator. PER TASK, NEVER POOLED: M2's 8.1% and
+#: M1's 0.5% would otherwise average into a figure describing neither.
+#:
+#: Two regimes, because a rate rule and a small panel do not mix. On corpus-scale runs ~1% is the
+#: known tail -- the corpus maxima (527 for M1/M3-M, 607 for M2) sit far above their p99s, so a
+#: few long rows will always truncate and sending them back to the GPU buys nothing. On the gate
+#: panel gold tops out at 71 tokens against a 256 cap, so ONE truncation is an anomaly rather
+#: than a tail -- and 1 in 12 is 8.3%, which a 1% rule would catch only by accident while 1 in 12
+#: on a 200-row panel would slip under it. Hence zero tolerance below GATE_PANEL_MAX_QUERIES.
+TRUNCATION_ABORT_RATE = 0.01
+GATE_PANEL_MAX_QUERIES = 16
+
+
+def _truncation_verdict(n_bad: int, n_total: int, n_queries: Optional[int]) -> dict:
+    """Which rule applied, and what it says. The rule is stated, not left to be inferred."""
+    small = bool(n_queries is not None and n_queries <= GATE_PANEL_MAX_QUERIES)
+    rate = (n_bad / n_total) if n_total else 0.0
+    if small:
+        rule = (f"gate panel ({n_queries} queries, <= {GATE_PANEL_MAX_QUERIES}): ANY truncation "
+                "aborts. Gold tops out far below the cap here, so one truncation is an anomaly "
+                "and not a tail, and 1-in-12 would clear a 1% rule by accident.")
+        abort = n_bad > 0
+    else:
+        rule = (f"corpus scale ({n_queries} queries): abort above "
+                f"{TRUNCATION_ABORT_RATE:.0%}, which is the known tail. The corpus maxima sit far "
+                "above their p99s, so a few long rows always truncate and rerunning buys nothing.")
+        abort = rate > TRUNCATION_ABORT_RATE
+    return {
+        "rule_applied": rule,
+        "panel": "gate" if small else "corpus",
+        "threshold": 0.0 if small else TRUNCATION_ABORT_RATE,
+        "observed_rate": round(rate, 6),
+        "n_truncated_unparseable": n_bad,
+        "n_considered": n_total,
+        "abort": abort,
+        "verdict": (
+            f"ABORT: {n_bad}/{n_total} ({rate:.1%}) truncated and unparseable, over the "
+            f"{'zero-tolerance' if small else f'{TRUNCATION_ABORT_RATE:.0%}'} threshold for the "
+            f"{'gate panel' if small else 'corpus-scale'} rule. RAISE max_new_tokens AND RERUN: "
+            "the model was not given room to finish, so these are our budget and not its failure."
+            if abort else
+            f"OK: {n_bad}/{n_total} ({rate:.1%}) truncated and unparseable, within the "
+            f"{'zero-tolerance' if small else f'{TRUNCATION_ABORT_RATE:.0%}'} threshold for the "
+            f"{'gate panel' if small else 'corpus-scale'} rule."
+            + (" The count is nonzero and is the known long tail, NOT a reason to rerun."
+               if n_bad else "")),
+    }
+
+
+def _truncation_block(run: GenerationRun, n_products: int,
+                      n_queries: Optional[int] = None) -> dict:
     """Generations that stopped at OUR max_new_tokens rather than at EOS.
 
     ``chemdfm_base`` reduces the model card's 1024 to 192 for run cost, recorded there as our
@@ -1066,11 +1116,27 @@ def _truncation_block(run: GenerationRun, n_products: int) -> dict:
                  "as the model's failure. For a PLAN the cost is multiplied by products-per-plan, "
                  "because an invalid plan spends its slots and is never backfilled."),
     }
-    if plan_trunc_bad:
-        block["action"] = (
-            f"{len(plan_trunc_bad)} plan(s) were cut off by max_new_tokens and spent "
-            f"{len(plan_trunc_bad) * per_plan} product slots. RAISE max_new_tokens AND RERUN "
-            "before reading any number from this run: the planner was not given room to finish.")
+    # The verdict is PER TASK: this run decodes one method, so its task is the unit, and a
+    # pooled figure across tasks would describe neither. The planner stage of a chain is reported
+    # separately for the same reason -- it runs a different task at a different budget.
+    spec = METHODS.get(run.method_id)
+    task = spec.task if spec else run.method_id
+    block["task"] = task
+    block["max_new_tokens"] = spec.max_new_tokens if spec else None
+    block["products"] = dict(
+        _truncation_verdict(block["products_truncated_and_unparseable"], len(run.attempts),
+                            n_queries),
+        task=task, max_new_tokens=spec.max_new_tokens if spec else None)
+    if run.plans:
+        planner = METHODS.get((spec.planner if spec else None) or "M3-R")
+        block["plans"] = dict(_truncation_verdict(len(plan_trunc_bad), len(run.plans), n_queries),
+                              task=planner.task if planner else "M3-R",
+                              max_new_tokens=planner.max_new_tokens if planner else None)
+        block["plans"]["slot_cost_note"] = (
+            f"each truncated plan spent {per_plan} product slots, unbackfilled, so a plan "
+            "truncation is more expensive than a product truncation by that factor")
+    block["abort"] = bool(block["products"]["abort"]
+                          or (block.get("plans") or {}).get("abort"))
     return block
 
 
@@ -1218,6 +1284,14 @@ def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
         "template_version": run.template_version,
         "pocket_mode": run.pocket_mode,
         "decoding_fingerprint": run.decoding_fingerprint,
+        # Stated wherever the fingerprint is recorded, because "fingerprint" implies more than it
+        # carries here: a match means the same sampling settings AND THE SAME TASK'S budget, not
+        # the same budget outright. M0-HSY and M2 match (both emit three fields); M1 and M2 do
+        # not, though all three ran one profile. That is the property wanted -- a control and its
+        # arm provably decoded alike -- and not the one a reader would assume.
+        "decoding_fingerprint_certifies": (
+            "same sampling settings and same TASK's max_new_tokens; NOT the same absolute "
+            "max_new_tokens across different tasks"),
         "decoding_source": run.decoding_source,
         "is_stand_in": run.is_stand_in,
         "policy_disclosure": run.policy_disclosure or None,
@@ -1243,7 +1317,7 @@ def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
         "n_plan_calls": n_plans,
         "n_malformed_plans": malformed_plans,
         "truncated_by_our_token_budget": _truncation_block(
-            run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0)),
+            run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0), nq),
         "malformed_plans_naming_fields": _plan_near_miss_block(
             run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0)),
         "malformed_plan_rate": round(malformed_plans / n_plans, 6) if n_plans else None,

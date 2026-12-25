@@ -1070,3 +1070,104 @@ def test_the_correctly_spelled_format_is_never_a_near_miss():
         "double the format total")
     assert recoverable_despite_format("Product: not-a-molecule(((", ("product",)) is None, (
         "naming the field is not enough -- the value must be a real molecule")
+
+
+def test_a_truncation_abort_reaches_the_shipped_report(tmp_path):
+    """A run that should be RERUN must say so in the report, not only in accounting.
+
+    The accounting file is ours; the report is what a reader opens. An abort recorded only in the
+    former is an abort nobody sees.
+    """
+    cfg = RunConfig(run_id="trunc-run", methods=["M1"], queries_path=QUERIES,
+                    out_dir=str(tmp_path / "infer"),
+                    backend={"kind": "seed_scripted", "by_task": POOL},
+                    decoding="stand_in", budget=10, n_plans=5, n_products=2,
+                    root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+                    parse_policy={"_default": "strict_tags"}, k_values=[1, 5, 10],
+                    source="fixture",
+                    held_out_programs=["FGFR4", "ZAP70", "historical_evaluation"])
+    res = infer(cfg)
+
+    # Mark one attempt as cut by our budget, in the manifest the report is built from. The
+    # generation side of this is tested against a real backend in test_inference.py; what is
+    # under test HERE is whether the bridge carries an abort through to the report.
+    man = tmp_path / "infer" / "manifest_skeleton.json"
+    m = json.loads(man.read_text())
+    t = m["generation_record"]["accounting"]["M1"]["truncated_by_our_token_budget"]
+    t["products"]["abort"] = True
+    t["products"]["verdict"] = "ABORT: 1/8 truncated and unparseable. RAISE max_new_tokens."
+    t["abort"] = True
+    man.write_text(json.dumps(m, allow_nan=False, indent=2, sort_keys=True, default=str))
+
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "score"),
+               k_values=cfg.k_values, generation_manifest_path=str(man))
+    # ON DISK, not in the returned dict. report.json carries only `tables` and `title`, so a
+    # caveat held in score()'s return value is a caveat no reviewer ever sees.
+    cav = json.loads(open(sc["generation_caveats_path"]).read())
+    assert "truncation_aborts" in cav, (
+        "an abort recorded in accounting but absent from the shipped files is one nobody sees")
+    assert "M1" in cav["truncation_aborts"]
+    assert "Raise max_new_tokens and rerun" in cav["truncation_abort_statement"]
+    assert cav["truncation_aborts"]["M1"]["task"] == "M1"
+    assert "must not be read before a rerun" in cav["READ_ME_FIRST"]
+
+
+def test_a_clean_run_carries_no_abort_statement(written):
+    """Negative control: the statement must be absent, not merely false, on a clean run."""
+    res, _ = written
+    if not res.get("generation_caveats_path"):
+        pytest.skip("this fixture does not score")
+    cav = json.loads(open(res["generation_caveats_path"]).read())
+    assert "truncation_aborts" not in cav and "truncation_abort_statement" not in cav
+
+
+def test_the_report_says_what_a_decoding_fingerprint_certifies(written):
+    """Three fingerprints across eight methods: a match means the same TASK's budget.
+
+    Flagged by the coordinator: "fingerprint" implies more than it carries here, so the record
+    has to say which property it is rather than let a reader assume the ordinary one.
+    """
+    res, _ = written
+    man = json.loads(open(res["manifest_skeleton_path"]).read())
+    blob = json.dumps(man)
+    assert "decoding_fingerprint" in blob, "no per-method decoding record to check"
+    n = blob.count('"decoding_fingerprint"')
+    assert blob.count('"decoding_fingerprint_certifies"') == n, (
+        f"{n} fingerprint(s) recorded but not all say what they certify")
+    assert "same TASK's max_new_tokens" in blob and "NOT the same absolute" in blob
+
+
+def test_every_caveat_exists_as_a_file_not_only_in_the_return_value(_m0_run, tmp_path):
+    """Regression for a defect of MINE, found 2026-12-25.
+
+    report.json as the evaluator writes it has exactly two keys, `tables` and `title`. Everything
+    score() attaches -- the no-backfill evidence, the format-compliance caveat that stops M0's low
+    score being read as incapacity, the source stamp, the truncation verdict -- was attached to
+    the dict score() RETURNS. The tests read that dict, so they passed; a reviewer opening the
+    directory would have found none of it.
+
+    The M0 caveat is the one that mattered: without it a reader sees M0 near zero and concludes
+    the frozen backbone cannot do the task, when what it cannot do is guess an output format it
+    was never trained on.
+    """
+    res, out = _m0_run
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "score"),
+               k_values=[1, 10, 20], generation_manifest_path=res["manifest_skeleton_path"])
+
+    # The evaluator's own report is unchanged and still carries only its two keys, so nothing
+    # downstream that compares it byte-for-byte is disturbed.
+    rep = json.loads(open(sc["report_json"]).read())
+    assert set(rep) == {"tables", "title"}, (
+        f"report.json gained keys: {sorted(set(rep) - {'tables', 'title'})}. It is compared "
+        "byte-for-byte between packages elsewhere and is not ours to reshape.")
+
+    cav_path = sc["generation_caveats_path"]
+    assert os.path.exists(cav_path), "the caveats must be a FILE, not a return value"
+    cav = json.loads(open(cav_path).read())
+    for key in ("format_compliance_caveats", "by_native_status", "native_status_note",
+                "source_stamp_statement", "single_stream", "k_values"):
+        assert key in cav, f"{key} reaches the return value but not the shipped directory"
+    stmt = cav["format_compliance_caveats"]["M0-Y"]["statement"]
+    assert "FORMAT COMPLIANCE" in stmt and "frozen" in stmt.lower()
+    assert "report.json" in cav["READ_ME_FIRST"], (
+        "the caveats file must point at the numbers it qualifies")
