@@ -1,0 +1,259 @@
+{
+  "entry_point": "python -m sarsmith_model.cli train  (the command run_03 invokes)",
+  "model": "Qwen2ForCausalLM, 2 layers, hidden 64, 9,780,864 params, real ChatML template",
+  "what_is_controlled": "the monitor METRIC only; optimizer, scheduler, sampler, masking, collation and checkpoint round-trip are production",
+  "oracle": "experiments e1_window.py stop fixtures, computed independently",
+  "cases": {
+    "plateau": {
+      "series": [
+        0.9,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "oracle_stop_epoch": 1.5,
+      "observed_stop_epoch": 1.5,
+      "agrees_with_oracle": true,
+      "stopped_reason": "plateau_2_checkpoints_without_0.5%_improvement",
+      "patience_anchor_value": 1.0,
+      "restore_value": 1.0,
+      "anchor_and_restore_agree": true,
+      "checkpoints_written": [
+        "ck_best_step_000001",
+        "ck_step_000006"
+      ],
+      "history": [
+        {
+          "epoch": 0.0,
+          "value": 0.9,
+          "verdict": "reference_only_untrained",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 0.5,
+          "value": 1.0,
+          "verdict": "baseline_first_trained_checkpoint",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.0,
+          "value": 1.0,
+          "verdict": "no_improvement",
+          "num_bad": 1,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.5,
+          "value": 1.0,
+          "verdict": "no_improvement",
+          "num_bad": 2,
+          "should_stop": true
+        }
+      ]
+    },
+    "small_improvements": {
+      "series": [
+        2.0,
+        1.0,
+        0.998,
+        0.997,
+        0.996,
+        0.995,
+        0.994
+      ],
+      "oracle_stop_epoch": 1.5,
+      "observed_stop_epoch": 1.5,
+      "agrees_with_oracle": true,
+      "stopped_reason": "plateau_2_checkpoints_without_0.5%_improvement",
+      "patience_anchor_value": 1.0,
+      "restore_value": 0.997,
+      "anchor_and_restore_agree": false,
+      "checkpoints_written": [
+        "ck_best_step_000001",
+        "ck_best_step_000002",
+        "ck_best_step_000003",
+        "ck_step_000006"
+      ],
+      "history": [
+        {
+          "epoch": 0.0,
+          "value": 2.0,
+          "verdict": "reference_only_untrained",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 0.5,
+          "value": 1.0,
+          "verdict": "baseline_first_trained_checkpoint",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.0,
+          "value": 0.998,
+          "verdict": "no_improvement",
+          "num_bad": 1,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.5,
+          "value": 0.997,
+          "verdict": "no_improvement",
+          "num_bad": 2,
+          "should_stop": true
+        }
+      ]
+    },
+    "reset_and_tie": {
+      "series": [
+        2.0,
+        1.0,
+        1.1,
+        0.98,
+        0.98,
+        1.1,
+        0.96
+      ],
+      "oracle_stop_epoch": 2.5,
+      "observed_stop_epoch": 2.5,
+      "agrees_with_oracle": true,
+      "stopped_reason": "plateau_2_checkpoints_without_0.5%_improvement",
+      "patience_anchor_value": 0.98,
+      "restore_value": 0.98,
+      "anchor_and_restore_agree": true,
+      "checkpoints_written": [
+        "ck_best_step_000001",
+        "ck_best_step_000003",
+        "ck_step_000006"
+      ],
+      "history": [
+        {
+          "epoch": 0.0,
+          "value": 2.0,
+          "verdict": "reference_only_untrained",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 0.5,
+          "value": 1.0,
+          "verdict": "baseline_first_trained_checkpoint",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.0,
+          "value": 1.1,
+          "verdict": "no_improvement",
+          "num_bad": 1,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.5,
+          "value": 0.98,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 2.0,
+          "value": 0.98,
+          "verdict": "no_improvement",
+          "num_bad": 1,
+          "should_stop": false
+        },
+        {
+          "epoch": 2.5,
+          "value": 1.1,
+          "verdict": "no_improvement",
+          "num_bad": 2,
+          "should_stop": true
+        }
+      ]
+    },
+    "improving": {
+      "series": [
+        2.0,
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5
+      ],
+      "oracle_stop_epoch": 3.0,
+      "observed_stop_epoch": 3.0,
+      "agrees_with_oracle": true,
+      "stopped_reason": "max_epochs_reached",
+      "patience_anchor_value": 0.5,
+      "restore_value": 0.5,
+      "anchor_and_restore_agree": true,
+      "checkpoints_written": [
+        "ck_best_step_000001",
+        "ck_best_step_000002",
+        "ck_best_step_000003",
+        "ck_best_step_000004",
+        "ck_best_step_000005",
+        "ck_best_step_000006"
+      ],
+      "history": [
+        {
+          "epoch": 0.0,
+          "value": 2.0,
+          "verdict": "reference_only_untrained",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 0.5,
+          "value": 1.0,
+          "verdict": "baseline_first_trained_checkpoint",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.0,
+          "value": 0.9,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 1.5,
+          "value": 0.8,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 2.0,
+          "value": 0.7,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 2.5,
+          "value": 0.6,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": false
+        },
+        {
+          "epoch": 3.0,
+          "value": 0.5,
+          "verdict": "improved",
+          "num_bad": 0,
+          "should_stop": true
+        }
+      ]
+    }
+  },
+  "all_four_agree_with_the_oracle": true
+}

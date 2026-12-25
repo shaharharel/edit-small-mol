@@ -162,6 +162,17 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     if not stream:
         raise RuntimeError('no eligible examples for task %r' % cfg.task)
 
+    def remaining_in_epoch():
+        """Examples left in the CURRENT epoch, refilling first if it is spent."""
+        nonlocal stream, stream_pos, epoch
+        if stream_pos >= len(stream):
+            epoch += 1
+            stream = epoch_stream(records, cfg, epoch, sampler)
+            stream_pos = 0
+            if not stream:
+                raise RuntimeError('no eligible examples for task %r' % cfg.task)
+        return len(stream) - stream_pos
+
     def next_example():
         nonlocal stream, stream_pos, epoch
         if stream_pos >= len(stream):
@@ -193,12 +204,24 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             t0 = time.time()
             got = 0
             tries = 0
-            while got < cfg.accum:
+            # THE EPOCH REMAINDER IS FLUSHED, NOT CARRIED.
+            # next_example() rolls into the next epoch when the stream is spent, so an
+            # accumulation that started near the boundary used to SPAN two epochs: the
+            # remainder vanished into a step that also held fresh examples, unlogged.
+            # With 849 groups and accum 16 that is 53 full steps and 1 example left over
+            # per epoch -- 3 examples a run that no counter ever mentioned, and a step
+            # count of 159 where the schedule calls for 162.
+            #
+            # The budget is therefore capped at what remains in THIS epoch, and the loss
+            # is divided by that budget rather than by cfg.accum, so a 1-example step is
+            # a mean over 1 and not a sixteenth of one.
+            budget = min(cfg.accum, remaining_in_epoch())
+            while got < budget:
                 tries += 1
-                if tries > cfg.accum * 20:
+                if tries > budget * 20 + 20:
                     raise RuntimeError('could not assemble %d microbatches for step %d; '
                                        '%d consecutive examples were unencodable'
-                                       % (cfg.accum, step, tries))
+                                       % (budget, step, tries))
                 row, task = next_example()
                 rec = records[row]
                 try:
@@ -216,7 +239,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                             attention_mask=batch['attention_mask'], use_cache=False)
                 fl = field_losses(out.logits.float(), batch['labels'],
                                   batch['field_spans'], weights=weights)
-                loss = fl['_weighted_mean'] / cfg.accum
+                loss = fl['_weighted_mean'] / budget
                 loss.backward()
                 for k, v in fl['_metrics'].items():
                     step_losses.setdefault(k, []).append(v)
@@ -270,7 +293,10 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                                         if k != '_weighted_mean'},
                        'grad_norm': gnorm,
                        'lr': sched.get_last_lr()[0],
-                       'n_microbatches': got, 'n_unencodable_skipped': tries - got,
+                       'n_microbatches': got,
+                       'accum_budget': budget,
+                       'is_partial_final_batch': budget < cfg.accum,
+                       'n_unencodable_skipped': tries - got,
                        'supervised_tokens': step_tokens,
                        'tokens_per_s': step_tokens / dt if dt else None,
                        'step_seconds': dt,

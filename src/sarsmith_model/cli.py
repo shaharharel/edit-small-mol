@@ -2221,8 +2221,8 @@ def op_train(a):
     import torch
     from .checkpoint import load_trainer_state, save_trainer_state
     from .collate import collate_batch, encode_example_offsets
-    from .early_stopping import (EarlyStopConfig, EarlyStopper, nested_monitor_loss,
-                                 write_early_stop_report)
+    from .early_stopping import (EarlyStopConfig, EarlyStopper, TrainingFault,
+                                 nested_monitor_loss, write_early_stop_report)
     from .masking import field_losses
     from .trainer import STOP, build_optimizer
 
@@ -2243,9 +2243,16 @@ def op_train(a):
     if a.epochs and a.steps <= 0:
         per_epoch = (len(sampler.groups) if sampler is not None
                      else len(row_uniform_order(eligible, [task], a.seed)))
-        steps = max(1, (per_epoch * a.epochs) // a.accum)
-        print('[train] %d steps = %d units x %d epochs / accum %d'
-              % (steps, per_epoch, a.epochs, a.accum))
+        # CEIL per epoch, not floor over the whole run. Flooring 849*3/16 gives 159 and
+        # silently drops the 1-example remainder of each epoch; the schedule is
+        # 3 x ceil(849/16) = 162, and every one of the 2,547 presentations is trained on.
+        import math as _math
+        steps_per_epoch = max(1, _math.ceil(per_epoch / float(a.accum)))
+        steps = steps_per_epoch * a.epochs
+        print('[train] %d steps = %d epochs x ceil(%d units / accum %d) = %d steps/epoch '
+              '(final batch %d)'
+              % (steps, a.epochs, per_epoch, a.accum, steps_per_epoch,
+                 (per_epoch % a.accum) or a.accum))
     cfg = TrainConfig(task=task, adapter_name=task, pocket_mode=a.pocket_mode,
                       rank=a.rank, alpha=a.alpha, dropout=a.dropout, lr=a.lr,
                       warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
@@ -2301,7 +2308,8 @@ def op_train(a):
                   % (stopper.n_evals, stopper.best_value, stopper.best_ckpt))
         per_epoch_units = (len(sampler.groups) if sampler is not None
                            else len(row_uniform_order(eligible, [task], a.seed)))
-        steps_per_epoch = max(1, per_epoch_units // cfg.accum)
+        import math as _m
+        steps_per_epoch = max(1, _m.ceil(per_epoch_units / float(cfg.accum)))
         # Step zero plus every half epoch. Step zero is DIAGNOSTIC ONLY -- recorded as
         # context, never the improvement baseline -- which is why it is observed with
         # is_trained=False rather than simply skipped: "untrained" and "not measured"
@@ -2368,11 +2376,25 @@ def op_train(a):
                 res_holder['last_best'] = ck
             d = stopper.observe(mv['value'], epoch, ckpt_dir=(ck if is_new_min else None),
                                 is_trained=True, detail=mv)
+            # Read 'should_stop' BY NAME and fail if it is absent. The first version
+            # read d.get('stop') -- a key observe() has never emitted -- so the verdict
+            # was always None and the loop never stopped, while every evaluation ran,
+            # every checkpoint was written and the report said should_stop=True at
+            # exactly the right epoch. A .get() miss returning None reads as "do not
+            # stop": the defaulted return, converting "I could not find the answer" into
+            # "the answer is no", in the one line that decides whether any of this does
+            # anything. Unit tests could not see it; the integration test found it on
+            # its first run.
+            if 'should_stop' not in d:
+                raise TrainingFault(
+                    'early_stop_contract',
+                    'observe() returned no should_stop key (got %r). Refusing to infer '
+                    '"continue" from a missing verdict.' % sorted(d))
             print('[earlystop] step %d epoch %.2f monitor %.4f%s%s'
                   % (step, epoch, mv['value'],
                      ' NEW MIN' if is_new_min else '',
-                     ' STOP' if d.get('stop') else ''), flush=True)
-            return STOP if d.get('stop') else None
+                     ' STOP' if d['should_stop'] else ''), flush=True)
+            return STOP if d['should_stop'] else None
 
         # The step-zero evaluation, before any optimizer update.
         mv0 = _monitor_value(model)
