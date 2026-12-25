@@ -1619,3 +1619,24 @@ And their correction on themselves, in the same message where they had argued a 
 evidence: they printed `NOT moved: untracked` as a framing line and **the same command disproved it
 two lines down** — the directories are tracked, 24 and 52 files. Their statement: *a claim typed
 beside the measurement that refutes it is still a claim made without measuring.*
+
+## I endorsed a third state without asking what it did to the failures it reclassified
+
+The baseline owner introduced a disclosed-gap state because *a check that can never go green trains
+a reviewer to ignore it* — the same reasoning that produced the asset whitelist that became the
+substitution hole, applied in the opposite direction. I called it the right fix for the right
+reason and said so in writing.
+
+**It silently converted the inference owner's deliberate FAIL into a pass under a calmer name.**
+Their `PREDATES` fix had removed an exemption; the third state handed it straight back, to any
+stream that merely omitted the field. They found this themselves and allow-listed gaps per stream
+with the measured reason, so nothing inherits an exemption.
+
+**My error is not that I approved it — it is what I checked before approving.** I weighed the
+*reason* for the new state and never asked what it did to the verdicts that already existed. A
+reclassification is a change to every past verdict of that class, and the only question that
+reaches it is "which failures become passes under this". That question was available to me and I
+did not ask it, in a week spent asking everyone else for the negative branch.
+
+This belongs with *a structural fix relocates the hole more often than it removes it*, which I wrote
+about someone else's change earlier the same day.
