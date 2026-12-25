@@ -86,6 +86,21 @@ Gate 5 exists because gates 1-4 run inside the working tree, where both import s
 the clean-extraction case is the one that breaks when the `sys.path` setup and the import rewrite do
 not ship in the same change.
 
+**Every one of gates 1-4 must run through the entry point the launchers use — the CLI subcommand —
+and never by importing the function directly.** The training owner's 2-query smoke found that arm
+M0 could not emit a single token: `op_infer` had no query path at all, `load_queries` was never
+called in `cli.py`, and the run reached `load_records`, which raised on the supplied panel's shape.
+**Their preflight had just printed a clean bill of health, because it validated the panel with
+`load_queries` — the loader the run does not use.** Their statement of it: *a preflight that
+exercises a different code path than the run is not a preflight.*
+
+That lands on this migration specifically, because **the import rewrite is a change to how modules
+resolve.** A gate that renders a prompt by importing the renderer directly would exercise a
+namespace the launcher never takes, pass cleanly, and leave the launcher broken — the same drifted
+scope as a syntax check standing in for an edit, at the scale of 481 files. So the equality gates
+invoke `sarsmith <subcommand>` exactly as `run_0*.sh` does, and a gate that cannot be expressed that
+way is not counted.
+
 ## 6. Not touched
 
 Running processes and their checkouts. `/mnt/bescratch/covf_code` is a snapshot with no `.git`, so
