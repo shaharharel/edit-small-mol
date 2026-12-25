@@ -1798,3 +1798,44 @@ the other produces a check that reports more and catches the same. The earlier t
 baseline the migration would have rewritten, and a reclassification that converted an existing FAIL
 to a pass. **The `experiments/` entries in the baseline were snapshotted AFTER the rename, so they
 do not certify this migration — they guard the next one.**
+
+## 2026-12-25 — the 499 was caught by a hardcoded filename, not by the audit built for it
+
+Recorded at the training owner's request, against their own gate's credit.
+
+`test_the_launcher_blocks_on_every_non_passing_verdict` found the 499 broken path literals
+because it **hardcodes `experiments/covalentformer/v9_3_launch/lib_gate.sh`** and that file stopped
+existing. It was looking for one specific file; it was not auditing path literals. **The
+brand-agnostic path-literal test written the same afternoon for exactly this defect class missed
+it**, because it scans only files under three roots and the 499 references were spread across 309
+files repo-wide.
+
+**So the catch was a lucky hardcode, and the gate designed for it failed.** Two detectors existed,
+the general one was silent, and the specific one fired for an incidental reason. Had that launcher
+test not named a file inside the unmoved directory, the migration would have been reported green.
+
+### The standing rule this is the fourth instance of
+
+**A detector change is not verified by the count it reports. It is verified by planting the thing it
+is supposed to catch, after the change.**
+
+Today's four, all in detectors written or widened the same day:
+
+| change | how it failed | what found it |
+|---|---|---|
+| migration gate, absolute form | 165 false accusations | running it |
+| `path_literals_resolve`, widened to `.md`/`.json` quoted | missed the bare prose citation | a plant |
+| `path_literals_resolve`, widened to `PRESERVED_ROOTS` | **inert** — 1,686 → 2,184 scanned, 0 added coverage | a re-plant |
+| the orphan-heredoc gate | counted openers, so a body tag ate the budget and the real terminator read as debris | writing its test |
+
+The training owner's framing, which is better than mine: a widened detector reporting a bigger
+denominator **looks like increased coverage and is the most convincing possible disguise for none.**
+Their own widening failed the opposite way, matching English, and **that direction announces itself
+by firing on prose; this one stays silent.**
+
+### And a third self-matching detector
+
+Their check for my coarse-skip defect used `grep -rn`, which **prints the file path** — here
+`experiments/covalentformer/…` — so every hit matched on the path, not the content. Nine hits,
+annotated "none above = clean" in the same breath. `grep -rh` gives 0. After the self-matching
+`pgrep` and the self-matching `PYEOF'` audit, **the corpus was the filename this time.**
