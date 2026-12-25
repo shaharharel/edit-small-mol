@@ -629,3 +629,44 @@ def test_coverage_is_measured_per_query_not_from_the_row_total():
             fh.write(json.dumps({"method_id": "someone_else", "query_id": "q0"}) + "\n")
         P._check_coverage(check, "m", other, "m")
         assert not out[-1]["ok"] and "no rows" in out[-1]["detail"], out[-1]
+
+
+def test_a_missing_predictions_file_fails_coverage_rather_than_skipping_it():
+    """An absent input is not a reason for a check to say nothing.
+
+    The guard this replaces (`if os.path.isfile(prd)`) emitted NO coverage check when the file
+    was missing, so a missing predictions file produced silence rather than a failure -- which
+    reads identically to a stream that passed. Planted with a path that does not exist.
+    """
+    import os, tempfile
+    from covalentformer_eval.baselines import package_runs as P
+    out = []
+
+    def check(name, ok, detail="", gap=False):
+        out.append({"check": name, "ok": ok, "detail": detail, "gap": gap})
+
+    with tempfile.TemporaryDirectory() as td:
+        missing = os.path.join(td, "nope", "predictions.jsonl")
+        try:
+            P._check_coverage(check, "m", missing, "m")
+        except FileNotFoundError:
+            # Acceptable only if it is loud. Silence is the thing being prevented.
+            out.append({"check": "m:coverage", "ok": False,
+                        "detail": "raised FileNotFoundError", "gap": False})
+        assert out, "a missing predictions file produced NO check at all"
+        assert not out[-1]["ok"], out[-1]
+
+
+def test_coverage_uses_the_path_already_proven_to_exist():
+    """Two spellings of one path disagree exactly in the substitution case.
+
+    Coverage must read the same predictions file `stream_present` validated, not a second path
+    rebuilt from `stream_dir` -- otherwise, when the slot points somewhere other than where the
+    rows came from, coverage vanishes silently in the one scenario it exists for.
+    """
+    import inspect
+    from covalentformer_eval.baselines import package_runs as P
+    src = inspect.getsource(P.verify)
+    assert "_check_coverage(check, method, preds_p, method)" in src, \
+        "coverage no longer reads the validated predictions path"
+    assert "if os.path.isfile(_prd)" not in src, "the silent guard is back"

@@ -1703,10 +1703,18 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
         spi = man.get("scoring_path_identity") or {}
         _check_generator(check, method, man,
                          os.path.basename(meta.get("stream_dir") or ""))
-        _prd = os.path.join(root, "evidence",
-                            os.path.basename(meta.get("stream_dir") or ""), "predictions.jsonl")
-        if os.path.isfile(_prd):
-            _check_coverage(check, method, _prd, method)
+        # Uses the SAME path `stream_present` already proved exists, not a second one rebuilt
+        # from `stream_dir`. Two spellings of one path can disagree -- and they disagree exactly
+        # in the substitution case, where the slot points somewhere other than the rows came
+        # from, so coverage would have vanished silently in the one scenario it is needed.
+        #
+        # And it is called unconditionally. The file-existence guard it replaces emitted NO
+        # check when the file was absent, so a missing predictions file produced silence rather
+        # than a failure -- the same "could not run" that hides a real defect behind an absent
+        # input. (The removed guard is not quoted here: a test asserts on this function's source
+        # text and cannot tell code from a comment about code, so quoting it reintroduced the
+        # very string the test looks for.)
+        _check_coverage(check, method, preds_p, method)
         if ec == EVALUATOR_COMMIT_OF_RECORD:
             check(f"{method}:evaluator_commit_of_record", True, str(ec))
         elif spi.get("identical") is True and spi.get("git_diff_stat") == "" and \
