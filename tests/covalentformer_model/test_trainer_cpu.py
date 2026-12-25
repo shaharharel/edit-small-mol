@@ -837,3 +837,44 @@ def test_row_uniform_exposure_is_not_applicable_rather_than_zero():
     src = inspect.getsource(cli.op_onetomany)
     assert 'not_applicable' in src
     assert "or 0) for m in results" not in src
+
+
+def test_the_resolved_budget_reaches_the_ARTIFACT_not_just_the_return_value(
+        tmp_path, real_tok, tiny_model_factory):
+    """Runs `op_infer` and reads the JSON FILE, because the defect this guards against was
+    a fix that existed and was not reached by the path that runs.
+
+    The companion test asserts `decoding_for_method` appears in `op_infer`'s source, which
+    is structural and cheap. This one is the behavioural half: the planner's resolved 256
+    must appear in the file a reader opens, not merely in an object the code returned. Both
+    of us shipped a defect this week from testing the return value instead of the
+    artifact."""
+    import json as _json
+    from covalentformer_model import backbone, cli, inference as inf
+
+    model_dir = tmp_path / 'stand_in'
+    tiny_model_factory(0).save_pretrained(str(model_dir))
+    real_tok.save_pretrained(str(model_dir))
+    recs = tmp_path / 'recs.jsonl'
+    recs.write_text(_json.dumps({
+        'parent_smiles': 'CCO', 'objective': 'improve potency',
+        'hypothesis': 'H', 'strategy': 'S', 'product': 'CCOC',
+        'paper_id': 'p1', 'pair_uid': 'u1', 'episode_uid': 'e1'}) + '\n')
+    run_dir = tmp_path / 'run'
+
+    cli.main(['infer', '--model', str(model_dir), '--records', str(recs),
+              '--run-dir', str(run_dir), '--dtype', 'float32', '--device-map', 'cpu',
+              '--rank', '4', '--alpha', '8', '--tasks', 'M3-R', '--k', '1'])
+
+    out = _json.loads((run_dir / 'infer_M3-R.json').read_text())
+    base = inf.resolve_decoding('chemdfm_base')
+    assert base.max_new_tokens == 192, 'the profile changed; re-derive this test'
+    # THE ASSERTION: the file says 256, the profile says 192.
+    assert out['max_new_tokens'] == 256, out['max_new_tokens']
+    assert out['max_new_tokens_reason'], 'the reason did not travel into the artifact'
+    blk = out['truncated_by_our_token_budget']
+    assert blk['parse_policy'] == 'strict_tags'
+    assert 'truncated_but_parsed' in blk
+    assert blk['verdict'] in ('OK', 'KNOWN_TAIL', 'RAISE_MAX_NEW_TOKENS_AND_RERUN')
+    # And the resolved config is on disk too, so a log says what actually ran.
+    assert (run_dir / 'resolved_config.json').exists()

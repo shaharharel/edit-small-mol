@@ -686,7 +686,8 @@ def op_onetomany(a):
 def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: int,
                         n_prod_trunc_bad: int, products_per_plan: int,
                         n_plans_total: int, n_attempts_total: int,
-                        tail_rate: float = 0.01) -> dict:
+                        tail_rate: float = 0.01,
+                        parse_policy: str = 'strict_tags') -> dict:
     """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
     `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save run
@@ -726,6 +727,22 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'attempts_total': int(n_attempts_total),
         'product_truncation_rate': round(prod_rate, 5),
         'tail_rate_threshold': tail_rate,
+        'parse_policy': parse_policy,
+        # The difference, surfaced rather than left to be subtracted. Under strict_tags a
+        # complete answer followed by cut-off prose fails on text_outside_tags, so the ONLY
+        # completion that parses despite a cut is one where the cut landed exactly after
+        # the final closing tag -- a complete answer. A nonzero count here on a strict run
+        # is therefore SURPRISING, not routine, and is more likely a parse-policy question
+        # than a budget one.
+        'truncated_but_parsed': int(n_plan_trunc - n_plan_trunc_bad)
+                                + int(n_prod_trunc - n_prod_trunc_bad),
+        'truncated_but_parsed_note': (
+            'the closing tag is the sentinel: a value cut mid-content loses it and fails '
+            'under every policy, so these completed and our budget did not cost us the '
+            'attempt. Under strict_tags only an exact landing after the final closing tag '
+            'parses, so a nonzero count here is surprising and worth a look -- and this '
+            'whole bucket stops being free if the parser is ever relaxed to recover '
+            'unclosed output, because a truncated SMILES would then score as the answer.'),
         'verdict': verdict,
         'note': ('stopped at OUR max_new_tokens, not at EOS; a truncated completion parses '
                  'as malformed, so this is a run-cost setting appearing as the model '
@@ -875,7 +892,8 @@ def op_infer(a):
                                             _inf.METHODS['M3-R']).max_new_tokens,
                'truncated_by_our_token_budget': _truncation_verdict(
                    n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, n_prod_trunc_bad,
-                   a.n_products, n_plans_total, n_attempts),
+                   a.n_products, n_plans_total, n_attempts,
+                   parse_policy=_inf.POLICY_STRICT),
                'rows': rows}
     else:
         task = tasks[0]
@@ -912,7 +930,8 @@ def op_infer(a):
                    n_trunc if planner else 0, n_trunc_bad if planner else 0,
                    0 if planner else n_trunc, 0 if planner else n_trunc_bad,
                    a.n_products if planner else 0,
-                   n_att if planner else 0, 0 if planner else n_att),
+                   n_att if planner else 0, 0 if planner else n_att,
+                   parse_policy=_inf.POLICY_STRICT),
                'budget_k': a.k, 'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}

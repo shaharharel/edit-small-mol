@@ -373,3 +373,51 @@ concept and the comparator has no sampler, so the true value is *not applicable*
 `0` reads as "no reference was ever presented", the opposite of what it means, on exactly
 the arm whose exposure spread is the question being asked. Now a named string pointing at
 `per_sampler.row_uniform.per_query_sampled`, with a test that the `or 0` cannot come back.
+
+---
+
+## `truncated_but_parsed` is surprising on a strict run, not routine (2026-12-25)
+
+The inference owner measured what actually parses after a cut, and the result narrows how
+my own counter should be read:
+
+| Completion | `strict_tags` | `tags_anywhere` |
+|---|---|---|
+| cut mid-SMILES | FAIL `unclosed_tag` | FAIL `unclosed_tag` |
+| complete, then a cut second answer | FAIL `unclosed_tag` | FAIL `unclosed_tag` |
+| cut exactly after the closing tag | **OK** | **OK** |
+| complete, then cut trailing prose | FAIL `text_outside_tags` | **OK** |
+
+**The closing tag is the sentinel.** A value cut mid-content loses it and fails under every
+policy, so "parsed despite the cut" is positive evidence the answer completed — not an
+assumption. My free bucket is genuinely free.
+
+But row four is the catch: under `strict_tags` a complete answer followed by cut-off prose
+fails on `text_outside_tags`, so the **only** completion that parses despite a cut is one
+where the cut landed exactly after the final closing tag. **A nonzero
+`truncated_but_parsed` on a strict run is therefore surprising and more likely a
+parse-policy question than a budget one.** Surfaced in the block rather than left to be
+subtracted, with `parse_policy` recorded beside it, because the interpretation depends on
+the policy and the number alone does not carry it.
+
+The bucket also stops being free if the parser is ever relaxed to recover unclosed output
+— the recurring untagged-but-valid-molecule question — because a truncated SMILES would
+then score as the model's answer: silently wrong rather than visibly failed. The inference
+owner pinned a test that fires if the policy is relaxed, so my driver's abort rule cannot
+be quietly invalidated from two files away.
+
+## The artifact, not the return value
+
+`test_the_resolved_budget_reaches_the_ARTIFACT_not_just_the_return_value` runs `op_infer`
+end to end on the stand-in and **reads the JSON file**, asserting the planner's resolved
+**256** appears there while `chemdfm_base` still says 192, that `max_new_tokens_reason`
+travelled with it, and that `resolved_config.json` was written.
+
+**Mutation-tested**: reverting `op_infer` to the raw profile — the bug as it was — fails it
+with `assert 192 == 256`. So it tests the call path's effect, not the fix's existence.
+
+This is the fifth instance this week of the code path that *runs* differing from the one
+that is *tested*, and the inference owner hit the same shape the same day: their `score()`
+attached every caveat to its return value, their tests read that return value, and the
+shipped `report.json` has two keys. Both of us tested the object the code produced rather
+than the artifact a reader opens.
