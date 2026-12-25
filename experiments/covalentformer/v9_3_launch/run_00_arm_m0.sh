@@ -34,7 +34,17 @@ PANELS=${PANELS:-/mnt/bescratch/covf_v93_panels}
 # NOT /mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B -- that path has no shards; the
 # staged copy is one level down under OpenDFM__ChemDFM-v2.0-14B.
 CKPT=${CKPT:-/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B}
-QUERIES=${QUERIES:?set QUERIES to the inputs-only dev query artifact}
+# The LOADABLE artifact, not the JSON. The nested {join_keys, inputs} JSON cannot be read
+# by inference.load_queries at all; the flat JSONL can. Verified: 16 queries load, and
+# paper_id is carried on the Query object as a join key but never reaches the rendered
+# prompt -- checked by rendering and searching for doc_\d+, not by reading the renderer.
+#
+# Note what changed with the flattening: in the JSON, `join_keys` was a separate nested
+# object, so a renderer reading `inputs` could not reach paper_id even by mistake -- a
+# STRUCTURAL guarantee. The flat rows put paper_id beside the inputs, so the guarantee now
+# rests on the renderer not reading it, which is BEHAVIOURAL and therefore weaker. It holds
+# today and is asserted below rather than assumed.
+QUERIES=${QUERIES:-$PANELS/dev_query_inputs_v1.jsonl}
 N=${N:-50}
 
 require_disk 20
@@ -42,6 +52,33 @@ require_gpu_free
 require_checkpoint "$CKPT"
 require_file "$QUERIES" "dev queries"
 require_file data/covf_v93_runs/M0_PROMPT_CONTRACT.json "M0 prompt contract"
+
+# The projection must be USABLE before a single token is generated, and the stamp is
+# re-derived through the producer rather than reimplemented here.
+$PY - "$PANELS" <<'PYEOF'
+import sys
+from covalentformer_model.cli import verify_projection
+from covalentformer_model.inference import load_queries, PromptRenderer, METHODS
+P = sys.argv[1]
+r = verify_projection(P + '/DEV_QUERY_INPUTS.json', P + '/DEV_QUERIES.json')
+print('[projection] %s | stamp %s via %s' % (r['verdict'], r['source_stamp_matches'],
+                                             r['stamp_convention']))
+if not r['USABLE']:
+    raise SystemExit('ABORT: projection NOT USABLE: %s' % r['renderable_mismatches'])
+# Behavioural check of the guarantee the flat rows no longer make structurally.
+import re
+from covalentformer_model.backbone import load_tokenizer
+qs = load_queries(P + '/dev_query_inputs_v1.jsonl')
+assert len(qs) == 16, len(qs)
+R = PromptRenderer(load_tokenizer(sys.argv[2] if len(sys.argv) > 2 else P + '/../_lm_checkpoints_baselines/ChemDFM-v2.0-14B'))
+leaked = [q.query_id for q in qs
+          if re.search(r'doc_[0-9]+', R.render(q.record(), METHODS['M0-Y'].task))]
+if leaked:
+    raise SystemExit('ABORT: paper_id reached the rendered prompt for %s. The R-arm '
+                     'measurement put 85.4%% of an apparent specificity gap down to paper '
+                     'identification, so this is not cosmetic.' % leaked)
+print('[projection] 16 queries load; no doc_ id reaches any rendered prompt')
+PYEOF
 
 for MB in M0-Y:M1:192 M0-HSY:M2:384; do
   method=${MB%%:*}; rest=${MB#*:}; task=${rest%%:*}; mnt=${rest#*:}

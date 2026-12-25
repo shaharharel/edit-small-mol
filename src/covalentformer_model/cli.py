@@ -1340,11 +1340,9 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
     either block a sound run or wave through an unsound one, and which of those it did
     would depend on how the reader felt about the word.
     """
-    import hashlib
     import json as _json
     proj = _json.load(open(projection_path))
-    src_bytes = open(source_path, 'rb').read()
-    src = _json.loads(src_bytes)
+    src = _json.load(open(source_path))
     src_q = src['queries'] if isinstance(src, dict) and 'queries' in src else src
     by_src = {q['query_id']: q for q in src_q}
     fields = proj['renderable_fields']
@@ -1358,28 +1356,46 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
         for f in fields:
             if q['inputs'].get(f) != s.get(f):
                 mismatch.append({'query_id': qid, 'field': f})
-    got = hashlib.sha256(src_bytes).hexdigest()
-    stamp_ok = (got == proj.get('source_sha256'))
+    # RE-DERIVE through the producer, never reimplement its hash. The producer stamps
+    # `json.dumps(dev, sort_keys=True)` -- sorted keys, default separators, NOT the file's
+    # bytes. Hashing the raw bytes gives a different quantity that the stamp never claimed,
+    # and reading the difference as staleness is a conclusion about someone else's artifact
+    # drawn from my own convention. Two owners reached that false conclusion independently
+    # today, which is what a reimplemented hash is for.
+    try:
+        from .data import panels as _panels
+        got = _panels.dev_query_inputs(src)['source_sha256']
+        convention = 'producer: panels.dev_query_inputs'
+    except Exception as exc:                       # noqa: BLE001 - reported, never silent
+        got = None
+        convention = 'UNAVAILABLE: %s' % exc
+    # A bare failure here must not read as a mismatch: unknown is not unequal.
+    stamp_ok = None if got is None else (got == proj.get('source_sha256'))
     usable = not mismatch and not missing
     return {
         'projection': projection_path, 'source': source_path,
         'n_projection': len(proj['queries']), 'n_source': len(src_q),
         'renderable_fields': fields,
-        'source_stamp_matches': stamp_ok,
+        'source_stamp_matches': stamp_ok,       # None = could not check, not a mismatch
         'source_sha256_stamped': proj.get('source_sha256'),
-        'source_sha256_recomputed': got,
+        'source_sha256_rederived': got,
+        'stamp_convention': convention,
         'renderable_inputs_identical': usable,
         'renderable_mismatches': mismatch, 'query_ids_absent_from_source': missing,
         'USABLE': usable,
-        'verdict': ('OK' if (stamp_ok and usable) else
-                    'USABLE_PROVENANCE_STALE' if usable else
-                    'NOT_USABLE_INPUTS_DIFFER'),
+        'verdict': ('NOT_USABLE_INPUTS_DIFFER' if not usable else
+                    'OK' if stamp_ok is True else
+                    'USABLE_STAMP_UNCHECKABLE' if stamp_ok is None else
+                    'USABLE_PROVENANCE_STALE'),
         'verdict_note': (
             'OK: stamp and inputs both agree. '
             'USABLE_PROVENANCE_STALE: the source was regenerated without changing any '
             'field a renderer reads, so this projection still renders the right prompts '
             'and its source_sha256 names a file that no longer exists in that form -- '
             'proceed, and fix the stamp. '
+            'USABLE_STAMP_UNCHECKABLE: the producer\'s stamp function could not be '
+            'called, so the provenance is UNKNOWN rather than wrong -- see '
+            'stamp_convention. '
             'NOT_USABLE_INPUTS_DIFFER: a renderable field or a query_id moved; rebuild '
             'before running anything.'),
     }

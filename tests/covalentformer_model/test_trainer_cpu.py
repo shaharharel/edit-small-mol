@@ -1345,8 +1345,15 @@ def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
         pytest.skip('projection pair absent -- unmeasured, not satisfied')
 
     live = cli.verify_projection(str(proj_p), str(src_p))
-    assert live['verdict'] in ('OK', 'USABLE_PROVENANCE_STALE'), live['verdict']
+    # The stamp is RE-DERIVED through panels.dev_query_inputs, never reimplemented. The
+    # producer stamps json.dumps(dev, sort_keys=True), not the file's bytes; hashing the
+    # bytes yields a different quantity the stamp never claimed. Two owners independently
+    # read that difference as a stale stamp today -- which is what a reimplemented hash is
+    # for, and why this asserts OK rather than tolerating a false staleness.
+    assert live['verdict'] == 'OK', (live['verdict'], live['stamp_convention'])
+    assert live['source_stamp_matches'] is True
     assert live['USABLE'] is True, live['renderable_mismatches']
+    assert 'producer' in live['stamp_convention'], live['stamp_convention']
 
     # A CHANGED renderable input must be NOT_USABLE, even with a matching stamp.
     import hashlib
@@ -1374,3 +1381,15 @@ def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
     p3.write_text(_json.dumps(proj))
     gone = cli.verify_projection(str(p3), str(s3))
     assert gone['USABLE'] is False and gone['query_ids_absent_from_source']
+
+    # UNKNOWN is not UNEQUAL. If the producer's stamp function cannot be called, the
+    # provenance is uncheckable, which must not be reported as a mismatch -- the same
+    # distinction as NOT_EXAMINABLE against a real fail.
+    import unittest.mock as _mock
+    with _mock.patch('covalentformer_model.data.panels.dev_query_inputs',
+                     side_effect=RuntimeError('producer unavailable')):
+        unk = cli.verify_projection(str(proj_p), str(src_p))
+    assert unk['source_stamp_matches'] is None, unk['source_stamp_matches']
+    assert unk['verdict'] == 'USABLE_STAMP_UNCHECKABLE', unk['verdict']
+    assert unk['USABLE'] is True, 'inputs were fine; only the stamp check was unavailable'
+    assert 'UNAVAILABLE' in unk['stamp_convention']
