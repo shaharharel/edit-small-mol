@@ -2086,3 +2086,42 @@ def test_resolved_loss_weights_come_from_the_trainers_own_function():
     assert w['_structure'] == 0.25
     assert {k: v for k, v in w.items() if k != '_structure'} == {
         'hypothesis': 1.0, 'product': 1.0, 'strategy': 1.0}
+
+
+def test_a_sampler_measurement_records_the_sampler_it_measured():
+    """A draw statistic is meaningless without the version of the code that produced it.
+
+    One of my M1/M2 readings -- 591/927 rows, 919/927 plans -- would not reproduce; five
+    later runs across two invocation styles gave 597/927 and 921/927. It was not
+    nondeterminism in the sampler. `sampling.py` was being edited in the shared working
+    tree at the time: another agent had a candidate fix in place and reverted it, and my
+    import caught the transient version. Reconstructing it reproduces 591/927 and 919/927
+    exactly.
+
+    **The number was perfectly reproducible against a file that no longer existed.** That
+    is not a flake, it is an unattributable measurement, and the only defence is recording
+    which source produced it.
+    """
+    import hashlib
+    import pathlib as _pl
+
+    src = _pl.Path('src/sarsmith_model/sampling.py')
+    if not src.exists():
+        reason = _archive_context().skip_reason(str(src))
+        if reason is None:
+            pytest.fail('sampling.py is missing and no archive declares src/ excluded')
+        pytest.skip(reason)
+
+    digest = hashlib.sha256(src.read_bytes()).hexdigest()
+    assert len(digest) == 64
+
+    ev = _pl.Path('data/covf_v93_runs/PREFLIGHT_TRAINING_EVIDENCE.json')
+    if not ev.exists():
+        pytest.skip('evidence file absent -- unmeasured, not satisfied')
+    doc = json.loads(ev.read_text())
+    pinned = doc.get('m1_m2_matched_examples', {}).get('sampler_source_sha256')
+    assert pinned == digest, (
+        'the evidence file pins sampler sha256 %r but the tree holds %r. Either the '
+        'sampler changed and the proof was not regenerated, or the proof describes a '
+        'sampler that is no longer here. Both are the unattributable-measurement case.'
+        % (pinned, digest))

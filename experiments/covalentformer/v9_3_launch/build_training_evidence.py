@@ -446,6 +446,18 @@ def _m1_m2_proof():
 
 ev['m1_m2_matched_examples'] = {
     'status': 'RESOLVED -- fixed in sampling.py f483e85, verified independently here',
+    'sampler_source_sha256': sha('src/sarsmith_model/sampling.py'),
+    'why_the_source_is_pinned': (
+        'a sampler measurement is only meaningful against a named version of the sampler. '
+        'One of my readings -- 591/927 row, 919/927 plan on v1 -- would not reproduce, and '
+        'five later runs in two invocation styles all gave 597/927 and 921/927. It was '
+        'not nondeterminism. sampling.py has an mtime of 19:49:46 and was committed at '
+        '19:50; my reading was taken around 19:40, inside the window when another agent '
+        'had a candidate fix in the shared working tree and then reverted it. '
+        'Reconstructing that transient version reproduces 591/927 and 919/927 EXACTLY. '
+        'The number was perfectly reproducible -- against a file that no longer exists. '
+        'Pinning the source hash means a future unreproducible number identifies the code '
+        'that produced it instead of looking like a flaky sampler.'),
     'claim': ('M1 and M2 consume matched underlying training examples: the same row id '
               'at every matched step'),
     'measured_now': _m1_m2_proof(),

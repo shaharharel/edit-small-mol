@@ -10450,6 +10450,7 @@
       }
     },
     "measurement_is_live": "recomputed from the current sampler each time this file is built, so a regression reports itself rather than leaving a result that was true when written",
+    "sampler_source_sha256": "f3116a5ca7369e564162457ff3282ae12f967985d3222effacf18c8725549792",
     "schedule_movement_from_the_fix": {
       "M1": "562/890 (63.1%)",
       "M2": "586/890 (65.8%)",
@@ -10457,7 +10458,8 @@
       "M3-R": "884/890 unchanged (99.3%)",
       "consequence": "stage-2 exposure numbers are superseded for the product arms. The eight cells were RE-RUN against the fixed sampler rather than restated, with the pre-fix artifacts preserved under _prefix_sampler/ on B. The panel was deliberately held at v1 across the re-run: changing panel and sampler together would make neither attributable."
     },
-    "status": "RESOLVED -- fixed in sampling.py f483e85, verified independently here"
+    "status": "RESOLVED -- fixed in sampling.py f483e85, verified independently here",
+    "why_the_source_is_pinned": "a sampler measurement is only meaningful against a named version of the sampler. One of my readings -- 591/927 row, 919/927 plan on v1 -- would not reproduce, and five later runs in two invocation styles all gave 597/927 and 921/927. It was not nondeterminism. sampling.py has an mtime of 19:49:46 and was committed at 19:50; my reading was taken around 19:40, inside the window when another agent had a candidate fix in the shared working tree and then reverted it. Reconstructing that transient version reproduces 591/927 and 919/927 EXACTLY. The number was perfectly reproducible -- against a file that no longer exists. Pinning the source hash means a future unreproducible number identifies the code that produced it instead of looking like a flaky sampler."
   },
   "machine": {
     "code": "/mnt/bescratch/sarsmith_code",
@@ -10922,7 +10924,7 @@
     "where": "exposure_replay section of the preflight ZIP"
   },
   "schema": "preflight_training_evidence_v1",
-  "self_sha256_of_body_without_this_field": "a472b22f29789dd846292520c7f6f86c6f92437cb1d7d7d4626c4481e98313cf",
+  "self_sha256_of_body_without_this_field": "31bfcf09be7db617ab2cd2af5dc850bb20ad1300159562597c87d96e029d3358",
   "stage_2_matched_smoke": {
     "GENERATION_EVIDENCE_IS_ABSENT": {
       "note": "this is not a measured zero, an empty result, or a check that passed with nothing to report. No cell attempted a generation, so there is no rate to quote and no failure to charge to any arm.",
