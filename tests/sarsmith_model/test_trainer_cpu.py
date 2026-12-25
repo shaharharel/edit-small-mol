@@ -374,6 +374,16 @@ def test_train_loop_runs_logs_and_reduces_loss_on_one_record(real_tok, tiny_mode
     # correct accumulation. The remainder is now flushed instead, so the step is a mean
     # over the 1 example that actually exists and says so.
     assert all(l['n_microbatches'] == 1 for l in lines), [l['n_microbatches'] for l in lines]
+    # CROSS-FILE DEPENDENCY, stated so the failure is legible rather than a bare KeyError.
+    # `accum_budget` and `realized_optimizer_steps` are emitted by trainer.py only since
+    # the epoch-remainder fix. This test and trainer.py must move TOGETHER: on a tree
+    # carrying the new test against an older trainer the failure is deterministic, not
+    # intermittent, and it was reported to me as flakiness. A test whose prerequisite is
+    # a sibling file's version should say so where it breaks.
+    assert 'accum_budget' in lines[0], (
+        "trainer.py does not emit 'accum_budget'. This is version skew between this "
+        "test and trainer.py, not a flaky assertion -- the epoch-remainder fix must be "
+        "present. Fields seen: %s" % sorted(lines[0]))
     assert all(l['accum_budget'] == 1 for l in lines)
     assert all(l['is_partial_final_batch'] for l in lines)
     # 6 steps x 1 example, not 6 x 2. The second example per step only ever existed by
