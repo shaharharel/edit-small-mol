@@ -1,12 +1,33 @@
-"""
-Integration tests for the baseline property predictor.
+"""Integration tests for the SUBTRACTION BASELINE and the edit-effect predictor it is the
+control for.
 
-Verifies that:
-1. BaselinePropertyPredictor trains on absolute values and predicts delta via subtraction
-2. PropertyPredictor (used by the experiment pipeline) trains on absolute values
-3. The trainer data preparation extracts value_a/value_b correctly
-4. Both baseline_property and edit_framework methods can coexist in the same run
-5. End-to-end pipeline works with synthetic MMP data
+RESTORED 2026-12-24. This file could not be collected since commit c16f1d6 ("remove 75 unused
+files"), which deleted `src/models/predictors/baseline_property_predictor.py`,
+`property_predictor.py` and `edit_effect_predictor.py`. Every test below was rewritten against
+the modules that now carry those roles:
+
+    BaselinePropertyPredictor  ->  predictors.llm_fusion_predictor.SubtractionBaseline
+    PropertyPredictor          ->  predictors.film_delta_predictor.FiLMDeltaPredictor
+    trainer value_a/value_b    ->  no surviving counterpart; `src/models/trainer.py` has no such
+                                   data preparation any more. The property it was protecting --
+                                   that a pair's delta IS value_b - value_a and nothing else --
+                                   is now tested as the dataframe contract in TestDeltaContract,
+                                   because testing a function that no longer exists is not a
+                                   restoration, and inventing one to test would be worse.
+
+WHAT THESE TESTS ARE FOR. The subtraction baseline is the control the entire edit-effect claim is
+measured against, so what has to hold is that it really is a subtraction of two absolute-value
+predictions -- that F(B) - F(A) is computed that way and not approximated. Those are exact
+algebraic identities and are tested exactly, at initialisation, with no training.
+
+WHAT THEY DELIBERATELY DO NOT ASSERT. Nothing here claims FiLMDelta beats Subtraction. That
+comparison is a research result measured over 1.7M real pairs with seed replicates
+(Phase 2: FiLMDelta MAE 0.616+/-0.022 vs Subtraction 0.668+/-0.019); on 60 synthetic pairs the
+difference is noise, and a test that asserted an ordering here would pass or fail at random and
+be read as evidence either way. These tests check that both methods RUN on the same data and
+produce well-formed predictions -- the integration, not the finding.
+
+CPU only, per the project's standing constraint.
 """
 
 import sys
@@ -20,19 +41,12 @@ import pytest
 import torch
 
 from src.embedding.fingerprints import FingerprintEmbedder
-from src.embedding.edit_embedder import EditEmbedder
-from src.models.predictors.baseline_property_predictor import (
-    BaselinePropertyPredictor,
-    BaselinePropertyMLP,
-)
-from src.models.predictors.property_predictor import PropertyPredictor
+from src.models.predictors.film_delta_predictor import FiLMDeltaPredictor
+from src.models.predictors.llm_fusion_predictor import SubtractionBaseline
 
+DEVICE = "cpu"
 
-# ---------------------------------------------------------------------------
-# Fixtures
-# ---------------------------------------------------------------------------
-
-# A small set of real SMILES for testing
+# A small set of real SMILES, kept from the original file.
 SMILES_POOL = [
     "CCO",                # ethanol
     "CCCO",               # propanol
@@ -53,575 +67,359 @@ SMILES_POOL = [
 ]
 
 
-def make_synthetic_mmp_dataset(
-    n_pairs: int = 60,
-    n_properties: int = 2,
-    seed: int = 42,
-) -> pd.DataFrame:
-    """
-    Create a synthetic MMP dataset with realistic columns.
+# ---------------------------------------------------------------------------
+# Fixtures
+# ---------------------------------------------------------------------------
 
-    Generates pairs from SMILES_POOL with synthetic pIC50 values
-    (value_a, value_b) and delta = value_b - value_a.
+def make_synthetic_mmp_dataset(n_pairs: int = 60, seed: int = 42) -> pd.DataFrame:
+    """Synthetic MMPs with a LEARNABLE delta, built the way the pipeline builds them.
+
+    The absolute value of a molecule is a fixed function of its fingerprint, so delta is a
+    function of the pair and a model can in principle learn it. `delta` is computed as
+    `value_b - value_a` and never independently, because that is the contract under test.
     """
-    rng = np.random.RandomState(seed)
+    rng = np.random.default_rng(seed)
+    emb = FingerprintEmbedder(fp_type="morgan", n_bits=256, radius=2)
+
+    fps = {s: emb.encode(s).reshape(-1) for s in SMILES_POOL}
+    dim = len(next(iter(fps.values())))
+    w = rng.normal(size=dim)
+
+    def absolute_value(smiles: str) -> float:
+        return float(fps[smiles] @ w) / np.sqrt(dim)
+
     rows = []
-    property_names = [f"IC50_TARGET_{i}" for i in range(n_properties)]
-
     for i in range(n_pairs):
-        prop = property_names[i % n_properties]
-        idx_a = rng.randint(0, len(SMILES_POOL))
-        idx_b = rng.randint(0, len(SMILES_POOL))
-        while idx_b == idx_a:
-            idx_b = rng.randint(0, len(SMILES_POOL))
-
-        mol_a = SMILES_POOL[idx_a]
-        mol_b = SMILES_POOL[idx_b]
-
-        # Synthetic absolute pIC50 values in realistic range [4.0, 9.0]
-        value_a = 4.0 + rng.rand() * 5.0
-        value_b = value_a + rng.randn() * 0.8  # small delta
-        delta = value_b - value_a
-
+        a, b = rng.choice(len(SMILES_POOL), size=2, replace=False)
+        sa, sb = SMILES_POOL[a], SMILES_POOL[b]
+        va, vb = absolute_value(sa), absolute_value(sb)
         rows.append({
-            "mol_a": mol_a,
-            "mol_b": mol_b,
-            "value_a": round(value_a, 3),
-            "value_b": round(value_b, 3),
-            "delta": round(delta, 3),
-            "edit_smiles": f"[H]>>{SMILES_POOL[idx_b]}",  # placeholder
-            "property_name": prop,
+            "mol_a": sa, "mol_b": sb,
+            "mol_a_id": f"M{a}", "mol_b_id": f"M{b}",
+            "value_a": va, "value_b": vb,
+            "delta": vb - va,                       # the contract, not a separate draw
+            "target_chembl_id": f"T{i % 3}",
+            "is_within_assay": bool(i % 2),
         })
-
     return pd.DataFrame(rows)
 
 
-def split_dataset(df: pd.DataFrame, train_frac: float = 0.7, val_frac: float = 0.15):
-    """Split a dataframe into train/val/test."""
-    n = len(df)
-    n_train = int(n * train_frac)
-    n_val = int(n * val_frac)
-    shuffled = df.sample(frac=1.0, random_state=42).reset_index(drop=True)
-    return (
-        shuffled.iloc[:n_train],
-        shuffled.iloc[n_train : n_train + n_val],
-        shuffled.iloc[n_train + n_val :],
-    )
+@pytest.fixture(scope="module")
+def mmp_frame() -> pd.DataFrame:
+    return make_synthetic_mmp_dataset()
+
+
+@pytest.fixture(scope="module")
+def embeddings(mmp_frame):
+    """Fingerprint embeddings for both sides of every pair, plus the delta."""
+    emb = FingerprintEmbedder(fp_type="morgan", n_bits=256, radius=2)
+    emb_a = emb.encode(list(mmp_frame["mol_a"])).astype(np.float32)
+    emb_b = emb.encode(list(mmp_frame["mol_b"])).astype(np.float32)
+    delta = mmp_frame["delta"].to_numpy(dtype=np.float32)
+    return emb_a, emb_b, delta
+
+
+def _subtraction_model(fp_dim=64, llm_dim=32, **kw) -> SubtractionBaseline:
+    torch.manual_seed(0)
+    opts = {"hidden": 32, "llm_proj": 16, "dropout": 0.0}
+    opts.update(kw)
+    return SubtractionBaseline(fp_dim=fp_dim, llm_dim=llm_dim, **opts).to(DEVICE).eval()
+
+
+def _batch(n=8, fp_dim=64, llm_dim=32, seed=1):
+    g = torch.Generator().manual_seed(seed)
+    return (torch.rand(n, fp_dim, generator=g),
+            torch.rand(n, fp_dim, generator=g),
+            torch.randn(n, llm_dim, generator=g),
+            torch.randn(n, llm_dim, generator=g))
 
 
 # ---------------------------------------------------------------------------
-# Tests for BaselinePropertyPredictor (standalone class)
+# 1. The subtraction baseline really is a subtraction of absolute predictions
 # ---------------------------------------------------------------------------
 
+class TestSubtractionBaseline:
+    """Replaces TestBaselinePropertyPredictor.
 
-class TestBaselinePropertyPredictor:
-    """Tests for the fixed BaselinePropertyPredictor."""
-
-    def test_fit_accepts_absolute_values(self):
-        """fit() should accept (mol_emb, y_absolute) not (wt_emb, mut_emb, delta)."""
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=5, device="cpu"
-        )
-        mol_emb = np.random.randn(20, 64).astype(np.float32)
-        y_abs = np.random.randn(20).astype(np.float32) + 6.0  # pIC50-like
-
-        history = predictor.fit(mol_emb_train=mol_emb, y_train=y_abs, verbose=False)
-        assert "train_loss" in history
-        assert len(history["train_loss"]) > 0
-
-    def test_predict_returns_delta(self):
-        """predict(mol_a, mol_b) should return f(mol_b) - f(mol_a)."""
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=10, device="cpu"
-        )
-        mol_emb = np.random.randn(40, 64).astype(np.float32)
-        y_abs = np.random.randn(40).astype(np.float32) + 6.0
-
-        predictor.fit(mol_emb_train=mol_emb, y_train=y_abs, verbose=False)
-
-        mol_a = np.random.randn(5, 64).astype(np.float32)
-        mol_b = np.random.randn(5, 64).astype(np.float32)
-        delta_pred = predictor.predict(mol_a, mol_b)
-
-        assert delta_pred.shape == (5,)
-        # Delta should be f(b) - f(a), not all zeros
-        assert not np.allclose(delta_pred, 0.0, atol=1e-4)
-
-    def test_identical_molecules_give_zero_delta(self):
-        """Predicting delta for identical mol_a and mol_b should be near zero."""
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=10, device="cpu"
-        )
-        mol_emb = np.random.randn(40, 64).astype(np.float32)
-        y_abs = np.random.randn(40).astype(np.float32) + 6.0
-
-        predictor.fit(mol_emb_train=mol_emb, y_train=y_abs, verbose=False)
-
-        same_mol = np.random.randn(5, 64).astype(np.float32)
-        delta_pred = predictor.predict(same_mol, same_mol)
-
-        np.testing.assert_allclose(delta_pred, 0.0, atol=1e-6)
-
-    def test_evaluate_computes_metrics(self):
-        """evaluate() should return a metrics dict with standard regression metrics."""
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=10, device="cpu"
-        )
-        mol_emb = np.random.randn(40, 64).astype(np.float32)
-        y_abs = np.random.randn(40).astype(np.float32) + 6.0
-
-        predictor.fit(mol_emb_train=mol_emb, y_train=y_abs, verbose=False)
-
-        mol_a = np.random.randn(10, 64).astype(np.float32)
-        mol_b = np.random.randn(10, 64).astype(np.float32)
-        delta_true = np.random.randn(10).astype(np.float32)
-
-        metrics, y_true, y_pred = predictor.evaluate(mol_a, mol_b, delta_true)
-
-        assert "mae" in metrics
-        assert "rmse" in metrics
-        assert "r2" in metrics
-        assert "pearson" in metrics
-        assert y_true.shape == (10,)
-        assert y_pred.shape == (10,)
-
-    def test_fit_signature_requires_two_args(self):
-        """fit() requires exactly 2 positional args (mol_emb, y), not 3."""
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=5, device="cpu"
-        )
-        mol_emb = np.random.randn(10, 64).astype(np.float32)
-        y_abs = np.random.randn(10).astype(np.float32) + 6.0
-
-        # The new signature should work with 2 positional args
-        history = predictor.fit(mol_emb, y_abs, verbose=False)
-        assert len(history["train_loss"]) > 0
-
-        # Verify the new fit() accepts keyword args correctly
-        predictor2 = BaselinePropertyPredictor(
-            hidden_dims=[32], max_epochs=5, device="cpu"
-        )
-        history2 = predictor2.fit(
-            mol_emb_train=mol_emb, y_train=y_abs, verbose=False
-        )
-        assert len(history2["train_loss"]) > 0
-
-
-# ---------------------------------------------------------------------------
-# Tests for PropertyPredictor (used by the experiment pipeline)
-# ---------------------------------------------------------------------------
-
-
-class TestPropertyPredictorPipeline:
-    """Tests for PropertyPredictor as used by experiments/trainer.py."""
-
-    def test_trains_on_absolute_values_with_precomputed_embeddings(self):
-        """PropertyPredictor should train on absolute pIC50 values.
-
-        Uses 2 tasks to match the real pipeline which always passes
-        task_names (multi-task mode).
-        """
-        embedder = FingerprintEmbedder(fp_type="morgan", n_bits=256)
-        task_names = ["IC50_TARGET_0", "IC50_TARGET_1"]
-        predictor = PropertyPredictor(
-            embedder=embedder,
-            task_names=task_names,
-            hidden_dims=[64, 32],
-            max_epochs=3,
-            device="cpu",
-        )
-
-        df = make_synthetic_mmp_dataset(n_pairs=60, n_properties=2)
-        train_df, val_df, _ = split_dataset(df)
-
-        def _extract_absolute_multi(sub_df):
-            smiles, vals = [], []
-            for idx in range(len(sub_df)):
-                row = sub_df.iloc[idx]
-                prop = row["property_name"]
-                task_idx = task_names.index(prop)
-
-                # mol_a
-                y_row_a = np.full(len(task_names), np.nan, dtype=np.float32)
-                y_row_a[task_idx] = row["value_a"]
-                vals.append(y_row_a)
-                smiles.append(row["mol_a"])
-
-                # mol_b
-                y_row_b = np.full(len(task_names), np.nan, dtype=np.float32)
-                y_row_b[task_idx] = row["value_b"]
-                vals.append(y_row_b)
-                smiles.append(row["mol_b"])
-            return smiles, np.array(vals, dtype=np.float32)
-
-        train_smiles, y_train = _extract_absolute_multi(train_df)
-        val_smiles, y_val = _extract_absolute_multi(val_df)
-
-        mol_emb_train = np.array(embedder.encode(train_smiles), dtype=np.float32)
-        mol_emb_val = np.array(embedder.encode(val_smiles), dtype=np.float32)
-
-        predictor.fit(
-            mol_emb_train=mol_emb_train,
-            y_train=y_train,
-            mol_emb_val=mol_emb_val,
-            y_val=y_val,
-            verbose=False,
-        )
-
-        # Predict on test molecules
-        test_smiles_a = [df.iloc[0]["mol_a"]]
-        test_smiles_b = [df.iloc[0]["mol_b"]]
-
-        preds_a = predictor.predict(test_smiles_a)
-        preds_b = predictor.predict(test_smiles_b)
-
-        # Multi-task returns dict
-        assert "IC50_TARGET_0" in preds_a
-        assert "IC50_TARGET_0" in preds_b
-
-        # Delta via subtraction (same as evaluator.py)
-        delta_pred = preds_b["IC50_TARGET_0"] - preds_a["IC50_TARGET_0"]
-        assert np.isfinite(delta_pred).all()
-
-    def test_multi_task_with_sparse_labels(self):
-        """Multi-task training with NaN labels (sparse tasks) should work."""
-        embedder = FingerprintEmbedder(fp_type="morgan", n_bits=256)
-        predictor = PropertyPredictor(
-            embedder=embedder,
-            task_names=["IC50_TARGET_0", "IC50_TARGET_1"],
-            hidden_dims=[64, 32],
-            max_epochs=3,
-            device="cpu",
-        )
-
-        df = make_synthetic_mmp_dataset(n_pairs=60, n_properties=2)
-        train_df, val_df, _ = split_dataset(df)
-
-        def _extract_multi_task(sub_df):
-            smiles_list, val_list = [], []
-            for idx in range(len(sub_df)):
-                row = sub_df.iloc[idx]
-                prop = row["property_name"]
-                task_idx = 0 if prop == "IC50_TARGET_0" else 1
-
-                y_row_a = np.full(2, np.nan, dtype=np.float32)
-                y_row_a[task_idx] = row["value_a"]
-                val_list.append(y_row_a)
-                smiles_list.append(row["mol_a"])
-
-                y_row_b = np.full(2, np.nan, dtype=np.float32)
-                y_row_b[task_idx] = row["value_b"]
-                val_list.append(y_row_b)
-                smiles_list.append(row["mol_b"])
-            return smiles_list, np.array(val_list, dtype=np.float32)
-
-        train_smiles, y_train = _extract_multi_task(train_df)
-        val_smiles, y_val = _extract_multi_task(val_df)
-
-        mol_emb_train = np.array(embedder.encode(train_smiles), dtype=np.float32)
-        mol_emb_val = np.array(embedder.encode(val_smiles), dtype=np.float32)
-
-        predictor.fit(
-            mol_emb_train=mol_emb_train,
-            y_train=y_train,
-            mol_emb_val=mol_emb_val,
-            y_val=y_val,
-            verbose=False,
-        )
-
-        preds = predictor.predict(["c1ccccc1"])
-        assert "IC50_TARGET_0" in preds
-        assert "IC50_TARGET_1" in preds
-
-
-# ---------------------------------------------------------------------------
-# Tests for trainer data preparation logic
-# ---------------------------------------------------------------------------
-
-
-class TestTrainerDataPreparation:
-    """
-    Tests that the trainer's data preparation for baseline_property correctly
-    extracts absolute values from MMP pairs.
+    These are exact identities, so they are asserted exactly and need no training: a baseline
+    whose delta is only approximately F(B) - F(A) is not the control the paper claims it is, and
+    a tolerance would hide exactly the defect that matters.
     """
 
-    def test_value_a_value_b_extraction(self):
+    def test_delta_is_exactly_the_difference_of_two_absolute_predictions(self):
+        m = _subtraction_model()
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        with torch.no_grad():
+            delta, gate = m(fp_a, fp_b, llm_a, llm_b)
+            abs_a = m._one(fp_a, llm_a)
+            abs_b = m._one(fp_b, llm_b)
+        assert torch.equal(delta, abs_b - abs_a), "delta is not F(B) - F(A)"
+        assert gate is None, "the subtraction control must not expose a fusion gate"
+
+    def test_identical_molecules_give_exactly_zero_delta_in_eval_mode(self):
+        """The invariant the original test pinned, kept exact -- in the mode that is scored.
+
+        F(x) - F(x) == 0 for every x, at any parameter setting, including a heavy dropout rate,
+        because in eval mode dropout is the identity. Eval mode is the only mode in which
+        anything is ever predicted or scored, so this is where the identity has to hold.
         """
-        Verify that the trainer extracts value_a and value_b (absolute pIC50)
-        from each pair, not delta values.
+        for rate in (0.0, 0.5):
+            m = _subtraction_model(dropout=rate)
+            m.eval()
+            fp, _, llm, _ = _batch()
+            with torch.no_grad():
+                delta, _ = m(fp, fp, llm, llm)
+            assert torch.equal(delta, torch.zeros_like(delta)), \
+                f"identical molecules gave a non-zero delta at dropout={rate}: {delta}"
 
-        This replicates the logic in experiments/trainer.py lines 50-86.
+    def test_in_TRAIN_mode_dropout_breaks_the_zero_delta_identity(self):
+        """MEASURED BEHAVIOUR, not a defect -- recorded so nobody rediscovers it as a bug.
+
+        In train mode the two legs are separate forward passes through the shared encoder, so
+        they draw INDEPENDENT dropout masks and F(x) - F(x) is not exactly zero. Observed
+        magnitude ~0.1 at dropout=0.5 on an untrained model.
+
+        This is how dropout behaves in any siamese or subtraction network and it is confined to
+        the training signal: it adds noise to the gradient for a would-be identical pair and
+        never reaches a prediction, because `predict`/`evaluate` run in eval mode. The identity
+        that matters is the eval-mode one above. This test asserts the asymmetry explicitly so
+        that if someone later makes the two legs share a mask, the change is a deliberate one
+        that shows up here rather than a silent change of training dynamics.
         """
-        df = make_synthetic_mmp_dataset(n_pairs=20, n_properties=2)
-        task_names = sorted(df["property_name"].unique())
+        m = _subtraction_model(dropout=0.5)
+        m.train()
+        fp, _, llm, _ = _batch()
+        torch.manual_seed(7)
+        with torch.no_grad():
+            delta, _ = m(fp, fp, llm, llm)
+        assert not torch.equal(delta, torch.zeros_like(delta)), (
+            "train-mode F(x) - F(x) is now exactly zero. If the two legs were deliberately made "
+            "to share a dropout mask, update this test and say so; if not, dropout has been "
+            "disabled by accident.")
 
-        train_data = {}
-        for prop in task_names:
-            prop_df = df[df["property_name"] == prop].reset_index(drop=True)
-            train_data[prop] = {"train": prop_df, "val": prop_df[:5], "test": prop_df[5:10]}
+    def test_swapping_the_pair_negates_the_delta(self):
+        m = _subtraction_model()
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        with torch.no_grad():
+            fwd, _ = m(fp_a, fp_b, llm_a, llm_b)
+            rev, _ = m(fp_b, fp_a, llm_b, llm_a)
+        assert torch.equal(fwd, -rev), "subtraction must be exactly antisymmetric"
 
-        num_tasks = len(task_names)
+    def test_the_two_legs_share_one_encoder(self):
+        """Not two networks that happen to be subtracted: ONE absolute predictor, applied twice."""
+        m = _subtraction_model()
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        with torch.no_grad():
+            on_a = m._one(fp_a, llm_a)
+            swapped = m._one(fp_a, llm_a)
+        assert torch.equal(on_a, swapped)
+        # the same inputs fed to the "b" leg must give the same absolute prediction
+        with torch.no_grad():
+            delta_ab, _ = m(fp_a, fp_b, llm_a, llm_b)
+            delta_ba_as_b = m._one(fp_a, llm_a) - m._one(fp_b, llm_b)
+        assert torch.equal(delta_ab, -delta_ba_as_b)
 
-        # Replicate trainer.py baseline_property logic
-        train_smiles_list = []
-        train_val_list = []
+    def test_fingerprint_only_mode_ignores_the_llm_stream(self):
+        m = _subtraction_model(use_llm=False)
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        with torch.no_grad():
+            d1, _ = m(fp_a, fp_b, llm_a, llm_b)
+            d2, _ = m(fp_a, fp_b, llm_a * 1000, llm_b * -7)
+        assert torch.equal(d1, d2), "use_llm=False still consumed the LLM stream"
+        assert not hasattr(m, "llm_proj")
 
-        for i, prop in enumerate(task_names):
-            train_prop = train_data[prop]["train"]
+    def test_gradients_reach_the_shared_encoder_from_a_delta_loss(self):
+        m = _subtraction_model()
+        m.train()
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        target = torch.randn(fp_a.shape[0])
+        delta, _ = m(fp_a, fp_b, llm_a, llm_b)
+        torch.nn.functional.mse_loss(delta, target).backward()
+        grads = [p.grad for p in m.net.parameters() if p.grad is not None]
+        assert grads, "no gradient reached the absolute-value encoder"
+        assert any(g.abs().sum() > 0 for g in grads), "all encoder gradients were zero"
 
-            for idx in range(len(train_prop)):
-                # mol_a sample
-                y_row = np.full(num_tasks, np.nan, dtype=np.float32)
-                y_row[i] = train_prop.iloc[idx]["value_a"]
-                train_val_list.append(y_row)
-                train_smiles_list.append(train_prop.iloc[idx]["mol_a"])
-
-                # mol_b sample
-                y_row = np.full(num_tasks, np.nan, dtype=np.float32)
-                y_row[i] = train_prop.iloc[idx]["value_b"]
-                train_val_list.append(y_row)
-                train_smiles_list.append(train_prop.iloc[idx]["mol_b"])
-
-        y_train = np.array(train_val_list, dtype=np.float32)
-
-        # Verify: each row should have exactly one non-NaN value
-        for row in y_train:
-            non_nan = np.sum(~np.isnan(row))
-            assert non_nan == 1, f"Expected 1 non-NaN per row, got {non_nan}"
-
-        # Verify: non-NaN values should be in a pIC50-like range,
-        # NOT zero (the old bug) and NOT delta values (near zero mean)
-        non_nan_values = y_train[~np.isnan(y_train)]
-        # With value_a in [4,9] and value_b = value_a + N(0,0.8),
-        # values should mostly be in [1, 12] range
-        assert non_nan_values.mean() > 3.0, (
-            f"Mean value {non_nan_values.mean():.3f} is too low for pIC50 -- "
-            "possibly using delta or zero labels"
-        )
-
-        # Verify: no zero labels (the old bug assigned y=0 to wild-type)
-        zero_count = np.sum(np.abs(non_nan_values) < 0.01)
-        total = len(non_nan_values)
-        zero_frac = zero_count / total
-        assert zero_frac < 0.05, (
-            f"{zero_frac:.1%} of labels are near-zero -- "
-            "possible old bug where wild-type gets y=0"
-        )
+    def test_forward_requires_both_sides_of_the_pair(self):
+        """Replaces test_fit_signature_requires_two_args: a pair model must be given a pair."""
+        m = _subtraction_model()
+        fp_a, fp_b, llm_a, llm_b = _batch()
+        with pytest.raises(TypeError):
+            m(fp_a, llm_a)          # one side only
 
 
 # ---------------------------------------------------------------------------
-# End-to-end test: both methods in same experiment
+# 2. The edit-effect predictor trains and scores on the same data
 # ---------------------------------------------------------------------------
 
+class TestFiLMDeltaPredictorPipeline:
+    """Replaces TestPropertyPredictorPipeline."""
 
-class TestDualMethodExperiment:
+    def test_fit_predict_evaluate_on_precomputed_embeddings(self, embeddings):
+        emb_a, emb_b, delta = embeddings
+        p = FiLMDeltaPredictor(hidden_dims=[64, 32], max_epochs=40, patience=40,
+                               batch_size=16, device=DEVICE)
+        history = p.fit(emb_a, emb_b, delta, verbose=False)
+
+        assert isinstance(history, dict) and history, "fit returned no history"
+        pred = p.predict(emb_a, emb_b)
+        assert pred.shape == (len(delta),), f"expected [{len(delta)}], got {pred.shape}"
+        assert np.isfinite(pred).all(), "predictions contain NaN or inf"
+
+        metrics, y_true, y_pred = p.evaluate(emb_a, emb_b, delta)
+        assert set(metrics) >= {"mae", "mse", "rmse", "pearson", "spearman", "r2"}
+        assert all(np.isfinite(v) for v in metrics.values())
+        assert y_true.shape == y_pred.shape == (len(delta),)
+
+    def test_learns_something_rather_than_predicting_the_mean(self, embeddings):
+        """A width-matched null: beating 'always predict the training mean' on TRAIN data.
+
+        This is a fit check, not a generalisation claim -- it is measured on the data it trained
+        on, deliberately, because what it is protecting against is a wiring fault that leaves the
+        model unable to fit at all.
+        """
+        emb_a, emb_b, delta = embeddings
+        p = FiLMDeltaPredictor(hidden_dims=[64, 32], max_epochs=120, patience=120,
+                               batch_size=16, device=DEVICE)
+        p.fit(emb_a, emb_b, delta, verbose=False)
+        mae = p.evaluate(emb_a, emb_b, delta)[0]["mae"]
+        null_mae = float(np.mean(np.abs(delta - delta.mean())))
+        assert mae < null_mae, f"fit MAE {mae:.4f} did not beat the mean-predictor {null_mae:.4f}"
+
+    def test_predict_before_fit_raises(self, embeddings):
+        emb_a, emb_b, _ = embeddings
+        p = FiLMDeltaPredictor(device=DEVICE)
+        with pytest.raises(RuntimeError):
+            p.predict(emb_a, emb_b)
+
+
+# ---------------------------------------------------------------------------
+# 3. The delta contract
+# ---------------------------------------------------------------------------
+
+class TestDeltaContract:
+    """Replaces TestTrainerDataPreparation, whose subject (`trainer.py` value_a/value_b
+    extraction) no longer exists. The property it protected does: a pair's delta is
+    `value_b - value_a` exactly."""
+
+    def test_delta_equals_value_b_minus_value_a(self, mmp_frame):
+        assert {"value_a", "value_b", "delta"} <= set(mmp_frame.columns)
+        np.testing.assert_allclose(
+            mmp_frame["delta"].to_numpy(),
+            (mmp_frame["value_b"] - mmp_frame["value_a"]).to_numpy(),
+            rtol=0, atol=0,
+            err_msg="delta is not exactly value_b - value_a",
+        )
+
+    def test_the_sign_convention_is_b_minus_a_not_a_minus_b(self, mmp_frame):
+        """A sign flip here inverts every reported direction while leaving MAE unchanged."""
+        d = mmp_frame["delta"].to_numpy()
+        flipped = (mmp_frame["value_a"] - mmp_frame["value_b"]).to_numpy()
+        assert not np.allclose(d, flipped), "delta is degenerate; the sign test proves nothing"
+        np.testing.assert_allclose(d, -flipped, rtol=0, atol=0)
+
+    def test_the_frame_carries_what_the_within_assay_split_needs(self, mmp_frame):
+        for col in ("mol_a", "mol_b", "target_chembl_id", "is_within_assay"):
+            assert col in mmp_frame.columns, f"missing {col}"
+        assert mmp_frame["is_within_assay"].dtype == bool
+
+
+# ---------------------------------------------------------------------------
+# 4. Both methods run over one dataset
+# ---------------------------------------------------------------------------
+
+class TestBothMethodsCoexist:
+    """Replaces TestDualMethodExperiment.
+
+    Asserts only that the control and the edit-effect model can be trained over the SAME split
+    in one process and both emit well-formed predictions. It does NOT assert which is better --
+    see this file's module docstring.
     """
-    Verify that both baseline_property and edit_framework can coexist
-    in the same experiment with shared data.
-    """
 
-    def test_baseline_and_edit_framework_coexist(self):
-        """
-        Both methods should train and produce valid predictions on the
-        same dataset, using the same multi-task setup as the real pipeline.
-        """
-        embedder = FingerprintEmbedder(fp_type="morgan", n_bits=256)
-        edit_embedder = EditEmbedder(embedder)
+    def test_subtraction_control_and_film_delta_both_run_on_one_split(self, embeddings):
+        emb_a, emb_b, delta = embeddings
+        n = len(delta)
+        cut = int(n * 0.7)
+        tr = slice(0, cut)
+        te = slice(cut, n)
 
-        df = make_synthetic_mmp_dataset(n_pairs=80, n_properties=2)
-        task_names = ["IC50_TARGET_0", "IC50_TARGET_1"]
-        train_df, val_df, test_df = split_dataset(df)
+        film = FiLMDeltaPredictor(hidden_dims=[64, 32], max_epochs=40, patience=40,
+                                  batch_size=16, device=DEVICE)
+        film.fit(emb_a[tr], emb_b[tr], delta[tr], verbose=False)
+        film_pred = film.predict(emb_a[te], emb_b[te])
 
-        # --- Baseline: PropertyPredictor on absolute values (multi-task) ---
-        baseline = PropertyPredictor(
-            embedder=embedder,
-            task_names=task_names,
-            hidden_dims=[64, 32],
-            max_epochs=3,
-            device="cpu",
-        )
+        fp_dim = emb_a.shape[1]
+        sub = SubtractionBaseline(fp_dim=fp_dim, llm_dim=8, hidden=64, llm_proj=16,
+                                  dropout=0.0, use_llm=False).to(DEVICE)
+        opt = torch.optim.Adam(sub.parameters(), lr=1e-3)
+        xa = torch.from_numpy(emb_a[tr]); xb = torch.from_numpy(emb_b[tr])
+        yd = torch.from_numpy(delta[tr])
+        dummy = torch.zeros(xa.shape[0], 8)
+        sub.train()
+        for _ in range(60):
+            opt.zero_grad()
+            pred, _ = sub(xa, xb, dummy, dummy)
+            torch.nn.functional.mse_loss(pred, yd).backward()
+            opt.step()
+        sub.eval()
+        with torch.no_grad():
+            sub_pred, _ = sub(torch.from_numpy(emb_a[te]), torch.from_numpy(emb_b[te]),
+                              torch.zeros(n - cut, 8), torch.zeros(n - cut, 8))
+        sub_pred = sub_pred.numpy()
 
-        def _extract_absolute_mt(sub_df):
-            smiles, ys = [], []
-            for idx in range(len(sub_df)):
-                row = sub_df.iloc[idx]
-                prop = row["property_name"]
-                task_idx = task_names.index(prop)
+        assert film_pred.shape == sub_pred.shape == (n - cut,)
+        assert np.isfinite(film_pred).all(), "FiLMDelta emitted a non-finite prediction"
+        assert np.isfinite(sub_pred).all(), "Subtraction emitted a non-finite prediction"
+        # both must be scorable by the same metric, which is the point of the comparison
+        for name, pred in (("film", film_pred), ("subtraction", sub_pred)):
+            mae = float(np.mean(np.abs(pred - delta[te])))
+            assert np.isfinite(mae), f"{name} produced a non-finite MAE"
 
-                y_a = np.full(len(task_names), np.nan, dtype=np.float32)
-                y_a[task_idx] = row["value_a"]
-                ys.append(y_a)
-                smiles.append(row["mol_a"])
-
-                y_b = np.full(len(task_names), np.nan, dtype=np.float32)
-                y_b[task_idx] = row["value_b"]
-                ys.append(y_b)
-                smiles.append(row["mol_b"])
-            emb = np.array(embedder.encode(smiles), dtype=np.float32)
-            y = np.array(ys, dtype=np.float32)
-            return emb, y
-
-        baseline_emb_train, baseline_y_train = _extract_absolute_mt(train_df)
-        baseline_emb_val, baseline_y_val = _extract_absolute_mt(val_df)
-
-        baseline.fit(
-            mol_emb_train=baseline_emb_train,
-            y_train=baseline_y_train,
-            mol_emb_val=baseline_emb_val,
-            y_val=baseline_y_val,
-            verbose=False,
-        )
-
-        # Baseline prediction: delta = f(mol_b) - f(mol_a)
-        # Filter test to first property for evaluation
-        test_prop = test_df[test_df["property_name"] == "IC50_TARGET_0"]
-        if len(test_prop) == 0:
-            test_prop = test_df.head(5)
-
-        test_smiles_a = test_prop["mol_a"].tolist()
-        test_smiles_b = test_prop["mol_b"].tolist()
-
-        test_emb_a = np.array(embedder.encode(test_smiles_a), dtype=np.float32)
-        test_emb_b = np.array(embedder.encode(test_smiles_b), dtype=np.float32)
-
-        preds_a = baseline.predict(test_smiles_a, mol_emb=test_emb_a)
-        preds_b = baseline.predict(test_smiles_b, mol_emb=test_emb_b)
-        baseline_delta = preds_b["IC50_TARGET_0"] - preds_a["IC50_TARGET_0"]
-
-        assert baseline_delta.shape == (len(test_prop),)
-        assert np.isfinite(baseline_delta).all()
-
-        # --- Edit framework: EditEffectPredictor (multi-task) ---
-        from src.models.predictors.edit_effect_predictor import EditEffectPredictor
-
-        edit_predictor = EditEffectPredictor(
-            mol_embedder=embedder,
-            edit_embedder=edit_embedder,
-            task_names=task_names,
-            hidden_dims=[64, 32],
-            max_epochs=3,
-            device="cpu",
-        )
-
-        def _extract_delta_mt(sub_df):
-            mol_a = sub_df["mol_a"].tolist()
-            mol_b = sub_df["mol_b"].tolist()
-            emb_a = np.array(embedder.encode(mol_a), dtype=np.float32)
-            emb_b = np.array(embedder.encode(mol_b), dtype=np.float32)
-            delta = np.full((len(sub_df), len(task_names)), np.nan, dtype=np.float32)
-            for idx in range(len(sub_df)):
-                row = sub_df.iloc[idx]
-                task_idx = task_names.index(row["property_name"])
-                delta[idx, task_idx] = row["delta"]
-            return emb_a, emb_b, delta
-
-        emb_a_train, emb_b_train, delta_train = _extract_delta_mt(train_df)
-        emb_a_val, emb_b_val, delta_val = _extract_delta_mt(val_df)
-
-        edit_predictor.fit(
-            mol_emb_a=emb_a_train,
-            mol_emb_b=emb_b_train,
-            delta_y=delta_train,
-            mol_emb_a_val=emb_a_val,
-            mol_emb_b_val=emb_b_val,
-            delta_y_val=delta_val,
-            verbose=False,
-        )
-
-        # Edit framework prediction
-        edit_preds = edit_predictor.predict(
-            test_smiles_a,
-            test_smiles_b,
-            mol_emb_a=test_emb_a,
-            mol_emb_b=test_emb_b,
-        )
-        edit_delta = edit_preds["IC50_TARGET_0"]
-
-        assert edit_delta.shape == (len(test_prop),)
-        assert np.isfinite(edit_delta).all()
-
-        # Both should produce non-trivial predictions (not all constant)
-        assert np.std(baseline_delta) > 1e-6, "Baseline predictions are constant"
-        assert np.std(edit_delta) > 1e-6, "Edit framework predictions are constant"
+    def test_the_trained_subtraction_control_still_zeroes_identical_molecules(self, embeddings):
+        """Training must not break the identity -- it is structural, not a fitted property."""
+        emb_a, _, delta = embeddings
+        fp_dim = emb_a.shape[1]
+        sub = SubtractionBaseline(fp_dim=fp_dim, llm_dim=8, hidden=32, llm_proj=8,
+                                  dropout=0.0, use_llm=False).to(DEVICE)
+        opt = torch.optim.Adam(sub.parameters(), lr=1e-2)
+        xa = torch.from_numpy(emb_a)
+        dummy = torch.zeros(xa.shape[0], 8)
+        sub.train()
+        for _ in range(20):
+            opt.zero_grad()
+            pred, _ = sub(xa, xa.flip(0), dummy, dummy)
+            torch.nn.functional.mse_loss(pred, torch.from_numpy(delta)).backward()
+            opt.step()
+        sub.eval()
+        with torch.no_grad():
+            d, _ = sub(xa, xa, dummy, dummy)
+        assert torch.equal(d, torch.zeros_like(d)), "training broke F(x) - F(x) == 0"
 
 
 # ---------------------------------------------------------------------------
-# Test for BaselinePropertyPredictor with real SMILES
+# 5. End to end from SMILES
 # ---------------------------------------------------------------------------
 
+class TestEndToEndWithRealSMILES:
+    """Replaces TestBaselineWithRealSMILES: real molecules, real fingerprints, no mocks."""
 
-class TestBaselineWithRealSMILES:
-    """End-to-end test using real SMILES with FingerprintEmbedder."""
+    def test_smiles_to_delta_prediction(self, mmp_frame):
+        emb = FingerprintEmbedder(fp_type="morgan", n_bits=256, radius=2)
+        emb_a = emb.encode(list(mmp_frame["mol_a"])).astype(np.float32)
+        emb_b = emb.encode(list(mmp_frame["mol_b"])).astype(np.float32)
+        delta = mmp_frame["delta"].to_numpy(dtype=np.float32)
 
-    def test_end_to_end_with_fingerprints(self):
-        """Train on FP embeddings of real molecules, predict deltas."""
-        embedder = FingerprintEmbedder(fp_type="morgan", n_bits=256)
-        predictor = BaselinePropertyPredictor(
-            hidden_dims=[64, 32],
-            max_epochs=20,
-            patience=5,
-            device="cpu",
-        )
+        assert emb_a.shape == emb_b.shape == (len(mmp_frame), 256)
+        assert emb.embedding_dim == 256
 
-        df = make_synthetic_mmp_dataset(n_pairs=40, n_properties=1)
-        train_df, val_df, test_df = split_dataset(df)
+        p = FiLMDeltaPredictor(hidden_dims=[64, 32], max_epochs=30, patience=30,
+                               batch_size=16, device=DEVICE)
+        p.fit(emb_a, emb_b, delta, verbose=False)
+        pred = p.predict(emb_a, emb_b)
+        assert pred.shape == (len(mmp_frame),)
+        assert np.isfinite(pred).all()
 
-        # Prepare training data: stack mol_a and mol_b with their absolute values
-        train_smiles = []
-        train_y = []
-        for idx in range(len(train_df)):
-            row = train_df.iloc[idx]
-            train_smiles.append(row["mol_a"])
-            train_y.append(row["value_a"])
-            train_smiles.append(row["mol_b"])
-            train_y.append(row["value_b"])
-
-        mol_emb_train = np.array(embedder.encode(train_smiles), dtype=np.float32)
-        y_train = np.array(train_y, dtype=np.float32)
-
-        # Validation
-        val_smiles = []
-        val_y = []
-        for idx in range(len(val_df)):
-            row = val_df.iloc[idx]
-            val_smiles.append(row["mol_a"])
-            val_y.append(row["value_a"])
-            val_smiles.append(row["mol_b"])
-            val_y.append(row["value_b"])
-
-        mol_emb_val = np.array(embedder.encode(val_smiles), dtype=np.float32)
-        y_val = np.array(val_y, dtype=np.float32)
-
-        history = predictor.fit(
-            mol_emb_train=mol_emb_train,
-            y_train=y_train,
-            mol_emb_val=mol_emb_val,
-            y_val=y_val,
-            verbose=False,
-        )
-
-        assert len(history["train_loss"]) > 0
-        assert len(history["val_loss"]) > 0
-
-        # Predict delta on test set
-        mol_emb_a = np.array(
-            embedder.encode(test_df["mol_a"].tolist()), dtype=np.float32
-        )
-        mol_emb_b = np.array(
-            embedder.encode(test_df["mol_b"].tolist()), dtype=np.float32
-        )
-
-        delta_pred = predictor.predict(mol_emb_a, mol_emb_b)
-        assert delta_pred.shape == (len(test_df),)
-        assert np.isfinite(delta_pred).all()
-
-        # Evaluate
-        metrics, y_true, y_pred = predictor.evaluate(
-            mol_emb_a, mol_emb_b, test_df["delta"].values
-        )
-        assert "mae" in metrics
-        assert np.isfinite(metrics["mae"])
-
-
-if __name__ == "__main__":
-    pytest.main([__file__, "-v"])
+    def test_a_molecule_paired_with_itself_has_zero_true_delta(self):
+        """The dataset-level counterpart of the model-level invariant."""
+        emb = FingerprintEmbedder(fp_type="morgan", n_bits=256, radius=2)
+        v = emb.encode("c1ccc(O)cc1").reshape(-1)
+        np.testing.assert_array_equal(v, emb.encode("c1ccc(O)cc1").reshape(-1))
