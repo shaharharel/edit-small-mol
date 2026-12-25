@@ -1980,15 +1980,38 @@
     10,
     50
   ],
-  "evaluator_commit": "4fb71cee89a7add087e9dd6453287144274e736b",
+  "evaluator_commit": "79c514d89af0811d8ea2c9d7f329eec04b0bc63b",
+  "scoring_path_identity": {
+    "commit_of_record": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
+    "scored_at": "79c514d89af0811d8ea2c9d7f329eec04b0bc63b",
+    "paths_compared": [
+      "src/covalentformer_eval/cli.py",
+      "src/covalentformer_eval/io",
+      "src/covalentformer_eval/report",
+      "src/covalentformer_eval/scoring",
+      "src/covalentformer_eval/generation",
+      "src/covalentformer_eval/references",
+      "src/covalentformer_eval/molkey.py"
+    ],
+    "git_diff_stat": "src/covalentformer_eval/scoring/cascade.py | 208 ++++++++++++++++++++++++++++-\n 1 file changed, 202 insertions(+), 6 deletions(-)",
+    "files_that_moved": [
+      "src/covalentformer_eval/scoring/cascade.py"
+    ],
+    "executed_path_unaffected": {
+      "cascade_reachable_for_this_stream": false,
+      "why": "scoring/cascade.py is reached only via T5, which cli.py gates on a `mol1` block (`if mol1 in (None, [], {}): return [], [], []`). This manifest carries mol1=None and produces no T5 table, so no cascade code runs for this stream."
+    },
+    "identical": false,
+    "what_this_means": "The compared scoring path moved ONLY in src/covalentformer_eval/scoring/cascade.py, which this stream never executes (no mol1 block, so T5 and the cascade are unreachable). Comparability holds but rests on that reachability evidence, which is weaker than a byte-identical path."
+  },
   "provisional": true,
   "provisional_reason": "PROVISIONAL DEVELOPMENT VOCABULARY -- NOT A BENCHMARK RESULT. Built from the development partition with the held-out FGFR4 programme and its connected component removed. The final benchmark vocabulary must be rebuilt from the FROZEN TRAINING partition only; the splits are not frozen (is_frozen: false) and no rule-baseline number may be reported as a scored benchmark result until they are.",
   "run_record": {
-    "date": "2026-12-25 13:51:53",
-    "git_rev": "4fb71cee89a7add087e9dd6453287144274e736b",
-    "evaluator_commit": "4fb71cee89a7add087e9dd6453287144274e736b",
+    "date": "2026-12-25 14:23:25",
+    "git_rev": "79c514d89af0811d8ea2c9d7f329eec04b0bc63b",
+    "evaluator_commit": "79c514d89af0811d8ea2c9d7f329eec04b0bc63b",
     "platform": "Darwin arm64 python 3.11.11",
-    "wall_seconds": 10.0,
+    "wall_seconds": 10.3,
     "vocabulary": {
       "path": "data/baselines/vocab_dev_full.json",
       "transforms": 9268,

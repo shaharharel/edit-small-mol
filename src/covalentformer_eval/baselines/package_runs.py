@@ -1351,6 +1351,39 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
     sys.path.insert(0, root)
     sys.path.insert(0, os.path.join(root, "src"))
     replays: Dict[str, dict] = {}
+    # ---- streams shipped under `also_present` are evidence too, so they get checked ----------
+    #
+    # They used to ship entirely unverified: the method slot points at the stream of record, the
+    # per-method loop below reads only that one, and the second stream's seven files travelled
+    # beside it with nothing run against them. An archive that ships a verified file next to an
+    # unverified one, and says which is which nowhere, invites exactly the comparison BLOCKERS.md
+    # tells a reviewer to make -- against a file nothing has checked.
+    for method, meta in sorted(idx.get("methods", {}).items()):
+        for extra in meta.get("also_present") or []:
+            sd = extra.get("stream_dir") or ""
+            man_p = os.path.join(root, sd, "manifest.json")
+            prd_p = os.path.join(root, sd, "predictions.jsonl")
+            label = f"{method}:also_present:{os.path.basename(sd)}"
+            if not (os.path.isfile(man_p) and os.path.isfile(prd_p)):
+                check(label + ":files_present", False,
+                      "declared under also_present but manifest/predictions missing")
+                continue
+            check(label + ":files_present", True, sd)
+            try:
+                eman = json.load(open(man_p))
+            except Exception as exc:                                     # noqa: BLE001
+                check(label + ":manifest_parses", False, str(exc))
+                continue
+            espi = eman.get("scoring_path_identity") or {}
+            check(label + ":comparability_is_measured",
+                  bool(espi) and espi.get("commit_of_record") == EVALUATOR_COMMIT_OF_RECORD,
+                  ("records a scoring-path measurement against the commit of record: %s"
+                   % (espi.get("what_this_means") or "")[:120]) if espi else
+                  "ships as evidence but records NO scoring_path_identity, so its comparability "
+                  "with the stream of record cannot be established from the archive")
+            n_rows = sum(1 for ln in open(prd_p) if ln.strip())
+            check(label + ":rows_present", n_rows > 0, f"{n_rows} prediction rows")
+
     for method, meta in sorted(idx.get("methods", {}).items()):
         preds_p = os.path.join(root, meta["predictions"])
         man_p = os.path.join(root, meta["manifest"])

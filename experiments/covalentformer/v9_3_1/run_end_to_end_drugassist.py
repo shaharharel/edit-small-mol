@@ -353,92 +353,16 @@ def op_score(a) -> int:
     manifest["k_values"] = man_src.get("k_values", [1, 10, 50])
     manifest["evaluator_commit"] = _git_rev()
 
-    # ---- comparability with the three streams scored at the commit of record --------------
-    #
-    # This stream is scored LATER than bfdbd1ad, so its evaluator_commit differs. That is a fact
-    # and is recorded as one; writing bfdbd1ad here would be a lie. What makes the comparison
-    # valid is not the commit label but whether the SCORING PATH moved, so that is MEASURED here
-    # rather than asserted -- and if it did move, the field says so loudly instead of quietly
-    # recording a hash a reader would assume meant equivalence.
-    _SCORING_PATH = ("src/covalentformer_eval/cli.py", "src/covalentformer_eval/io",
-                     "src/covalentformer_eval/report", "src/covalentformer_eval/scoring",
-                     "src/covalentformer_eval/generation", "src/covalentformer_eval/references",
-                     "src/covalentformer_eval/molkey.py")
-    try:
-        diff = subprocess.run(
-            ["git", "diff", "--stat", "%s..HEAD" % EVALUATOR_COMMIT_OF_RECORD, "--"]
-            + list(_SCORING_PATH), cwd=REPO, capture_output=True, text=True).stdout.strip()
-    except Exception as exc:                                             # noqa: BLE001
-        diff = "COULD NOT MEASURE: %s" % exc
-    # A path-level diff is necessary but not sufficient to decide comparability: what matters is
-    # the code this stream actually EXECUTES. `scoring/cascade.py` is imported by cli.py but only
-    # reached through T5, which is gated on a `mol1` block. These baseline streams carry none, so
-    # the cascade is unreachable for them -- recorded as the measured facts that establish it
-    # (no mol1, no T5 table) rather than as a reassurance, and WITHOUT narrowing the compared
-    # path list, because weakening a check to obtain a pass is how the check stops meaning
-    # anything.
-    moved = [ln.split("|")[0].strip() for ln in (diff or "").splitlines() if "|" in ln]
-    unreachable = {
-        "cascade_reachable_for_this_stream": bool(manifest.get("mol1")),
-        "why": ("scoring/cascade.py is reached only via T5, which cli.py gates on a `mol1` block "
-                "(`if mol1 in (None, [], {}): return [], [], []`). This manifest carries "
-                "mol1=%r and the report contains no T5 table, so no cascade code runs for this "
-                "stream." % (manifest.get("mol1"),)),
-    } if moved and all(m.endswith("cascade.py") for m in moved) else None
-    manifest["scoring_path_identity"] = {
-        "commit_of_record": EVALUATOR_COMMIT_OF_RECORD,
-        "scored_at": _git_rev(),
-        "paths_compared": list(_SCORING_PATH),
-        "git_diff_stat": diff or "",
-        "files_that_moved": moved,
-        "executed_path_unaffected": unreachable,
-        "identical": diff == "",
-        "what_this_means": (
-            "The three streams scored at the commit of record and this one were produced by a "
-            "byte-identical scoring path, so the Hit@k figures are comparable despite the "
-            "different commit labels. If `identical` is false, they are NOT comparable and the "
-            "diff above names what moved."
-            if diff == "" else
-            "THE SCORING PATH MOVED between the commit of record and this scoring run. These "
-            "Hit@k figures are NOT directly comparable with the streams scored at "
-            "the commit of record. The diff above names what changed."),
-    }
-    if diff and unreachable is not None:
-        print("scoring path differs from %s ONLY in %s, which this stream never executes "
-              "(mol1=%r, no T5): Hit@k remain comparable."
-              % (EVALUATOR_COMMIT_OF_RECORD[:8], ", ".join(moved), manifest.get("mol1")))
-    elif diff:
-        print("WARNING: scoring path differs from the commit of record:\n" + diff)
-    else:
-        print("scoring path byte-identical to %s (%d paths compared)"
-              % (EVALUATOR_COMMIT_OF_RECORD[:8], len(_SCORING_PATH)))
-    manifest["run_record"] = rec
-    manifest["mode"] = "A"
-    manifest["mode_note"] = (
-        "MODE A: parent only, no objective. Comparable to mol2mol, random_edit and frequent_edit "
-        "on these same 48 problems. NOT comparable to a goal-conditioned (mode B) model, and the "
-        "two modes must never be pooled.")
-    manifest["decoding_confound"] = DECODING_CONFOUND
+    # Comparability is MEASURED by the shared helper, so this runner and the rules runner
+    # cannot drift in how they establish it -- the rules stream shipped once with no identity
+    # block at all because this measurement lived only here.
+    from covalentformer_eval.baselines.provenance import scoring_path_identity
+    manifest["scoring_path_identity"] = scoring_path_identity(
+        REPO, EVALUATOR_COMMIT_OF_RECORD, _git_rev(), manifest)
+    _spi = manifest["scoring_path_identity"]
+    print("scoring path: " + ("byte-identical to %s" % EVALUATOR_COMMIT_OF_RECORD[:8]
+                              if _spi["identical"] else _spi["what_this_means"][:160]))
 
-    # ---- parse-tier accounting, because `ok` is not self-explanatory ---------------------
-    #
-    # adapters.attempt_summary() already computes this and its docstring says it is "reported
-    # beside every result"; this runner was not reporting it.
-    #
-    # CORRECTED 2026-12-25. An earlier version of this block said the tier-3 fallback rate
-    # measured the model failing the asked-for format. That interpretation was WRONG and the
-    # measurement is why: of the 100 tier-3 accepts in the first 500 real attempts, 94 carried
-    # the product field and differed from `PRODUCT:` only in CASE (`Product:` x92, `product:`
-    # x2). Our marker regex was case-sensitive; the prompt never said case was load-bearing. So
-    # the 26.5% was reporting our regex, not the model. Real format non-compliance among
-    # accepted rows is 6 of 378, i.e. 1.6%. parsing.py now matches the marker case-insensitively
-    # and the same 500 attempts re-parse to tier1 489 / tier3 6 / none 5, with `ok` rising from
-    # 378 to 398 -- twenty valid products the old path discarded outright.
-    #
-    # The split is still reported, for the reason it was added: a fallback accept is a real
-    # product but a weaker claim than a marked one, and a reader must be able to see how many
-    # there were. It is no longer presented as an instruction-following score.
-    tiers = ad.attempt_summary([_as_attempt(d) for d in atts])
     manifest["parse_accounting"] = tiers
     manifest["parse_rederived"] = reparse_delta
     manifest["parse_accounting_note"] = (

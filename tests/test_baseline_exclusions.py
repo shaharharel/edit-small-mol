@@ -363,3 +363,44 @@ def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
             seen[d] = P._mode_of(json.load(open(path)))
     assert seen, "precondition: at least one stream manifest exists"
     assert set(seen.values()) == {"A"}, seen
+
+
+def test_an_also_present_stream_without_a_comparability_measurement_is_FAILED():
+    """Streams shipped under `also_present` used to travel entirely unverified.
+
+    The method slot points at the stream of record, the per-method loop reads only that one, and
+    the second stream's files rode along with nothing run against them -- while BLOCKERS.md tells
+    a reviewer to compare the paths directly. Planted: strip the identity block and the check
+    must fail, naming the consequence.
+    """
+    import json, os, tempfile, shutil
+    from covalentformer_eval.baselines import package_runs as P
+
+    if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules_saltfix")):
+        import pytest
+        pytest.skip("the second rules stream is not present in this checkout")
+
+    with tempfile.TemporaryDirectory() as td:
+        stage = os.path.join(td, "stage")
+        P.build(os.path.join(td, "c.zip"),
+                extra_streams=["data/baselines/e2e_rules_saltfix"], stage_dir=stage)
+
+        # healthy first: the check passes on the real archive
+        ok = P.verify(stage)
+        names = {c["check"]: c for c in ok["checks"]}
+        key = [k for k in names if k.endswith("also_present:e2e_rules_saltfix"
+                                              ":comparability_is_measured")]
+        assert key, f"the also_present comparability check did not run: {sorted(names)[:5]}"
+        assert all(names[k]["ok"] for k in key), [names[k] for k in key]
+
+        # planted: remove the identity block from the shipped copy
+        man_p = os.path.join(stage, "evidence/e2e_rules_saltfix/manifest.json")
+        man = json.load(open(man_p))
+        man.pop("scoring_path_identity", None)
+        json.dump(man, open(man_p, "w"))
+
+        bad = P.verify(stage)
+        names2 = {c["check"]: c for c in bad["checks"]}
+        failed = [names2[k] for k in key if not names2[k]["ok"]]
+        assert failed, "stripping the identity block must fail the check"
+        assert "cannot be established" in failed[0]["detail"], failed[0]["detail"]
