@@ -94,7 +94,13 @@ def test_prompt_tokenization_must_be_a_prefix_of_the_whole():
     class BoundaryBreaker(CharTok):
         def __call__(self, text, add_special_tokens=False):
             ids = [ord(c) for c in text]
-            if '<hypothesis>' in text or '<product>' in text:
+            # Trigger on a string the COMPLETION carries and the prompt does not. This used to
+            # key on '<product>', which worked only while the tags appeared solely in the
+            # completion. The output contract now states the required format in the PROMPT, so
+            # that trigger fired on both sides, corrupted both identically, and the prefix held
+            # -- the test stopped testing anything and passed by not raising. The record's
+            # product VALUE is the thing only a completion can contain.
+            if _rec().product in text:
                 ids[0] = 999999      # a completion that rewrites a prompt token
             return {'input_ids': ids}
     with pytest.raises(ValueError, match='not a prefix'):

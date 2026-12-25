@@ -9,13 +9,30 @@ is rejected loudly rather than silently mis-masked.
 """
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from .tasks import IGNORE_INDEX, TASK_SPECS, INSTRUCTIONS, Record, render_completion, render_prompt_body
+from .tasks import (IGNORE_INDEX, TASK_SPECS, INSTRUCTIONS, OUTPUT_CONTRACT_VERSION, Record,
+                    instruction_for, render_completion, render_prompt_body)
 
 
-def build_messages(rec: Record, task: str, pocket_mode: str = 'none') -> List[dict]:
+def build_messages(rec: Record, task: str, pocket_mode: str = 'none',
+                   with_contract: bool = True) -> List[dict]:
+    """The prompt. ONE builder for training and for inference, frozen and trained alike.
+
+    `with_contract` states the output format (see tasks.output_contract). It is on by default
+    because an arm that is not told the format is being scored on guessing it: a frozen arm
+    obeyed "Answer with the product only", emitted a bare SMILES, and 0 of 2,300 attempts parsed.
+
+    It is a parameter rather than a constant ONLY so a pre-contract run can be re-rendered
+    exactly as it was issued. Runs made before the contract are preserved, never retrofitted --
+    the prompt is part of a run's identity, and changing it changes what the numbers describe.
+
+    The SAME value must be used for both arms of any comparison. The contract is identical for a
+    frozen and a trained arm of the same task by construction here, which is what makes a
+    rendered-prompt-hash check between them meaningful rather than a formality.
+    """
     return [{'role': 'system', 'content': 'You are a medicinal chemist.'},
-            {'role': 'user', 'content': INSTRUCTIONS[task] + '\n\n' +
-                                        render_prompt_body(rec, task, pocket_mode)}]
+            {'role': 'user', 'content': instruction_for(task, with_contract=with_contract)
+                                        + '\n\n'
+                                        + render_prompt_body(rec, task, pocket_mode)}]
 
 
 def assert_round_trip(tok, text: str) -> None:

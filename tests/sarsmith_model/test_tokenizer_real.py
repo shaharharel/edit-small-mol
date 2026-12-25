@@ -201,7 +201,17 @@ def test_m3m_prompt_carries_the_supplied_plan_and_no_product(real_tok):
     rec = make_record()
     p = encode_prompt_only(real_tok, rec, 'M3-M')['prompt_text']
     assert rec.hypothesis in p and rec.strategy in p
-    assert rec.product not in p and '<product>' not in p
+    # THE LEAK CHECK, unchanged and still the point: the M3-M prompt supplies the plan and must
+    # never contain the answer.
+    assert rec.product not in p, "the product VALUE leaked into the M3-M prompt"
+    # `'<product>' not in p` used to stand in for the line above. It no longer can: the output
+    # contract states the required format and the literal tag is part of that statement. Verified
+    # at the time of the change that the VALUE is absent (find() == -1) while only the tag string
+    # matches, so this clause was a proxy that the contract made wrong, not a leak it introduced.
+    # What must still hold is that no tag in the prompt WRAPS a molecule.
+    import re as _re
+    assert not _re.search(r'<product>\s*[^<\s][^<]*</product>'.replace(
+        '[^<\s][^<]*', _re.escape(rec.product)), p), "a product tag in the prompt wraps the answer"
 
 
 def test_over_length_example_is_refused_not_truncated(real_tok):

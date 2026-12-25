@@ -97,6 +97,58 @@ INSTRUCTIONS = {
             'one analogue consistent with it. Answer with the product only.',
 }
 
+# =================================================================================================
+# OUTPUT CONTRACT
+#
+# THE DEFECT THIS CLOSES. The instructions above state what to answer and never state HOW. The
+# parser requires `<product>...</product>`. A frozen arm therefore obeyed "Answer with the product
+# only", emitted a bare SMILES, and was failed for it: 2,187 of 2,300 attempts (95.1%) were valid
+# untagged SMILES and 0 of 2,300 parsed. Trained arms pass because training installs the tag --
+# so the comparison measured whether training installs an unstated output contract, which is a
+# fact about our pipeline and not about chemistry.
+#
+# WHY IT IS DERIVED AND NOT WRITTEN OUT. The contract is generated from TASK_SPECS[task][1], the
+# same tuple the parser is given as `expected`. Prompt and parser therefore cannot disagree about
+# which fields or which spelling: a task that gains a field gains it in both places at once. A
+# hand-written contract string would be a second source of truth and would drift exactly as the
+# missing one did.
+#
+# WHAT IT DELIBERATELY DOES NOT CONTAIN: no chemical example, no sample answer, no scientific
+# guidance of any kind. It states the format and stops. An example molecule in the prompt would
+# contaminate every arm's output distribution and would make a recovery metric unreadable.
+OUTPUT_CONTRACT_VERSION = "contract_v1_2026-12-25"
+
+#: Per-field placeholder. Says what goes in the slot, in format terms only.
+_SLOT = {
+    "product": "a single valid SMILES",
+    "hypothesis": "one sentence",
+    "strategy": "one sentence",
+}
+
+
+def output_contract(task: str) -> str:
+    """The format instruction for `task`, derived from its supervised completion fields."""
+    _, produced = TASK_SPECS[task]
+    tags = "".join("<%s>%s</%s>" % (f, _SLOT.get(f, "text"), f) for f in produced)
+    one = ("Give exactly one <product> tag containing one SMILES and nothing else inside it."
+           if "product" in produced else "")
+    return ("Reply in exactly this format, with no text outside the tags:\n"
+            "%s%s" % (tags, ("\n" + one) if one else ""))
+
+
+def instruction_for(task: str, *, with_contract: bool = True) -> str:
+    """The full user instruction: what to answer, then how to format it.
+
+    `with_contract=False` reproduces the pre-contract prompt EXACTLY, so an existing run can be
+    re-rendered as it was actually issued. Engineering runs made before the contract are preserved
+    and never retrofitted -- a prompt is part of a run's identity.
+    """
+    base = INSTRUCTIONS[task]
+    if not with_contract:
+        return base
+    return base + "\n" + output_contract(task)
+
+
 IGNORE_INDEX = -100
 
 

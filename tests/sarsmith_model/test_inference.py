@@ -1053,10 +1053,21 @@ def test_a_slot_that_never_generated_is_not_in_the_truncation_denominator(tmp_pa
     acct = _chain_run(tmp_path, [_PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_MISCASED])
     p = acct["truncated_by_our_token_budget"]["products"]
     assert p["n_attempts_scheduled"] == 200
-    assert p["n_slots_that_never_generated"] == 40, (
-        "one plan in five malformed on a 5x10 chain spends 40 slots with no generation call")
-    assert p["n_considered"] == 160, (
-        f"denominator is {p['n_considered']}, should exclude the 40 that never generated")
+    # THE INVARIANT, not a draw-dependent constant. SeedScriptedBackend hashes `task|seed|prompt`
+    # to index its pool -- deliberately, "so a changed plan changes the output exactly as a real
+    # model's would" -- so ANY prompt change reshuffles which slots draw the miscased plan. The
+    # literals 40 and 160 were a property of one prompt text, and the output contract changed it:
+    # the pool now yields 2 malformed plans rather than 4. What the test is actually about is
+    # that a malformed plan spends its WHOLE product allocation and that those slots leave the
+    # truncation denominator, which is a relationship and holds under any draw.
+    n_bad = acct["n_malformed_plans"]
+    assert n_bad > 0, "the fixture must still draw at least one malformed plan"
+    assert p["n_slots_that_never_generated"] == n_bad * 10, (
+        f"{n_bad} malformed plans on a 5x10 chain must spend {n_bad * 10} slots with no "
+        f"generation call, got {p['n_slots_that_never_generated']}")
+    assert p["n_considered"] == 200 - p["n_slots_that_never_generated"], (
+        f"denominator is {p['n_considered']}, should exclude the "
+        f"{p['n_slots_that_never_generated']} that never generated")
     assert "CALLED THE BACKEND" in p["denominator_note"]
 
     # The boundary this protects, stated as the numbers that differ.
@@ -1065,7 +1076,7 @@ def test_a_slot_that_never_generated_is_not_in_the_truncation_denominator(tmp_pa
 
     # Scoring rates still use the SCHEDULED budget: the two questions keep two denominators.
     assert acct["attempts_scheduled"] == 200
-    assert acct["failed_downstream_slots"] == 40
+    assert acct["failed_downstream_slots"] == n_bad * 10
 
 
 def test_a_run_where_nothing_generated_is_not_examinable_rather_than_clean(tmp_path):

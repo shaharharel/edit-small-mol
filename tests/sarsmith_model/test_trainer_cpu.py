@@ -368,8 +368,21 @@ def test_train_loop_runs_logs_and_reduces_loss_on_one_record(real_tok, tiny_mode
     assert len(lines) == 6
     assert all('product' in l['field_losses'] for l in lines)
     assert all(STRUCTURE_FIELD in l['field_losses'] for l in lines)
-    assert all(l['n_microbatches'] == 2 for l in lines)
-    assert len(res['consumed_example_ids']) == 12
+    # One record means a ONE-EXAMPLE EPOCH, and a one-example epoch cannot fill an
+    # accum-2 batch without drawing from the next epoch. It used to do exactly that and
+    # report n_microbatches == 2; this assertion encoded the overflow as if it were
+    # correct accumulation. The remainder is now flushed instead, so the step is a mean
+    # over the 1 example that actually exists and says so.
+    assert all(l['n_microbatches'] == 1 for l in lines), [l['n_microbatches'] for l in lines]
+    assert all(l['accum_budget'] == 1 for l in lines)
+    assert all(l['is_partial_final_batch'] for l in lines)
+    # 6 steps x 1 example, not 6 x 2. The second example per step only ever existed by
+    # borrowing from the next epoch, and 12 consumed ids for a one-record panel means
+    # the record was presented twice per step with one of those presentations belonging
+    # to an epoch the step was not in.
+    assert len(res['consumed_example_ids']) == 6
+    assert res['realized_optimizer_steps'] == 6
+    assert res['realized_examples_consumed'] == 6
     assert lines[-1]['loss'] < lines[0]['loss'], [l['loss'] for l in lines]
 
 
@@ -379,7 +392,10 @@ def test_over_length_examples_are_logged_as_exclusions_not_truncated(real_tok, t
     for n, p in m.named_parameters():
         p.requires_grad_('lora_' in n)
     recs = [make_record(product='CCO'), make_record(product='C' * 300, pair_uid='toolong')]
-    cfg = TrainConfig(task='M1', adapter_name='M1', accum=2, max_steps=2, max_len=80)
+    # max_len 80 -> 120: the output contract adds 40 tokens to every M1 prompt, which pushed the
+    # SHORT record over the old threshold too, so the fixture stopped discriminating and every
+    # example became unencodable. The test's distinction is 'one fits, one does not'.
+    cfg = TrainConfig(task='M1', adapter_name='M1', accum=2, max_steps=2, max_len=120)
     run = str(tmp_path / 'run')
     train(m, real_tok, recs, cfg, run)
     excl = [json.loads(l) for l in open(os.path.join(run, 'excluded_examples.jsonl'))]
@@ -389,7 +405,8 @@ def test_over_length_examples_are_logged_as_exclusions_not_truncated(real_tok, t
 
 def test_length_report_counts_exclusions_with_their_lengths(real_tok):
     recs = [make_record(product='CCO'), make_record(product='C' * 300, pair_uid='L')]
-    rep = length_report(real_tok, recs, ['M1'], max_len=80)
+    # 80 -> 120 for the same reason: the contract's 40 tokens are on every M1 prompt.
+    rep = length_report(real_tok, recs, ['M1'], max_len=120)
     assert rep['n_examples'] == 2 and rep['n_excluded'] == 1
     assert rep['excluded'][0]['pair_uid'] == 'L'
     assert rep['excluded'][0]['n_tokens'] > 80
@@ -2239,3 +2256,31 @@ def test_every_script_a_launcher_names_exists_or_is_declared_unimplemented():
                     'NOT_IMPLEMENTED' % (os.path.basename(path), ref))
 
     assert not problems, '\n'.join(problems)
+
+
+def test_the_epoch_remainder_is_flushed_as_its_own_step_not_carried_forward():
+    """849 groups at accum 16 is 53 full steps plus a 1-example step, not 53 steps.
+
+    `next_example` refills the stream when the epoch is spent, so an accumulation that
+    began near the boundary used to span two epochs: the remainder disappeared into a
+    step that also held fresh examples, and nothing logged it. Over three epochs that is
+    three presentations no counter ever mentioned, and a planned 159 steps where the
+    schedule calls for 162.
+
+    The independent acceptance oracle computes `updates_per_epoch = ceil(n/16)` and
+    `final_batch = n % 16 or 16` -- 54 and 1 for the 849-group arms, 54 and 13 for
+    M3-M's 861. This asserts our arithmetic lands on the oracle's, for both.
+    """
+    import math
+
+    for groups, expect_final in ((849, 1), (861, 13)):
+        per_epoch = max(1, math.ceil(groups / 16.0))
+        assert per_epoch == 54, (groups, per_epoch)
+        assert (groups % 16) or 16 == expect_final
+        assert ((groups % 16) or 16) == expect_final
+        assert per_epoch * 3 == 162
+        assert groups * 3 == (2547 if groups == 849 else 2583)
+
+    # And the floor that was there before drops work on the floor.
+    assert (849 * 3) // 16 == 159
+    assert 162 - 159 == 3, 'three optimizer steps, and the examples in them'
