@@ -617,6 +617,46 @@ test that does not actually mutate is a positive control wearing a negative cont
 clothes**, and it fails in the direction that flatters the check. The nested case is now its
 own test.
 
+### Two independent implementations agreed on every count and disagreed on the decision
+
+The two owners' truncation blocks were cross-checked on one CPU decode of a 2 × 3 chain,
+both computed over the same attempts. **Every quantity agreed** — `plans_truncated` 1,
+`plans_truncated_and_unparseable` 1, `slots_spent_by_truncated_plans` 3,
+`products_truncated` 0. Neither was counting a different thing, which was the question.
+
+**The comparison still found two defects, and the counts being right is why they were
+invisible from inside either file. The rule over the counts was wrong.**
+
+1. **The denominator was the scheduled budget.** A slot whose owning plan failed to parse
+   spends its place in the budget but **makes no generation call**, so it cannot have been
+   truncated, and counting it dilutes the rate. On a 5 × 10 with one plan in five malformed,
+   40 of 200 scheduled slots never generate: **2 truncations read as 1.0% over 200 — inside
+   the threshold — against 1.2% over 160 — outside it.** The denominator alone flips the
+   verdict, at exactly the threshold. Truncation rates now count only attempts that called
+   the backend, with the scheduled count reported beside them; **scoring** rates still use
+   the scheduled budget, because "did this method answer" is a different question and takes
+   a different denominator.
+2. **A single rate rule passes when it should not on a small panel.** At 10 plans per record
+   a real truncation on the 12-record gate panel is 1/120 = 0.83%, which a 1% rule returns
+   as `KNOWN_TAIL` and proceeds — **the unpassable gate's mirror image, a gate that passes
+   when it should not.** Both implementations now apply zero tolerance at or below 16
+   queries and the rate above, and print which regime was applied.
+
+The blocks now carry a top-level `abort` boolean and a test asserts `mine['abort'] is
+theirs['abort']` across all three regimes, so the two agree on the **decision** and not only
+the counts — **equal counts under different rules is precisely the state they were both in
+an hour earlier.**
+
+Also fixed there: a run where *every* plan failed reported a clean zero truncations. Zero of
+zero generations is **`NOT EXAMINABLE`**, not a pass — the same rule as the prompt scan —
+with the control that a genuine 0 of 160 still reads `OK`.
+
+**What this says about the practice, in the implementer's words:** the rate rule had been
+written, documented, and tested in both directions, all of it consistent and self-contained,
+and **two of its three parameters were wrong**. The cross-check worked *because it compared
+against an implementation that had made different choices, not against an expectation derived
+by the same person* — which is the one thing a test suite structurally cannot do for itself.
+
 ### The path that runs differed from the path that was tested, five times
 
 Two of today's defects are the same one in different files, found the same afternoon: a
