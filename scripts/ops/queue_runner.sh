@@ -9,7 +9,10 @@
 # A job is COMPLETE when its done-marker exists. A job is SKIPPED while any python runs.
 set -u
 ROOT="${ROOT:?ROOT}"; CODE="${CODE:?CODE}"; CKPT="${CKPT:?CKPT}"
-RUNS="$ROOT/covf_v93_runs"; JOBS="$RUNS/QUEUE.txt"; LOCK="$RUNS/.queue.lock"
+# RUNS must be overridable: on host A the health ledger watches $ROOT/runs, and an arm
+# writing anywhere else is INVISIBLE to it -- the ledger then reports run=NONE and
+# step=UNMEASURED while training is perfectly healthy. Same defect repaired on B at 22:16.
+RUNS="${RUNS:-$ROOT/covf_v93_runs}"; JOBS="$RUNS/QUEUE.txt"; LOCK="$RUNS/.queue.lock"
 PANELS=/mnt/covfout/sarsmith_e1/panels
 TRAIN=$PANELS/fit_only_v3.jsonl; MONITOR=$PANELS/monitor_only_v3.jsonl
 QUERIES="$CODE/data/e1dev_panel/as_delivered/E1Dev_inputs.json"
