@@ -10,6 +10,26 @@ hand-written records**. No generalization result exists. Every inference backend
 exercised outside the GPU gates is a deterministic fake or a tiny random-weight
 GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
 
+## For whoever reads the first real run — read this before the numbers
+
+1. **`generation_caveats.json` must be read beside `report.json`.** `report.json` carries only
+   `tables` and `title`, by the evaluator's design, so the **format-compliance caveat**, the
+   no-backfill evidence, the source stamp and the truncation verdict live **only** in the
+   sidecar. The format-compliance caveat is the sentence standing between "the frozen control
+   scored near zero" and "the frozen backbone cannot do the task".
+2. **If `truncation_aborts` is present, those numbers measure OUR token budget, not the
+   model.** A truncated plan spends its whole product allocation unbackfilled, so one
+   miscased or over-long plan costs ten attempts, not one.
+3. **`None` is not zero anywhere in these artifacts.** A rate shown as `None` with a
+   `vacuous` or `not_examinable` flag means **no trial happened** — it is an absence of
+   evidence, not a measured zero, and a verdict of `NOT EXAMINABLE` says to look at the run
+   rather than at the model.
+4. **Every number produced outside a real-weight GPU gate came from a scripted or
+   seed-scripted stand-in.** Each such test says so in its docstring and each artifact carries
+   a `_warning` naming the fixture backend. What those demonstrate is plumbing — allocation,
+   seeds, parsing, no-backfill, status mapping, accounting, scoring, prefix algebra — **and
+   none of it is evidence that any model works.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
