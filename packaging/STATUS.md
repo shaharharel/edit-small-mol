@@ -541,6 +541,28 @@ expectation** — offsets against prefix counting, supervised-token count agains
 resume against an uninterrupted control, slot map against the declared budget. **None was
 caught by inspecting the output on its own.**
 
+### Archive C, verified independently, and the leakage skip finally closed
+
+**`CovalentFormer_baseline_runs_v3.zip` = `0f086cd7417281c922f19f2d2c84008df16726d7b017dc1b9149930e41850654`, 1,200,486 bytes.** Hash and size both re-read from the
+downloaded file and both match what was handed over. Extracted into a fresh empty
+directory, `verify_package.py` reports **9 OK, 0 FAIL, 1 SKIPPED**, including `replay`
+recomputing **12 Hit@k values in agreement** with the shipped reports and `methods` finding
+4 methods with one checkpoint each and the shared vocabulary declared. The one remaining
+skip is `slots`: the streams carry no `attempts_scheduled` field to reconcile against.
+
+**`leakage` is no longer among the skips, for the first time.** It had skipped on every real
+package while reading 9,600 rows and finding no prompt — which is a property of
+`predictions.jsonl`, whose contract deliberately keeps prompts **off** scored rows, and not
+of the archive. An arm that ships a raw log does carry its prompts: **2,400 DrugAssist
+prompts scanned, no held-out programme identifier.**
+
+That is deliberately the **weaker** half and the verdict says so in words: a raw log records
+what was *sent* and has no reference field, so the **product-bytes** half of the check cannot
+run there and is reported as not run rather than folded into a pass. Three tests, including
+the planted control — a held-out programme name inserted into a raw-log prompt — and the
+control that absence of a `prompt` field counts zero rather than reading as "scanned and
+clean".
+
 ### A caveat in a return value is not a caveat
 
 `report.json`, as the evaluator writes it, has **exactly two keys: `tables` and `title`.**

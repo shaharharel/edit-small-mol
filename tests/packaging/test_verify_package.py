@@ -279,3 +279,46 @@ def test_a_sidecar_caveats_file_is_counted_and_reported(tmp_path):
     c = _only(rep, 'caveats')
     assert c['status'] == 'OK', c
     assert c['sidecar_caveat_files'] == 1
+
+
+# --------------------------------------------------------------------------
+# Raw-log prompt scanning. The scored contract keeps prompts OFF scored rows,
+# so `leakage` skipped on every real package -- a property of
+# predictions.jsonl, not of the archive. An arm that ships a raw log does
+# carry its prompts, and that is a weaker check: a raw log has no reference
+# field, so the product-bytes half cannot run there and the verdict says so.
+# --------------------------------------------------------------------------
+
+def _raw_log(tmp_path, prompts):
+    d = tmp_path / 'evidence' / 'e2e_arm'
+    d.mkdir(parents=True)
+    with open(d / 'raw_log.jsonl', 'w', encoding='utf-8') as fh:
+        for i, p in enumerate(prompts):
+            fh.write(json.dumps({'attempt_uid': 'a|b|c|d|q%d|0' % i,
+                                 'prompt': p, 'raw_text': 'CCO'}) + '\n')
+    return tmp_path
+
+
+def test_raw_log_prompts_are_scanned_when_scored_rows_carry_none(tmp_path):
+    root = _raw_log(tmp_path, ['propose the next analogue', 'optimise this series'])
+    n, leaks, files = vp._scan_raw_log_prompts(str(root))
+    assert (n, leaks, files) == (2, [], 1)
+
+
+def test_a_held_out_programme_in_a_raw_log_prompt_is_caught(tmp_path):
+    """The negative control: the check exists to catch this, so plant it."""
+    root = _raw_log(tmp_path, ['propose the next analogue',
+                               'continue the FGFR4 covalent programme'])
+    n, leaks, files = vp._scan_raw_log_prompts(str(root))
+    assert n == 2 and files == 1
+    assert len(leaks) == 1 and 'FGFR4' in leaks[0], leaks
+
+
+def test_a_raw_log_whose_rows_carry_no_prompt_counts_zero(tmp_path):
+    """Absence of a prompt field must not read as 'scanned and clean'."""
+    d = tmp_path / 'evidence' / 'e2e_arm'
+    d.mkdir(parents=True)
+    (d / 'raw_log.jsonl').write_text(
+        json.dumps({'attempt_uid': 'x', 'raw_text': 'CCO'}) + '\n', encoding='utf-8')
+    n, leaks, files = vp._scan_raw_log_prompts(str(tmp_path))
+    assert (n, leaks, files) == (0, [], 1)

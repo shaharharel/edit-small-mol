@@ -340,9 +340,28 @@ def check_streams(rep, ev_root):
         _check_methods(rep, ckpt_by_method, ev_root)
 
     if not n_prompts:
-        rep.skip('leakage', 'no row carried a prompt under any known spelling (%d rows '
-                            'read); nothing was scanned for held-out programmes or '
-                            'product bytes' % n_rows)
+        # The scored contract deliberately keeps prompts OFF scored rows, so a skip here
+        # is a property of predictions.jsonl and not of the package: an arm that ships a
+        # raw log DOES carry its prompts. Scanning those is a weaker check -- a raw log
+        # has no reference fields, so the product-bytes half cannot be run there -- and
+        # the verdict says which half was examined rather than reporting the stronger one.
+        raw_n, raw_leaks, raw_files = _scan_raw_log_prompts(ev_root)
+        if raw_leaks:
+            rep.fail('leakage', '%d raw-log prompt(s) of %d mention a held-out programme'
+                     % (len(raw_leaks), raw_n), examples=raw_leaks[:20],
+                     source='raw_log.jsonl', raw_log_files=raw_files,
+                     product_bytes_half='NOT run: a raw log carries no reference fields')
+        elif raw_n:
+            rep.ok('leakage', '%d prompt(s) scanned from %d raw log(s), no held-out '
+                              'programme identifier; the PRODUCT-BYTES half was not run, '
+                              'because a raw log carries no reference fields'
+                   % (raw_n, raw_files),
+                   scored_rows_read=n_rows, scored_rows_with_a_prompt=0,
+                   source='raw_log.jsonl')
+        else:
+            rep.skip('leakage', 'no row carried a prompt under any known spelling (%d rows '
+                                'read) and no raw log carried one either; nothing was '
+                                'scanned for held-out programmes or product bytes' % n_rows)
     elif leaks:
         rep.fail('leakage', '%d prompt(s) of %d contain a held-out program or product '
                  'bytes' % (len(leaks), n_prompts), examples=leaks[:20])
@@ -506,6 +525,40 @@ def _manifest_references(stream_path):
     if not out:
         return {}, 'no query joined to a reference group in manifest.json'
     return out, None
+
+
+def _scan_raw_log_prompts(ev_root):
+    """Prompts that the scored contract keeps off predictions.jsonl, read from raw logs.
+
+    Returns (n_prompts, leaks, n_files). Only the held-out-programme half is possible
+    here: a raw log records what was SENT, with no reference field to compare against,
+    so product-byte leakage stays unexamined and the caller must say so.
+    """
+    n_prompts, leaks, files = 0, [], 0
+    for dirpath, _dirs, names in os.walk(ev_root):
+        for fn in names:
+            if not (fn.startswith('raw_log') and fn.endswith('.jsonl')):
+                continue
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, ev_root)
+            files += 1
+            with open(path, encoding='utf-8', errors='replace') as fh:
+                for ln, line in enumerate(fh, 1):
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        row = json.loads(line)
+                    except Exception:                               # noqa: BLE001
+                        continue
+                    prompt = row.get('prompt') or ''
+                    if not isinstance(prompt, str) or not prompt:
+                        continue
+                    n_prompts += 1
+                    for prog in HELD_OUT_PROGRAMS:
+                        if prog.lower() in prompt.lower():
+                            leaks.append('%s line %d mentions %s' % (rel, ln, prog))
+    return n_prompts, leaks, files
 
 
 def check_replay(rep, ev_root, streams, code_root=None):
