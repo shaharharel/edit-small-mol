@@ -427,8 +427,8 @@ def test_a_named_generator_that_was_untracked_FAILS_the_check():
     from covalentformer_eval.baselines import package_runs as P
     out = []
 
-    def check(name, ok, detail=""):
-        out.append({"check": name, "ok": ok, "detail": detail})
+    def check(name, ok, detail="", gap=False):   # gap: a disclosed, unrecoverable limitation
+        out.append({"check": name, "ok": ok, "detail": detail, "gap": gap})
 
     P._check_generator(check, "m", {"generator": {
         "path": "experiments/ghost.py", "tracked_in_git_at_generation_time": False}})

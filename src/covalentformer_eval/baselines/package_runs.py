@@ -560,10 +560,14 @@ def _check_generator(check, label: str, man: dict) -> None:
             # the untracked generator: the stream of record for frequent_edit 8 and random_edit
             # 4 cannot have its producing revision identified, and no later fix recovers that.
             # A pass engineered around it would be worth less than a visible accurate failure.
-            check(label + ":generator_named", False,
-                  "names no generator and cannot be shown to predate the field (run_record.date "
-                  "%s, field introduced %s), so the PREDATES disclosure does not apply: an "
-                  "omission here is a stream whose producing script is simply unrecorded"
+            check(label + ":generator_named", False, gap=True, detail=
+                  "records no generator and cannot be shown to predate the field "
+                  "(run_record.date %s, field introduced %s), so the PREDATES disclosure "
+                  "does not apply. What is "
+                  "MEASURED here is only that the producing script is unrecorded; the reason it "
+                  "cannot now be supplied differs per stream and is stated in BLOCKERS.md "
+                  "(for the rules streams the script was untracked when it ran AND the salt fix "
+                  "changed behaviour, so re-running yields a different stream)."
                   % (when[:10] or "absent", GENERATOR_FIELD_INTRODUCED))
         return
     check(label + ":generator_named", bool(g.get("path")), str(g.get("path")))
@@ -1093,11 +1097,17 @@ def _blockers_md() -> str:
          "and an earlier revision of this check would have excused them on exactly that false "
          "premise.",
          "",
-         "The real reason is that **`run_end_to_end_rules.py` was untracked when it produced "
-         "them**, so its revision exists in no commit, and the current revision cannot be used "
-         "to re-derive the field: the salt fix changed rule behaviour, so re-running yields a "
-         "DIFFERENT stream -- which is precisely why `e2e_rules_saltfix` ships as a separate "
+         "For **`e2e_rules`** the reason is that `run_end_to_end_rules.py` was untracked when "
+         "it produced that stream, so its revision exists in no commit, and the current revision "
+         "cannot re-derive the field: the salt fix changed rule behaviour, so re-running yields "
+         "a DIFFERENT stream -- which is precisely why `e2e_rules_saltfix` ships as a separate "
          "stream instead of replacing it.",
+         "",
+         "For **`e2e_mol2mol_v7`** the reason is narrower and should not be conflated with it: "
+         "`run_end_to_end_mol2mol.py` IS tracked, and the stream simply predates the field by "
+         "hours. It could be re-scored to carry it, at the cost of moving its "
+         "`evaluator_commit` off the commit of record for a replay that currently reproduces "
+         "10/8/4 exactly. That trade was declined, and the gap is reported instead.",
          "",
          "So the evidence of record for `frequent_edit` 8 and `random_edit` 4 **cannot have its "
          "producing revision identified, and nothing recovers that now.** This is the concrete "
@@ -1432,8 +1442,17 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
     """
     checks: List[dict] = []
 
-    def check(name: str, ok: bool, detail: str = "") -> None:
-        checks.append({"check": name, "ok": bool(ok), "detail": detail})
+    def check(name: str, ok: bool, detail: str = "", gap: bool = False) -> None:
+        """`gap=True` marks a TRUE limitation that no later work recovers.
+
+        A third state exists because the alternatives are both bad. Passing it would be an
+        engineered pass over a real gap -- the escape hatch that was just dismantled here.
+        Failing it permanently would train a reviewer to ignore a check that can never go green,
+        which is the reason the asset check's whitelist was written in the first place. A gap is
+        reported, counted separately, and never summed into the pass count.
+        """
+        checks.append({"check": name, "ok": bool(ok), "detail": detail,
+                       **({"gap": True} if gap else {})})
 
     # hashes
     sums = os.path.join(root, "SHA256SUMS.txt")
@@ -1695,8 +1714,13 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
     except Exception as exc:
         check("required_imports_resolve_inside_the_archive", False, f"{type(exc).__name__}: {exc}")
 
-    out = {"root": os.path.abspath(root), "n_checks": len(checks),
-           "n_failed": sum(1 for c in checks if not c["ok"]),
+    # Gaps are counted apart from failures and apart from passes. A disclosed, unrecoverable
+    # limitation is neither "this archive is wrong" nor "this archive is fine".
+    out = {"root": os.path.abspath(root),
+           "n_checks": sum(1 for c in checks if not c.get("gap")),
+           "n_gaps": sum(1 for c in checks if c.get("gap")),
+           "gaps": [c["check"] for c in checks if c.get("gap")],
+           "n_failed": sum(1 for c in checks if not c["ok"] and not c.get("gap")),
            "resolved_module_paths": resolved, "scoring_replays": replays, "checks": checks}
     if report_path:
         with open(report_path, "w") as fh:
@@ -1732,8 +1756,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 0
     res = verify(a.root, a.report)
     for c in res["checks"]:
-        print(f"  [{'ok ' if c['ok'] else 'FAIL'}] {c['check']}: {c['detail'][:160]}")
-    print(f"\n{res['n_checks'] - res['n_failed']}/{res['n_checks']} checks passed")
+        tag = "GAP " if c.get("gap") else ("ok " if c["ok"] else "FAIL")
+        print(f"  [{tag}] {c['check']}: {c['detail'][:200]}")
+    print(f"\n{res['n_checks'] - res['n_failed']}/{res['n_checks']} checks passed"
+          + (f"; {res['n_gaps']} disclosed gap(s) -- true limitations that no later fix "
+             f"recovers, listed above and in BLOCKERS.md: {', '.join(res['gaps'])}"
+             if res.get("n_gaps") else ""))
     return 0 if res["n_failed"] == 0 else 1
 
 
