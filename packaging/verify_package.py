@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline verification for a CovalentFormer review archive.
+"""Offline verification for a SARsmith review archive.
 
 A reviewer runs this against an EXTRACTED archive. It needs no live service, no
 network, no GPU and no corpus, and it writes nothing inside the paths it is given --
@@ -57,12 +57,12 @@ RUN_LEVEL_STATEMENTS = (
 )
 # Modules a package must be able to import, BY ARCHIVE. An archive is not required to
 # contain the others' code: deliverable C ships the baselines and the evaluator and has
-# no model package, so demanding covalentformer_model of it reports a defect that is a
+# no model package, so demanding sarsmith_model of it reports a defect that is a
 # property of this list rather than of the package. Only the entries whose top-level
 # package is actually present are required; whatever else the archive ships is imported
 # too, so a package is never checked against an empty expectation.
-REQUIRED_MODULES = ('covalentformer_model.tasks', 'covalentformer_model.masking',
-                    'covalentformer_model.sampling')
+REQUIRED_MODULES = ('sarsmith_model.tasks', 'sarsmith_model.masking',
+                    'sarsmith_model.sampling')
 # Two schemas exist on purpose. The frozen evaluator contract REFUSES raw output and
 # evidence on a scored row (FORBIDDEN_FIELDS), so a scored stream carries method_id /
 # checkpoint / product_smiles_raw and no prompt; the model-side stream carries the
@@ -539,6 +539,19 @@ def _check_stream_of_record(rep, streams_by_method, ev_root):
                             'STREAM_OF_RECORD.json must be an object of method -> stream path')
 
     undeclared = {m: v for m, v in ambiguous.items() if not declared.get(m)}
+    if undeclared and not os.path.exists(decl_path):
+        # An absent declaration FILE is not the same accusation as an undeclared
+        # METHOD, and this check used to make the second when the first was true.
+        # Pointed one level above the evidence root it named frequent_edit and
+        # random_edit as undeclared while both were declared, three lines apart, in a
+        # file it had not found -- a correct verdict about the wrong question, which
+        # is the shape that sent a reader to look for a packaging defect this morning.
+        return rep.fail('stream_of_record',
+                        'no STREAM_OF_RECORD.json at %s, so the stream of record for '
+                        '%d multi-stream method(s) cannot be read; this is a statement '
+                        'about the evidence root given, NOT about those methods'
+                        % (decl_path, len(undeclared)),
+                        ambiguous_methods=undeclared)
     if undeclared:
         return rep.fail('stream_of_record',
                         '%d method(s) have rows in more than one stream and no '
@@ -633,7 +646,7 @@ def _staged_mol_key(code_root):
     if src not in sys.path:
         sys.path.insert(0, src)
     try:
-        from covalentformer_eval.molkey import mol_key           # noqa: PLC0415
+        from sarsmith_eval.molkey import mol_key           # noqa: PLC0415
     except Exception as exc:                                     # noqa: BLE001
         return None, 'the package ships no importable mol_key (%s)' % exc
 

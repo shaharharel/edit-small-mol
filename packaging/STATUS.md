@@ -2003,3 +2003,43 @@ exists to prevent.
 match `CovalentFormer_baseline_runs_v3` because **the boundary held where I needed it broken**; their
 segmented path broke because **it broke where they needed it held.** One regex property, opposite
 failures, and both invisible to the scan that was watching.
+
+## 2026-12-25 — my verifier accused two methods of a gap in a file it had not found
+
+Ran `verify_package.py` against the shipped `SARsmith_baseline_runs_v4.zip`, the first time it has
+seen a real archive since the rename. Correct invocation: **10 OK, 2 SKIPPED, 0 FAIL** — my roster
+and the baselines owner's 76/76 agree on the same artifact, and `sarsmith_eval` imports from the
+staged tree.
+
+**But my first invocation passed `--evidence <root>` where the evidence root is `<root>/evidence`,
+and the report it produced was a confident, specific, wrong accusation:**
+
+```
+[FAIL] stream_of_record  2 method(s) have rows in more than one stream and no
+                         STREAM_OF_RECORD.json entry says which is the result
+       ambiguous_methods = {'frequent_edit': [...], 'random_edit': [...]}
+```
+
+Both methods were declared, three lines apart, in a file the check had not found. `os.path.exists`
+on the wrong root gave `declared = {}`, and **every ambiguous method then read as undeclared.** The
+verdict was correct about the question it asked and the question was wrong — the same shape that
+sent a reader hunting a packaging defect this morning.
+
+**An absent declaration FILE is not the same accusation as an undeclared METHOD**, and the check now
+says which it means, naming the path it looked at. Planted both ways: wrong root names itself, right
+root passes. **43 packaging tests pass.**
+
+### Three invocation errors in one day, all producing plausible output
+
+| invocation | what it returned | why |
+|---|---|---|
+| `python -I -m pytest` | 5 collection errors, "the migration broke imports" | `-I` implies `-E`, so `PYTHONPATH` was ignored |
+| `git grep -E '...\s*,\s*...'` | 0 sites against a measured 10 | POSIX ERE has no `\s` |
+| `--evidence <root>` | 2 named methods accused | the evidence root was one level down |
+
+**None of the three was a wrong answer to the question I meant to ask; all three were right answers
+to a question I asked by accident.** The first I nearly reported as a migration failure, the second
+contradicted a teammate's count and only survived because they had measured first, and the third
+accused two specific methods by name. **A tool that is misinvoked does not report that it was
+misinvoked — it reports about the data, in the data's vocabulary.** The only defence that worked in
+all three cases was an independent number to disagree with.
