@@ -187,7 +187,9 @@ _ANCHOR_QUALIFIER = (
 #: peak of 12.669 GiB against a predicted "under 2.5 GB of headroom" is the evidence for that.
 _NO_GPU_BLOCKER = (
     "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: "
-    "both A100s are running the live cofolding campaign, and ai-gpu's V100 has 15.77 GiB of "
+    "neither A100 is available to this owner -- A100-A is running the live cofolding campaign "
+    "and must not be touched, A100-B belongs to the training owner and was not contended for -- "
+    "and ai-gpu's V100 has 15.77 GiB of "
     "usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent "
     "15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the "
     "four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so "
@@ -590,8 +592,8 @@ MATRIX: List[Row] = [
             "model. ProbeAdapter.verified_against is empty and tests/test_probe_loop.py asserts "
             "it stays empty, so a green stub suite cannot quietly become a claim.",
             blocker="needs a served OpenAI-compatible endpoint; intended model qwen3-8b is "
-                    "16.38 GB against the V100's 15.77 GiB usable, and both A100s are committed "
-                    "to the live cofolding campaign",
+                    "16.38 GB against the V100's 15.77 GiB usable; A100-A is committed to the "
+                    "live cofolding campaign and A100-B is the training owner's",
             blocker_class=A100),
         end_to_end=Cell(BLOCKED, "none", blocker="no backend", blocker_class=A100),
         notes=("Unblocked by the qwen3 row, which is why qwen3 is second on the waiting list. A "
