@@ -493,6 +493,48 @@ def _m1_m2_proof():
 
 _M1M2 = _m1_m2_proof()
 
+# --- measured throughput ------------------------------------------------------------
+# Every component measured on A100-B, each with the span it came from. The order asks
+# for measured rates rather than a plan, and for generation costed SEPARATELY -- so
+# generation is not split out of a number that never contained it. No stage-2 cell has
+# an eval or generation timing field, and the g1 gates fuse training and decode into one
+# wall_seconds; both were measured on their own instead.
+ev['measured_throughput'] = {
+    'training_s_per_example': 0.688,
+    'training_range': [0.666, 0.702],
+    'training_denominator': '8 stage-2 cells on panel v3, 4,352 examples, microbatch 1',
+    'validation_s_per_example_forward_only': 0.0574,
+    'validation_denominator': '64 real M2 examples, 13,145 tokens, CUDA pre-warmed',
+    'generation_s_per_attempt': 3.14,
+    'generation_tokens_per_s': 17.1,
+    'generation_denominator': ('128 attempts / 6,892 generated tokens, frozen M0-Y on the '
+                               'real inference path; model load subtracted'),
+    'model_load_s': 16.1,
+    'load_denominator': 'tokenizer 4.8 s + weights 11.3 s, page-cached',
+    'training_is_latency_bound_not_token_bound': (
+        'M3-R pushes 73,172 supervised tokens through the same 896 examples as M3-M s '
+        '46,499 -- 57% more token work -- in +5% wall time. Estimates therefore scale '
+        'with EXAMPLE COUNT and are near-indifferent to task and sampler, which is why '
+        'one rate covers four arms. Corroborated independently: forward-only is 12x '
+        'cheaper than a training example where activation checkpointing alone predicts '
+        'about 4x; the residual is per-microbatch overhead at microbatch 1.'),
+    'per_arm_3_epochs_hours': {'training': 0.51, 'validation': 0.07, 'e1dev_generation': 2.01},
+    'planning_consequence': ('generation costs 3.9x training. A 12-hour window holds the '
+                             'training for all four arms twice over; what it limits is '
+                             'generation breadth. Cut decode slots, never epochs.'),
+    'a_wall_time_is_not_a_throughput': (
+        'the first generation benchmark reported 19 seconds and measured NOTHING: every '
+        'attempt failed backend_error (input_ids on CPU, model on CUDA under '
+        '--device-map auto) and the run still exited 0 and wrote its evidence file. '
+        '19 s over 64 attempts would have read as 0.3 s/product for a run that generated '
+        'zero tokens. The exit status said nothing. The figures above come from a run '
+        'whose attempt statuses were counted first.'),
+    'timing_only_caveat': (
+        'the benchmark artifact declares its own verdict RAISE_MAX_NEW_TOKENS_AND_RERUN '
+        'at 8.59% truncation against a 0% gate threshold. It is used here for TIMING '
+        'only; no content claim rests on it.'),
+}
+
 ev['m1_m2_matched_examples'] = {
     'status': 'RESOLVED -- fixed in sampling.py f483e85, verified independently here',
     'sampler_source_sha256': sha('src/sarsmith_model/sampling.py'),
