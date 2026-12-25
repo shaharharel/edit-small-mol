@@ -1,0 +1,26 @@
+# requirement -> code entry point -> executable test -> status -> evidence -> limitation
+# status: PASS | FAIL | PARTIAL | NOT_RUN | BLOCKED. Filled from measured runs only.
+# A filename is not a claim. Every PASS row must name an evidence file that exists.
+requirement	code_entry_point	executable_test	status	evidence_file	limitation
+R01 official ChemDFM chat template, no Alpaca path	covalentformer_model.sampling.TEMPLATE_VERSION; masking.encode_example	tests/covalentformer_model/test_tokenizer_real.py	NOT_RUN		
+R02 completion-only loss, prompt and padding masked	covalentformer_model.masking.encode_example	tests/covalentformer_model/test_trainer_cpu.py	NOT_RUN		
+R03 field loss differentiable, one causal shift	covalentformer_model.masking.field_losses	tests/covalentformer_model/test_cf_model_handoff.py::test_actual_train_loss_keeps_gradient_and_shift	PASS	reviewer probe, 26 passed at 329781c	CPU, synthetic logits
+R04 missing field never becomes a supervised target	covalentformer_model.tasks.Record.get_field	tests/covalentformer_model/test_cf_model_handoff.py::test_missing_never_becomes_supervised_text	PASS	reviewer probe	
+R05 fanout counts distinct task completions	covalentformer_model.sampling.GroupedSampler.fanout_report	tests/covalentformer_model/test_cf_model_handoff.py::test_fanout_means_distinct_task_completions	PASS	reviewer probe	
+R06 sampler resume is structured JSON, no eval()	covalentformer_model.sampling.GroupedSampler.state_dict	tests/covalentformer_model/test_cf_model_handoff.py::test_rotation_restores_at_next_draw	PASS	reviewer probe	mid-epoch resume gate still owed
+R07 four independent adapters from the pinned frozen backbone	covalentformer_model.backbone	tests/covalentformer_model/test_trainer_cpu.py	NOT_RUN		
+R08 one Adam step changes an intended tensor only	covalentformer_model.trainer	real-weight gate on A100-B	NOT_RUN		
+R09 fresh-process resume matches uninterrupted control	covalentformer_model.checkpoint	tests/covalentformer_model/test_checkpoint_resume.py	NOT_RUN		
+R10 real-weight overfit, >=80% greedy product recovery	covalentformer_model.trainer	real-weight gate on A100-B	NOT_RUN		
+R11 one-to-many: multiple references actually presented	covalentformer_model.sampling.GroupedSampler.realized_exposures	one-to-many stress test	NOT_RUN		
+R12 autonomous M3: decoded plan is what M3-M receives	covalentformer_model.inference	tests/covalentformer_model/test_plan_handoff.py	NOT_RUN		
+R13 malformed output is a failed attempt, no backfill	covalentformer_model.decode	tests/covalentformer_model/test_inference.py	NOT_RUN		
+R14 round-robin slot allocation across plans	covalentformer_model.inference	tests/covalentformer_model/test_inference.py	NOT_RUN		
+R15 T1/T2 at k=1,10,50 from one stored stream	covalentformer_model.writer_bridge + covalentformer_eval	tests/covalentformer_model/test_writer_bridge.py	NOT_RUN		
+R16 pocket_mode none default, absent pocket never masquerades	covalentformer_model.tasks.render_pocket	tests/covalentformer_model/test_tasks_and_masks.py	PASS	26 passed at 329781c	fixtures per mode still owed
+R17 program exclusions held out before sampling	covalentformer_model.data.splits	tests/covalentformer_model/test_panels.py	NOT_RUN		FGFR4 closure recompute on D5K owed
+R18 no train-dev overlap of a directed pair or its reverse	covalentformer_model.data.splits	tests/covalentformer_model/test_panels.py	NOT_RUN		
+R19 three scored baseline streams replay exactly	covalentformer_eval.io.predictions	baseline replay	NOT_RUN		mode A only, not a head-to-head
+R20 one checkpoint per method, two-method negative control	covalentformer_eval.io.predictions.assert_one_checkpoint_per_method	tests/test_multi_method_checkpoints.py	NOT_RUN		
+R21 E localization implemented and DISABLED in first comparison	covalentformer_model (optional)	-	NOT_RUN		optional per handoff section 7
+R22 contrastive alignment implemented and DISABLED	covalentformer_model (optional)	-	NOT_RUN		optional per handoff section 8
