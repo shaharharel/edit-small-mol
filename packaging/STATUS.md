@@ -279,6 +279,54 @@ points at claims that might be wrong *against* us — planted failures, negative
 check fail?". A claim arriving in your favour triggers none of them, and the person positioned to
 check it has no reason to.
 
+## Size-as-the-molecule, fourth instance — committed while verifying a report of the first three
+
+The baselines owner checked my salt-echo measurement against their own artifact, as asked, and got
+**11 body-echoes where I had reported 3**. They nearly reported the problem as worse than I said.
+The difference was their error, by **the exact defect I had described to them in the message they
+were checking.**
+
+Seven of their 11 are the parent body **plus a new disulfide fragment**. The parent body is the
+largest fragment, so a largest-fragment test calls them echoes. **The model did not echo; it
+appended a separate chemical entity.** My 3 stands.
+
+That is the **fourth** instance of size-as-a-proxy-for-identity in one day, after string length on
+`[I-]`, heavy-atom count on tartaric acid, and position on a racemate. **It was committed by
+someone who had just read a description of the first three.** Knowing that size is not the property
+that makes something a counterion turns out not to be the same as not reaching for the proxy.
+Recorded in Appendix F.4 under their name with the seven products named, which is more useful than
+the correction.
+
+### The 7 are a finding of their own, and are recorded as one
+
+**A valid, novel-scoring output that is the unchanged input with an unrelated fragment bolted on.**
+Not an echo and not a design. Arguably worse than an echo, since it scores as novel on every metric
+we compute — and it **would have been invisible inside a count of echoes**, which is where the
+largest-fragment reading would have filed it. A wrong bucket does not merely miscount; it destroys
+the category that would have been interesting.
+
+### A zero-match join reappeared inside the fix for a different one
+
+`e2e_mol2mol_v7` names queries **positionally**, so the two held-out `q_<hash>` ids matched **zero**
+of its rows and the first pass reported mol2mol's denominator unchanged at 48 — entirely plausible,
+because a stream need not contain every query. Resolved through the id map to `q0014` and `q0022`,
+both present, neither a hit. **Twice now a join returning nothing has been indistinguishable from a
+join returning a true negative**, and both times the plausibility of the wrong answer is what
+carried it.
+
+### Option 2 applied, both denominators side by side
+
+| method | hits@50 | as shipped (n=48) | held out (n=46) |
+|---|---|---|---|
+| `mol2mol` | 10 | 0.2083 | **0.2174** |
+| `frequent_edit` | 8 | 0.1667 | **0.1739** |
+| `random_edit` | 4 | 0.0833 | **0.0870** |
+| `drugassist` | 1 | 0.0208 | **0.0217** |
+
+**Neither held query scored a hit in any stream** — the check that this is the references and not
+the methods. Shipped column not restated; warrant is the order's item 2 and the rebuilt dev panel,
+not the method-level `incremental_clm` precedent.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
