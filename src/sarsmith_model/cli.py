@@ -49,6 +49,155 @@ CONNECTIVITY_REPORT_KEYS = (
 )
 
 
+def _replay_plan_rate(run_dir: str, rows, final, gate_path) -> dict:
+    """Re-derive well_formed_plan_rate from raw planner output.
+
+    Well-formed means: a non-empty <hypothesis> AND a non-empty <strategy>, and NO
+    <product> tag -- the planner must not emit the molecule it is supposed to be
+    reasoning toward. The leak condition is part of the definition, not a separate
+    nicety: a plan that hands over the product is not a well-formed plan.
+    """
+    import json as _json
+    import os as _os
+    import re as _re
+
+    n_ok = 0
+    disagreements = []
+    for r in rows:
+        raw = r.get('raw') or ''
+        h = _re.search(r'<hypothesis>(.*?)</hypothesis>', raw, _re.S)
+        st = _re.search(r'<strategy>(.*?)</strategy>', raw, _re.S)
+        leaks = '<product>' in raw
+        ok = bool(h and h.group(1).strip() and st and st.group(1).strip() and not leaks)
+        if ok:
+            n_ok += 1
+        stored_ok = bool(r.get('has_hypothesis') and r.get('has_strategy')
+                         and not r.get('leaks_product_tag'))
+        if ok != stored_ok:
+            disagreements.append({'pair_uid': r.get('pair_uid'),
+                                  'stored': stored_ok, 'replayed': ok})
+
+    replayed = n_ok / len(rows)
+    stored = final.get('well_formed_plan_rate')
+    gate_value = (_json.load(open(gate_path)).get('GATE_value')
+                  if _os.path.exists(gate_path) else None)
+    return {
+        'run_dir': _os.path.basename(run_dir),
+        'gate_metric': 'well_formed_plan_rate',
+        'n_rows': len(rows),
+        'replayed_value': replayed,
+        'stored_value': stored,
+        'gate_value': gate_value,
+        'matches_stored': (stored is not None and abs(replayed - stored) < 1e-9),
+        'matches_gate': (gate_value is not None and abs(replayed - gate_value) < 1e-9),
+        'n_row_disagreements': len(disagreements),
+        'row_disagreements': disagreements[:5],
+        'method': ('re-extracted <hypothesis> and <strategy> from raw and re-tested the '
+                   'product-tag leak; stored flags read only to compare'),
+    }
+
+
+def replay_trial_scores(run_dir: str) -> dict:
+    """Re-derive a gate's score from the stored raw generations, not from its verdict.
+
+    The stored rows carry `hit`, which is the scorer's own answer. Recomputing a rate from
+    `hit` would reproduce the number by construction and prove nothing -- the check running
+    and agreeing with itself. This re-parses `raw`, re-canonicalises the product, and
+    re-tests membership in `references_canonical`, touching `hit` only to compare at the
+    end.
+
+    A disagreement is reported, never silently preferred in either direction.
+    """
+    import json as _json
+    import os as _os
+
+    gen_path = _os.path.join(run_dir, 'overfit_generations.json')
+    gate_path = _os.path.join(run_dir, 'overfit_gate.json')
+    if not _os.path.exists(gen_path):
+        raise ConfigError('no overfit_generations.json in %s: the score cannot be '
+                          'replayed, and an unreplayable score is unverified rather '
+                          'than confirmed' % run_dir)
+    doc = _json.load(open(gen_path))
+    final = doc.get('final') or {}
+    rows = final.get('rows') or []
+    if not rows:
+        raise ConfigError('no rows in %s: nothing to replay' % gen_path)
+
+    # Replay the metric the GATE was judged on, not a metric this function happens to
+    # know how to compute. The first version always replayed exact_recovery and returned
+    # 0.000 for M3-R -- the planner arm, which emits no products at all and is gated on
+    # well_formed_plan_rate. That reads as a catastrophic replay failure when it is a
+    # category error in the replay, and 0.000 against a passing gate is exactly the shape
+    # of a number someone acts on.
+    gate_metric = None
+    if _os.path.exists(gate_path):
+        gate_metric = _json.load(open(gate_path)).get('GATE_metric')
+    if gate_metric == 'well_formed_plan_rate':
+        return _replay_plan_rate(run_dir, rows, final, gate_path)
+    if gate_metric not in (None, 'exact_recovery'):
+        return {'run_dir': _os.path.basename(run_dir), 'gate_metric': gate_metric,
+                'verdict': 'NOT_REPLAYABLE_BY_THIS_METHOD',
+                'note': ('this function replays exact_recovery and well_formed_plan_rate; '
+                         'returning a number computed for a different metric would be '
+                         'worse than declining')}
+
+    try:
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog('rdApp.*')
+    except ImportError:                                   # pragma: no cover
+        Chem = None
+
+    def _canon(smi):
+        if Chem is None:
+            return smi
+        m = Chem.MolFromSmiles(smi)
+        return Chem.MolToSmiles(m) if m is not None else None
+
+    import re as _re
+    n_hit = 0
+    n_parsed = 0
+    disagreements = []
+    for r in rows:
+        raw = r.get('raw') or ''
+        m = _re.search(r'<product>(.*?)</product>', raw, _re.S)
+        got = None
+        if m:
+            n_parsed += 1
+            got = _canon(m.group(1).strip())
+        refs = [x for x in (r.get('references_canonical') or [])]
+        hit = bool(got is not None and got in refs)
+        if hit:
+            n_hit += 1
+        if hit != bool(r.get('hit')):
+            disagreements.append({'pair_uid': r.get('pair_uid'),
+                                  'stored_hit': r.get('hit'), 'replayed_hit': hit})
+
+    replayed = n_hit / len(rows)
+    stored = final.get('exact_recovery')
+    gate_value = None
+    if _os.path.exists(gate_path):
+        gate_value = _json.load(open(gate_path)).get('GATE_value')
+
+    return {
+        'run_dir': _os.path.basename(run_dir),
+        'n_rows': len(rows),
+        'n_parsed_on_replay': n_parsed,
+        'gate_metric': 'exact_recovery',
+        'replayed_value': replayed,
+        'stored_value': stored,
+        'replayed_exact_recovery': replayed,
+        'stored_exact_recovery': stored,
+        'gate_value': gate_value,
+        'matches_stored': (stored is not None and abs(replayed - stored) < 1e-9),
+        'matches_gate': (gate_value is not None and abs(replayed - gate_value) < 1e-9),
+        'n_row_disagreements': len(disagreements),
+        'row_disagreements': disagreements[:5],
+        'method': ('re-parsed <product> from raw, re-canonicalised with RDKit, re-tested '
+                   'membership in references_canonical; stored hit read only to compare'),
+        'rdkit_available': Chem is not None,
+    }
+
+
 def exposures_from_consumed_log(run_dir: str) -> dict:
     """Realized per-example exposures derived from the training log, for ANY sampler.
 
