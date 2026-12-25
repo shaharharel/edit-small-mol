@@ -22,7 +22,8 @@ from covalentformer_model.inference import (Attempt, GenerationRun, METHODS, Pro
                                            Query, RunConfig, SeedScriptedBackend,
                                            ST_PLAN_MALFORMED, accounting, infer, run_method)
 from covalentformer_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS_V93,
-                                                NO_REFERENCE, SINGLE_ANSWER,
+                                                NO_REFERENCE, PACKAGE_STATUS_FAILED_PLAN,
+                                                SINGLE_ANSWER,
                                                 assert_no_held_out_programme_in_prompts,
                                                 NATIVE_TO_CONTRACT_V93, attempt_to_stream_row,
                                                 merge_manifests, multi_reference_report,
@@ -762,3 +763,45 @@ def test_a_mean_over_unavailable_values_reports_its_real_denominator(written, tm
                 "with no reference set, hit must be unavailable rather than zero")
         if agg["query_weighted_hit_D"] is not None:
             assert n["hit_D"] > 0, "a mean was reported over zero contributing values"
+
+
+def test_the_enriched_package_stream_carries_sets_and_canonical_keys(written, tmp_path):
+    """Score time attaches the reference SET and makes both sides of the match canonical.
+
+    The reviewer's verifier compares `row['smiles'] in reference_set` as raw strings while the
+    evaluator compares canonical molecule keys. Two spellings of one molecule are equal to the
+    evaluator and unequal to a string comparison, so an un-canonicalised row would make the
+    verifier recompute a lower Hit@k than the shipped report and raise a FALSE alarm -- which is
+    how a reviewer learns to ignore a check. Both sides therefore carry the canonical key, and
+    the raw output is preserved in `smiles_raw`.
+    """
+    res, _ = written
+    out = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "s"))
+    pkg = out.get("package_stream")
+    assert pkg and pkg["n_rows_with_reference_set"] > 0, (
+        "no row got a reference set; the reviewer's replay and product-bytes checks would "
+        "skip rather than run")
+    rows = [json.loads(l) for l in open(pkg["path"])]
+    assert all("smiles_raw" in r for r in rows), "the raw output must be preserved"
+    assert all(r.get("molkey_semantics") == "canonical_mol_key" for r in rows)
+    # A set, never a single chosen gold.
+    assert any(len(r.get("reference_set") or []) >= 2 for r in rows), (
+        "the ambiguous queries must ship their whole set")
+    # Canonical on both sides: anything claimed ok must be a key, not a raw spelling.
+    from covalentformer_eval.molkey import accept_generated
+    for r in rows:
+        if r["status"] == "ok" and r["smiles"]:
+            assert accept_generated(r["smiles_raw"]).key == r["smiles"]
+
+
+def test_a_package_row_is_ok_only_when_the_attempt_actually_parsed(written, tmp_path):
+    """An unparseable SMILES is a failure even though a string came back."""
+    res, _ = written
+    rows = [json.loads(l) for l in open(res["package_stream_path"])]
+    for r in rows:
+        if r["native_status"] in ("unparseable_smiles", "unparseable_output", "empty_generation"):
+            assert r["status"] == "failed", (
+                f"native {r['native_status']} must not be packaged as ok: a raw string is not "
+                "a molecule, and the slot accounting would then count it as returned")
+        if r["native_status"] == "plan_malformed":
+            assert r["status"] == PACKAGE_STATUS_FAILED_PLAN

@@ -196,8 +196,11 @@ def attempt_to_package_row(a: Attempt, *, scheduled: int, stage: str) -> dict:
         "attempt_index": int(a.attempt_index),
         "stage": stage,
         "attempts_scheduled": int(scheduled),
+        # Derived from the NATIVE status, not from "is there a string": an attempt that
+        # returned an unparseable SMILES has a raw product and is still a failure, and calling
+        # it ok while its canonical key is empty would be incoherent in the slot accounting.
         "status": (PACKAGE_STATUS_FAILED_PLAN if a.status == "plan_malformed"
-                   else "ok" if a.product_smiles_raw else "failed"),
+                   else "ok" if a.status == "ok" else "failed"),
         "native_status": a.status,
         "smiles": a.product_smiles_raw or "",
         "prompt": a.prompt or "",
@@ -761,6 +764,21 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     for key in ("source_stamp_statement", "is_smoke", "real_inputs"):
         if key in gen:
             res[key] = gen[key]
+    # The packaging stream, enriched with the reference sets, so the reviewer's independent
+    # replay and product-bytes checks have something to examine rather than skipping.
+    pkg_src = None
+    pred_dir = os.path.dirname(os.path.abspath(predictions_path))
+    for name in sorted(os.listdir(pred_dir)):
+        if name.endswith(".predictions.jsonl"):
+            pkg_src = os.path.join(pred_dir, name)
+            break
+    if pkg_src:
+        try:
+            res["package_stream"] = enrich_package_stream(
+                pkg_src, manifest, os.path.join(out_dir, os.path.basename(pkg_src)))
+        except BridgeError as exc:
+            res["package_stream_error"] = str(exc)
+
     res["generation_manifest_path"] = gen_path
     res["multi_reference_path"] = mref_path
     res["k_values"] = ks
@@ -818,6 +836,62 @@ def _reference_manifest_from_config(cfg) -> str:
         "no reference manifest. Scoring needs the data owner's manifest (pair_rows); the "
         "generation run record deliberately ships an EMPTY pair_rows so the generator cannot "
         "supply its own references. Pass --manifest explicitly.")
+
+
+def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> dict:
+    """Attach each query's reference SET to the packaging rows, at score time.
+
+    Two checks in ``packaging/verify_package.py`` need this and neither can run without it:
+
+    * ``replay`` recomputes Hit@k from the stream alone and compares it with the shipped report.
+      Without a reference on the row it has nothing to recompute and skips.
+    * ``leakage`` checks that no reference product's bytes appear in the prompt. The packaging
+      row already carries the prompt; pairing it with the references makes that half of the
+      check real instead of unexercised.
+
+    Added HERE, downstream, from the data owner's manifest -- never at generation time. The
+    generator shipping its own references is how a reference set acquires a member nobody
+    reviewed, and the generation manifest's ``pair_rows`` stays empty for that reason.
+
+    The whole SET is attached, never one chosen member.
+    """
+    from covalentformer_eval.molkey import accept_generated
+
+    refs = _reference_sets(manifest)
+    n_rows = n_with_ref = 0
+    with open(package_path) as src, open(out_path, "w") as dst:
+        for line in src:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            rs = refs.get(row.get("query_id"))
+            members = sorted(rs.D) if rs is not None else []
+            if members:
+                # The SET, so no single gold can be cherry-picked downstream.
+                row["reference_set"] = members
+                n_with_ref += 1
+            # MATCHING SEMANTICS. The reviewer's verifier compares `row['smiles'] in refs` as
+            # raw strings; the evaluator compares canonical molecule KEYS. Two SMILES for the
+            # same molecule are equal to the evaluator and unequal to a string comparison, so
+            # leaving the raw output in `smiles` would make the verifier recompute a LOWER
+            # Hit@k than the shipped report and fail `replay` spuriously -- a false alarm that
+            # trains a reviewer to ignore the check. So `smiles` carries the canonical key, the
+            # same thing the reference set carries, and the raw output stays in `smiles_raw`.
+            raw = row.get("smiles") or ""
+            row["smiles_raw"] = raw
+            mk = accept_generated(raw) if raw else None
+            row["smiles"] = mk.key if (mk is not None and mk.ok) else ""
+            row["molkey_semantics"] = "canonical_mol_key"
+            n_rows += 1
+            dst.write(json.dumps(row, sort_keys=True, default=str) + "\n")
+    if n_rows and not n_with_ref:
+        raise BridgeError(
+            f"no row in {package_path} matched a reference set. Writing the stream anyway would "
+            "leave the reviewer's replay and product-bytes checks with nothing to examine, and "
+            "they would skip rather than pass -- but silently, one layer down. Check that the "
+            "reference manifest covers these queries.")
+    return {"path": out_path, "n_rows": n_rows, "n_rows_with_reference_set": n_with_ref,
+            "n_rows_without_reference_set": n_rows - n_with_ref}
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
