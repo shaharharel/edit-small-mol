@@ -8309,3 +8309,141 @@ query-independence. Its extraction is tolerant and lives in a separate file from
 nothing it extracts is ever scored; tuning a parser after seeing its effect on a score is
 forbidden, describing text no score reads is a different act, and the separation is structural so
 the two cannot be confused.
+
+
+### Finding 11 — The removed parse asymmetry was inert on both frozen arms, for two different reasons, and the mechanism is now measured rather than assumed
+
+**Motivation.** Finding 8 reported the removed `tags_anywhere`/`strict_tags` asymmetry as having no
+measured effect, on the evidence that M0-Y's 2,300 attempts parse to 0 under both policies. That
+evidence was sound but under-argued: **M0-Y emits no tags at all**, so a tag-policy axis is inert
+there *by construction*. An inert result on an arm that cannot exercise the axis is not evidence
+about the axis. The arm that does emit tags — M0-HSY — had not been tested.
+
+**Method.** All 50 M0-HSY precondition attempts re-parsed under both model-side policies, with a
+**positive control**: a completion carrying properly closed tags surrounded by prose, which is
+exactly the case the two policies are supposed to treat differently.
+
+| | ok | dominant reasons |
+|---|---|---|
+| `strict_tags` | **2 / 50** | `unclosed_tag:hypothesis` 41, `unclosed_tag:product` 7 |
+| `tags_anywhere` | **2 / 50** | identical |
+| **control** (closed tags + prose), `strict_tags` | **rejected** | `text_outside_tags` |
+| **control** (closed tags + prose), `tags_anywhere` | **accepted** | — |
+
+**Result.** `tags_anywhere` relaxes **position** (text outside the tags), not **closure**. M0-HSY
+fails on closure, which neither policy relaxes; M0-Y emits no tags at all. **So the asymmetry was
+inert on both frozen arms, for two different reasons, and neither reason generalises.** On a model
+that emitted closed tags in loose positions it would have mattered a great deal — the fix was
+necessary, it simply did not move these numbers.
+
+**The control is the load-bearing part.** Without it, "identical under both policies" is
+indistinguishable from "the two policies are the same thing", which would have made the whole
+asymmetry a non-issue rather than a live defect that happened not to bite. The control shows the
+test could have detected a difference and did not.
+
+**A defect in the measurement itself, caught only because the control made no sense.** The first
+probe called `parse_completion(text, 'M2', ...)`, and the signature takes a **sequence of expected
+field names**, so the string `'M2'` was iterated as `['M','2']`. Every attempt returned
+`ParsePolicyError: no marker is defined for field(s) ['M','2']` — **50/50 under both policies, a
+clean, plausible, entirely fabricated result that was one message away from being reported.** It
+was caught because the positive control returned the same error, which it could not legitimately
+do. A probe that fails identically on every input, including inputs designed to differ, is
+reporting on itself rather than on the data.
+
+**This is the third instance in one day of the same thing** (see Appendix: the partly-vacuous
+fixture, the size-proxy assertion, and infer-owner's own probe defect in a single test). The
+pattern is not ignorance of the failure mode — it was named and guarded against hours earlier in
+each case. **The knowledge does not transfer into the moment of writing the probe.** What catches
+it is mechanical: include a case that MUST differ, and treat a uniform result across it as a
+defect in the instrument until proven otherwise.
+
+**Correction to a claim made earlier today.** `test_train_loop_runs_logs_and_reduces_loss_on_one_record`
+was reported here and to train-owner as **flaky**. It is not. Train-owner measured 13/13 passes on
+HEAD with a **34σ margin** on the loss assertion across 10 torch seeds, and identified the real
+cause as **cross-file version skew**: the test asserts `accum_budget` / `realized_optimizer_steps`,
+which `trainer.py` emits only since `df67f7e`/`3f6e742`, while the test-side assertion arrived in
+`007ba08`. An older `trainer.py` against the newer test fails **deterministically** with a bare
+`KeyError`. The observation ("fails clean, passes with my changes") was correct and the inference
+from it was wrong: it indicated a working copy holding **both halves of a pair that must move
+together**, not nondeterminism. Two observations differing is not evidence of randomness.
+
+### Finding 12 — The product-leak check had never executed, and its first run flagged a matched pair
+
+**Context.** DrugAssist Mode A (parent only, 48-parent panel) was already complete, scored and
+checkpoint-pinned at 48 × 50 = 2,400 attempts before this work began, and was **not** re-run; a
+regeneration would have produced a different seed-run requiring reconciliation against the shipped
+file. The gap was **Mode B**, goal-conditioned on the E1Dev panel — the only LM baseline absent
+from the mode-B table (mol2mol 12/46, M0-Y 0/46, rules 0/46). **Mode A and Mode B are never
+pooled**, so nothing held could stand in for it.
+
+**Prompt-template procedure, binding and followed.** The template was committed and hashed
+**before a single attempt generated**, not before scoring. One template, no variants; a weak
+result is the result. A second template would be a declared second condition with both shipped,
+never a replacement — *a baseline's prompt chosen after seeing its score is not a baseline, and
+the asymmetry would run in our favour.*
+
+**There was nothing to author, which is the strongest available answer to the fairness concern.**
+`build_messages` already renders mode B generically and refuses mode B without a goal, so
+DrugAssist receives **exactly the prompt every other goal-conditioned arm receives**. No
+model-specific phrasing, no per-baseline knob, no examples or hints. The objective passes through
+`e1dev.prompt_inputs(goal_aware=True)` unmodified — the same boundary accessor Mol2Mol uses, so
+"what the model saw" is a property of the code rather than a claim. All 46 rendered prompts are
+hashed in `data/baselines/DRUGASSIST_MODEB_TEMPLATE.json`: **46 distinct of 46**.
+
+**The finding: `assert_prompt_clean`'s product-leak loop has never run on a shipped prompt.**
+`forbidden_substrings` defaults to `()` and **no production caller anywhere supplies one** (call
+graph audited independently by the inference owner across `src/`, `experiments/`, `scripts/`,
+`bin/`: zero call sites; supplied only in two test files). The default propagates through three
+layers — `run_query(**kw)` → `build_prompt(..., ())` → `assert_prompt_clean(..., ())`. Of the
+function's three parts, the empty-prompt refusal and the **hardcoded bibliographic-marker loop**
+are live and always were; the **product loop has never executed a comparison**.
+
+The docstring reads: *"Callers pass the reference products for the query's paper."* **It asserts a
+caller behaviour that no caller exhibits.** A reader asking whether a product-leak check exists
+finds the function, finds that sentence, and stops — exactly as `STATUS.md` stopped the next
+reader on the parse asymmetry. The sentence is not false as a statement of intent, which is what
+makes it hold.
+
+Fixing the API requires touching every call site and was not done at this hour in a shared file.
+**This run supplies the list itself, so the check is live here: 294 reference strings compared
+across 46 prompts.**
+
+**Its first execution flagged one query, and the flag is a FALSE POSITIVE with a principled cause.**
+
+```
+PARENT     CCOc1cc(-c2c(C)noc2C)cc(C(O)c2ccccc2)c1     ethoxy
+REFERENCE   COc1cc(-c2c(C)noc2C)cc(C(O)c2ccccc2)c1     methoxy
+same molecule: False        reference is a substructure: True
+```
+
+The edit is ethyl→methyl, so **the product's SMILES is the parent's string minus its first
+character**. Different molecules, a legitimate matched pair, and the parent is legitimately in the
+prompt. **A matched-pair product can be a textual substring of its own parent** — inherent to MMP
+panels, not a disclosure. Refusing would have dropped a query and changed the denominator, which
+is the over-refusal defect. **Exempted only where the string is contained in the parent, recorded
+with its reason, never silently dropped**; any other occurrence still refuses.
+
+Separately and independently: **0 of 46 objectives carry a reference product or any parsable
+SMILES-like token**, with a positive control confirming the probe fires. The curated free text —
+what the check was actually designed to protect — is clean.
+
+**Mode B now refuses to run without `--scoring-only`, and refuses if it builds zero forbidden
+strings**, because an empty list is precisely the silent no-op this closes.
+
+**DrugAssist diversity, measured on the shipped Mode A stream and belonging in the collapse table
+rather than in DrugAssist's own row:**
+
+| arm | distinct products per query | budget |
+|---|---|---|
+| **DrugAssist** | **min 3 / median 14 / max 29** | 50 |
+| M0-Y | ~26 median | 50 |
+| M0-HSY | 25 / 25 | 25 |
+
+**A model built specifically for molecular editing is the least diverse thing measured.**
+
+**A false defect nearly reported on the Mode A stream.** A first gate run showed `parsed = 0 /
+2400`, which reads as a dead parse. **`status` lives in `predictions.jsonl`, not
+`raw_log.jsonl`** — the wrong file had been read. The authoritative file gives ok 1,921 / invalid
+479. Caught because a clean 0 against 2,400 rows of real generated text is the uniform result the
+reachability rule says to distrust.
+

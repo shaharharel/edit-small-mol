@@ -215,3 +215,49 @@ def test_paired_gain_reports_queries_below_the_parent():
 def test_paired_gain_handles_no_overlap():
     rep = paired_gain_over_parent([], {})
     assert rep["n_paired"] == 0 and rep["mean_gain"] is None
+
+
+def test_a_bare_reference_string_is_REFUSED_not_scored_against_its_characters():
+    """A perfect match returned 0.0. Not a crash -- a scoring number.
+
+    `str` satisfies `Iterable[str]`, so a single SMILES passed bare iterates as CHARACTERS and is
+    scored against them. Measured before the guard: `references=REF` gave 0.0 where
+    `references=[REF]` gave 1.0 on identical data.
+
+    This is strictly worse than the `parse_completion(text, 'M2')` call that motivated the audit,
+    because that one produced an error eventually. This produces a plausible zero -- and a zero on
+    this axis is exactly what a genuine failure to recover anything looks like, so nothing about
+    the number invites a second look.
+    """
+    import pytest
+
+    from sarsmith_eval.scoring.metrics import max_tanimoto_at_k
+
+    s = stream([REF_A])
+    assert max_tanimoto_at_k(s, [REF_A], k=1) == pytest.approx(1.0)
+    with pytest.raises(TypeError) as exc:
+        max_tanimoto_at_k(s, REF_A, k=1)
+    assert "SEQUENCE" in str(exc.value)
+    assert "0.0" in str(exc.value), (
+        "the refusal must name the WRONG NUMBER a bare string produces, not merely the type "
+        "error; the danger is the plausible score, not the bad call")
+
+def test_the_parent_baseline_refuses_a_bare_string_too():
+    import pytest
+
+    from sarsmith_eval.scoring.maxtan import parent_baseline_maxtan
+
+    with pytest.raises(TypeError):
+        parent_baseline_maxtan(stream([REF_A]), REF_A)
+
+def test_the_guard_does_not_disturb_any_legitimate_sequence_type():
+    """Tuples, generators and sorted() must all still work -- a guard that over-refuses is a
+    different defect, and every current caller passes sorted(...)."""
+    import pytest
+
+    from sarsmith_eval.scoring.metrics import max_tanimoto_at_k
+
+    s = stream([REF_A])
+    for refs in ([REF_A], (REF_A,), sorted([REF_A]), iter([REF_A])):
+        assert max_tanimoto_at_k(s, refs, k=1) == pytest.approx(1.0)
+

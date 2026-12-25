@@ -657,3 +657,47 @@ def test_the_vocabulary_is_pinned_by_content_because_provenance_cannot_see_a_con
     finally:
         if os.path.exists(tmp):
             os.remove(tmp)
+
+
+def test_an_empty_prompt_is_REFUSED_not_reported_clean():
+    """Every cleanliness loop iterates nothing on an empty prompt, so it reports clean.
+
+    A prompt is at minimum the parent SMILES; empty means construction failed upstream. The model
+    would then generate from nothing, score 0, and the zero would read as a model result rather
+    than a harness fault -- the same way a bare reference string scored a perfect match as 0.0.
+    """
+    import pytest
+
+    from sarsmith_eval.baselines.lm.prompts import LeakageRefusal, assert_prompt_clean
+
+    for empty in ("", "   ", "\n\t "):
+        with pytest.raises(LeakageRefusal) as exc:
+            assert_prompt_clean(empty, ["SECRET"])
+        assert "EMPTY" in str(exc.value)
+
+    # and it must still do its actual job
+    assert_prompt_clean("Parent: CCO\nObjective: improve potency", ["SECRET"])
+    with pytest.raises(LeakageRefusal):
+        assert_prompt_clean("Parent: CCO SECRET", ["SECRET"])
+
+def test_the_reachability_rule_holds_for_the_gates_that_ship_a_stream():
+    """Each instrument on the scoring path must have a failing branch reachable from empty input.
+
+    Stated as a property rather than a list, so it keeps meaning as gates are added: the merged
+    form of the probe rule and the gate rule is that the instrument must be ABLE TO FAIL on the
+    data it is handed. A control that cannot come out differently, a gate that cannot refuse, and
+    a check with nothing to check are the same object.
+    """
+    import pytest
+
+    from sarsmith_eval.baselines.join_gate import (
+        BackendNotOperationalError, ReferenceJoinError, assert_backend_operational,
+        assert_join_is_sound)
+
+    with pytest.raises(BackendNotOperationalError):
+        assert_backend_operational([], label="empty")
+    with pytest.raises(ReferenceJoinError):
+        assert_join_is_sound([], [], 0, label="empty")
+    with pytest.raises(ReferenceJoinError):
+        assert_join_is_sound([{"product_key": "A", "query_id": "q"}], [], 0, label="no-refs")
+

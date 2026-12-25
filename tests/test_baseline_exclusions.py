@@ -915,3 +915,60 @@ def test_the_shipped_e1dev_stream_passes_the_join_gate_and_the_broken_state_does
             r["parent_key"] = None
         with pytest.raises(ReferenceJoinError):
             assert_join_is_sound([], broken, 0, label="planted")
+
+
+def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
+    """The live assertion, meaningful because the test above proves the derivation can differ."""
+    import json, os
+    from covalentformer_eval.baselines import package_runs as P
+    seen = {}
+    for d in set(P.SCORED_STREAMS.values()):
+        path = os.path.join(P.REPO, d, "manifest.json")
+        if os.path.isfile(path):
+            seen[d] = P._mode_of(json.load(open(path)))
+    assert seen, "precondition: at least one stream manifest exists"
+    assert set(seen.values()) == {"A"}, seen
+
+def test_the_join_gate_REFUSES_an_empty_reference_side_instead_of_passing_vacuously():
+    """The gate used to pass the exact case it exists to catch.
+
+    Its check is "same-query matches coexist with Hit@k == 0". With NO references there are no
+    matches, so the condition can never fire and the gate reports a sound join. **A reference set
+    that failed to load is indistinguishable from one with no matches.**
+
+    That is the null `parent_key` defect in a different disguise: there, every reference filed
+    under a null key and Mol2Mol scored 0/46 instead of 12/46. Had the load returned EMPTY rather
+    than null-keyed, this gate would have waved it through and the same 0 would have shipped.
+
+    A gate whose check cannot fail on absent input is not weaker -- it reports success for the
+    worst case it was built to detect.
+    """
+    import pytest
+
+    from sarsmith_eval.baselines.join_gate import ReferenceJoinError, assert_join_is_sound
+
+    preds = [{"product_key": "A", "query_id": "q1"}]
+    refs = [{"product_key": "A", "query_id": "q1", "parent_key": "p"}]
+
+    with pytest.raises(ReferenceJoinError) as exc:
+        assert_join_is_sound(preds, [], 0, label="empty-refs")
+    assert "EMPTY" in str(exc.value)
+    assert "absent, not clean" in str(exc.value), (
+        "the refusal must distinguish an ABSENT join from a CLEAN one; that distinction is the "
+        "whole finding")
+
+    with pytest.raises(ReferenceJoinError):
+        assert_join_is_sound([], refs, 0, label="empty-preds")
+
+    with pytest.raises(ReferenceJoinError):
+        assert_join_is_sound([], [], 0, label="empty-both")
+
+def test_the_join_gate_still_accepts_a_genuinely_sound_join():
+    """A guard that over-refuses is a different defect: the real streams must still pass."""
+    from sarsmith_eval.baselines.join_gate import assert_join_is_sound
+
+    preds = [{"product_key": "A", "query_id": "q1"}]
+    refs = [{"product_key": "A", "query_id": "q1", "parent_key": "p"}]
+    out = assert_join_is_sound(preds, refs, 1, label="sound")
+    assert out["n_same_query_matches"] == 1
+

@@ -485,7 +485,7 @@ def test_op_score_runs_end_to_end_as_a_subprocess():
     if runner is None:
         pytest.skip("the runner script is a repository script and does not ship in the archive")
     from sarsmith_eval.baselines.lm.adapters import LMAttempt
-    queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
+    queries = os.path.join(repo, "data", "baselines", "e2e_drugassist", "manifest.json")
     if not os.path.isfile(queries):
         pytest.skip("query manifest absent from this checkout")
     qman = json.load(open(queries))
@@ -566,7 +566,7 @@ def test_scoring_refuses_attempts_from_a_different_population():
     if runner is None:
         pytest.skip("the runner script is a repository script and does not ship in the archive")
     from sarsmith_eval.baselines.lm.adapters import LMAttempt
-    queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
+    queries = os.path.join(repo, "data", "baselines", "e2e_drugassist", "manifest.json")
     if not os.path.isfile(queries):
         pytest.skip("query manifest absent from this checkout")
     qids = sorted(json.load(open(queries))["queries"])[:2]
@@ -652,3 +652,57 @@ def test_budget_k_is_a_hard_error_on_a_direct_arm_and_a_default_is_labelled_as_o
     assert "--budget-k governs only" not in good.stderr
     assert "nonexistent-on-purpose" in good.stderr or "Incorrect path" in good.stderr, \
         good.stderr[-500:]
+
+
+def test_op_score_runs_end_to_end_from_stored_attempts():
+    """Run the REAL scoring entry point as a subprocess, because nothing else does.
+
+    This exists because a block replacement of mine reached past the block it was removing and
+    deleted the computation of `tiers`. Every unit test passed, the package built, both verifiers
+    reported green, and the defect surfaced as a NameError the next time a human ran `score`.
+    The suite could not catch it because no test ran `op_score` at all -- the real path was the
+    one thing never exercised.
+
+    So this invokes the runner the way the operator does: a subprocess, a real attempts file, a
+    real manifest, and assertions on the artifacts it leaves behind. It is slow and it is the
+    only test here that would have caught that class of defect.
+    """
+    import json, os, subprocess, sys, tempfile
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    attempts = os.path.join(repo, "data", "baselines", "e2e_drugassist", "predictions.jsonl")
+    queries = os.path.join(repo, "data", "baselines", "e2e_drugassist", "manifest.json")
+    if not (os.path.isfile(attempts) and os.path.isfile(queries)):
+        import pytest
+        pytest.skip("stored attempts or query manifest absent from this checkout")
+
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "scored")
+        env = dict(os.environ, PYTHONPATH=os.path.join(repo, "src"))
+        proc = subprocess.run(
+            [sys.executable,
+             os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
+                          "run_end_to_end_drugassist.py"),
+             "score", "--attempts", attempts, "--queries", queries,
+             "--budget", "50", "--out", out],
+            capture_output=True, text=True, cwd=repo, env=env, timeout=1800)
+        assert proc.returncode == 0, (proc.returncode, proc.stdout[-3000:], proc.stderr[-3000:])
+
+        man = json.load(open(os.path.join(out, "manifest.json")))
+        rep = json.load(open(os.path.join(out, "report", "report.json")))
+
+        # The field whose computation was deleted. Asserted on CONTENT, not presence: an empty
+        # dict would satisfy a presence check and tell a reviewer nothing.
+        tiers = man["parse_accounting"]
+        assert tiers["n_attempts"] == 2400, tiers["n_attempts"]
+        assert sum(tiers["tiers"]["by_tier"].values()) == 2400, tiers["tiers"]
+        assert tiers["by_status"], tiers
+
+        # The provenance blocks that two separate defects left missing on a shipped stream.
+        assert man["generator"]["path"].endswith("run_end_to_end_drugassist.py")
+        assert man["generator"]["tracked_in_git_at_generation_time"] is True
+        assert man["scoring_path_identity"]["commit_of_record"]
+
+        t0 = [t for t in rep["tables"] if t.get("table_id") == "T0"][0]
+        assert len(t0["rows"]) == 48, len(t0["rows"])
+        assert sum(1 for r in t0["rows"] if r.get("hit_D")) == 1, "Hit@50 should reproduce as 1"
+
