@@ -348,6 +348,47 @@ def recoverable_despite_format(raw: str, expected: Sequence[str]) -> Optional[di
     return None
 
 
+def names_fields_in_other_notation(raw: str, expected: Sequence[str]) -> Optional[dict]:
+    """Did the completion NAME the expected fields with real values, in the wrong spelling?
+
+    The planner's counterpart to ``recoverable_despite_format``, which requires a molecule and so
+    cannot judge a hypothesis or a strategy. Returns ``{"notation", "fields"}`` or None.
+
+    This matters more for a plan than for a product because of how two correct rules compose.
+    Strict plan parsing is right. No-backfill -- an invalid plan spends its assigned slots -- is
+    right, and is what keeps a positional prefix honest. Together, ONE miscased plan costs TEN
+    product attempts instead of one, so a format slip in the planner is amplified by the
+    products-per-plan factor. Measured on the 5x10 shape: four miscased plans spent forty slots.
+    Neither rule is wrong and neither rule's own tests can see it.
+
+    A DIAGNOSTIC. Nothing is accepted and no plan is recovered -- the arms are trained on this
+    format. It exists so ``n_malformed_plans`` cannot be read as "the planner produced nothing"
+    when it may mean "the planner spelled the field differently, and it cost ten slots each".
+    """
+    text = strip_template_markers(raw)
+    if not text:
+        return None
+    hits, notation = [], None
+    for fname in expected:
+        open_t, close_t = TAGS.get(fname, ("", ""))
+        if open_t and open_t not in text:
+            m = re.search(re.escape(open_t) + r"(.*?)" + re.escape(close_t),
+                          text, re.IGNORECASE | re.DOTALL)
+            if m and m.group(1).strip():
+                hits.append(fname)
+                notation = notation or NOTATION_TAG_CASE
+                continue
+        if open_t and open_t in text:
+            continue                       # correctly spelled; not a near miss
+        m = re.search(r"\b" + re.escape(fname) + r"\s*[:=]\s*(.+)", text, re.IGNORECASE)
+        if m and m.group(1).strip():
+            hits.append(fname)
+            notation = notation or NOTATION_MARKER
+    if not hits:
+        return None
+    return {"notation": notation, "fields": sorted(hits)}
+
+
 def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck:
     """Does this string name a usable molecule, and is it just the input back again?
 

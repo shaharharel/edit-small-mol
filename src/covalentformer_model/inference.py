@@ -51,7 +51,8 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .decode import (POLICY_STRICT, PARSE_POLICIES, ParsedCompletion, R_UNTAGGED,
-                     check_product, recoverable_despite_format, untagged_valid_molecule,
+                     check_product, names_fields_in_other_notation,
+                     recoverable_despite_format, untagged_valid_molecule,
                      disclosure_report, escape_field_text, parse_completion)
 from .sampling import TEMPLATE_VERSION
 from .tasks import POCKET_MODES, TASK_SPECS, Record, render_prompt_body
@@ -321,6 +322,11 @@ class PlanAttempt:
     strategy: Optional[str] = None
     plan_text_hash: Optional[str] = None
     parse_reason: Optional[str] = None
+    #: Set when a FAILED plan named its fields in a non-contract spelling. Diagnostic only --
+    #: nothing is recovered. It matters more here than for a product because an invalid plan
+    #: spends all its slots: on the 5x10 shape one miscased plan costs TEN attempts, not one.
+    near_miss_notation: str = ""
+    near_miss_fields: Tuple[str, ...] = ()
     disclosed_product: bool = False
     raw_text: str = ""
     prompt: str = ""
@@ -851,6 +857,11 @@ def decode_plans(backend, query: Query, *, renderer: PromptRenderer, decoding, n
                                   backend_error=gen.error or "")
         h = parsed.fields.get("hypothesis")
         st = parsed.fields.get("strategy")
+        # Diagnostic on a FAILED plan: did the planner name the fields in another spelling?
+        # Amplified by no-backfill, so this is the most expensive place a format slip can land.
+        near = (None if parsed.ok else
+                names_fields_in_other_notation(parsed.raw_text or "",
+                                               ("hypothesis", "strategy")))
         text_hash = (hashlib.sha256(f"{h}\x00{st}".encode()).hexdigest()[:16]
                      if parsed.ok else None)
         plans.append(PlanAttempt(
@@ -858,6 +869,8 @@ def decode_plans(backend, query: Query, *, renderer: PromptRenderer, decoding, n
             plan_id=f"{query.query_id}#plan{i}", rng_seed=s, ok=parsed.ok,
             hypothesis=h, strategy=st, plan_text_hash=text_hash,
             parse_reason=parsed.reason, disclosed_product=parsed.disclosed_product,
+            near_miss_notation=(near["notation"] if near else ""),
+            near_miss_fields=tuple(near["fields"]) if near else (),
             raw_text=parsed.raw_text, prompt=prompt,
             n_prompt_tokens=gen.n_prompt_tokens, n_new_tokens=gen.n_new_tokens,
             runtime_s=gen.runtime_s, backend_error=gen.error or ""))
@@ -953,6 +966,44 @@ def decode_supplied_reasoning(backend, query: Query, *, renderer: PromptRenderer
 # ---------------------------------------------------------------------------------------------
 # Accounting
 # ---------------------------------------------------------------------------------------------
+
+def _plan_near_miss_block(run: GenerationRun, n_products: int) -> dict:
+    """Failed plans that named their fields in another spelling, and what they cost.
+
+    TWO CORRECT RULES COMPOSING. Strict plan parsing is right. No-backfill -- an invalid plan
+    spends its assigned slots -- is right, and is what keeps a positional prefix an honest
+    cross-section. Together, one miscased plan costs n_products attempts rather than one, so a
+    format slip in the PLANNER is amplified by the products-per-plan factor while the same slip
+    in a direct arm costs a single attempt. Neither rule's own tests can see this, because each
+    behaves exactly as specified on every input it was tested against.
+
+    Reported so `n_malformed_plans` cannot be read as "the planner produced nothing".
+    """
+    near = [p for p in run.plans if getattr(p, "near_miss_notation", "")]
+    by_notation: Dict[str, int] = {}
+    for p in near:
+        by_notation[p.near_miss_notation] = by_notation.get(p.near_miss_notation, 0) + 1
+    per_plan = int(n_products or 0)
+    block = {
+        "n": len(near),
+        "by_notation": dict(sorted(by_notation.items())),
+        "slots_spent": len(near) * per_plan,
+        "amplification_vs_a_direct_arm": per_plan or None,
+        "recovered_as_plans": 0,
+        "note": ("Failed plans whose fields were NAMED in a non-contract spelling. Nothing is "
+                 "recovered; the arms are trained on this format. Listed because an invalid plan "
+                 "spends its slots and is not backfilled, so each of these cost n_products "
+                 "attempts rather than one -- the same format slip is far more expensive in the "
+                 "planner than in a direct arm."),
+    }
+    if near:
+        block["interpretation"] = (
+            f"{len(near)} of this method's failed plans named their fields in another spelling "
+            f"and together spent {len(near) * per_plan} product slots. Read n_malformed_plans "
+            "with this beside it: those plans were not empty, and the cost is "
+            f"{per_plan}x what the same slip costs a direct arm.")
+    return block
+
 
 def _untagged_but_valid_block(run: GenerationRun, scheduled: int) -> dict:
     """How much real chemistry came back in a format the contract does not accept.
@@ -1084,6 +1135,8 @@ def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
 
         "n_plan_calls": n_plans,
         "n_malformed_plans": malformed_plans,
+        "malformed_plans_naming_fields": _plan_near_miss_block(
+            run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0)),
         "malformed_plan_rate": round(malformed_plans / n_plans, 6) if n_plans else None,
         "repeated_plan_rate": (round(repeated_plan_rate, 6)
                                if repeated_plan_rate is not None else None),

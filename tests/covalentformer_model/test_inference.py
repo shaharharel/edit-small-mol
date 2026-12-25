@@ -594,3 +594,77 @@ def test_stripping_markers_never_alters_chemistry():
                 "C1=CC=C(C=C1)/C=C/C(=O)O"):
         assert strip_template_markers(smi) == smi, f"{smi} was altered by marker stripping"
         assert strip_template_markers(smi + "<|im_end|>") == smi
+
+
+# ---------------------------------------------------------------------------------------------
+# Two correct rules composing: strict plan parsing x no-backfill
+# ---------------------------------------------------------------------------------------------
+#
+# The baselines owner's composition finding, applied here. Theirs: a case-sensitive marker
+# demotes a row to the tier-3 fallback, and the prose a missed marker leaves behind is precisely
+# the text carrying extra molecule-shaped tokens, so the fallback then refuses it as ambiguous.
+# Neither rule wrong alone; invisible from either rule's own tests, because each behaves exactly
+# as specified on every input it was tested against.
+#
+# The same shape here. Strict plan parsing is right. No-backfill -- an invalid plan spends its
+# assigned slots -- is right, and is what keeps a positional prefix an honest cross-section.
+# Together, ONE miscased plan costs n_products attempts instead of one. Measured on the 5x10
+# shape: four miscased plans spent forty slots.
+
+QUERIES = os.path.join(FIXTURES, "dev_queries.jsonl")
+_PLAN_GOOD = "<hypothesis>the back pocket is open</hypothesis><strategy>add a lipophile</strategy>"
+_PLAN_MISCASED = "<HYPOTHESIS>the back pocket is open</HYPOTHESIS><STRATEGY>add a lipophile</STRATEGY>"
+_PLAN_JUNK = "rambling with no fields at all"
+
+
+def _chain_run(tmp_path, plan_pool):
+    from covalentformer_model.inference import RunConfig, infer
+    cfg = RunConfig(
+        run_id="chain", methods=["M3"], queries_path=QUERIES, out_dir=str(tmp_path / "r"),
+        backend={"kind": "seed_scripted", "by_task": {
+            "M3-R": plan_pool,
+            "M3-M": ["<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1</product>"]}},
+        decoding="stand_in", budget=50, n_plans=5, n_products=10, root_seed=20261222,
+        condition_id="p0_none", pocket_mode="none", parse_policy={"_default": "strict_tags"},
+        k_values=[1, 10, 50], source="fixture")
+    res = infer(cfg)
+    return json.load(open(res["accounting_path"]))["M3"]
+
+
+def test_a_miscased_plan_costs_ten_slots_not_one(tmp_path):
+    """The amplification, as a measured number rather than an inference."""
+    clean = _chain_run(tmp_path / "a", [_PLAN_GOOD])
+    assert clean["n_malformed_plans"] == 0 and clean["failed_downstream_slots"] == 0
+
+    one_bad = _chain_run(tmp_path / "b", [_PLAN_GOOD] * 4 + [_PLAN_MISCASED])
+    n_bad = one_bad["n_malformed_plans"]
+    assert n_bad > 0
+    # Each malformed plan spends its whole product allocation. That is the composition.
+    assert one_bad["failed_downstream_slots"] == n_bad * 10, (
+        "a malformed plan must spend exactly its n_products slots; if this changes, either "
+        "backfill crept in or the slot map no longer matches the declared shape")
+
+
+def test_a_malformed_plan_that_named_its_fields_is_counted_apart_from_an_empty_one(tmp_path):
+    """`n_malformed_plans` must not read as 'the planner produced nothing'."""
+    acct = _chain_run(tmp_path, [_PLAN_GOOD] * 3 + [_PLAN_MISCASED, _PLAN_JUNK])
+    block = acct["malformed_plans_naming_fields"]
+    assert 0 < block["n"] < acct["n_malformed_plans"], (
+        "near misses must be a SUBSET of the malformed plans, not all of them and not none")
+    assert block["by_notation"] == {"tag_case_variant": block["n"]}
+    assert block["slots_spent"] == block["n"] * 10
+    assert block["amplification_vs_a_direct_arm"] == 10
+    assert block["recovered_as_plans"] == 0, "a near-miss plan is counted, never used"
+    assert "10x what the same slip costs a direct arm" in block["interpretation"]
+
+
+def test_a_correctly_spelled_plan_is_never_a_near_miss(tmp_path):
+    """Negative control: the diagnostic must not fire on compliant planning."""
+    acct = _chain_run(tmp_path, [_PLAN_GOOD])
+    assert acct["malformed_plans_naming_fields"]["n"] == 0
+    assert acct["malformed_plans_naming_fields"]["slots_spent"] == 0
+    # And genuine junk is not credited with naming anything.
+    junk = _chain_run(tmp_path / "j", [_PLAN_JUNK])
+    assert junk["n_malformed_plans"] > 0
+    assert junk["malformed_plans_naming_fields"]["n"] == 0, (
+        "a plan with no fields at all must not count as having named them")
