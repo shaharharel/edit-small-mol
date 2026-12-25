@@ -2043,3 +2043,38 @@ contradicted a teammate's count and only survived because they had measured firs
 accused two specific methods by name. **A tool that is misinvoked does not report that it was
 misinvoked — it reports about the data, in the data's vocabulary.** The only defence that worked in
 all three cases was an independent number to disagree with.
+
+## 2026-12-25 — the skip construction as one function, and a module name that collides
+
+Implemented the baselines owner's declaration-keyed skip as `packaging/archive_context.py` rather
+than leaving it a paragraph for two owners to implement separately. **Two owners implementing one
+construction is how `_prd` and `preds_p` became two spellings of one path that disagreed in exactly
+the substitution case.** Four of the seven tests are the training owner's and three the baselines
+owner's; both now call the same function.
+
+```
+declared excluded + absent      -> SKIP, with the declaration as the reason
+not declared + absent           -> FAIL, it should have been here
+present and wrong, either way   -> FAIL, the skip never reached the read
+```
+
+Two details carried over from today's errors rather than from the design:
+
+- **The root is found by looking, not by counting.** `_find_provenance` walks up for the file.
+  Counting two directories up is what put the baselines owner's root at `<archive>/tests` when the
+  archive relocated their tests one level deeper, and it is the same arithmetic as a gate sentinel
+  that stopped one level short of a planted path.
+- **An archive missing the field returns `None`, not `()`.** `()` would mean "excludes nothing", so
+  every absent input would become a FAIL with a confident reason — **the
+  accusation-from-a-file-I-did-not-found shape this verifier committed against two named methods
+  this morning.**
+
+`unverified_here` raises when given no pointer to the build where the guarantee *was* verified,
+because a disclosure with nowhere to point is an absence with better manners.
+
+**And a trap worth recording for whoever imports it: `packaging` is also an installed PyPI
+distribution**, and it wins. The directory has no `__init__.py`, so `from packaging.archive_context
+import ...` raises `ModuleNotFoundError: No module named 'packaging.archive_context'` — **an error
+naming our module, caused by a library we did not write.** The message points at the file that
+exists rather than at the collision. Loaded by path instead; the four-line loader is in the test.
+**50 packaging tests pass.**
