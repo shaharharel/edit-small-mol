@@ -908,6 +908,32 @@ should have been `None`, a `False` that should have been "not comparable", a cou
 a statement. Tests check calculations well and presentation badly, which is why they were
 quiet, and why **every fix was a sentence in the artifact rather than a changed number**.
 
+**A seventh landed before the ink dried, and its shape is the one to watch.** The overfit
+gate's `PASS` field had the same collapse: a run that generated nothing reported `PASS:
+False`, the same value as a model that genuinely missed the threshold — **added one commit
+after the field recording that very distinction.** The metric was fixed and **the verdict
+computed from it was not.**
+
+| | `PASS` | `GATE_not_examinable` |
+|---|---|---|
+| gate passed | `True` | `False` |
+| model missed threshold | `False` | `False` |
+| nothing generated | `None` | `True` |
+
+**Two things follow, and they are why this section exists rather than a list of fixes.**
+
+The characterisation **predicts where the next one lands**: wherever a value is computed
+correctly and then **named** — a key, a verdict string, a flag, a column header. Never in the
+arithmetic. And fixing an input does not fix what is derived from it, so the repair has to
+reach every value *downstream* of the one that was wrong.
+
+And it explains the asymmetry in how all seven surfaced. **A calculation defect is visible to
+whoever wrote it. A presentation defect is only visible to someone reading the output without
+knowing what it was supposed to mean** — which is exactly what the other owner was, and what
+**neither author can be about their own artifact**. That is the mechanism behind every rule
+below: the planted failure, the decision-named test and the cross-check are all ways of
+manufacturing a reader who does not already know the answer.
+
 ### The rule this session actually earned
 
 Two reviewers agreed that a check was too narrow, and widening it deleted the only check
