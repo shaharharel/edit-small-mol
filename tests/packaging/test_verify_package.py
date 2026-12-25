@@ -266,6 +266,56 @@ def test_no_report_skips_with_a_count_rather_than_passing(tmp_path):
     assert c['reports_read'] == 0
 
 
+def _scored_run(tmp_path, manifest):
+    """A scored run: a prediction stream beside a report, as every real arm ships."""
+    d = tmp_path / 'evidence' / 'e2e_arm'
+    (d / 'report').mkdir(parents=True)
+    (d / 'predictions.jsonl').write_text(
+        json.dumps({'query_id': 'q', 'method': 'm'}) + '\n', encoding='utf-8')
+    (d / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    (d / 'report' / 'report.json').write_text(json.dumps({
+        'title': 'T', 'tables': [{'table_id': 'T1', 'rows': [], 'caveats': ['c']}]}),
+        encoding='utf-8')
+    return tmp_path
+
+
+def test_a_scored_run_with_no_run_level_statement_fails(tmp_path):
+    """The defect the check exists for: table caveats were never the half at risk.
+
+    A run whose tables carry caveats but whose RUN-LEVEL statements -- format
+    compliance, no-backfill evidence, the source stamp -- reach no file must FAIL.
+    The first version of this check passed exactly this input.
+    """
+    root = _scored_run(tmp_path, {'seed': 1, 'n': 48})
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'FAIL', c
+    assert c['scored_runs_missing_run_level_statements'] == ['evidence/e2e_arm']
+
+
+def test_a_run_level_statement_in_the_manifest_satisfies_it(tmp_path):
+    """The positive control, and the reason this is not a filename check: a manifest
+    carrying the statement is as good as a sidecar. Only reaching a reader counts."""
+    root = _scored_run(tmp_path, {'seed': 1, 'by_native_status': {'ok': 48}})
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'OK', c
+    assert c['run_level_statements_by_run']['evidence/e2e_arm'] == ['by_native_status']
+
+
+def test_a_nested_run_level_statement_still_counts(tmp_path):
+    """Real manifests nest these under a generation record. A top-level-only check
+    would report a statement missing that is in fact on disk -- which is how the first
+    mutation test of this check produced a false pass."""
+    root = _scored_run(tmp_path, {'generation_record': {
+        'streams': [{'by_native_status': {'ok': 48}}]}})
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    assert _only(rep, 'caveats')['status'] == 'OK'
+
+
 def test_a_sidecar_caveats_file_is_counted_and_reported(tmp_path):
     """A scorer may keep run-level statements out of a report.json that is
     compared byte-for-byte between packages. That spelling must be visible in

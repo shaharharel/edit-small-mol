@@ -592,11 +592,30 @@ byte-for-byte between packages elsewhere, with a test asserting it still has exa
 keys so the fix cannot drift into breaking that.
 
 **`verify_package.py` now carries a `caveats` check** that never asks whether a caveat was
-produced, only whether a reader opening the directory would find one: a report whose tables
-carry no caveat on disk **FAILs**, a sidecar caveats file is counted and named in the output
-rather than being silently equivalent, and no report at all **SKIPs with the count read**.
-Four tests, each paired with its control — including the negative control of the same report
-with its caveat list emptied.
+produced, only whether a reader opening the directory would find one.
+
+**Its first version could not catch the defect it was written for, and the scorer whose output
+it judged is the one who proved that** — by running it against their own directory with the
+sidecar **deleted** and getting `OK` both ways. The reason is the same fact the sweep above
+established: **the loss was run-level only.** Table caveats were never at risk, so counting
+them measured the half that was fine. The keys that actually went missing —
+`format_compliance_caveats`, `no_backfill_evidence`, `by_native_status`,
+`source_stamp_statement`, `single_stream`, `k_values` — live nowhere near a table.
+
+The check now treats a directory holding a **prediction stream beside a report** as a scored
+run, and requires that run to carry its run-level statements **on disk in that directory**. A
+caveats sidecar and a run manifest both qualify: the requirement is that the statement reach
+a reader, not that a particular filename exist. On archive C all three scored runs satisfy it
+from their manifests, and the check names which key in which file for each.
+
+**Two of my own mutation attempts produced false passes before one produced a failure**, and
+both were my fault rather than the check's: a top-level `dict.pop` could not remove
+`by_native_status`, which real manifests nest under `generation_record/streams[0]`, so the
+statement was still on disk and the check was right to pass. Only a recursive strip produced
+`FAIL … scored runs with no run-level statement on disk: 1`, naming the run. **A mutation
+test that does not actually mutate is a positive control wearing a negative control's
+clothes**, and it fails in the direction that flatters the check. The nested case is now its
+own test.
 
 ### The path that runs differed from the path that was tested, five times
 

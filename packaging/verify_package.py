@@ -39,6 +39,17 @@ import sys
 from collections import defaultdict
 
 HELD_OUT_PROGRAMS = ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554')
+
+#: Statements that qualify a SCORED number and belong to the run rather than to any one
+#: table. These are the keys lost when a scorer attached them to the dict its function
+#: returned instead of to a file; table-level caveats were never at risk. A scored run
+#: must carry at least one of these on disk, in a caveats sidecar or in its manifest --
+#: the check is on the statement reaching a reader, not on a filename.
+RUN_LEVEL_STATEMENTS = (
+    'format_compliance_caveats', 'no_backfill_evidence', 'by_native_status',
+    'native_status_note', 'source_stamp_statement', 'is_smoke', 'real_inputs',
+    'single_stream', 'k_values', 'READ_ME_FIRST',
+)
 # Modules a package must be able to import, BY ARCHIVE. An archive is not required to
 # contain the others' code: deliverable C ships the baselines and the evaluator and has
 # no model package, so demanding covalentformer_model of it reports a defect that is a
@@ -710,17 +721,48 @@ def check_caveats(rep, ev_root):
         if not carried:
             bare.append('%s: %d table(s), none carrying a caveat on disk'
                         % (os.path.relpath(path, ev_root), len(tables)))
-    # A sibling caveats file is the other accepted spelling, for a scorer that keeps its
-    # run-level statements out of a report compared byte-for-byte between packages.
+    # A caveats file is NOT simply "the other accepted spelling". The caveats that went
+    # missing were RUN-LEVEL -- format compliance, no-backfill evidence, the source stamp --
+    # and they live nowhere near a table, which is why counting table caveats passed on a
+    # directory with the run-level artifact DELETED. Table caveats were never the half at
+    # risk. So: a directory holding a prediction stream beside a report is a scored run, and
+    # a scored run must carry its run-level statements ON DISK in that directory. A caveats
+    # sidecar and a run manifest both qualify; a filename convention does not.
+    scored_dirs, run_level = [], {}
+    for dirpath, _dirs, files in os.walk(ev_root):
+        if 'predictions.jsonl' not in files:
+            continue
+        rel = os.path.relpath(dirpath, ev_root)
+        scored_dirs.append(rel)
+        found = {}
+        for fn in sorted(files):
+            if not fn.endswith('.json'):
+                continue
+            try:
+                txt = open(os.path.join(dirpath, fn), encoding='utf-8').read()
+            except Exception:                                      # noqa: BLE001
+                continue
+            for key in RUN_LEVEL_STATEMENTS:
+                if '"%s"' % key in txt:
+                    found.setdefault(key, []).append(fn)
+        run_level[rel] = found
+    naked = sorted(d for d in scored_dirs if not run_level[d])
     sidecars = sum(1 for d, _x, f in os.walk(ev_root) for n in f
                    if n.endswith('caveats.json'))
-    if bare:
-        return rep.fail('caveats', 'reports whose caveats are not on disk: %d' % len(bare),
+    if bare or naked:
+        return rep.fail('caveats',
+                        'reports with no caveat on disk: %d; scored runs with no run-level '
+                        'statement on disk: %d' % (len(bare), len(naked)),
                         reports_read=checked, tables_read=tables_seen,
-                        sidecar_caveat_files=sidecars, bare=bare[:10])
-    return rep.ok('caveats', 'every report carries its caveats on disk',
+                        sidecar_caveat_files=sidecars, bare=bare[:10],
+                        scored_runs_missing_run_level_statements=naked[:10],
+                        run_level_statements_looked_for=list(RUN_LEVEL_STATEMENTS))
+    return rep.ok('caveats',
+                  'every report carries its caveats on disk, and all %d scored run(s) carry '
+                  'run-level statements too' % len(scored_dirs),
                   reports_read=checked, tables_read=tables_seen,
-                  sidecar_caveat_files=sidecars)
+                  sidecar_caveat_files=sidecars,
+                  run_level_statements_by_run={k: sorted(v) for k, v in run_level.items()})
 
 
 def main():
