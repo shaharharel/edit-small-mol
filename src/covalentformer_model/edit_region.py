@@ -67,20 +67,26 @@ Source ``data/v93_claude2k_ingest/reference/pairs.csv`` via the snapshot at
 61,623 pass use_structural AND structures_resolved AND NOT null_edit, 61,121 unique
 directed (parent, product).  Random sample of 1,000, seed 20261222::
 
-    scored (map coverage)                745 / 1,000   74.5%
-      with a confident atom positive     699 / 1,000   69.9%   <- what the loss can use
-      symmetry-class only                 46
+    scored (map coverage)                772 / 1,000   77.2%
+      with a confident atom positive     723 / 1,000   72.3%   <- what the loss can use
+      symmetry-class only                 49
     multi_fragment (unresolved salt)      71
-    ambiguous_map_unbounded               53
     mapping_timeout (5 s budget)          47
-    ambiguous_map                         44
+    ambiguous_map (non-equivalent)        46
+    ambiguous_map_unbounded               24
     little_common_core                    22
     pure_stereo_change                    18
     preserved for the other losses     1,000 / 1,000   100%
 
-953 positive atoms over 745 scored pairs = 1.28 per pair, 1.07 regions per pair: the
+985 positive atoms over 772 scored pairs = 1.28 per pair, 1.08 regions per pair: the
 labels are localized, which is what E is supposed to be.  Cost ~450 ms/pair, roughly
 half of it spent on the 4.7% that exhaust the MCS budget.
+
+Tightening the symmetry gate to cover deletion disagreements (not only positives)
+changed these counts by nothing at all -- the same 772/723 before and after.  Real
+chemistry does not produce that case often, because the product fixes the retained
+element multiset, so disagreeing deletions are nearly always symmetry images.  The gate
+is still correct to have; it is simply not what the remaining 22.8% is made of.
 
 MEASURED SPAN-MAP CEILING ON THE PINNED TOKENIZER (same date)
 -------------------------------------------------------------
@@ -101,10 +107,11 @@ to require monotonic token starts in atom-INDEX order, which ``_smilesAtomOutput
 does not guarantee, and that rejected 5 of the 300 valid maps.  Fixed; see that
 function's docstring and ``test_verify_accepts_atom_index_order_that_is_not_string_order``.)
 
-74.5% is usable but it is NOT high enough to make E a load-bearing part of anything,
+77.2% is usable but it is NOT high enough to make E a load-bearing part of anything,
 and the 25.5% that fails is not random -- salts, symmetric scaffolds and big
 transformations are over-represented in it, so an E-conditioned model would be trained
-on a biased slice.  Combined with the 54.5% token-collision ceiling above, the two
+on a biased slice.  The 22.8% breaks down as 7.1% unresolved salts, 4.7% MCS timeouts,
+7.0% ambiguous maps and 4.0% scaffold-scale or stereo-only changes.  Combined with the 54.5% token-collision ceiling above, the two
 numbers multiply into a weak signal.  THE CORE STAYS INDEPENDENT OF E.  That is the
 reported outcome, not a defect queued for repair.
 """
