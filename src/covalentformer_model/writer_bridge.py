@@ -909,6 +909,24 @@ def prefix_stability(stream_a: Sequence[dict], stream_b: Sequence[dict], k: int)
         return [by.get(i, "") for i in range(max(by) + 1)] if by else []
 
     a, b = ordered(stream_a), ordered(stream_b)
+    # A COMPARISON OF NOTHING IS NOT A DEMONSTRATION OF INSTABILITY.
+    #
+    # Two empty streams previously returned stable=False -- conservative, and right not to claim
+    # stability, but it collapsed into the SAME value that the chain's genuine instability across
+    # a change of n_plans reports. That finding is one I ship deliberately, so an empty or
+    # non-overlapping comparison must not be able to impersonate it. Third state, as everywhere
+    # else today: proven stable, proven unstable, and nothing to compare.
+    if not a or not b or len(a) < k or len(b) < k:
+        return {
+            "k": k, "n_a": len(a), "n_b": len(b),
+            "stable": None,
+            "comparable": False,
+            "first_divergence_index": None,
+            "prefix_a": a[:k], "prefix_b": b[:k],
+            "verdict": (f"NOT COMPARABLE: need {k} attempts on both sides, have {len(a)} and "
+                        f"{len(b)}. This is NOT evidence of instability -- it is the absence of a "
+                        "comparison, and must not be read as the chain's n_plans finding."),
+        }
     pa, pb = a[:k], b[:k]
     first_diff = next((i for i, (x, y) in enumerate(zip(pa, pb)) if x != y), None)
     if first_diff is None and len(pa) != len(pb):
@@ -917,6 +935,7 @@ def prefix_stability(stream_a: Sequence[dict], stream_b: Sequence[dict], k: int)
         "k": k,
         "n_a": len(a), "n_b": len(b),
         "stable": bool(pa == pb and len(pa) == k and len(pb) == k),
+        "comparable": True,
         "first_divergence_index": first_diff,
         "prefix_a": pa, "prefix_b": pb,
     }

@@ -1171,3 +1171,39 @@ def test_every_caveat_exists_as_a_file_not_only_in_the_return_value(_m0_run, tmp
     assert "FORMAT COMPLIANCE" in stmt and "frozen" in stmt.lower()
     assert "report.json" in cav["READ_ME_FIRST"], (
         "the caveats file must point at the numbers it qualifies")
+
+
+def test_nothing_to_compare_cannot_impersonate_the_chains_instability_finding():
+    """Three states for a stability claim: proven stable, proven unstable, nothing compared.
+
+    Prompted by the training owner finding that their overfit gate's own threshold metric returned
+    0.0 for a run that generated nothing -- a FAIL for the wrong reason, sending a reader to debug
+    the model rather than the empty run. The equivalent here is that prefix_stability is a CLAIMED
+    PROOF in this deliverable, and `stable: False` is a finding I ship deliberately: the M3 chain
+    is not prefix-stable across a change of n_plans. Two empty streams also returned False, so an
+    absent comparison could impersonate that finding.
+    """
+    from covalentformer_model.writer_bridge import prefix_stability
+
+    empty = prefix_stability([], [], 10)
+    assert empty["stable"] is None and empty["comparable"] is False
+    assert "NOT evidence of instability" in empty["verdict"]
+
+    short = prefix_stability(
+        [{"attempt_index": 0, "status": "ok", "product_smiles_raw": "CCO"}],
+        [{"attempt_index": 0, "status": "ok", "product_smiles_raw": "CCO"}], 10)
+    assert short["stable"] is None, "one attempt each cannot prove stability at k=10"
+    assert short["comparable"] is False
+
+    # Both REAL verdicts must survive, or this is just a gate nothing can pass.
+    rows_a = [{"attempt_index": i, "status": "ok", "product_smiles_raw": "C" * (i + 1)}
+              for i in range(10)]
+    rows_b = [dict(r) for r in rows_a]
+    same = prefix_stability(rows_a, rows_b, 10)
+    assert same["stable"] is True and same["comparable"] is True
+
+    rows_c = [dict(r, product_smiles_raw="N" * (r["attempt_index"] + 1)) for r in rows_a]
+    diff = prefix_stability(rows_a, rows_c, 10)
+    assert diff["stable"] is False and diff["comparable"] is True, (
+        "a genuine divergence must still report False, not None -- that is the chain finding")
+    assert diff["first_divergence_index"] == 0
