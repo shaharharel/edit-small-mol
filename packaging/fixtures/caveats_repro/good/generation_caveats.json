@@ -1,0 +1,47 @@
+{
+  "READ_ME_FIRST": "These qualify the numbers in report.json, which carries only `tables` and `title`. Read this file alongside it. If `truncation_aborts` is present, the affected numbers measure OUR token budget rather than the model and must not be read before a rerun.",
+  "by_native_status": {
+    "M0-Y": {
+      "ok": 29,
+      "unparseable_smiles": 11
+    },
+    "M1": {
+      "ok": 29,
+      "unparseable_smiles": 11
+    },
+    "M3": {
+      "ok": 20,
+      "plan_malformed": 10,
+      "unparseable_smiles": 10
+    }
+  },
+  "is_smoke": false,
+  "k_values": [
+    1,
+    5,
+    10
+  ],
+  "native_status_note": "Native statuses BEFORE the contract mapping. 'plan_malformed' is a scheduled slot whose owning plan failed to parse: no generation call was made and the slot was NOT backfilled. It maps to the contract's 'error', which cannot express that distinction, so the unmapped counts are reported here as well. plan_malformed + the generated statuses = the scheduled budget, per method.",
+  "no_backfill_evidence": {
+    "M0-Y": {
+      "attempts_scheduled": 40,
+      "failed_downstream_slots": 0,
+      "n_malformed_plans": 0
+    },
+    "M1": {
+      "attempts_scheduled": 40,
+      "failed_downstream_slots": 0,
+      "n_malformed_plans": 0
+    },
+    "M3": {
+      "attempts_scheduled": 40,
+      "failed_downstream_slots": 10,
+      "n_malformed_plans": 5
+    }
+  },
+  "real_inputs": false,
+  "report_json": "/private/tmp/claude-501/s/848528051733/scratchpad/cav/score/report.json",
+  "single_stream": true,
+  "single_stream_note": "Every prefix in [1, 5, 10] is a cut of the ONE stored stream at /private/tmp/claude-501/s/848528051733/scratchpad/cav/infer/predictions.jsonl; no attempt was generated per K.",
+  "source_stamp_statement": "The inputs to this run are FIXTURES and the generator is a stand-in. Nothing here is a result about any model."
+}

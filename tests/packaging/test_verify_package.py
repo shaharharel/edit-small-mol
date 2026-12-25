@@ -431,3 +431,41 @@ def test_a_raw_log_whose_rows_carry_no_prompt_counts_zero(tmp_path):
         json.dumps({'attempt_uid': 'x', 'raw_text': 'CCO'}) + '\n', encoding='utf-8')
     n, leaks, files = vp._scan_raw_log_prompts(str(tmp_path))
     assert (n, leaks, files) == (0, [], 1)
+
+
+# --------------------------------------------------------------------------
+# The five-case reproduction directory, built by the scorer whose output this
+# check judges -- NOT by the author of the check. Four successive versions of
+# `caveats` reported OK on `defect`, which is a real report plus a real stream
+# with only the run-level artifact removed. Preserved under packaging/ because
+# it was handed over in a scratchpad a cleanup can clear.
+#
+# `mock_stream` must report OK *with the scored-run count visible*: a silent OK
+# on a dry run is indistinguishable from a detector that missed the run, which
+# is exactly how the exact-filename defect hid for a round.
+# --------------------------------------------------------------------------
+
+_REPRO = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__)))), 'packaging', 'fixtures', 'caveats_repro')
+
+_REPRO_EXPECTED = [
+    ('good', 'OK', 1),
+    ('defect', 'FAIL', None),
+    ('empty_sidecar', 'FAIL', None),
+    ('only_in_report', 'FAIL', None),
+    ('mock_stream', 'OK', 0),
+]
+
+
+@pytest.mark.parametrize('case,status,scored_runs', _REPRO_EXPECTED)
+def test_the_handed_over_reproduction_cases(case, status, scored_runs):
+    root = os.path.join(_REPRO, case)
+    if not os.path.isdir(root):
+        pytest.skip('reproduction directory not present at %s' % root)
+    rep = vp.Report()
+    vp.check_caveats(rep, root)
+    c = _only(rep, 'caveats')
+    assert c['status'] == status, (case, c)
+    if scored_runs is not None:
+        # The count must be IN the output, not inferable from a bare OK.
+        assert 'all %d scored run(s)' % scored_runs in c['detail'], c['detail']

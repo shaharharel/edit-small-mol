@@ -635,6 +635,28 @@ deleting the one artifact under test.** Re-run with only `by_native_status` remo
 manifest and nothing else: `FAIL … scored runs with no run-level statement on disk: 1`, naming
 the run.
 
+**Fourth round: the check now does what it claims, proven on five cases built by the scorer
+whose output it judges rather than by the author of the check.** Reproduced independently:
+
+| case | what differs | result |
+|---|---|---|
+| `good` | sidecar present, shipped shape | **OK**, 1 scored run |
+| `defect` | sidecar **deleted**, report untouched | **FAIL**, names the run |
+| `empty_sidecar` | sidecar exists, carries none of the required keys | **FAIL** |
+| `only_in_report` | a real run-level key, only inside `report.json` | **FAIL** |
+| `mock_stream` | `mock_predictions.jsonl`, a dry run | **OK**, 0 scored runs |
+
+`defect` is the case **four successive versions reported OK on**. `empty_sidecar` closes the
+remaining hole — a file that exists but carries nothing no longer stands in for a complete
+one. The directory is preserved at `packaging/fixtures/caveats_repro/` and pinned as five
+parametrised tests, because it was handed over in a scratchpad a cleanup can clear.
+
+**One requirement in it is worth protecting explicitly**: `mock_stream` must report OK **with
+the scored-run count visible**. A silent OK on a dry run is indistinguishable from a detector
+that missed the run — which is exactly how the exact-filename defect hid for a round. The
+test asserts the string `all 0 scored run(s)` is in the output, not merely that the status is
+OK.
+
 **Two of my own mutation attempts produced false passes before one produced a failure**, and
 both were my fault rather than the check's: a top-level `dict.pop` could not remove
 `by_native_status`, which real manifests nest under `generation_record/streams[0]`, so the
