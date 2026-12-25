@@ -1474,11 +1474,26 @@ def _corpus_minor_fragments():
     """
     import glob
     import json
+    import os
 
     from rdkit import Chem
     from sarsmith_eval.scoring.cascade import _is_formulation_fragment
+
+    _root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+    _panels = sorted(glob.glob(os.path.join(_root, "data", "covf_v93_panels",
+                                            "matched_core_*_v1.jsonl")))
+    if not _panels:
+        # Clean checkout: the panels are gitignored, so the live corpus is absent. The
+        # declaration-keyed skip does NOT excuse this -- a bare checkout carries no
+        # PROVENANCE.json, so these two tests FAILED rather than skipped, which is the
+        # construction behaving correctly and the reason order 03 asks for a fixture.
+        # The fixture is DERIVED from the corpus (tests/fixtures/make_counterion_fixture.py),
+        # never hand-written: a hand-written list would assert what someone believed the
+        # corpus held, which is the exact failure these tests exist to catch.
+        _fx = os.path.join(_root, "tests", "fixtures", "corpus_minor_fragments.json")
+        return dict(json.load(open(_fx))["species"])
     seen = {}
-    for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
+    for f in _panels:
         for line in open(f):
             r = json.loads(line)
             for field in ("parent_smiles", "product", "product_smiles"):

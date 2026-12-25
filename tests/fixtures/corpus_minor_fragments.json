@@ -1,0 +1,31 @@
+{
+  "_what": "Minor formulation fragments ACTUALLY present in the v1 matched panels, derived from the corpus rather than hand-written, so the fixture asserts the same thing the live corpus does.",
+  "_why": "The two counterion tests read data/covf_v93_panels, which is gitignored, so in a clean checkout they FAILED rather than skipped -- the declaration-keyed skip only excuses a test where a PROVENANCE.json declares the exclusion, and a bare checkout has none. Order 03 asks for these resolved by shipping a fixture or restoring the dependency. This is the fixture. The live corpus still wins when it is present, so the test keeps growing with the panels; the fixture only stands in when it is absent.",
+  "_regenerate": "PYTHONPATH=src python tests/fixtures/make_counterion_fixture.py",
+  "_derived_from": [
+    "data/covf_v93_panels/matched_core_dev_v1.jsonl",
+    "data/covf_v93_panels/matched_core_train_v1.jsonl"
+  ],
+  "_derived_on": "2026-12-25",
+  "species": {
+    "Cl": 148,
+    "[I-]": 24,
+    "O": 7,
+    "CS(=O)(=O)O": 10,
+    "O=C(O)C(F)(F)F": 26,
+    "O=CO": 13,
+    "O=C(O)[C@H](O)[C@@H](O)C(=O)O": 11,
+    "[Li+]": 1,
+    "[Na+]": 3,
+    "Br": 20,
+    "O=C(O)C(O)C(O)C(=O)O": 2,
+    "O=C(O)C(=O)O": 6,
+    "O=S(O)O": 2,
+    "CC(=O)O": 6,
+    "NS(=O)(=O)O": 1,
+    "[Br-]": 2,
+    "CCOC(C)=O": 2,
+    "O=C(O)/C=C\\C(=O)O": 2,
+    "O=C(O)/C=C/C(=O)O": 3
+  }
+}
