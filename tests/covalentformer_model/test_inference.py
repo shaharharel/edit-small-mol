@@ -1,0 +1,525 @@
+"""Decoders, strict parsing, seed streams, slot allocation and K-prefix stability.
+
+WHAT THE BACKENDS HERE ARE. Most tests drive a deterministic fake
+(``ScriptedPlanBackend`` / ``SeedScriptedBackend``). **A fake generator tests the parse, slot,
+seed and accounting plumbing and NOTHING ELSE; no number produced under one is a result about any
+model.** Both fakes declare ``is_stand_in = True``, which forces every manifest built from their
+output to ``source: fixture``, so the stamp does not depend on anyone remembering.
+
+Two tests do load a real model: ``hf-internal-testing/tiny-random-gpt2``, a few hundred kilobytes
+of RANDOM weights. It exists here to exercise the actual transformers load-and-generate path on
+CPU -- the forty lines that a 30 GB checkpoint would otherwise be the first thing to try. Its
+outputs are noise and are never parsed for chemistry.
+
+The tokenizer, by contrast, is REAL: the pinned ChemDFM tokenizer from the local cache, with its
+official chat template. Tokenization is where template and masking defects live, and testing it
+with a character stub is testing the stub.
+"""
+import json
+import os
+
+import pytest
+
+from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, ParsePolicyError,
+                                         aggregate_disclosure, check_product, disclosure_report,
+                                         escape_field_text, parse_completion)
+from covalentformer_model.inference import (METHODS, InferenceError, PromptRenderer, Query,
+                                           RunConfig, ScriptedPlanBackend, SeedScriptedBackend,
+                                           ST_BACKEND_ERROR, ST_EMPTY, ST_OK, ST_PLAN_MALFORMED,
+                                           ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES,
+                                           SEED_STREAM_PLAN, SEED_STREAM_PRODUCT,
+                                           assert_prefix_compatible, autonomous_record,
+                                           decode_chain, decode_direct, decode_plans,
+                                           decode_supplied_reasoning, derive_seed, load_queries,
+                                           roundrobin_slots)
+from covalentformer_model.tasks import Record
+from covalentformer_eval.baselines.lm.decoding import STAND_IN_DECODING
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+Q = Query(query_id="Q1", parent_smiles="CCO", objective="improve potency",
+          paper_id="P1", episode_uid="P1:e1")
+PLAN = "<hypothesis>h</hypothesis><strategy>s</strategy>"
+
+
+@pytest.fixture
+def renderer():
+    """The plain-text stand-in renderer. Fine for slot/seed logic; never for token claims."""
+    return PromptRenderer(None, pocket_mode="none")
+
+
+# ---------------------------------------------------------------------------------------------
+# Strict parsing
+# ---------------------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("text,reason_prefix", [
+    ("", "empty_output"),
+    ("   \n ", "empty_output"),
+    ("<hypothesis>h</hypothesis>", "missing_tag"),
+    ("<hypothesis>h</hypothesis><strategy>s", "unclosed_tag"),
+    ("<hypothesis>h</hypothesis><hypothesis>h2</hypothesis><strategy>s</strategy>",
+     "duplicate_tag"),
+    ("<hypothesis>  </hypothesis><strategy>s</strategy>", "empty_value"),
+    ("<strategy>s</strategy><hypothesis>h</hypothesis>", "fields_out_of_order"),
+    ("Here is my answer: <hypothesis>h</hypothesis><strategy>s</strategy>", "text_outside_tags"),
+])
+def test_malformed_output_is_a_failed_attempt(text, reason_prefix):
+    """Every one of these is a spent attempt with a named reason, never a rescue."""
+    p = parse_completion(text, ("hypothesis", "strategy"), policy=POLICY_STRICT)
+    assert not p.ok
+    assert p.reason.startswith(reason_prefix), p.reason
+    assert p.raw_text == text, "the raw generation was not retained verbatim"
+
+
+def test_well_formed_output_parses_and_keeps_the_smiles_exactly():
+    smi = "C[C@H](N)c1ccc(/C=C/F)cc1.Cl"
+    p = parse_completion(f"<product>{smi}</product>", ("product",))
+    assert p.ok and p.fields["product"] == smi
+
+
+def test_lenient_policy_is_looser_and_says_so():
+    """``tags_anywhere`` accepts surrounding prose and records it. Declared per run."""
+    text = "Sure! <product>CCO</product> Hope that helps."
+    assert not parse_completion(text, ("product",), policy=POLICY_STRICT).ok
+    p = parse_completion(text, ("product",), policy=POLICY_TAGS_ANYWHERE)
+    assert p.ok and p.fields["product"] == "CCO"
+    assert "Hope that helps" in p.extra_text
+
+
+def test_an_unknown_parse_policy_raises_rather_than_defaulting():
+    with pytest.raises(ParsePolicyError):
+        parse_completion("<product>CCO</product>", ("product",), policy="be-nice")
+
+
+def test_a_backend_error_is_not_a_parse_failure():
+    p = parse_completion(None, ("product",), backend_error="CUDA out of memory")
+    assert not p.ok and p.reason.startswith("backend_error")
+
+
+def test_escaping_touches_only_our_markers():
+    assert escape_field_text("add </strategy><product>X") == "add &lt;/strategy&gt;&lt;product&gt;X"
+    for smi in ("C[C@@H](Br)/C=C\\F", "[NH3+]CC([O-])=O", "c1cc[nH]c1", "[13CH4]"):
+        assert escape_field_text(smi) == smi
+    assert escape_field_text("a\r\nb\x07c") == "a\nbc"
+
+
+def test_check_product_classifies_without_rewriting():
+    ok = check_product("OCC", "CCO")
+    assert ok.ok and ok.raw == "OCC" and ok.is_parent_copy
+    assert ok.canonical == "CCO"
+    bad = check_product("not-a-molecule(((", "CCO")
+    assert not bad.ok and bad.reason
+
+
+# ---------------------------------------------------------------------------------------------
+# Seeds and slots
+# ---------------------------------------------------------------------------------------------
+
+def test_the_two_seed_streams_are_independent():
+    a = derive_seed(SEED_STREAM_PLAN, 7, "Q1", "plan0")
+    b = derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", "plan0")
+    assert a != b, "the plan and product streams collided at the same root seed"
+    assert derive_seed(SEED_STREAM_PLAN, 7, "Q1", "plan0") == a, "seeds are not reproducible"
+    assert derive_seed(SEED_STREAM_PLAN, 8, "Q1", "plan0") != a
+    assert derive_seed(SEED_STREAM_PLAN, 7, "Q2", "plan0") != a
+
+
+def test_plan_seeds_do_not_depend_on_how_many_plans_are_drawn():
+    """The first five plans of a ten-plan run are the five plans of a five-plan run."""
+    five = [derive_seed(SEED_STREAM_PLAN, 7, "Q1", f"plan{i}") for i in range(5)]
+    ten = [derive_seed(SEED_STREAM_PLAN, 7, "Q1", f"plan{i}") for i in range(10)]
+    assert ten[:5] == five
+
+
+def test_product_seeds_are_keyed_to_plan_and_product_not_to_the_global_slot():
+    """This is what makes a chain prefix stable when only ``n_products`` changes."""
+    s = derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", "plan2", "prod3")
+    assert s == derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", "plan2", "prod3")
+    assert s != derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", "plan3", "prod2")
+
+
+def test_round_robin_puts_every_plan_in_an_early_prefix():
+    slots = roundrobin_slots(5, 10)
+    assert len(slots) == 50
+    assert [p for p, _ in slots[:5]] == [0, 1, 2, 3, 4], "slot order is plan-major, not round-robin"
+    assert sorted({p for p, _ in slots[:10]}) == [0, 1, 2, 3, 4]
+    assert slots[:10].count((0, 0)) == 1 and (0, 1) in slots[:10]
+    # every (plan, product) exactly once
+    assert len(set(slots)) == 50
+
+
+def test_a_chain_shape_change_in_n_plans_refuses_the_prefix_comparison():
+    assert_prefix_compatible((5, 10), (5, 2), 10)            # same n_plans: fine
+    with pytest.raises(InferenceError, match="NUMBER OF PLANS"):
+        assert_prefix_compatible((5, 10), (10, 10), 50)      # the K=50 -> K=100 default move
+
+
+# ---------------------------------------------------------------------------------------------
+# Chain behaviour
+# ---------------------------------------------------------------------------------------------
+
+def test_the_chain_spends_a_failed_plans_slots_without_calling_the_generator(renderer):
+    be = ScriptedPlanBackend({"M3-R": [PLAN, "broken", PLAN],
+                              "M3-M": ["<product>CCN</product>"] * 9})
+    att, plans, _ = decode_chain(be, Q, renderer=renderer, decoding=STAND_IN_DECODING,
+                                 n_plans=3, n_products=3, root_seed=5, condition_id="c")
+    assert len(att) == 9, "the budget changed when a plan failed"
+    failed = [a for a in att if a.status == ST_PLAN_MALFORMED]
+    assert len(failed) == 3 and {a.plan_index for a in failed} == {1}
+    assert sum(1 for c in be.calls if c["task"] == "M3-M") == 6
+    assert all(a.product_rng_seed is not None for a in failed), (
+        "a spent slot lost its seed, so the run cannot be replayed attempt-for-attempt")
+
+
+def test_every_attempt_carries_its_plan_id_attempt_index_and_both_seeds(renderer):
+    be = ScriptedPlanBackend({"M3-R": [PLAN, PLAN], "M3-M": ["<product>CCN</product>"] * 4})
+    att, _, _ = decode_chain(be, Q, renderer=renderer, decoding=STAND_IN_DECODING,
+                             n_plans=2, n_products=2, root_seed=5, condition_id="c")
+    for i, a in enumerate(att):
+        assert a.attempt_index == i
+        assert a.plan_id and a.plan_index is not None
+        assert a.plan_rng_seed and a.product_rng_seed
+        assert a.product_slot_in_plan is not None
+
+
+def test_a_chain_budget_that_does_not_match_its_shape_is_refused(tmp_path):
+    cfg = RunConfig(run_id="x", methods=["M3"], queries_path=str(tmp_path / "q.jsonl"),
+                    out_dir=str(tmp_path), budget=50, n_plans=5, n_products=4)
+    be = ScriptedPlanBackend({"M3-R": [PLAN], "M3-M": ["<product>CCN</product>"]})
+    from covalentformer_model.inference import run_method
+    with pytest.raises(InferenceError, match="does not equal the budget"):
+        run_method(be, [Q], "M3", cfg, renderer=PromptRenderer(None), decoding=STAND_IN_DECODING)
+
+
+def test_m3_m_cannot_be_decoded_without_a_supplied_plan(renderer):
+    """There is no direct fallback for the generator. It needs a plan or it does not run."""
+    be = ScriptedPlanBackend({"M3-M": ["<product>CCN</product>"]})
+    with pytest.raises(InferenceError, match="no direct fallback"):
+        decode_direct(be, Q, METHODS["M3-M"], renderer=renderer, decoding=STAND_IN_DECODING,
+                      budget=1, root_seed=1, condition_id="c")
+
+
+# ---------------------------------------------------------------------------------------------
+# Status classification
+# ---------------------------------------------------------------------------------------------
+
+def test_each_failure_mode_gets_its_own_native_status(renderer):
+    be = ScriptedPlanBackend({"M1": ["<product>CCN</product>", "<product>bad(((</product>",
+                                     "rambling prose", "", None]})
+    att = decode_direct(be, Q, METHODS["M1"], renderer=renderer, decoding=STAND_IN_DECODING,
+                        budget=5, root_seed=1, condition_id="c")
+    assert [a.status for a in att] == [ST_OK, ST_UNPARSEABLE_SMILES, ST_UNPARSEABLE_OUTPUT,
+                                      ST_EMPTY, ST_BACKEND_ERROR]
+    assert att[1].product_smiles_raw is None, "an unusable structure rode on the attempt"
+    assert att[1].raw_text == "<product>bad(((</product>", "the raw text was dropped"
+
+
+def test_m0_is_the_frozen_backbone_with_no_adapter():
+    for mid in ("M0-Y", "M0-HSY"):
+        assert METHODS[mid].adapter is None
+    assert METHODS["M0-Y"].task == "M1" and METHODS["M0-HSY"].task == "M2"
+    assert METHODS["M0-Y"].expected_fields == ("product",)
+    assert METHODS["M0-HSY"].expected_fields == ("hypothesis", "strategy", "product")
+
+
+def test_the_two_m0_prompts_are_separate_methods(renderer):
+    """Pooling 'answer with Y' and 'answer with H,S,Y' would average two different questions."""
+    be = ScriptedPlanBackend({"M1": ["<product>CCN</product>"],
+                              "M2": [f"{PLAN}<product>CCN</product>"]})
+    a = decode_direct(be, Q, METHODS["M0-Y"], renderer=renderer, decoding=STAND_IN_DECODING,
+                      budget=1, root_seed=1, condition_id="c")
+    b = decode_direct(be, Q, METHODS["M0-HSY"], renderer=renderer, decoding=STAND_IN_DECODING,
+                      budget=1, root_seed=1, condition_id="c")
+    assert a[0].method_id != b[0].method_id
+    assert a[0].generated_hypothesis is None and b[0].generated_hypothesis == "h"
+
+
+# ---------------------------------------------------------------------------------------------
+# Supplied reasoning: the diagnostic
+# ---------------------------------------------------------------------------------------------
+
+def test_supplied_reasoning_is_labelled_and_reports_its_disclosure(renderer):
+    be = ScriptedPlanBackend({"M3-M": ["<product>CCOc1ccc(F)cc1</product>"] * 3})
+    att, rep = decode_supplied_reasoning(
+        be, Query(query_id="Q1", parent_smiles="CCOc1ccccc1", objective="g"),
+        renderer=renderer, decoding=STAND_IN_DECODING,
+        hypothesis="the para position is open",
+        strategy="install a fluorine at the para position",
+        product_smiles="CCOc1ccc(F)cc1", budget=3, root_seed=1, condition_id="c")
+    assert METHODS["M3-M-supplied"].policy_disclosure.startswith("DIAGNOSTIC")
+    assert all(a.generated_hypothesis is None for a in att), (
+        "a SUPPLIED plan was recorded as a generated one")
+    assert all("supplied reasoning" in a.note for a in att)
+    assert rep["names_added_group"] is True and "fluor" in rep["matched_groups"]
+    assert rep["any_disclosure"] is True
+
+
+def test_literal_product_in_the_plan_is_caught():
+    rep = disclosure_report("make it", "just make CCOc1ccc(F)cc1", "CCOc1ccc(F)cc1", "CCOc1ccccc1")
+    assert rep["literal_product"] and rep["any_disclosure"]
+
+
+def test_naming_a_group_the_parent_already_has_is_not_disclosure():
+    rep = disclosure_report("keep the amide", "retain the existing amide",
+                            "CC(=O)Nc1ccc(F)cc1", "CC(=O)Nc1ccccc1")
+    assert not rep["names_added_group"], "an unchanged group was counted as giving the answer away"
+
+
+def test_disclosure_aggregation_keeps_every_plan_in_the_denominator():
+    agg = aggregate_disclosure([{"any_disclosure": True}, {"any_disclosure": False},
+                                {"any_disclosure": False}, {}])
+    assert agg["n"] == 4 and agg["rate_any_disclosure"] == 0.25
+
+
+# ---------------------------------------------------------------------------------------------
+# Inputs
+# ---------------------------------------------------------------------------------------------
+
+def test_the_query_file_refuses_a_reference_field(tmp_path):
+    p = tmp_path / "q.jsonl"
+    p.write_text(json.dumps({"query_id": "Q1", "parent_smiles": "CCO", "objective": "g",
+                             "product": "CCN"}) + "\n")
+    with pytest.raises(InferenceError, match="query file is the model's INPUT"):
+        load_queries(str(p))
+
+
+def test_the_shipped_query_fixture_loads_and_carries_no_answers():
+    qs = load_queries(os.path.join(FIXTURES, "dev_queries.jsonl"))
+    assert len(qs) == 4
+    assert {q.paper_id for q in qs} == {"PAPER_A", "PAPER_B", "PAPER_C"}
+    for q in qs:
+        r = q.record()
+        assert r.hypothesis is None and r.strategy is None and r.product is None
+
+
+def test_an_unknown_config_key_is_refused(tmp_path):
+    p = tmp_path / "cfg.json"
+    p.write_text(json.dumps({"run_id": "x", "methods": ["M1"], "queries_path": "q",
+                             "out_dir": "o", "tempreature": 0.9}))
+    with pytest.raises(InferenceError, match="unknown configuration key"):
+        RunConfig.load(str(p))
+
+
+# ---------------------------------------------------------------------------------------------
+# K-prefix stability, demonstrated
+# ---------------------------------------------------------------------------------------------
+
+def _pool():
+    return {"M3-R": [PLAN, "<hypothesis>h2</hypothesis><strategy>s2</strategy>", "broken"],
+            "M3-M": [f"<product>{s}</product>" for s in ("CCN", "CCC", "CCCl", "CCBr", "CCI")],
+            "M1": [f"<product>{s}</product>" for s in ("CCN", "CCC", "CCCl", "CCBr", "CCI")]}
+
+
+def test_a_direct_prefix_is_the_smaller_run_exactly(renderer):
+    """prefix(10) of K=50 == a K=10 run, attempt for attempt. No shape depends on K."""
+    big = decode_direct(SeedScriptedBackend(_pool()), Q, METHODS["M1"], renderer=renderer,
+                        decoding=STAND_IN_DECODING, budget=50, root_seed=99, condition_id="c")
+    small = decode_direct(SeedScriptedBackend(_pool()), Q, METHODS["M1"], renderer=renderer,
+                          decoding=STAND_IN_DECODING, budget=10, root_seed=99, condition_id="c")
+    assert [a.product_smiles_raw for a in big[:10]] == [a.product_smiles_raw for a in small]
+    assert [a.product_rng_seed for a in big[:10]] == [a.product_rng_seed for a in small]
+    assert len({a.product_smiles_raw for a in big}) > 1, (
+        "the fake returned one string for every seed, so this proved nothing")
+
+
+def test_a_chain_prefix_is_stable_while_n_plans_is_held_fixed(renderer):
+    """5x10 truncated at 10 IS 5x2. The product seed is keyed to (plan, product)."""
+    k50, _, _ = decode_chain(SeedScriptedBackend(_pool()), Q, renderer=renderer,
+                             decoding=STAND_IN_DECODING, n_plans=5, n_products=10,
+                             root_seed=99, condition_id="c")
+    k10, _, _ = decode_chain(SeedScriptedBackend(_pool()), Q, renderer=renderer,
+                             decoding=STAND_IN_DECODING, n_plans=5, n_products=2,
+                             root_seed=99, condition_id="c")
+    assert len(k50) == 50 and len(k10) == 10
+    assert [a.product_smiles_raw for a in k50[:10]] == [a.product_smiles_raw for a in k10]
+    assert [a.plan_index for a in k50[:10]] == [a.plan_index for a in k10]
+
+
+def test_a_chain_prefix_is_NOT_stable_when_n_plans_changes(renderer):
+    """The honest negative. 5x10 and 10x10 are different runs and the code says so.
+
+    This is the Mol2Mol failure named rather than papered over: the default profile moves from
+    5 plans at K=50 to 10 plans at K=100, so prefix(50) of the larger run is not the smaller run.
+    """
+    a, _, _ = decode_chain(SeedScriptedBackend(_pool()), Q, renderer=renderer,
+                           decoding=STAND_IN_DECODING, n_plans=5, n_products=10,
+                           root_seed=99, condition_id="c")
+    b, _, _ = decode_chain(SeedScriptedBackend(_pool()), Q, renderer=renderer,
+                           decoding=STAND_IN_DECODING, n_plans=10, n_products=10,
+                           root_seed=99, condition_id="c")
+    assert [x.plan_index for x in a[:50]] != [x.plan_index for x in b[:50]]
+    with pytest.raises(InferenceError, match="NUMBER OF PLANS"):
+        assert_prefix_compatible((5, 10), (10, 10), 50)
+
+
+# ---------------------------------------------------------------------------------------------
+# Real tokenizer, real (tiny, random) model
+# ---------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def chemdfm_tokenizer():
+    try:
+        from transformers import AutoTokenizer
+        return AutoTokenizer.from_pretrained("OpenDFM/ChemDFM-v2.0-14B", local_files_only=True)
+    except Exception as exc:                                  # pragma: no cover - env dependent
+        pytest.skip(f"pinned ChemDFM tokenizer not cached locally: {exc}")
+
+
+def test_the_official_chat_template_is_what_the_prompt_goes_through(chemdfm_tokenizer):
+    r = PromptRenderer(chemdfm_tokenizer, pocket_mode="none")
+    text = r.render(autonomous_record(Q.record()), "M3-R")
+    assert text.startswith("<|im_start|>system")
+    assert text.endswith("<|im_start|>assistant\n")
+    assert "INPUT SMILES: CCO" in text and "OBJECTIVE: improve potency" in text
+    assert r.template_version == "chemdfm-official-v1"
+    assert not r.is_stand_in
+
+
+@pytest.mark.parametrize("smi", [
+    "C[C@H](N)C(=O)O", "F/C=C/Br", "F/C=C\\Br", "[NH3+]CC([O-])=O", "c1cc[nH]c1",
+    "[13CH4]", "O=S(=O)(N)c1ccc(Cl)cc1", "CC(C)(C)OC(=O)N1CC[C@@H](O)C1",
+    "C1CC1Oc1ccc2ncccc2c1", "CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1",
+])
+def test_the_real_tokenizer_round_trips_the_chemistry_we_emit(chemdfm_tokenizer, smi):
+    """Punctuation, rings, charges, slash direction, stereochemistry, isotopes."""
+    from covalentformer_model.masking import assert_round_trip
+    assert_round_trip(chemdfm_tokenizer, smi)
+    assert_round_trip(chemdfm_tokenizer, f"<product>{smi}</product>")
+
+
+def test_the_markers_are_existing_tokens_not_new_vocabulary(chemdfm_tokenizer):
+    """No vocabulary additions, so no new embedding row has to be proven to train and reload."""
+    from covalentformer_model.tasks import TAGS
+    base = len(chemdfm_tokenizer)
+    for open_t, close_t in TAGS.values():
+        for t in (open_t, close_t):
+            ids = chemdfm_tokenizer(t, add_special_tokens=False)["input_ids"]
+            assert ids and chemdfm_tokenizer.decode(ids) == t
+            assert all(i < base for i in ids)
+
+
+@pytest.fixture(scope="module")
+def tiny_model_id():
+    """A real HF causal LM with RANDOM weights. Exercises the load path, not any chemistry."""
+    mid = "hf-internal-testing/tiny-random-gpt2"
+    try:
+        from transformers import AutoConfig
+        AutoConfig.from_pretrained(mid, local_files_only=True)
+    except Exception as exc:                                  # pragma: no cover - env dependent
+        pytest.skip(f"tiny stand-in model not cached locally: {exc}")
+    return mid
+
+
+def test_a_real_transformers_generate_call_runs_end_to_end(tiny_model_id):
+    """The load-and-generate path, on CPU, against RANDOM weights.
+
+    Its output is noise. What is being checked is that a prompt reaches ``generate``, that the
+    result comes back as a ``GenerationResult``, and that an unparseable generation becomes a
+    spent attempt rather than an exception -- the forty lines that a 14B checkpoint would
+    otherwise be the first thing to exercise.
+    """
+    from covalentformer_model.inference import PeftAdapterBackend
+    be = PeftAdapterBackend(tiny_model_id, device="cpu", local_files_only=True, is_stand_in=True)
+    # The stand-in's tokenizer ships no chat template; PromptRenderer refuses one without a
+    # template rather than letting transformers pick a default, so a ChatML template is set here
+    # DELIBERATELY. It is the stand-in's, not ChemDFM's, and nothing from this run is comparable
+    # with anything.
+    be.tokenizer.chat_template = (
+        "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n"
+        "{% endfor %}{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}")
+    r = PromptRenderer(be.tokenizer, pocket_mode="none")
+    att = decode_direct(be, Q, METHODS["M0-Y"], renderer=r, decoding=STAND_IN_DECODING,
+                        budget=2, root_seed=3, condition_id="c")
+    assert len(att) == 2
+    assert all(a.status in (ST_OK, ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES, ST_EMPTY,
+                            ST_BACKEND_ERROR) for a in att)
+    assert all(a.backend_error == "" for a in att), [a.backend_error for a in att]
+    assert be.checkpoint_for(None).endswith("+frozen")
+
+
+def test_requesting_an_unconfigured_adapter_raises_rather_than_running_frozen(tiny_model_id):
+    """A missing adapter must never run the backbone under the adapter's method id."""
+    from covalentformer_model.inference import PeftAdapterBackend
+    be = PeftAdapterBackend(tiny_model_id, device="cpu", local_files_only=True)
+    with pytest.raises(InferenceError, match="no adapter path configured"):
+        be.checkpoint_for("M1")
+
+
+def test_the_adapter_is_part_of_the_checkpoint_id(tmp_path, tiny_model_id):
+    """So the evaluator's one-checkpoint-per-method rule separates the arms by itself."""
+    from covalentformer_model.inference import PeftAdapterBackend
+    d1, d2 = tmp_path / "a1", tmp_path / "a2"
+    for d, body in ((d1, "one"), (d2, "two-different-length")):
+        d.mkdir()
+        (d / "adapter_model.safetensors").write_text(body)
+    be = PeftAdapterBackend(tiny_model_id, adapters={"M1": str(d1), "M2": str(d2)},
+                            local_files_only=True)
+    c1, c2 = be.checkpoint_for("M1"), be.checkpoint_for("M2")
+    assert c1 != c2 and c1 != be.checkpoint_for(None)
+    assert "+M1@" in c1 and "+M2@" in c2
+
+
+def test_an_attached_arm_decodes_without_a_second_loading_policy(tiny_model_id):
+    """``from_arm``: the training owner loads, this backend only decodes.
+
+    Reloading the weights under a second policy would mean the scored run and the training gates
+    ran different models under one name. Exercised here on the tiny random stand-in plus a real
+    peft adapter, so the adapter-selection path is actually executed.
+    """
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from covalentformer_model.inference import PeftAdapterBackend
+
+    tok = AutoTokenizer.from_pretrained(tiny_model_id, local_files_only=True)
+    tok.pad_token = tok.eos_token
+    tok.chat_template = (
+        "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n"
+        "{% endfor %}{% if add_generation_prompt %}<|im_start|>assistant\n{% endif %}")
+    base = AutoModelForCausalLM.from_pretrained(tiny_model_id, local_files_only=True)
+    cfg = LoraConfig(r=4, lora_alpha=8, lora_dropout=0.0, target_modules=["c_attn"],
+                     task_type="CAUSAL_LM")
+    model = get_peft_model(base, cfg, adapter_name="M1")
+    model.add_adapter("M3-M", cfg)
+    model.eval()
+
+    be = PeftAdapterBackend.from_arm(model, tok, backbone_id="tiny@stand-in", device="cpu",
+                                    adapter_checkpoints={"M1": "step0400", "M3-M": "step0400"},
+                                    is_stand_in=True)
+    assert be.attached and sorted(be._loaded) == ["M1", "M3-M"]
+    assert be.checkpoint_for("M1") == "tiny@stand-in+M1@step0400"
+    assert be.checkpoint_for(None) == "tiny@stand-in+frozen"
+    with pytest.raises(InferenceError, match="not loaded on the attached model"):
+        be.checkpoint_for("M2")
+
+    r = PromptRenderer(tok, pocket_mode="none")
+    # M1 through its adapter, M0 with every adapter disabled: both must run, neither may raise.
+    for method in ("M1", "M0-Y"):
+        att = decode_direct(be, Q, METHODS[method], renderer=r, decoding=STAND_IN_DECODING,
+                            budget=1, root_seed=4, condition_id="c")
+        assert att[0].backend_error == "", att[0].backend_error
+    assert "+frozen" in decode_direct(
+        be, Q, METHODS["M0-Y"], renderer=r, decoding=STAND_IN_DECODING, budget=1,
+        root_seed=4, condition_id="c")[0].checkpoint
+
+
+def test_the_attached_backend_refuses_an_adapter_it_does_not_hold(tiny_model_id):
+    """A silently-missing adapter would report the frozen backbone under an arm's name."""
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from covalentformer_model.inference import PeftAdapterBackend
+    tok = AutoTokenizer.from_pretrained(tiny_model_id, local_files_only=True)
+    tok.pad_token = tok.eos_token
+    tok.chat_template = "{% for m in messages %}{{ m['content'] }}{% endfor %}"
+    model = AutoModelForCausalLM.from_pretrained(tiny_model_id, local_files_only=True)
+    be = PeftAdapterBackend.from_arm(model, tok, backbone_id="tiny", device="cpu",
+                                    is_stand_in=True)
+    r = PromptRenderer(tok, pocket_mode="none")
+    # FAIL FAST, before a single attempt is spent: a missing adapter is a configuration error, not
+    # an attempt outcome, and recording 50 failures per query for a typo wastes a run. What must
+    # never happen is a scoreable attempt produced by the frozen backbone under an arm's name.
+    with pytest.raises(InferenceError, match="not loaded on the attached model"):
+        decode_direct(be, Q, METHODS["M1"], renderer=r, decoding=STAND_IN_DECODING,
+                      budget=1, root_seed=1, condition_id="c")
+    # M0 still decodes: it is SUPPOSED to be the frozen backbone.
+    att = decode_direct(be, Q, METHODS["M0-Y"], renderer=r, decoding=STAND_IN_DECODING,
+                        budget=1, root_seed=1, condition_id="c")
+    assert att[0].checkpoint.endswith("+frozen")

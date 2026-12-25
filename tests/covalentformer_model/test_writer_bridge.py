@@ -1,0 +1,461 @@
+"""The writer boundary, the accounting, the scoring replay and the multi-reference report.
+
+EVERYTHING HERE RUNS ON A DETERMINISTIC FAKE GENERATOR. It tests the parse/write/score plumbing
+and nothing else: **no number produced under a fake backend is a result about any model.** The
+backends declare ``is_stand_in = True``, which forces every manifest built from them to
+``source: fixture``, so the stamp does not rely on anyone remembering to set it.
+
+What IS tested for real is the integration with the committed evaluator -- the actual
+``PredictionStream``, the actual ``covalentformer_eval.cli.run``, the actual reference-set join.
+The import locations and the revision are asserted from a fresh process rather than trusted from
+a filename, which is what the execution order asks for.
+"""
+import json
+import os
+import subprocess
+
+import pytest
+
+from covalentformer_model.inference import (METHODS, PromptRenderer, Query, RunConfig,
+                                           SeedScriptedBackend, ST_PLAN_MALFORMED, accounting,
+                                           infer, run_method)
+from covalentformer_model.writer_bridge import (BridgeError, LOSSY_MAPPINGS_V93,
+                                                NATIVE_TO_CONTRACT_V93, attempt_to_stream_row,
+                                                merge_manifests, multi_reference_report,
+                                                prefix_stability, score, to_contract_status,
+                                                write_run)
+from covalentformer_eval.baselines.lm.decoding import STAND_IN_DECODING
+
+FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+QUERIES = os.path.join(FIXTURES, "dev_queries.jsonl")
+ORACLE = os.path.join(FIXTURES, "oracle_plans.jsonl")
+REFERENCE_MANIFEST = os.path.join(FIXTURES, "dev_reference_manifest.json")
+
+PLAN_POOL = ["<hypothesis>the back pocket is open</hypothesis><strategy>add a lipophile</strategy>",
+             "<hypothesis>pKa drives the liability</hypothesis><strategy>fluorinate</strategy>",
+             "no tags whatsoever"]
+PRODUCT_POOL = [
+    "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1</product>",
+    "<product>COc1cccc(NC(=O)c2ccc(F)cc2)c1</product>",
+    "<product>C1CC1Oc1ccc2ncccc2c1</product>",
+    "<product>CCN</product>",
+    "<product>not-a-molecule(((</product>",
+]
+POOL = {"M1": PRODUCT_POOL, "M2": [p.replace("<product>", "<hypothesis>h</hypothesis>"
+                                             "<strategy>s</strategy><product>")
+                                   for p in PRODUCT_POOL],
+        "M3-R": PLAN_POOL, "M3-M": PRODUCT_POOL}
+
+
+def _cfg(tmp_path, **kw):
+    d = dict(run_id="test-run", methods=["M1", "M3"], queries_path=QUERIES,
+             out_dir=str(tmp_path / "run"),
+             backend={"kind": "seed_scripted", "by_task": POOL},
+             decoding="stand_in", budget=10, n_plans=5, n_products=2,
+             root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+             parse_policy={"_default": "strict_tags"}, k_values=[1, 5, 10],
+             source="fixture")
+    d.update(kw)
+    return RunConfig(**d)
+
+
+# ---------------------------------------------------------------------------------------------
+# The evaluator we integrate with, verified from a fresh process
+# ---------------------------------------------------------------------------------------------
+
+def test_the_evaluator_import_locations_are_what_we_think_from_a_fresh_process():
+    """Resolved module paths and the pinned revision, printed by a SEPARATE interpreter.
+
+    The execution order says to verify actual import locations and revisions from a fresh
+    process and not to trust a filename. A module already imported in this test session could
+    have come from anywhere.
+    """
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    out = subprocess.run(
+        ["python", "-c",
+         "import covalentformer_eval.io.predictions as p, covalentformer_eval.cli as c, "
+         "covalentformer_eval.baselines.writers as w, covalentformer_eval.profiles as f;"
+         "print(p.__file__);print(c.__file__);print(w.__file__);print(f.__file__);"
+         "print(hasattr(p,'assert_one_checkpoint_per_method'));print(hasattr(c,'run'))"],
+        cwd=root, env=dict(os.environ, PYTHONPATH=os.path.join(root, "src")),
+        capture_output=True, text=True, check=True)
+    lines = out.stdout.strip().splitlines()
+    for path in lines[:4]:
+        assert os.path.abspath(path).startswith(os.path.join(root, "src", "covalentformer_eval")), (
+            f"the evaluator resolved to {path}, outside this checkout")
+    assert lines[4] == "True", "assert_one_checkpoint_per_method is not where we import it from"
+    assert lines[5] == "True"
+
+    rev = subprocess.run(["git", "cat-file", "-t",
+                          "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"],
+                         cwd=root, capture_output=True, text=True)
+    assert rev.returncode == 0 and rev.stdout.strip() == "commit", (
+        "the evaluator of record bfdbd1ad is not a commit in this repository")
+
+
+# ---------------------------------------------------------------------------------------------
+# Status mapping
+# ---------------------------------------------------------------------------------------------
+
+def test_every_native_status_we_emit_has_a_declared_mapping():
+    from covalentformer_model import inference as inf
+    emitted = {getattr(inf, n) for n in dir(inf) if n.startswith("ST_")}
+    assert emitted == set(NATIVE_TO_CONTRACT_V93), (
+        f"undeclared: {emitted - set(NATIVE_TO_CONTRACT_V93)}")
+    from covalentformer_eval.io.predictions import VALID_STATUS
+    assert set(NATIVE_TO_CONTRACT_V93.values()) <= VALID_STATUS
+
+
+def test_an_unknown_status_raises_rather_than_defaulting():
+    with pytest.raises(BridgeError, match="no declared mapping"):
+        to_contract_status("something_new")
+
+
+def test_the_lossy_mappings_say_what_they_cost():
+    assert ST_PLAN_MALFORMED in LOSSY_MAPPINGS_V93
+    to, cost = LOSSY_MAPPINGS_V93[ST_PLAN_MALFORMED]
+    assert to == "error" and "no generation call" in cost
+
+
+def test_a_structure_never_rides_on_a_non_ok_row(tmp_path):
+    """The contract treats status as authoritative; the writer must not hand it a loophole."""
+    from covalentformer_model.inference import Attempt
+    a = Attempt(query_id="Q1", method_id="M1", checkpoint="ck", condition_id="c", seed=1,
+                attempt_index=0, status="unparseable_smiles",
+                product_smiles_raw="CCO", raw_text="<product>CCO</product>")
+    row = attempt_to_stream_row(a)
+    assert row["status"] == "invalid"
+    from covalentformer_eval.baselines.writers import PredictionStream
+    s = PredictionStream("M1", "ck", "c", 1, budget=1)
+    s.add(row)
+    written = s._rows[0]
+    assert "product_smiles_raw" not in written, (
+        "a molecule rode on a row the method itself declared invalid")
+
+
+def test_an_evidence_field_on_an_attempt_is_refused(tmp_path):
+    from covalentformer_eval.baselines.writers import PredictionStream
+    from covalentformer_eval.io.predictions import PredictionContractError
+    s = PredictionStream("M1", "ck", "c", 1, budget=1)
+    with pytest.raises(PredictionContractError):
+        s.add({"query_id": "Q1", "attempt_index": 0, "status": "ok",
+               "product_smiles_raw": "CCO", "value_after": 7.2})
+
+
+# ---------------------------------------------------------------------------------------------
+# Writing a run
+# ---------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def written(tmp_path_factory):
+    tmp = tmp_path_factory.mktemp("wb")
+    return infer(_cfg(tmp)), tmp
+
+
+def test_the_run_writes_four_separate_artifacts(written):
+    res, _ = written
+    for key in ("predictions_path", "raw_log_path", "traces_path", "plans_path",
+                "accounting_path", "manifest_skeleton_path"):
+        assert os.path.exists(res[key]), key
+    assert res["n_predictions"] == 2 * 4 * 10        # 2 methods x 4 queries x K=10
+
+
+def test_the_prediction_rows_carry_no_prompts_or_raw_text(written):
+    res, _ = written
+    allowed = {"query_id", "method_id", "checkpoint", "condition_id", "seed", "attempt_index",
+               "status", "product_smiles_raw", "supplied_text_id", "generated_objective",
+               "generated_hypothesis", "generated_strategy", "tokens", "runtime"}
+    for line in open(res["predictions_path"]):
+        row = json.loads(line)
+        extra = set(row) - allowed
+        assert not extra, f"prediction row carries {extra}"
+
+
+def test_the_trace_keeps_everything_the_contract_drops(written):
+    res, _ = written
+    traces = [json.loads(l) for l in open(res["traces_path"])]
+    assert len(traces) == res["n_predictions"]
+    chain = [t for t in traces if t["method_id"] == "M3"]
+    for t in chain:
+        assert t["plan_id"] and t["plan_rng_seed"] and t["product_rng_seed"]
+        assert t["product_slot_in_plan"] is not None
+        assert t["parse_policy"] == "strict_tags"
+        assert "attempt_uid" in t
+    # The native status survives even where the contract collapsed it.
+    assert {t["status"] for t in traces} - {"ok"}, "no failures at all: this proved nothing"
+
+
+def test_the_raw_log_is_keyed_by_attempt_uid_and_holds_the_generations(written):
+    res, _ = written
+    raws = [json.loads(l) for l in open(res["raw_log_path"])]
+    assert raws and all("attempt_uid" in r and "native_status" in r for r in raws)
+    assert any(r.get("raw_text") for r in raws)
+
+
+def test_accounting_reports_every_quantity_the_order_names(written):
+    res, _ = written
+    acct = json.load(open(res["accounting_path"]))
+    required = ("attempts_scheduled", "attempts_returned", "valid_fraction", "n_parent_copies",
+                "distinct_non_parent_yield", "repeated_plan_rate", "mean_repeated_product_rate",
+                "mean_top1_frequency", "n_malformed_plans", "failed_downstream_slots",
+                "planner_product_disclosure_rate", "total_generated_tokens",
+                "plan_generated_tokens", "product_generated_tokens")
+    for m in ("M1", "M3"):
+        for k in required:
+            assert k in acct[m], f"{m} accounting is missing {k}"
+        assert acct[m]["attempts_scheduled"] == 40
+        assert acct[m]["attempts_returned"] == 40
+        assert acct[m]["attempts_missing"] == 0
+    assert acct["M3"]["shape"] == [5, 2]
+    assert acct["M3"]["n_plan_calls"] == 20
+    assert acct["M1"]["n_plan_calls"] == 0, "a direct method reported plan calls"
+
+
+def test_rates_use_the_scheduled_budget_not_what_came_back(written):
+    res, _ = written
+    acct = json.load(open(res["accounting_path"]))
+    for m in ("M1", "M3"):
+        a = acct[m]
+        n_ok_with_product = sum(
+            1 for l in open(res["traces_path"])
+            if (lambda t: t["method_id"] == m and t.get("product_smiles_raw"))(json.loads(l)))
+        assert a["valid_fraction"] == pytest.approx(
+            n_ok_with_product / a["attempts_scheduled"], abs=1e-6)
+
+
+def test_the_plan_handoff_artifacts_are_written_per_plan(written):
+    res, _ = written
+    assert res["n_plan_handoff_artifacts"] >= 1
+    files = sorted(os.listdir(res["plan_handoff_dir"]))
+    assert files and all(f.startswith("M3.") for f in files)
+    d = json.load(open(os.path.join(res["plan_handoff_dir"], files[0])))
+    for k in ("decoded_plan_raw", "parsed_hypothesis", "parsed_strategy",
+              "escaped_hypothesis", "m_prompt_serialized", "m_prompt_body"):
+        assert k in d, k
+
+
+def test_the_generation_manifest_carries_no_references(written):
+    res, _ = written
+    man = json.load(open(res["manifest_skeleton_path"]))
+    assert man["pair_rows"] == []
+    assert "references_note" in man["generation_record"]
+    assert man["generation_record"]["status_mapping"]["table"] == NATIVE_TO_CONTRACT_V93
+
+
+def test_a_stand_in_backend_forces_the_source_stamp_to_fixture(tmp_path):
+    """Declaring ``real`` over a fake generator cannot survive the writer."""
+    res = infer(_cfg(tmp_path, source="real", out_dir=str(tmp_path / "forced")))
+    assert res["source"] == "fixture" and res["source_forced_to_fixture"] is True
+    man = json.load(open(res["manifest_skeleton_path"]))
+    assert man["generation_record"]["source_forced_reason"]
+
+
+def test_a_short_stream_is_refused_rather_than_padded(tmp_path):
+    """A method that lost attempts must report as a crashed run, not a smaller one."""
+    cfg = _cfg(tmp_path, methods=["M1"], out_dir=str(tmp_path / "short"))
+    be = SeedScriptedBackend({"M1": PRODUCT_POOL})
+    r = PromptRenderer(None, pocket_mode="none")
+    from covalentformer_model.inference import load_queries
+    qs = load_queries(QUERIES)
+    run = run_method(be, qs, "M1", cfg, renderer=r, decoding=STAND_IN_DECODING)
+    run.attempts.pop()                                          # simulate a lost attempt
+    with pytest.raises(BridgeError, match="did not emit"):
+        write_run([run], qs, cfg)
+
+
+# ---------------------------------------------------------------------------------------------
+# Scoring
+# ---------------------------------------------------------------------------------------------
+
+def test_one_stored_stream_scores_at_every_prefix(written, tmp_path):
+    """T1/T2 at k=1, 5, 10 from ONE prediction file. Nothing is regenerated per K."""
+    res, _ = written
+    out = tmp_path / "scored"
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(out),
+               generation_manifest_path=res["manifest_skeleton_path"])
+    assert sc["k_values"] == [1, 5, 10]
+    assert sc["single_stream"] is True
+    assert set(sc["tables"]) >= {"T0", "T1", "T2"}
+    assert sc["all_accounted_for"] is True
+    report = json.load(open(sc["report_json"]))
+    t2 = next(t for t in report["tables"] if t["table_id"] == "T2")
+    ks = sorted({r["k"] for r in t2["rows"]})
+    assert ks == [1, 5, 10], f"T2 did not report every prefix: {ks}"
+
+
+def test_hit_at_k_is_nested_in_k(written, tmp_path):
+    """A hit at a smaller K must be a hit at every larger one, by construction."""
+    res, _ = written
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "nested"),
+               generation_manifest_path=res["manifest_skeleton_path"])
+    report = json.load(open(sc["report_json"]))
+    t2 = next(t for t in report["tables"] if t["table_id"] == "T2")
+    by_method = {}
+    for r in t2["rows"]:
+        by_method.setdefault(r["method"], {})[r["k"]] = r["hit_direct"]
+    for method, at_k in by_method.items():
+        vals = [at_k[k] for k in sorted(at_k)]
+        nums = [float(v) for v in vals if v not in (None, "--")]
+        assert nums == sorted(nums), f"{method} Hit@K is not monotone in K: {vals}"
+
+
+def test_the_shipped_real_config_matches_the_production_profile():
+    """The dev profile we hand the training owner is the one the evaluator will accept.
+
+    50 scheduled attempts with prefixes 1/10/50 for 'literature', and the chain shape multiplies
+    out to exactly the budget. Checked against the evaluator's own ``check_profile``, so a drift
+    in either place fails here rather than at the end of a GPU run.
+    """
+    from covalentformer_eval.profiles import PRODUCTION, check_profile
+    cfg = json.load(open(os.path.join(FIXTURES, "example_real_run_config.json")))
+    assert cfg["budget"] == cfg["n_plans"] * cfg["n_products"] == 50
+    assert cfg["source"] == "real"
+    got = check_profile("literature", cfg["budget"], cfg["k_values"], profile=PRODUCTION)
+    assert got["prefixes_checked"] == [1, 10, 50] and got["prefixes_pinned"] is True
+
+
+def test_the_shipped_fixture_config_runs(tmp_path):
+    """The command in the runbook, executed, not described."""
+    cfg = RunConfig.load(os.path.join(FIXTURES, "example_run_config.json"))
+    cfg.out_dir = str(tmp_path / "example")
+    res = infer(cfg)
+    assert res["n_predictions"] == 6 * 4 * 50
+    assert res["source"] == "fixture" and res["any_stand_in"] is True
+    acct = json.load(open(res["accounting_path"]))
+    assert acct["M3"]["shape"] == [5, 10]
+    assert acct["M3-M-supplied"]["supplied_reasoning_disclosure"]["n"] == 4
+    assert acct["M3-M-supplied"]["policy_disclosure"].startswith("DIAGNOSTIC")
+
+
+def test_scoring_without_a_schedule_is_refused(written, tmp_path):
+    """The denominator is what was ASKED for. It is never derived from what came back."""
+    res, _ = written
+    man = json.load(open(REFERENCE_MANIFEST))
+    man.pop("scheduled", None)
+    man.pop("schedule", None)
+    p = tmp_path / "noschedule.json"
+    p.write_text(json.dumps(man))
+    preds = tmp_path / "preds.jsonl"
+    preds.write_text(open(res["predictions_path"]).read())      # no sibling run record
+    with pytest.raises(BridgeError, match="denominator is what the run was ASKED for"):
+        score(str(preds), str(p), str(tmp_path / "out"))
+
+
+def test_a_stale_reference_manifest_is_caught_not_scored(written):
+    ref = json.load(open(REFERENCE_MANIFEST))
+    gen = json.load(open(written[0]["manifest_skeleton_path"]))
+    ref["queries"]["Q1"]["parent_smiles"] = "CCCCCCCC"
+    with pytest.raises(BridgeError, match="different queries"):
+        merge_manifests(ref, gen)
+
+
+def test_a_query_with_no_reference_set_is_a_join_failure_not_an_unavailable(written):
+    ref = json.load(open(REFERENCE_MANIFEST))
+    gen = json.load(open(written[0]["manifest_skeleton_path"]))
+    ref["queries"].pop("Q4")
+    with pytest.raises(BridgeError, match="does not declare"):
+        merge_manifests(ref, gen)
+
+
+def test_the_merge_takes_the_stricter_source_stamp(written):
+    ref = json.load(open(REFERENCE_MANIFEST))
+    gen = json.load(open(written[0]["manifest_skeleton_path"]))
+    ref["source"] = "real"
+    gen["source"] = "fixture"
+    m = merge_manifests(ref, gen)
+    assert m["source"] == "fixture" and m["profile"] == "fixture"
+    assert m["_manifest_merge"]["resolved_source"] == "fixture"
+
+
+# ---------------------------------------------------------------------------------------------
+# Multi-reference
+# ---------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def mref(written):
+    res, _ = written
+    ref = json.load(open(REFERENCE_MANIFEST))
+    gen = json.load(open(res["manifest_skeleton_path"]))
+    return multi_reference_report(res["predictions_path"], merge_manifests(ref, gen),
+                                  k_values=(1, 5, 10))
+
+
+def test_single_answer_and_ambiguous_groups_are_separate_rows(mref):
+    groups = {a["group"] for a in mref["aggregates"]}
+    assert {"single_answer", "ambiguous", "all"} <= groups
+    for a in mref["aggregates"]:
+        if a["group"] == "single_answer":
+            assert all(r["n_reference_D"] == 1 for r in mref["per_query"]
+                       if r["group"] == "single_answer")
+        if a["group"] == "ambiguous":
+            assert all(r["n_reference_D"] >= 2 for r in mref["per_query"]
+                       if r["group"] == "ambiguous")
+    # The fixture genuinely contains both, otherwise the separation proves nothing.
+    assert {r["group"] for r in mref["per_query"]} >= {"single_answer", "ambiguous"}
+
+
+def test_both_aggregations_are_reported_and_can_differ(mref):
+    rows = [a for a in mref["aggregates"] if a["group"] == "all" and a["k"] == 10]
+    assert rows
+    for a in rows:
+        assert "query_weighted_hit_D" in a and "paper_level_hit_D" in a
+        assert a["n_papers"] == 3 and a["n_queries"] == 4
+    assert any(a["query_weighted_hit_D"] != a["paper_level_hit_D"] for a in rows), (
+        "the two aggregations were identical on this fixture, so neither was exercised")
+
+
+def test_the_paper_level_interval_resamples_papers(mref):
+    rows = [a for a in mref["aggregates"]
+            if a["group"] == "all" and a.get("paper_level_hit_D_ci95")]
+    assert rows, "no clustered interval was computed"
+    for a in rows:
+        lo, hi = a["paper_level_hit_D_ci95"]
+        assert 0.0 <= lo <= hi <= 1.0
+
+
+def test_unique_entropy_and_concentration_are_reported_per_query(mref):
+    for r in mref["per_query"]:
+        for k in ("n_unique", "unique_fraction", "entropy_bits", "top1_share"):
+            assert k in r
+        if r["n_valid_non_parent"]:
+            assert r["entropy_bits"] is not None and r["top1_share"] is not None
+            assert 0.0 <= r["top1_share"] <= 1.0
+
+
+def test_no_member_of_a_reference_set_is_singled_out(mref):
+    """Recall is over the whole set; a hit is membership, not a match to one chosen answer."""
+    amb = [r for r in mref["per_query"] if r["group"] == "ambiguous" and r["hit_D"] == 1]
+    assert amb, "no ambiguous hit in the fixture, so this proved nothing"
+    for r in amb:
+        assert r["recall_D"] <= 1.0
+        assert r["recall_D"] == pytest.approx(round(r["recall_D"], 6))
+        assert r["n_reference_D"] >= 2
+
+
+# ---------------------------------------------------------------------------------------------
+# Prefix stability over the written streams
+# ---------------------------------------------------------------------------------------------
+
+def test_prefix_stability_holds_for_the_direct_arm_over_written_streams(tmp_path):
+    a = infer(_cfg(tmp_path, methods=["M1"], budget=10, n_plans=5, n_products=2,
+                   out_dir=str(tmp_path / "k10")))
+    b = infer(_cfg(tmp_path, methods=["M1"], budget=4, n_plans=2, n_products=2,
+                   out_dir=str(tmp_path / "k4")))
+    rows_a = [json.loads(l) for l in open(a["predictions_path"]) if '"Q1"' in l]
+    rows_b = [json.loads(l) for l in open(b["predictions_path"]) if '"Q1"' in l]
+    st = prefix_stability(rows_a, rows_b, 4)
+    assert st["stable"] is True, st
+
+
+def test_prefix_stability_fails_loudly_when_n_plans_changes(tmp_path):
+    """The honest negative, over actual written streams rather than in the abstract."""
+    a = infer(_cfg(tmp_path, methods=["M3"], budget=10, n_plans=5, n_products=2,
+                   out_dir=str(tmp_path / "c52")))
+    b = infer(_cfg(tmp_path, methods=["M3"], budget=10, n_plans=2, n_products=5,
+                   out_dir=str(tmp_path / "c25")))
+    rows_a = [json.loads(l) for l in open(a["predictions_path"]) if '"Q1"' in l]
+    rows_b = [json.loads(l) for l in open(b["predictions_path"]) if '"Q1"' in l]
+    st = prefix_stability(rows_a, rows_b, 4)
+    assert st["stable"] is False, (
+        "two chain shapes with different n_plans produced the same prefix; either the slot map "
+        "or the seed derivation is not doing what the comment says")

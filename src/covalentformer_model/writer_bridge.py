@@ -1,0 +1,628 @@
+"""The boundary between our decoders and the frozen evaluator of record.
+
+WHICH ROUTE WAS TAKEN, as the execution order asks. Not a reimplementation: our attempts are
+converted into the EXISTING baseline prediction contract through
+``covalentformer_eval.baselines.writers.PredictionStream``, which is the same object every rule
+baseline and every language-model baseline writes through. Nothing about the contract, the
+reconciliation or the scoring is re-expressed here.
+
+The thin conversion that *is* ours is one table. ``PredictionStream`` translates a native status
+into the contract's six words through ``NATIVE_TO_CONTRACT``, which knows the rule baselines'
+vocabulary and raises on anything else -- correctly, since defaulting an unrecognised failure into
+a familiar-looking one is how a crash becomes a miss. Our decoders emit statuses that table has
+never seen (``plan_malformed``, ``unparseable_smiles``, ``backend_error``), so
+``NATIVE_TO_CONTRACT_V93`` below declares each mapping and what it costs, and the native status
+survives in the trace log and in the accounting. The evaluator's own file is untouched; the
+coordinator has been asked whether the table belongs upstream.
+
+THREE ARTIFACTS, THREE PURPOSES, NEVER ONE FILE.
+
+``predictions.jsonl``
+    The contract. Six required fields, ordered slots, no evidence, no free text beyond the three
+    optional generated-field columns the contract itself declares. This is what gets scored.
+``raw_log.jsonl``
+    ``PredictionStream``'s own raw log, keyed by ``attempt_uid``: prompts, generations, parse
+    reasons. Separate because a quote or a measured value reaching the scorer by riding on a
+    prediction is the exact accident the contract forbids.
+``traces.jsonl``
+    OURS, and lossless. Every field of every ``Attempt``: plan ids, both RNG seeds, the slot's
+    position within its plan, the parse policy, the raw text. The contract and the raw log each
+    drop fields they have no column for; this one drops nothing, so a run can be audited and
+    replayed from it alone.
+
+MULTI-REFERENCE SCORING. ``multi_reference_report`` scores against reference SETS and never
+against one chosen member. The shortest product is not the answer, the most-reported product is
+not the answer, and a query with four published analogues is a different measurement from a query
+with one -- so single-answer and ambiguous groups are reported SEPARATELY and never pooled.
+Aggregates come both query-weighted and paper-level, with papers as the resampling cluster and a
+query's generations held together.
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+from collections import Counter
+from dataclasses import asdict
+from typing import Any, Dict, List, Optional, Sequence, Tuple
+
+from .inference import (Attempt, GenerationRun, Query, RunConfig, ST_BACKEND_ERROR, ST_EMPTY,
+                        ST_OK, ST_PLAN_MALFORMED, ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES,
+                        accounting)
+
+
+class BridgeError(RuntimeError):
+    pass
+
+
+#: Our native statuses -> the prediction contract's six words, with what each mapping loses.
+#:
+#: ``plan_malformed`` -> ``error`` is the one that matters. The slot was scheduled, no generation
+#: call was made, and nothing was emitted, because the PLAN that owned the slot did not parse.
+#: The contract has no word for "the first stage failed, so this slot of the second stage is
+#: spent": ``empty`` would read as a generator that produced nothing, and ``invalid`` as one that
+#: produced unusable text. Neither happened. ``error`` is the closest honest word and the native
+#: status is preserved in the trace and counted on its own line in the accounting
+#: (``failed_downstream_slots``), which is where a reader must look.
+NATIVE_TO_CONTRACT_V93: Dict[str, str] = {
+    ST_OK: "ok",
+    ST_UNPARSEABLE_OUTPUT: "invalid",
+    ST_UNPARSEABLE_SMILES: "invalid",
+    ST_PLAN_MALFORMED: "error",
+    ST_BACKEND_ERROR: "error",
+    ST_EMPTY: "empty",
+}
+
+LOSSY_MAPPINGS_V93: Dict[str, Tuple[str, str]] = {
+    ST_PLAN_MALFORMED: (
+        "error",
+        "the plan assigned to this slot did not parse, so no generation call was made and the "
+        "slot is spent. The contract cannot distinguish this from a generator that failed; see "
+        "failed_downstream_slots in the accounting."),
+    ST_UNPARSEABLE_SMILES: (
+        "invalid",
+        "the tag contract was satisfied and the product string is not an acceptable molecule. "
+        "Merged with a malformed completion under 'invalid'; the two are separate lines in "
+        "by_native_status."),
+    ST_UNPARSEABLE_OUTPUT: (
+        "invalid",
+        "the completion did not match the tag contract. Format compliance is part of what is "
+        "measured, so the attempt is spent rather than reparsed."),
+}
+
+
+def to_contract_status(native: str) -> str:
+    try:
+        return NATIVE_TO_CONTRACT_V93[native]
+    except KeyError:
+        raise BridgeError(
+            f"native status {native!r} has no declared mapping into the prediction contract. Add "
+            "it to NATIVE_TO_CONTRACT_V93 deliberately with its information loss written down; "
+            "defaulting it would turn an unrecognised failure into a familiar-looking one."
+        ) from None
+
+
+# ---------------------------------------------------------------------------------------------
+# Conversion
+# ---------------------------------------------------------------------------------------------
+
+def attempt_to_stream_row(a: Attempt) -> dict:
+    """One attempt as ``PredictionStream.add`` wants it: contract fields plus raw diagnostics.
+
+    ``product_smiles_raw`` is the model's bytes. The canonical form is a counting convenience and
+    stays in the trace: writing it on the prediction row would mean the scorer re-canonicalising
+    something already canonicalised by a second implementation, which is how two definitions of
+    molecular identity enter one result.
+    """
+    row: Dict[str, Any] = {
+        "query_id": a.query_id,
+        "method_id": a.method_id,
+        "checkpoint": a.checkpoint,
+        "condition_id": a.condition_id,
+        "seed": int(a.seed),
+        "attempt_index": int(a.attempt_index),
+        "status": to_contract_status(a.status),
+        # Raw diagnostics -- PredictionStream routes these to the raw log, never to the row.
+        "raw_text": a.raw_text or None,
+        "prompt": a.prompt or None,
+        "parse_reason": a.parse_reason,
+        "is_parent_copy": a.is_parent_copy or None,
+        "note": a.note or None,
+        "backend_error": a.backend_error or None,
+    }
+    if a.product_smiles_raw:
+        row["product_smiles_raw"] = a.product_smiles_raw
+    if a.generated_hypothesis:
+        row["generated_hypothesis"] = a.generated_hypothesis
+    if a.generated_strategy:
+        row["generated_strategy"] = a.generated_strategy
+    if a.tokens:
+        row["tokens"] = int(a.tokens)
+    if a.runtime:
+        row["runtime"] = float(a.runtime)
+    return {k: v for k, v in row.items() if v is not None}
+
+
+def to_stream(run: GenerationRun, n_queries: int):
+    """One ``PredictionStream`` per (method, condition, seed), filled and complete."""
+    from covalentformer_eval.baselines.writers import PredictionStream
+
+    s = PredictionStream(run.method_id, run.checkpoint, run.condition_id, run.root_seed,
+                         budget=run.budget, is_stand_in=run.is_stand_in,
+                         policy_disclosure=run.policy_disclosure or "")
+    for a in run.attempts:
+        s.add(attempt_to_stream_row(a))
+    return s
+
+
+# ---------------------------------------------------------------------------------------------
+# Writing a run
+# ---------------------------------------------------------------------------------------------
+
+def _queries_block(queries: Sequence[Query], cfg: RunConfig) -> Dict[str, dict]:
+    """The manifest's ``queries`` block: identity and grouping only, never a reference."""
+    out: Dict[str, dict] = {}
+    for q in queries:
+        out[q.query_id] = {
+            "parent_smiles": q.parent_smiles,
+            "paper_id": q.paper_id,
+            "episode_uid": q.episode_uid,
+            "target_id": q.target_id,
+            "split": q.split,
+            "mode": q.mode,
+            "condition_id": cfg.condition_id,
+        }
+    return out
+
+
+def write_run(runs: Sequence[GenerationRun], queries: Sequence[Query], cfg: RunConfig) -> dict:
+    """Write predictions, raw log, traces, plans, accounting and the run record.
+
+    The scoring manifest is written as a SKELETON: queries, schedule, budget and prefix grid, with
+    an empty ``pair_rows``. References are the data owner's to supply and are merged in at score
+    time; shipping a half-filled reference block from the generator is how a reference set
+    acquires a member nobody reviewed.
+    """
+    from covalentformer_eval.baselines.writers import build_manifest, write_streams
+
+    os.makedirs(cfg.out_dir, exist_ok=True)
+    nq = len(queries)
+    streams = [to_stream(r, nq) for r in runs]
+    for s in streams:
+        miss = s.missing()
+        if miss:
+            raise BridgeError(
+                f"method {s.method_id} did not emit {sum(len(v) for v in miss.values())} "
+                f"scheduled attempts, e.g. {list(miss.items())[:2]}. Every scheduled attempt must "
+                "carry an explicit status; a short stream silently shrinks the denominator.")
+
+    pred_path = os.path.join(cfg.out_dir, "predictions.jsonl")
+    raw_path = os.path.join(cfg.out_dir, "raw_log.jsonl")
+    wrote = write_streams(streams, pred_path, raw_path)
+
+    # The lossless trace. Nothing is dropped and nothing is summarised.
+    trace_path = os.path.join(cfg.out_dir, "traces.jsonl")
+    with open(trace_path, "w") as fh:
+        for r in runs:
+            for a in r.attempts:
+                fh.write(json.dumps(a.as_trace(), sort_keys=True, default=str) + "\n")
+
+    plans_path = os.path.join(cfg.out_dir, "plans.jsonl")
+    with open(plans_path, "w") as fh:
+        for r in runs:
+            for p in r.plans:
+                d = asdict(p)
+                d["method_id"] = r.method_id
+                fh.write(json.dumps(d, sort_keys=True, default=str) + "\n")
+
+    accts = {r.method_id: accounting(r, n_queries=nq) for r in runs}
+    acct_path = os.path.join(cfg.out_dir, "accounting.json")
+    with open(acct_path, "w") as fh:
+        json.dump(accts, fh, indent=2, sort_keys=True, default=str)
+
+    # Plan-handoff artifacts: for every plan the chain actually used, the decoded string, its
+    # parsed representation and the exact serialized generator input, as SEPARATE files.
+    handoff_dir = os.path.join(cfg.out_dir, "plan_handoff")
+    n_handoff = 0
+    for r in runs:
+        m_in = r.extras.get("m_inputs") or {}
+        if not m_in:
+            continue
+        os.makedirs(handoff_dir, exist_ok=True)
+        for plan_id, d in sorted(m_in.items()):
+            safe = plan_id.replace("/", "_").replace("#", "__")
+            with open(os.path.join(handoff_dir, f"{r.method_id}.{safe}.json"), "w") as fh:
+                json.dump(d, fh, indent=2, sort_keys=True)
+            n_handoff += 1
+
+    source = cfg.source
+    manifest = build_manifest(
+        streams, _queries_block(queries, cfg), budget=cfg.budget, source=source,
+        pair_rows=[], primary_condition=cfg.condition_id,
+        method_specs={r.method_id: {
+            "checkpoint": r.checkpoint, "shape": list(r.shape) if r.shape else None,
+            "parse_policy": r.parse_policy, "template_version": r.template_version,
+            "decoding_fingerprint": r.decoding_fingerprint,
+            "decoding_source": r.decoding_source, "pocket_mode": r.pocket_mode,
+            "policy_disclosure": r.policy_disclosure or None,
+        } for r in runs})
+    manifest["k_values"] = list(cfg.k_values)
+    manifest["profile"] = "production" if manifest["source"] == "real" else "fixture"
+    manifest["reference_episode_key"] = "episode_uid"
+    manifest["generation_record"]["run_id"] = cfg.run_id
+    manifest["generation_record"]["config"] = cfg.as_dict()
+    manifest["generation_record"]["accounting"] = accts
+    manifest["generation_record"]["status_mapping"] = {
+        "table": dict(NATIVE_TO_CONTRACT_V93),
+        "lossy": {k: {"to": v[0], "cost": v[1]} for k, v in LOSSY_MAPPINGS_V93.items()},
+    }
+    manifest["generation_record"]["references_note"] = (
+        "pair_rows is EMPTY by design. The generator does not supply its own references; they "
+        "are merged at score time from the data owner's manifest.")
+    man_path = os.path.join(cfg.out_dir, "manifest_skeleton.json")
+    with open(man_path, "w") as fh:
+        json.dump(manifest, fh, indent=2, sort_keys=True, default=str)
+
+    return {
+        "run_id": cfg.run_id,
+        "out_dir": cfg.out_dir,
+        "predictions_path": pred_path,
+        "raw_log_path": raw_path,
+        "traces_path": trace_path,
+        "plans_path": plans_path,
+        "accounting_path": acct_path,
+        "manifest_skeleton_path": man_path,
+        "plan_handoff_dir": handoff_dir if n_handoff else None,
+        "n_plan_handoff_artifacts": n_handoff,
+        "n_predictions": wrote["n_rows"],
+        "methods": [r.method_id for r in runs],
+        "source": manifest["source"],
+        "any_stand_in": bool(wrote.get("any_stand_in")),
+        "source_forced_to_fixture": manifest["generation_record"]["source_forced_to_fixture"],
+    }
+
+
+# ---------------------------------------------------------------------------------------------
+# Multi-reference evaluation
+# ---------------------------------------------------------------------------------------------
+
+def _reference_sets(manifest: dict):
+    """The same join the scoring CLI performs, with the manifest's own keys."""
+    from covalentformer_eval.references.build import build_reference_sets, reference_query_id
+    from covalentformer_eval.molkey import mol_key
+
+    paper_key = manifest.get("reference_paper_key", "paper_id")
+    goal_key = manifest.get("reference_goal_key")
+    episode_key = manifest.get("reference_episode_key")
+    target_key = manifest.get("reference_target_key")
+    refs = build_reference_sets(
+        manifest.get("pair_rows") or [],
+        series_members=manifest.get("series_members"),
+        paper_products=manifest.get("paper_products"),
+        goal_key=goal_key, paper_key=paper_key, episode_key=episode_key,
+        target_key=target_key,
+        allow_merge=tuple(manifest.get("allow_reference_merge") or ()),
+        merge_papers=bool(manifest.get("merge_reference_papers", False)))
+    by_query: Dict[str, object] = {}
+    for qid, qmeta in (manifest.get("queries") or {}).items():
+        key = reference_query_id(
+            mol_key(qmeta["parent_smiles"]).key,
+            qmeta.get(goal_key) if goal_key else None,
+            qmeta.get(paper_key) if paper_key else None,
+            qmeta.get(episode_key) if episode_key else None,
+            qmeta.get(target_key) if target_key else None)
+        by_query[qid] = refs.get(key)
+    return by_query
+
+
+def _entropy(keys: Sequence[str]) -> Optional[float]:
+    """Shannon entropy in bits of the empirical distribution over generated molecules."""
+    if not keys:
+        return None
+    c = Counter(keys)
+    n = len(keys)
+    return round(-sum((v / n) * math.log2(v / n) for v in c.values()), 6)
+
+
+SINGLE_ANSWER = "single_answer"
+AMBIGUOUS = "ambiguous"
+NO_REFERENCE = "no_reference"
+
+
+def multi_reference_report(predictions_path: str, manifest: dict,
+                           k_values: Sequence[int] = (1, 10, 50)) -> dict:
+    """Score a stored stream against reference SETS, at every K, from the ONE stream.
+
+    Reported per query and then aggregated two ways:
+
+    * **query-weighted** -- the plain mean over queries, which a paper with twelve design
+      episodes dominates;
+    * **paper-level** -- the mean of per-paper means, with papers as the resampling cluster for
+      the confidence interval, and every one of a query's generations kept together inside its
+      paper. Both are given because they answer different questions and neither is the default.
+
+    Single-answer queries (|D| = 1) and ambiguous ones (|D| >= 2) are REPORTED SEPARATELY. A
+    model's recovery rate on a query with one published analogue and on a query with six are not
+    the same measurement, and pooling them lets the easy group carry the hard one. No member of a
+    reference set is ever singled out as the answer: there is no "shortest product" and no "most
+    successful product" anywhere in this function.
+    """
+    from covalentformer_eval.io.predictions import attempts_for_query, load_predictions
+    from covalentformer_eval.molkey import accept_generated, mol_key
+    from covalentformer_eval.stats.paired import clustered_bootstrap_ci, macro_by_cluster
+
+    preds = load_predictions(predictions_path)
+    queries = manifest.get("queries") or {}
+    refs = _reference_sets(manifest)
+    methods = sorted({p.method_id for p in preds})
+    conditions = sorted({p.condition_id for p in preds})
+
+    rows: List[dict] = []
+    for method in methods:
+        for cond in conditions:
+            seeds = sorted({p.seed for p in preds
+                            if p.method_id == method and p.condition_id == cond})
+            for seed in seeds:
+                sel = [p for p in preds if p.seed == seed]
+                for qid, qmeta in sorted(queries.items()):
+                    attempts = attempts_for_query(sel, qid, method, condition_id=cond)
+                    if not attempts and not any(
+                            p.query_id == qid and p.method_id == method
+                            and p.condition_id == cond and p.seed == seed for p in preds):
+                        continue
+                    rs = refs.get(qid)
+                    D = set(rs.D) if rs is not None else set()
+                    group = (NO_REFERENCE if not D
+                             else SINGLE_ANSWER if len(D) == 1 else AMBIGUOUS)
+                    parent_key = mol_key(qmeta["parent_smiles"]).key
+                    for k in sorted({int(v) for v in k_values}):
+                        pre = attempts[:k]
+                        keys = []
+                        for s in pre:
+                            mk = accept_generated(s or "")
+                            if mk.ok and mk.key != parent_key:
+                                keys.append(mk.key)
+                        uniq = sorted(set(keys))
+                        c = Counter(keys)
+                        inter = set(uniq) & D
+                        rows.append({
+                            "query_id": qid, "method": method, "condition": cond, "seed": seed,
+                            "paper_id": qmeta.get("paper_id") or qid,
+                            "k": k, "group": group,
+                            "n_reference_D": len(D),
+                            "n_attempts": k,
+                            "n_valid_non_parent": len(keys),
+                            "n_unique": len(uniq),
+                            "unique_fraction": round(len(uniq) / k, 6) if k else None,
+                            "entropy_bits": _entropy(keys),
+                            "max_entropy_bits": (round(math.log2(len(uniq)), 6)
+                                                 if len(uniq) > 1 else (0.0 if uniq else None)),
+                            "top1_share": (round(max(c.values()) / len(keys), 6)
+                                           if keys else None),
+                            "hit_D": (None if not D else int(bool(inter))),
+                            "recall_D": (None if not D else round(len(inter) / len(D), 6)),
+                        })
+
+    out: Dict[str, Any] = {"per_query": rows, "methods": methods,
+                           "k_values": sorted({int(v) for v in k_values}), "aggregates": []}
+    cluster_of = {qid: (m.get("paper_id") or qid) for qid, m in queries.items()}
+    for method in methods:
+        for cond in conditions:
+            for k in out["k_values"]:
+                for group in (SINGLE_ANSWER, AMBIGUOUS, NO_REFERENCE, "all"):
+                    sel = [r for r in rows
+                           if r["method"] == method and r["condition"] == cond and r["k"] == k
+                           and (group == "all" or r["group"] == group)]
+                    if not sel:
+                        continue
+                    per_q_hit = {r["query_id"]: r["hit_D"] for r in sel
+                                 if r["hit_D"] is not None}
+                    agg: Dict[str, Any] = {
+                        "method": method, "condition": cond, "k": k, "group": group,
+                        "n_queries": len({r["query_id"] for r in sel}),
+                        "n_papers": len({r["paper_id"] for r in sel}),
+                        "query_weighted_hit_D": _mean([r["hit_D"] for r in sel]),
+                        "query_weighted_recall_D": _mean([r["recall_D"] for r in sel]),
+                        "mean_unique": _mean([r["n_unique"] for r in sel]),
+                        "mean_unique_fraction": _mean([r["unique_fraction"] for r in sel]),
+                        "mean_entropy_bits": _mean([r["entropy_bits"] for r in sel]),
+                        "mean_top1_share": _mean([r["top1_share"] for r in sel]),
+                        "paper_level_hit_D": None,
+                        "paper_level_hit_D_ci95": None,
+                    }
+                    if per_q_hit:
+                        sub_cluster = {q: cluster_of[q] for q in per_q_hit}
+                        by_paper = macro_by_cluster(per_q_hit, sub_cluster)
+                        vals = [v for v in by_paper.values() if v is not None]
+                        agg["paper_level_hit_D"] = _mean(vals)
+                        if len(by_paper) >= 2:
+                            try:
+                                lo, hi = clustered_bootstrap_ci(
+                                    {q: float(v) for q, v in per_q_hit.items()}, sub_cluster)
+                                agg["paper_level_hit_D_ci95"] = [round(lo, 6), round(hi, 6)]
+                            except Exception as exc:      # reported, never silently dropped
+                                agg["paper_level_hit_D_ci95_error"] = str(exc)
+                    out["aggregates"].append(agg)
+
+    out["group_definitions"] = {
+        SINGLE_ANSWER: "|D| == 1: exactly one published directed product for this design problem",
+        AMBIGUOUS: "|D| >= 2: several published products, all of them right answers",
+        NO_REFERENCE: "|D| == 0: no reference set; hit and recall are UNAVAILABLE, not zero",
+    }
+    out["note"] = (
+        "Scored against reference SETS. No member is singled out as the answer -- not the "
+        "shortest, not the most-reported, not the most successful. Single-answer and ambiguous "
+        "groups are separate rows and are never pooled. Paper-level aggregates resample PAPERS, "
+        "keeping each query's generations together.")
+    return out
+
+
+def _mean(vals):
+    vals = [v for v in vals if v is not None]
+    return round(sum(vals) / len(vals), 6) if vals else None
+
+
+# ---------------------------------------------------------------------------------------------
+# Scoring
+# ---------------------------------------------------------------------------------------------
+
+#: Blocks the GENERATION manifest owns. The reference manifest never supplies a schedule: the
+#: denominator is what the run was asked for, and the reference owner does not know that.
+#: ``k_values`` is here and not with the references: the prefix grid is a property of the stream
+#: that was generated, and a prefix larger than the budget is a metric labelled at a budget the
+#: run never had. The reference manifest may carry a default for the case where no run record
+#: exists, and the run record overrides it.
+_GENERATION_BLOCKS = ("budget", "k_values", "scheduled", "schedule", "primary_condition",
+                      "generation_record", "unsupported")
+#: Blocks the REFERENCE manifest owns. The generator never supplies its own references.
+_REFERENCE_BLOCKS = ("pair_rows", "series_members", "paper_products", "training_keys",
+                     "reference_paper_key", "reference_goal_key", "reference_episode_key",
+                     "reference_target_key", "merge_reference_papers", "allow_reference_merge",
+                     "case_scores", "programmes", "mol1", "pocket_panel")
+
+
+def merge_manifests(reference: dict, generation: dict) -> dict:
+    """Join the reference owner's manifest with the generator's run record.
+
+    Two different people own the two halves and neither may write the other's. The generator
+    knows what was SCHEDULED -- which is the denominator, and the reference owner has no way to
+    know it. The reference owner knows what the right answers ARE -- and the generator must never
+    be able to write one, or a reference set acquires a member that nobody reviewed.
+
+    ``source`` and ``profile`` take the STRICTER of the two. A stand-in backend forces the
+    generation side to ``fixture``, and a reference manifest claiming ``real`` cannot talk it back
+    up: a report whose tables look identical either way needs the conservative stamp.
+    """
+    out = dict(reference)
+    for k in _GENERATION_BLOCKS:
+        if k in generation:
+            out[k] = generation[k]
+    for k in _REFERENCE_BLOCKS:
+        if k in reference:
+            out[k] = reference[k]
+
+    rq = reference.get("queries") or {}
+    gq = generation.get("queries") or {}
+    disagree = []
+    for q in sorted(set(rq) & set(gq)):
+        for fld in ("parent_smiles", "paper_id", "episode_uid", "target_id"):
+            a, b = rq[q].get(fld), gq[q].get(fld)
+            if a is not None and b is not None and a != b:
+                disagree.append(f"{q}.{fld}: reference {a!r} vs generation {b!r}")
+    if disagree:
+        raise BridgeError(
+            "the reference manifest and the generation run record describe different queries:\n  - "
+            + "\n  - ".join(disagree[:8])
+            + "\nOne of the two is stale. Scoring would attach one run's attempts to another "
+              "problem's answers.")
+    only_gen = sorted(set(gq) - set(rq))
+    if only_gen:
+        raise BridgeError(
+            f"the run produced attempts for quer(ies) {only_gen[:5]} that the reference manifest "
+            "does not declare. They have no reference set, so they would score as 'unavailable' "
+            "rather than as the join failure this is.")
+    merged_q = {q: dict(gq.get(q, {}), **{k: v for k, v in rq[q].items() if v is not None})
+                for q in rq}
+    out["queries"] = merged_q
+
+    src = "fixture" if "fixture" in (reference.get("source"), generation.get("source")) \
+        else generation.get("source") or reference.get("source") or "fixture"
+    out["source"] = src
+    out["profile"] = "production" if src == "real" else "fixture"
+    out["_manifest_merge"] = {
+        "reference_source": reference.get("source"),
+        "generation_source": generation.get("source"),
+        "resolved_source": src,
+        "note": ("source is the STRICTER of the two. A stand-in backend forces the generation "
+                 "side to fixture and a reference manifest cannot raise it back to real."),
+    }
+    return out
+
+
+def score(predictions_path: str, manifest_path: str, out_dir: str,
+          k_values: Optional[Sequence[int]] = None,
+          generation_manifest_path: Optional[str] = None) -> dict:
+    """Produce the T1/T2 report at every prefix FROM A SINGLE STORED STREAM.
+
+    One generation run, one prediction file, three cuts. ``covalentformer_eval.cli.run`` already
+    rescores the same stream at each declared K -- ``AttemptStream.prefix(k)`` does the cutting
+    and nothing is generated for a prefix -- so Hit@K is nested in K by construction. This entry
+    point supplies the prefix grid and the multi-reference companion report; it does not
+    reimplement any part of the scoring.
+    """
+    from covalentformer_eval.cli import run as eval_run
+
+    with open(manifest_path) as fh:
+        manifest = json.load(fh)
+    gen_path = generation_manifest_path
+    if gen_path is None:
+        cand = os.path.join(os.path.dirname(os.path.abspath(predictions_path)),
+                            "manifest_skeleton.json")
+        gen_path = cand if os.path.exists(cand) else None
+    if gen_path:
+        with open(gen_path) as fh:
+            manifest = merge_manifests(manifest, json.load(fh))
+    elif not manifest.get("scheduled") and not manifest.get("schedule"):
+        raise BridgeError(
+            "no schedule: the manifest declares neither 'scheduled' nor 'schedule', and no "
+            "generation run record was found beside the predictions. The denominator is what the "
+            "run was ASKED for; deriving it from what came back flatters whichever method "
+            "returned least. Pass --generation-manifest.")
+    if k_values:
+        manifest["k_values"] = sorted({int(k) for k in k_values})
+    ks = sorted({int(k) for k in (manifest.get("k_values") or [manifest.get("budget")])})
+
+    os.makedirs(out_dir, exist_ok=True)
+    eff_path = os.path.join(out_dir, "manifest_effective.json")
+    with open(eff_path, "w") as fh:
+        json.dump(manifest, fh, indent=2, sort_keys=True, default=str)
+
+    res = eval_run(predictions_path, eff_path, out_dir)
+
+    mref = multi_reference_report(predictions_path, manifest, k_values=ks)
+    mref_path = os.path.join(out_dir, "multi_reference.json")
+    with open(mref_path, "w") as fh:
+        json.dump(mref, fh, indent=2, sort_keys=True, default=str)
+
+    res["generation_manifest_path"] = gen_path
+    res["multi_reference_path"] = mref_path
+    res["k_values"] = ks
+    res["manifest_effective_path"] = eff_path
+    res["single_stream"] = True
+    res["single_stream_note"] = (
+        f"Every prefix in {ks} is a cut of the ONE stored stream at {predictions_path}; no "
+        "attempt was generated per K.")
+    return res
+
+
+# ---------------------------------------------------------------------------------------------
+# Prefix stability
+# ---------------------------------------------------------------------------------------------
+
+def prefix_stability(stream_a: Sequence[dict], stream_b: Sequence[dict], k: int) -> dict:
+    """Is the first ``k`` of ``stream_a`` exactly what ``stream_b`` produced?
+
+    Compares the ordered product strings of two prediction streams for the same query, method and
+    seed. Used to demonstrate that prefix(10) of a K=50 run equals a K=10 run, and -- for the M3
+    chain across a change of ``n_plans`` -- that it does NOT, which is a fact to report rather
+    than a defect to hide.
+    """
+    def ordered(rows):
+        by = {}
+        for r in rows:
+            by[int(r["attempt_index"])] = (r.get("product_smiles_raw") or ""
+                                           if r["status"] == "ok" else "")
+        return [by.get(i, "") for i in range(max(by) + 1)] if by else []
+
+    a, b = ordered(stream_a), ordered(stream_b)
+    pa, pb = a[:k], b[:k]
+    first_diff = next((i for i, (x, y) in enumerate(zip(pa, pb)) if x != y), None)
+    if first_diff is None and len(pa) != len(pb):
+        first_diff = min(len(pa), len(pb))
+    return {
+        "k": k,
+        "n_a": len(a), "n_b": len(b),
+        "stable": bool(pa == pb and len(pa) == k and len(pb) == k),
+        "first_divergence_index": first_diff,
+        "prefix_a": pa, "prefix_b": pb,
+    }

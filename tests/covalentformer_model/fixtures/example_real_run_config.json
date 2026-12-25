@@ -1,0 +1,30 @@
+{
+  "run_id": "REPLACE-ME-dev-01",
+  "methods": ["M0-Y", "M1", "M2", "M3"],
+  "queries_path": "REPLACE/WITH/dev_queries.jsonl",
+  "out_dir": "REPLACE/WITH/output_dir",
+  "backend": {
+    "kind": "peft",
+    "model_id": "/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B",
+    "revision": "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef",
+    "device": "cuda",
+    "dtype": "bfloat16",
+    "local_files_only": true
+  },
+  "adapters": {
+    "M1": "REPLACE/WITH/adapter_M1",
+    "M2": "REPLACE/WITH/adapter_M2",
+    "M3-R": "REPLACE/WITH/adapter_M3R",
+    "M3-M": "REPLACE/WITH/adapter_M3M"
+  },
+  "decoding": "chemdfm_base",
+  "budget": 50,
+  "n_plans": 5,
+  "n_products": 10,
+  "root_seed": 20261222,
+  "condition_id": "p0_none",
+  "pocket_mode": "none",
+  "parse_policy": {"_default": "strict_tags", "M0-Y": "tags_anywhere"},
+  "k_values": [1, 10, 50],
+  "source": "real"
+}

@@ -1,0 +1,72 @@
+{
+  "_warning": "FIXTURE BACKEND (SeedScriptedBackend). This file is evidence about SLOT AND SEED ALLOCATION ONLY. It says nothing about any model's generations.",
+  "chain_changed_n_plans": {
+    "assert_prefix_compatible_refused_with": "chain prefix: shapes 5x10 and 10x10 differ in the NUMBER OF PLANS, so slot 5 belongs to a different plan in each. prefix(50) of one is not the other run. Hold n_plans fixed across the budgets you intend to compare, or report them as separate runs.",
+    "claim": "NOT STABLE, and said so rather than papered over. The default profile moves from 5 plans at K=50 to 10 plans at K=100; slot i belongs to plan i%n_plans, so the first 50 attempts of a 10x10 run are not a 5x10 run.",
+    "plan_order_first_10_shape_10x10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "plan_order_first_10_shape_5x10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "prefix_50_plan_order_equal": false,
+    "prefix_50_products_equal": false,
+    "shape_a": [
+      5,
+      10
+    ],
+    "shape_b": [
+      10,
+      10
+    ]
+  },
+  "chain_same_n_plans": {
+    "claim": "5x10 truncated at 10 IS 5x2. Product seed is keyed to (plan_index, product_index), so changing n_products cannot move an earlier slot.",
+    "plan_order_first_10": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "prefix_10_plan_order_equal": true,
+    "prefix_10_products_equal": true,
+    "shape_a": [
+      5,
+      10
+    ],
+    "shape_b": [
+      5,
+      2
+    ]
+  },
+  "direct_methods": {
+    "claim": "prefix(n) of a K-attempt stream IS the n-attempt run; one call per attempt, no num_return_sequences, seed derived from (root, query, attempt_index).",
+    "n_distinct_strings_in_K50": 5,
+    "prefix_10_of_K50_equals_K10": true,
+    "prefix_1_of_K50_equals_K1": true
+  }
+}

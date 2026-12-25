@@ -1,0 +1,388 @@
+"""Strict parsing of a generated completion into fields, and nothing else.
+
+ONE JOB. Turn ``<hypothesis>H</hypothesis><strategy>S</strategy><product>Y</product>`` into
+fields, or into an honest failure. There is no recovery tier, no scan-the-text-for-a-SMILES
+fallback and no second chance: **a malformed output is a FAILED ATTEMPT**, recorded as such with
+a reason, and the raw generation is retained losslessly beside it.
+
+WHY NO FALLBACK TIERS HERE, when ``covalentformer_eval.baselines.lm.parsing`` has three. That
+module parses baselines we did not train, which were never asked for this format and whose
+chemistry should not be scored as a formatting failure. These models are OURS and the format is
+supervised: emitting it is part of what the adapter learned, so a tiered rescue would measure the
+parser's generosity instead of the training. The one knob is ``PARSE_POLICY``, declared per run
+and written into the accounting, so a reader always knows which rule produced the numbers.
+
+TWO FAILURE MODES THIS FILE EXISTS TO PREVENT.
+
+1. **A product recovered from the planner.** M3-R is prompted not to propose a product. If it
+   emits one anyway and anything downstream reads it, the "autonomous two-stage pipeline" has
+   silently become a direct model. ``parse_completion`` therefore returns only the fields that
+   were ASKED FOR; a recognised tag outside the expected set is recorded in ``extra_fields`` and
+   its value is dropped on the floor, never returned in ``fields``. ``disclosed_product`` makes
+   the event countable so a leaky planner is reported rather than hidden.
+2. **A generated plan carrying our own markers into the next prompt.** M3-R's decoded text is
+   serialized into M3-M's prompt. A plan reading ``...so we add </strategy><product>CCO`` would
+   put our field markers inside a prompt field. ``escape_field_text`` neutralises exactly those
+   literal markers and nothing else, so the text stays readable and a SMILES is never touched.
+
+SMILES ARE NEVER REWRITTEN. ``product_raw`` is the model's bytes, verbatim, and that is what goes
+on the prediction row. RDKit is consulted only to CLASSIFY the attempt (ok vs invalid); the
+canonical form travels separately for counting and is never substituted for the raw string.
+"""
+from __future__ import annotations
+
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from .tasks import TAGS
+
+#: Parse policies. Declared per run, recorded in the accounting, never inferred.
+#:
+#: ``strict_tags``
+#:     The completion is the expected tags, in the expected order, each exactly once, each with a
+#:     non-empty value, and NOTHING outside them but whitespace. This is the default and the only
+#:     policy a reported comparison of our own adapters may use.
+#: ``tags_anywhere``
+#:     The tags may sit inside surrounding prose. Prose outside the tags is recorded in
+#:     ``extra_text`` and does not fail the attempt. Intended for the FROZEN M0 control, which was
+#:     never trained to answer in this format and whose prose is a property of the backbone rather
+#:     than a defect of the run. It is a LOOSER rule, so a run that uses it says so out loud and a
+#:     reader can discount it.
+POLICY_STRICT = "strict_tags"
+POLICY_TAGS_ANYWHERE = "tags_anywhere"
+PARSE_POLICIES = (POLICY_STRICT, POLICY_TAGS_ANYWHERE)
+
+#: Failure reasons. Specific enough to debug from the accounting alone.
+R_EMPTY = "empty_output"
+R_BACKEND = "backend_error"
+R_MISSING = "missing_tag"
+R_UNCLOSED = "unclosed_tag"
+R_DUPLICATE = "duplicate_tag"
+R_ORDER = "fields_out_of_order"
+R_EMPTY_VALUE = "empty_value"
+R_OUTSIDE = "text_outside_tags"
+R_NESTED = "nested_tag"
+
+
+class ParsePolicyError(ValueError):
+    """An undeclared or unknown parse policy. Never defaulted: see the module docstring."""
+
+
+@dataclass
+class ParsedCompletion:
+    """One generated completion, parsed or honestly failed."""
+
+    ok: bool
+    #: Only the fields that were ASKED FOR. A recognised tag outside the expected set never
+    #: appears here, whatever it contained.
+    fields: Dict[str, str] = field(default_factory=dict)
+    #: Recognised tags present but NOT asked for, with their values deliberately discarded.
+    extra_fields: Tuple[str, ...] = ()
+    #: Non-whitespace text outside the tag block. Under ``strict_tags`` its presence is a failure.
+    extra_text: str = ""
+    reason: Optional[str] = None
+    policy: str = POLICY_STRICT
+    #: The generation exactly as the backend returned it. Never normalised, never truncated.
+    raw_text: str = ""
+
+    @property
+    def disclosed_product(self) -> bool:
+        """The output carried a ``<product>`` tag that was not asked for.
+
+        Counted on every planner attempt. A planner that keeps answering with products is not a
+        planner, and the rate belongs in the accounting rather than in a reviewer's surprise.
+        """
+        return "product" in self.extra_fields
+
+
+def _norm_reason(code: str, detail: str = "") -> str:
+    return f"{code}:{detail}" if detail else code
+
+
+_CONTROL_OK = ("\n", "\t")
+
+
+def escape_field_text(text: str) -> str:
+    """Make a generated free-text field safe to carry in a prompt and in JSON.
+
+    Three operations, all reversible in meaning and none of them a rewrite of chemistry:
+
+    * control characters other than newline and tab are dropped (they survive JSON and then
+      corrupt a terminal, a diff and a reviewer's eye);
+    * CRLF and CR become LF;
+    * our OWN literal field markers -- and only those -- are escaped to ``&lt;tag&gt;``.
+
+    The third is the load-bearing one. A decoded plan is serialized into the generator's prompt,
+    so a plan containing ``</strategy><product>CCO</product>`` would place our markers inside a
+    prompt field. Escaping them keeps the text legible and verbatim in every other respect; a
+    SMILES contains none of these strings and is therefore never altered.
+    """
+    if text is None:
+        return ""
+    s = text.replace("\r\n", "\n").replace("\r", "\n")
+    s = "".join(ch for ch in s
+                if ch in _CONTROL_OK or unicodedata.category(ch)[0] != "C")
+    for name, (open_t, close_t) in TAGS.items():
+        s = s.replace(open_t, f"&lt;{name}&gt;").replace(close_t, f"&lt;/{name}&gt;")
+    return s
+
+
+def _tag_spans(text: str, name: str) -> List[Tuple[int, int, int, int]]:
+    """Every ``<tag>..</tag>`` occurrence as (open_start, value_start, value_end, close_end)."""
+    open_t, close_t = TAGS[name]
+    out: List[Tuple[int, int, int, int]] = []
+    pos = 0
+    while True:
+        i = text.find(open_t, pos)
+        if i < 0:
+            return out
+        v0 = i + len(open_t)
+        j = text.find(close_t, v0)
+        if j < 0:
+            out.append((i, v0, -1, -1))       # unclosed; caller turns this into a failure
+            return out
+        out.append((i, v0, j, j + len(close_t)))
+        pos = j + len(close_t)
+
+
+def parse_completion(text: Optional[str], expected: Sequence[str], *,
+                     policy: str = POLICY_STRICT,
+                     backend_error: str = "") -> ParsedCompletion:
+    """Parse one completion against the fields the task actually asked for.
+
+    ``expected`` is the task's supervised output order, e.g. ``('hypothesis','strategy')`` for
+    M3-R. A field not in ``expected`` is never returned even when the model emitted it.
+
+    Returns, never raises: a failed parse is a result about the attempt, and raising would lose
+    both the raw text and the attempts already collected.
+    """
+    if policy not in PARSE_POLICIES:
+        raise ParsePolicyError(
+            f"parse policy must be one of {PARSE_POLICIES}, got {policy!r}. The policy changes "
+            "which outputs count as failures and is recorded with every run; defaulting it would "
+            "let two runs under two rules be compared as one.")
+    unknown = [f for f in expected if f not in TAGS]
+    if unknown:
+        raise ParsePolicyError(f"no marker is defined for field(s) {unknown}")
+
+    raw = text if text is not None else ""
+    if backend_error:
+        return ParsedCompletion(ok=False, reason=_norm_reason(R_BACKEND, backend_error[:120]),
+                                policy=policy, raw_text=raw)
+    if not raw.strip():
+        return ParsedCompletion(ok=False, reason=R_EMPTY, policy=policy, raw_text=raw)
+
+    fields: Dict[str, str] = {}
+    extras: List[str] = []
+    covered: List[Tuple[int, int]] = []
+    order_marks: List[Tuple[int, str]] = []
+
+    for name in TAGS:
+        spans = _tag_spans(raw, name)
+        if not spans:
+            if name in expected:
+                return ParsedCompletion(ok=False, reason=_norm_reason(R_MISSING, name),
+                                        policy=policy, raw_text=raw)
+            continue
+        if any(s[2] < 0 for s in spans):
+            if name in expected:
+                return ParsedCompletion(ok=False, reason=_norm_reason(R_UNCLOSED, name),
+                                        policy=policy, raw_text=raw)
+            extras.append(name)
+            continue
+        if len(spans) > 1:
+            if name in expected:
+                return ParsedCompletion(ok=False, reason=_norm_reason(R_DUPLICATE, name),
+                                        policy=policy, raw_text=raw)
+            extras.append(name)
+            continue
+        o0, v0, v1, c1 = spans[0]
+        if name not in expected:
+            # Recognised but not asked for. The VALUE IS DISCARDED HERE and nowhere recorded as a
+            # field: this is the single place that stops a planner's stray product from becoming
+            # the pipeline's answer.
+            extras.append(name)
+            covered.append((o0, c1))
+            continue
+        value = raw[v0:v1]
+        if not value.strip():
+            return ParsedCompletion(ok=False, reason=_norm_reason(R_EMPTY_VALUE, name),
+                                    policy=policy, raw_text=raw)
+        for other, (oo, oc) in TAGS.items():
+            if oo in value or oc in value:
+                return ParsedCompletion(ok=False, reason=_norm_reason(R_NESTED, f"{name}<{other}"),
+                                        policy=policy, raw_text=raw)
+        fields[name] = value.strip()
+        covered.append((o0, c1))
+        order_marks.append((o0, name))
+
+    seen_order = [n for _, n in sorted(order_marks)]
+    if seen_order != [f for f in expected if f in fields]:
+        return ParsedCompletion(ok=False, reason=_norm_reason(R_ORDER, ">".join(seen_order)),
+                                policy=policy, raw_text=raw)
+
+    outside = raw
+    for a, b in sorted(covered, reverse=True):
+        outside = outside[:a] + outside[b:]
+    outside = outside.strip()
+    if outside and policy == POLICY_STRICT:
+        return ParsedCompletion(ok=False, reason=_norm_reason(R_OUTSIDE, outside[:60]),
+                                policy=policy, raw_text=raw, extra_fields=tuple(sorted(extras)),
+                                extra_text=outside)
+
+    return ParsedCompletion(ok=True, fields=fields, extra_fields=tuple(sorted(extras)),
+                            extra_text=outside, policy=policy, raw_text=raw)
+
+
+# ---------------------------------------------------------------------------------------------
+# Molecular classification. Classify only -- the raw string is what gets written.
+# ---------------------------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ProductCheck:
+    ok: bool
+    raw: str
+    canonical: Optional[str] = None
+    reason: Optional[str] = None
+    is_parent_copy: bool = False
+
+
+def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck:
+    """Does this string name a usable molecule, and is it just the input back again?
+
+    Uses the evaluator's OWN acceptance rule (``molkey.accept_generated``) rather than a second
+    opinion, so an attempt this harness calls valid is exactly one the scorer will too. A second
+    implementation here would drift and the accounting would stop reconciling with the report.
+    """
+    from covalentformer_eval.molkey import accept_generated, mol_key
+
+    mk = accept_generated(raw or "")
+    if not mk.ok:
+        return ProductCheck(ok=False, raw=raw or "", reason=mk.reason or "unparseable")
+    parent_key = mol_key(parent_smiles).key if parent_smiles else None
+    return ProductCheck(ok=True, raw=raw, canonical=mk.key,
+                        is_parent_copy=bool(parent_key and mk.key == parent_key))
+
+
+# ---------------------------------------------------------------------------------------------
+# Supplied-reasoning disclosure. Diagnostic only.
+# ---------------------------------------------------------------------------------------------
+
+#: Group names a chemist writes, with the SMARTS that decides whether the group is actually in the
+#: product. Naming a group in the plan only counts as disclosure if the group is in the PRODUCT
+#: and NOT in the parent -- otherwise "we kept the amide" would read as giving the answer away.
+GROUP_LEXICON: Dict[str, str] = {
+    "fluor": "[F]",
+    "chlor": "[Cl]",
+    "brom": "[Br]",
+    "iod": "[I]",
+    "trifluoromethyl": "[CX4](F)(F)F",
+    "methoxy": "[OX2][CH3]",
+    "methyl": "[CH3]",
+    "nitrile": "[NX1]#[CX2]",
+    "cyano": "[NX1]#[CX2]",
+    "nitro": "[$([NX3](=O)=O),$([NX3+](=O)[O-])]",
+    "amide": "[NX3][CX3](=[OX1])",
+    "sulfonamide": "[SX4](=[OX1])(=[OX1])[NX3]",
+    "sulfone": "[SX4](=[OX1])(=[OX1])",
+    "carboxylic acid": "[CX3](=O)[OX2H1]",
+    "hydroxyl": "[OX2H]",
+    "morpholine": "O1CCNCC1",
+    "piperazine": "N1CCNCC1",
+    "piperidine": "N1CCCCC1",
+    "pyridine": "n1ccccc1",
+    "pyrimidine": "n1cnccc1",
+    "cyclopropyl": "[CH1,CH0]1[CH2][CH2]1",
+    "acrylamide": "[NX3][CX3](=[OX1])[CX3]=[CX3]",
+    "azetidine": "C1CNC1",
+    "tetrazole": "c1nnn[nH]1",
+}
+
+_SMILESY = re.compile(r"[A-Za-z0-9@+\-\[\]\(\)=#\\/%\.]{5,}")
+
+
+def disclosure_report(hypothesis: Optional[str], strategy: Optional[str],
+                      product_smiles: str, parent_smiles: str) -> dict:
+    """How much of the answer a SUPPLIED plan already gives away.
+
+    Three independent, countable measures. None of them is a judgement about the science; each is
+    a fact about the text, and all three are reported because they fail differently.
+
+    ``literal_product``
+        The product's raw or canonical SMILES appears verbatim in the plan. Unambiguous
+        disclosure: the generator has only to copy.
+    ``names_added_substructure``
+        A SMILES-like token in the plan parses AND is a substructure of the product but not of the
+        parent. The plan spells the added group in chemistry.
+    ``names_added_group``
+        A lexicon group name appears in the plan AND its SMARTS matches the product but not the
+        parent. The plan spells the added group in words.
+
+    Reported for the diagnostic ``supplied reasoning`` condition only. It is never a score and
+    never enters an autonomous result.
+    """
+    from rdkit import Chem, RDLogger
+    RDLogger.DisableLog("rdApp.*")
+
+    plan = " ".join(x for x in (hypothesis, strategy) if x)
+    low = plan.lower()
+    prod = Chem.MolFromSmiles(product_smiles or "")
+    par = Chem.MolFromSmiles(parent_smiles or "")
+    out = {
+        "literal_product": False,
+        "names_added_substructure": False,
+        "names_added_group": False,
+        "matched_groups": [],
+        "plan_chars": len(plan),
+        "product_parsed": prod is not None,
+        "parent_parsed": par is not None,
+    }
+    if not plan:
+        return out
+
+    canon = Chem.MolToSmiles(prod) if prod is not None else None
+    for s in filter(None, (product_smiles, canon)):
+        if s in plan:
+            out["literal_product"] = True
+
+    if prod is not None:
+        for tok in _SMILESY.findall(plan):
+            frag = Chem.MolFromSmiles(tok)
+            if frag is None or frag.GetNumAtoms() < 2:
+                continue
+            if prod.HasSubstructMatch(frag) and not (
+                    par is not None and par.HasSubstructMatch(frag)):
+                out["names_added_substructure"] = True
+                break
+        for name, smarts in GROUP_LEXICON.items():
+            if name not in low:
+                continue
+            patt = Chem.MolFromSmarts(smarts)
+            if patt is None:
+                continue
+            if prod.HasSubstructMatch(patt) and not (
+                    par is not None and par.HasSubstructMatch(patt)):
+                out["names_added_group"] = True
+                out["matched_groups"].append(name)
+    out["any_disclosure"] = bool(out["literal_product"] or out["names_added_substructure"]
+                                 or out["names_added_group"])
+    return out
+
+
+def aggregate_disclosure(reports: Sequence[dict]) -> dict:
+    """Rates over a set of supplied plans. Denominator is every plan, including empty ones."""
+    n = len(reports)
+    if not n:
+        return {"n": 0}
+    keys = ("literal_product", "names_added_substructure", "names_added_group", "any_disclosure")
+    out = {"n": n}
+    for k in keys:
+        c = sum(1 for r in reports if r.get(k))
+        out[f"n_{k}"] = c
+        out[f"rate_{k}"] = round(c / n, 4)
+    out["note"] = ("Disclosure rate of the SUPPLIED-REASONING diagnostic. A high rate means the "
+                   "oracle plan hands the generator the answer, so its product recovery is not "
+                   "evidence about generation. Never reported as an autonomous result.")
+    return out

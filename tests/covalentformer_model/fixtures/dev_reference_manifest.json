@@ -1,0 +1,109 @@
+{
+  "_note": "FIXTURE reference manifest for the covalentformer_model inference tests. Products are the fixture's own oracle products plus a few invented analogues so that both single-answer and ambiguous reference groups exist. NOT real literature data.",
+  "budget": 50,
+  "k_values": [
+    1,
+    10,
+    50
+  ],
+  "pair_rows": [
+    {
+      "episode_uid": "PAPER_A:ep1",
+      "pair_uid": "Q1:pair0",
+      "paper_id": "PAPER_A",
+      "parent_key": "CCOc1ccc(C(=O)Nc2ccccc2)cc1",
+      "product_key": "CCOc1ccc(C(=O)Nc2ccc(F)cc2)cc1",
+      "target_id": "T1"
+    },
+    {
+      "episode_uid": "PAPER_A:ep1",
+      "pair_uid": "Q1:pair1",
+      "paper_id": "PAPER_A",
+      "parent_key": "CCOc1ccc(C(=O)Nc2ccccc2)cc1",
+      "product_key": "CCOc1ccc(C(=O)Nc2ccc(Cl)cc2)cc1",
+      "target_id": "T1"
+    },
+    {
+      "episode_uid": "PAPER_A:ep1",
+      "pair_uid": "Q1:pair2",
+      "paper_id": "PAPER_A",
+      "parent_key": "CCOc1ccc(C(=O)Nc2ccccc2)cc1",
+      "product_key": "CCOc1ccc(C(=O)Nc2ccc(C)cc2)cc1",
+      "target_id": "T1"
+    },
+    {
+      "episode_uid": "PAPER_A:ep2",
+      "pair_uid": "Q2:pair0",
+      "paper_id": "PAPER_A",
+      "parent_key": "Cc1ccc(S(=O)(=O)Nc2ccncc2)cc1",
+      "product_key": "Cc1ccc(S(=O)(=O)Nc2ccc(F)nc2)cc1",
+      "target_id": "T1"
+    },
+    {
+      "episode_uid": "PAPER_B:ep1",
+      "pair_uid": "Q3:pair0",
+      "paper_id": "PAPER_B",
+      "parent_key": "O=C(Nc1ccccc1)c1ccc(F)cc1",
+      "product_key": "COc1cccc(NC(=O)c2ccc(F)cc2)c1",
+      "target_id": "T2"
+    },
+    {
+      "episode_uid": "PAPER_B:ep1",
+      "pair_uid": "Q3:pair1",
+      "paper_id": "PAPER_B",
+      "parent_key": "O=C(Nc1ccccc1)c1ccc(F)cc1",
+      "product_key": "COc1cccc(NC(=O)c2ccc(Cl)cc2)c1",
+      "target_id": "T2"
+    },
+    {
+      "episode_uid": "PAPER_C:ep1",
+      "pair_uid": "Q4:pair0",
+      "paper_id": "PAPER_C",
+      "parent_key": "COc1ccc2ncccc2c1",
+      "product_key": "c1cnc2ccc(OC3CC3)cc2c1",
+      "target_id": "T3"
+    }
+  ],
+  "paper_products": {},
+  "primary_condition": "p0_none",
+  "profile": "fixture",
+  "queries": {
+    "Q1": {
+      "episode_uid": "PAPER_A:ep1",
+      "mode": "B",
+      "paper_id": "PAPER_A",
+      "parent_smiles": "CCOc1ccc(cc1)C(=O)Nc1ccccc1",
+      "split": "dev",
+      "target_id": "T1"
+    },
+    "Q2": {
+      "episode_uid": "PAPER_A:ep2",
+      "mode": "B",
+      "paper_id": "PAPER_A",
+      "parent_smiles": "Cc1ccc(cc1)S(=O)(=O)Nc1ccncc1",
+      "split": "dev",
+      "target_id": "T1"
+    },
+    "Q3": {
+      "episode_uid": "PAPER_B:ep1",
+      "mode": "B",
+      "paper_id": "PAPER_B",
+      "parent_smiles": "O=C(Nc1ccccc1)c1ccc(F)cc1",
+      "split": "dev",
+      "target_id": "T2"
+    },
+    "Q4": {
+      "episode_uid": "PAPER_C:ep1",
+      "mode": "B",
+      "paper_id": "PAPER_C",
+      "parent_smiles": "COc1ccc2ncccc2c1",
+      "split": "dev",
+      "target_id": "T3"
+    }
+  },
+  "reference_episode_key": "episode_uid",
+  "reference_paper_key": "paper_id",
+  "reference_target_key": "target_id",
+  "series_members": {},
+  "source": "fixture"
+}
