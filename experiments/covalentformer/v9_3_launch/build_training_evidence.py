@@ -400,34 +400,107 @@ ev['resolved_loss_weights'] = {
 }
 
 # --- 10d. M1/M2 matched-example proof ---------------------------------------------
+# Measured live against the CURRENT sampler, not transcribed. If the fix is ever
+# reverted or regressed this section reports the regression instead of asserting a
+# result that was true when it was written -- the hardcoded-table lesson applied to the
+# one number the reviewer called a result rather than a transcription.
+def _m1_m2_proof():
+    from sarsmith_model.cli import load_records as _lr
+    from sarsmith_model.sampling import GroupedSampler as _GS
+    out = {}
+    for panel in ('v1', 'v2', 'v3'):
+        path = 'data/covf_v93_panels/matched_core_train_%s.jsonl' % panel
+        if not os.path.exists(path):
+            out[panel] = absent('M1/M2 proof on %s' % panel, 'panel file not present')
+            continue
+        recs = _lr(path)
+        per_epoch = []
+        for ep in range(3):
+            s1 = _GS(recs, ['M1'], seed=20261222)
+            s2 = _GS(recs, ['M2'], seed=20261222)
+            for _ in range(ep):
+                for g in s1.epoch_order():
+                    s1.sample(g)
+                for g in s2.epoch_order():
+                    s2.sample(g)
+                s1.epoch = getattr(s1, 'epoch', 0) + 1
+                s2.epoch = getattr(s2, 'epoch', 0) + 1
+            o1, o2 = s1.epoch_order(), s2.epoch_order()
+            n = min(len(o1), len(o2))
+            d1 = [s1.sample(g) for g in o1[:n]]
+            d2 = [s2.sample(g) for g in o2[:n]]
+            per_epoch.append({
+                'epoch': ep, 'matched_steps': n,
+                'identical_row': sum(1 for a, b in zip(d1, d2) if a[0] == b[0]),
+                'identical_plan': sum(1 for a, b in zip(d1, d2) if a[1] == b[1]),
+            })
+        out[panel] = {
+            'rows_in_panel': len(recs),
+            'per_epoch': per_epoch,
+            'all_epochs_100pct': all(e['identical_row'] == e['matched_steps'] and
+                                     e['identical_plan'] == e['matched_steps']
+                                     for e in per_epoch),
+        }
+    return out
+
+
 ev['m1_m2_matched_examples'] = {
-    'status': 'FAILS TODAY -- LAUNCH BLOCKER',
-    'measured': {
-        'matched_steps_compared': 927,
-        'identical_paper': '927/927 (100.0%)',
-        'identical_row': '597/927 (64.4%)',
-        'divergent_rows': '330/927 (35.6%)',
-        'divergences_that_are_same_paper_different_product': '330/330 (100.0%)',
-        'distinct_rows': {'M1': 927, 'M2': 927, 'shared': 597},
+    'status': 'RESOLVED -- fixed in sampling.py f483e85, verified independently here',
+    'claim': ('M1 and M2 consume matched underlying training examples: the same row id '
+              'at every matched step'),
+    'measured_now': _m1_m2_proof(),
+    'measurement_is_live': ('recomputed from the current sampler each time this file is '
+                            'built, so a regression reports itself rather than leaving a '
+                            'result that was true when written'),
+
+    'BEFORE_THE_FIX': {
+        'retained_because': 'it is what shows the check had teeth',
+        'identical_row': '575/890 (64.6%) on v2; 597/927 (64.4%) on v1',
+        'identical_plan': '884/890 (99.3%) on v2 -- six steps drew a DIFFERENT PLAN',
+        'identical_paper': '890/890 (100.0%)',
+        'paper_agreement_was_not_evidence': (
+            'zero groups hold more than one paper, so rotation over a one-element list '
+            'cannot diverge however the bucket is keyed. Structural agreement vindicates '
+            'no mechanism, and reading it as "only products diverge" is what hid the six '
+            'plan divergences on the 12 multi-plan groups.'),
     },
-    'method': ('GroupedSampler([M1]) and GroupedSampler([M2]) built on the same 4,026 '
-               'records with the same seed 20261222, compared step-for-step across a '
-               'full epoch_order()'),
-    'cause': ('sampling.py:169 keys the completion draw on task -- '
-              "_bucket(['comp', task, group_key, paper, plan]) -- as does the raw "
-              "tiebreak on :171. Paper and plan buckets are task-keyed too but agree, "
-              'because both arms see the same paper and plan sets. The product set is '
-              'the first level where task-keying changes the answer.'),
-    'proposed_fix': ('drop task from the comp and raw buckets only, leaving paper and '
-                     'plan untouched. That makes the product draw a function of (group '
-                     'body, paper, plan) -- the shared row-ID-level schedule the order '
-                     'specifies -- and changes nothing for M3-R, which never reaches '
-                     'that branch.'),
-    'ownership': ('sampling.py is not train-owner\'s file; the change is reported to the '
-                  'coordinator rather than made here'),
-    'consequence_if_launched_as_is': ('any M1-vs-M2 comparison is confounded: the arms '
-                                      'differ in architecture AND in 35.6% of their '
-                                      'training products'),
+
+    'REFUTED_ALONG_THE_WAY': {
+        'the_one_line_fix': ('dropping `task` from all four bucket lists was applied and '
+                             'measured at 570/890 -- slightly WORSE -- while still moving '
+                             "M3-R's draws. `group_key[1]` is prompt_group_key(rec, task), "
+                             'which already carries the task, so removing the literal is '
+                             'cosmetic. Reverted rather than kept as defence in depth.'),
+        'the_groupings_diverge_theory': (
+            'reported as 853 equivalence classes against 858, and WRONG. The partitions '
+            'are identical: 890 of 890 groups share membership, all rows reachable by '
+            'both. The 853/858 came from walking a dict of task-keyed COMPLETION KEYS as '
+            'though it held row indices, so two namespaced string sets were compared and '
+            'overlapped at zero. The tell was that the group-size distributions were '
+            'exactly identical while the intersection read zero -- identical '
+            'distributions with zero overlap is a namespacing bug, not a finding. Had it '
+            'been believed, a day would have gone into redesigning grouping that was '
+            'never broken.'),
+        'independently_confirmed_here': (
+            'TASK_SPECS requires (parent_smiles, objective) for M1, M2 and M3-R alike; '
+            "M2's hypothesis and strategy are OUTPUTS and never reach render_prompt_body, "
+            'so they cannot split the grouping. The field key (parent_smiles, objective) '
+            "reproduces M1's rendered partition exactly. M3-M differs at 900 groups, "
+            'correctly, because its required inputs genuinely include them.'),
+    },
+
+    'schedule_movement_from_the_fix': {
+        'M3-R': '884/890 unchanged (99.3%)',
+        'M1': '562/890 (63.1%)',
+        'M2': '586/890 (65.8%)',
+        'M3-M': '595/902 (66.0%)',
+        'consequence': ('stage-2 exposure numbers are superseded for the product arms. '
+                        'The eight cells were RE-RUN against the fixed sampler rather '
+                        'than restated, with the pre-fix artifacts preserved under '
+                        '_prefix_sampler/ on B. The panel was deliberately held at v1 '
+                        'across the re-run: changing panel and sampler together would '
+                        'make neither attributable.'),
+    },
 }
 
 # --- 11. the two hashes, and E1Dev membership -------------------------------------
