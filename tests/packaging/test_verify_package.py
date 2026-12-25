@@ -43,6 +43,13 @@ def _restore_import_state():
     repo = os.path.abspath(os.path.join(_HERE, '..', '..'))
     path_before = list(sys.path)
     modules_before = set(sys.modules)
+    # Snapshot the OBJECTS, not just the names. Evicting a module by name and letting a later
+    # import rebuild it leaves two live objects for one file: whoever imported it before the
+    # eviction still holds the old one. That is not a theoretical hazard -- it made
+    # test_prompt_refuses_an_unrenderable_allowlisted_field fail in the full tree while passing
+    # alone, because it patched ALLOWED_INPUT_FIELDS on the freshly rebuilt module while the
+    # prompts module raised from the copy it had captured first.
+    objects_before = dict(sys.modules)
     try:
         yield
     finally:
@@ -76,6 +83,13 @@ def _restore_import_state():
         for name in sorted(set(sys.modules) - modules_before, reverse=True):
             if name.split('.')[0] in ('sarsmith_eval', 'sarsmith_model'):
                 sys.modules.pop(name, None)
+        # FINALLY, put back any module object this test replaced. Eviction above is by name and
+        # cannot tell "I introduced this" from "I rebuilt this": if a name that existed on entry
+        # now maps to a different object, the original is restored, so no other test is left
+        # holding a stale copy of a module that something else has since re-imported.
+        for name, mod in objects_before.items():
+            if sys.modules.get(name) is not mod:
+                sys.modules[name] = mod
 
 
 PARENT = 'c1ccccc1'
