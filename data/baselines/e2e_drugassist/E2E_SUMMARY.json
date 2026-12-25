@@ -1,0 +1,78 @@
+{
+ "checkpoint": "blazerye/DrugAssist-7B@83337f83d30c",
+ "decoding_confound": "DECODING SETTINGS ARE OURS, NOT UPSTREAM'S. blazerye/DrugAssist-7B publishes no recommended sampling configuration (model card and generation_config.json checked at revision 83337f83), so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist result may therefore be ours and not the model's. Recorded on the stream rather than left to be inferred from a default.",
+ "mode": "A",
+ "predictions": "data/baselines/e2e_drugassist/predictions.jsonl",
+ "report_dir": "data/baselines/e2e_drugassist/report",
+ "result": {
+  "all_accounted_for": true,
+  "all_accounted_for_by_cell": true,
+  "all_accounted_for_by_method": true,
+  "n_predictions": 2400,
+  "n_scored_rows": 48,
+  "profile": "production",
+  "report_json": "data/baselines/e2e_drugassist/report/report.json",
+  "report_md": "data/baselines/e2e_drugassist/report/report.md",
+  "source": "real",
+  "tables": [
+   "T0",
+   "T1",
+   "T2"
+  ]
+ },
+ "run_record": {
+  "attempts_path": "da_attempts.jsonl",
+  "attempts_per_query": 50,
+  "attempts_total": 2400,
+  "batch_size": 1,
+  "checkpoint_id": "blazerye/DrugAssist-7B@83337f83d30c",
+  "condition_id": "direct",
+  "decoding": {
+   "do_sample": true,
+   "enable_thinking": null,
+   "eos_from_tokenizer": true,
+   "eos_token_ids": [],
+   "max_new_tokens": 192,
+   "max_prompt_tokens": 3072,
+   "min_p": 0.0,
+   "repetition_penalty": 1.0,
+   "source": "blazerye/DrugAssist-7B publishes no recommended decoding settings (model card and generation_config.json checked, revision 83337f83). These are OUR choice: Llama-2 community defaults (temperature 0.7, top_p 0.9, top_k 40) with no repetition penalty. Flagged as a confound: a weak DrugAssist result may be ours and not the model's.",
+   "stop_strings": [
+    "</s>"
+   ],
+   "temperature": 0.7,
+   "top_k": 40,
+   "top_p": 0.9
+  },
+  "decoding_confound": "DECODING SETTINGS ARE OURS, NOT UPSTREAM'S. blazerye/DrugAssist-7B publishes no recommended sampling configuration (model card and generation_config.json checked at revision 83337f83), so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist result may therefore be ours and not the model's. Recorded on the stream rather than left to be inferred from a default.",
+  "device": "cuda",
+  "dtype": "float16",
+  "git_rev": "unknown",
+  "gpu": {
+   "compute_capability": "7.0",
+   "name": "Tesla V100-SXM2-16GB",
+   "total_bytes": 16935682048
+  },
+  "load_seconds": 5.4,
+  "method_id": "drugassist",
+  "n_queries": 48,
+  "peak_memory_allocated_bytes": 13993817600,
+  "peak_memory_allocated_gib": 13.033,
+  "peak_memory_reserved_bytes": 14197719040,
+  "peak_memory_reserved_gib": 13.223,
+  "platform": "Linux-6.8.0-1074-gcp-x86_64-with-glibc2.35",
+  "python": "3.11.15",
+  "queries_sha256": "a984aa7bf9d6cdd797655cb13b8be0c4c0ed21a2d9708cc47f85912f66859552",
+  "queries_source_manifest": "data/baselines/e2e_rules/manifest.json",
+  "queries_source_manifest_sha256": "e7d536e61076c37327902dbee26d645c203ad34a7524a6e0dda1f9a07eacd849",
+  "run_fingerprint": "97611fdd2becb130",
+  "seed": 20261225,
+  "status_counts": {
+   "invalid": 526,
+   "ok": 1874
+  },
+  "torch": "2.9.1+cu128",
+  "wall_seconds": 7692.1,
+  "weights_dir": "/home/shaharh_quris_ai/_lm_checkpoints_baselines/blazerye__DrugAssist-7B"
+ }
+}

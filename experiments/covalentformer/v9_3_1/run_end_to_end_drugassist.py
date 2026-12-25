@@ -55,6 +55,7 @@ if os.path.isdir(os.path.join(REPO, "src")):
     sys.path.insert(0, os.path.join(REPO, "src"))
 
 METHOD_ID = "drugassist"
+EVALUATOR_COMMIT_OF_RECORD = "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"
 CONDITION = "direct"
 SEED = 20261225          # the seed the other two 50-attempt streams ran under
 DECODING_CONFOUND = (
@@ -245,6 +246,52 @@ def op_score(a) -> int:
     rec = json.load(open(rec_path)) if os.path.exists(rec_path) else {}
     print(f"attempts: {len(atts)}  run record: {'present' if rec else 'MISSING'}")
 
+    # ---- re-derive the parse, on purpose and on the record -------------------------------
+    #
+    # The GENERATION is the evidence and is immutable; the PARSE is a derived view of it. This
+    # run was generated while the product marker was matched case-sensitively, a defect
+    # retracted on 2026-12-25. Scoring the stored statuses would publish a validity number that
+    # is ~90% artifact of our own regex -- the exact error this project just retracted, shipped
+    # knowingly the second time.
+    #
+    # So the parse is recomputed from `raw_text` with the current parser. Nothing about the
+    # generation changes: same tokens, same seed, same checkpoint. What changes is which of
+    # those generations we can read. Both the stored and the recomputed accounting go into the
+    # manifest, because the delta IS a finding and hiding it would waste it.
+    reparse_delta = None
+    if not a.no_reparse:
+        from covalentformer_eval.baselines.lm.parsing import parse_generation
+        before_st = Counter(d.get("status") for d in atts)
+        before_ti = Counter(d.get("parse_tier") for d in atts)
+        changed = 0
+        for d in atts:
+            raw = d.get("raw_text")
+            if raw is None:
+                continue                      # nothing to re-read; leave the row exactly as is
+            pg = parse_generation(raw)
+            if (d.get("status"), d.get("parse_tier")) != (pg.status, pg.tier):
+                changed += 1
+            d["status"], d["parse_tier"] = pg.status, pg.tier
+            d["parse_reason"] = pg.reason or ""
+            d["product_smiles_raw"] = pg.smiles or pg.smiles_raw or ""
+            if pg.strategy:
+                d["generated_strategy"] = pg.strategy
+        after_st = Counter(d.get("status") for d in atts)
+        after_ti = Counter(d.get("parse_tier") for d in atts)
+        reparse_delta = {
+            "why": "Generated under a case-SENSITIVE product-marker match, a defect retracted "
+                   "2026-12-25. The generation is unchanged; only which generations we can read "
+                   "has changed.",
+            "parser_commit": _git_rev(), "rows_whose_parse_changed": changed,
+            "status_before": dict(sorted(before_st.items())),
+            "status_after": dict(sorted(after_st.items())),
+            "tier_before": dict(sorted((str(k), v) for k, v in before_ti.items())),
+            "tier_after": dict(sorted((str(k), v) for k, v in after_ti.items())),
+        }
+        print("REPARSED %d of %d rows: status %s -> %s" %
+              (changed, len(atts), dict(sorted(before_st.items())),
+               dict(sorted(after_st.items()))))
+
     spec = ad.get(METHOD_ID)
     ck = rec.get("checkpoint_id") or spec.checkpoint.checkpoint_id
     budget = rec.get("attempts_per_query") or a.budget
@@ -283,6 +330,45 @@ def op_score(a) -> int:
     manifest["profile"] = man_src.get("profile", "production")
     manifest["k_values"] = man_src.get("k_values", [1, 10, 50])
     manifest["evaluator_commit"] = _git_rev()
+
+    # ---- comparability with the three streams scored at the commit of record --------------
+    #
+    # This stream is scored LATER than bfdbd1ad, so its evaluator_commit differs. That is a fact
+    # and is recorded as one; writing bfdbd1ad here would be a lie. What makes the comparison
+    # valid is not the commit label but whether the SCORING PATH moved, so that is MEASURED here
+    # rather than asserted -- and if it did move, the field says so loudly instead of quietly
+    # recording a hash a reader would assume meant equivalence.
+    _SCORING_PATH = ("src/covalentformer_eval/cli.py", "src/covalentformer_eval/io",
+                     "src/covalentformer_eval/report", "src/covalentformer_eval/scoring",
+                     "src/covalentformer_eval/generation", "src/covalentformer_eval/references",
+                     "src/covalentformer_eval/molkey.py")
+    try:
+        diff = subprocess.run(
+            ["git", "diff", "--stat", "%s..HEAD" % EVALUATOR_COMMIT_OF_RECORD, "--"]
+            + list(_SCORING_PATH), cwd=REPO, capture_output=True, text=True).stdout.strip()
+    except Exception as exc:                                             # noqa: BLE001
+        diff = "COULD NOT MEASURE: %s" % exc
+    manifest["scoring_path_identity"] = {
+        "commit_of_record": EVALUATOR_COMMIT_OF_RECORD,
+        "scored_at": _git_rev(),
+        "paths_compared": list(_SCORING_PATH),
+        "git_diff_stat": diff or "",
+        "identical": diff == "",
+        "what_this_means": (
+            "The three streams scored at the commit of record and this one were produced by a "
+            "byte-identical scoring path, so the Hit@k figures are comparable despite the "
+            "different commit labels. If `identical` is false, they are NOT comparable and the "
+            "diff above names what moved."
+            if diff == "" else
+            "THE SCORING PATH MOVED between the commit of record and this scoring run. These "
+            "Hit@k figures are NOT directly comparable with the streams scored at "
+            "the commit of record. The diff above names what changed."),
+    }
+    if diff:
+        print("WARNING: scoring path differs from the commit of record:\n" + diff)
+    else:
+        print("scoring path byte-identical to %s (%d paths compared)"
+              % (EVALUATOR_COMMIT_OF_RECORD[:8], len(_SCORING_PATH)))
     manifest["run_record"] = rec
     manifest["mode"] = "A"
     manifest["mode_note"] = (
@@ -311,6 +397,7 @@ def op_score(a) -> int:
     # there were. It is no longer presented as an instruction-following score.
     tiers = ad.attempt_summary([_as_attempt(d) for d in atts])
     manifest["parse_accounting"] = tiers
+    manifest["parse_rederived"] = reparse_delta
     manifest["parse_accounting_note"] = (
         "`ok` counts generations the PARSER accepted. tiers.tier3_sole_candidate is a fallback "
         "that takes a lone parseable candidate from a generation whose product marker was not "
@@ -359,6 +446,9 @@ def main() -> int:
     s.add_argument("--attempts", required=True)
     s.add_argument("--queries-from", default="data/baselines/e2e_rules/manifest.json")
     s.add_argument("--out", required=True)
+    s.add_argument("--no-reparse", action="store_true",
+                   help="score the stored statuses verbatim. Only for reproducing a historical "
+                        "scoring; the stored parse for this run carries a known marker defect.")
     s.add_argument("--budget", type=int, default=50,
                    help="fallback per-query budget when the run record is missing")
 

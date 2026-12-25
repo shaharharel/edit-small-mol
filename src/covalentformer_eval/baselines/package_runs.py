@@ -1241,9 +1241,27 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
         check(f"{method}:query_ids_in_manifest",
               set(per_q) <= set(man["queries"]),
               f"{len(set(per_q) - set(man['queries']))} orphan ids")
-        check(f"{method}:evaluator_commit_of_record",
-              man.get("evaluator_commit") == EVALUATOR_COMMIT_OF_RECORD,
-              f"{man.get('evaluator_commit')}")
+        # A stream scored AFTER the commit of record is not automatically incomparable: what
+        # matters is whether the SCORING PATH moved, not the commit label. But it is also not
+        # automatically fine, so this names the three cases apart instead of collapsing two of
+        # them. The weaker case passes only on a measurement the scoring run recorded -- a
+        # `git diff --stat` over the scoring path that came back empty -- never on a bare
+        # assertion that the stream is comparable.
+        ec = man.get("evaluator_commit")
+        spi = man.get("scoring_path_identity") or {}
+        if ec == EVALUATOR_COMMIT_OF_RECORD:
+            check(f"{method}:evaluator_commit_of_record", True, str(ec))
+        elif spi.get("identical") is True and spi.get("git_diff_stat") == "" and \
+                spi.get("commit_of_record") == EVALUATOR_COMMIT_OF_RECORD:
+            check(f"{method}:evaluator_commit_of_record", True,
+                  "scored at %s, NOT the commit of record, but the scoring path is "
+                  "byte-identical across %d measured paths (git diff --stat empty), so the "
+                  "Hit@k figures are comparable" % (ec, len(spi.get("paths_compared") or [])))
+        else:
+            check(f"{method}:evaluator_commit_of_record", False,
+                  "scored at %s, which is not the commit of record, and no empty scoring-path "
+                  "diff is recorded to establish comparability (scoring_path_identity=%r)"
+                  % (ec, spi or None))
         # leakage: no reference product may ride on a prediction row, and no parent may be
         # listed as its own reference
         refs = {r["product_key"] for r in man.get("pair_rows", [])}
