@@ -989,15 +989,36 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                 notes.setdefault("stream_files_absent", []).append(rel)
         man = json.load(open(os.path.join(REPO, src_dir, "manifest.json")))
         for m in man.get("scheduled", {}):
-            methods[m] = {"stream_dir": f"evidence/{name}",
-                          "predictions": f"evidence/{name}/predictions.jsonl",
-                          "raw_log": f"evidence/{name}/raw_log.jsonl",
-                          "manifest": f"evidence/{name}/manifest.json",
-                          "report": f"evidence/{name}/report/report.json",
-                          "scheduled": man["scheduled"][m],
-                          "checkpoint": _checkpoint_of(
-                              os.path.join(REPO, src_dir, "predictions.jsonl"), m),
-                          "evaluator_commit": man.get("evaluator_commit")}
+            entry = {"stream_dir": f"evidence/{name}",
+                     "predictions": f"evidence/{name}/predictions.jsonl",
+                     "raw_log": f"evidence/{name}/raw_log.jsonl",
+                     "manifest": f"evidence/{name}/manifest.json",
+                     "report": f"evidence/{name}/report/report.json",
+                     "scheduled": man["scheduled"][m],
+                     "checkpoint": _checkpoint_of(
+                         os.path.join(REPO, src_dir, "predictions.jsonl"), m),
+                     "evaluator_commit": man.get("evaluator_commit")}
+            if m in methods:
+                # TWO STREAMS CLAIM THE SAME METHOD. The later one must not silently take the
+                # slot: `sorted()` would hand it to whichever directory name sorts last, and the
+                # substitution is INVISIBLE when the two streams score identically -- which is
+                # exactly the case for e2e_rules vs e2e_rules_saltfix, where the fix recovered
+                # 200 attempts and moved no reported number. A reviewer rescoring the index
+                # would reproduce the same Hit@k from the wrong file and see nothing wrong.
+                #
+                # The stream of record keeps the slot; the other ships as evidence under
+                # `also_present`, with both paths named so the reader can diff them.
+                methods[m].setdefault("also_present", []).append(
+                    {"stream_dir": entry["stream_dir"],
+                     "predictions": entry["predictions"],
+                     "why": ("a second stream carrying this method; the slot above is the stream "
+                             "of record. Shipped so the two can be compared, NOT as a "
+                             "replacement for it.")})
+                notes.setdefault("duplicate_method_streams", []).append(
+                    {"method": m, "of_record": methods[m]["stream_dir"],
+                     "also_present": entry["stream_dir"]})
+                continue
+            methods[m] = entry
 
     # ---- 4. vocabulary provenance, checkpoint map, readiness -----------------------------
     for rel in ("data/baselines/vocab_dev_full.json",

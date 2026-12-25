@@ -298,3 +298,32 @@ def test_the_matrix_and_the_build_currently_agree():
     from covalentformer_eval.baselines import readiness as R
     bad = R.disagreements_with_build_state()
     assert bad == [], f"readiness matrix disagrees with the build: {bad}"
+
+
+def test_a_second_stream_for_the_same_method_never_takes_the_slot_silently():
+    """e2e_rules vs e2e_rules_saltfix score IDENTICALLY, so a silent swap is invisible.
+
+    `sorted()` over stream directories handed the method slot to whichever name sorted last. A
+    reviewer rescoring METHOD_INDEX.json would then reproduce the same Hit@k from the wrong file
+    and see nothing wrong -- the worst kind of substitution, one that validates.
+    """
+    import json, os, tempfile
+    from covalentformer_eval.baselines import package_runs as P
+
+    repo = P.REPO
+    if not os.path.isdir(os.path.join(repo, "data/baselines/e2e_rules_saltfix")):
+        import pytest
+        pytest.skip("the second rules stream is not present in this checkout")
+
+    with tempfile.TemporaryDirectory() as td:
+        P.build(os.path.join(td, "c.zip"), extra_streams=["data/baselines/e2e_rules_saltfix"],
+                stage_dir=os.path.join(td, "stage"))
+        mi = json.load(open(os.path.join(td, "stage", "METHOD_INDEX.json")))
+
+    for m in ("random_edit", "frequent_edit"):
+        entry = mi["methods"][m]
+        assert entry["predictions"] == f"evidence/e2e_rules/predictions.jsonl", (
+            f"{m}'s slot was taken by a later stream: {entry['predictions']}")
+        also = [a["stream_dir"] for a in entry.get("also_present", [])]
+        assert "evidence/e2e_rules_saltfix" in also, (
+            f"{m}'s second stream must still ship as evidence, not be dropped: {also}")
