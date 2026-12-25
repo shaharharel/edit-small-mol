@@ -7635,3 +7635,54 @@ reasons 2 pairs (unresolved structure — a data defect, not a holdout).
 **Decision needed before item 3.** Whether analogue recovery without chronology is worth
 running, since the retrospective framing was the stated point. The ZAP70 interface is NOT
 built pending that answer.
+
+### 2026-12-25 — ZAP70 evaluation interface (reference side, prepared not run)
+
+**Scope.** Item 9's second half. Preparation only: the interface exists and is tested, no
+scoring has been run and no model has been invoked. FGFR4's retrospective half is HELD
+pending the user's scope decision.
+
+**What it refuses, and why each refusal exists.**
+
+| refusal | reason |
+|---|---|
+| empty reference set | scores every candidate a miss; indistinguishable from a model that recovered nothing |
+| reference where no molecule keys | the comparison vocabulary is unreachable, so every result is a vacuous miss |
+| a bare list passed instead of a `ReferenceSet` | the guard is the type; a list would let an empty reference through |
+| `ZAP70_MOL1` absent from `SPLITS.json` | a reference that could not be loaded is not a reference |
+| molecule list disagreeing with its declared count | the list or the count is wrong and neither can be trusted |
+
+**Absence is never a zero.** Zero creditable candidates gives `precision: None` with
+`precision_is_none_because`, not `0.0`. A Hit@K depth holding no creditable candidate is
+`None` with a reason, **not `False`** — reporting `False` at rank 1 when the slot held a
+served-support echo would read as a model failure, which is the same absent-versus-zero
+confusion the file exists to prevent. This was caught in my own first draft.
+
+**Served support earns no credit.** Recovering a molecule the system was shown is
+retrieval, not design; those candidates are excluded and counted separately, so the metric
+cannot reward echoing the input.
+
+**The claim is refused, not only the number.** ZAP70 Mol1 is a lead-design showcase with
+no ground truth, so every result carries `what_this_does_NOT_establish` and a
+`FORBIDDEN_CLAIMS` list ("successful prediction of potency", "predicted the next
+compound", "the model designed a better molecule", "validated lead"). A match means the
+candidate IS a molecule the programme produced — nothing about potency, selectivity or
+synthesisability.
+
+**MaxTan is reported on misses only**, as a descriptive distance from anything the
+programme made, never as a quality score. A parent baseline is reported when a parent is
+supplied, because a candidate no closer to the reference than the molecule it started from
+is not progress.
+
+**Reference provenance.** Built from the authoritative molecule list
+(`SPLITS.json → closures.ZAP70_MOL1.closures.combined.molecules`, 185 molecules, 0
+unkeyable), NOT from the 3 excluded papers: **132 of the 185 live in publications the
+closure does not name**, so the paper-derived construction would miss 71% of the reference.
+
+**The reserve and the reference are the same molecules used in opposite directions**, and
+they are kept apart by two entry points: `Reserve.assert_absent` for anything
+developmental, `ReferenceSet` for scoring. Scoring is handed its reference explicitly and
+never reaches into the reserve, so a development caller cannot acquire it by accident.
+
+**Not done, deliberately:** no scoring run, no candidate generation, no threshold tuned.
+Execution belongs to the evaluation owner.

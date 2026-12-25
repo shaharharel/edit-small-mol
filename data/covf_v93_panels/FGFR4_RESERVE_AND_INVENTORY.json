@@ -4,6 +4,7 @@
     "the closure record is scoped to a pinned snapshot and says to re-run before any freeze",
     "scaffolds are an ADVISORY axis only -- a shared Murcko scaffold is not a reserved molecule"
   ],
+  "chronology_labelling_rule": "any date shown for these papers is INFERRED FROM THE DOI STRING and must be labelled as inferred wherever it appears. The `year` column is 100% null for all 8 papers. doi_year returns None for a DOI it cannot read rather than guessing \u2014 an earlier decode mapped 0c to 2010 and produced a chronology in which a 2017 paper sorted last, and that incoherence is the only thing that exposed it.",
   "denominators": {
     "excluded_for_other_reasons": {
       "note": "kept DISTINCT from reserved: an unresolved structure is a data defect, not a holdout",
@@ -37,6 +38,18 @@
       "rows_scanned": 3887,
       "where": "train"
     }
+  },
+  "how_the_reserve_IS_built": {
+    "NOT": "the pair rows of the excluded papers",
+    "guard": "build_reserve raises when a molecule list disagrees with its own declared count",
+    "key_spelling": "covalentformer_eval.molkey.mol_key as declared in SPLITS.json; verified to be the SAME function object as sarsmith_eval.molkey.mol_key through the package migration shim",
+    "measured_failure": {
+      "authoritative_list": 258,
+      "derived_from_excluded_papers": 234,
+      "missed": 24
+    },
+    "source": "the authoritative molecule-level lists in SPLITS.json (closures.<programme>.closures.combined.molecules)",
+    "why_the_obvious_construction_is_wrong": "building from the excluded papers is the construction anyone reaches for first, and it is wrong. A first version did exactly that and produced 234 of FGFR4\u2019s 258 molecule keys. The missing 24 are not a rounding error: 23 of FGFR4\u2019s 258 closure molecules, and 132 of ZAP70\u2019s 185, live in publications the closure does NOT name. Those are precisely the molecules able to reach a development artifact without their paper, so a reserve built from excluded papers alone is blind to the highest-risk cases while appearing complete."
   },
   "reserve": {
     "molecule_keys": 443,

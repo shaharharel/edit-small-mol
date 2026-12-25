@@ -1920,3 +1920,88 @@ def test_a_wrong_ledger_label_is_reported_not_published():
     assert 'MISMATCH' in out[0]['artifact_note']
     unknown = pf.label_ledger_artifacts([{'step': 'brand_new', 'remaining': 5}], PANEL_DIR)
     assert 'UNMAPPED' in unknown[0]['artifact']
+
+
+def test_artifact_records_how_the_reserve_is_built_and_why_the_obvious_way_is_wrong():
+    """The next person will reach for the excluded papers, because that is obvious."""
+    art = _artifact('FGFR4_RESERVE_AND_INVENTORY.json')
+    h = art['how_the_reserve_IS_built']
+    assert 'authoritative' in h['source']
+    assert 'excluded papers' in h['NOT']
+    assert h['measured_failure'] == {'derived_from_excluded_papers': 234,
+                                     'authoritative_list': 258, 'missed': 24}
+    assert '132' in h['why_the_obvious_construction_is_wrong']
+    assert 'INFERRED FROM THE DOI' in art['chronology_labelling_rule']
+
+
+# ------------------------------------------------------- ZAP70 evaluation interface
+
+def _zref():
+    from sarsmith_model.data.zap70_interface import zap70_reference_from_splits
+    return zap70_reference_from_splits(_artifact('SPLITS.json'))
+
+
+def test_scoring_refuses_an_empty_or_unreachable_reference():
+    """A missing reference produces the same clean zero as a model that found nothing."""
+    from sarsmith_model.data.zap70_interface import (ReferenceSet, ReferenceUnavailable,
+                                                     score_candidates,
+                                                     zap70_reference_from_splits)
+    with pytest.raises(ReferenceUnavailable):
+        ReferenceSet('X', [], source='t')
+    with pytest.raises(ReferenceUnavailable):
+        ReferenceSet('X', ['not a smiles', '!!!'], source='t')
+    with pytest.raises(ReferenceUnavailable):
+        zap70_reference_from_splits({'closures': {}})
+    # a bare list must not slip past the ReferenceSet guard
+    with pytest.raises(ReferenceUnavailable):
+        score_candidates(['CCO'], ['CCO'])
+
+
+def test_reference_is_the_full_authoritative_zap70_list():
+    r = _zref()
+    assert len(r) == 185 and r.unkeyable == 0
+    assert 'molecules' in r.source and 'SPLITS.json' in r.source
+
+
+def test_a_depth_with_nothing_creditable_is_undetermined_not_a_miss():
+    """False at rank 1 would read as a model failure when the slot held served support."""
+    from sarsmith_model.data.zap70_interface import score_candidates
+    r = _zref()
+    mols = list(r.by_key.values())
+    out = score_candidates([mols[0], 'CCOc1ccccc1', mols[1]], r, served_support=[mols[0]])
+    assert out['hit_at_1']['value'] is None
+    assert out['hit_at_1']['creditable_in_prefix'] == 0
+    assert 'served support' in out['hit_at_1']['value_is_none_because']
+    assert out['hit_at_5']['value'] is True
+
+
+def test_served_support_earns_no_credit():
+    """Recovering a molecule you were handed is retrieval, not design."""
+    from sarsmith_model.data.zap70_interface import score_candidates
+    r = _zref()
+    mols = list(r.by_key.values())
+    out = score_candidates(mols[:3], r, served_support=mols[:3])
+    assert out['candidates_excluded_as_served_support'] == 3
+    assert out['candidates_creditable'] == 0
+    assert out['distinct_reference_molecules_recovered'] == 0
+    assert out['precision'] is None and out['precision_is_none_because']
+
+
+def test_zero_candidates_gives_none_not_zero():
+    from sarsmith_model.data.zap70_interface import score_candidates
+    out = score_candidates([], _zref())
+    assert out['precision'] is None
+    assert out['hit_at_1']['value'] is None
+    assert out['recall'] == 0.0 and out['recall_denominator'] == 185
+
+
+def test_the_interface_refuses_the_claim_not_only_the_number():
+    """ZAP70 Mol1 has no ground truth, so no output may imply a potency result."""
+    from sarsmith_model.data.zap70_interface import score_candidates, FORBIDDEN_CLAIMS
+    r = _zref()
+    out = score_candidates([list(r.by_key.values())[0]], r)
+    assert out['what_this_does_NOT_establish']
+    assert 'no ground truth' in out['what_this_does_NOT_establish']
+    assert 'successful prediction of potency' in out['forbidden_claims']
+    assert set(out['forbidden_claims']) == set(FORBIDDEN_CLAIMS)
+    assert 'NOT evidence' in out['reference']['what_a_match_means']
