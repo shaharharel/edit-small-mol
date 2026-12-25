@@ -1354,3 +1354,31 @@ is not stamped.** That is missing data, not a design decision, and calling it "a
 design" would be the defaulted return wearing a new costume inside the function written to
 stop it. Pinned by mutating one row to carry a `paper_id` and asserting the stamp goes
 empty. The 16-query panel, which does carry the field, correctly stamps nothing.
+
+### A second `covf` substring hazard: the data paths, and it fails the other way
+
+The coordinator found `covft` (548 occurrences) — renamed consistently on both sides of a
+before/after comparison, so **every execution gate passes while stored column names are
+corrupted.** Measured a second one in my own files:
+
+```
+covf_v93_panels   29 references    data/covf_v93_panels   24 tracked files
+covf_v93_runs     18 references    data/covf_v93_runs     52 tracked files
+```
+
+A `covf` → `sars` substring rewrite renames these in code. Locally that is survivable — the
+directories are **tracked**, so the same commit can move them and code and disk stay in
+step. (I wrote "NOT moved: untracked" into the check's own output before measuring it; the
+same command disproved it two lines later. A claim typed next to the measurement that
+refutes it is still a claim made without measuring.)
+
+**The failure lives on B.** `/mnt/bescratch/covf_v93_panels` and
+`/mnt/bescratch/covf_v93_runs` are a **non-git snapshot** — nothing a commit does can
+rename them. After the migration, local code resolves `sars_v93_*` while B still holds
+`covf_v93_*`, so **the next code re-sync to B breaks every stage-2 and stage-3 launcher.**
+
+**It fails in the opposite direction to `covft`, which is why it needs a different fix.**
+A renamed path raises `FileNotFoundError` immediately; renamed columns agree with
+themselves forever. `covft` needs a literal exclusion from the substitution. The paths need
+either an exclusion **or** a coordinated move on B — a choice, not a defect, and cheap only
+if made before the re-sync rather than discovered during it.
