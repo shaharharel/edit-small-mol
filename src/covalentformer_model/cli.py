@@ -770,6 +770,10 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'products_truncated': int(n_prod_trunc),
         'products_truncated_and_unparseable': int(n_prod_trunc_bad),
         'attempts_that_called_the_backend': int(n_attempts_total),
+        # None, never 0.0. A rate of zero shown against a threshold invites a reader --
+        # or a consumer reading the rate instead of the verdict -- to conclude it passed,
+        # when nothing was measured at all. Same move as plan_truncation_rate above.
+        'product_truncation_rate_is_unmeasured': n_attempts_total == 0,
         'attempts_scheduled': (int(n_scheduled) if n_scheduled is not None else None),
         'denominator_note': (
             'the truncation rate is over slots that CALLED THE BACKEND. A slot whose plan '
@@ -777,8 +781,12 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
             'truncated; including it dilutes the rate. Scoring rates use the scheduled '
             'budget instead -- that is the honest denominator for "did this method '
             'answer", and a truncation rate asks a different question.'),
-        'product_truncation_rate': round(prod_rate, 5),
-        'tail_rate_threshold': tail_rate,
+        'product_truncation_rate': (None if n_attempts_total == 0
+                                    else round(prod_rate, 5)),
+        # The threshold is shown only for an axis that was actually rated. With nothing
+        # examinable on either axis there is no threshold that was applied to anything.
+        'tail_rate_threshold': (None if (n_attempts_total == 0 and not n_plans_total)
+                               else tail_rate),
         'n_queries': n_queries,
         'regime': ('gate_panel: ANY truncation aborts (<=%d queries; gold tops out at 71 '
                    'tokens against a 256 cap, so one truncation is an anomaly, not a tail)'
@@ -823,6 +831,9 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         out['action'] = (
             'truncation rate %.2f%% is at or under the %.2f%% known tail of gold lengths. '
             'Expected, recorded, NOT a reason to rerun.' % (100 * worst, 100 * tail_rate))
+    # Nothing to examine is UNKNOWN, not a failure. `abort` stays False: conflating the
+    # two turns this into a gate nothing can pass, which is the mistake made earlier today
+    # with abort-on-any-truncation. The verdict and `not_examinable` carry the problem.
     if verdict == 'NOT_EXAMINABLE':
         out['action'] = (
             'every one of the %d scheduled slots failed upstream, so no completion was '

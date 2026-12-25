@@ -533,3 +533,30 @@ project — agreement between Claude extractors is not evidence about human extr
 What the cross-check is genuinely good for is the thing neither of us could do alone:
 produce the same number from different code and notice when they differ. It is a detector
 of divergence, not a proof of either side.
+
+### A rate of zero against a threshold reads as a pass
+
+The inference owner's two-axis follow-up found that their 0/0 case rendered word for word
+like a genuine 0 of 160. **Mine had the same shape on the product axis:** with nothing
+examinable it reported `product_truncation_rate: 0.0` against `tail_rate_threshold: 0.01`
+— and anything reading the rate rather than the verdict sees `0.0 < 0.01` and concludes a
+pass, even though `verdict` said `NOT_EXAMINABLE` two fields away.
+
+Fixed the same way: the rate is **`None`, never `0.0`**, when nothing was measured, with
+`product_truncation_rate_is_unmeasured` stating it outright, and the threshold shown only
+for an axis that was actually rated.
+
+| Case | verdict | prod rate | threshold | abort |
+|---|---|---|---|---|
+| nothing examinable | `NOT_EXAMINABLE` | `None` | `None` | `False` |
+| genuine clean run | `OK` | `0.0` | `0.01` | `False` |
+
+**`abort` stays `False` in both.** Nothing to examine is *unknown*, not a failure, and
+conflating those makes a gate nothing can pass — the same mistake as this morning's
+abort-on-any-truncation rule. The `verdict` and `not_examinable` carry the problem; the
+abort flag carries only "stop the run". Both directions asserted, including the negative
+control that a genuine clean run keeps a real rate and a real threshold.
+
+This is the third time today a number was correct as a value and wrong as a statement —
+after the rotation-bucket `0` and the direct arm's `plan_truncation_rate: 0.0`. All three
+were found by reading the artifact as a reader would, not by any test.

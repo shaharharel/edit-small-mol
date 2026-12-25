@@ -969,9 +969,21 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     dead = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 5, 0, n_queries=12, n_scheduled=50)
     assert dead['verdict'] == 'NOT_EXAMINABLE' and dead['not_examinable'] is True
     assert 'NOT A PASS' in dead['action']
+    # A rate of 0.0 against a threshold reads as a pass to anyone -- or anything -- that
+    # reads the rate rather than the verdict. It must be absent, not zero.
+    assert dead['product_truncation_rate'] is None
+    assert dead['product_truncation_rate_is_unmeasured'] is True
+    # But UNKNOWN is not a failure: abort stays False, or this becomes a gate nothing
+    # can pass. The verdict carries the problem, not the abort flag.
+    assert dead['abort'] is False
     clean = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 16, 160, n_queries=400,
                                 n_scheduled=200)
     assert clean['verdict'] == 'OK' and clean['not_examinable'] is False
+    # NEGATIVE CONTROL: a genuine zero keeps a real rate and a real threshold, so the fix
+    # has not simply made every clean run unreadable.
+    assert clean['product_truncation_rate'] == 0.0
+    assert clean['tail_rate_threshold'] == 0.01
+    assert clean['product_truncation_rate_is_unmeasured'] is False
     dead_run = inf.GenerationRun(
         method_id='M3', checkpoint='stub', condition_id='x', root_seed=1, budget=6,
         shape=(N_PLANS, N_PRODUCTS), plans=list(plans),
