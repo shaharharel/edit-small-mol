@@ -34,17 +34,17 @@ PANELS=${PANELS:-/mnt/bescratch/covf_v93_panels}
 # NOT /mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B -- that path has no shards; the
 # staged copy is one level down under OpenDFM__ChemDFM-v2.0-14B.
 CKPT=${CKPT:-/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B}
-# The LOADABLE artifact, not the JSON. The nested {join_keys, inputs} JSON cannot be read
-# by inference.load_queries at all; the flat JSONL can. Verified: 16 queries load, and
-# paper_id is carried on the Query object as a join key but never reaches the rendered
-# prompt -- checked by rendering and searching for doc_\d+, not by reading the renderer.
+# E1Dev, the primary objective-conditioned panel. 46 queries x 50 = 2,300 slots per arm.
+# The 16-query mode B panel is plumbing only under the new order.
 #
-# Note what changed with the flattening: in the JSON, `join_keys` was a separate nested
-# object, so a renderer reading `inputs` could not reach paper_id even by mistake -- a
-# STRUCTURAL guarantee. The flat rows put paper_id beside the inputs, so the guarantee now
-# rests on the renderer not reading it, which is BEHAVIOURAL and therefore weaker. It holds
-# today and is asserted below rather than assumed.
-QUERIES=${QUERIES:-$PANELS/dev_query_inputs_v1.jsonl}
+# The supplied artifact is a JSON ARRAY of nested {inputs, join_keys} records.
+# inference.load_queries reads LINE-DELIMITED json, so it fails on this file twice over --
+# not JSONL, and nested. cli.e1dev_to_jsonl reshapes it and then FEEDS load_queries rather
+# than bypassing it: their input-only guard is the valuable part (a field is allowed
+# because it is a KNOWN INPUT, not refused because someone enumerated its name), and
+# constructing Query objects ourselves would silently discard that check.
+SUPPLIED=${SUPPLIED:-$PANELS/e1dev/E1Dev_inputs.json}
+QUERIES=${QUERIES:-/mnt/bescratch/covf_v93_runs/e1dev_inputs.jsonl}
 N=${N:-50}
 
 require_disk 20
@@ -53,9 +53,33 @@ require_checkpoint "$CKPT"
 require_file "$QUERIES" "dev queries"
 require_file data/covf_v93_runs/M0_PROMPT_CONTRACT.json "M0 prompt contract"
 
-# The projection must be USABLE before a single token is generated, and the stamp is
-# re-derived through the producer rather than reimplemented here.
-$PY - "$PANELS" <<'PYEOF'
+# Reshape, then let THEIR loader validate. Then assert the separation by rendering.
+$PY - "$SUPPLIED" "$QUERIES" <<'PYEOF'
+import json, re, sys
+from covalentformer_model.cli import e1dev_to_jsonl
+from covalentformer_model.inference import load_queries, PromptRenderer, METHODS
+from covalentformer_model.backbone import load_tokenizer
+supplied, out = sys.argv[1], sys.argv[2]
+rep = e1dev_to_jsonl(supplied, out)
+print('[panel] %d records -> %s | inputs=%s join_kept=%s'
+      % (rep['n_records'], out, rep['input_fields'], rep['join_keys_kept']))
+qs = load_queries(out)                      # their input-only guard runs here
+assert len(qs) == 46, 'expected 46 E1Dev queries, got %d' % len(qs)
+
+# The paper-identity guarantee, asserted by RENDERING and searching the output rather than
+# by reading the renderer and concluding. The R-arm measurement put 85.4% of an apparent
+# specificity gap down to paper identification, so this is not cosmetic.
+R = PromptRenderer(load_tokenizer(sys.argv[3] if len(sys.argv) > 3
+                                 else '/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B'))
+leak = [q.query_id for q in qs
+        if re.search(r'(doc_[0-9]+|e1_[0-9a-f]{6,})',
+                     R.render(q.record(), METHODS['M0-Y'].task))]
+if leak:
+    raise SystemExit('ABORT: an identifier reached the rendered prompt for %s' % leak)
+# Stronger than separation: the generation-side artifact carries NO paper_id at all.
+assert all(q.paper_id is None for q in qs), 'paper_id present on a generation-side Query'
+print('[panel] 46 prompts rendered, no identifier leak, paper_id absent entirely')
+PYEOF'
 import sys
 from covalentformer_model.cli import verify_projection
 from covalentformer_model.inference import load_queries, PromptRenderer, METHODS

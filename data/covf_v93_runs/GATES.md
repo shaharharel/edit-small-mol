@@ -1186,3 +1186,67 @@ moves the render even when the version string does not**, which is why hashing t
 beats naming the template. `is_fast` is asserted too — a slow tokenizer has no offsets, so
 spans would fall back to the prefix counting this repo measured wrong on 46 of 76
 adversarial values.
+
+## E1Dev: verified on arrival, and the separation is stronger than advertised
+
+### The supplied panel does not load, and the fix feeds their guard rather than replacing it
+
+`E1Dev_inputs.json` is a JSON **array** of nested `{inputs, join_keys}` records.
+`inference.load_queries` reads **line-delimited** JSON, so it fails on the file **twice
+over** — not JSONL, and nested:
+
+```
+load_queries('data/e1dev_panel/supplied/E1Dev_inputs.json')
+  → JSONDecodeError: Expecting value: line 1 column 2 (char 1)
+```
+
+So "point arm M0 at `E1Dev_inputs.json`" would have failed the same way
+`DEV_QUERY_INPUTS.json` did — the manifest-versus-input confusion recurring in a new
+delivery. `load_queries` is the inference owner's file and is not edited here.
+
+`cli.e1dev_to_jsonl` reshapes the array into JSONL and then **feeds `load_queries`**. That
+choice matters more than the reshaping: **their guard is the valuable part.** A field is
+allowed because it is a KNOWN INPUT, not refused because someone enumerated its name — the
+fix after their blocklist missed `reference_products` (plural) and *accepted* a
+gold-bearing record, with nothing reaching the prompt only because the constructor happened
+to drop unknown keys. **Constructing `Query` objects here would silently discard the fixed
+check and reinstate exactly that accident.** Tested both ways: a gold key at top level
+raises here, and one smuggled inside `inputs` is refused by **their** loader.
+
+### The paper-identity guarantee is absolute on this panel, not structural
+
+| | generation side | scoring side |
+|---|---|---|
+| `query_id` | `e1_<hash>`, opaque | key |
+| `paper_id` | **absent entirely** | present |
+| references | — | 295 |
+
+`join_keys` on the supplied panel contains **only `query_id`**, and `paper_id` is `None` on
+every one of the 46 `Query` objects. This is stronger than the nested-versus-flat
+distinction that was worth arguing about an hour ago: **the generation side cannot identify
+the paper because the identifier is not in the artifact at all**, and `e1_<hash>` does not
+encode `doc_NNNNN`. The R-arm measurement put 85.4% of an apparent specificity gap down to
+paper identification; on this panel that channel is closed by construction rather than by
+convention.
+
+Asserted by **rendering all 46 prompts and searching the output** for `doc_[0-9]+` and
+`e1_[0-9a-f]{6,}` — **zero leaks** — rather than by reading the renderer and concluding it
+would not. Join verified total: 46 input ids = 46 scoring ids. Panel stats reproduce
+independently: **46 queries / 46 papers / 295 references / 32 multi-reference.**
+
+### SHA256SUMS: three files OK, one relocated, one absent
+
+```
+E1Dev_inputs.json        OK
+E1Dev_scoring_only.json  OK
+panel_stats.json         OK
+build_panel.py           listed but not in supplied/ -- moved to builder/.
+                         Content matches its listed hash exactly: f2d7017a7d3ed2c9…
+START_HERE.md            listed and ABSENT from the delivery
+```
+
+So **four of five verify by content** and the manifest's layout assumption was broken by
+reorganising `supplied/` and `builder/` after it was written. Not a data problem — but
+`shasum -c` reports two failures, and an external extractor following the handoff would
+read that as a corrupt delivery. Worth saying precisely: **the panel is verified; its
+checksum manifest is not runnable as shipped.**

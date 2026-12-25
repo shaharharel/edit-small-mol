@@ -1400,3 +1400,58 @@ def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
     assert unk['verdict'] == 'USABLE_STAMP_UNCHECKABLE', unk['verdict']
     assert unk['USABLE'] is True, 'inputs were fine; only the stamp check was unavailable'
     assert 'UNAVAILABLE' in unk['stamp_convention']
+
+
+def test_e1dev_reshaping_feeds_their_loader_rather_than_bypassing_it(tmp_path):
+    """The supplied panel is reshaped for `load_queries`, not parsed around it.
+
+    `E1Dev_inputs.json` is a JSON ARRAY of nested `{inputs, join_keys}` records;
+    `inference.load_queries` reads LINE-DELIMITED json, so it fails on the file twice over
+    -- not JSONL, and nested. That loader is the inference owner's and is not edited here.
+
+    The property this pins is that the reshaping FEEDS their guard. Their check is the
+    valuable part: a field is allowed because it is a KNOWN INPUT, not refused because
+    someone enumerated its name -- their earlier blocklist missed `reference_products`
+    (plural) and accepted a gold-bearing record, with nothing reaching the prompt only
+    because the constructor happened to drop unknown keys. Building Query objects here
+    would silently discard the fixed check and reinstate exactly that accident.
+    """
+    import json as _json
+
+    from covalentformer_model import cli
+    from covalentformer_model.inference import load_queries
+
+    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
+    if not supplied.exists():
+        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+
+    out = tmp_path / 'e1dev.jsonl'
+    rep = cli.e1dev_to_jsonl(str(supplied), str(out))
+    assert rep['n_records'] == 46, rep['n_records']
+    assert rep['input_fields'] == ['objective', 'parent_smiles'], rep['input_fields']
+    qs = load_queries(str(out))            # their guard runs on the reshaped rows
+    assert len(qs) == 46
+
+    # Stronger than structural separation: the generation side carries NO paper_id at all,
+    # and the query id is an opaque e1_<hash> that does not encode the document.
+    assert all(q.paper_id is None for q in qs)
+    assert all(q.query_id.startswith('e1_') for q in qs)
+
+    # A gold-bearing top-level key must RAISE, not be quietly dropped.
+    poisoned = _json.loads(supplied.read_text())
+    poisoned[0]['reference_products'] = ['CCO']
+    p2 = tmp_path / 'poisoned.json'
+    p2.write_text(_json.dumps(poisoned))
+    with pytest.raises(cli.ConfigError):
+        cli.e1dev_to_jsonl(str(p2), str(tmp_path / 'x.jsonl'))
+
+    # And a gold field smuggled INSIDE inputs must be refused by THEIR loader, which is the
+    # check we are deliberately not reimplementing.
+    smuggled = _json.loads(supplied.read_text())
+    smuggled[0]['inputs']['reference_products'] = ['CCO']
+    p3 = tmp_path / 'smuggled.json'
+    p3.write_text(_json.dumps(smuggled))
+    out3 = tmp_path / 'smuggled.jsonl'
+    cli.e1dev_to_jsonl(str(p3), str(out3))
+    with pytest.raises(Exception):
+        load_queries(str(out3))

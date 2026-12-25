@@ -1418,6 +1418,57 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
     }
 
 
+def e1dev_to_jsonl(supplied_path: str, out_path: str) -> dict:
+    """Flatten the supplied nested E1Dev panel into the JSONL `load_queries` accepts.
+
+    The supplied artifact is a JSON **array** of ``{inputs, join_keys}`` records.
+    ``inference.load_queries`` reads **line-delimited** JSON and would fail on it twice
+    over -- not JSONL, and nested. That loader is the inference owner's and is not edited
+    here.
+
+    The important property: this FEEDS their loader rather than bypassing it. Their guard
+    is the valuable part -- a field is allowed because it is a KNOWN INPUT, not refused
+    because someone enumerated its name -- and writing our own Query construction would
+    silently discard that check, which is exactly how their earlier blocklist came to be
+    doing nothing. So this only reshapes; `load_queries` still decides what is admissible.
+
+    Only ``inputs`` plus the join keys the Query dataclass knows are emitted, so the
+    structural separation of the supplied form survives the flattening as far as the
+    loader. Anything else in the record is left behind rather than passed through, and
+    counted, so a silently-dropped field is visible instead of absent.
+    """
+    import json as _json
+    recs = _json.load(open(supplied_path))
+    if not isinstance(recs, list):
+        raise ConfigError('%s is not a JSON array of records; got %s'
+                          % (supplied_path, type(recs).__name__))
+    from .inference import Query as _Q
+    known = set(_Q.__dataclass_fields__)
+    rows, dropped, n_join = [], {}, 0
+    for r in recs:
+        if set(r) - {'inputs', 'join_keys'}:
+            raise ConfigError('unexpected top-level key(s) %s in %s -- the supplied form '
+                              'is {inputs, join_keys} and anything else may be gold'
+                              % (sorted(set(r) - {'inputs', 'join_keys'}), supplied_path))
+        row = dict(r['inputs'])
+        for k, v in (r.get('join_keys') or {}).items():
+            if k in known:
+                row[k] = v
+                n_join += 1
+            else:
+                dropped[k] = dropped.get(k, 0) + 1
+        rows.append(row)
+    with open(out_path, 'w') as fh:
+        for row in rows:
+            fh.write(_json.dumps(row, sort_keys=True) + '\n')
+    return {'n_records': len(rows), 'out': out_path,
+            'input_fields': sorted({k for r in recs for k in r['inputs']}),
+            'join_keys_kept': sorted({k for r in recs
+                                      for k in (r.get('join_keys') or {}) if k in known}),
+            'join_keys_dropped_unknown_to_Query': dropped,
+            'validated_by': 'inference.load_queries (its input-only guard still runs)'}
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
