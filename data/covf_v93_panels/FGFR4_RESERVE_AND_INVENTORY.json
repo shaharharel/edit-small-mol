@@ -1,0 +1,148 @@
+{
+  "caveats": [
+    "paper years are INFERRED FROM DOI STRINGS; the `year` column is 100% null for all 8 papers",
+    "the closure record is scoped to a pinned snapshot and says to re-run before any freeze",
+    "scaffolds are an ADVISORY axis only -- a shared Murcko scaffold is not a reserved molecule"
+  ],
+  "denominators": {
+    "excluded_for_other_reasons": {
+      "note": "kept DISTINCT from reserved: an unresolved structure is a data defect, not a holdout",
+      "structures_unresolved": 2
+    },
+    "fgfr4_pairs_before_dtype_normalisation": 261,
+    "fgfr4_usable_pairs_for_inventory": 259,
+    "reserved_molecules": 443,
+    "reserved_pair_uids": 485,
+    "reserved_papers": 11
+  },
+  "feasibility": {
+    "chronological_retrospective_completion": "NOT POSSIBLE",
+    "decision_needed": "whether analogue recovery without chronology is worth running at all, since the retrospective framing was the point",
+    "the_distinction_that_matters": "recovering a member of a known series is NOT a prediction of what came next, and must never be reported as one",
+    "what_IS_possible": "within-paper leave-one-out analogue RECOVERY over 15 series of >=3 members (154 molecules, 59% of the usable set); 6 series carry >=8 members",
+    "why": "a chronological split separates PAPERS. Every series here lives inside one paper (0 of 97 scaffolds span a second paper, and 0 products do), so no chronological boundary cuts through a series. Time-ordered retrospective completion is therefore NOT possible from these tables. Within-paper leave-one-out analogue RECOVERY remains possible and is a weaker claim: it recovers a member of a known series, it does not predict what came next."
+  },
+  "gates_run": {
+    "matched_core_dev_v1.jsonl": {
+      "clean": true,
+      "hits": [],
+      "molecule_key_comparisons": 1168,
+      "rows_scanned": 584,
+      "where": "dev"
+    },
+    "matched_core_train_v3.jsonl": {
+      "clean": true,
+      "hits": [],
+      "molecule_key_comparisons": 7774,
+      "rows_scanned": 3887,
+      "where": "train"
+    }
+  },
+  "reserve": {
+    "molecule_keys": 443,
+    "pair_uids": 485,
+    "papers": 11,
+    "per_programme": {
+      "FGFR4_PILOT": {
+        "molecule_keys": 258,
+        "pair_uids": 283,
+        "papers": 8
+      },
+      "ZAP70_MOL1": {
+        "molecule_keys": 185,
+        "pair_uids": 202,
+        "papers": 3
+      }
+    },
+    "programmes": [
+      "FGFR4_PILOT",
+      "ZAP70_MOL1"
+    ]
+  },
+  "reserve_detail": {
+    "FGFR4_PILOT": {
+      "declared_molecules": 258,
+      "key_spelling_declared": "covalentformer_eval.molkey.mol_key -- isomeric, stereo/charge/isotope preserving",
+      "molecules_that_did_not_key": 0,
+      "papers": [
+        "doc_103918",
+        "doc_119039",
+        "doc_123759",
+        "doc_124539",
+        "doc_124682",
+        "doc_124893",
+        "doc_127217",
+        "doc_128958"
+      ]
+    },
+    "ZAP70_MOL1": {
+      "declared_molecules": 185,
+      "key_spelling_declared": "covalentformer_eval.molkey.mol_key -- isomeric, stereo/charge/isotope preserving",
+      "molecules_that_did_not_key": 0,
+      "papers": [
+        "doc_110443",
+        "doc_129496",
+        "doc_43944"
+      ]
+    }
+  },
+  "scope": "PREPARATION ONLY -- no scoring, no model runs, no extraction",
+  "series_inventory": {
+    "chronological_completion_possible": false,
+    "distinct_series": 97,
+    "evidence_class": "fixture",
+    "pairs": 259,
+    "pairs_with_a_resolvable_scaffold": 259,
+    "paper_years_inferred_from_doi": {
+      "doc_103918": 2017,
+      "doc_119039": 2020,
+      "doc_123759": 2021,
+      "doc_124539": 2022,
+      "doc_124682": 2021,
+      "doc_124893": 2022,
+      "doc_127217": 2023,
+      "doc_128958": 2024
+    },
+    "papers": 8,
+    "products_appearing_in_more_than_one_paper": 0,
+    "series_spanning_more_than_one_paper": 0,
+    "size_distribution": {
+      "1": 59,
+      "12": 2,
+      "17": 1,
+      "2": 23,
+      "24": 2,
+      "28": 1,
+      "3": 3,
+      "4": 4,
+      "5": 1,
+      "7": 1
+    },
+    "status": "measured",
+    "tiers": {
+      "series_with_2_or_more": {
+        "molecules": 200,
+        "series": 38,
+        "share_of_molecules": 0.772
+      },
+      "series_with_3_or_more": {
+        "molecules": 154,
+        "series": 15,
+        "share_of_molecules": 0.595
+      },
+      "series_with_5_or_more": {
+        "molecules": 129,
+        "series": 8,
+        "share_of_molecules": 0.498
+      },
+      "series_with_8_or_more": {
+        "molecules": 117,
+        "series": 6,
+        "share_of_molecules": 0.452
+      }
+    },
+    "why": "a chronological split separates PAPERS. Every series here lives inside one paper (0 of 97 scaffolds span a second paper, and 0 products do), so no chronological boundary cuts through a series. Time-ordered retrospective completion is therefore NOT possible from these tables. Within-paper leave-one-out analogue RECOVERY remains possible and is a weaker claim: it recovers a member of a known series, it does not predict what came next.",
+    "year_column_was_null_for_every_paper": true
+  },
+  "what": "FGFR4/ZAP70 programme reserve and the retrospective FGFR4 series inventory"
+}

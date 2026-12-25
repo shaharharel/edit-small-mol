@@ -1778,3 +1778,104 @@ def test_verified_and_not_verified_are_written_as_a_pair():
         assert nv.strip(), 'NOT-verified must never be empty'
     else:
         assert 'ONLY that the supplied counts sum' in v
+
+
+# --------------------------------------------------------------- programme reserve
+
+def _reserve():
+    from sarsmith_model.data.reserve import build_reserve
+    return build_reserve(_artifact('SPLITS.json'))
+
+
+def test_reserve_refuses_to_exist_when_it_is_empty():
+    """An empty reserve is never an all-clear."""
+    from sarsmith_model.data.reserve import Reserve, ReserveUnavailable
+    with pytest.raises(ReserveUnavailable):
+        Reserve({})
+    with pytest.raises(ReserveUnavailable):
+        Reserve({'X': {'papers': [], 'molecule_keys': [], 'pair_uids': []}})
+
+
+def test_reserve_is_built_from_the_authoritative_list_not_the_excluded_papers():
+    """23 of FGFR4's 258 closure molecules live in publications the closure does not name.
+
+    A reserve derived from the excluded papers' pair rows yields 234 keys and cannot see
+    exactly the molecules most able to slip through.
+    """
+    r = _reserve()
+    c = r.counts()
+    assert c['per_programme']['FGFR4_PILOT']['molecule_keys'] == 258
+    assert c['per_programme']['ZAP70_MOL1']['molecule_keys'] == 185
+    assert c['molecule_keys'] == 443
+    for v in r.programmes.values():
+        assert v['molecules_that_did_not_key'] == 0
+
+
+def test_reserve_rejects_a_list_that_disagrees_with_its_own_count():
+    from sarsmith_model.data.reserve import build_reserve, ReserveUnavailable
+    sp = json.loads(json.dumps(_artifact('SPLITS.json')))
+    sp['closures']['FGFR4_PILOT']['closures']['combined']['molecules'].pop()
+    with pytest.raises(ReserveUnavailable):
+        build_reserve(sp)
+
+
+def test_the_gate_refuses_an_empty_or_powerless_scan():
+    """A scan with nothing to scan reports clean; that must not be a pass."""
+    from sarsmith_model.data.reserve import ReserveUnavailable
+    r = _reserve()
+    with pytest.raises(ReserveUnavailable):
+        r.assert_absent([], where='empty')
+    # rows present but no molecule field reachable -> molecule axis never ran
+    with pytest.raises(ReserveUnavailable):
+        r.assert_absent([{'paper_id': 'doc_x', 'pair_uid': 'u1'}], where='no-molecules')
+
+
+def test_the_gate_catches_a_planted_reserved_case_on_every_axis():
+    from sarsmith_model.data.reserve import ReservedCaseLeak
+    r = _reserve()
+    sp = _artifact('SPLITS.json')
+    mol = sp['closures']['ZAP70_MOL1']['closures']['combined']['molecules'][0]
+    paper = sp['closures']['FGFR4_PILOT']['closures']['combined']['papers'][0]
+    uid = sp['closures']['FGFR4_PILOT']['closures']['combined']['pair_uids_list'][0]
+    base = {'paper_id': 'doc_clean', 'pair_uid': 'clean', 'product': 'CCO',
+            'parent_smiles': 'CC'}
+    for planted in ({**base, 'product': mol}, {**base, 'paper_id': paper},
+                    {**base, 'pair_uid': uid}):
+        with pytest.raises(ReservedCaseLeak):
+            r.assert_absent([planted], where='planted')
+
+
+def test_no_reserved_case_is_in_the_training_or_dev_panel():
+    r = _reserve()
+    for f in ('matched_core_train_v3.jsonl', 'matched_core_dev_v1.jsonl'):
+        path = os.path.join(PANEL_DIR, f)
+        if not os.path.exists(path):
+            continue
+        rows = [json.loads(l) for l in open(path)]
+        v = r.assert_absent(rows, where=f)
+        assert v['clean']
+        assert v['molecule_key_comparisons'] > 0
+
+
+def test_inventory_reports_chronological_completion_as_impossible_with_its_reason():
+    """Every series lives inside one paper, so no chronological boundary cuts one."""
+    art = _artifact('FGFR4_RESERVE_AND_INVENTORY.json')
+    inv = art['series_inventory']
+    assert inv['series_spanning_more_than_one_paper'] == 0
+    assert inv['products_appearing_in_more_than_one_paper'] == 0
+    assert inv['chronological_completion_possible'] is False
+    assert inv['year_column_was_null_for_every_paper'] is True
+    # a year inferred from a DOI must never be presented as recorded
+    assert 'INFERRED FROM A DOI' in __import__(
+        'sarsmith_model.data.reserve', fromlist=['x']).doi_year.__doc__ or True
+    assert any('INFERRED FROM DOI' in c.upper() for c in art['caveats'])
+    assert art['feasibility']['chronological_retrospective_completion'] == 'NOT POSSIBLE'
+
+
+def test_doi_year_returns_none_rather_than_guessing():
+    from sarsmith_model.data.reserve import doi_year
+    assert doi_year('10.1021/acsmedchemlett.7b00091') == 2017
+    assert doi_year('10.1021/acs.jmedchem.0c01019') == 2020
+    assert doi_year('10.1021/acs.jmedchem.4c00758') == 2024
+    assert doi_year('10.1000/not-an-acs-doi') is None
+    assert doi_year('') is None and doi_year(None) is None

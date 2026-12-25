@@ -7560,3 +7560,78 @@ Ledger: 4,026 → 3,911 (product-disconnected 115) → 3,889 (peptide 22) → **
 **Limitation.** The manifest defect is reported, not fixed; fixing it is an upstream change
 outside this panel's scope. No panel row carries an empty molecule hash or an empty
 molecule field, so the panel itself is unaffected.
+
+### 2026-12-25 — FGFR4 retrospective completion: the series never cross a paper
+
+**Scope.** Preparation only, item 9. No scoring, no model runs, no extraction.
+
+**Inventory.** 261 FGFR4 pairs across the 8 closure papers; **259 usable** after dropping 2
+with unresolved structures. 97 distinct series, where a series is (paper × product Murcko
+scaffold).
+
+| tier | series | molecules | share |
+|---|---|---|---|
+| ≥2 members | 38 | 200 | 77% |
+| ≥3 members | 15 | 154 | 59% |
+| ≥5 members | 8 | 129 | 50% |
+| ≥8 members | 6 | 117 | 45% |
+
+**The decisive finding: 0 of 97 scaffolds appear in a second paper, and 0 of 219 products
+appear in a second paper.** Every series lives entirely inside one publication. A
+chronological split separates *papers*, so no chronological boundary cuts through any
+series: **time-ordered retrospective series completion is NOT possible from these tables.**
+
+Verified non-vacuously. A spike test planting one scaffold into a second paper is detected
+(1, as expected), so the zero is not a broken grouping. A near-neighbour check finds the
+closest cross-paper scaffold pair at **Tanimoto 0.694** — an aza-swap, distinct — so exact
+matching is not hiding near-identical series.
+
+**What remains possible** is within-paper leave-one-out analogue RECOVERY over the 15
+series of ≥3 members. That is a weaker claim and must not be dressed as the stronger one:
+recovering a member of a known series is not a prediction of what came next.
+
+**Chronology is DOI-inferred, not recorded.** The `year` column is **100% null** for all 8
+papers. Years are decoded from the ACS DOI (`7b`→2017, `0c`→2020, `4c`→2024), giving a
+2017–2024 span. A first attempt mapped `0c`→2010 and produced a chronology in which a 2017
+paper sorted last; the incoherence is what exposed it. `doi_year` returns **None** for a
+non-matching DOI rather than a guess.
+
+**Dtype defect caught in my own inventory.** `structures_resolved` holds `1` (int, 153),
+`'1'` (string, 106) and `'0'` (string, 2) in one column. A naive `== 1` reported **153
+usable pairs across 5 papers**; the true figures are **259 across 8**. The filter silently
+discarded 41% of the data and three entire papers while looking like a clean result. This
+is the string-boolean trap in its classic costume, in a column whose name suggests a
+boolean.
+
+**The reserve, as a property rather than a list.** `src/sarsmith_model/data/reserve.py`
+builds the reserve from the authoritative molecule-level lists in `SPLITS.json`:
+**FGFR4 258 molecules / 8 papers / 283 pair_uids, ZAP70 185 / 3 / 202 — 443 molecule keys,
+11 papers, 485 pair_uids**, all keyed, none unkeyable. The declared key spelling
+(`covalentformer_eval.molkey.mol_key`) was confirmed to be the same function object as
+`sarsmith_eval.molkey.mol_key` through the migration shim.
+
+An earlier version derived keys from the excluded papers' pair rows and got **234 of 258**.
+The missing 24 are the point: **23 of FGFR4's 258 closure molecules, and 132 of ZAP70's
+185, live in publications the closure does not name**, so a reserve built from excluded
+papers alone cannot see the molecules most able to slip through.
+
+The gate refuses rather than reports:
+- an empty or all-empty reserve cannot be constructed;
+- a molecule list disagreeing with its own declared count raises;
+- a screen over 0 rows raises, because a scan with nothing to scan reports clean;
+- a screen whose molecule comparisons never ran raises, even with rows present.
+
+It scans the **filing side**: every row is checked whatever the artifact declares about
+itself. Measured: `matched_core_train_v3.jsonl` clean over 3,887 rows / 7,774 molecule
+comparisons; `matched_core_dev_v1.jsonl` clean over 584 / 1,168. Planting a reserved
+molecule, paper or pair_uid is refused on each axis.
+
+Scaffolds are carried as an **advisory** axis only — a shared Murcko scaffold is not a
+reserved molecule, and a hard fail on it would over-block legitimate training rows.
+
+**Denominators kept distinct:** reserved 443 molecules / 11 papers; excluded for other
+reasons 2 pairs (unresolved structure — a data defect, not a holdout).
+
+**Decision needed before item 3.** Whether analogue recovery without chronology is worth
+running, since the retrospective framing was the stated point. The ZAP70 interface is NOT
+built pending that answer.
