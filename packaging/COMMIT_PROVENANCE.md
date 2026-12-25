@@ -30,6 +30,22 @@ Those 24 files are: `data/covf_v93_panels/*` (17 artifacts),
 `src/covalentformer_model/data/{__init__,cli,loader,manifest,panels,splits}.py`, and
 `tests/covalentformer_model/test_panels.py` (583 lines, 59 tests).
 
+## 79b6466 — "The seventh costume of the trap is the first that is not a string"
+
+Written by the data and sampling owner for ONE append to
+`experiments/covalentformer/v9/DATA_GENERATION_AUDIT.md`: the ~294-line
+`## 2026-12-25 — Training panels materialised from D5K` entry.
+
+The commit shows **1,647 insertions**. The other ~1,350 lines are entries by other
+owners that were sitting UNCOMMITTED in that same file — the 2026-12-20 682-pair entry,
+the 2026-12-21 pipeline entry, the 2026-12-24 eval-suite v2/v4, FGFR4-widening, W3
+Shared300 and A100-B entries, and the 2026-12-25 W1/W6 and W5 entries. They are now
+committed under one author's message and co-author line. Nothing is lost; the
+provenance is wrong.
+
+This is the same failure as `2c8d30a` arriving from the other direction, and it is why
+the rule below has two halves rather than one.
+
 ## The rule that prevents it
 
 Stage and commit by explicit pathspec in one operation, so the index's other contents
@@ -39,3 +55,15 @@ cannot ride along:
 
 `git add <paths> && git commit` is NOT sufficient: the second command commits the
 whole index, including anything another agent staged in between.
+
+**And a pathspec is only half of it.** It protects other *files*; it does not protect
+other people's uncommitted changes to the *same* file. Before committing, check the
+paths you are about to name:
+
+    git status --short <paths>
+    git diff --stat <paths>
+
+If someone else's work is in there, either commit it first under its own attribution,
+or say in your message that your commit carries it. A shared file — this project's
+`DATA_GENERATION_AUDIT.md` above all, which every owner is told to maintain
+continuously — needs this check every time, not only when you have been warned.
