@@ -761,10 +761,27 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
     rows = []
     for method, meta in sorted(methods.items()):
         rep_path = os.path.join(stage, meta["report"])
-        hits = {}
+        hits, n_q, env = {}, None, {}
         if os.path.isfile(rep_path):
-            hits = _t2(json.load(open(rep_path)), method)
-        rows.append((method, meta["scheduled"], hits))
+            rep = json.load(open(rep_path))
+            hits = _t2(rep, method)
+            # The denominator is COUNTED, not assumed to be 48. It was hardcoded, which is wrong
+            # the first time a stream runs on another panel -- and wrong already, now that the
+            # two unhittable queries are held out of the scored denominator.
+            for t in rep.get("tables", []):
+                if t.get("table_id") == "T0":
+                    n_q = len({r.get("query_id") for r in t.get("rows", [])
+                               if (r.get("method") or r.get("method_id")) == method}) or None
+        man_path = os.path.join(stage, meta["manifest"])
+        if os.path.isfile(man_path):
+            rr = (json.load(open(man_path)) or {}).get("run_record") or {}
+            # The GPU identity was ALREADY recorded, as a nested dict under `gpu`; this
+            # packager was simply not reading it and the table said "CUDA". The fix was to read
+            # the field, not to add one -- an added field would have drifted from the real one.
+            g = rr.get("gpu")
+            gpu = (g.get("name") if isinstance(g, dict) else g) or rr.get("gpu_name")
+            env = {"dtype": rr.get("dtype"), "device": rr.get("device"), "gpu": gpu}
+        rows.append((method, meta["scheduled"], hits, n_q, env))
     try:
         from . import readiness as rd
         sci = {k: v.state for k, v in rd.SCIENTIFIC_READINESS.items()}
@@ -777,11 +794,31 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
          f"Generated {datetime.date.today().isoformat()}. Generated, not written: every number "
          "below is read back out of the artifacts shipped beside it.", "",
          "## What actually ran and scored", "",
-         "| method | scheduled attempts | hits@1 | hits@10 | hits@50 | of n | scientific readiness |",
-         "|---|---|---|---|---|---|---|"]
-    for method, sched, hits in rows:
-        L.append(f"| `{method}` | {sched} | {hits.get(1, '--')} | {hits.get(10, '--')} | "
-                 f"**{hits.get(50, '--')}** | 48 | {sci.get(method, '--')} |")
+         # dtype rides in the ROW LABEL, not in a provenance file. fp16 on the V100 against
+         # bf16 on the A100 is a confound the moment two of these rows sit in one table, and
+         # the thing that stops a misreading has to be where the misreading happens -- not one
+         # file away, where a reader has to already suspect the problem to go looking.
+         "| method | precision / device | scheduled attempts | hits@1 | hits@10 | hits@50 | "
+         "of n | scientific readiness |",
+         "|---|---|---|---|---|---|---|---|"]
+    for method, sched, hits, n_q, env in rows:
+        # The fallback must not call a neural model "rule-based". mol2mol is a REINVENT4 prior
+        # that happens to record no dtype, and labelling a missing field as an absent model is
+        # the same error as reading a dropped field as one never computed.
+        dt, dev, gpu = env.get("dtype"), env.get("device"), env.get("gpu")
+        where = gpu or dev or None
+        if dt and where:
+            tag = f"{dt} / {where}"
+        elif dt:
+            tag = f"{dt} / device not recorded"
+        elif where:
+            tag = f"{where}, precision not recorded"
+        elif method in ("random_edit", "frequent_edit"):
+            tag = "rule-based (no model)"
+        else:
+            tag = "not recorded"
+        L.append(f"| `{method}` | {tag} | {sched} | {hits.get(1, '--')} | {hits.get(10, '--')} | "
+                 f"**{hits.get(50, '--')}** | {n_q if n_q else '--'} | {sci.get(method, '--')} |")
     L += ["",
           "## READ THIS BEFORE QUOTING ANY NUMBER ABOVE", "",
           "### 1. The rule baselines' validity and yield are depressed by OUR OWN defect", "",
