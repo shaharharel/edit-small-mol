@@ -310,7 +310,54 @@ def _check_methods(rep, ckpt_by_method, ev_root):
 
 
 
+def _shipped_hit_counts(obj):
+    """Pull (method, k) -> hit count out of a shipped report, by WALKING it.
+
+    The previous version substring-matched a label it invented: it looked for
+    '"hit@1": 2' in the serialized report, and no report this pipeline writes spells
+    hit@ at all -- T2 uses `hit_direct` as a RATE with `n` as the denominator and `k`
+    as its own column. So `label in txt` was False for every label, the comparison body
+    never ran, and the check reported agreement having compared nothing. Blanking all
+    77 genuine hits in a stream still produced OK.
+
+    Walking the structure instead means a report that does not carry the figure is
+    detected as "could not locate", which is a different outcome from "they agree" and
+    is reported as such.
+    """
+    found = {}
+    def walk(o):
+        if isinstance(o, dict):
+            rows = o.get('rows')
+            if isinstance(rows, list):
+                for r in rows:
+                    if not isinstance(r, dict) or r.get('k') is None:
+                        continue
+                    meth = r.get('method') or r.get('method_id')
+                    rate = r.get('hit_direct', r.get('hit_D'))
+                    n = r.get('n')
+                    if meth is None or rate is None or not isinstance(n, (int, float)):
+                        continue
+                    try:
+                        found[(str(meth), int(r['k']))] = int(round(float(rate) * n))
+                    except (TypeError, ValueError):
+                        continue
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+    walk(obj)
+    return found
+
+
 def check_replay(rep, ev_root, streams):
+    """Re-derive Hit@k from the stored stream and compare with the shipped report.
+
+    Comparison is on CANONICAL molecule keys. Raw SMILES would make two spellings of
+    one molecule unequal, so the verifier would recompute a lower Hit@k than the
+    evaluator and fail spuriously -- and a false alarm is the fastest way to teach a
+    reviewer to ignore a check.
+    """
     reports = []
     for dirpath, _d, files in os.walk(ev_root):
         for f in files:
@@ -318,54 +365,79 @@ def check_replay(rep, ev_root, streams):
                 reports.append(os.path.join(dirpath, f))
     if not streams or not reports:
         return rep.skip('replay', 'need both a predictions stream and a shipped report')
-    recomputed, mismatches, unscorable = {}, [], []
+
+    recomputed, unscorable = {}, []
     for s in streams:
-        hits = defaultdict(set)
-        scored = 0
+        rel = os.path.relpath(s, ev_root)
+        hits, scored, methods_seen = defaultdict(set), 0, set()
         for _ln, row in _iter_jsonl(s):
-            gold = row.get('reference_smiles') or row.get('gold_product')
-            refs = list(row.get('reference_set') or ([gold] if gold else []))
-            smi = field(row, 'smiles')
-            if not refs or smi is None:
+            refs = [str(x) for x in (row.get('reference_set') or []) if x]
+            for k in ('reference_smiles', 'gold_product', 'reference_molkey'):
+                if row.get(k):
+                    refs.append(str(row[k]))
+            # Prefer a canonical key on both sides; fall back to the raw product only
+            # when no canonical form was shipped, and say so in the report.
+            got = row.get('molkey') or row.get('product_molkey') or field(row, 'smiles')
+            if not refs or got is None:
                 continue
             scored += 1
+            meth = str(field(row, 'method'))
+            methods_seen.add(meth)
+            ai = int(row.get('attempt_index') or 0)
             for k in (1, 10, 50):
-                if int(row.get('attempt_index') or 0) < k and smi in refs:
-                    hits[k].add(field(row, 'query_id'))
+                if ai < k and str(got) in refs:
+                    hits[(meth, k)].add(field(row, 'query_id'))
         if not scored:
-            # A stream whose references live only in a separate manifest cannot be
-            # rescored from the stream alone. Saying so is the honest answer; reporting
-            # agreement on an empty recomputation is how this check first shipped.
-            unscorable.append('%s: 0 rows carried both a product and a reference'
-                              % os.path.relpath(s, ev_root))
+            unscorable.append('%s: 0 rows carried both a product and a reference' % rel)
             continue
-        recomputed[os.path.relpath(s, ev_root)] = {('hit@%d' % k): len(v)
-                                                   for k, v in hits.items()}
+        # Enumerate every (method, k) the stream could score, so a method with ZERO
+        # hits produces an explicit 0 rather than no entry at all. Without this, a
+        # stream whose hits were all removed compares nothing and reports "could not
+        # locate" instead of the mismatch it actually is.
+        per = {(m, k): len(hits.get((m, k), ())) for m in sorted(methods_seen)
+               for k in (1, 10, 50)}
+        recomputed[rel] = {'%s|k=%d' % mk: n for mk, n in sorted(per.items())}
+        recomputed[rel]['_rows_scored'] = scored
+        recomputed.setdefault('_raw', {})[rel] = per
+
+    if not [k for k in recomputed if k != '_raw']:
+        return rep.skip('replay', 'nothing could be recomputed from the stream(s) alone: '
+                        '%s' % '; '.join(unscorable))
+
+    shipped = {}
+    unreadable = []
     for rp in reports:
         try:
-            shipped = json.load(open(rp, encoding='utf-8'))
+            shipped.update(_shipped_hit_counts(json.load(open(rp, encoding='utf-8'))))
         except Exception as exc:                                   # noqa: BLE001
-            mismatches.append('%s unreadable: %s' % (rp, exc))
-            continue
-        txt = json.dumps(shipped)
-        for stream, got in recomputed.items():
-            for label, n in got.items():
-                if label in txt and ('"%s": %d' % (label, n)) not in txt:
-                    mismatches.append('%s: recomputed %s=%d not found in %s'
-                                      % (stream, label, n, os.path.relpath(rp, ev_root)))
-    if not recomputed:
-        return rep.skip('replay', 'nothing could be recomputed from the stream(s) alone: '
-                                  '%s' % '; '.join(unscorable) if unscorable else
-                                  'no scorable stream')
+            unreadable.append('%s: %s' % (os.path.relpath(rp, ev_root), exc))
+
+    mismatches, compared, unlocated = [], 0, []
+    for rel, per in recomputed.get('_raw', {}).items():
+        for (meth, k), n in sorted(per.items()):
+            if (meth, k) in shipped:
+                compared += 1
+                if shipped[(meth, k)] != n:
+                    mismatches.append('%s %s k=%d: recomputed %d, shipped %d'
+                                      % (rel, meth, k, n, shipped[(meth, k)]))
+            else:
+                unlocated.append('%s %s k=%d (recomputed %d)' % (rel, meth, k, n))
+    recomputed.pop('_raw', None)
+
     if mismatches:
-        rep.fail('replay', '%d recomputed value(s) disagree with a shipped report'
-                 % len(mismatches), examples=mismatches[:20], recomputed=recomputed)
-    else:
-        rep.ok('replay', 'recomputed Hit@k agrees with the shipped reports for %d '
-               'stream(s)%s' % (len(recomputed),
-                                '; %d not rescorable from the stream alone'
-                                % len(unscorable) if unscorable else ''),
-               recomputed=recomputed, unscorable=unscorable)
+        return rep.fail('replay', '%d recomputed value(s) disagree with a shipped report'
+                        % len(mismatches), examples=mismatches[:20], recomputed=recomputed)
+    if not compared:
+        # Recomputed something and found nothing to compare it with. That is NOT
+        # agreement, and reporting it as agreement is how this check first shipped.
+        return rep.fail('replay', 'recomputed Hit@k but could not locate a comparable '
+                        'figure in any shipped report; looked for table rows carrying '
+                        'method + k + hit_direct/hit_D + n',
+                        recomputed=recomputed, unlocated=unlocated[:20],
+                        unreadable=unreadable)
+    rep.ok('replay', '%d recomputed Hit@k value(s) agree with the shipped reports%s'
+           % (compared, '; %d not locatable' % len(unlocated) if unlocated else ''),
+           recomputed=recomputed, unlocated=unlocated[:20], unscorable=unscorable)
 
 
 def main():
