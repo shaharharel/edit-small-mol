@@ -951,3 +951,48 @@ def test_the_two_tasks_of_a_chain_are_never_pooled(tmp_path):
     assert blk["max_new_tokens"] == METHODS["M3"].max_new_tokens
     assert blk["plans"]["n_considered"] != blk["products"]["n_considered"], (
         "plans and products have different denominators; one pooled rate would hide both")
+
+
+def test_a_truncated_value_can_never_parse_whatever_the_policy():
+    """The invariant the training owner's abort rule rests on, pinned so it cannot be relaxed.
+
+    Their driver counts a truncation that still parsed but does NOT abort on it, reasoning that
+    the completion survived so our budget cost nothing. That is sound, and it is sound for one
+    specific reason: THE CLOSING TAG IS THE SENTINEL. A value cut mid-content loses its closing
+    tag and fails under every policy, so "parsed despite the cut" is positive evidence that the
+    answer completed.
+
+    If the parser is ever relaxed to recover unclosed output -- the recurring question about
+    untagged-but-valid molecules -- that stops being true: a truncated SMILES would be scored as
+    the model's answer, silently wrong rather than visibly failed, and their abort rule would have
+    to change with it. This test is what fires if anyone tries.
+    """
+    from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
+    for policy in (POLICY_STRICT, POLICY_TAGS_ANYWHERE):
+        cut = parse_completion("<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F", ("product",), policy=policy)
+        assert not cut.ok and "unclosed" in (cut.reason or ""), (
+            f"under {policy} a value cut mid-content parsed as valid: {cut.reason!r}. A truncated "
+            "answer must never be scorable as the model's answer.")
+        # A second answer cut off is also unclosed, not a usable first answer.
+        two = parse_completion("<product>CCOc1ccccc1</product>\n<product>CC", ("product",),
+                               policy=policy)
+        assert not two.ok
+        # And the one shape that DOES parse despite a cut: landing after the final closing tag.
+        done = parse_completion("<product>CCOc1ccccc1</product>", ("product",), policy=policy)
+        assert done.ok, "a completion cut exactly at the closing tag is complete, not truncated"
+
+
+def test_under_the_strict_policy_a_parsed_truncation_is_near_impossible():
+    """Why their 'counted but not triggering' bucket should read ~0 on a strict run.
+
+    Under strict_tags a complete answer followed by cut-off prose fails on text_outside_tags, so
+    the only parsed truncation is a cut landing exactly after the final closing tag. Under
+    tags_anywhere the same completion parses. A NONZERO parsed-truncation count on a strict run is
+    therefore surprising rather than routine, and worth a look instead of a shrug.
+    """
+    from covalentformer_model.decode import (POLICY_STRICT, POLICY_TAGS_ANYWHERE, parse_completion)
+    trailing = "<product>CCOc1ccccc1</product>\nThis analogue should improve pot"
+    strict = parse_completion(trailing, ("product",), policy=POLICY_STRICT)
+    anywhere = parse_completion(trailing, ("product",), policy=POLICY_TAGS_ANYWHERE)
+    assert not strict.ok and "outside" in (strict.reason or "")
+    assert anywhere.ok, "tags_anywhere exists precisely to tolerate prose outside the tags"
