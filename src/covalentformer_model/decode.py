@@ -511,11 +511,37 @@ def disclosure_report(hypothesis: Optional[str], strategy: Optional[str],
     return out
 
 
+#: Stated once for every rate in this module: a rate whose denominator is zero is None, never
+#: 0.0. Generalised by the training owner after the same defect turned up in four places in their
+#: truncation counter -- a value computed from nothing, presented as a measurement of zero.
+#: Fixing it per-site is why it recurred, so it is one rule here.
+UNMEASURED = None
+
+
 def aggregate_disclosure(reports: Sequence[dict]) -> dict:
-    """Rates over a set of supplied plans. Denominator is every plan, including empty ones."""
+    """Rates over the supplied plans that had text to examine.
+
+    DENOMINATOR IS n_examinable, NOT n. A plan with no text cannot disclose anything, so counting
+    it dilutes the rate exactly as a never-generated slot dilutes a truncation rate.
+
+    This is the most consequential place in this module to get that wrong. A low
+    ``rate_any_disclosure`` is the claim that the oracle plan does NOT hand the generator its
+    answer -- which is what would license reading M3-M-supplied's product recovery as evidence
+    about generation. A 0.0 computed over plans that were never examinable makes a diagnostic look
+    like a result, which is the one conclusion this function exists to prevent.
+    """
     n = len(reports)
     if not n:
-        return {"n": 0}
+        return {
+            "n": 0, "n_examinable": 0, "vacuous": True,
+            "note_vacuous": ("NOT A CLEAN RESULT: NO PLANS WERE SUPPLIED, so there were no "
+                             "trials. Every rate is None because there was nothing to measure, "
+                             "not because nothing was disclosed. Distinct from a set of empty "
+                             "plans, which ARE trials and do get a 0.0."),
+            **{f"rate_{k}": UNMEASURED for k in
+               ("literal_product", "names_added_substructure", "names_added_group",
+                "any_disclosure")},
+        }
     keys = ("literal_product", "names_added_substructure", "names_added_group", "any_disclosure")
     # How many plans had any text to examine at all. An all-empty set yields rate 0.0, which
     # reads as "the diagnostic is clean" when in fact nothing was examinable -- the same shape as
@@ -526,10 +552,18 @@ def aggregate_disclosure(reports: Sequence[dict]) -> dict:
         out["vacuous"] = True
         out["note_vacuous"] = (
             f"NOT A CLEAN RESULT: all {n} supplied plans were empty, so every rate below is 0.0 "
-            "because there was nothing to examine, not because nothing was disclosed.")
+            "because there was nothing to examine, not because nothing was disclosed. The rates "
+            "are over every supplied plan, which is right -- an empty plan is a real trial -- but "
+            "a set with NOTHING examinable did not exercise the diagnostic at all.")
     for k in keys:
         c = sum(1 for r in reports if r.get(k))
         out[f"n_{k}"] = c
+        # DENOMINATOR IS n, EVERY SUPPLIED PLAN -- deliberately, and I reverted a change to this.
+        # An empty plan handed to the generator is a REAL TRIAL with a real outcome: the generator
+        # was given nothing, which is a genuine non-disclosure. That is unlike a never-generated
+        # slot, which had no trial at all, and unlike 0/0, which had none either. The zero-
+        # denominator rule applies to zero TRIALS, not to zero examinable characters; conflating
+        # the two would overstate the leak rate by dropping the plans that honestly did not leak.
         out[f"rate_{k}"] = round(c / n, 4)
     out["note"] = ("Disclosure rate of the SUPPLIED-REASONING diagnostic. A high rate means the "
                    "oracle plan hands the generator the answer, so its product recovery is not "

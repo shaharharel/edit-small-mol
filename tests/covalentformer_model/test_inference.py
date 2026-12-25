@@ -1120,3 +1120,39 @@ def test_a_zero_denominator_is_never_a_pass_at_the_verdict_level():
     real = _truncation_verdict(0, 160, 500)
     assert real["verdict"].startswith("OK:") and real.get("not_examinable") is not True
     assert real["observed_rate"] == 0.0 and real["threshold"] == 0.01
+
+
+def test_no_plans_supplied_is_not_the_same_as_plans_that_did_not_disclose():
+    """Zero TRIALS gets None; zero disclosures across real trials gets 0.0.
+
+    Applying the training owner's generalised rule -- a rate whose denominator is zero is None,
+    never 0.0 -- to this module found one genuine gap and one false positive, and the false
+    positive is the more useful half.
+
+    GENUINE: aggregate_disclosure([]) returned a bare {"n": 0}. No vacuous flag, no rates, so a
+    consumer doing .get("rate_any_disclosure", 0.0) read "nothing was disclosed" from an empty
+    input.
+
+    FALSE POSITIVE: I then switched the denominator from every supplied plan to only those with
+    text, and a test named for the decision stopped me. An empty plan handed to the generator is a
+    REAL TRIAL with a real outcome -- the generator was given nothing, which is a genuine
+    non-disclosure. Dropping those plans would OVERSTATE the leak rate by discarding the ones that
+    honestly did not leak. The zero-denominator rule is about zero trials, not zero characters.
+    """
+    from covalentformer_model.decode import aggregate_disclosure
+
+    nothing = aggregate_disclosure([])
+    assert nothing["n"] == 0 and nothing["vacuous"] is True
+    assert nothing["rate_any_disclosure"] is None, "no trials means no rate, not a rate of zero"
+    assert "NO PLANS WERE SUPPLIED" in nothing["note_vacuous"]
+
+    # Real trials that did not disclose: a measured 0.0, NOT None.
+    quiet = aggregate_disclosure([{"any_disclosure": False} for _ in range(4)])
+    assert quiet["n"] == 4 and quiet["rate_any_disclosure"] == 0.0, (
+        "four plans that did not leak is a measurement, and must not be erased into None")
+
+    # Empty plans are still trials and still counted in the denominator.
+    empties = aggregate_disclosure([{"plan_chars": 0} for _ in range(10)])
+    assert empties["rate_any_disclosure"] == 0.0 and empties["vacuous"] is True, (
+        "the rate is over every supplied plan, but a set with nothing examinable must still say "
+        "the diagnostic was not exercised")
