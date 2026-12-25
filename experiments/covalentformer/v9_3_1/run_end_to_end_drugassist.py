@@ -216,6 +216,24 @@ def op_generate(a) -> int:
 # score -- the same writer, the same evaluator
 # ------------------------------------------------------------------------------------------
 
+def _as_attempt(d: dict):
+    """Rebuild just enough of an LMAttempt for attempt_summary().
+
+    The stored JSONL is `asdict(LMAttempt)`, so the fields are all present; reconstructing the
+    dataclass directly would fail on any field the running code has added since the run, which
+    is exactly the situation a replay has to survive.
+    """
+    from covalentformer_eval.baselines.lm.adapters import LMAttempt
+    import dataclasses
+    known = {f.name for f in dataclasses.fields(LMAttempt)}
+    unknown = set(d) - known
+    if unknown:
+        # Loud, not silent: a field the current code does not know about means the stream was
+        # written by a different version and the summary below may not describe it.
+        print(f"  NOTE: stored attempt carries fields this code does not know: {sorted(unknown)}")
+    return LMAttempt(**{k: v for k, v in d.items() if k in known})
+
+
 def op_score(a) -> int:
     from covalentformer_eval import cli
     from covalentformer_eval.baselines import writers
@@ -272,6 +290,29 @@ def op_score(a) -> int:
         "on these same 48 problems. NOT comparable to a goal-conditioned (mode B) model, and the "
         "two modes must never be pooled.")
     manifest["decoding_confound"] = DECODING_CONFOUND
+
+    # ---- parse-tier accounting, because `ok` is not self-explanatory ---------------------
+    #
+    # adapters.attempt_summary() already computes this and its docstring says it is "reported
+    # beside every result"; this runner was not reporting it, so the tier distribution reached
+    # neither the manifest nor the package.
+    #
+    # It matters here specifically. The parser has a fallback tier, `tier3_sole_candidate`,
+    # which accepts a lone SMILES from a generation that did NOT emit the required marker.
+    # Measured on the first 500 real DrugAssist attempts: 100 of the 378 accepted rows, 26.5%,
+    # were admitted by that fallback rather than by the model following the output format. A
+    # stricter parser that demanded the marker would report a materially lower validity for the
+    # same generations, so the acceptance rule is part of the result and travels with it.
+    tiers = ad.attempt_summary([_as_attempt(d) for d in atts])
+    manifest["parse_accounting"] = tiers
+    manifest["parse_accounting_note"] = (
+        "`ok` counts generations the PARSER accepted, which is not the same as generations that "
+        "obeyed the format. tiers.tier3_sole_candidate is a fallback that accepts a lone SMILES "
+        "from a generation carrying no marker; those rows are real products but they are not "
+        "evidence of instruction-following, and a stricter parser would move them to `invalid`. "
+        "Quote validity only alongside this split.")
+    print("parse tiers: " + json.dumps(tiers.get("tiers", {}), sort_keys=True))
+
     man_path = os.path.join(a.out, "manifest.json")
     with open(man_path, "w") as f:
         json.dump(manifest, f, indent=1, sort_keys=True)
