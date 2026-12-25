@@ -364,6 +364,16 @@ matters more than the number.
   tokens against a 256 cap and so a single truncation is a genuine anomaly rather than a
   tail.
 
+  **Two further defects surfaced inside the repair itself, and one of them meant the repair
+  was not connected.** `op_infer` called the decode functions directly rather than through
+  `run_method`, so **the per-task budget on `MethodSpec` never reached them** and every arm
+  would have decoded at the single 192 — **including M2, the one arm measured as truncating
+  8% of gold rows at that budget.** The fix existed, was tested, and was bypassed. And the
+  abort I mandated, implemented faithfully as "any unparseable truncation", was **a gate that
+  cannot pass**: against gold maxima of 527 and 607 it would have refused every real run at
+  the known tail. The verdict is now three-valued — `OK`, `KNOWN_TAIL` (proceed),
+  `RAISE_MAX_NEW_TOKENS_AND_RERUN` (abort) — against the per-task threshold above.
+
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
   was missed, and the fallback then refused them because it demands a **sole** candidate —
