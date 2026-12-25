@@ -1351,12 +1351,12 @@ def op_infer(a):
     them. So the slot map, the seed streams and the parse policy now all come from
     ``inference``, and this op only loads the arm and writes the gate's evidence file.
 
-    The loading policy stays HERE: ``build_arm`` + ``load_trainer_state`` decide
+    The loading policy stays HERE: ``build_arm`` + ``load_adapter_weights`` decide
     precision, quantization, target modules and activation checkpointing, and
     ``PeftAdapterBackend.from_arm`` wraps that already-loaded arm and only decodes. A
     scored run and the training gates therefore run the same model under one name.
     """
-    from .checkpoint import load_trainer_state
+    from .checkpoint import load_adapter_weights
     tasks = a.tasks or ['M1']
     # Queries and records are DIFFERENT artifacts with different loaders, and the arms that
     # generate run on queries. `load_records` reads a groups panel; feeding it a query panel
@@ -1436,7 +1436,12 @@ def op_infer(a):
     ckpt_ids = {}
     for spec in (a.adapter_path or []):
         name, path = spec.split('=', 1)
-        info = load_trainer_state(path, model, name, expect_template_id=None)
+        # WEIGHTS ONLY. op_infer passes no optimizer, scheduler, scaler or sampler and uses
+        # only info['step'], so load_trainer_state was being used as a weight loader -- and its
+        # kind guard, its unconditional trainer_state.pt read and its hard
+        # meta['consumed_example_ids'] subscript are all resume-only, which made generation from
+        # ANY best snapshot impossible. Same loading policy, resume-free entry point.
+        info = load_adapter_weights(path, model, name)
         # The STEP, not a hash of bytes: a scored row then names a training step.
         ckpt_ids[name] = 'step%d' % info['step']
         print('[infer] loaded adapter %s from %s at step %d'

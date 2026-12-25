@@ -125,6 +125,69 @@ def save_trainer_state(out_dir: str, model, optimizer, scheduler, step: int,
     return manifest
 
 
+def load_adapter_weights(ckpt_dir: str, model, adapter_name: str, *,
+                         expect_template_id: Optional[str] = None) -> dict:
+    """Load ONLY the adapter weights. No optimizer, no scheduler, no example stream.
+
+    WHY THIS EXISTS, AND WHY IT IS NOT A SECOND LOADING POLICY. ``op_infer`` was calling
+    ``load_trainer_state`` as a pure weight loader -- optimizer, scheduler, scaler and sampler all
+    None, and only ``info['step']`` used. Three things in that function are resume-only and a
+    best-checkpoint snapshot carries none of them:
+
+      * the kind guard refuses ``resumable: false``, which every best snapshot declares;
+      * ``trainer_state.pt`` is opened unconditionally, and a snapshot is adapter-only;
+      * ``meta['consumed_example_ids']`` is read with a hard subscript.
+
+    So generation from any best checkpoint was impossible, and gating only the kind guard would
+    have passed it into the next two failures. The weights, the directory navigation and the key
+    mapping are IDENTICAL for both uses, so this is an extraction and ``load_trainer_state`` calls
+    it: one loading policy, two entry points. A freshly written second loader would be the thing
+    ``PeftAdapterBackend.from_arm`` exists to forbid -- the scored run and the training gates
+    running different models under one name.
+
+    ``ckpt_dir`` is the CHECKPOINT directory, not the PEFT subdirectory: meta.json is read here
+    and ``adapter/<meta.adapter_name>`` is navigated to from it.
+    """
+    import torch
+    from safetensors.torch import load_file
+
+    with open(os.path.join(ckpt_dir, 'meta.json')) as fh:
+        meta = json.load(fh)
+    if meta.get('format') != 'sarsmith.trainer/1':
+        raise ValueError('unrecognized trainer state format %r' % meta.get('format'))
+    if expect_template_id is not None and meta['template_id'] != expect_template_id:
+        raise ValueError('refusing to load: template changed (%r -> %r)'
+                         % (meta['template_id'], expect_template_id))
+
+    adapter_dir = os.path.join(ckpt_dir, 'adapter')
+    sub = os.path.join(adapter_dir, meta['adapter_name'])
+    src = sub if os.path.isdir(sub) else adapter_dir
+    wpath = os.path.join(src, 'adapter_model.safetensors')
+    sd = load_file(wpath)
+    # peft writes keys as base_model.model...lora_A.weight (no adapter name);
+    # the live module carries .lora_A.<adapter_name>.weight. Map by position in the name.
+    live = dict(model.named_parameters())
+    mapped, missed = 0, []
+    for k, v in sd.items():
+        cand = k
+        for tag in ('lora_A', 'lora_B', 'lora_embedding_A', 'lora_embedding_B'):
+            cand = cand.replace('%s.weight' % tag, '%s.%s.weight' % (tag, adapter_name))
+        if not cand.startswith('base_model.'):
+            cand = 'base_model.model.' + cand
+        if cand in live:
+            with torch.no_grad():
+                live[cand].copy_(v.to(live[cand].dtype).to(live[cand].device))
+            mapped += 1
+        else:
+            missed.append(k)
+    if missed:
+        raise ValueError('could not place %d adapter tensors, e.g. %r (mapped %d). '
+                         'A partial adapter restore is a silently different model.'
+                         % (len(missed), missed[:3], mapped))
+
+    return {'step': meta['step'], 'meta': meta, 'n_adapter_tensors': mapped}
+
+
 def load_trainer_state(ckpt_dir: str, model, adapter_name: str, optimizer=None,
                        scheduler=None, scaler=None, sampler=None,
                        expect_template_id: Optional[str] = None,
@@ -154,42 +217,11 @@ def load_trainer_state(ckpt_dir: str, model, adapter_name: str, optimizer=None,
                 'continuation. Use a kind="resumable" checkpoint.'
                 % (ckpt_dir, _k.get('kind')))
 
+    w = load_adapter_weights(ckpt_dir, model, adapter_name,
+                             expect_template_id=expect_template_id)
+    meta, mapped = w['meta'], w['n_adapter_tensors']
+
     import torch
-    from safetensors.torch import load_file
-
-    with open(os.path.join(ckpt_dir, 'meta.json')) as fh:
-        meta = json.load(fh)
-    if meta.get('format') != 'sarsmith.trainer/1':
-        raise ValueError('unrecognized trainer state format %r' % meta.get('format'))
-    if expect_template_id is not None and meta['template_id'] != expect_template_id:
-        raise ValueError('refusing to resume: template changed (%r -> %r)'
-                         % (meta['template_id'], expect_template_id))
-
-    adapter_dir = os.path.join(ckpt_dir, 'adapter')
-    sub = os.path.join(adapter_dir, meta['adapter_name'])
-    src = sub if os.path.isdir(sub) else adapter_dir
-    wpath = os.path.join(src, 'adapter_model.safetensors')
-    sd = load_file(wpath)
-    # peft writes keys as base_model.model...lora_A.weight (no adapter name);
-    # the live module carries .lora_A.<adapter_name>.weight. Map by position in the name.
-    live = dict(model.named_parameters())
-    mapped, missed = 0, []
-    for k, v in sd.items():
-        cand = k
-        for tag in ('lora_A', 'lora_B', 'lora_embedding_A', 'lora_embedding_B'):
-            cand = cand.replace('%s.weight' % tag, '%s.%s.weight' % (tag, adapter_name))
-        if not cand.startswith('base_model.'):
-            cand = 'base_model.model.' + cand
-        if cand in live:
-            with torch.no_grad():
-                live[cand].copy_(v.to(live[cand].dtype).to(live[cand].device))
-            mapped += 1
-        else:
-            missed.append(k)
-    if missed:
-        raise ValueError('could not place %d adapter tensors, e.g. %r (mapped %d). '
-                         'A partial adapter restore is a silently different model.'
-                         % (len(missed), missed[:3], mapped))
 
     st = torch.load(os.path.join(ckpt_dir, 'trainer_state.pt'), map_location='cpu',
                     weights_only=False)
@@ -208,4 +240,4 @@ def load_trainer_state(ckpt_dir: str, model, adapter_name: str, optimizer=None,
 
     return {'step': meta['step'], 'meta': meta, 'n_adapter_tensors': mapped,
             'rng_restored': rng_restored, 'sampler_restored': sampler_restored,
-            'consumed_example_ids': meta['consumed_example_ids']}
+            'consumed_example_ids': meta.get('consumed_example_ids')}
