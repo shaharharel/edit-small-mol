@@ -14,8 +14,21 @@ source experiments/covalentformer/v9_3_launch/lib_gate.sh
 export PYTHONPATH=src
 R=${R:-/mnt/bescratch/covf_v93_runs}
 PANELS=${PANELS:-/mnt/bescratch/covf_v93_panels}
-TRAIN=${TRAIN:-$PANELS/matched_core_train_v1.jsonl}
-DEV=${DEV:-$PANELS/matched_core_dev_v1.jsonl}
+# NO DEFAULT. The v1 default used to live here, and an unspecified panel silently
+# selected the WRONG POPULATION -- the pre-split panel, monitor papers included --
+# while every log line and every artifact read exactly as it does on the right one.
+#
+# The default is REMOVED rather than repointed at v3. A default that happens to be
+# correct today is still a value nobody chose, and "a default is not a declaration"
+# is the same rule that made --budget-k fail at parse time. An unspecified panel is
+# now a refusal.
+: "${TRAIN:?TRAIN is required and has no default. Pass the FIT-ONLY panel explicitly,
+   e.g. TRAIN=\$PANELS/fit_only_v3.jsonl. The pre-split panels (matched_core_train_*)
+   contain monitor papers and must NOT be used for fitting.}"
+: "${MONITOR:?MONITOR is required and has no default. Pass the monitor-only panel,
+   e.g. MONITOR=\$PANELS/monitor_only_v3.jsonl. Early stopping evaluates on it, so a
+   run with no monitor panel cannot stop on evidence.}"
+DEV=${DEV:-$MONITOR}
 EPISODES=${EPISODES:-512}
 ACCUM=${ACCUM:-16}
 EPOCHS=${EPOCHS:-3}
@@ -28,8 +41,32 @@ CONNECTIVITY_POLICY_FROZEN=1 and point TRAIN/DEV at the filtered panel."
 
 require_disk 40
 require_gpu_free
-require_file "$TRAIN" "matched training panel"
-require_file "$DEV" "matched dev panel"
+require_file "$TRAIN" "fit-only training panel"
+require_file "$MONITOR" "monitor-only panel"
+
+# A panel named matched_core_train_* is the PRE-SPLIT population. Refuse it by name:
+# passing it explicitly is still the wrong population, and the explicitness of the
+# mistake does not make it a choice anyone would defend.
+case "$(basename "$TRAIN")" in
+  matched_core_train_*) die "TRAIN is $(basename "$TRAIN"), a PRE-SPLIT panel that \
+contains monitor papers. Fitting on it leaks the monitor set into training and makes \
+every early-stopping decision circular. Pass fit_only_v3.jsonl." ;;
+esac
+
+# THE OVERLAP ASSERTION, against what the run will actually CONSUME.
+# Checking the manifest would prove a property of a file; this proves a property of
+# this run. The launcher asks the CLI for its own dry-run selection -- the same
+# eligibility, exclusion and sampler path the training step takes -- and refuses if any
+# consumed example belongs to a monitor paper. A preflight that exercises a different
+# code path than the run is not a preflight.
+log "verifying fit/monitor disjointness against the DRY-RUN SELECTION, not the manifest"
+$PY -u -m sarsmith_model.cli select-dryrun \
+    --records "$TRAIN" --monitor "$MONITOR" \
+    --tasks M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
+    --sampler grouped --exclude-disconnected \
+    --out "$R/LAUNCHER_SELECTION_PROOF.json" || die \
+  "dry-run selection refused: see $R/LAUNCHER_SELECTION_PROOF.json"
+require_verdict "$R/LAUNCHER_SELECTION_PROOF.json" PASS
 require_verdict "$R/g2_resume/resume_comparison.json" PASS
 for task in M1 M3-M M2 M3-R; do
   require_verdict "$R/g1_overfit_$task/overfit_gate.json" PASS

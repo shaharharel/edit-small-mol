@@ -17,7 +17,7 @@ source experiments/covalentformer/v9_3_launch/lib_gate.sh
 export PYTHONPATH=src
 R=${R:-/mnt/bescratch/covf_v93_runs}
 PANELS=${PANELS:-/mnt/bescratch/covf_v93_panels}
-TRAIN=${TRAIN:-$PANELS/matched_core_train_v1.jsonl}
+: "${TRAIN:?TRAIN is required and has no default -- pass the panel explicitly}"
 EPISODES=${EPISODES:-128}
 # BOTH step counts, not one. 28 matches row-uniform's natural epoch on this panel and
 # makes grouped cycle ~4x; 6 matches grouped's and truncates row-uniform to a fifth of its

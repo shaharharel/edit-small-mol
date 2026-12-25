@@ -24,9 +24,16 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 from .collate import (STRUCTURE_FIELD, collate_batch, encode_example_offsets,
                       encode_prompt_only)
+from .early_stopping import TrainingFault
 from .masking import field_losses
 from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_uniform_order
 from .tasks import TASK_SPECS, Record
+
+
+#: eval_fn returns this to ask the loop to stop. A sentinel object rather than True,
+#: so that a callback which forgets to return cannot accidentally mean "stop" -- None
+#: and False and 0 all mean continue, and only this one value means stop.
+STOP = object()
 
 
 @dataclass
@@ -117,7 +124,12 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     same learning rate at every step, so a divergence after the reload is the reload's
     doing and not a different schedule.
     """
+    import math
     import torch
+
+    realized_steps = 0
+    stopped_early = None
+    nonfinite_events = []
 
     os.makedirs(run_dir, exist_ok=True)
     log_path = os.path.join(run_dir, 'train_log.jsonl')
@@ -212,10 +224,42 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 step_ids.append(example_id(rec, task, row))
                 got += 1
 
-            gnorm = float(torch.nn.utils.clip_grad_norm_(
-                [p for p in model.parameters() if p.requires_grad], cfg.clip))
+            # A step that encoded NOTHING must not reach the optimizer. Stepping on an
+            # empty accumulation applies whatever gradient happened to be lying around
+            # and advances the LR schedule for work that did not happen.
+            if got == 0:
+                nonfinite_events.append({'step': step, 'kind': 'empty_accumulation',
+                                         'tries': tries})
+                opt.zero_grad(set_to_none=True)
+                continue
+
+            # NONFINITE REJECTION, BEFORE THE UPDATE.
+            # Checked on the GRADIENTS as well as the losses, and checked here rather
+            # than after opt.step(), because a NaN that has already been written into the
+            # weights cannot be un-applied: every later number in the run is downstream
+            # of it and the history still looks orderly.
+            bad_loss = [v for v in step_losses.get('_weighted_mean', [])
+                        if not math.isfinite(v)]
+            trainable = [p for p in model.parameters() if p.requires_grad]
+            bad_grad = [n for n, p in zip(range(len(trainable)), trainable)
+                        if p.grad is not None and not bool(torch.isfinite(p.grad).all())]
+            if bad_loss or bad_grad:
+                opt.zero_grad(set_to_none=True)
+                raise TrainingFault(
+                    'nonfinite at step %d BEFORE any optimizer update: %d nonfinite '
+                    'loss value(s), %d parameter(s) with nonfinite grad. The update was '
+                    'not applied and the weights are untouched; a nonfinite that reaches '
+                    'the weights cannot be undone and every later number is downstream '
+                    'of it.' % (step, len(bad_loss), len(bad_grad)))
+
+            gnorm = float(torch.nn.utils.clip_grad_norm_(trainable, cfg.clip))
+            if not math.isfinite(gnorm):
+                opt.zero_grad(set_to_none=True)
+                raise TrainingFault(
+                    'grad norm is %r at step %d; refusing the update' % (gnorm, step))
             opt.step()
             sched.step()
+            realized_steps += 1
             consumed.extend(step_ids)
             tokens_seen += step_tokens
             dt = time.time() - t0
@@ -243,8 +287,21 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                          rec_log['tokens_per_s'] or 0.0,
                          rec_log['cuda_max_mem_gib'] or 0.0), flush=True)
 
+            # THE EVALUATION HOOK, AND THE STOP IT CAN REQUEST.
+            # Until this returned value was honoured, eval_fn could observe but never
+            # act: cfg.eval_at stayed empty, op_train passed no eval_fn, and
+            # early_stopping.py passed its own tests while production ran fixed
+            # max_steps. A module that passes its tests and is never called is an empty
+            # cage at the scale of the whole experiment.
             if eval_fn is not None and (step + 1) in tuple(cfg.eval_at):
-                eval_fn(step + 1, model)
+                verdict = eval_fn(step + 1, model)
+                if verdict == STOP:
+                    stopped_early = {'at_step': step + 1,
+                                     'planned_max_steps': cfg.max_steps,
+                                     'reason': 'eval_fn requested STOP'}
+                    print('[train] early stop requested at step %d of %d'
+                          % (step + 1, cfg.max_steps), flush=True)
+                    break
             if save_fn is not None and cfg.save_every and (step + 1) % cfg.save_every == 0:
                 save_fn(step + 1, model, opt, sched, sampler, consumed,
                         {'epoch': epoch, 'stream_pos': stream_pos})
@@ -255,6 +312,15 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     return {'history': history, 'consumed_example_ids': consumed,
             'optimizer': opt, 'scheduler': sched, 'sampler': sampler,
             'final_step': stop,
+            # REALIZED, not planned. cfg.max_steps is what was scheduled; these are what
+            # happened. A planned count reported as a realized one is the budget_k defect
+            # -- a default reading back as a measurement -- so both are carried and named.
+            'realized_optimizer_steps': realized_steps,
+            'planned_optimizer_steps': cfg.max_steps,
+            'realized_examples_consumed': len(consumed),
+            'planned_examples_consumed': cfg.max_steps * cfg.accum,
+            'stopped_early': stopped_early,
+            'nonfinite_events': nonfinite_events,
             'tokens_seen': tokens_seen,
             'epoch': epoch, 'stream_pos': stream_pos,
             'wall_seconds': time.time() - t_start,

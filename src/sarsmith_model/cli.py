@@ -2073,19 +2073,112 @@ def absent_field_stamp(queries, scoring_only_path=None) -> dict:
 #: loader: a ``paper_id`` planted in ``join_keys`` yields ``Query.paper_id is None``, so the
 #: compartment is sealed and nothing needs reshaping.
 
-def op_train(a):
-    """LoRA training with checkpointing, resumable in a fresh process.
+def op_select_dryrun(a):
+    """Prove fit/monitor disjointness against the examples THIS RUN WILL CONSUME.
 
-    ``--resume CKPT`` restores the adapter, the AdamW moments, the scheduler, the RNG
-    states, the sampler cursor AND the position in the epoch stream, then continues with
-    ``cfg.max_steps`` unchanged so the LR schedule is identical to an uninterrupted run.
-    That last part is what makes the resume gate honest; see FAILURE_LEDGER #3.
+    Not against the manifest. A manifest check proves a property of a file; the question
+    the launcher has to answer is whether *this* invocation, with *these* flags, will put
+    a monitor paper into an optimizer step. Those differ whenever a flag changes the
+    population -- which is exactly the class of defect that produced the v1 default.
+
+    The selection comes from ``resolve_training_selection``, the same function
+    ``op_train`` calls, and the consumed ids come from walking the real sampler. No
+    adapter is built and no CUDA is touched: this runs BEFORE resource allocation, so a
+    refusal costs nothing.
+
+    Verdict is PASS only when every arm's consumed papers are disjoint from the monitor
+    set. ``GATE_not_examinable`` is set when something could not be checked at all --
+    unmeasured is not the same as clean, and neither is ever inferred from an exit code.
     """
-    import torch
-    from .checkpoint import load_trainer_state, save_trainer_state
-    from .trainer import build_optimizer
+    out = {'GATE': 'FAIL', 'GATE_not_examinable': True, 'GATE_metric': 'monitor_overlap',
+           'records': a.records, 'monitor': getattr(a, 'monitor', None),
+           'arms': list(a.arms or COMPLETE_TASKS), 'max_episodes': a.max_episodes,
+           'seed': a.seed, 'sampler': a.sampler}
+    if not getattr(a, 'monitor', None):
+        out['reason'] = ('--monitor is required: without the monitor panel there is '
+                         'nothing to be disjoint FROM, and a run that cannot check '
+                         'overlap must not report that it found none')
+        return dump(out, a.out or 'LAUNCHER_SELECTION_PROOF.json')
 
-    task = (a.tasks or ['M1'])[0]
+    monitor = load_records(a.monitor)
+    mon_papers = {r.paper_id for r in monitor if getattr(r, 'paper_id', None)}
+    if not mon_papers:
+        out['reason'] = ('the monitor panel yielded zero paper ids, so an empty '
+                         'intersection would be vacuous. A scan that finds nothing to '
+                         'compare has not shown the sets are disjoint.')
+        return dump(out, a.out or 'LAUNCHER_SELECTION_PROOF.json')
+    out['monitor_papers'] = len(mon_papers)
+    out['monitor_rows'] = len(monitor)
+
+    recs, eligible, conn, arms = resolve_training_selection(a)
+    out['fit_rows_after_exclusion'] = len(recs)
+    out['eligible_rows'] = len(eligible)
+    out['connectivity_excluded'] = (conn or {}).get('n_excluded')
+
+    per_arm, bad, vacuous = {}, {}, []
+    for task in arms:
+        sampler = GroupedSampler(eligible, [task], a.pocket_mode, a.seed, TEMPLATE_VERSION)
+        papers, n, unresolved = set(), 0, 0
+        for g in sampler.epoch_order():
+            # ONE draw per group. The first version called sample() three times here,
+            # which advances the rotation cursor three times and silently samples a
+            # different stream than training does -- a preflight measuring a schedule
+            # the run will never take.
+            row_idx, _plan = sampler.sample(g)
+            n += 1
+            pid = getattr(eligible[row_idx], 'paper_id', None)
+            if pid is None:
+                unresolved += 1
+            else:
+                papers.add(pid)
+        hit = papers & mon_papers
+        per_arm[task] = {'presentations': n, 'distinct_papers': len(papers),
+                         'rows_with_no_paper_id': unresolved,
+                         'monitor_papers_consumed': sorted(hit)}
+        # AN EMPTY INTERSECTION IS ONLY EVIDENCE IF SOMETHING WAS COLLECTED.
+        # The first version of this op read paper_id off the sampler's return value --
+        # which is a row INDEX, not a record -- so every arm reported distinct_papers=0
+        # and the gate returned PASS. It passed because it had measured nothing, which
+        # is the failure this whole gate exists to prevent, reproduced inside the gate.
+        if not papers or unresolved:
+            vacuous.append('%s: %d distinct papers over %d presentations, %d rows with '
+                           'no paper_id' % (task, len(papers), n, unresolved))
+        if hit:
+            bad[task] = sorted(hit)
+    out['per_arm'] = per_arm
+    if vacuous:
+        out['GATE'] = 'FAIL'
+        out['GATE_not_examinable'] = True
+        out['reason'] = ('the consumed selection yielded no usable paper ids, so an '
+                         'empty intersection with the monitor set would be vacuous: %s'
+                         % '; '.join(vacuous))
+        return dump(out, a.out or 'LAUNCHER_SELECTION_PROOF.json')
+    out['GATE_not_examinable'] = False
+    if bad:
+        out['GATE'] = 'FAIL'
+        out['reason'] = ('monitor papers appear in the CONSUMED training selection: %r. '
+                         'Fitting on them makes every early-stopping decision circular, '
+                         'because the model would be selected on data it was fit to.'
+                         % bad)
+    else:
+        out['GATE'] = 'PASS'
+        out['reason'] = ('no monitor paper appears in any arm\'s consumed selection, '
+                         'checked over %d papers across %d arms'
+                         % (len(mon_papers), len(arms)))
+    return dump(out, a.out or 'LAUNCHER_SELECTION_PROOF.json')
+
+
+def resolve_training_selection(a):
+    """The ONE selection path: panel -> connectivity exclusion -> shared episode draw.
+
+    ``op_train`` and ``op_select_dryrun`` both call this, and that is the whole point.
+    A launcher preflight that re-implemented eligibility would prove a property of its
+    own copy: **a preflight that exercises a different code path than the run is not a
+    preflight.** If this function is wrong, the dry run is wrong in exactly the same
+    way the training is, which is the only kind of agreement worth having.
+
+    Returns (records_after_exclusion, eligible_rows, connectivity_report, arms).
+    """
     recs = load_records(a.records)
     # Every arm shares one set of episodes, picked for eligibility across ALL the arms
     # named in --arms (default: all four), never for this task alone.
@@ -2114,6 +2207,27 @@ def op_train(a):
                             for k, label in CONNECTIVITY_REPORT_KEYS),
                  conn['n_kept']))
     eligible = shared_episodes(recs, arms, a.max_episodes, a.seed)
+    return recs, eligible, conn, arms
+
+
+def op_train(a):
+    """LoRA training with checkpointing, resumable in a fresh process.
+
+    ``--resume CKPT`` restores the adapter, the AdamW moments, the scheduler, the RNG
+    states, the sampler cursor AND the position in the epoch stream, then continues with
+    ``cfg.max_steps`` unchanged so the LR schedule is identical to an uninterrupted run.
+    That last part is what makes the resume gate honest; see FAILURE_LEDGER #3.
+    """
+    import torch
+    from .checkpoint import load_trainer_state, save_trainer_state
+    from .collate import collate_batch, encode_example_offsets
+    from .early_stopping import (EarlyStopConfig, EarlyStopper, nested_monitor_loss,
+                                 write_early_stop_report)
+    from .masking import field_losses
+    from .trainer import STOP, build_optimizer
+
+    task = (a.tasks or ['M1'])[0]
+    recs, eligible, conn, arms = resolve_training_selection(a)
     print('[train] %d records -> %d rows on the shared panel, task %s (arms %s)'
           % (len(recs), len(eligible), task, ','.join(arms)))
     model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
@@ -2152,8 +2266,11 @@ def op_train(a):
 
     saved = []
 
-    def save_fn(step, m, o, sc, samp, cons, stream_state):
-        d = os.path.join(a.run_dir, 'ck_step_%06d' % step)
+    def save_fn(step, m, o, sc, samp, cons, stream_state, path=None):
+        d = path or os.path.join(a.run_dir, 'ck_step_%06d' % step)
+        if stopper is not None and isinstance(stream_state, dict):
+            stream_state = dict(stream_state)
+            stream_state['early_stop'] = stopper.state_dict()
         man = save_trainer_state(d, m, o, sc, step, task, cons,
                                  samp.state_dict() if samp is not None else None,
                                  samp.dataset_fingerprint if samp is not None else 'row_uniform',
@@ -2162,11 +2279,119 @@ def op_train(a):
         print('[train] checkpoint at step %d -> %s' % (step, d), flush=True)
         m.train()
 
+    # ---- EARLY STOPPING, WIRED INTO THE PRODUCTION PATH -------------------------------
+    # Until this block existed, early_stopping.py passed every one of its own tests and
+    # production never called it: cfg.eval_at stayed empty, no eval_fn was passed, and
+    # training ran fixed max_steps. The module was an empty cage at the scale of the
+    # whole experiment, and its patience tests were testing something nothing invoked.
+    stopper = es_report = None
+    monitor_rows = None
+    res_holder = {}
+    if getattr(a, 'monitor', None):
+        monitor_rows = load_records(a.monitor)
+        es_cfg = EarlyStopConfig()
+        # Plan dedupe is for the PLANNER arm only. M3-M groups on plan as well, so
+        # collapsing repeated plans there would delete the distinct product supervision
+        # the arm exists to learn.
+        es_cfg.dedupe_plans = (task == 'M3-R')
+        stopper = EarlyStopper(es_cfg)
+        if extra.get('early_stop'):
+            stopper.load_state_dict(extra['early_stop'])
+            print('[earlystop] restored: %d evals, best %s at %s'
+                  % (stopper.n_evals, stopper.best_value, stopper.best_ckpt))
+        per_epoch_units = (len(sampler.groups) if sampler is not None
+                           else len(row_uniform_order(eligible, [task], a.seed)))
+        steps_per_epoch = max(1, per_epoch_units // cfg.accum)
+        # Step zero plus every half epoch. Step zero is DIAGNOSTIC ONLY -- recorded as
+        # context, never the improvement baseline -- which is why it is observed with
+        # is_trained=False rather than simply skipped: "untrained" and "not measured"
+        # are different facts and the report distinguishes them.
+        pts = sorted({int(round(f * steps_per_epoch))
+                      for f in es_cfg.eval_epoch_fractions()
+                      if 0 < int(round(f * steps_per_epoch)) <= cfg.max_steps})
+        cfg.eval_at = tuple(pts)
+        print('[earlystop] monitor %d rows, %d steps/epoch, eval at %s (dedupe_plans=%s)'
+              % (len(monitor_rows), steps_per_epoch, pts, es_cfg.dedupe_plans))
+
+        def _monitor_value(m):
+            """Nested monitor loss: products -> prompts -> papers -> arm.
+
+            No gradients, dropout OFF, and training mode restored afterwards -- a
+            monitor pass that left the model in eval mode would silently disable dropout
+            for the rest of training, and the loss curve would look better for it.
+            """
+            import torch
+            was_training = m.training
+            m.eval()
+            rows = []
+            try:
+                with torch.no_grad():
+                    for i, rec in enumerate(monitor_rows):
+                        try:
+                            ex = encode_example_offsets(tok, rec, task, a.pocket_mode,
+                                                        cfg.max_len)
+                        except ValueError:
+                            continue      # never truncate a target; skip and count
+                        b = collate_batch([ex], tok.pad_token_id or 0, 'right',
+                                          device=next(m.parameters()).device)
+                        o = m(input_ids=b['input_ids'],
+                              attention_mask=b['attention_mask'], use_cache=False)
+                        fl = field_losses(o.logits.float(), b['labels'],
+                                          b['field_spans'], weights=cfg.field_weights())
+                        rows.append({'paper_id': rec.paper_id,
+                                     'prompt_id': getattr(rec, 'pair_uid', str(i)),
+                                     'plan_text': getattr(rec, 'plan_id', None),
+                                     'loss': float(fl['_metrics']['_weighted_mean'])})
+            finally:
+                if was_training:
+                    m.train()
+            return nested_monitor_loss(rows, dedupe_plans=es_cfg.dedupe_plans)
+
+        def eval_fn(step, m):
+            epoch = step / float(steps_per_epoch)
+            mv = _monitor_value(m)
+            # Save at EVERY new minimum, before observe() is told about it, so the
+            # checkpoint the stopper may later restore is already on disk.
+            # Lowest TRAINED value so far, derived from history exactly as
+            # restore_target derives its checkpoint -- not from best_value, which is the
+            # PATIENCE ANCHOR and moves only on a >=0.5% improvement. Saving on the
+            # anchor would skip checkpoints that really were better, just not better
+            # enough, which is the distinction the user approved explicitly.
+            _tr = [h['value'] for h in stopper.history if h.get('is_trained')]
+            prev = min(_tr) if _tr else None
+            ck = os.path.join(a.run_dir, 'ck_best_step_%06d' % step)
+            is_new_min = prev is None or mv['value'] < prev
+            if is_new_min:
+                save_fn(step, m, res_holder.get('opt'), res_holder.get('sched'),
+                        sampler, list(res_holder.get('consumed') or []),
+                        {'epoch': epoch, 'stream_pos': 0}, path=ck)
+                res_holder['last_best'] = ck
+            d = stopper.observe(mv['value'], epoch, ckpt_dir=(ck if is_new_min else None),
+                                is_trained=True, detail=mv)
+            print('[earlystop] step %d epoch %.2f monitor %.4f%s%s'
+                  % (step, epoch, mv['value'],
+                     ' NEW MIN' if is_new_min else '',
+                     ' STOP' if d.get('stop') else ''), flush=True)
+            return STOP if d.get('stop') else None
+
+        # The step-zero evaluation, before any optimizer update.
+        mv0 = _monitor_value(model)
+        stopper.observe(mv0['value'], 0.0, ckpt_dir=None, is_trained=False, detail=mv0)
+        print('[earlystop] step 0 (diagnostic, not a baseline) monitor %.4f'
+              % mv0['value'], flush=True)
+    else:
+        print('[earlystop] NOT ENABLED: no --monitor panel given. Training will run the '
+              'full planned schedule, and no early-stopping claim can be made about '
+              'this run.')
+
     res = train(model, tok, eligible, cfg, a.run_dir, sampler=sampler,
                 start_step=start_step, consumed=consumed, save_fn=save_fn,
+                eval_fn=(eval_fn if stopper is not None else None),
                 start_epoch=int(extra.get('epoch', 0)),
                 start_stream_pos=int(extra.get('stream_pos', 0)),
                 optimizer=opt, scheduler=sched)
+    if stopper is not None:
+        es_report = write_early_stop_report(a.run_dir, stopper)
     if not saved or saved[-1]['step'] != cfg.max_steps:
         save_fn(cfg.max_steps, model, res['optimizer'], res['scheduler'], sampler,
                 res['consumed_example_ids'],
@@ -2335,7 +2560,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
 
 OPS = {'lengths': op_lengths, 'probe': op_probe, 'adapters': op_adapters,
        'overfit': op_overfit, 'train': op_train, 'resume': op_resume,
-       'resume-compare': op_resume_compare, 'onetomany': op_onetomany, 'infer': op_infer}
+       'resume-compare': op_resume_compare, 'onetomany': op_onetomany,
+       'infer': op_infer, 'select-dryrun': op_select_dryrun}
 
 
 def main(argv=None):
@@ -2343,6 +2569,12 @@ def main(argv=None):
     p.add_argument('op', choices=sorted(OPS))
     p.add_argument('--model', default=backbone.DEFAULT_MODEL_PATH)
     p.add_argument('--records', default=None)
+    p.add_argument('--monitor', default=None,
+                   help='the monitor-only panel. select-dryrun proves the consumed '
+                        'training selection is disjoint from it; there is deliberately '
+                        'NO default, because a monitor panel nobody named is a monitor '
+                        'panel nobody checked.')
+    p.add_argument('--out', default=None)
     p.add_argument('--run-dir', default=None)
     p.add_argument('--tasks', nargs='*', default=None)
     p.add_argument('--adapter', default='M1')

@@ -1,0 +1,56 @@
+{
+  "GATE": "FAIL",
+  "GATE_metric": "monitor_overlap",
+  "GATE_not_examinable": false,
+  "arms": [
+    "M1",
+    "M2",
+    "M3-R",
+    "M3-M"
+  ],
+  "connectivity_excluded": null,
+  "eligible_rows": 3648,
+  "fit_rows_after_exclusion": 3648,
+  "max_episodes": 512,
+  "monitor": "data/covf_v93_panels/monitor_only_v3.jsonl",
+  "monitor_papers": 24,
+  "monitor_rows": 240,
+  "per_arm": {
+    "M1": {
+      "distinct_papers": 409,
+      "monitor_papers_consumed": [
+        "doc_10521"
+      ],
+      "presentations": 850,
+      "rows_with_no_paper_id": 0
+    },
+    "M2": {
+      "distinct_papers": 409,
+      "monitor_papers_consumed": [
+        "doc_10521"
+      ],
+      "presentations": 850,
+      "rows_with_no_paper_id": 0
+    },
+    "M3-M": {
+      "distinct_papers": 409,
+      "monitor_papers_consumed": [
+        "doc_10521"
+      ],
+      "presentations": 862,
+      "rows_with_no_paper_id": 0
+    },
+    "M3-R": {
+      "distinct_papers": 409,
+      "monitor_papers_consumed": [
+        "doc_10521"
+      ],
+      "presentations": 850,
+      "rows_with_no_paper_id": 0
+    }
+  },
+  "reason": "monitor papers appear in the CONSUMED training selection: {'M1': ['doc_10521'], 'M2': ['doc_10521'], 'M3-R': ['doc_10521'], 'M3-M': ['doc_10521']}. Fitting on them makes every early-stopping decision circular, because the model would be selected on data it was fit to.",
+  "records": "/private/tmp/claude-501/s/705234947086/scratchpad/poscontrol/fit_poisoned.jsonl",
+  "sampler": "grouped",
+  "seed": 20261222
+}
