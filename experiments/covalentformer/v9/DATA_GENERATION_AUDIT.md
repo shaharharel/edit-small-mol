@@ -7686,3 +7686,145 @@ never reaches into the reserve, so a development caller cannot acquire it by acc
 
 **Not done, deliberately:** no scoring run, no candidate generation, no threshold tuned.
 Execution belongs to the evaluation owner.
+
+---
+
+## 2026-12-25 — Four absent values presenting as measurements, and the invariants that caught them
+
+**Motivation.** Four independent subsystems produced a confident, well-formed, wrong number in a
+single afternoon. None was caught by reading the code or the output carefully. All four were caught
+by something that held a number and could contradict them. That pattern, not any individual bug, is
+the finding.
+
+### Finding 1 — A null `parent_key` scored a control at 0/46 when it was 12/46
+
+**Method.** `build_reference_sets` files references under `(parent_key, goal, paper)`; the scorer
+looks them up with `mol_key(parent).key`. `E1Dev_scoring_only.json` carries no `parent_key`, so the
+E1Dev reference merge wrote `None`. Every reference was filed under a null parent and every lookup
+missed.
+
+**Result.** Mol2Mol on E1Dev printed **Hit@50 = 0/46** — no error, no warning, no missing data. The
+contradicting measurement: global product/reference overlap was 26, and **79 attempts across 12
+queries had produced a product that IS a reference of their own query**, with 0 cross-query matches.
+A same-query match scored as a miss is impossible. After carrying `mol_key(parent).key` onto both
+`qmeta` and every `pair_rows` entry: **Hit@50 = 12/46 = 0.2609**, exactly the 12 predicted.
+
+**Interpretation.** A context-blind control scoring 0 on a goal-conditioned panel is the single most
+plausible wrong answer in this experiment — it is what everyone expects to see. The defect was
+invisible precisely because it agreed with the prior.
+
+**Consequence, recorded because it is larger than the bug.** `writer_bridge` writes `pair_rows=[]`
+by design, and every E1Dev arm merges references at score time from the same panel. The defect
+therefore hits M0-Y, M0-HSY, M1, M2 and M3 identically. Unnoticed, **the E1a primary contrast would
+have been M2 − M1 = 0 − 0 = 0: a null result on the headline claim of this evaluation, manufactured
+entirely by a join.**
+
+**Why the existing guard did not fire — the general lesson.** The evaluator already refuses to score
+a query that does not declare the reference key its sets are keyed on, and that guard *worked*: it
+correctly refused the first E1Dev attempt with *"query e1_… does not declare 'episode_uid'"*,
+because E1Dev has no episode level. It then let the null `parent_key` through, because **it checks
+that the QUERY declares a key, not that the REFERENCE was filed under a reachable one. A guard on
+the declaring side cannot see a failure on the filing side.** Both sides need one.
+
+**Decision.** `src/sarsmith_eval/baselines/join_gate.py` — a hard precondition that **refuses to
+emit a score** when same-query matches coexist with a zero Hit@k, plus an assertion that no
+reference may be filed under a null parent key. It is a gate rather than an oracle because it is
+checkable without knowing the true answer. It stays silent on a genuine zero, since a gate that
+fires on every zero is one that gets read past on the zero that matters. Verified both ways on the
+real artifact: the shipped stream passes (79 same / 0 cross / 12 hits); the same artifact with
+`parent_key` nulled is refused. **The corrected 0/46 is preserved beside the 12/46 with its cause.**
+
+**Artifacts.** `src/sarsmith_eval/baselines/join_gate.py`, `data/baselines/e1dev_mol2mol/`,
+commits `d22c816`, `2a18d68`.
+
+### Finding 2 — `--budget-k 50` was accepted, governed nothing, and the evidence recorded the default as a declaration
+
+**Method.** `--budget-k` governs only the M3 chain; the direct arms read `--k` (default 8). M0-Y was
+launched with `--budget-k 50`, which argparse accepted without complaint.
+
+**Result.** The arm ran **46 × 8 = 368 slots** against a contracted 2,300, and the evidence recorded
+`budget_k: 8` — true, and useless, because it reads as a budget someone chose. **Every other field
+in that run was correct**: `frozen_backbone: true`, `adapters_attached: []`, 0 trainable tensors,
+192 tokens resolved, truncation 0.27% under its known 1% tail.
+
+**Interpretation.** A run can be right in every field anyone thought to check and still be wrong
+about the one quantity the experiment is made of. The stated invariant **46 × 50 = 2,300** is the
+only thing that fired. A flag that names the exact quantity you mean, is accepted, and governs
+nothing is worse than no flag at all, because it reads back as confirmation.
+
+**Decision.** `--budget-k` on a non-M3 task is now a parse-time `ConfigError` naming `--k` as the
+correct flag; proven not to block the correct invocation. Evidence now carries `budget_declaration`,
+recording whether the flag *arrived* alongside what it *resolved to*, so "the flag never arrived"
+and "the budget is 8" no longer look alike. Same distinction as `budget: None` vs `budget: 0`.
+**One such invariant is to be stated in advance for every arm; M0-HSY's is the same 2,300 at 384
+tokens.** The under-budget run is preserved as `m0y_k8_UNDERBUDGET_do_not_report` and is now
+evidence for the guard.
+
+**Artifacts.** `src/sarsmith_model/cli.py`, `tests/test_baseline_integration.py`, commit `86cec78`.
+
+### Finding 3 — The train-only vocabulary was nearly mis-sourced in two independent ways
+
+**Method.** Rebuilding the rule-baseline vocabulary from the training partition only, to remove the
+development build's exposure to evaluation-paper transforms.
+
+**Result.** Two distinct errors, neither of which would have shown up in any count.
+1. **A superseded panel.** The named source, `matched_core_train_v2.jsonl` (3,889 rows), was
+   superseded seven minutes later by a tracked `matched_core_train_v3.jsonl` (3,887 rows, sha256
+   `bc99913dc2278787`) — v2 minus two rows, from the M1/M2 sampler fix in `f483e85`.
+2. **The wrong population entirely.** The builder mined `V93Reference().pairs` — the reference pairs
+   table, 79,396 pairs over 2,748 papers — **not the matched-core training slice at all.**
+   Restricting that table to train papers yields a vocabulary that is train-only in the split sense
+   and still wrong in the sense that matters, *and every count reconciles.*
+
+**Interpretation.** Two rows is small, and "small" is not a reason — it is the same argument that
+would have excused v1's 22 quarantined peptides. A superseded panel does not become acceptable by
+being nearly right. Note also that **no file has 3,911 rows**: `4,026 → 3,911 → 3,889 → 3,887` is a
+record-count progression, not a file series, and quoting an intermediate stage beside file shas
+invites exactly this confusion.
+
+**Decision.** Mined from `matched_core_train_v3.jsonl`, verified independently of the file's own
+`partition` field against `SPLIT_ASSIGNMENT.json`: **3,887 rows, all `train`, 432 papers all `train`,
+zero E1Dev papers.** The vocabulary's `partition` label now carries its source filename and sha
+inside the artifact, with a report sidecar, because an artifact that can be mis-sourced invisibly
+must name its source where it cannot be separated from it. Result: **528 transforms**, fingerprint
+`6163f2381a9a2478`.
+
+**Limitation.** The split assignment itself is still `PROVISIONAL` (`is_frozen: false`), so the
+partition may change. **2,744 → 2,031 papers is a leak closed, not a dataset shrunk**, and papers the
+assignment table does not mention are excluded rather than assumed train: *not listed as held out is
+not evidence of being train*, the same rule as *a missing ChEMBL measurement is not proof of an
+extraction error*.
+
+### Finding 4 — Rule controls on E1Dev: an honest zero, and what it is not evidence for
+
+**Method.** `frequent_edit` and `random_edit` on the 46-query E1Dev mode-B panel, train-only
+vocabulary, 50 attempts, seed 20261225.
+
+**Result.** **4,600 rows = 2 × 46 × 50**, reconciling exactly with failure slots preserved (ok 4,113,
+empty 163, invalid 324). **Hit@50 = 0/46 for both.** The join gate reports 0 same-query and 0
+cross-query matches — the case it is built to pass in silence.
+
+**Interpretation and limitation.** On the legacy mode-A 48-parent panel with the *development*
+vocabulary these controls scored 8 and 4. **Two variables changed at once — the panel (A→B) and the
+vocabulary (9,268→528 transforms) — so the drop is not attributable to either alone, and in
+particular it is not a measurement of what closing the leak cost.** Recorded as an open question,
+not a finding. Mode A and mode B answer different questions and are never pooled.
+
+**Also reproduced:** all 163 no-match attempts classify as `inconsistent`, **0 as `uncovered`**, even
+against a 528-transform vocabulary where coverage gaps should be common. This reproduces the mode-A
+finding and remains an open defect in the classifier. `no_match_kind` reads as absent on
+`predictions.jsonl` and lives on the raw rows — correct per the contract, and the same file-of-record
+trap as `hit_token_limit`, where reading the wrong file reported DrugAssist at zero truncation
+exposure when it had 82 affected attempts, and the wrong file gave the *more permissive* answer.
+
+**Artifacts.** `data/baselines/e1dev_rules/`, `data/baselines/vocab_train_only_v3.json`, commit
+pending.
+
+### Standing practice drawn from all four
+
+An absent value must never participate in a computation as though it were one, and **unobserved is
+not zero**. The four instances — `sha256("")` welding 744 papers into one component, a null
+`parent_key` scoring a clean zero, a failed ssh printing `remote MISSING`, and a flag bound to
+nothing — share no code and no subsystem. What they share is that each produced a plausible number,
+and each was caught only by a quantity stated in advance that could contradict it. **Invariants are
+to be written down before an arm runs, not after it looks wrong.**
