@@ -1570,3 +1570,36 @@ run are **real held-out queries from the development panel**. The `fixture` stam
 reflects the **attempt budget**, not the data — the evaluator admits `real` only at the
 production profile of exactly 50 attempts with 1/10/50 prefixes. Nothing in those runs is
 synthetic. The evaluator was not modified to accommodate this.
+
+## A syntax check cannot see the debris an edit leaves, and the migration is all edit
+
+The training owner repointed a launcher by text substitution and left **orphaned Python from
+the previous preflight** behind a stray `PYEOF'` — a heredoc terminator with a quote glued on. The
+quote opened a shell string that swallowed the debris, so the file was **syntactically valid shell
+describing something that would have failed at run time**, and the second preflight asserted
+`len(qs) == 16` against the superseded panel.
+
+**`bash -n` passed before the fix and after it**, and they had reported "launcher parses" to me
+twice as if it settled the question. Their statement of the gap: *a syntax check answers "is this
+parseable"; I was reading it as "did my edit do what I meant" — and those differ exactly when an
+edit leaves debris, which is the case a syntax check is least able to see.* Replaced by extracting
+the preflight and running it: `46 prompts rendered, no identifier leak, paper_id absent entirely`.
+
+**This lands on the SARsmith migration, which is nothing but text substitution across 481 tracked
+files and 2,950 lines.** A parse check over the result would pass over exactly this class of damage.
+So the gates are execution-based, as the order already specified — identical rendered prompts,
+identical sampler sequence, score replay, prediction accounting — and **no parse check is admitted
+as an equality gate.** Recorded before the migration rather than after it, because the lesson arrived
+in time to be free.
+
+**Two substitution hazards measured, one of which no warning covered.** `covalentformer` appears
+3,047 times against bare `covalent`'s 21,547, so the replacement anchors on the compound and never
+on the scientific term — the handoff warned about that one. It did not warn about **`covft`, which
+occurs 548 times as a DIFFERENT token** (`n_covft`, `in_covft`, `n_covft_acr`, `samples_covft.csv`,
+`m1a_v2_vs_covft`); a substring rewrite of `covf` renames those to `sarst…`, **corrupting stored
+result column names rather than failing a test.** That is the failure direction the gates above
+cannot catch either, because the renamed columns would be renamed consistently on both sides of a
+before/after comparison. It is pinned as a literal exclusion, not left to the gates.
+
+**And a stale comment that flatters the cost is worse than none** — their launcher header still
+documented 1,600 attempts and ~1.5 h four lines above the loop that no longer matched it.
