@@ -1,0 +1,73 @@
+{
+  "out": "data/baselines/vocab_dev_full.json",
+  "transforms": 9268,
+  "fingerprint": "1cdbfe4bed5aca67",
+  "partition": "REDUCED_dev_allpairs_seed20261224_gpt3k_structural_fgfr4component_excluded",
+  "is_frozen": false,
+  "elapsed_s": 3256.7,
+  "s_per_pair": 0.041,
+  "funnel": {
+    "pairs_total": 91073,
+    "use_structural": 79502,
+    "after_component_exclusion": 79396,
+    "with_structures": 79396,
+    "sampled": 79396
+  },
+  "pairs_considered": 79396,
+  "papers": 2744,
+  "rejected": {
+    "unparseable": 0,
+    "identity_transform": 1552,
+    "addition_at_matched_atom": 17426,
+    "no_single_region": 32859,
+    "mcs_timeout": 3600,
+    "fragment_too_large": 8345
+  },
+  "exclusion": {
+    "papers": [
+      "doc_124539",
+      "doc_124682",
+      "doc_127217",
+      "doc_128958"
+    ],
+    "n_pair_uids": 108,
+    "n_molecules": 99,
+    "n_scaffolds": 56,
+    "papers_touched": [
+      "doc_124539",
+      "doc_124682",
+      "doc_127217",
+      "doc_128958"
+    ],
+    "reasons": {
+      "compound:CHEMBL5189310": [
+        "NOT FOUND in the corpus: no pair records this id, so it contributes no seed molecule and the component rests on the paper-level seeds alone"
+      ],
+      "doc_124539": [
+        "endpoint text names the held-out target (29 outcome rows)",
+        "seed document: FGFR4 / compound 7 -- the proposed first covalent programme"
+      ],
+      "doc_124682": [
+        "endpoint text names the held-out target (32 outcome rows)"
+      ],
+      "doc_127217": [
+        "endpoint text names the held-out target (26 outcome rows)"
+      ],
+      "doc_128958": [
+        "endpoint text names the held-out target (25 outcome rows)"
+      ]
+    },
+    "counts": {
+      "closure_rounds": 1,
+      "component_molecules": 99,
+      "pairs_excluded": 108,
+      "pairs_total": 91073,
+      "papers_excluded": 4,
+      "papers_named_by_target": 4,
+      "papers_touched": 4,
+      "seed_molecules": 99,
+      "seed_papers": 1
+    }
+  },
+  "caveat": "REDUCED vocabulary. Applicability measured against it is a LOWER BOUND on the full vocabulary's. Not valid for any claim about scored baseline performance."
+}

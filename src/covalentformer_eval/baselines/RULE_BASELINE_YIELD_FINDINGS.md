@@ -299,3 +299,201 @@ passed the method name as `condition=` and raised `TypeError` on the first paren
 never completed a run**. Arm 1 of the ladder reproduces 13.4 failures per 20 attempts, which is
 consistent with the reported range, but that is a reconstruction after the fact and not the
 provenance of the original figure. The original figure should not be re-quoted as a measurement.
+
+---
+
+## Appendix C — the 132 inconsistent `no_match` attempts, investigated (2026-12-25)
+
+Asked: do applicable edits actually exist for those parents, and is each failure a legitimate
+sampling outcome or an implementation defect? Those have different consequences, so they are
+counted separately and no failed attempt was dropped from a denominator.
+
+### C.1 — every inconsistent attempt has ONE reason
+
+From the artifacts' own `failure_reasons`, the two `no_match` kinds separate exactly:
+
+| reason | random_edit | frequent_edit | total | matches |
+|---|---|---|---|---|
+| `atoms_not_conserved` | 69 | 60 | **129** | `inconsistent_attempts` = 129 |
+| no transform in the vocabulary matches this parent | 40 | 40 | **80** | `uncovered_attempts` = 80 |
+| | | | 209 | all `no_match` = 209 |
+
+The partition is complete and the arithmetic closes. **Inconsistent `no_match` is
+`atoms_not_conserved` and nothing else.** (129/80 are the corrected full-build re-run's figures;
+the shipped artifact's 132/40 split the same way. See B.1.)
+
+### C.2 — the verdict: LEGITIMATE SAMPLING FAILURES, not an implementation defect
+
+`_apply` gates on **exact arithmetic**, not a similarity threshold:
+
+```
+expected = heavy(parent) - heavy(before_fragment) + heavy(after_fragment)
+if heavy(product) != expected:  ->  atoms_not_conserved
+```
+
+A mismatch therefore means the reaction **did not perform the single clean fragment swap that was
+drawn**. By the definition of the operation that is a correct rejection, whatever the product
+looks like.
+
+What it is guarding against is real and severe. The attachment wildcard `[*:1]` is unconstrained,
+so a template can match with the wildcard on the FRAGMENT side instead of the scaffold side; the
+unmapped atom then deleted carries the whole molecule away. Re-running the rejected reactions with
+the gate removed shows exactly that:
+
+| parent (heavy atoms) | transform | product the gate suppressed |
+|---|---|---|
+| 27 | `[1*]=O >> Cl` | **`Cl`** (1 heavy atom) |
+| 51 | `[1*]C >> [1*]c1ccccc1O` | `Cc1ccccc1O` (8) |
+| 59 | `[1*]C >> [1*]c1ccccc1` | `Cc1ccccc1` (7) |
+| 45 | `[1*]c1ccccc1 >> [1*]NS(=O)(=O)CCCC` | `CCCCS(=O)(=O)NC(=O)OC` (12) |
+
+**Every one of these is a valid, sanitisable molecule.** They parse, they sanitise, and they would
+have counted toward validity, uniqueness, diversity and novelty. A rule baseline proposing `Cl` as
+the next analogue of a 27-heavy-atom lead would have scored as a valid, novel, diverse generation.
+Only the atom count reveals it, which is why the count is a hard gate and not a warning.
+
+So the gate is load-bearing, and these 129 attempts are **the control failing honestly** rather
+than the harness failing.
+
+### C.3 — the real finding underneath: the VOCABULARY over-reports applicability
+
+The defect this exposes is not in `_apply`; it is that **structural match ≠ applicable edit**.
+`applicable_detailed` counts a transform as applicable when its `before` fragment matches
+substructurally, but a mined fragment does not carry its local chemical environment. So
+`n_applicable` and `median_applicable` OVERSTATE the true option set, and **6.72% of all scheduled
+attempts (129 of 1,920) land on a transform that cannot actually execute at the drawn site**.
+
+Consequences, stated in the direction they actually run:
+
+* The reported `ok_rate` of 0.846 is, if anything, an **understatement** of what the rule
+  baselines could achieve with an environment-aware vocabulary. Understating a control is the
+  conservative direction and does not flatter the edit-effect method it is a baseline for.
+* `median_applicable` should be read as *structurally matching transforms*, not as *available
+  edits*. It is not a count of the choices the method really had.
+* An environment-aware applicability test (matching the fragment **with** its first-shell
+  environment) is the fix, and it would raise `ok_rate` rather than lower it. **Not implemented**:
+  the vocabulary is still provisional and gated, so this is recorded as a known limitation rather
+  than patched under a freeze.
+
+### C.4 — limitation of the severity breakdown, stated rather than buried
+
+A severity split was measured over these rejections — 78 of 124 reproducible cases catastrophic
+(product under a third of the parent), median product/parent heavy-atom ratio 0.16, worst 0.004.
+**That breakdown is approximate and should not be quoted as exact**, for a specific reason:
+`rules.Attempt` does not record `site_index`, so the suppressed product could not be reconstructed
+for the site that was actually drawn, and the measurement used the reaction's FIRST product
+instead. The qualitative conclusion (the gate predominantly suppresses molecule-destroying
+reactions) is supported by the worked examples in C.2; the percentages are indicative only.
+
+Recording `site_index` on `Attempt` would make this exactly reconstructible and is the one change
+that would turn C.4 from indicative into measured. It is not made here because the artifact schema
+is in use by the shipped runs.
+
+---
+
+# Appendix D — the shipped scored stream is a DIFFERENT SAMPLE from everything above (2026-12-25)
+
+Found while replaying the three 48-query / K=50 development streams for the v3 baseline package.
+Everything in this document before this appendix, **Appendix C included**, was measured from
+`data/baselines/RULE_YIELD_*.json`. The scored result that is actually shipped — Hit@50 of 8 and 4
+for `frequent_edit` and `random_edit` — comes from `data/baselines/e2e_rules`. Those two artifacts
+describe **two disjoint samples of 48 parents**.
+
+## D.1 — measured: the overlap is zero
+
+| | `RULE_YIELD_full_corrected.json` | `e2e_rules` (the shipped scored stream) |
+|---|---|---|
+| parents | 48 | 48 |
+| **parents in common** | **0** | **0** |
+| attempts per parent | 20 | 50 |
+| attempts total | 1,920 (2 methods) | 4,800 (2 methods) |
+| sampler | `run_rule_baseline_yield.py::pick_parents` | `run_end_to_end_mol2mol.py::pick_problems` |
+| seed | 20261224 | 20261225 |
+| drawn from | `ref.pairs` | `ref.eligible_pairs(use="structural", dedupe_identity=True)` |
+| stratified by | heavy-atom band, then scaffold diversity | reference-set size band \|D\| (1, 2–3, 4+) |
+| unit | a parent SMILES | a `(paper_id, parent_key, episode_uid)` design problem |
+| vocabulary | 9,268 transforms, `vocab_dev_full.json` | the same |
+
+Two samplers, two seeds, two population definitions, two units. **A zero overlap is the expected
+consequence of that, not a defect.** The defect is that nothing above said so, so a reader arrives
+at C.1's table immediately after the shipped Hit@50 figures and takes it for their accounting. It
+is not. No number in §§1–C describes the stream that was scored.
+
+## D.2 — the shipped stream's own `no_match` accounting
+
+Recounted directly from `data/baselines/e2e_rules/{predictions,raw_log}.jsonl`, joined on
+`attempt_uid` (4,800/4,800 joined, 0 raw rows without a prediction):
+
+| | `random_edit` | `frequent_edit` | total |
+|---|---|---|---|
+| `ok` | 2,039 | 2,092 | 4,131 |
+| `invalid` | 144 | 105 | 249 |
+| `no_match` → contract `empty` | 217 | 203 | **420** |
+| — of which `inconsistent` (a transform applied, product rejected) | 217 | 203 | **420** |
+| — of which `uncovered` (the vocabulary offered nothing) | 0 | 0 | **0** |
+
+**Not one of the 420 was the vocabulary running out of options.** Every one had
+`n_applicable_transforms > 0` and every note is `atoms_not_conserved:expected_N_got_M`. Contrast
+Appendix C's sample, where 80 of 209 were genuinely uncovered: that term does not merely shrink
+here, it vanishes, because this sampler draws design problems from the deduplicated structural
+pairs and C's draws parents by size band.
+
+The consequence for reading the shipped artifact: `E2E_SUMMARY.json` reports a flat
+`no_match: 217 / 203`, and a flat `no_match` reads as vocabulary coverage. For this stream it is
+**100% our own eligibility-versus-execution disagreement** and 0% coverage.
+
+## D.3 — root cause of 200 of the 420: counterion stripping, and it is ours
+
+Bucketed by comparing each note's `expected_N_got_M` against the parent's own component sizes:
+
+| attempts | cause |
+|---|---|
+| 198 | loss equals the minor component's heavy-atom mass **exactly** — the reaction writes only the reacting component and the counterion is dropped, then the atom-conservation gate rejects the product |
+| 2 | multi-component parent, some other loss |
+| 204 | single-component parent, a fragment genuinely lost (the attachment wildcard matching on the fragment side — the mechanism C.2 describes, and a correct rejection) |
+| 16 | single-component parent, product collapsed to 1 heavy atom (also C.2's mechanism, the severe end) |
+
+All 200 multi-component attempts come from **two of the 48 parents**, both salts:
+
+* `q_f2602903d45bf6a4` — `Cl.Cl.O=C(Nc1ccc(NC2=NCCN2)cc1)c1ccc(NC2=NCCN2)cc1`, 29 heavy atoms, minor components 2
+* `q_0efe3ed093bd53f3` — `O=C(O)/C=C/c1c(C(=O)[O-])[nH]c2cc(Cl)cc(Cl)c12.[Na+]`, 20 heavy atoms, minor component 1
+
+Both score **0 of 50 on both rule methods** — 100 attempts each, every one rejected — and both have
+plenty of applicable transforms (586 and 55 respectively). So 4.2% of the scored denominator is
+dead for a reason that belongs to the applier, not to the vocabulary and not to the method.
+
+**This does NOT contradict Appendix B.2.** B.2 tested the two *uncovered* parents of the *yield*
+sample (`Cl.c1ccc2c(c1)OCC(c1ncc[nH]1)O2` and an octahydrobromide dihydrate) and refuted salt
+handling as the cause of their **zero applicability** — correctly, and that refutation stands. The
+two parents here are different molecules, in a different sample, failing for the opposite reason:
+their applicability is high and their *products* are rejected. B.2 is about matching; D.3 is about
+applying. Both can be true and both are.
+
+### What this changes about the reported numbers
+
+* **Hit@50 is unaffected.** Those two problems recover nothing either way, so 8 and 4 stand exactly
+  as replayed.
+* **Validity (0.872 / 0.850) and `distinct_non_parent_yield` (0.597 / 0.708) are depressed by our
+  own defect** and must not be quoted as the rule baselines' chemistry. The direction is the
+  conservative one — it understates a control — which is why it is a limitation and not a
+  retraction.
+* The fix is to apply the reaction to the largest component and reattach the counterions, or to
+  compute conservation per reacting component. **Not implemented**: the vocabulary is provisional
+  and gated, and changing the applier would invalidate the replay of the shipped streams.
+
+## D.4 — a field that existed and was being thrown away (FIXED)
+
+`rules.Attempt.no_match_kind` records `uncovered` vs `inconsistent` precisely so the D.2 split does
+not have to be re-derived; its own docstring says it is there because the split "was re-derived
+downstream, by each consumer separately". `writers._RAW_FIELDS` did not list it, so the writer
+dropped it: it reached neither the prediction row nor the raw log, and every consumer went back to
+re-deriving it from `n_applicable_transforms > 0`. That is why D.2 had to be **reconstructed** for
+the shipped stream rather than read off it.
+
+Fixed 2026-12-25: `no_match_kind` is in `_RAW_FIELDS`, and `PredictionStream.accounting()` now
+reports `no_match_by_kind` whenever a stream has any `no_match`, with `unlabelled` named rather
+than folded into either bucket. Regression test `tests/test_baseline_no_match_kind.py` (7 tests);
+4 of them fail on the pre-fix writer, which is what makes them a regression test rather than a
+description. The **stored streams are not regenerated** — their raw log still has no
+`no_match_kind`, and the reconstruction above is shipped as a documented post-hoc derivation whose
+rule the regression test pins against the writer's.

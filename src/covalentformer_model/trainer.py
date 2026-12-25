@@ -1,0 +1,394 @@
+"""The training loop: grouped sampling -> encode -> microbatch -> field loss -> AdamW.
+
+WHAT THIS LOOP REFUSES TO DO
+  * It never truncates a target. ``collate.encode_example_offsets`` raises past
+    ``max_len`` and the loop records the exclusion with its length; it does not clip.
+  * It never teacher-forces at inference. ``generate_greedy`` is given the prompt only,
+    built by ``encode_prompt_only`` from the same renderer, and the held-out fields are
+    not in the tensor at all.
+  * It never trains the backbone. ``requires_grad`` is set once, in ``backbone``, and
+    the gate asserts the frozen parameter set did not move.
+  * It never averages a field loss over markup. Spans come from offset mapping and the
+    tags/EOS are scored exactly once under ``_structure``.
+
+LOGGING is raw JSONL, one record per optimizer step, carrying per-field unweighted
+losses, token counts, grad norm, LR, wall time, memory and the example IDs consumed by
+that step. A curve is reconstructed from the log, never written by hand.
+"""
+import json
+import math
+import os
+import time
+from dataclasses import asdict, dataclass, field as _field
+from typing import Dict, List, Optional, Sequence, Tuple
+
+from .collate import (STRUCTURE_FIELD, collate_batch, encode_example_offsets,
+                      encode_prompt_only)
+from .masking import field_losses
+from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_uniform_order
+from .tasks import TASK_SPECS, Record
+
+
+@dataclass
+class TrainConfig:
+    task: str = 'M1'
+    adapter_name: str = 'M1'
+    pocket_mode: str = 'none'
+    rank: int = 32
+    alpha: int = 64
+    dropout: float = 0.05
+    lr: float = 1e-4
+    warmup_frac: float = 0.03
+    clip: float = 1.0
+    microbatch: int = 1
+    accum: int = 16
+    max_steps: int = 50
+    max_len: Optional[int] = 2048
+    seed: int = 20261222
+    weight_decay: float = 0.0
+    structure_weight: float = 1.0
+    sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
+    log_every: int = 1
+    save_every: int = 0               # 0 = only at the end
+    eval_at: Sequence[int] = _field(default_factory=tuple)
+
+    def field_weights(self) -> Dict[str, float]:
+        _, outs = TASK_SPECS[self.task]
+        w = {k: 1.0 for k in outs}
+        w[STRUCTURE_FIELD] = float(self.structure_weight)
+        return w
+
+
+def example_id(rec: Record, task: str, row: int) -> str:
+    """Stable per-example identity for the consumed list. Full IDs, never a prefix."""
+    return '%s|%s|%s|%s|row%d' % (task, rec.paper_id or '_', rec.pair_uid or '_',
+                                  rec.plan_id or '_', row)
+
+
+def build_optimizer(model, cfg: TrainConfig):
+    import torch
+    params = [p for p in model.parameters() if p.requires_grad]
+    if not params:
+        raise RuntimeError('no trainable parameters; the adapter is not attached or the '
+                           'backbone freeze also froze the LoRA')
+    opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay,
+                            betas=(0.9, 0.999), eps=1e-8)
+    total = max(cfg.max_steps, 1)
+    warm = max(1, int(round(cfg.warmup_frac * total)))
+
+    def lr_lambda(step):
+        if step < warm:
+            return (step + 1) / warm
+        prog = (step - warm) / max(1, total - warm)
+        return 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
+
+    sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
+    return opt, sched
+
+
+def epoch_stream(records: Sequence[Record], cfg: TrainConfig, epoch: int,
+                 sampler: Optional[GroupedSampler] = None) -> List[object]:
+    """The ORDER for one pass -- group keys, not drawn rows.
+
+    Drawing is deliberately LAZY. ``GroupedSampler.sample`` advances a rotation cursor,
+    so pre-drawing a whole epoch and then resuming part-way through would either
+    re-advance the cursors (if the stream is rebuilt) or lose them (if it is not). The
+    trainer therefore stores (epoch, stream_pos) in the checkpoint and draws each group
+    only at the moment it is consumed, which makes the resumed sample order identical to
+    the uninterrupted one.
+    """
+    if cfg.sampler == 'row_uniform':
+        return list(row_uniform_order(records, [cfg.task], seed=cfg.seed))
+    sampler.epoch = epoch
+    return [gk for gk in sampler.epoch_order() if gk[0] == cfg.task]
+
+
+def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
+          sampler: Optional[GroupedSampler] = None, start_step: int = 0,
+          consumed: Optional[List[str]] = None, eval_fn=None,
+          save_fn=None, stop_after: Optional[int] = None,
+          start_epoch: int = 0, start_stream_pos: int = 0,
+          optimizer=None, scheduler=None) -> dict:
+    """Run optimizer steps from ``start_step`` to ``stop_after or cfg.max_steps``.
+
+    ``cfg.max_steps`` always defines the LR SCHEDULE, and ``stop_after`` only decides
+    where this process stops. Keeping those separate is what makes the resume gate
+    honest: a run that stopped at step N/2 and one that trained straight through see the
+    same learning rate at every step, so a divergence after the reload is the reload's
+    doing and not a different schedule.
+    """
+    import torch
+
+    os.makedirs(run_dir, exist_ok=True)
+    log_path = os.path.join(run_dir, 'train_log.jsonl')
+    excl_path = os.path.join(run_dir, 'excluded_examples.jsonl')
+    device = next(model.parameters()).device
+    pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    weights = cfg.field_weights()
+    consumed = list(consumed or [])
+
+    if sampler is None and cfg.sampler == 'grouped':
+        sampler = GroupedSampler(records, [cfg.task], cfg.pocket_mode, cfg.seed,
+                                 TEMPLATE_VERSION)
+
+    if optimizer is not None:
+        # A RESUMED run must keep the restored AdamW moments and the restored scheduler.
+        # Building a fresh optimizer here is exactly the defect the CPU resume smoke
+        # caught: step N+1's gradient and sample IDs matched the uninterrupted control
+        # while the WEIGHTS after the update did not, because Adam's exp_avg had been
+        # thrown away. See FAILURE_LEDGER.md 2026-12-25 "resume rebuilt the optimizer".
+        opt = optimizer
+        sched = scheduler if scheduler is not None else build_optimizer(model, cfg)[1]
+    else:
+        opt, sched = build_optimizer(model, cfg)
+        for _ in range(start_step):
+            sched.step()
+
+    epoch = start_epoch
+    stream: List[object] = epoch_stream(records, cfg, epoch, sampler)
+    stream_pos = start_stream_pos
+    if not stream:
+        raise RuntimeError('no eligible examples for task %r' % cfg.task)
+
+    def next_example():
+        nonlocal stream, stream_pos, epoch
+        if stream_pos >= len(stream):
+            epoch += 1
+            stream = epoch_stream(records, cfg, epoch, sampler)
+            stream_pos = 0
+            if not stream:
+                raise RuntimeError('no eligible examples for task %r' % cfg.task)
+        item = stream[stream_pos]
+        stream_pos += 1
+        if cfg.sampler == 'row_uniform':
+            return item[0], item[1]
+        row, _plan = sampler.sample(item)        # drawn only when consumed
+        return row, cfg.task
+
+    model.train()
+    t_start = time.time()
+    tokens_seen = 0
+    history: List[dict] = []
+    logf = open(log_path, 'a')
+    exclf = open(excl_path, 'a')
+    try:
+        stop = cfg.max_steps if stop_after is None else min(stop_after, cfg.max_steps)
+        for step in range(start_step, stop):
+            opt.zero_grad(set_to_none=True)
+            step_losses: Dict[str, List[float]] = {}
+            step_tokens = 0
+            step_ids: List[str] = []
+            t0 = time.time()
+            got = 0
+            tries = 0
+            while got < cfg.accum:
+                tries += 1
+                if tries > cfg.accum * 20:
+                    raise RuntimeError('could not assemble %d microbatches for step %d; '
+                                       '%d consecutive examples were unencodable'
+                                       % (cfg.accum, step, tries))
+                row, task = next_example()
+                rec = records[row]
+                try:
+                    ex = encode_example_offsets(tok, rec, task, cfg.pocket_mode,
+                                                max_len=cfg.max_len)
+                except ValueError as err:
+                    exclf.write(json.dumps({'step': step, 'row': row, 'task': task,
+                                            'reason': str(err),
+                                            'pair_uid': rec.pair_uid,
+                                            'paper_id': rec.paper_id}) + '\n')
+                    exclf.flush()
+                    continue
+                batch = collate_batch([ex], pad_id, 'right', device=device)
+                out = model(input_ids=batch['input_ids'],
+                            attention_mask=batch['attention_mask'], use_cache=False)
+                fl = field_losses(out.logits.float(), batch['labels'],
+                                  batch['field_spans'], weights=weights)
+                loss = fl['_weighted_mean'] / cfg.accum
+                loss.backward()
+                for k, v in fl['_metrics'].items():
+                    step_losses.setdefault(k, []).append(v)
+                step_tokens += sum(fl.get('_token_counts', {}).values())
+                step_ids.append(example_id(rec, task, row))
+                got += 1
+
+            gnorm = float(torch.nn.utils.clip_grad_norm_(
+                [p for p in model.parameters() if p.requires_grad], cfg.clip))
+            opt.step()
+            sched.step()
+            consumed.extend(step_ids)
+            tokens_seen += step_tokens
+            dt = time.time() - t0
+
+            rec_log = {'step': step,
+                       'loss': sum(step_losses.get('_weighted_mean', [0.0])) / max(1, got),
+                       'field_losses': {k: sum(v) / len(v) for k, v in step_losses.items()
+                                        if k != '_weighted_mean'},
+                       'grad_norm': gnorm,
+                       'lr': sched.get_last_lr()[0],
+                       'n_microbatches': got, 'n_unencodable_skipped': tries - got,
+                       'supervised_tokens': step_tokens,
+                       'tokens_per_s': step_tokens / dt if dt else None,
+                       'step_seconds': dt,
+                       'elapsed_s': time.time() - t_start,
+                       'cuda_max_mem_gib': (torch.cuda.max_memory_allocated() / 2**30
+                                            if torch.cuda.is_available() else None),
+                       'example_ids': step_ids}
+            history.append(rec_log)
+            if step % max(1, cfg.log_every) == 0:
+                logf.write(json.dumps(rec_log) + '\n')
+                logf.flush()
+                print('[step %d] loss=%.4f gnorm=%.3f lr=%.2e tok/s=%.1f mem=%.1fGiB'
+                      % (step, rec_log['loss'], gnorm, rec_log['lr'],
+                         rec_log['tokens_per_s'] or 0.0,
+                         rec_log['cuda_max_mem_gib'] or 0.0), flush=True)
+
+            if eval_fn is not None and (step + 1) in tuple(cfg.eval_at):
+                eval_fn(step + 1, model)
+            if save_fn is not None and cfg.save_every and (step + 1) % cfg.save_every == 0:
+                save_fn(step + 1, model, opt, sched, sampler, consumed,
+                        {'epoch': epoch, 'stream_pos': stream_pos})
+    finally:
+        logf.close()
+        exclf.close()
+
+    return {'history': history, 'consumed_example_ids': consumed,
+            'optimizer': opt, 'scheduler': sched, 'sampler': sampler,
+            'final_step': stop,
+            'tokens_seen': tokens_seen,
+            'epoch': epoch, 'stream_pos': stream_pos,
+            'wall_seconds': time.time() - t_start,
+            'config': asdict(cfg)}
+
+
+# ---------------------------------------------------------------------------------
+# Inference. Prompt only -- the supervised fields never enter the tensor.
+# ---------------------------------------------------------------------------------
+
+def generate_greedy(model, tok, recs: Sequence[Record], task: str, pocket_mode: str = 'none',
+                    max_new_tokens: int = 160, eos_ids: Optional[Sequence[int]] = None,
+                    batch_size: int = 1, do_sample: bool = False,
+                    temperature: float = 1.0, top_p: float = 1.0,
+                    seed: Optional[int] = None) -> List[dict]:
+    """Decode with the adapter currently active. Returns raw text per record.
+
+    Dropout is disabled (``model.eval()``) so a greedy replay is deterministic, and the
+    KV cache is enabled only inside this call and turned back off afterwards, so no
+    cache survives into the next query or the next adapter.
+    """
+    import torch
+
+    was_training = model.training
+    prev_cache = model.config.use_cache
+    model.eval()
+    model.config.use_cache = True
+    pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
+    out: List[dict] = []
+    try:
+        for i in range(0, len(recs), batch_size):
+            chunk = recs[i:i + batch_size]
+            encs = [encode_prompt_only(tok, r, task, pocket_mode) for r in chunk]
+            n = max(len(e['input_ids']) for e in encs)
+            ids, attn = [], []
+            for e in encs:                                   # LEFT pad for generation
+                p = n - len(e['input_ids'])
+                ids.append([pad_id] * p + list(e['input_ids']))
+                attn.append([0] * p + [1] * len(e['input_ids']))
+            device = next(model.parameters()).device
+            ids_t = torch.tensor(ids, device=device)
+            attn_t = torch.tensor(attn, device=device)
+            gen_kwargs = dict(max_new_tokens=max_new_tokens, do_sample=do_sample,
+                              pad_token_id=pad_id, use_cache=True)
+            if eos_ids:
+                gen_kwargs['eos_token_id'] = list(eos_ids)
+            if do_sample:
+                gen_kwargs.update(temperature=temperature, top_p=top_p)
+            gcfg = None
+            if seed is not None:
+                gcfg = torch.Generator(device='cpu')
+                torch.manual_seed(seed + i)
+            with torch.no_grad():
+                y = model.generate(input_ids=ids_t, attention_mask=attn_t, **gen_kwargs)
+            for j, r in enumerate(chunk):
+                new = y[j][ids_t.shape[1]:]
+                out.append({'prompt_text': encs[j]['prompt_text'],
+                            'n_prompt_tokens': len(encs[j]['input_ids']),
+                            'raw': tok.decode(new, skip_special_tokens=False),
+                            'text': tok.decode(new, skip_special_tokens=True),
+                            'new_token_ids': [int(t) for t in new],
+                            'pair_uid': r.pair_uid, 'paper_id': r.paper_id})
+    finally:
+        model.config.use_cache = prev_cache
+        if was_training:
+            model.train()
+    return out
+
+
+def parse_fields(raw: str) -> dict:
+    """Strict parse of the completion contract. A malformed output is a FAILED ATTEMPT,
+    reported as such -- there is no fallback to a direct model and no repair pass."""
+    import re
+    out = {'hypothesis': None, 'strategy': None, 'product': None, 'malformed': []}
+    for name in ('hypothesis', 'strategy', 'product'):
+        m = re.search(r'<%s>(.*?)</%s>' % (name, name), raw, re.S)
+        if m:
+            out[name] = m.group(1).strip()
+        elif '<%s>' % name in raw:
+            out['malformed'].append('%s: opening tag with no close' % name)
+    return out
+
+
+def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]]) -> dict:
+    """Greedy exact product recovery against a MULTI-REFERENCE set per query.
+
+    A single arbitrary reference is never treated as the sole correct answer: a hit is
+    an exact canonical match to ANY supported reference for that prompt.
+    """
+    n_hit = n_parse = n_valid = 0
+    rows = []
+    for g, ref in zip(gens, refs):
+        p = parse_fields(g['raw'])
+        got = p['product']
+        can = canonical_product(got) if got else None
+        ref_can = [canonical_product(r) for r in ref]
+        hit = bool(can is not None and can in ref_can)
+        parsed = got is not None
+        valid = False
+        if got:
+            try:
+                from rdkit import Chem, RDLogger
+                RDLogger.DisableLog('rdApp.*')
+                valid = Chem.MolFromSmiles(got) is not None
+            except Exception:
+                valid = False
+        n_hit += hit
+        n_parse += parsed
+        n_valid += valid
+        rows.append({'pair_uid': g.get('pair_uid'), 'parsed': parsed, 'valid': valid,
+                     'hit': hit, 'product': got, 'product_canonical': can,
+                     'references_canonical': ref_can, 'malformed': p['malformed'],
+                     'raw': g['raw']})
+    n = max(1, len(gens))
+    return {'n': len(gens), 'parse_rate': n_parse / n, 'valid_rate': n_valid / n,
+            'exact_recovery': n_hit / n, 'rows': rows}
+
+
+def plan_quality(gens: Sequence[dict]) -> dict:
+    """For M3-R: plan tokens and parseability, NOT exact free-text wording."""
+    rows = []
+    n_both = n_h = n_s = 0
+    for g in gens:
+        p = parse_fields(g['raw'])
+        h, s = p['hypothesis'], p['strategy']
+        n_h += h is not None
+        n_s += s is not None
+        n_both += (h is not None and s is not None)
+        rows.append({'pair_uid': g.get('pair_uid'),
+                     'has_hypothesis': h is not None, 'has_strategy': s is not None,
+                     'hypothesis_words': len(h.split()) if h else 0,
+                     'strategy_words': len(s.split()) if s else 0,
+                     'leaks_product_tag': '<product>' in g['raw'],
+                     'malformed': p['malformed'], 'raw': g['raw']})
+    n = max(1, len(gens))
+    return {'n': len(gens), 'hypothesis_rate': n_h / n, 'strategy_rate': n_s / n,
+            'well_formed_plan_rate': n_both / n, 'rows': rows}

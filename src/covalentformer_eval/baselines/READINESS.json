@@ -3,7 +3,8 @@
     "checkpoint_availability": "weights actually obtainable, with provenance sufficient to retrieve the exact weights independently",
     "end_to_end_evaluation": "its normalized predictions have been scored through the evaluation CLI and produced a report",
     "implementation": "the adapter exists and its interface is complete",
-    "real_inference": "the method has produced output from real weights on real input, not a mock"
+    "real_inference": "the method has produced output from real weights on real input, not a mock",
+    "scientific_readiness": "whether a number from this method may be USED IN AN ARGUMENT. This is NOT implied by the four axes above and must be read on its own: a method can be complete for engineering and still blocked for scientific use, and several here are exactly that. Every cell states in words what a reader is and is not permitted to conclude."
   },
   "blocker_classes": [
     "CPU-solvable",
@@ -13,7 +14,7 @@
   ],
   "generated": "2026-12-24",
   "generated_by": "python -m src.covalentformer_eval.baselines.readiness",
-  "headline": "TWELVE methods are now tracked, not eleven: `molact` was one row running a SINGLE-TURN prompt under an agentic workflow's name, and it is now two rows with two identities (molopt_single_turn, molact_agentic+turns8). The denominator moved with it and is stated rather than absorbed. THE FOUR AXES ARE SEPARATE AND MUST BE READ SEPARATELY. Implementation: 11 of 12 DONE (molact_agentic is PARTIAL -- its identity and budget accounting exist, its fidelity to the published workflow is UNVERIFIED). Checkpoint availability: 4 of 12 fully provenanced on disk. Generation from a real checkpoint: TWO methods have produced output from a real checkpoint -- mol2mol (CPU, 2026-12-24) and drugassist (Tesla V100, fp16, batch 1, 2026-12-24, measured peak 12.669 GiB). The other ten have loaded no checkpoint. END-TO-END SCORING: ZERO of 12. A mol2mol run on 2026-12-24 was reported here as the first, and that claim is RETRACTED as of 2026-12-25 on two independent grounds: the evaluator it scored through was the untracked PRE-v5 copy, carrying all five of the defects found against v4, and the generator was NOT REPRODUCIBLE -- the same seed and budget returned different molecules, because the model load was evaluated after the seed call and consumed RNG on its first pass. The seed defect is fixed and guarded; the scores are not recoverable and are not quoted. Separately, its 16-attempt budget is not the approved literature schedule (50 attempts, prefixes 1/10/50) and would be REFUSED outright by the committed evaluator, so it could not have carried a production label in any case. Every 'end-to-end' claim in this file remains a claim about the CHAIN, verified with a 112k-parameter stand-in and a stamped fixture, for all twelve methods. WHAT THE RETRACTED RUN STILL SHOWS, which is why its artifacts are kept: the adapter plumbing works -- schedule, attempt accounting, reference isolation, writer and reconciliation all behaved, all_accounted_for TRUE over 48/48 cells. That is evaluator-version-independent and it is the part worth having. A number reported here from now on carries the evaluator commit that produced it.",
+  "headline": "TWELVE methods are now tracked, not eleven: `molact` was one row running a SINGLE-TURN prompt under an agentic workflow's name, and it is now two rows with two identities (molopt_single_turn, molact_agentic+turns8). The denominator moved with it and is stated rather than absorbed. THE FOUR AXES ARE SEPARATE AND MUST BE READ SEPARATELY. Implementation: 11 of 12 DONE (molact_agentic is PARTIAL -- its identity and budget accounting exist, its fidelity to the published workflow is UNVERIFIED). Checkpoint availability: 4 of 12 fully provenanced on disk. Generation from a real checkpoint: TWO methods have produced output from a real checkpoint -- mol2mol (CPU, 2026-12-24) and drugassist (Tesla V100, fp16, batch 1, 2026-12-24, measured peak 12.669 GiB). The other ten have loaded no checkpoint. END-TO-END SCORING: THREE of 12, all scored on 2026-12-25 through the COMMITTED evaluator at bfdbd1ad, with the evaluator commit stamped into each artifact. mol2mol (real 80 MB prior, CPU) plus random_edit and frequent_edit (provisional development vocabulary). All three ran the production literature schedule -- 50 attempts, prefixes 1/10/50 -- and ALL THREE RAN THE IDENTICAL 48 DESIGN PROBLEMS, verified by comparing parent sets and (paper, episode) keys: 48 of 48 overlap. So these are comparable to each other, which is the first time any two methods in this benchmark have been. RECOVERY AT k=50, IN COUNTS OF 48 PROBLEMS, which is how n=48 must be read: mol2mol 10, frequent_edit 8, random_edit 4. The mol2mol-over-frequent_edit margin is TWO PROBLEMS and is NOT a significant difference; the gap over random_edit is larger. Anyone quoting 0.208 against 0.167 as a ranking is quoting noise. AN EARLIER mol2mol RUN (2026-12-24, 48 x 16) WAS REPORTED AS THE FIRST END-TO-END RESULT AND IS RETRACTED. Its generator was not reproducible -- the same seed and budget returned different molecules -- and the evaluator that scored it cannot be identified, because src/covalentformer_eval/ was untracked. The 2026-12-25 mol2mol run SUPERSEDES it and is not a first result. See that row for the full account. THE DENOMINATOR CHANGED FROM 11 TO 12 BETWEEN REVIEWS and that matters for reading these numbers: it is a more honest frame, not a worse score. The rule-baseline numbers are PROVISIONAL -- a development vocabulary on unfrozen splits -- and are not benchmark results. mol2mol's are from one method, one seed, one mode, on a DEVELOPMENT population. Eight methods have still loaded no checkpoint.",
   "methods": [
     {
       "checkpoint_availability": {
@@ -23,10 +24,10 @@
         "state": "PARTIAL"
       },
       "end_to_end_evaluation": {
-        "blocker": "needs the mined vocabulary",
-        "blocker_class": "CPU-solvable",
-        "evidence": "its native 'no_match' status now has a declared contract mapping (baselines/writers.py NATIVE_TO_CONTRACT, tested in tests/covalentformer_eval/test_lm_prediction_writers.py), so the writer path is ready; no rule-baseline stream has been scored through the CLI",
-        "state": "NOT_STARTED"
+        "blocker": null,
+        "blocker_class": null,
+        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for random_edit -- T1 validity 0.850, uniqueness 0.842, distinct_non_parent_yield 0.708, diversity 0.420. T2 recovery n=48, n_missing=0, every prefix cut from ONE ordered list: hit_direct 0.000 @1, 0.000 @10, 0.083 @50; recall_direct 0.000 / 0.000 / 0.054; maxtan 0.449 / 0.585 / 0.652. IN COUNTS, which is how n=48 should be read: 0, 0 and 4 problems recovered of 48 -- the uniform prior recovers NOTHING at k=1 or k=10. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
+        "state": "DONE"
       },
       "family": "rule baseline (RDKit)",
       "implementation": {
@@ -42,6 +43,12 @@
         "blocker_class": "CPU-solvable",
         "evidence": "generate() runs over the REDUCED provisional vocabulary on corpus parents, with an eligibility defect found and fixed and YIELD MEASURED by base-struct 2026-12-24 -- 48 parents x 20 attempts against vocab_dev_reduced.json: random_edit ok 0.852, frequent_edit ok 0.873, inconsistent_no_match 123 (1,182 pre-fix), and -- CORRECTED 2026-12-24 -- 2 of 48 parents with zero applicable transforms, NOT the 4 originally published: that figure counted (parent x method) ROWS and was exactly n_methods=2 times too large, then read against a denominator of parents (Appendix B.1 of RULE_BASELINE_YIELD_FINDINGS.md; the ATTEMPT counts were never wrong). The three numbers belong over their own denominators: 123 inconsistent attempts and 80 uncovered attempts of 1,920 scheduled, over 2 uncovered parents of 48. The pre-fix arm 0.330/0.338 reproduces the reported 12-15 failures per 20. LOWER BOUND -- reduced vocabulary, valid for implementation-vs-coverage, NOT for scored performance. Artifacts data/baselines/RULE_YIELD.json and baselines/RULE_BASELINE_YIELD_FINDINGS.md. CONFIRMED ON THE FULL PARTITION 2026-12-24: the full build landed (9,268 transforms from all 79,396 eligible pairs / 2,744 papers, fingerprint 1cdbfe4bed5aca67, 54.3 min on 13 workers) and re-measurement gives random_edit ok 0.872, frequent_edit 0.878, inconsistent_no_match 132, and -- CORRECTED 2026-12-24 -- only 1 of 48 parents with zero applicable transforms, not the 2 published (same row-vs-parent defect). Over their own denominators: 132 inconsistent attempts and 40 uncovered attempts of 1,920 scheduled, over 1 uncovered parent of 48. Tested and REFUTED: that parent is a hydrochloride salt, but desalted to its largest fragment it still returns n_applicable == 0, so the residual coverage term is genuine and not a salt-handling artifact. So the reduced figures were a sound lower bound and the genuine-coverage term HALVES with the full vocabulary. Artifact data/baselines/RULE_YIELD_full.json. Note that vocab_dev_full.json's partition string still carries a hard-coded REDUCED_ prefix ('REDUCED_dev_allpairs_...'); it is a COMPLETE build and 'allpairs' is the authoritative part (reported, not independently re-measured here); the unit tests additionally exercise it against a hand-built vocabulary",
         "state": "PARTIAL"
+      },
+      "scientific_readiness": {
+        "blocker": "frozen training-partition vocabulary + frozen splits; and the salt/atom-conservation defect in the applier",
+        "blocker_class": "CPU-solvable",
+        "evidence": "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED. Scored end to end at bfdbd1ad on the real 48-problem population, and the number is NOT a benchmark result: the vocabulary is a PROVISIONAL DEVELOPMENT build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen false) and the splits are not frozen. A second, measured limitation found on 2026-12-25 during the replay: all 420 attempts reported as `no_match` had at least one applicable transform, so NONE was the vocabulary running out of options -- every one was a transform that applied and whose product was then rejected by the atom-conservation gate. 200 of the 420 come from just TWO of the 48 parents, both salts, where the applier drops the disconnected counterion; those two problems score 0/50 for both rule methods for a reason that is ours. The reported validity (0.872 / 0.850) and distinct-non-parent yield are therefore DEPRESSED BY OUR OWN DEFECT and must not be quoted as the rule baselines' chemistry. Hit@50 is unaffected. See RULE_BASELINE_YIELD_FINDINGS.md.",
+        "state": "BLOCKED"
       }
     },
     {
@@ -52,10 +59,10 @@
         "state": "PARTIAL"
       },
       "end_to_end_evaluation": {
-        "blocker": "needs the mined vocabulary",
-        "blocker_class": "CPU-solvable",
-        "evidence": "as random_edit",
-        "state": "NOT_STARTED"
+        "blocker": null,
+        "blocker_class": null,
+        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for frequent_edit -- T1 validity 0.872, uniqueness 0.691, distinct_non_parent_yield 0.597, diversity 0.390. T2 recovery n=48, n_missing=0: hit_direct 0.063 @1, 0.104 @10, 0.167 @50; recall_direct 0.027 / 0.041 / 0.068; maxtan 0.509 / 0.626 / 0.664. IN COUNTS: 3, 5 and 8 problems recovered of 48. THE PAPER-SUPPORT PRIOR BEATS THE UNIFORM ONE AT EVERY PREFIX and the two methods differ in NOTHING but the prior, so that gap is the prior. It trades breadth for accuracy: uniqueness 0.691 against random_edit's 0.842, and lower yield and diversity. A reader seeing only T1 would pick the wrong control, which is an argument for reporting both tables and no composite. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
+        "state": "DONE"
       },
       "family": "rule baseline (RDKit)",
       "implementation": {
@@ -71,6 +78,12 @@
         "blocker_class": "CPU-solvable",
         "evidence": "as random_edit; the paper-weighted prior was verified preserved over the applicable subset (base-struct)",
         "state": "PARTIAL"
+      },
+      "scientific_readiness": {
+        "blocker": "frozen training-partition vocabulary + frozen splits; and the salt/atom-conservation defect in the applier",
+        "blocker_class": "CPU-solvable",
+        "evidence": "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED. Scored end to end at bfdbd1ad on the real 48-problem population, and the number is NOT a benchmark result: the vocabulary is a PROVISIONAL DEVELOPMENT build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen false) and the splits are not frozen. A second, measured limitation found on 2026-12-25 during the replay: all 420 attempts reported as `no_match` had at least one applicable transform, so NONE was the vocabulary running out of options -- every one was a transform that applied and whose product was then rejected by the atom-conservation gate. 200 of the 420 come from just TWO of the 48 parents, both salts, where the applier drops the disconnected counterion; those two problems score 0/50 for both rule methods for a reason that is ours. The reported validity (0.872 / 0.850) and distinct-non-parent yield are therefore DEPRESSED BY OUR OWN DEFECT and must not be quoted as the rule baselines' chemistry. Hit@50 is unaffected. See RULE_BASELINE_YIELD_FINDINGS.md.",
+        "state": "BLOCKED"
       }
     },
     {
@@ -81,10 +94,10 @@
         "state": "DONE"
       },
       "end_to_end_evaluation": {
-        "blocker": "needs a re-run at the production literature schedule (50 attempts, prefixes 1/10/50) against the committed evaluator, with the evaluator commit stamped into the artifacts and the fixed, reproducible generator",
-        "blocker_class": "CPU-solvable",
-        "evidence": "RETRACTED 2026-12-25, AND HONESTLY SO. A 48 x 16 run on 2026-12-24 did carry a real checkpoint through covalentformer_eval.cli to a scored report, and it was reported as this benchmark's first end-to-end result. IT IS NOT ONE, on two INDEPENDENT grounds, either of which is sufficient: (1) THE EVALUATOR WAS PRE-v5. src/covalentformer_eval/ was untracked at the time and predated the v5/v6 correctness work -- no profiles module, no production budget gate, no censoring interval arithmetic, no non-finite rejection, no pose-identity check, no canonical-identity deduplication, no support-molecule exclusion. The five defects found against v4 were all live in the code that produced the numbers. (2) THE GENERATOR WAS NOT REPRODUCIBLE. Mol2MolAdapter.run seeded torch and THEN evaluated the load call inside the sampler's argument list; load() consumes RNG on its first, uncached call, so the same seed and the same k returned DIFFERENT molecules run to run. Measured on real weights 2026-12-25, fixed the same day, and guarded by TestMol2MolIsReproducible. Every molecule in that run came from an RNG state that cannot be re-derived. A third point, not a defect but decisive for the label: 16 attempts is NOT the approved literature schedule (50 attempts, prefixes 1/10/50), and under v6+ a manifest declaring source='real' on a 16-attempt budget is REFUSED outright. So the run could not carry a production label even had both defects been absent. WHAT IT REMAINS GOOD FOR, and why the artifacts are kept rather than deleted: it is a genuine integration exercise of the adapter plumbing -- schedule, attempt accounting, reference isolation, writer and reconciliation all behaved, with all_accounted_for TRUE over 48/48 cells. That plumbing evidence is evaluator-version-independent. The SCORES are not, and are not quoted here. Artifacts: data/baselines/e2e_mol2mol/ (labelled pre-v5, unreproducible generator).",
-        "state": "PARTIAL"
+        "blocker": null,
+        "blocker_class": null,
+        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25. *** This SUPERSEDES the retracted 2026-12-24 run; it is not a first result, it is the replacement for one that should not have been reported. 48 design problems x 50 attempts = 2,400 scheduled attempts, seed 20261225, CPU, mode A, source='real' (no stand-in, not forced to fixture), profile PRODUCTION at the approved literature schedule (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 STAMPED INTO THE MANIFEST AND THE RUN RECORD rather than noted elsewhere. Generator is the FIXED, reproducible adapter (see the 2026-12-25 determinism entry). Reconciliation: all_accounted_for TRUE, 48/48 cells, 0 missing. Generation 1,999 ok / 401 invalid, 429.7 s wall. MEASURED -- T1 validity 0.833, uniqueness 0.571, distinct_non_parent_yield 0.435, diversity 0.454. T2 recovery, n=48 with n_missing=0 and n_unsupported=0, at every declared prefix cut from ONE ordered stream: hit_direct 0.021 @1, 0.104 @10, 0.208 @50; recall_direct 0.004 / 0.031 / 0.126; maxtan 0.480 / 0.622 / 0.687. IN COUNTS, WHICH IS HOW n=48 SHOULD BE READ: 1, 5 and 10 problems recovered of 48. WHAT THIS IS NOT: one method, one seed, one mode, on a DEVELOPMENT population. Artifacts data/baselines/e2e_mol2mol_v7/. Reproduce: REINVENT4_ROOT=<checkout> python experiments/covalentformer/v9_3_1/run_end_to_end_mol2mol.py --n-queries 48 --attempts 50 --seed 20261225 --out data/baselines/e2e_mol2mol_v7.",
+        "state": "DONE"
       },
       "family": "REINVENT4 prior",
       "implementation": {
@@ -100,6 +113,12 @@
         "blocker_class": null,
         "evidence": "*** THE FIRST AND ONLY REAL-CHECKPOINT RESULT IN THIS BENCHMARK, 2026-12-24. *** The real 80 MB REINVENT4 Mol2Mol MMP prior was loaded on CPU and SAMPLED. On parent Cc1ccc(C(=O)Nc2ccccc2)cc1 with k=8, seed=20261224: 8 of 8 attempts ok, 0 invalid, 0 parent copies, 1 duplicate draw, ~0.29 s/attempt. Products include N#Cc1ccc(C(=O)Nc2ccccc2)cc1 (methyl->nitrile), Nc1ccc(C(=O)Nc2ccccc2)cc1 (methyl->amino), COc1ccc(NC(=O)c2ccc(C)cc2)cc1 and O=C(Nc1ccccc1)c1ccc([N+](=O)[O-])cc1 -- MMP-shaped single-site changes, which is what an MMP prior should emit. Rows passed the prediction contract through writers.PredictionStream with is_stand_in False and any_stand_in False. Reproduce: pytest tests/test_sequence_adapters.py::TestMol2MolAgainstTheRealPrior with REINVENT4_ROOT set. This is evidence that ONE baseline runs; it is not a scored result, and no comparison has been made.",
         "state": "DONE"
+      },
+      "scientific_readiness": {
+        "blocker": "frozen splits; replicate seeds; a mode-B comparison it cannot enter at all",
+        "blocker_class": "CPU-solvable",
+        "evidence": "The strongest row here, and still not a benchmark result. One method, one seed (20261225), one mode (A: parent only, no objective), on a DEVELOPMENT population with unfrozen splits. Hit@50 = 10 of 48 problems. The margin over frequent_edit is TWO PROBLEMS and is not a significant difference; quoting 0.208 against 0.167 as a ranking quotes noise. A SEPARATE identity defect, found in the 2026-12-25 replay: this stream names its queries POSITIONALLY (q0000..q0047) instead of with the content-addressed ids the rule streams use, so the names do not bind to a parent and a join on query_id against any other stream silently returns nothing. The populations are provably identical (same 48 (parent, paper, episode) triples, same 246 pair_rows), so this is a naming defect and not a population defect; the reversible 48-entry map is shipped as data/baselines/MOL2MOL_QUERY_ID_MAP.json and the runner is fixed for future runs.",
+        "state": "PARTIAL"
       }
     },
     {
@@ -128,6 +147,12 @@
         "blocker": "TWO inputs are missing, and neither is a GPU. (a) Delete consumes a MaSIF surface mesh (pocket_ply), not a PDB: it needs MSMS + APBS + pdb2pqr + pymesh2, and pymesh2 is conda-only. A pocket PDB alone does NOT make a query applicable. (b) Since the item-9 correction the adapter also requires parent_ligand_sdf -- the parent's coordinates in the pocket's frame, from a verified complex. That is a per-query asset, not a package, and it is now a hard precondition rather than something the adapter fabricates: an ETKDG conformer about the origin occupies no pocket.",
         "blocker_class": "CPU-solvable",
         "evidence": "model not run. Note the checkpoint was deliberately NOT torch.load-ed to verify it: a .pt is a pickle and loading it executes code, so md5 was used to settle provenance instead.",
+        "state": "BLOCKED"
+      },
+      "scientific_readiness": {
+        "blocker": "receptor-frame parent coordinates and real pocket surfaces; and the anchor policy, which changes what is being measured",
+        "blocker_class": "CPU-solvable",
+        "evidence": "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED, and the blocker is not compute. The benchmark supplies no growth anchor, so the harness must choose one; every candidate is therefore stamped with a policy_disclosure and the scored output belongs to 'delete + <policy>' and NOT to the published method. Nothing has been generated: the real inputs (parent coordinates in the receptor frame, real pocket surfaces via the MaSIF toolchain) do not exist yet. An input the method cannot accept is UNSUPPORTED and is held out of the denominator -- it is never a miss.",
         "state": "BLOCKED"
       }
     },
@@ -158,6 +183,12 @@
         "blocker_class": "V100-solvable",
         "evidence": "model not run; as with Delete the .pt was not torch.load-ed, since loading a pickle executes code. CORRECTION 2026-12-24: this cell previously read 'simply not run yet; no missing asset and no GPU requirement identified', and all three clauses were wrong. Diffleop is a diffusion model whose own sampling script defaults to --device cuda:0; it needs a per-query pocket-frame ligand; and its dependency stack does not exist on any machine here.",
         "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "receptor-frame coordinates, real pocket files, matching checkpoint and output paths",
+        "blocker_class": "CPU-solvable",
+        "evidence": "As delete: the adapter and the checkpoint are real, the compatible inputs are not. Zero outputs so far, and the zero-output diagnostics and failed conversions are kept rather than retried into silence. Unsupported inputs are NOT counted as misses.",
+        "state": "BLOCKED"
       }
     },
     {
@@ -187,6 +218,12 @@
         "blocker_class": "external (asset/licence/approval)",
         "evidence": "adapter exists and refuses; no prior exists to run it against",
         "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "a protocol that admits history-dependent methods, which this benchmark does not have",
+        "blocker_class": "external (asset/licence/approval)",
+        "evidence": "NOT BLOCKED -- UNSUPPORTED, and the difference is the whole point of this cell. The method is HISTORY-DEPENDENT: what it proposes depends on what it was shown before, so a single-shot Hit@K over independent queries is not a defined quantity for it. No asset, GPU or approval changes that; only a different evaluation protocol would. ELIGIBILITY IS REPORTED AND NOTHING IS SCORED. No new training of a history-dependent method this sprint. See INCREMENTAL_CLM_FINDING.md.",
+        "state": "UNSUPPORTED"
       }
     },
     {
@@ -215,6 +252,12 @@
         "blocker": "needs a served OpenAI-compatible endpoint; intended model qwen3-8b is 16.38 GB against the V100's 15.77 GiB usable, and both A100s are committed to the live cofolding campaign",
         "blocker_class": "A100-only",
         "evidence": "NEVER RUN AGAINST REAL WEIGHTS, and the loop existing does not change that. The loop has been exercised only against a scripted stub; no endpoint has served a model. ProbeAdapter.verified_against is empty and tests/test_probe_loop.py asserts it stays empty, so a green stub suite cannot quietly become a claim.",
+        "state": "BLOCKED"
+      },
+      "scientific_readiness": {
+        "blocker": "a served real backend (intended: qwen3) AND an agreed episode-vs-call budget",
+        "blocker_class": "A100-only",
+        "evidence": "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED. 23 green loop tests, every one against a SCRIPTED STUB: they test budgets, accounting, the tool channel and a failing backend, and they say nothing whatever about PROBE's chemistry. PROBE has never met real weights, and a stub run carries 'STUB' inside its checkpoint id so it cannot be read as a result. A second blocker that a GPU does not clear: one scheduled attempt is an EPISODE of up to N model calls, so comparing it to a one-call baseline compares different compute. The episode budget is part of the scored id for that reason.",
         "state": "BLOCKED"
       }
     },
@@ -245,6 +288,12 @@
         "blocker_class": "A100-only",
         "evidence": "NEVER RUN. No forward pass has been executed with these weights. The adapter's verified_against is empty and a test asserts it stays empty (tests/covalentformer_eval/test_lm_adapters.py::test_no_lm_method_claims_verification_against_real_weights)",
         "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "29.54 GB of weights; does not fit the V100, needs A100-B",
+        "blocker_class": "A100-only",
+        "evidence": "No checkpoint has been loaded. It is also the M0 frozen control for the model track, so it is the one row whose scientific value does not depend on winning anything -- a frozen control that produces nothing informative is still the control.",
+        "state": "NOT_STARTED"
       }
     },
     {
@@ -273,6 +322,12 @@
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: both A100s are running the live cofolding campaign, and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download",
         "blocker_class": "A100-only",
         "evidence": "NEVER RUN",
+        "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "16.38 GB; leaves no KV-cache room on a 16 GB V100, needs A100-B",
+        "blocker_class": "A100-only",
+        "evidence": "No checkpoint has been loaded. Non-thinking mode is PINNED rather than defaulted, because the chat template turns thinking on by default and the mode changes both the prompt and the recommended sampling settings. A run that did not verify the exact template flags would be measuring a different method than the one it named.",
         "state": "NOT_STARTED"
       }
     },
@@ -303,6 +358,12 @@
         "blocker_class": null,
         "evidence": "REAL INFERENCE 2026-12-24, the first LM baseline run on its own weights and the first on a GPU. ai-gpu (Tesla V100-SXM2-16GB, compute capability 7.0, so fp16 and no FlashAttention-2), batch size 1, k=4, seed=1, through LMMethodSpec DRUGASSIST's own prompt and decoding config and through LanguageModelAdapter.run_query -- not a hand-written transformers loop. 4/4 attempts produced a forward pass (measured from the backend's token accounting, independently of parsing) and 4/4 parsed at tier `strategy_product`, giving 2 distinct products. PEAK GPU MEMORY 12.669 GiB allocated / 12.691 GiB reserved of 15.77 GiB -- it fits with about 3 GiB spare at this prompt length. 8.7 s to load, 27.5 s for 4 attempts (20.7 s of it the first, warm-up-dominated). Record: data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json. THIS ESTABLISHES THAT THE METHOD RUNS AND THAT THIS HARNESS CAN DRIVE IT. It establishes nothing about its chemistry: the query was a single development parent, not the benchmark, and nothing was scored. Reproduce: on ai-gpu (us-central1-c, braided-course-312015), `~/miniconda3/envs/quris/bin/python ~/run_drugassist_v100.py --weights ~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B --k 4 --seed 1 --dtype float16 --device cuda`; needs sentencepiece and protobuf in that env (DrugAssist ships tokenizer.model and no tokenizer.json, so the slow Llama tokenizer must be converted) and the two shards verified by sha256sum beforehand. The record is checked by pytest tests/covalentformer_eval/test_lm_adapters.py -k run_record.",
         "state": "DONE"
+      },
+      "scientific_readiness": {
+        "blocker": "the scored 48x50 report, and replicate seeds",
+        "blocker_class": "V100-solvable",
+        "evidence": "Real weights, sha256-verified, loaded on a V100 and generating. What that establishes is that the method RUNS. The 2026-12-24 record is FOUR attempts on ONE toy molecule (a toluanilide fixture, not a benchmark query) and establishes nothing about chemistry. A real 48 x 50 mode-A run over the SAME population as the other three was launched 2026-12-25; until its scored report exists this row stays PARTIAL. Standing confound, recorded on the method and not in a default: the sampling settings are OURS -- upstream publishes none -- so a weak DrugAssist result may be ours and not the model's.",
+        "state": "PARTIAL"
       }
     },
     {
@@ -332,6 +393,12 @@
         "blocker_class": "A100-only",
         "evidence": "NEVER RUN",
         "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "15.23 GB of weights",
+        "blocker_class": "A100-only",
+        "evidence": "Identity corrected and that correction is itself the finding: this ran as `molact`, an AGENTIC workflow's name, while executing a SINGLE-TURN chat completion. Renamed, not re-scoped -- prompt, decoding and checkpoint are unchanged, so any earlier measurement stays valid for THIS method and only the label was wrong. A scripted single-turn backend must never be promoted as agentic.",
+        "state": "NOT_STARTED"
       }
     },
     {
@@ -360,6 +427,12 @@
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: both A100s are running the live cofolding campaign, and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download",
         "blocker_class": "A100-only",
         "evidence": "NEVER RUN. No forward pass, no episode, nothing.",
+        "state": "NOT_STARTED"
+      },
+      "scientific_readiness": {
+        "blocker": "weights, plus a verified comparison against the published workflow",
+        "blocker_class": "external (asset/licence/approval)",
+        "evidence": "The genuinely agentic identity, and the honest statement is that its fidelity to the PUBLISHED MolOpt workflow is UNVERIFIED. Whether this harness reproduces that workflow has not been established and must be reported as unestablished, not assumed from the name. Until it is, no result from this row may be described as reproducing MolOpt.",
         "state": "NOT_STARTED"
       }
     }
@@ -392,13 +465,20 @@
       "blocker_class": null,
       "evidence": "real forward passes on CPU -- tests/covalentformer_eval/test_lm_adapters.py::test_tiny_model_runs_on_cpu_and_accounts_for_every_attempt, and the smoke runner",
       "state": "DONE"
+    },
+    "scientific_readiness": {
+      "blocker": "n/a -- this row is not a method",
+      "blocker_class": null,
+      "evidence": "NOT A BASELINE and never scientifically ready by construction. 112k randomly initialised parameters whose every attempt comes back invalid, which is the correct accounting for noise. Evidence about the HARNESS and about nothing else.",
+      "state": "UNSUPPORTED"
     }
   },
   "states": {
     "BLOCKED": "cannot proceed until a named blocker clears",
     "DONE": "verified, with re-runnable evidence",
     "NOT_STARTED": "not begun",
-    "PARTIAL": "done in part; the remaining part is named"
+    "PARTIAL": "done in part; the remaining part is named",
+    "UNSUPPORTED": "the method cannot express this task at all, so no asset, GPU or approval clears it. An unsupported task is held OUT of the denominator and is NEVER counted as a miss -- unlike a blocked one, which is a scheduled task that produced nothing and counts as a real zero."
   },
   "summary_counts_over_all_methods": {
     "checkpoint_availability": {
@@ -407,8 +487,9 @@
     },
     "end_to_end_evaluation": {
       "BLOCKED": 1,
-      "NOT_STARTED": 6,
-      "PARTIAL": 5
+      "DONE": 3,
+      "NOT_STARTED": 4,
+      "PARTIAL": 4
     },
     "implementation": {
       "DONE": 11,
@@ -419,6 +500,12 @@
       "DONE": 2,
       "NOT_STARTED": 6,
       "PARTIAL": 2
+    },
+    "scientific_readiness": {
+      "BLOCKED": 5,
+      "NOT_STARTED": 4,
+      "PARTIAL": 2,
+      "UNSUPPORTED": 1
     }
   }
 }

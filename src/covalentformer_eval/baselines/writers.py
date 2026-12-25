@@ -101,6 +101,17 @@ _CONTRACT_FIELDS = set(REQUIRED_FIELDS) | set(OPTIONAL_FIELDS)
 _RAW_FIELDS = ("raw_text", "prompt", "parse_tier", "parse_reason", "n_candidates_seen",
                "had_think_block", "hit_token_limit", "backend_error", "transform_before",
                "transform_after", "n_applicable_transforms", "n_sites_for_chosen",
+               # ``no_match_kind`` was COMPUTED by rules.py and then dropped here, because it was
+               # missing from this tuple. rules.py's own docstring says the field exists so the
+               # uncovered/inconsistent split is "recorded on the attempt rather than re-derived
+               # downstream" -- and it was being re-derived downstream, from
+               # ``n_applicable_transforms > 0``, by every consumer separately, which is exactly
+               # the three-places rule it was added to stop. Measured consequence on the stored
+               # 48x50 rule streams: all 420 `no_match` attempts had >=1 applicable transform, so
+               # every one was INCONSISTENT (ours) and none was UNCOVERED (the vocabulary's) --
+               # yet the shipped accounting reported a flat `no_match: 420`, which reads as
+               # vocabulary coverage. See RULE_BASELINE_YIELD_FINDINGS.md.
+               "no_match_kind",
                "is_parent_copy", "note", "policy_disclosure", "anchor_index",
                "conformer_method")
 
@@ -136,6 +147,7 @@ class PredictionStream:
         self._rows: List[dict] = []
         self._raw: List[dict] = []
         self._native: Counter = Counter()
+        self._no_match_kind: Counter = Counter()
         self._filled: List[str] = []
 
     # ---- accumulation ------------------------------------------------------------------
@@ -193,6 +205,13 @@ class PredictionStream:
         if native is None:
             raise StreamError("every emitted attempt must carry an explicit status")
         self._native[native] += 1
+        # The ONE mapping that loses a fact (no_match -> empty) is the one whose two causes are
+        # counted here, at the point the fact still exists. An attempt that reached a transform
+        # and had its product rejected is not an attempt that found nothing to try, and only the
+        # generator knows which it was.
+        kind = d.get("no_match_kind") or ""
+        if native == "no_match":
+            self._no_match_kind[kind or "unlabelled"] += 1
 
         row = {
             "query_id": d["query_id"],
@@ -287,6 +306,13 @@ class PredictionStream:
             "by_contract_status": dict(sorted(Counter(r["status"] for r in self._rows).items())),
             "lossy_status_mappings": {k: v for k, v in LOSSY_MAPPINGS.items()
                                       if k in self._native},
+            # Reported whenever the stream has ANY no_match, because the summed count alone
+            # cannot say whose defect it is. "uncovered" is the vocabulary offering nothing;
+            # "inconsistent" is the vocabulary offering something and execution rejecting the
+            # result -- ours. "unlabelled" is an attempt whose generator did not say, which is a
+            # gap in the generator rather than a third cause, and is never folded into either.
+            "no_match_by_kind": (dict(sorted(self._no_match_kind.items()))
+                                 if self._no_match_kind else None),
             "policy_disclosure": self.policy_disclosure or None,
             "n_filled_as_error": len(self._filled),
             "filled": self._filled[:20],

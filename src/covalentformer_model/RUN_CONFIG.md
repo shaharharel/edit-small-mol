@@ -62,3 +62,117 @@ truncating a target.
 4. **No single `quantitative_eligible` boolean**: 20,039/164,302 outcomes (12.2%) disagree
    across the absolute/relative/directional families.
 5. Rule-baseline vocabulary is the development build (9,268 transforms, `is_frozen: false`).
+
+---
+
+# Tokenizer and template evidence (measured 2026-12-25, training owner)
+
+Measured, not assumed. Source of truth:
+`/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B` on A100-B.
+
+## Template
+- `TEMPLATE_VERSION = 'chemdfm-official-v1'` — the checkpoint's OWN chat template via
+  `apply_chat_template`. It is standard Qwen2.5 ChatML; there is no Alpaca path anywhere
+  in `src/covalentformer_model/` and
+  `test_tokenizer_real.py::test_template_is_the_models_own_and_there_is_no_alpaca_path`
+  greps the shipped modules to keep it that way.
+- `chat_template` sha256 = `44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5`
+- rendered probe sha256 = `7305118314e0c1cf7251f9b79cc6b9222e9d2d4a5ff501a082e74634385061fa`
+  for `[{system: 'You are a medicinal chemist.'}, {user: 'PROBE'}]`,
+  `add_generation_prompt=True`.
+- **Both hashes are identical under transformers 4.46.3 (local CPU) and 5.9.0 (A100-B)**,
+  so the rendered prompt is byte-identical across the two environments.
+- Rendered shape: `<|im_start|>system\n...<|im_end|>\n<|im_start|>user\n...<|im_end|>\n<|im_start|>assistant\n`
+
+## Tokenizer and token IDs
+- Class `Qwen2TokenizerFast` (reported as `Qwen2Tokenizer`, `is_fast=True`, on
+  transformers 5.9.0). **Fast only** — `collate.encode_example_offsets` refuses a slow
+  tokenizer, because offset mapping is what makes the field spans correct.
+- `len(tok) = 151665`, `config.vocab_size = 152064`.
+- `<|im_start|>` = 151644, `<|im_end|>` = 151645, `<|endoftext|>` = 151643.
+- Field markers use EXISTING tokens, no vocabulary additions:
+  `<product>` -> `['<','product','>']`, `</product>` -> `['</','product','>']`,
+  `<hypothesis>` -> `['<h','ypo','thesis','>']`, `<strategy>` -> `['<','strategy','>']`.
+
+## EOS and stopping — the checkpoint disagrees with itself
+- `tokenizer_config.json`: `eos_token = <|im_end|>` (151645). **This is what training
+  appends** and what ChatML emits.
+- `config.json` and `generation_config.json`: `eos_token_id = 151643` (`<|endoftext|>`),
+  which is ALSO `pad_token`. Left in place, `generate` would not stop.
+- Resolution: `backbone.generation_eos_ids(tok)` returns `[151645]` and every decode
+  passes it explicitly. `pad_token_id` (151643) is distinct from the trained EOS, so
+  padding never masks the stop token out of the loss.
+
+## Field spans — how a boundary-straddling token is assigned
+`masking.encode_example` derives spans by re-tokenizing growing prefixes. **That is
+wrong on this tokenizer** (FAILURE_LEDGER #1): Qwen2 BPE merges `>` with the value's
+first character and the value's last with `</`, so 46/76 adversarial values mis-span and
+the first token of every supervised value gets no gradient.
+
+`collate.encode_example_offsets` uses `return_offsets_mapping=True` on the full
+sequence. **Rule: a token belongs to a field iff its character interval overlaps the
+field's VALUE interval by at least one character.** A straddling token is therefore
+scored inside the field, and `_structure` (tags + EOS) takes only what no field claimed,
+so every supervised token is scored exactly once. Verified on the real weights
+(`r02_probe/probe_backbone.json`, `decoded_span_table_example`):
+
+    hypothesis  94-108  'the para ethoxy group is the primary site of O-dealkylation'
+    strategy   115-128  'replace the ethoxy with a cyclopropyloxy group'
+    product    132-154  '>O(C1CC1)c1ccc(cc1)C(=O)Nc1ccccc1'
+    _structure  90-94   '<hypothesis>'
+    _structure 108-115  '</hypothesis><strategy>'
+    _structure 128-132  '</strategy><product'
+    _structure 154-158  '</product><|im_end|>'
+
+## Fetching the tokenizer for CPU tests
+About 5 MB, against 28 GB of weights:
+
+    mkdir -p data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B
+    cd data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B
+    for f in vocab.json merges.txt tokenizer_config.json special_tokens_map.json \
+             added_tokens.json config.json generation_config.json; do
+      gcloud compute scp --zone us-central1-b --project braided-course-312015 \
+        ai-gpu-a100-b:/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B/$f .
+    done
+
+Or point the tests elsewhere with `CF_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
+
+# Measured hardware numbers (A100-B, 2026-12-25)
+
+| quantity | value |
+|---|---|
+| weights load | 17.1 s |
+| memory after load, BF16 | 28.02 GiB allocated / 28.05 reserved |
+| peak, 1 adapter, fwd+bwd+AdamW, 136–168 tok | 30.20 GiB allocated / 30.62 reserved |
+| memory with all 4 adapters resident | 35.5 GiB (of 40 GiB) |
+| seconds per microbatch (microbatch 1, checkpointing on) | 0.673 s |
+| sequence tokens/s | ~220 (fixed overhead dominates at <200 tokens) |
+| derived: seconds per optimizer step | ~10.8 s at accum 16, ~21.5 s at accum 32 |
+| trainable per arm, rank 32 | 137,625,600 params / 672 tensors / 0.92% |
+| frozen | 14,770,033,664 params |
+| target modules (discovered) | q,k,v,o_proj + gate,up,down_proj, 48 each; lm_head excluded |
+| token lengths, hand-written panel, pocket none | median 129, p95 157, max 168 |
+
+# Runnable commands (all verified)
+
+    # CPU gates (real tokenizer + tiny real Qwen2; ~12 s)
+    PYTHONPATH=src python -m pytest tests/covalentformer_model -q
+
+    # On A100-B, PYTHONPATH=src, python = ~/miniconda3/envs/quris/bin/python
+    M=/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B
+    P=/mnt/bescratch/covf_v93_panels/handwritten_overfit_v1.jsonl
+    R=/mnt/bescratch/covf_v93_runs
+
+    python -m covalentformer_model.cli lengths  --records $P --run-dir $R/r01_lengths --max-len 2048
+    python -m covalentformer_model.cli probe    --records $P --run-dir $R/r02_probe --tasks M2 --n-probe 6
+    python -m covalentformer_model.cli adapters --records $P --run-dir $R/r03_adapters --rank 32 --alpha 64 --lr 1e-4
+    python -m covalentformer_model.cli overfit  --records $P --run-dir $R/r04_overfit_M1 --tasks M1 \
+        --rank 32 --alpha 64 --lr 1e-4 --accum 16 --steps 40 --max-new-tokens 48 --hand-written --save-adapter
+    python -m covalentformer_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4
+    python -m covalentformer_model.cli resume   --records $P --run-dir $R/r06_resume --tasks M1 --steps 8 --accum 4 \
+        --resume-from $R/r06_resume/ck_step_004          # a genuinely fresh process
+    python -m covalentformer_model.cli resume-compare --run-dir $R/r06_resume
+    python -m covalentformer_model.cli onetomany --records /mnt/bescratch/covf_v93_panels/handwritten_onetomany_v1.jsonl \
+        --run-dir $R/r07_onetomany --tasks M3-M --steps 20 --accum 8 --k 8
+    python -m covalentformer_model.cli infer    --records $P --run-dir $R/r08_m3 --tasks M3 \
+        --adapter-path M3-R=$R/r04_overfit_M3-R/adapter_final M3-M=$R/r04_overfit_M3-M/adapter_final

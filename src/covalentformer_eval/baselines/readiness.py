@@ -1,4 +1,4 @@
-"""The readiness matrix: four independent axes per method, and the renderer for both files.
+"""The readiness matrix: five independent axes per method, and the renderer for both files.
 
 ``READINESS.md`` and ``READINESS.json`` are both generated from the ``MATRIX`` below, by
 
@@ -60,6 +60,17 @@ class Cell:
         return asdict(self)
 
 
+#: A FIFTH STATE, for the one distinction the four engineering states cannot carry.
+#:
+#: BLOCKED means "cannot proceed until a named blocker clears" -- there is a thing to wait for.
+#: UNSUPPORTED means the method CANNOT EXPRESS THIS TASK AT ALL, and no amount of waiting changes
+#: that. The difference decides a denominator: an unsupported task is held OUT of n (the evaluator
+#: renders it n_unsupported), while a blocked one is a scheduled task that produced nothing and
+#: counts as a real zero. Collapsing them charges a method a miss for a question it was never
+#: able to be asked, which is the single easiest way to manufacture a ranking.
+UNSUPPORTED = "UNSUPPORTED"
+
+
 @dataclass
 class Row:
     method_id: str
@@ -71,7 +82,7 @@ class Row:
     notes: str = ""
 
     def as_dict(self) -> dict:
-        return {
+        d = {
             "method_id": self.method_id,
             "family": self.family,
             "implementation": self.implementation.as_dict(),
@@ -80,6 +91,8 @@ class Row:
             "end_to_end_evaluation": self.end_to_end.as_dict(),
             "notes": self.notes,
         }
+        d["scientific_readiness"] = SCIENTIFIC_READINESS[self.method_id].as_dict()
+        return d
 
 
 # Evidence strings used more than once, so a path typo cannot differ between rows.
@@ -241,11 +254,30 @@ MATRIX: List[Row] = [
             blocker="has not been run over a FROZEN vocabulary", blocker_class=CPU,
         ),
         end_to_end=Cell(
-            NOT_STARTED,
-            f"its native 'no_match' status now has a declared contract mapping "
-            f"(baselines/writers.py NATIVE_TO_CONTRACT, tested in {T_WR}), so the writer path is "
-            "ready; no rule-baseline stream has been scored through the CLI",
-            blocker="needs the mined vocabulary", blocker_class=CPU,
+            DONE,
+            "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL "
+            "VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE "
+            "run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, "
+            "seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, "
+            "prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 "
+            "stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. "
+            "MEASURED for random_edit -- T1 validity 0.850, uniqueness 0.842, "
+            "distinct_non_parent_yield 0.708, diversity 0.420. T2 recovery n=48, "
+            "n_missing=0, every prefix cut from ONE ordered list: hit_direct 0.000 @1, 0.000 "
+            "@10, 0.083 @50; recall_direct 0.000 / 0.000 / 0.054; maxtan 0.449 / 0.585 / "
+            "0.652. IN COUNTS, which is how n=48 should be read: 0, 0 and 4 problems "
+            "recovered of 48 -- the uniform prior recovers NOTHING at k=1 or k=10. "
+            "*** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development "
+            "build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the "
+            "held-out FGFR4 programme and its connected component removed; the final "
+            "vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is "
+            "carried in the manifest (provisional: true), in every stream's "
+            "policy_disclosure, in the run record and in the script, and it prints at the end "
+            "of every run. The SCHEDULE is production while the VOCABULARY is provisional -- "
+            "independent facts, kept separate so it is clear which one is provisional. "
+            "Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python "
+            "experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 "
+            "--attempts 50 --out data/baselines/e2e_rules.",
         ),
         notes="REGISTRY.md says IN PROGRESS, which matches: the code is done, the artifact is not.",
     ),
@@ -274,8 +306,35 @@ MATRIX: List[Row] = [
             "as random_edit; the paper-weighted prior was verified preserved over the applicable "
             "subset (base-struct)",
             blocker="has not been run over a FROZEN vocabulary", blocker_class=CPU),
-        end_to_end=Cell(NOT_STARTED, "as random_edit",
-                        blocker="needs the mined vocabulary", blocker_class=CPU),
+        end_to_end=Cell(
+            DONE,
+            "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL "
+            "VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE "
+            "run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, "
+            "seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, "
+            "prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 "
+            "stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. "
+            "MEASURED for frequent_edit -- T1 validity 0.872, uniqueness 0.691, "
+            "distinct_non_parent_yield 0.597, diversity 0.390. T2 recovery n=48, "
+            "n_missing=0: hit_direct 0.063 @1, 0.104 @10, 0.167 @50; recall_direct 0.027 / "
+            "0.041 / 0.068; maxtan 0.509 / 0.626 / 0.664. IN COUNTS: 3, 5 and 8 problems "
+            "recovered of 48. THE PAPER-SUPPORT PRIOR BEATS THE UNIFORM ONE AT EVERY PREFIX "
+            "and the two methods differ in NOTHING but the prior, so that gap is the prior. "
+            "It trades breadth for accuracy: uniqueness 0.691 against random_edit's 0.842, "
+            "and lower yield and diversity. A reader seeing only T1 would pick the wrong "
+            "control, which is an argument for reporting both tables and no composite. "
+            "*** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development "
+            "build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the "
+            "held-out FGFR4 programme and its connected component removed; the final "
+            "vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is "
+            "carried in the manifest (provisional: true), in every stream's "
+            "policy_disclosure, in the run record and in the script, and it prints at the end "
+            "of every run. The SCHEDULE is production while the VOCABULARY is provisional -- "
+            "independent facts, kept separate so it is clear which one is provisional. "
+            "Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python "
+            "experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 "
+            "--attempts 50 --out data/baselines/e2e_rules.",
+        ),
         notes="",
     ),
     # ----------------------------------------------------------------------------- generative
@@ -326,36 +385,26 @@ MATRIX: List[Row] = [
             "been made.",
         ),
         end_to_end=Cell(
-            PARTIAL,
-            "RETRACTED 2026-12-25, AND HONESTLY SO. A 48 x 16 run on 2026-12-24 did carry a real "
-            "checkpoint through covalentformer_eval.cli to a scored report, and it was reported "
-            "as this benchmark's first end-to-end result. IT IS NOT ONE, on two INDEPENDENT "
-            "grounds, either of which is sufficient: "
-            "(1) THE EVALUATOR WAS PRE-v5. src/covalentformer_eval/ was untracked at the time and "
-            "predated the v5/v6 correctness work -- no profiles module, no production budget "
-            "gate, no censoring interval arithmetic, no non-finite rejection, no pose-identity "
-            "check, no canonical-identity deduplication, no support-molecule exclusion. The five "
-            "defects found against v4 were all live in the code that produced the numbers. "
-            "(2) THE GENERATOR WAS NOT REPRODUCIBLE. Mol2MolAdapter.run seeded torch and THEN "
-            "evaluated the load call inside the sampler's argument list; load() consumes RNG on "
-            "its first, uncached call, so the same seed and the same k returned DIFFERENT "
-            "molecules run to run. Measured on real weights 2026-12-25, fixed the same day, and "
-            "guarded by TestMol2MolIsReproducible. Every molecule in that run came from an "
-            "RNG state that cannot be re-derived. "
-            "A third point, not a defect but decisive for the label: 16 attempts is NOT the "
-            "approved literature schedule (50 attempts, prefixes 1/10/50), and under v6+ a "
-            "manifest declaring source='real' on a 16-attempt budget is REFUSED outright. So the "
-            "run could not carry a production label even had both defects been absent. "
-            "WHAT IT REMAINS GOOD FOR, and why the artifacts are kept rather than deleted: it is "
-            "a genuine integration exercise of the adapter plumbing -- schedule, attempt "
-            "accounting, reference isolation, writer and reconciliation all behaved, with "
-            "all_accounted_for TRUE over 48/48 cells. That plumbing evidence is "
-            "evaluator-version-independent. The SCORES are not, and are not quoted here. "
-            "Artifacts: data/baselines/e2e_mol2mol/ (labelled pre-v5, unreproducible generator).",
-            blocker="needs a re-run at the production literature schedule (50 attempts, prefixes "
-                    "1/10/50) against the committed evaluator, with the evaluator commit stamped "
-                    "into the artifacts and the fixed, reproducible generator",
-            blocker_class=CPU,
+            DONE,
+            "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25. *** This "
+            "SUPERSEDES the retracted 2026-12-24 run; it is not a first result, it is the "
+            "replacement for one that should not have been reported. "
+            "48 design problems x 50 attempts = 2,400 scheduled attempts, seed 20261225, CPU, "
+            "mode A, source='real' (no stand-in, not forced to fixture), profile PRODUCTION at "
+            "the approved literature schedule (50 attempts, prefixes 1/10/50), "
+            "evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 STAMPED INTO THE MANIFEST "
+            "AND THE RUN RECORD rather than noted elsewhere. Generator is the FIXED, reproducible "
+            "adapter (see the 2026-12-25 determinism entry). Reconciliation: all_accounted_for "
+            "TRUE, 48/48 cells, 0 missing. Generation 1,999 ok / 401 invalid, 429.7 s wall. "
+            "MEASURED -- T1 validity 0.833, uniqueness 0.571, distinct_non_parent_yield 0.435, "
+            "diversity 0.454. T2 recovery, n=48 with n_missing=0 and n_unsupported=0, at every "
+            "declared prefix cut from ONE ordered stream: hit_direct 0.021 @1, 0.104 @10, 0.208 "
+            "@50; recall_direct 0.004 / 0.031 / 0.126; maxtan 0.480 / 0.622 / 0.687. "
+            "IN COUNTS, WHICH IS HOW n=48 SHOULD BE READ: 1, 5 and 10 problems recovered of 48. "
+            "WHAT THIS IS NOT: one method, one seed, one mode, on a DEVELOPMENT population. "
+            "Artifacts data/baselines/e2e_mol2mol_v7/. Reproduce: REINVENT4_ROOT=<checkout> "
+            "python experiments/covalentformer/v9_3_1/run_end_to_end_mol2mol.py --n-queries 48 "
+            "--attempts 50 --seed 20261225 --out data/baselines/e2e_mol2mol_v7.",
         ),
         notes=("Runs on CPU, needs no GPU and no toolchain. It was the cheapest remaining row and "
                "it is now the only one with real inference. Goal-blind: it consumes the parent "
@@ -762,6 +811,158 @@ MATRIX: List[Row] = [
     ),
 ]
 
+# ---------------------------------------------------------------------------------------------
+# The fifth axis: SCIENTIFIC readiness, which is not implied by the four engineering ones
+# ---------------------------------------------------------------------------------------------
+#
+# WHY THIS AXIS IS SEPARATE AND EXPLICIT. The four axes above answer "does it run". None of them
+# answers "may a number from it be used in an argument", and the two come apart constantly:
+#
+#   * random_edit and frequent_edit are DONE on every engineering axis and their numbers are
+#     PROVISIONAL, because the vocabulary is a development build on unfrozen splits.
+#   * drugassist has real_inference DONE on a single toy molecule, which says the weights load
+#     and nothing about chemistry.
+#   * probe is DONE for implementation with 23 green tests, every one of them against a scripted
+#     stub, so the green suite is evidence about the loop and not about PROBE.
+#   * incremental_clm is history-dependent: its score depends on what it was shown before, so a
+#     single-shot Hit@K is not defined for it. That is UNSUPPORTED, not blocked -- there is no
+#     asset whose arrival fixes it.
+#
+# Written out per method rather than derived from the other four, because a rule that turns four
+# states into a fifth is a rule that will be wrong for whichever method is the interesting one.
+# Each entry says, in words, what a reader is and is not permitted to conclude.
+_PROVISIONAL_RULES = (
+    "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED. Scored end to end at bfdbd1ad on the real "
+    "48-problem population, and the number is NOT a benchmark result: the vocabulary is a "
+    "PROVISIONAL DEVELOPMENT build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, "
+    "is_frozen false) and the splits are not frozen. A second, measured limitation found on "
+    "2026-12-25 during the replay: all 420 attempts reported as `no_match` had at least one "
+    "applicable transform, so NONE was the vocabulary running out of options -- every one was a "
+    "transform that applied and whose product was then rejected by the atom-conservation gate. "
+    "200 of the 420 come from just TWO of the 48 parents, both salts, where the applier drops the "
+    "disconnected counterion; those two problems score 0/50 for both rule methods for a reason "
+    "that is ours. The reported validity (0.872 / 0.850) and distinct-non-parent yield are "
+    "therefore DEPRESSED BY OUR OWN DEFECT and must not be quoted as the rule baselines' "
+    "chemistry. Hit@50 is unaffected. See RULE_BASELINE_YIELD_FINDINGS.md."
+)
+
+SCIENTIFIC_READINESS: Dict[str, Cell] = {
+    "random_edit": Cell(BLOCKED, _PROVISIONAL_RULES,
+                        blocker="frozen training-partition vocabulary + frozen splits; and the "
+                                "salt/atom-conservation defect in the applier",
+                        blocker_class=CPU),
+    "frequent_edit": Cell(BLOCKED, _PROVISIONAL_RULES,
+                          blocker="frozen training-partition vocabulary + frozen splits; and the "
+                                  "salt/atom-conservation defect in the applier",
+                          blocker_class=CPU),
+    "mol2mol": Cell(
+        PARTIAL,
+        "The strongest row here, and still not a benchmark result. One method, one seed "
+        "(20261225), one mode (A: parent only, no objective), on a DEVELOPMENT population with "
+        "unfrozen splits. Hit@50 = 10 of 48 problems. The margin over frequent_edit is TWO "
+        "PROBLEMS and is not a significant difference; quoting 0.208 against 0.167 as a ranking "
+        "quotes noise. A SEPARATE identity defect, found in the 2026-12-25 replay: this stream "
+        "names its queries POSITIONALLY (q0000..q0047) instead of with the content-addressed ids "
+        "the rule streams use, so the names do not bind to a parent and a join on query_id "
+        "against any other stream silently returns nothing. The populations are provably "
+        "identical (same 48 (parent, paper, episode) triples, same 246 pair_rows), so this is a "
+        "naming defect and not a population defect; the reversible 48-entry map is shipped as "
+        "data/baselines/MOL2MOL_QUERY_ID_MAP.json and the runner is fixed for future runs.",
+        blocker="frozen splits; replicate seeds; a mode-B comparison it cannot enter at all",
+        blocker_class=CPU),
+    "drugassist": Cell(
+        PARTIAL,
+        "Real weights, sha256-verified, loaded on a V100 and generating. What that establishes "
+        "is that the method RUNS. The 2026-12-24 record is FOUR attempts on ONE toy molecule "
+        "(a toluanilide fixture, not a benchmark query) and establishes nothing about chemistry. "
+        "A real 48 x 50 mode-A run over the SAME population as the other three was launched "
+        "2026-12-25; until its scored report exists this row stays PARTIAL. Standing confound, "
+        "recorded on the method and not in a default: the sampling settings are OURS -- upstream "
+        "publishes none -- so a weak DrugAssist result may be ours and not the model's.",
+        blocker="the scored 48x50 report, and replicate seeds",
+        blocker_class=V100),
+    "delete": Cell(
+        BLOCKED,
+        "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED, and the blocker is not compute. The "
+        "benchmark supplies no growth anchor, so the harness must choose one; every candidate is "
+        "therefore stamped with a policy_disclosure and the scored output belongs to "
+        "'delete + <policy>' and NOT to the published method. Nothing has been generated: the "
+        "real inputs (parent coordinates in the receptor frame, real pocket surfaces via the "
+        "MaSIF toolchain) do not exist yet. An input the method cannot accept is UNSUPPORTED and "
+        "is held out of the denominator -- it is never a miss.",
+        blocker="receptor-frame parent coordinates and real pocket surfaces; and the anchor "
+                "policy, which changes what is being measured",
+        blocker_class=CPU),
+    "diffleop": Cell(
+        BLOCKED,
+        "As delete: the adapter and the checkpoint are real, the compatible inputs are not. Zero "
+        "outputs so far, and the zero-output diagnostics and failed conversions are kept rather "
+        "than retried into silence. Unsupported inputs are NOT counted as misses.",
+        blocker="receptor-frame coordinates, real pocket files, matching checkpoint and output "
+                "paths",
+        blocker_class=CPU),
+    "incremental_clm": Cell(
+        UNSUPPORTED,
+        "NOT BLOCKED -- UNSUPPORTED, and the difference is the whole point of this cell. The "
+        "method is HISTORY-DEPENDENT: what it proposes depends on what it was shown before, so a "
+        "single-shot Hit@K over independent queries is not a defined quantity for it. No asset, "
+        "GPU or approval changes that; only a different evaluation protocol would. ELIGIBILITY "
+        "IS REPORTED AND NOTHING IS SCORED. No new training of a history-dependent method this "
+        "sprint. See INCREMENTAL_CLM_FINDING.md.",
+        blocker="a protocol that admits history-dependent methods, which this benchmark does not "
+                "have",
+        blocker_class=EXTERNAL),
+    "probe": Cell(
+        BLOCKED,
+        "ENGINEERING COMPLETE, SCIENTIFICALLY BLOCKED. 23 green loop tests, every one against a "
+        "SCRIPTED STUB: they test budgets, accounting, the tool channel and a failing backend, "
+        "and they say nothing whatever about PROBE's chemistry. PROBE has never met real "
+        "weights, and a stub run carries 'STUB' inside its checkpoint id so it cannot be read as "
+        "a result. A second blocker that a GPU does not clear: one scheduled attempt is an "
+        "EPISODE of up to N model calls, so comparing it to a one-call baseline compares "
+        "different compute. The episode budget is part of the scored id for that reason.",
+        blocker="a served real backend (intended: qwen3) AND an agreed episode-vs-call budget",
+        blocker_class=A100),
+    "chemdfm_base": Cell(
+        NOT_STARTED,
+        "No checkpoint has been loaded. It is also the M0 frozen control for the model track, so "
+        "it is the one row whose scientific value does not depend on winning anything -- a frozen "
+        "control that produces nothing informative is still the control.",
+        blocker="29.54 GB of weights; does not fit the V100, needs A100-B",
+        blocker_class=A100),
+    "qwen3": Cell(
+        NOT_STARTED,
+        "No checkpoint has been loaded. Non-thinking mode is PINNED rather than defaulted, "
+        "because the chat template turns thinking on by default and the mode changes both the "
+        "prompt and the recommended sampling settings. A run that did not verify the exact "
+        "template flags would be measuring a different method than the one it named.",
+        blocker="16.38 GB; leaves no KV-cache room on a 16 GB V100, needs A100-B",
+        blocker_class=A100),
+    "molopt_single_turn": Cell(
+        NOT_STARTED,
+        "Identity corrected and that correction is itself the finding: this ran as `molact`, an "
+        "AGENTIC workflow's name, while executing a SINGLE-TURN chat completion. Renamed, not "
+        "re-scoped -- prompt, decoding and checkpoint are unchanged, so any earlier measurement "
+        "stays valid for THIS method and only the label was wrong. A scripted single-turn "
+        "backend must never be promoted as agentic.",
+        blocker="15.23 GB of weights", blocker_class=A100),
+    "molact_agentic": Cell(
+        NOT_STARTED,
+        "The genuinely agentic identity, and the honest statement is that its fidelity to the "
+        "PUBLISHED MolOpt workflow is UNVERIFIED. Whether this harness reproduces that workflow "
+        "has not been established and must be reported as unestablished, not assumed from the "
+        "name. Until it is, no result from this row may be described as reproducing MolOpt.",
+        blocker="weights, plus a verified comparison against the published workflow",
+        blocker_class=EXTERNAL),
+    "STAND_IN_tiny_random_gpt2": Cell(
+        UNSUPPORTED,
+        "NOT A BASELINE and never scientifically ready by construction. 112k randomly initialised "
+        "parameters whose every attempt comes back invalid, which is the correct accounting for "
+        "noise. Evidence about the HARNESS and about nothing else.",
+        blocker="n/a -- this row is not a method", blocker_class=None),
+}
+
+
 #: Not one of the 11. Tracked because every claim above about the chain rests on it.
 STAND_IN_ROW = Row(
     method_id="STAND_IN_tiny_random_gpt2",
@@ -793,7 +994,8 @@ STAND_IN_ROW = Row(
 # Rendering
 # ---------------------------------------------------------------------------------------------
 
-_MARK = {DONE: "DONE", PARTIAL: "PARTIAL", NOT_STARTED: "NOT STARTED", BLOCKED: "BLOCKED"}
+_MARK = {DONE: "DONE", PARTIAL: "PARTIAL", NOT_STARTED: "NOT STARTED", BLOCKED: "BLOCKED",
+         UNSUPPORTED: "UNSUPPORTED"}
 
 
 def _cell_md(c: Cell) -> str:
@@ -807,7 +1009,7 @@ def to_json() -> dict:
     rows = MATRIX + [STAND_IN_ROW]
     counts: Dict[str, Dict[str, int]] = {}
     for axis in ("implementation", "checkpoint_availability", "real_inference",
-                 "end_to_end_evaluation"):
+                 "end_to_end_evaluation", "scientific_readiness"):
         c: Dict[str, int] = {}
         for r in MATRIX:                      # the 11 only; the stand-in is not a baseline
             st = r.as_dict()[axis]["state"]
@@ -824,11 +1026,22 @@ def to_json() -> dict:
                                "not a mock"),
             "end_to_end_evaluation": ("its normalized predictions have been scored through the "
                                       "evaluation CLI and produced a report"),
+            "scientific_readiness": (
+                "whether a number from this method may be USED IN AN ARGUMENT. This is NOT "
+                "implied by the four axes above and must be read on its own: a method can be "
+                "complete for engineering and still blocked for scientific use, and several "
+                "here are exactly that. Every cell states in words what a reader is and is not "
+                "permitted to conclude."),
         },
         "states": {DONE: "verified, with re-runnable evidence",
                    PARTIAL: "done in part; the remaining part is named",
                    NOT_STARTED: "not begun",
-                   BLOCKED: "cannot proceed until a named blocker clears"},
+                   BLOCKED: "cannot proceed until a named blocker clears",
+                   UNSUPPORTED: ("the method cannot express this task at all, so no asset, GPU "
+                                 "or approval clears it. An unsupported task is held OUT of the "
+                                 "denominator and is NEVER counted as a miss -- unlike a blocked "
+                                 "one, which is a scheduled task that produced nothing and "
+                                 "counts as a real zero.")},
         "blocker_classes": [CPU, V100, A100, EXTERNAL],
         "n_methods": len(MATRIX),
         "summary_counts_over_all_methods": counts,
@@ -847,23 +1060,28 @@ def to_json() -> dict:
             "checkpoint -- mol2mol (CPU, 2026-12-24) and drugassist "
             "(Tesla V100, fp16, batch 1, 2026-12-24, measured peak 12.669 GiB). The other ten "
             "have loaded no checkpoint. "
-            "END-TO-END SCORING: ZERO of 12. A mol2mol run on 2026-12-24 was reported here as "
-            "the first, and that claim is RETRACTED as of 2026-12-25 on two independent grounds: "
-            "the evaluator it scored through was the untracked PRE-v5 copy, carrying all five of "
-            "the defects found against v4, and the generator was NOT REPRODUCIBLE -- the same "
-            "seed and budget returned different molecules, because the model load was evaluated "
-            "after the seed call and consumed RNG on its first pass. The seed defect is fixed and "
-            "guarded; the scores are not recoverable and are not quoted. Separately, its "
-            "16-attempt budget is not the approved literature schedule (50 attempts, prefixes "
-            "1/10/50) and would be REFUSED outright by the committed evaluator, so it could not "
-            "have carried a production label in any case. "
-            "Every 'end-to-end' claim in this file remains a claim about the CHAIN, verified with "
-            "a 112k-parameter stand-in and a stamped fixture, for all twelve methods. "
-            "WHAT THE RETRACTED RUN STILL SHOWS, which is why its artifacts are kept: the adapter "
-            "plumbing works -- schedule, attempt accounting, reference isolation, writer and "
-            "reconciliation all behaved, all_accounted_for TRUE over 48/48 cells. That is "
-            "evaluator-version-independent and it is the part worth having. "
-            "A number reported here from now on carries the evaluator commit that produced it."
+            "END-TO-END SCORING: THREE of 12, all scored on 2026-12-25 through the COMMITTED "
+            "evaluator at bfdbd1ad, with the evaluator commit stamped into each artifact. "
+            "mol2mol (real 80 MB prior, CPU) plus random_edit and frequent_edit (provisional "
+            "development vocabulary). All three ran the production literature schedule -- 50 "
+            "attempts, prefixes 1/10/50 -- and ALL THREE RAN THE IDENTICAL 48 DESIGN PROBLEMS, "
+            "verified by comparing parent sets and (paper, episode) keys: 48 of 48 overlap. So "
+            "these are comparable to each other, which is the first time any two methods in this "
+            "benchmark have been. "
+            "RECOVERY AT k=50, IN COUNTS OF 48 PROBLEMS, which is how n=48 must be read: mol2mol "
+            "10, frequent_edit 8, random_edit 4. The mol2mol-over-frequent_edit margin is TWO "
+            "PROBLEMS and is NOT a significant difference; the gap over random_edit is larger. "
+            "Anyone quoting 0.208 against 0.167 as a ranking is quoting noise. "
+            "AN EARLIER mol2mol RUN (2026-12-24, 48 x 16) WAS REPORTED AS THE FIRST END-TO-END "
+            "RESULT AND IS RETRACTED. Its generator was not reproducible -- the same seed and "
+            "budget returned different molecules -- and the evaluator that scored it cannot be "
+            "identified, because src/covalentformer_eval/ was untracked. The 2026-12-25 mol2mol "
+            "run SUPERSEDES it and is not a first result. See that row for the full account. "
+            "THE DENOMINATOR CHANGED FROM 11 TO 12 BETWEEN REVIEWS and that matters for reading "
+            "these numbers: it is a more honest frame, not a worse score. "
+            "The rule-baseline numbers are PROVISIONAL -- a development vocabulary on unfrozen "
+            "splits -- and are not benchmark results. mol2mol's are from one method, one seed, "
+            "one mode, on a DEVELOPMENT population. Eight methods have still loaded no checkpoint."
         ),
     }
 
@@ -872,13 +1090,13 @@ def to_markdown() -> str:
     j = to_json()
     L: List[str] = []
     A = L.append
-    A("# Baseline readiness matrix — four axes, 12 methods")
+    A("# Baseline readiness matrix — five axes, 12 methods")
     A("")
     A(f"Generated {j['generated']} by `{j['generated_by']}`. "
       "**Do not edit this file by hand** — edit `readiness.py`; `READINESS.json` is generated "
       "from the same data in the same run.")
     A("")
-    A("`REGISTRY.md` tracks UPSTREAM AVAILABILITY. This file tracks READINESS, which is four "
+    A("`REGISTRY.md` tracks UPSTREAM AVAILABILITY. This file tracks READINESS, which is five "
       "unrelated facts that a single status word cannot carry:")
     A("")
     for k, v in j["axes"].items():
@@ -894,11 +1112,18 @@ def to_markdown() -> str:
     A("## Matrix")
     A("")
     A("| method | family | (a) implementation | (b) checkpoint | (c) real inference | "
-      "(d) end-to-end eval |")
-    A("|---|---|---|---|---|---|")
+      "(d) end-to-end eval | (e) SCIENTIFIC readiness |")
+    A("|---|---|---|---|---|---|---|")
     for r in MATRIX:
         A(f"| `{r.method_id}` | {r.family} | {_cell_md(r.implementation)} | "
-          f"{_cell_md(r.checkpoint)} | {_cell_md(r.real_inference)} | {_cell_md(r.end_to_end)} |")
+          f"{_cell_md(r.checkpoint)} | {_cell_md(r.real_inference)} | {_cell_md(r.end_to_end)} | "
+          f"{_cell_md(SCIENTIFIC_READINESS[r.method_id])} |")
+    A("")
+    A("> **Column (e) is not a summary of (a)-(d).** Read it on its own. Four rows are "
+      "engineering-complete and scientifically blocked, and `incremental_clm` is UNSUPPORTED "
+      "rather than blocked: no asset, GPU or approval makes a single-shot Hit@K defined for a "
+      "history-dependent method. An unsupported task is held OUT of the denominator and is "
+      "never counted as a miss.")
     A("")
     A("### The plumbing stand-in (not one of the 11)")
     A("")
@@ -932,7 +1157,8 @@ def to_markdown() -> str:
         items = []
         for r in MATRIX:
             for axis, cell in (("b", r.checkpoint), ("c", r.real_inference),
-                               ("d", r.end_to_end), ("a", r.implementation)):
+                               ("d", r.end_to_end), ("a", r.implementation),
+                               ("e", SCIENTIFIC_READINESS[r.method_id])):
                 if cell.blocker and cell.blocker_class == cls:
                     kstr = f"{r.method_id}:{cell.blocker[:60]}"
                     if kstr in seen:

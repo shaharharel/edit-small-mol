@@ -1,0 +1,282 @@
+{
+  "generated": "2026-12-25T00:31:35.404935+02:00",
+  "git_rev": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
+  "snapshot": {
+    "taken": "2026-12-24T21:52:27.833512+00:00",
+    "source": "/Users/shaharharel/Documents/github/edit-small-mol/data/v93_claude2k_ingest/reference",
+    "files": {
+      "papers.csv": {
+        "sha256": "677ca3890982514276d3e89b7d0bd4718dee429b1a066c4a76e21a587b4c4ae4",
+        "bytes": 4517858,
+        "source_mtime": "2026-12-24T21:47:54.472850+00:00"
+      },
+      "pairs.csv": {
+        "sha256": "1821c1ec21318c01f585726488c600cea1db1153e2b9cc97b1f4a6d03caa596b",
+        "bytes": 96194116,
+        "source_mtime": "2026-12-24T21:47:56.548621+00:00"
+      },
+      "outcomes.csv": {
+        "sha256": "6d4d406c6ede5ad24bf8f4e06347541eca8e50ff8b060b8970996968a48d1012",
+        "bytes": 68606880,
+        "source_mtime": "2026-12-24T21:47:57.821672+00:00"
+      }
+    },
+    "note": "d5k-ingest owns these tables and was still writing them. Every Claude-arm number is scoped to this snapshot."
+  },
+  "closures": {
+    "production_only": {
+      "papers": [
+        "doc_124539",
+        "doc_124682",
+        "doc_127217",
+        "doc_128958"
+      ],
+      "n_pair_uids": 108,
+      "n_molecules": 99,
+      "n_scaffolds": 56,
+      "papers_touched": [
+        "doc_124539",
+        "doc_124682",
+        "doc_127217",
+        "doc_128958"
+      ],
+      "reasons": {
+        "compound:CHEMBL5189310": [
+          "NOT FOUND in the corpus: no pair records this id, so it contributes no seed molecule and the component rests on the paper-level seeds alone"
+        ],
+        "doc_124539": [
+          "endpoint text names the held-out target (29 outcome rows)",
+          "seed document: FGFR4 / compound 7 -- the proposed first covalent programme"
+        ],
+        "doc_124682": [
+          "endpoint text names the held-out target (32 outcome rows)"
+        ],
+        "doc_127217": [
+          "endpoint text names the held-out target (26 outcome rows)"
+        ],
+        "doc_128958": [
+          "endpoint text names the held-out target (25 outcome rows)"
+        ]
+      },
+      "counts": {
+        "closure_rounds": 1,
+        "component_molecules": 99,
+        "pairs_excluded": 108,
+        "pairs_total": 91073,
+        "papers_excluded": 4,
+        "papers_named_by_target": 4,
+        "papers_named_only": 3,
+        "papers_seed_and_named": 1,
+        "papers_seed_only": 0,
+        "papers_touched": 4,
+        "seed_molecules": 99,
+        "seed_papers": 1
+      },
+      "counts_overlap_note": "seed_papers and papers_named_by_target OVERLAP and must not be added: 1 document(s) are both a seed and named by the target (doc_124539). The partitioning fields are papers_seed_only + papers_named_only + papers_seed_and_named == papers_excluded.",
+      "corpus_pairs": 91073,
+      "corpus_papers": 2878
+    },
+    "claude_only": {
+      "papers": [
+        "doc_103918",
+        "doc_119039",
+        "doc_123759",
+        "doc_124539",
+        "doc_124893",
+        "doc_128958"
+      ],
+      "n_pair_uids": 159,
+      "n_molecules": 160,
+      "n_scaffolds": 59,
+      "papers_touched": [
+        "doc_103918",
+        "doc_119039",
+        "doc_123759",
+        "doc_124893",
+        "doc_128958",
+        "doc_59222"
+      ],
+      "reasons": {
+        "compound:CHEMBL5189310": [
+          "NOT FOUND in the corpus: no pair records this id, so it contributes no seed molecule and the component rests on the paper-level seeds alone"
+        ],
+        "doc_103918": [
+          "endpoint text names the held-out target (25 outcome rows)"
+        ],
+        "doc_119039": [
+          "endpoint text names the held-out target (103 outcome rows)"
+        ],
+        "doc_123759": [
+          "endpoint text names the held-out target (27 outcome rows)"
+        ],
+        "doc_124539": [
+          "seed document: FGFR4 / compound 7 -- the proposed first covalent programme"
+        ],
+        "doc_124893": [
+          "endpoint text names the held-out target (62 outcome rows)"
+        ],
+        "doc_128958": [
+          "endpoint text names the held-out target (28 outcome rows)"
+        ]
+      },
+      "counts": {
+        "closure_rounds": 2,
+        "component_molecules": 160,
+        "pairs_excluded": 159,
+        "pairs_total": 66395,
+        "papers_excluded": 6,
+        "papers_named_by_target": 5,
+        "papers_named_only": 5,
+        "papers_seed_and_named": 0,
+        "papers_seed_only": 1,
+        "papers_touched": 6,
+        "seed_molecules": 153,
+        "seed_papers": 1
+      },
+      "counts_overlap_note": "seed_papers and papers_named_by_target OVERLAP and must not be added: 0 document(s) are both a seed and named by the target. The partitioning fields are papers_seed_only + papers_named_only + papers_seed_and_named == papers_excluded.",
+      "corpus_pairs": 66395,
+      "corpus_papers": 2242
+    },
+    "combined": {
+      "papers": [
+        "doc_103918",
+        "doc_119039",
+        "doc_123759",
+        "doc_124539",
+        "doc_124682",
+        "doc_124893",
+        "doc_127217",
+        "doc_128958"
+      ],
+      "n_pair_uids": 283,
+      "n_molecules": 258,
+      "n_scaffolds": 105,
+      "papers_touched": [
+        "doc_103918",
+        "doc_119039",
+        "doc_123759",
+        "doc_124539",
+        "doc_124682",
+        "doc_124893",
+        "doc_127217",
+        "doc_128958",
+        "doc_35003",
+        "doc_48743",
+        "doc_59222"
+      ],
+      "reasons": {
+        "compound:CHEMBL5189310": [
+          "NOT FOUND in the corpus: no pair records this id, so it contributes no seed molecule and the component rests on the paper-level seeds alone"
+        ],
+        "doc_103918": [
+          "endpoint text names the held-out target (25 outcome rows)"
+        ],
+        "doc_119039": [
+          "endpoint text names the held-out target (103 outcome rows)"
+        ],
+        "doc_123759": [
+          "endpoint text names the held-out target (27 outcome rows)"
+        ],
+        "doc_124539": [
+          "endpoint text names the held-out target (29 outcome rows)",
+          "seed document: FGFR4 / compound 7 -- the proposed first covalent programme"
+        ],
+        "doc_124682": [
+          "endpoint text names the held-out target (32 outcome rows)"
+        ],
+        "doc_124893": [
+          "endpoint text names the held-out target (62 outcome rows)"
+        ],
+        "doc_127217": [
+          "endpoint text names the held-out target (26 outcome rows)"
+        ],
+        "doc_128958": [
+          "endpoint text names the held-out target (53 outcome rows)"
+        ]
+      },
+      "counts": {
+        "closure_rounds": 6,
+        "component_molecules": 258,
+        "pairs_excluded": 283,
+        "pairs_total": 157468,
+        "papers_excluded": 8,
+        "papers_named_by_target": 8,
+        "papers_named_only": 7,
+        "papers_seed_and_named": 1,
+        "papers_seed_only": 0,
+        "papers_touched": 11,
+        "seed_molecules": 235,
+        "seed_papers": 1
+      },
+      "counts_overlap_note": "seed_papers and papers_named_by_target OVERLAP and must not be added: 1 document(s) are both a seed and named by the target (doc_124539). The partitioning fields are papers_seed_only + papers_named_only + papers_seed_and_named == papers_excluded.",
+      "corpus_pairs": 157468,
+      "corpus_papers": 4833
+    }
+  },
+  "widening": {
+    "new_papers": [
+      "doc_103918",
+      "doc_119039",
+      "doc_123759",
+      "doc_124893"
+    ],
+    "n_new_molecules": 159,
+    "new_molecules_sample": [
+      "C=CC(=O)Nc1c(C)cccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cc(C(F)(F)F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cc(C)ccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cc(Cl)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cc(F)cc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1ccc(C)cc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(C(F)(F)F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(C)c1Nc1ncc(NCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(C)c1Nc1ncc2cc(-c3c(Cl)c(OC)cc(OC)c3Cl)ccc2n1",
+      "C=CC(=O)Nc1cccc(CC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)ccc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2c(Cl)cccc2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)cc(OC)c2)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cc(OC)ccc2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2cccc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(Cl)c1Nc1ncc(OCc2ccccc2Cl)cn1",
+      "C=CC(=O)Nc1cccc(F)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(OC(C)C)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(OC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1cccc(OCC)c1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CC(=O)Nc1ccccc1C(=O)Nc1cc(CCc2cc(OC)cc(OC)c2)[nH]n1",
+      "C=CC(=O)Nc1ccccc1Nc1ncc(OCc2c(Cl)c(OC)cc(OC)c2Cl)cn1",
+      "C=CCn1cc(Nc2ncnc(-c3cccnc3Nc3c(Cl)c(OC)cc(OC)c3Cl)n2)cn1",
+      "CC(=O)N(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NC(C)C)c(C#N)cn1)CCC2",
+      "CC(=O)N(C)Cc1cc2c(nc1C=O)N(C(=O)Nc1ccc(C#N)cn1)CCC2",
+      "CC(=O)N(Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(OC(C)C)c(C#N)cn1)CCC2)C(C)C",
+      "CC(C)Oc1cc(NC(=O)N2CCCc3cc(CN(C)S(C)(=O)=O)c(C=O)nc32)ncc1C#N",
+      "CC(C)Oc1cc(NC(=O)N2CCCc3cc(CN4CCCC4=O)c(C=O)nc32)ncc1C#N",
+      "CC(C)Oc1cc(NC(=O)N2CCCc3ccc(C=O)nc32)ncc1C#N",
+      "CC(C)Oc1cc(NC(=O)N2CCc3ccc(C=O)nc32)ncc1C#N",
+      "CC(C)Oc1cc(NC(=O)c2cn(C)c3ccc(C=O)nc23)ncc1C#N",
+      "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)C1CCOCC1",
+      "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cc(F)cc1Cl",
+      "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)ccc(F)c1Cl",
+      "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cccc1Cl",
+      "CC(Oc1cc(NC(=O)c2cn(CCN3CCOCC3)c3cc(Br)c(C=O)nc23)ncc1C#N)c1c(Cl)cncc1Cl",
+      "CC1(O)CCN(c2cc(NC(=O)N3CCCc4ccc(C=O)nc43)ncc2C#N)CC1",
+      "CCCn1cc(C(=O)Nc2cc(NCCOC)c(C#N)cn2)c2nc(C=O)ccc21",
+      "CCN(C(=O)Nc1cc(OC)cc(OC)c1Cl)c1cc(Nc2ccc(N3CCN(C)CC3)cc2)ncn1",
+      "CCN(CC)CCOc1ccc(Nc2cc(NC(=O)Nc3c(Cl)cccc3Cl)ncn2)cc1",
+      "CCN(Cc1cc2c(nc1C=O)N(C(=O)Nc1cc(NCCOC)c(C#N)cn1)CCC2)C(C)=O",
+      "CCN1CCN(c2ccc(Nc3cc(-c4cccnc4Nc4c(Cl)c(OC)cc(OC)c4Cl)ncn3)cc2)CC1",
+      "CCN1CCN(c2ccc(Nc3cc(N(C)C(=O)Nc4c(Cl)c(OC)cc(OC)c4Cl)ncn3)cc2)CC1",
+      "CCN1CCN(c2ccc(Nc3ncnc(-c4cccnc4Nc4c(Cl)c(OC)cc(OC)c4Cl)n3)cc2)CC1",
+      "CCN1CCN(c2cccc(Nc3ncnc(-c4cccnc4Nc4c(Cl)c(OC)cc(OC)c4Cl)n3)c2)CC1",
+      "CCn1cc(C(=O)Nc2cc(NCCOC)c(C#N)cn2)c2nc(C=O)ccc21"
+    ],
+    "papers_before": 4,
+    "papers_after": 8,
+    "molecules_before": 99,
+    "molecules_after": 258
+  },
+  "caveat": "Scoped to the pinned Claude snapshot; d5k-ingest owns those tables and was still writing them. Re-run against the final tables before any freeze."
+}

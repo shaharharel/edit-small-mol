@@ -1,0 +1,145 @@
+"""The uncovered/inconsistent split must survive the writer.
+
+WHY THIS FILE EXISTS. ``rules.py`` computes ``Attempt.no_match_kind`` precisely so that the two
+very different facts wearing the ``no_match`` status stay apart:
+
+    uncovered     the vocabulary offered NOTHING for this parent -- vocabulary coverage
+    inconsistent  the vocabulary offered something and execution then rejected the product -- ours
+
+Its docstring says the field is "recorded on the attempt rather than re-derived downstream",
+because it HAD been re-derived downstream from ``n_applicable_transforms > 0`` by each consumer
+separately. The field was then dropped by ``writers._RAW_FIELDS``, which did not list it, so it
+reached neither the prediction row nor the raw log and every consumer went back to re-deriving it.
+
+MEASURED CONSEQUENCE, on the stored 48-query x 50-attempt rule streams: all 420 ``no_match``
+attempts had at least one applicable transform, so every one of them was INCONSISTENT and none was
+UNCOVERED -- while the shipped accounting reported a flat ``no_match: 420``, which a reader takes
+for vocabulary coverage. The number was not wrong; it was unreadable, and the field that made it
+readable existed and was being thrown away.
+
+These tests fail on the pre-fix writer.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
+
+from covalentformer_eval.baselines import rules, writers          # noqa: E402
+
+
+def _attempt(idx, status, kind="", n_applicable=0, note=""):
+    return {"query_id": "q_test", "method_id": "random_edit", "checkpoint": "vocab/test@abc",
+            "condition_id": "direct", "seed": 1, "attempt_index": idx, "status": status,
+            "no_match_kind": kind, "n_applicable_transforms": n_applicable, "note": note}
+
+
+def _stream(budget=4):
+    return writers.PredictionStream(method_id="random_edit", checkpoint="vocab/test@abc",
+                                    condition_id="direct", seed=1, budget=budget)
+
+
+def test_no_match_kind_reaches_the_raw_log():
+    """The field is on the attempt; it must be on the raw row too."""
+    s = _stream()
+    s.add(_attempt(0, rules.STATUS_NO_MATCH, rules.NO_MATCH_UNCOVERED, 0))
+    s.add(_attempt(1, rules.STATUS_NO_MATCH, rules.NO_MATCH_INCONSISTENT, 7,
+                   "atoms_not_conserved:expected_20_got_19"))
+    s.add(_attempt(2, rules.STATUS_OK, "", 7))
+    s.add(_attempt(3, rules.STATUS_INVALID, "", 7, "product_invalid:KekulizeException"))
+    raw = s._raw
+    assert raw[0]["no_match_kind"] == rules.NO_MATCH_UNCOVERED
+    assert raw[1]["no_match_kind"] == rules.NO_MATCH_INCONSISTENT
+
+
+def test_no_match_kind_never_reaches_a_scored_row():
+    """It is a diagnostic. A prediction row carries the contract and nothing else."""
+    s = _stream()
+    s.add(_attempt(0, rules.STATUS_NO_MATCH, rules.NO_MATCH_INCONSISTENT, 7))
+    assert "no_match_kind" not in s._rows[0]
+
+
+def test_accounting_splits_no_match_by_kind():
+    """A summed `no_match` cannot say whose defect it is, so the split is reported beside it."""
+    s = _stream()
+    s.add(_attempt(0, rules.STATUS_NO_MATCH, rules.NO_MATCH_UNCOVERED, 0))
+    s.add(_attempt(1, rules.STATUS_NO_MATCH, rules.NO_MATCH_INCONSISTENT, 7))
+    s.add(_attempt(2, rules.STATUS_NO_MATCH, rules.NO_MATCH_INCONSISTENT, 3))
+    s.add(_attempt(3, rules.STATUS_OK, "", 7))
+    acct = s.accounting()
+    assert acct["by_native_status"]["no_match"] == 3
+    assert acct["no_match_by_kind"] == {rules.NO_MATCH_INCONSISTENT: 2,
+                                        rules.NO_MATCH_UNCOVERED: 1}
+    # The split must reconcile against the status count, or it is a second, disagreeing number.
+    assert sum(acct["no_match_by_kind"].values()) == acct["by_native_status"]["no_match"]
+
+
+def test_unlabelled_no_match_is_named_not_folded():
+    """A generator that did not say is a gap in the generator, not a third cause.
+
+    Folding it into either bucket would attribute a defect to whichever side the fold chose.
+    """
+    s = _stream(budget=2)
+    s.add(_attempt(0, rules.STATUS_NO_MATCH, "", 7))        # kind missing
+    s.add(_attempt(1, rules.STATUS_NO_MATCH, rules.NO_MATCH_UNCOVERED, 0))
+    acct = s.accounting()
+    assert acct["no_match_by_kind"] == {rules.NO_MATCH_UNCOVERED: 1, "unlabelled": 1}
+
+
+def test_no_split_reported_when_there_is_no_no_match():
+    """An absent key, not a zeroed one: a stream with no no_match has nothing to split."""
+    s = _stream(budget=1)
+    s.add(_attempt(0, rules.STATUS_OK, "", 7))
+    assert s.accounting()["no_match_by_kind"] is None
+
+
+def test_rules_labels_every_no_match_it_emits():
+    """The generator side of the invariant: rules.generate never emits an unlabelled no_match."""
+    from covalentformer_eval.baselines.vocabulary import (Transform, TransformVocabulary,
+                                                          VocabularyProvenance)
+    # A vocabulary offering only a Br->I swap. Ethanol has no bromine, so nothing applies and
+    # every attempt is UNCOVERED -- the one case that genuinely is the vocabulary's coverage.
+    vocab = TransformVocabulary(
+        [Transform(before="[1*]Br", after="[1*]I", attach="C", n_papers=1, n_pairs=1,
+                   papers=frozenset({"doc_x"}))],
+        VocabularyProvenance(partition="provisional_development", n_transforms=1))
+    atts = rules.generate(vocab, "CCO", query_id="q_test", method="random_edit",
+                          condition="direct", seed=1, k=3)
+    assert [a.status for a in atts] == [rules.STATUS_NO_MATCH] * 3
+    assert {a.no_match_kind for a in atts} == {rules.NO_MATCH_UNCOVERED}
+    assert {a.n_applicable_transforms for a in atts} == {0}
+
+
+def test_stored_streams_agree_with_the_reconstruction():
+    """The post-hoc reconstruction shipped with the v3 package must match the rule it claims.
+
+    The stored streams predate the fix, so their raw log has no ``no_match_kind``. The package
+    ships a reconstruction derived from ``n_applicable_transforms``; this asserts the two
+    definitions agree where both exist, so the reconstruction is the same quantity the writer now
+    records and not a second, similar one.
+    """
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    raw_path = os.path.join(repo, "data", "baselines", "e2e_rules", "raw_log.jsonl")
+    if not os.path.exists(raw_path):
+        pytest.skip("stored rule stream not present in this checkout")
+    n_no_match = n_inconsistent = n_uncovered = 0
+    with open(raw_path) as fh:
+        for line in fh:
+            if not line.strip():
+                continue
+            r = json.loads(line)
+            if r.get("native_status") != "no_match":
+                continue
+            n_no_match += 1
+            if (r.get("n_applicable_transforms") or 0) > 0:
+                n_inconsistent += 1
+            else:
+                n_uncovered += 1
+    assert n_no_match == 420, n_no_match
+    # The finding itself, pinned: not one of the 420 was the vocabulary running out of options.
+    assert n_uncovered == 0
+    assert n_inconsistent == 420

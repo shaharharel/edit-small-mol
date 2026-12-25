@@ -1,0 +1,64 @@
+{
+  "checkpoint": {
+    "present": true,
+    "path": "/Users/shaharharel/Documents/github/REINVENT4/priors/mol2mol_mmp.prior",
+    "size_bytes": 80191445,
+    "sha256": "840dcd7c3ecf2dff999a93315524831e38ef0d0c802857a069d0d961f872f0b1",
+    "expected_size_bytes": 80191445,
+    "expected_sha256": "840dcd7c3ecf2dff999a93315524831e38ef0d0c802857a069d0d961f872f0b1",
+    "matches": true,
+    "upstream_checksum_published": false,
+    "note": "sha256 computed here; upstream publishes none, so this authenticates the local copy and not its origin. REINVENT's own hash check fails for an environment reason -- see MOL2MOL_PRIOR_SHA256's docstring."
+  },
+  "run_record": {
+    "date": "2026-12-25 00:39:42",
+    "git_rev": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
+    "python": "3.11.11",
+    "platform": "macOS-15.6-arm64-arm-64bit",
+    "device": "cpu",
+    "wall_seconds": 429.67,
+    "attempts_total": 2400,
+    "native_status_counts": {
+      "ok": 1999,
+      "invalid": 401
+    },
+    "population": {
+      "eligible_pairs_before_exclusion": 77376,
+      "eligible_pairs_after_exclusion": 77270,
+      "excluded_papers": [
+        "doc_124539",
+        "doc_124682",
+        "doc_127217",
+        "doc_128958"
+      ],
+      "excluded_molecules": 99,
+      "excluded_pairs": 108,
+      "design_problems_available": 25526,
+      "band_sizes": {
+        "0": 15691,
+        "1": 4985,
+        "2": 4850
+      }
+    },
+    "seed": 20261225,
+    "n_queries": 48,
+    "attempts_per_query": 50,
+    "profile": "production",
+    "evaluator_commit": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
+    "prefix_discipline": "ONE sampler.sample() call per query at the maximum scheduled budget; every prefix is the first N of that one ordered stream. Invalid and missing attempt POSITIONS are preserved in place (missing draws are status 'empty' with a note), so a prefix of N is the first N draws and not the first N usable ones. Mol2Mol is NOT prefix-stable across budgets -- measured: prefix(4) of a k=8 run != a k=4 run -- so a prefix must never be obtained by re-running at a smaller k."
+  },
+  "report_dir": "data/baselines/e2e_mol2mol_v7/report",
+  "predictions": "data/baselines/e2e_mol2mol_v7/predictions.jsonl",
+  "cli_result_keys": [
+    "all_accounted_for",
+    "all_accounted_for_by_cell",
+    "all_accounted_for_by_method",
+    "n_predictions",
+    "n_scored_rows",
+    "profile",
+    "report_json",
+    "report_md",
+    "source",
+    "tables"
+  ]
+}
