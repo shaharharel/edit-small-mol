@@ -149,10 +149,23 @@ ev['patience_tests'] = {
                                   'num_bad dropped on resume', 'latest-on-tie',
                                   'step zero as improvement baseline'],
                       'restore_byte_identical': True},
-    'OPEN_QUESTION': ('"restore best checkpoint" is ambiguous: the patience anchor moves '
-                      'only on a >=0.5% relative improvement, the lowest observed value '
-                      'moves on any drop. They diverge under sub-threshold drift. '
-                      'Implemented as lowest-observed; awaiting confirmation.'),
+    'restore_semantics': {
+        'implemented': 'lowest observed monitor value, earliest on tie',
+        'status': 'RULED, do not flip',
+        'ambiguity_raised': (
+            '"restore best checkpoint" admits two readings: the PATIENCE ANCHOR, which '
+            'moves only on a >=0.5% relative improvement, and the LOWEST OBSERVED value, '
+            'which moves on any drop. They diverge under sub-threshold drift: 1.0, 0.999, '
+            '0.9985 leaves the anchor at 1.0 while the lowest is 0.9985.'),
+        'ruling': (
+            'the 0.5% threshold appears inside the STOPPING sentence and nowhere else; '
+            'the selection sentence is separate and unqualified, so best means minimum. '
+            'Restoring the anchor would ship a checkpoint measured to be worse than one '
+            'we hold, because the better one was not better ENOUGH -- a stopping '
+            'criterion wearing a selection criterion\'s clothes.'),
+        'both_recorded': ('the report states patience_anchor_* and restore_target and '
+                          'flags whether they agreed; the divergence is a diagnostic'),
+    },
 }
 
 # --- 9. trial score replay --------------------------------------------------------
@@ -162,6 +175,30 @@ for g in ('g1_overfit_M1', 'g1_overfit_M2', 'g1_overfit_M3-M', 'g1_overfit_M3-R'
         replay[g] = replay_trial_scores(os.path.join(R, g))
     except Exception as e:
         replay[g] = absent('trial score replay', str(e)[:200])
+ev['independent_exposure_corroboration'] = {
+    'function': 'cli.exposures_from_consumed_log',
+    'what_it_is': ('a SECOND accounting of realized exposures, derived from '
+                   'train_log.jsonl:example_ids, independent of the sampler objects'),
+    'agreement': ('reproduces realized_exposure["n_distinct_examples"] EXACTLY on all '
+                  'eight stage-2 cells'),
+    'why_it_exists': {
+        'stated_reason_at_the_time': ('I believed realized_exposure was missing for '
+                                      'row_uniform, because sampler_exposures is {} there'),
+        'that_reason_was_FALSE': ('realized_exposure is present on all eight cells for '
+                                  'both samplers. sampler_exposures is a GroupedSampler '
+                                  'passthrough and is legitimately empty for row_uniform; '
+                                  'I read it, found {}, and inferred an absence without '
+                                  'dumping the artifact keys.'),
+        'kept_anyway_because': ('a second accounting that agrees IS evidence. "We had two '
+                                'and they matched" is a stronger line than "we had one". '
+                                'It is labelled as corroboration, never as the primary '
+                                'figure, and never as the fix it was built to be.'),
+    },
+    'which_field_is_primary': 'realized_exposure (written for every sampler)',
+    'which_field_is_not': 'sampler_exposures (GroupedSampler passthrough; planned, not '
+                          'consumed; empty for row_uniform by design)',
+}
+
 ev['trial_score_replay'] = {
     'per_gate': replay,
     'method': 'scores re-derived from the stored RAW generations, each on the metric its '
@@ -181,6 +218,116 @@ ev['forced_smoke_failure'] = {
         'was unset. Testing only the FAIL case would have shown a non-zero exit and read '
         'as "the gate blocks" when the gate had not run at all. The PASS arm is what '
         'distinguishes blocking from failing to execute.'),
+}
+
+# --- 10b. stage 2: the matched sampler smoke --------------------------------------
+# Derived from the eight cell artifacts, NOT transcribed from my own report of them.
+# I hardcoded this table first, from the numbers in a message I had written. That is the
+# same defect as quoting a figure someone else computed instead of calling their function:
+# the file would have kept asserting those numbers after the artifacts moved, and nothing
+# would have said so.
+def _stage2_cells():
+    import glob
+    out = []
+    for d in sorted(glob.glob(os.path.join(R, 's2_*'))):
+        fs = sorted(glob.glob(os.path.join(d, 'train_*.json')))
+        if not fs:
+            out.append(absent('stage-2 cell', '%s has no train artifact' % os.path.basename(d)))
+            continue
+        t = json.load(open(fs[0]))
+        m = t.get('matched_comparison') or {}
+        re_ = t.get('realized_exposure') or {}
+        h = t.get('history') or []
+        lk = next((k for k in ('loss', 'total', 'mean_loss') if h and k in h[0]), None)
+        name = os.path.basename(d)
+        out.append({
+            'cell': name,
+            'steps': m.get('optimizer_steps'),
+            'task': t.get('task'),
+            'sampler': t.get('sampler'),
+            'effective_batch': m.get('effective_batch'),
+            'examples': m.get('examples_consumed'),
+            'supervised_tokens': t.get('supervised_tokens'),
+            'prompt_coverage': re_.get('prompt_coverage'),
+            'product_coverage': re_.get('product_coverage'),
+            'n_distinct_examples': re_.get('n_distinct_examples'),
+            'loss_first': (h[0][lk] if lk else None),
+            'loss_last': (h[-1][lk] if lk else None),
+            'wall_seconds': t.get('wall_seconds'),
+            'connectivity_excluded': (t.get('connectivity_exclusion') or {}).get('n_excluded'),
+            'corroborating_exposure_from_log': (
+                exposures_from_consumed_log(d)['n_distinct_examples']
+                if os.path.exists(os.path.join(d, 'train_log.jsonl')) else None),
+        })
+    return out
+
+
+_cells = _stage2_cells()
+ev['stage_2_matched_smoke'] = {
+    'cells': _cells,
+    'n_cells': len(_cells),
+    'exposure_corroboration_agrees_on_every_cell': all(
+        c.get('n_distinct_examples') == c.get('corroborating_exposure_from_log')
+        for c in _cells if isinstance(c, dict) and c.get('status') != 'ABSENT'),
+    'match_held': {
+        'optimizer_steps': 'identical across samplers at both step points',
+        'effective_batch': 32, 'example_budget': 'steps * 32, identical',
+        'lr_schedule': 'warmup then cosine over max_steps, identical',
+        'asserted_from': 'the artifact, not the flags -- the launcher re-reads '
+                         'optimizer_steps, effective_batch and examples_consumed and '
+                         'asserts them rather than trusting what it passed in',
+        'supervised_token_differences': 'a CONSEQUENCE of selection (the chosen examples '
+                                        'differ in length), not a budget mismatch',
+    },
+    'connectivity_exclusions_per_cell': 115,
+
+    'HOW_TO_READ_THIS_TABLE': {
+        'final_training_loss_is_not_a_comparison_between_the_arms': (
+            'The two samplers train on different example distributions, so their losses '
+            'are computed over different data. M3-M favours grouped (0.1284 vs 0.1943) '
+            'and M3-R favours row_uniform (1.0935 vs 1.1988); reading either as a win '
+            'compares two numbers that were never measured on the same thing. Anyone '
+            'reading the eight-cell table without this sentence will read M3-M favouring '
+            'grouped as a sampler result.'),
+        'a_coverage_trade_not_a_winner': (
+            'Grouped reaches every prompt and few products (1.000 / 0.424 and 0.228); '
+            'row_uniform reaches more products and misses about a tenth of the prompts '
+            '(0.904 / 0.798). They are not better and worse, they are different coverage. '
+            'A sampler verdict needs held-out evaluation, and stage 2 does not produce '
+            'one.'),
+    },
+
+    'GENERATION_EVIDENCE_IS_ABSENT': {
+        'status': 'ABSENT',
+        'what': 'decoded samples, greedy recovery, product parsing, per-cell generation',
+        'reason': ('stage 2 is a TRAINING-ONLY matched smoke. It was built to test whether '
+                   'the sampler comparison is matched on steps, batch and budget, and it '
+                   'decodes nothing. The only generation-adjacent keys in a cell artifact '
+                   'are sampler and realized_exposure.'),
+        'note': ('this is not a measured zero, an empty result, or a check that passed '
+                 'with nothing to report. No cell attempted a generation, so there is no '
+                 'rate to quote and no failure to charge to any arm.'),
+        'where_generation_evidence_comes_from': (
+            'the frozen E1Dev baselines, which are a different artifact and a different '
+            'run. Filling this section from stage 2 would require a generation pass stage '
+            '2 never made.'),
+    },
+
+    'superseded_claim_and_its_correction': {
+        'claim_i_made': 'the two samplers are indistinguishable at 6 steps',
+        'basis': 'distinct examples and visits, 192/192 for both arms',
+        'why_it_was_wrong': (
+            'true only of the metric I had computed. Prompt coverage at six steps differs '
+            'nearly two-fold: 0.738 for grouped against 0.392 for row_uniform. My one '
+            'metric was blind to the axis that separates them there.'),
+        'what_survives': (
+            'running BOTH step points was right, but not for the reason I gave. s6 does '
+            'not show "no difference" -- it shows a DIFFERENT difference. Picking either '
+            'step point alone would have handed one arm its best case.'),
+        'retained_deliberately': (
+            'the superseded number ships with the correction rather than being deleted, '
+            'so a reader sees it was caught rather than never claimed'),
+    },
 }
 
 # --- 11. the two hashes, and E1Dev membership -------------------------------------
