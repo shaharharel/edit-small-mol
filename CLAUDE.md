@@ -288,3 +288,30 @@ keeps finding your claim about the content where you were looking for the conten
 self-references by transcript path. Also: a transcript preserves heredoc appends but NOT later
 in-place edits, so what you recover is the state at write time, not the state at the deletion —
 a bug fixed after the write comes back unfixed.
+
+### Claim or decision: which one tells you to read the docs (2026-12-25)
+
+Two opposite failures, two opposite controls. Merging them loses one.
+
+- **A lying instrument asserts a property it cannot test.** Control: read the MECHANISM,
+  never the documentation of the mechanism. (A liveness field that is permanently green; a
+  guard whose failing branch is unreachable; a conclusion printed about a search that could
+  not have matched.)
+- **An intentionally-red test documents its own state correctly and nobody reads it.**
+  Control: read the DOCUMENTATION, because the mechanism cannot tell you. A pytest `F` is
+  byte-identical whether the test is a bug report or a specification.
+
+So: **when an artifact's state is a CLAIM, read the mechanism; when it is a DECISION, read
+the record.** Worked example, both halves in one night: `tests/test_eligibility_suppression_
+honoured.py` fails 2/2 and was escalated as a live defect, when `RUN_CONFIG.md:50` records
+1,645 contested rows shipped deliberately as a three-state flag with "two regression tests
+intentionally RED", and the test's own docstring says it is "the statement of the required
+behaviour, not a description of the current one". Five verification steps were done right;
+the skipped one was reading what the artifact says about itself. `contract_strict`'s 0.000 is
+the same object: the number cannot separate "nothing was scored" from "the molecules were
+poor".
+
+**The control that caught the most tonight: print the evidence next to the conclusion, and
+the instrument audits itself.** Every repeated failure of the night -- a 239-day file age from
+an empty glob, a conclusion after a grep that had errored, a "no table in this checkout" four
+lines under a `find` that listed two -- was caught only by proximity, and most by accident.
