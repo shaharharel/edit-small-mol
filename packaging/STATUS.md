@@ -280,20 +280,44 @@ matters more than the number.
   the 90**, with the amplification factor given as a number rather than left to be inferred
   from two other fields.
 
-- **Our own run-cost setting would have presented as the planner failing.** The decoding
-  profile sets `max_new_tokens` to **192, cut from the model card's 1024 to save run cost**,
-  and the backend computed `hit_token_limit` and then **threw it away** — it never reached
-  the attempt, the plan or the accounting. On a plan that is the most expensive mistake
-  available here, because an invalid plan spends its whole product allocation unbackfilled:
-  **two truncated plans on a 2 × 10 shape spend twenty slots.** The planner prompt asks for a
-  hypothesis *and* a strategy, both prose, so 192 tokens is plausibly tight. This is the same
-  family as the case-sensitivity and untagged findings and has the worst amplification of the
-  three. Truncation is now carried and reported, and a truncated plan prints
-  `RAISE max_new_tokens AND RERUN` — an instruction, not a finding.
+- **Our own run-cost setting would have been scored as a model failure — and measuring it
+  moved the exposure to a different arm than the one first suspected.** The decoding profile
+  capped `max_new_tokens` at **192, cut from the model card's 1024 to save run cost**, and
+  the backend computed `hit_token_limit` and **threw it away** — it never reached the
+  attempt, the plan or the accounting. On a plan that is the most expensive mistake
+  available, because an invalid plan spends its whole product allocation unbackfilled: **two
+  truncated plans on a 2 × 10 shape spend twenty slots.**
 
-  **A pre-flight is therefore mandatory before any 5 × 10 run**: M3-R alone at K=5 on a
-  couple of real records, reading `plans_truncated`. Minutes of GPU against a full run whose
-  plan failures would mostly be our budget.
+  The first reading of this — recorded here and now corrected — was that the planner was the
+  exposure, on the reasoning that its prompt asks for a hypothesis *and* a strategy, both
+  prose. **Measured on the real panels with the pinned tokenizer, it is not:**
+
+  | panel | task | p90 | p99 | max | over 192 |
+  |---|---|---|---|---|---|
+  | gate (12) | M3-R | 68 | 70 | **71** | **0** |
+  | corpus (4,026) | M1 / M3-M | 71 | 142 | 527 | 0.5% |
+  | corpus (4,026) | M3-R | 122 | 172 | 200 | 0.4% |
+  | **corpus (4,026)** | **M2** | **185** | **247** | **607** | **8.1%** |
+
+  Gold M3-R has a **2.7× margin** on the gate panel, so r17's plan failures would not mostly
+  have been our budget. **M2 is the exposure**, because it emits hypothesis + strategy +
+  product in one completion and so needs roughly the sum of what the split arms need. **M2 is
+  also the joint arm being compared against the M3 chain** — so at a single 192-token budget
+  about **one M2 attempt in twelve** would be cut and scored malformed for a reason that has
+  nothing to do with the model, **biasing the headline comparison against exactly the arm the
+  comparison is about**, and producing a clean-looking table.
+
+  Budgets are now per task at ~3× the gate panel's gold maximum: **M1 192, M3-M 192, M3-R
+  256, M2 384** (previously 64 / 64 / 160 / 128 — above the gold maxima, but twelve tokens of
+  headroom on M1 is not enough for a model more verbose than its target). The per-method
+  number lives in the decoding profile beside its `source` documentation rather than in a
+  driver flag, so a scored run records **why** it was 384 rather than that someone typed 384.
+  Truncation is carried and reported, and a truncated plan prints `RAISE max_new_tokens AND
+  RERUN` — an instruction, not a finding. **A gate that fails on our token budget is a gate
+  that tested our budget.**
+
+  The pre-flight is kept anyway — M3-R alone at K=5, reading `plans_truncated` — because gold
+  is a floor and not a ceiling for what a model emits.
 
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
