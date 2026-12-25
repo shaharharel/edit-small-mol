@@ -231,11 +231,35 @@ declared share, so it passes while saying nothing about which stream each one's 
 The declaration that stops the check crying wolf is what would have waved the substitution
 through.** A whitelist written to keep a check credible became the hole in it.
 
-**Owed and NOT done:** a check that each method's rows carry a stream-of-record identity matching
-the manifest's declaration for that slot. Not written, because a check whose negative branch has
-not been exercised is worth nothing — today's eighth instance. **Until it exists, package
-verification does not cover stream substitution, and this document should not be read as saying
-otherwise.**
+**DONE** (`_check_stream_of_record`, written by the inference owner against this verifier at the
+coordinator's request — the author of the whitelist is the one person who cannot see what it fails
+to cover). A method supplied by exactly one stream is unambiguous and needs no declaration. A
+method supplied by two or more requires `STREAM_OF_RECORD.json` at the evidence root,
+`{"<method>": "<relative stream path>"}`, naming the one whose rows are the result; the OK verdict
+also names every stream that was **superseded**, so a reviewer sees the displacement rather than
+only the declaration.
+
+**The axis is what makes it independent, not the strictness.** `_check_methods` keys on the
+*asset* a method used, which is legitimately shared and therefore declared. This keys on the
+*stream* the rows arrived in, which is where a substitution lives. A shared vocabulary is
+invisible to this check and an extra stream is invisible to that one, so **neither whitelist can
+hole the other.**
+
+**Five controls, both directions, all exercised** (`tests/packaging/test_verify_package.py`):
+
+| control | verdict |
+|---|---|
+| one stream per method, no declaration | OK |
+| two streams for one method, **undeclared** — byte-identical rows, every value preserved | **FAIL**, methods named |
+| declared stream of record, present | OK, superseded stream named |
+| declaration naming a stream that supplied no rows (dangling pointer) | **FAIL** |
+| shared checkpoint, one stream each (the other check's whitelist) | OK |
+
+Measured against the shipped packages, which is what the controls were built from: `random_edit`
+and `frequent_edit` each have **2400 rows in both `e2e_rules` and `e2e_rules_saltfix`**, with
+identical `method_id` and `checkpoint`, so nothing on a row distinguishes them. **Those two
+packages would fail this check today** until a `STREAM_OF_RECORD.json` declares which is of
+record — which is the point, and the first thing it caught.
 
 ## A lookup that falls back on a miss cannot tell you it missed
 

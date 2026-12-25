@@ -495,3 +495,98 @@ def test_a_nonzero_rate_on_n_zero_is_also_excluded():
         {'method': 'M', 'k': 5, 'hit_direct': 0.9, 'n': 0}]}]}
     found, empty = vp._shipped_hit_counts(report)
     assert found == {} and empty == {('M', 5)}
+
+
+# ---------------------------------------------------------------------------------------------
+# stream_of_record -- the substitution that replay, hash identity and _check_methods all miss
+# ---------------------------------------------------------------------------------------------
+#
+# Written at the coordinator's request, against their verifier rather than my own code, because
+# they wrote the whitelist that holes `_check_methods` and are therefore the one person who
+# cannot see what it fails to cover. Both branches are exercised here: a substitution that
+# preserves every value must FAIL, and a legitimately shared asset must still PASS.
+
+class _Rep:
+    """Collects verdicts instead of printing them, so a test can assert the branch taken."""
+
+    def __init__(self):
+        self.calls = []
+
+    def ok(self, name, msg, **kw):
+        self.calls.append(('OK', name, msg, kw))
+
+    def fail(self, name, msg, **kw):
+        self.calls.append(('FAIL', name, msg, kw))
+
+    def skip(self, name, msg, **kw):
+        self.calls.append(('SKIP', name, msg, kw))
+
+
+def _sor(root):
+    rep = _Rep()
+    by_method = {}
+    for s in vp.find_streams(root):
+        rel = os.path.relpath(s, root)
+        for _ln, row in vp._iter_jsonl(s):
+            m = vp.field(row, 'method')
+            if m:
+                by_method.setdefault(m, set()).add(rel)
+    vp._check_stream_of_record(rep, by_method, root)
+    return rep.calls[-1]
+
+
+def test_one_stream_per_method_needs_no_declaration(tmp_path):
+    root = str(tmp_path)
+    _write_stream(os.path.join(root, 'rules'), 'random_edit', ['CCO'])
+    verdict = _sor(root)
+    assert verdict[0] == 'OK' and 'exactly one stream' in verdict[2]
+
+
+def test_a_substituted_stream_fails_even_though_every_value_is_preserved(tmp_path):
+    """THE CASE THE OTHER THREE CHECKS CANNOT SEE.
+
+    Replay recomputes the same metrics from the substituted rows; hash identity preserves
+    sameness by definition; `_check_methods` passes because the share it sees is the DECLARED
+    vocabulary. Here both streams carry byte-identical rows for the same method, so every value
+    agrees -- and provenance is still ambiguous, which is the defect.
+    """
+    root = str(tmp_path)
+    for d in ('rules', 'rules_saltfix'):
+        _write_stream(os.path.join(root, d), 'random_edit', ['CCO'])
+    verdict = _sor(root)
+    assert verdict[0] == 'FAIL', 'an undeclared second stream for one method must fail'
+    assert 'random_edit' in verdict[3]['ambiguous_methods']
+    assert len(verdict[3]['ambiguous_methods']['random_edit']) == 2
+
+
+def test_a_declared_stream_of_record_passes_and_names_what_it_superseded(tmp_path):
+    root = str(tmp_path)
+    for d in ('rules', 'rules_saltfix'):
+        _write_stream(os.path.join(root, d), 'random_edit', ['CCO'])
+    json.dump({'random_edit': 'rules_saltfix/predictions.jsonl'},
+              open(os.path.join(root, 'STREAM_OF_RECORD.json'), 'w', encoding='utf-8'))
+    verdict = _sor(root)
+    assert verdict[0] == 'OK', verdict
+    assert verdict[3]['superseded']['random_edit'] == ['rules/predictions.jsonl'], (
+        'a reviewer must be told which stream was displaced, not merely that one was declared')
+
+
+def test_a_declaration_naming_an_absent_stream_fails(tmp_path):
+    """The dangling-pointer case: it reads as authoritative while the rows came from elsewhere."""
+    root = str(tmp_path)
+    for d in ('rules', 'rules_saltfix'):
+        _write_stream(os.path.join(root, d), 'random_edit', ['CCO'])
+    json.dump({'random_edit': 'rules_v9/predictions.jsonl'},
+              open(os.path.join(root, 'STREAM_OF_RECORD.json'), 'w', encoding='utf-8'))
+    verdict = _sor(root)
+    assert verdict[0] == 'FAIL' and 'stale_declarations' in verdict[3]
+
+
+def test_a_shared_asset_on_one_stream_each_still_passes(tmp_path):
+    """The other check's whitelist must stay invisible to this one, or we have two checks on one
+    axis and the same hole in both. Two methods share checkpoint ck@1 and each has ONE stream."""
+    root = str(tmp_path)
+    _write_stream(os.path.join(root, 'rules'), 'random_edit', ['CCO'])
+    _write_stream(os.path.join(root, 'rules2'), 'frequent_edit', ['CCN'])
+    verdict = _sor(root)
+    assert verdict[0] == 'OK', 'a legitimately shared vocabulary must not fail this check'

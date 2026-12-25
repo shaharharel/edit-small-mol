@@ -279,6 +279,7 @@ def check_streams(rep, ev_root):
             rep.skip(n, 'no predictions.jsonl found under %s' % ev_root)
         return []
     missing_ids, ckpt_by_method, leaks = defaultdict(list), defaultdict(set), []
+    streams_by_method = defaultdict(set)
     sched, returned, failed_slots = defaultdict(int), defaultdict(int), defaultdict(int)
     n_rows = n_prompts = 0
     for s in streams:
@@ -292,6 +293,8 @@ def check_streams(rep, ev_root):
             ck = field(row, 'checkpoint_id')
             if meth and ck:
                 ckpt_by_method[meth].add(ck)
+            if meth:
+                streams_by_method[meth].add(rel)
             if row.get('stage') in ('M3', 'M3-R', 'M3-M') or row.get('plan_id') is not None:
                 if row.get('plan_id') in (None, '') and row.get('status') != 'failed_plan':
                     missing_ids[rel].append('line %d: plan_id' % ln)
@@ -354,6 +357,7 @@ def check_streams(rep, ev_root):
                             'rule examined NOTHING' % n_rows)
     else:
         _check_methods(rep, ckpt_by_method, ev_root)
+        _check_stream_of_record(rep, streams_by_method, ev_root)
 
     if not n_prompts:
         # The scored contract deliberately keeps prompts OFF scored rows, so a skip here
@@ -433,6 +437,86 @@ def _check_methods(rep, ckpt_by_method, ev_root):
            % (len(ckpt_by_method), len(dupes)),
            declared_sharing={k: declared[k] for k in dupes})
 
+
+
+def _check_stream_of_record(rep, streams_by_method, ev_root):
+    """Which STREAM each method's rows came from, when more than one could have supplied them.
+
+    THE GAP THIS FILLS, and why the existing checks could not. Adding a corrected rules stream
+    silently repointed random_edit and frequent_edit at it, and the substitution would have
+    validated: replay recomputes the same metrics from the substituted rows, hash identity
+    preserves sameness by definition, and `_check_methods` passes because the share it sees is the
+    DECLARED vocabulary. Its own docstring whitelists that share as normal, with the stated reason
+    that failing it would train a reviewer to ignore the check -- so the whitelist written to keep
+    that check credible is precisely the hole in it.
+
+    THE AXIS IS WHAT MAKES THIS DIFFERENT, not the strictness. `_check_methods` keys on the ASSET
+    a method used, and the asset is legitimately shared and therefore declared. This keys on the
+    STREAM the rows arrived in, which is where a substitution lives. A shared vocabulary is
+    invisible to this check and an extra stream is invisible to that one, so neither whitelist can
+    hole the other. Measured on the shipped packages: random_edit and frequent_edit each have
+    2400 rows in BOTH e2e_rules and e2e_rules_saltfix, with identical method_id and checkpoint, so
+    nothing on a row distinguishes them.
+
+    A method supplied by exactly one stream is unambiguous and needs no declaration. A method
+    supplied by two or more REQUIRES STREAM_OF_RECORD.json at the evidence root --
+    {"<method>": "<relative path of the stream of record>"} -- naming the one whose rows are the
+    result. Undeclared ambiguity fails; a declaration naming a stream that supplied no rows for
+    that method fails, because that is the stale-pointer case.
+    """
+    ambiguous = {m: sorted(v) for m, v in streams_by_method.items() if len(v) > 1}
+    if not ambiguous:
+        return rep.ok('stream_of_record',
+                      '%d method(s), each supplied by exactly one stream'
+                      % len(streams_by_method),
+                      streams_per_method={m: sorted(v)[0]
+                                          for m, v in sorted(streams_by_method.items())})
+
+    decl_path = os.path.join(ev_root, 'STREAM_OF_RECORD.json')
+    declared = {}
+    if os.path.exists(decl_path):
+        try:
+            declared = json.load(open(decl_path, encoding='utf-8'),
+                                 parse_constant=lambda x: (_ for _ in ()).throw(
+                                     ValueError('bare %s is not legal JSON' % x)))
+        except Exception as exc:                                   # noqa: BLE001
+            return rep.fail('stream_of_record',
+                            'STREAM_OF_RECORD.json is unreadable: %s' % exc)
+        if not isinstance(declared, dict):
+            return rep.fail('stream_of_record',
+                            'STREAM_OF_RECORD.json must be an object of method -> stream path')
+
+    undeclared = {m: v for m, v in ambiguous.items() if not declared.get(m)}
+    if undeclared:
+        return rep.fail('stream_of_record',
+                        '%d method(s) have rows in more than one stream and no '
+                        'STREAM_OF_RECORD.json entry says which is the result' % len(undeclared),
+                        ambiguous_methods=undeclared,
+                        hint='a second stream for the same method is how a corrected run '
+                             'silently replaces the one of record; replay and hash identity '
+                             'cannot see it, because the substituted rows are self-consistent')
+
+    stale = {m: {'declared': declared[m], 'rows_found_in': v}
+             for m, v in ambiguous.items()
+             if _norm_rel(declared[m]) not in {_norm_rel(x) for x in v}}
+    if stale:
+        return rep.fail('stream_of_record',
+                        '%d declaration(s) name a stream that supplied no rows for that '
+                        'method' % len(stale), stale_declarations=stale,
+                        hint='the declaration is a pointer and this is the dangling case: it '
+                             'reads as authoritative while the rows came from elsewhere')
+
+    rep.ok('stream_of_record',
+           '%d method(s); %d supplied by several streams, each with a declared stream of record'
+           % (len(streams_by_method), len(ambiguous)),
+           declared_stream_of_record={m: declared[m] for m in sorted(ambiguous)},
+           superseded={m: sorted(x for x in v if _norm_rel(x) != _norm_rel(declared[m]))
+                       for m, v in sorted(ambiguous.items())})
+
+
+def _norm_rel(p):
+    """Compare declared and discovered paths without tripping over a separator or a './'."""
+    return os.path.normpath(str(p)).replace(os.sep, '/').lstrip('./')
 
 
 def _shipped_hit_counts(obj):
