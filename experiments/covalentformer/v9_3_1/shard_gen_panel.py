@@ -35,6 +35,16 @@ class PanelError(RuntimeError):
 def _looks_nested(path: str) -> bool:
     """Sniffed from the first non-blank byte, not from the extension -- neither name is a
     contract, and the E1Dev panel ships as .json while the dev panel ships as .jsonl."""
+    # A MISSING INPUT PANEL IS A REFUSAL, NOT A CRASH, and the distinction is the whole point of
+    # the exit codes. Previously this fell through to FileNotFoundError, which main() did not
+    # catch, so a typo'd --shard-in exited 1 with a traceback -- indistinguishable, to an
+    # unattended loop, from the ordinary "not yet run, go generate" that is also 1. The
+    # coordinator measured both at 1 and asked for the refusal to be 4 as documented.
+    if not os.path.exists(path):
+        raise PanelError(
+            f"the input panel {path!r} does not exist. This is the panel being SHARDED, not a "
+            "shard's output: an absent output means not-yet-run, an absent input means the "
+            "invocation is wrong and generating would be pointless")
     with open(path) as fh:
         for line in fh:
             s = line.strip()
@@ -235,6 +245,13 @@ def main(argv=None) -> int:
             concat(a.panel, a.shard_out, a.out, a.k)
     except PanelError as e:
         print(f"[REFUSED] {e}", file=sys.stderr, flush=True)
+        return 4
+    except OSError as e:
+        # A FILE IT CANNOT READ IS 4, NEVER 0 and never the pending code either. The coordinator's
+        # rule from verify_gen_artifact.py, applied here: a checker that cannot run must not
+        # return a verdict, and "could not read" is not "not yet run".
+        print(f"[REFUSED] cannot read a path this run depends on: {e}", file=sys.stderr,
+              flush=True)
         return 4
     return 0
 

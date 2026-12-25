@@ -190,3 +190,30 @@ def test_a_refusal_exits_4_and_never_0(tmp_path):
                  "--out", str(tmp_path / "x.json"), "--k", "3"])
     assert rc == 4, rc
     assert not os.path.exists(tmp_path / "x.json"), "refused but wrote the artifact anyway"
+
+
+def test_an_absent_INPUT_panel_is_a_refusal_not_a_pending_shard(tmp_path):
+    """Exit 4, not 1. The coordinator measured both at 1 and the distinction matters unattended.
+
+    An absent shard OUTPUT means not-yet-run and the loop should generate. An absent shard INPUT
+    means the invocation is wrong and generating is pointless. Both were exit 1 -- the first by
+    design, the second because FileNotFoundError escaped main() as a traceback -- so a 03:00 loop
+    could not tell "go generate" from "something is broken".
+    """
+    good = _out(str(tmp_path / "o.json"), ["q0"], k=3)
+    rc = S.main(["check", "--shard-in", str(tmp_path / "nope.jsonl"),
+                 "--shard-out", good, "--k", "3"])
+    assert rc == 4, f"an absent input panel must refuse with 4, got {rc}"
+
+    # And the pending case is still 1, so the two remain distinguishable.
+    panel = _panel(tmp_path, 1)
+    assert S.main(["check", "--shard-in", panel,
+                   "--shard-out", str(tmp_path / "absent.json"), "--k", "3"]) == 1
+
+
+def test_an_unreadable_path_is_4_and_never_a_verdict(tmp_path):
+    """A directory where a file is expected: cannot read is not 'not yet run'."""
+    d = tmp_path / "adir"; d.mkdir()
+    rc = S.main(["check", "--shard-in", str(d), "--shard-out", str(tmp_path / "x.json"),
+                 "--k", "3"])
+    assert rc == 4, f"unreadable input must be 4, got {rc}"
