@@ -445,7 +445,12 @@ def main() -> int:
 
     s = sub.add_parser("score")
     s.add_argument("--attempts", required=True)
-    s.add_argument("--queries-from", default="data/baselines/e2e_rules/manifest.json")
+    # No default: this selects the QUERY POPULATION. The former default pointed at the
+    # Mode A legacy manifest (48 parents), which shares ZERO query_ids with the Mode B
+    # E1Dev panel (46), so scoring a Mode B stream with it compared two disjoint
+    # populations. The join gate refuses that, but a default that can only ever be wrong
+    # for current work is a trap, not a convenience. Mode A and Mode B are never pooled.
+    s.add_argument("--queries-from", required=True)
     s.add_argument("--out", required=True)
     s.add_argument("--method", default=DEFAULT_METHOD_ID)
     s.add_argument("--no-reparse", action="store_true",
