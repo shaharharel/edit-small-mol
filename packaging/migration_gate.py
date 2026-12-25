@@ -89,23 +89,41 @@ def gate_path_literals_resolve(report):
     off, taking its real coverage with it.
     """
     files = [f for f in _run('git', 'ls-files').splitlines()
-             if f.endswith(('.py', '.sh')) and not f.startswith('data/')]
-    pat_py = re.compile(r'''['"](data/[A-Za-z0-9_./-]+)['"]''')
+             if f.endswith(('.py', '.sh', '.md', '.json')) and not f.startswith('data/')
+             and f != 'packaging/migration_gate_baseline.json']
+    pat_py = re.compile(r'''['"`](data/[A-Za-z0-9_./-]+)['"`]''')
     pat_sh = re.compile(r'(?<![\w/"\'-])(data/[A-Za-z0-9_./-]+)')
+    # Prose files: BARE, but only with two or more segments after data/. The citation a
+    # reviewer actually follows is bare -- READINESS.md writes "Record:
+    # data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json." with no quotes
+    # or backticks at all -- so the quoted form missed it, which a plant proved before
+    # this comment was written. Requiring two segments is what separates that from the
+    # prose the training owner's widened scan tripped on: 'the v9.3 data/sampling panels'
+    # has one segment and is rejected, the citation has three and is caught.
+    pat_doc = re.compile(r'(?<![\w/"\'`-])(data/[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)')
     missing, n = [], 0
     for f in files:
         try:
             text = open(os.path.join(REPO, f), encoding='utf-8').read()
         except (OSError, UnicodeDecodeError):
             continue
+        # .md and .json are scanned in the QUOTED/BACKTICKED form only, never bare.
+        # They carry the citations a human follows -- READINESS.md cites
+        # data/covf_adapters/... as the provenance for a measured V100 record -- and
+        # that one was outside this gate until the baseline owner's question sent me to
+        # check instead of asserting that the mapping's prose covered it. Bare matching
+        # here would reproduce the training owner's prose-matching failure at much
+        # higher density, since these files are mostly prose.
         if f.endswith('.sh'):
             text = '\n'.join(re.sub(r'(?<!\\)#.*$', '', l) for l in text.splitlines())
             hits = pat_sh.findall(text)
+        elif f.endswith(('.md', '.json')):
+            hits = pat_py.findall(text) + pat_doc.findall(text)
         else:
             hits = pat_py.findall(text)
         for h in hits:
             n += 1
-            root = h.split('${')[0].split('*')[0].rstrip('/')
+            root = h.split('${')[0].split('*')[0].rstrip('/.')
             if not root or root == 'data':
                 continue
             probe = root
