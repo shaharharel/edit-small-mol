@@ -686,7 +686,7 @@ def op_onetomany(a):
 def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: int,
                         n_prod_trunc_bad: int, products_per_plan: int,
                         n_plans_total: int, n_attempts_total: int,
-                        tail_rate: float = 0.01,
+                        n_queries: Optional[int] = None,
                         parse_policy: str = 'strict_tags') -> dict:
     """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
@@ -697,7 +697,23 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
     is multiplied by products-per-plan, because an invalid plan spends its slots and is
     never backfilled -- two truncated plans on a 2x10 shape cost twenty attempts.
 
-    **The rerun signal is a RATE, not a nonzero count.** Gold corpus lengths run to 527
+    **Two regimes, and the denominator is not the scheduled budget.** Both corrections came
+    from cross-checking this function against ``inference._truncation_block`` on one decode,
+    and both were defects here:
+
+    * *Denominator.* A slot whose owning plan failed to parse spends its place in the budget
+      but makes NO generation call, so it cannot possibly have been truncated. Counting it
+      dilutes the rate: on a 5x10 with one plan in five malformed, 40 of 200 scheduled slots
+      never generated, and 2 truncations read as 1.0% over 200 (inside a 1% threshold)
+      versus 1.2% over 160 (outside it). The denominator alone flips the verdict, so it is
+      the attempts that actually called the backend.
+    * *Regime.* A rate rule and a small panel do not mix. On the 12-record gate panel gold
+      tops out at 71 tokens against a 256 cap, so ONE truncation is an anomaly rather than a
+      tail -- and 1 in 12 is 8.3%, which a 1% rule catches only by accident, while 1 in 12
+      on a 200-row panel slips under it. Zero tolerance at or below
+      ``GATE_PANEL_MAX_QUERIES``; the rate rule above it.
+
+    **Above that threshold the rerun signal is a RATE, not a nonzero count.** Gold corpus lengths run to 527
     tokens for M1/M3-M and 607 for M2, far above their p99s, so even at the raised budgets a
     handful of long rows truncate at the tail. That is expected and is what the counter is
     for. Anything at or under `tail_rate` (default 1%) is the known tail and NOT a reason to
@@ -707,6 +723,9 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
     RAISE_MAX_NEW_TOKENS_AND_RERUN and proceeds on KNOWN_TAIL, so neither decision needs a
     human to notice a warning.
     """
+    from .inference import GATE_PANEL_MAX_QUERIES, TRUNCATION_ABORT_RATE
+    small = bool(n_queries is not None and n_queries <= GATE_PANEL_MAX_QUERIES)
+    tail_rate = 0.0 if small else TRUNCATION_ABORT_RATE
     plan_rate = (n_plan_trunc_bad / n_plans_total) if n_plans_total else 0.0
     prod_rate = (n_prod_trunc_bad / n_attempts_total) if n_attempts_total else 0.0
     worst = max(plan_rate, prod_rate)
@@ -727,6 +746,16 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'attempts_total': int(n_attempts_total),
         'product_truncation_rate': round(prod_rate, 5),
         'tail_rate_threshold': tail_rate,
+        'n_queries': n_queries,
+        'regime': ('gate_panel: ANY truncation aborts (<=%d queries; gold tops out at 71 '
+                   'tokens against a 256 cap, so one truncation is an anomaly, not a tail)'
+                   % GATE_PANEL_MAX_QUERIES) if small else
+                  ('corpus_scale: abort above %.0f%%, the known tail (corpus maxima 527 and '
+                   '607 sit far above their p99s)' % (100 * TRUNCATION_ABORT_RATE)),
+        # A boolean the driver reads directly, matching inference._truncation_block's own
+        # top-level `abort`, so the two counters are comparable on the DECISION and not
+        # only on the counts.
+        'abort': None,
         'parse_policy': parse_policy,
         # The difference, surfaced rather than left to be subtracted. Under strict_tags a
         # complete answer followed by cut-off prose fails on text_outside_tags, so the ONLY
@@ -761,6 +790,7 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         out['action'] = (
             'truncation rate %.2f%% is at or under the %.2f%% known tail of gold lengths. '
             'Expected, recorded, NOT a reason to rerun.' % (100 * worst, 100 * tail_rate))
+    out['abort'] = verdict == 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
     return out
 
 
@@ -834,7 +864,7 @@ def op_infer(a):
         # we pass, so this must be the generator task's budget, not the raw profile's.
         decoding = _inf.decoding_for_method(base_decoding, _inf.METHODS['M3'])
         rows, n_failed, n_attempts = [], 0, 0
-        n_plans_total = 0
+        n_plans_total = n_examinable = 0
         n_plan_trunc = n_plan_trunc_bad = n_prod_trunc = n_prod_trunc_bad = 0
         for i, r in enumerate(recs):
             q = _query(i, r)
@@ -855,6 +885,10 @@ def op_infer(a):
             at_trunc = [at for at in attempts if getattr(at, 'hit_token_limit', False)]
             n_prod_trunc += len(at_trunc)
             n_prod_trunc_bad += sum(1 for at in at_trunc if at.status != _inf.ST_OK)
+            # Only slots that CALLED the backend can have been truncated; a slot whose
+            # plan failed never generated and would dilute the rate.
+            n_examinable += sum(1 for at in attempts
+                                if at.status != _inf.ST_PLAN_MALFORMED)
             rows.append({
                 'query_id': q.query_id, 'pair_uid': r.pair_uid, 'paper_id': r.paper_id,
                 'n_plans': a.n_plans, 'n_products_per_plan': a.n_products,
@@ -892,8 +926,10 @@ def op_infer(a):
                                             _inf.METHODS['M3-R']).max_new_tokens,
                'truncated_by_our_token_budget': _truncation_verdict(
                    n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, n_prod_trunc_bad,
-                   a.n_products, n_plans_total, n_attempts,
-                   parse_policy=_inf.POLICY_STRICT),
+                   a.n_products, n_plans_total, n_examinable,
+                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT),
+               'attempts_scheduled': n_attempts,
+               'attempts_that_called_the_backend': n_examinable,
                'rows': rows}
     else:
         task = tasks[0]
@@ -931,7 +967,7 @@ def op_infer(a):
                    0 if planner else n_trunc, 0 if planner else n_trunc_bad,
                    a.n_products if planner else 0,
                    n_att if planner else 0, 0 if planner else n_att,
-                   parse_policy=_inf.POLICY_STRICT),
+                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT),
                'budget_k': a.k, 'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}

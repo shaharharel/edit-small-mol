@@ -878,3 +878,97 @@ def test_the_resolved_budget_reaches_the_ARTIFACT_not_just_the_return_value(
     assert blk['verdict'] in ('OK', 'KNOWN_TAIL', 'RAISE_MAX_NEW_TOKENS_AND_RERUN')
     # And the resolved config is on disk too, so a log says what actually ran.
     assert (run_dir / 'resolved_config.json').exists()
+
+
+def test_the_two_truncation_counters_agree_on_the_same_run():
+    """CROSS-CHECK. Two independently written counters over ONE decode.
+
+    `inference._truncation_block` and `cli._truncation_verdict` were written separately
+    against the same hazard. If they disagree, one of us is counting a different thing --
+    and the cheapest place to find that out is a scripted CPU run, not a 5x10 on the GPU
+    where the disagreement costs an hour and yields an ambiguous number.
+
+    Driven with a backend that truncates deterministically: plan 0 is cut mid-strategy
+    (loses its closing tag, so it fails under every policy and spends its slots), plan 1
+    completes. Every product completes.
+    """
+    from covalentformer_model import inference as inf
+    from covalentformer_model.cli import _truncation_verdict
+
+    N_PLANS, N_PRODUCTS = 2, 3
+
+    class TruncatingBackend:
+        is_stand_in = True
+
+        def __init__(self):
+            self.n_plan_calls = 0
+
+        def checkpoint_for(self, adapter):
+            return 'stub+%s' % adapter
+
+        def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
+            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            if adapter == 'M3-R':
+                self.n_plan_calls += 1
+                if self.n_plan_calls == 1:                    # CUT mid-strategy
+                    return GenerationResult(
+                        text='<hypothesis>H1</hypothesis><strategy>S1 was cut right he',
+                        n_prompt_tokens=1, n_new_tokens=decoding.max_new_tokens,
+                        hit_token_limit=True, runtime_s=0.0)
+                return GenerationResult(
+                    text='<hypothesis>H2</hypothesis><strategy>S2</strategy>',
+                    n_prompt_tokens=1, n_new_tokens=5, runtime_s=0.0)
+            return GenerationResult(text='<product>CCO</product>', n_prompt_tokens=1,
+                                    n_new_tokens=5, runtime_s=0.0)
+
+    be = TruncatingBackend()
+    q = inf.Query(query_id='q1', parent_smiles='CCO', objective='improve potency')
+    attempts, plans, _m = inf.decode_chain(
+        be, q, renderer=inf.PromptRenderer(None),
+        decoding=inf.resolve_decoding('stand_in'), n_plans=N_PLANS,
+        n_products=N_PRODUCTS, root_seed=1, condition_id='x')
+
+    # --- THEIR counter, over a GenerationRun built from this decode ---
+    run = inf.GenerationRun(method_id='M3', checkpoint='stub', condition_id='x',
+                            root_seed=1, budget=N_PLANS * N_PRODUCTS,
+                            attempts=list(attempts), plans=list(plans),
+                            shape=(N_PLANS, N_PRODUCTS))
+    theirs = inf._truncation_block(run, N_PRODUCTS)
+
+    # --- MY counter, over the same attempts and plans ---
+    pt = [p for p in plans if p.hit_token_limit]
+    at_t = [a for a in attempts if getattr(a, 'hit_token_limit', False)]
+    examinable = [a for a in attempts if a.status != inf.ST_PLAN_MALFORMED]
+    mine = _truncation_verdict(
+        len(pt), sum(1 for p in pt if not p.ok),
+        len(at_t), sum(1 for a in at_t if a.status != inf.ST_OK),
+        N_PRODUCTS, len(plans), len(examinable), n_queries=1)
+
+    # The setup is what we think it is before the counters are compared.
+    assert len(attempts) == N_PLANS * N_PRODUCTS
+    assert [p.ok for p in plans] == [False, True]
+    assert plans[0].parse_reason == 'unclosed_tag:strategy'
+
+    # THE CROSS-CHECK: the three quantities both of us claim to report.
+    assert mine['plans_truncated'] == theirs['plans_truncated'] == 1
+    assert (mine['plans_truncated_and_unparseable']
+            == theirs['plans_truncated_and_unparseable'] == 1)
+    assert (mine['slots_spent_by_truncated_plans']
+            == theirs['slots_spent_by_truncated_plans'] == N_PRODUCTS)
+    assert mine['products_truncated'] == theirs['products_truncated'] == 0
+    # Both must reach the same DECISION on the same evidence, not merely the same counts.
+    assert mine['abort'] is theirs['abort'] is True
+    assert mine['verdict'] == 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    assert 'RAISE max_new_tokens AND RERUN' in theirs['plans']['verdict']
+    # Same denominator: slots whose plan failed never called the backend and cannot have
+    # been truncated. Counting them would dilute the rate and flip the verdict.
+    assert theirs['products']['n_considered'] == len(examinable) == N_PRODUCTS
+    # Same two-regime rule, so a gate-panel run and a corpus run are judged alike by both.
+    for nq, expect in ((1, True), (inf.GATE_PANEL_MAX_QUERIES, True),
+                       (400, False)):
+        m = _truncation_verdict(0, 0, 1, 1, N_PRODUCTS, 0, 400, n_queries=nq)
+        t = inf._truncation_verdict(1, 400, nq)
+        assert m['abort'] is t['abort'] is expect, (nq, m['abort'], t['abort'])
+    # And the cut plan really did cost every one of its slots, unbackfilled.
+    spent = [a for a in attempts if a.status == inf.ST_PLAN_MALFORMED]
+    assert len(spent) == N_PRODUCTS == mine['slots_spent_by_truncated_plans']

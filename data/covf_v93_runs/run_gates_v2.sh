@@ -75,8 +75,10 @@ $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r16b_plan_pre
   --adapter-path M3-R=$R/r14_overfit_real_M3-R/adapter_final 2>&1 | grep -vE "$NOISE"
 # BLOCKING, not advisory. A full 5x10 whose plan failures are mostly our token budget
 # would be read as a result about the planner, so the driver refuses to spend it.
-V=$($PY -c "import json,sys; print(json.load(open(sys.argv[1]))['truncated_by_our_token_budget']['verdict'])" \
+V=$($PY -c "import json,sys; b=json.load(open(sys.argv[1]))['truncated_by_our_token_budget']; print('%s|%s' % (b['verdict'], b['regime'].split(':')[0]))" \
       $R/r16b_plan_preflight/infer_M3-R.json)
+REGIME=${V#*|}; V=${V%%|*}
+echo "--- preflight regime: $REGIME (12 records = gate panel => ANY truncation aborts) ---"
 echo "--- preflight verdict: $V ---"
 # OK = nothing truncated. KNOWN_TAIL = truncation at or under 1%, which is the expected
 # tail of gold lengths (corpus max 527/607 tokens, far above their p99s) and NOT a reason

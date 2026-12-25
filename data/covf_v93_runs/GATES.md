@@ -421,3 +421,43 @@ that is *tested*, and the inference owner hit the same shape the same day: their
 attached every caveat to its return value, their tests read that return value, and the
 shipped `report.json` has two keys. Both of us tested the object the code produced rather
 than the artifact a reader opens.
+
+---
+
+## The two-counter cross-check, run on the stand-in — and it found two defects in MINE (2026-12-25)
+
+Run before the preflight rather than after it, per the lead. One decode of a 2×3 chain
+where plan 0 is cut mid-strategy and plan 1 completes; both counters computed over the
+*same* attempts and plans.
+
+**Every quantity agreed**: `plans_truncated` 1, `plans_truncated_and_unparseable` 1,
+`slots_spent_by_truncated_plans` 3, `products_truncated` 0, plan rate 0.5, and both called
+for a rerun. So neither of us was counting a different thing.
+
+**But their block had moved on, and the comparison exposed two real defects in mine:**
+
+**1. My denominator was the scheduled budget.** A slot whose owning plan failed to parse
+spends its place in the budget but makes **no generation call**, so it cannot possibly have
+been truncated — counting it dilutes the rate. Their measurement: on a 5×10 with one plan
+in five malformed, 40 of 200 scheduled slots never generated, and 2 truncations read as
+**1.0% over 200 (inside a 1% threshold) versus 1.2% over 160 (outside it)**. The
+denominator alone flips the verdict. Mine now counts only attempts that called the
+backend, and reports `attempts_scheduled` and `attempts_that_called_the_backend`
+separately so the two cannot be confused.
+
+**2. My single 1% rule is wrong on a gate panel.** A rate rule and a small panel do not
+mix. On the 12-record panel gold tops out at 71 tokens against a 256 cap, so **one**
+truncation is an anomaly rather than a tail — and 1 in 12 is 8.3%, which a 1% rule catches
+only by accident, while 1 in 12 on a 200-row panel slips under it. Adopted their two
+regimes: **zero tolerance at or below `GATE_PANEL_MAX_QUERIES` (16), the 1% rate above it.**
+Concretely my preflight runs on 12 records, so the correct rule there is zero tolerance,
+and at 10 plans per record my old rule would have returned `KNOWN_TAIL` on a real
+truncation (1/120 = 0.83%) and proceeded.
+
+My block now also carries a top-level `abort` boolean matching theirs, so the two are
+comparable on the **decision** and not only on the counts, and the test asserts
+`mine['abort'] is theirs['abort']` across all three regimes.
+
+**This is the cross-check paying for itself before a single GPU second.** Both defects were
+mine, both would have produced a plausible verdict, and neither was visible from inside my
+own file — the counts were right and the *rule over them* was wrong.
