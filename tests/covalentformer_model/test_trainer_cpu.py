@@ -1090,3 +1090,46 @@ def test_the_counters_agree_on_DIRECT_arms_too_including_M2():
     assert signatures == {('not_applicable', 'OK'), ('measured', 'NOT_EXAMINABLE'),
                           ('measured', 'OK')}, signatures
     assert len(signatures) == 3
+
+
+def test_zero_TRIALS_is_unmeasured_but_zero_OUTCOMES_is_a_real_zero():
+    """The scope of the no-denominator rule, which is narrower than it first looks.
+
+    The inference owner nearly dropped empty plans from a disclosure denominator by
+    reasoning as we both had about never-generated slots, and a test named for the
+    decision caught it: an empty plan handed to a generator is a REAL TRIAL with a real
+    outcome -- the generator was given nothing and genuinely did not leak. Dropping those
+    would overstate the leak rate by discarding precisely the honest non-leaks.
+
+    So the rule is about zero TRIALS, not zero content. Asserted in both directions here,
+    because converting a real zero to None erases evidence just as surely as presenting a
+    fabricated zero invents it."""
+    from covalentformer_model.trainer import product_recovery, plan_quality
+
+    # ZERO TRIALS: nothing was generated. Unmeasured, and explicitly not a fail.
+    empty = product_recovery([], [], ('product',))
+    assert empty['n'] == 0 and empty['vacuous'] is True
+    assert empty['exact_recovery'] is None
+    assert empty['parse_rate'] is None and empty['contract_failure_rate'] is None
+    assert 'NOT A ZERO AND NOT A FAIL' in empty['vacuous_note']
+
+    # ZERO OUTCOMES: two generations HAPPENED and both failed. A real measurement.
+    tried = product_recovery(
+        [{'pair_uid': 'a', 'raw': 'garbage no tags'},
+         {'pair_uid': 'b', 'raw': 'also garbage'}],
+        [['CCO'], ['CCO']], ('product',))
+    assert tried['n'] == 2 and 'vacuous' not in tried
+    assert tried['exact_recovery'] == 0.0, 'a real zero was erased'
+    assert tried['contract_failure_rate'] == 1.0
+
+    # And a truncated-but-real M2 attempt is a trial too: it keeps its zero.
+    cut = product_recovery(
+        [{'pair_uid': 'a', 'raw': '<hypothesis>H</hypothesis><strategy>S</strategy>'}],
+        [['CCO']], ('hypothesis', 'strategy', 'product'))
+    assert cut['n'] == 1 and cut['exact_recovery'] == 0.0
+    assert cut['contract_failure_rate'] == 1.0
+
+    assert plan_quality([], ('hypothesis',))['vacuous'] is True
+    real = plan_quality([{'pair_uid': 'a', 'raw': 'nothing parseable'}],
+                        ('hypothesis', 'strategy'))
+    assert real['hypothesis_rate'] == 0.0, 'a real zero was erased'

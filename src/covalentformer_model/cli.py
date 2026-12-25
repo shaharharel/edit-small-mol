@@ -354,7 +354,13 @@ def op_overfit(a):
         'GATE_metric': key,
         'GATE_value': final[key],
         'GATE_threshold': a.threshold,
-        'PASS': bool(final[key] >= a.threshold
+        # None is UNMEASURED, not a zero: nothing was generated, so the gate cannot have
+        # a verdict. Comparing None against the threshold would raise, and defaulting it
+        # to 0.0 would report a FAIL -- sending the next reader to look at the model
+        # instead of at the empty run. Neither is acceptable, so it is a third state.
+        'GATE_not_examinable': final.get('vacuous', False) or final[key] is None,
+        'PASS': bool(final[key] is not None
+                     and final[key] >= a.threshold
                      and losses and losses[-1] < losses[0]
                      and not frozen_moved
                      and any(r['changed'] for r in change)),
@@ -373,9 +379,14 @@ def op_overfit(a):
                            max_new_tokens=a.max_new_tokens, eos_ids=eos)
     ev['greedy_replay_identical'] = all(
         g1['new_token_ids'] == g2['new_token_ids'] for g1, g2 in zip(gen1, gen2))
-    print('[overfit] PASS=%s (%s=%.3f, threshold %.2f), greedy replay identical=%s'
-          % (ev['PASS'], key, final[key], a.threshold, ev['greedy_replay_identical']),
-          flush=True)
+    if ev['GATE_not_examinable']:
+        print('[overfit] NOT EXAMINABLE: no generations were produced, so %s is '
+              'unmeasured. This is NOT a pass and NOT a fail -- look at the run, not at '
+              'the model.' % key, flush=True)
+    else:
+        print('[overfit] PASS=%s (%s=%.3f, threshold %.2f), greedy replay identical=%s'
+              % (ev['PASS'], key, final[key], a.threshold,
+                 ev['greedy_replay_identical']), flush=True)
     return dump(ev, os.path.join(a.run_dir, 'overfit_gate.json'))
 
 

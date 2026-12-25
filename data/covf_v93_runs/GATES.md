@@ -589,3 +589,46 @@ single day — the rotation-bucket `0`, the direct arm's plan rate, the unexamin
 rate, and the undrawn-plans rate. The general form is worth keeping: **a value computed
 from nothing is not a measurement of zero, and the only durable fix is one rule rather
 than four patches.**
+
+### The rule's scope: zero TRIALS, not zero content — and two more sites, one of them the gate's own verdict
+
+The inference owner nearly shipped a wrong change by applying our shared rule one site too
+far: they dropped empty plans from a disclosure denominator, reasoning as we both had
+about never-generated slots. **An empty plan handed to a generator is a real trial with a
+real outcome** — the generator was given nothing and genuinely did not leak. Dropping those
+would *overstate* the leak rate by discarding precisely the honest non-leaks. A test named
+for the decision caught it.
+
+So the rule is about **zero trials, not zero examinable content.** Auditing my own sites
+against that scope found two more, and the first is the gate's own pass/fail metric:
+
+| Site | Before | After |
+|---|---|---|
+| `product_recovery([])` | `exact_recovery: 0.0` | `None` + `vacuous: true` |
+| `plan_quality([])` | `hypothesis_rate: 0.0` | `None` + `vacuous: true` |
+
+`max(1, len(gens))` was fabricating the denominator. **`exact_recovery` IS the overfit
+gate's threshold metric**, so a run that generated nothing read as "the model recovered
+nothing" rather than "nothing was generated" — a FAIL for the wrong reason, sending the
+next reader to look at the model instead of at the empty run.
+
+The gate now has a third state. `GATE_not_examinable` is reported, `PASS` is `False`
+without comparing `None` to a threshold (which would raise), and the console prints:
+
+```
+[overfit] NOT EXAMINABLE: no generations were produced, so exact_recovery is
+unmeasured. This is NOT a pass and NOT a fail -- look at the run, not at the model.
+```
+
+**Both directions asserted**, because converting a real zero to `None` erases evidence as
+surely as a fabricated zero invents it:
+
+- zero trials → `exact_recovery: None`, `vacuous: true`
+- two generations that both failed → `exact_recovery: 0.0`, `contract_failure_rate: 1.0`
+- one truncated M2 attempt → a trial, keeps its `0.0`
+
+**Running total: six instances of one defect across two owners in a day**, every one found
+by the other person or by applying their finding to a new site, and one *false* positive
+caught only by a test whose name recorded a decision. The durable lesson is not the rule —
+it is that the rule has a boundary, and the boundary is "did a trial happen", which no
+amount of staring at a zero will tell you.

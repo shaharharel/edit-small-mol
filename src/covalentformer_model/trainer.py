@@ -366,6 +366,24 @@ def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]],
     A single arbitrary reference is never treated as the sole correct answer: a hit is
     an exact canonical match to ANY supported reference for that prompt.
     """
+    # ZERO TRIALS, not zero content. `max(1, len(gens))` silently fabricates a
+    # denominator: with no generations at all this returned exact_recovery 0.0, and
+    # exact_recovery IS the overfit gate's pass/fail metric -- so an empty run read as
+    # "the model recovered nothing" rather than "nothing was generated", sending the next
+    # reader to look at the model instead of at the empty input.
+    #
+    # The distinction matters and is narrow: a generation that HAPPENED and produced a
+    # malformed or wrong completion is a real trial with a real outcome, and its 0.0 is an
+    # honest measurement that must be kept. Only an empty input has no trials.
+    if not gens:
+        return {'n': 0, 'parse_rate': None, 'valid_rate': None, 'exact_recovery': None,
+                'contract_failure_rate': None, 'expected_fields': list(expected or ()),
+                'vacuous': True,
+                'vacuous_note': ('no generations were produced, so recovery cannot be '
+                                 'measured. THIS IS NOT A ZERO AND NOT A FAIL -- a gate '
+                                 'reading exact_recovery against a threshold must treat '
+                                 'it as unmeasured.'),
+                'rows': []}
     n_hit = n_parse = n_valid = n_contract_fail = 0
     rows = []
     for g, ref in zip(gens, refs):
@@ -391,7 +409,7 @@ def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]],
                      'hit': hit, 'product': got, 'product_canonical': can,
                      'references_canonical': ref_can, 'malformed': p['malformed'],
                      'raw': g['raw']})
-    n = max(1, len(gens))
+    n = len(gens)
     return {'n': len(gens), 'parse_rate': n_parse / n, 'valid_rate': n_valid / n,
             'exact_recovery': n_hit / n,
             # A completion can be well formed and still break the task's contract -- an
@@ -404,6 +422,13 @@ def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]],
 def plan_quality(gens: Sequence[dict],
                  expected: Optional[Sequence[str]] = None) -> dict:
     """For M3-R: plan tokens and parseability, NOT exact free-text wording."""
+    # Same rule: an empty input has no trials. A plan that was generated and came back
+    # unparseable is a real trial and keeps its honest zero.
+    if not gens:
+        return {'n': 0, 'hypothesis_rate': None, 'strategy_rate': None,
+                'well_formed_plan_rate': None, 'vacuous': True,
+                'vacuous_note': 'no plans were generated, so plan quality is unmeasured',
+                'rows': []}
     rows = []
     n_both = n_h = n_s = 0
     for g in gens:
@@ -418,6 +443,6 @@ def plan_quality(gens: Sequence[dict],
                      'strategy_words': len(s.split()) if s else 0,
                      'leaks_product_tag': '<product>' in g['raw'],
                      'malformed': p['malformed'], 'raw': g['raw']})
-    n = max(1, len(gens))
+    n = len(gens)
     return {'n': len(gens), 'hypothesis_rate': n_h / n, 'strategy_rate': n_s / n,
             'well_formed_plan_rate': n_both / n, 'rows': rows}
