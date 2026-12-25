@@ -280,6 +280,21 @@ matters more than the number.
   the 90**, with the amplification factor given as a number rather than left to be inferred
   from two other fields.
 
+- **Our own run-cost setting would have presented as the planner failing.** The decoding
+  profile sets `max_new_tokens` to **192, cut from the model card's 1024 to save run cost**,
+  and the backend computed `hit_token_limit` and then **threw it away** — it never reached
+  the attempt, the plan or the accounting. On a plan that is the most expensive mistake
+  available here, because an invalid plan spends its whole product allocation unbackfilled:
+  **two truncated plans on a 2 × 10 shape spend twenty slots.** The planner prompt asks for a
+  hypothesis *and* a strategy, both prose, so 192 tokens is plausibly tight. This is the same
+  family as the case-sensitivity and untagged findings and has the worst amplification of the
+  three. Truncation is now carried and reported, and a truncated plan prints
+  `RAISE max_new_tokens AND RERUN` — an instruction, not a finding.
+
+  **A pre-flight is therefore mandatory before any 5 × 10 run**: M3-R alone at K=5 on a
+  couple of real records, reading `plans_truncated`. Minutes of GPU against a full run whose
+  plan failures would mostly be our budget.
+
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
   was missed, and the fallback then refused them because it demands a **sole** candidate —
