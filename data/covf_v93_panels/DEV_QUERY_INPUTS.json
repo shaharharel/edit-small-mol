@@ -1,4 +1,5 @@
 {
+  "THIS_FILE_IS_NOT_AN_INPUT": "This JSON is the MANIFEST: provenance, the field contract and the stamp. It is deliberately not loadable by load_queries -- its queries are nested {join_keys, inputs} to keep join keys structurally out of reach of the renderer. Loading it as the input file is the failure this field exists to prevent, because it would surface as a loader bug. The model's input is loadable_artifact below.",
   "contract": {
     "excluded_on_purpose": {
       "engine": "provenance; would label the hand-written records",
@@ -190,5 +191,7 @@
     "parent_smiles",
     "objective"
   ],
-  "source_sha256": "4d328699e4c88fcff6da6cf520f95872e019d1dfd1a5efc36fc3ea40e422486c"
+  "source_sha256": "4d328699e4c88fcff6da6cf520f95872e019d1dfd1a5efc36fc3ea40e422486c",
+  "stamp_convention": "sha256 of json.dumps(DEV_QUERIES.json's parsed object, sort_keys=True).encode() -- NOT of the file's raw bytes, which differ by indentation and key order; call verify_source_stamp() instead of reimplementing it",
+  "verify_with": "covalentformer_model.data.panels.verify_source_stamp(dev, this) -- do not reimplement the hash"
 }

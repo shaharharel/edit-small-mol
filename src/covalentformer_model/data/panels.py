@@ -1419,6 +1419,46 @@ QUERY_INPUT_JSONL_FIELDS = ('query_id', 'parent_smiles', 'objective', 'paper_id'
 QUERY_JOIN_KEYS = ('query_id', 'paper_id')
 
 
+#: How ``source_sha256`` is computed. Published as a STRING in the artifact, because a
+#: hash whose convention does not travel with it is not checkable -- three people
+#: independently recomputed this stamp under three different conventions (raw file bytes,
+#: canonical-compact, queries-only) and all three got a mismatch that read as staleness.
+STAMP_CONVENTION = ("sha256 of json.dumps(DEV_QUERIES.json's parsed object, sort_keys=True)"
+                    ".encode() -- NOT of the file's raw bytes, which differ by indentation "
+                    "and key order; call verify_source_stamp() instead of reimplementing it")
+
+
+def source_stamp(dev: dict) -> str:
+    """The one implementation of the stamp. Consumers call this, never their own hash."""
+    return hashlib.sha256(json.dumps(dev, sort_keys=True).encode()).hexdigest()
+
+
+def verify_source_stamp(dev: dict, artifact: dict) -> dict:
+    """Is ``artifact`` fresh against ``dev``? The CONSUMER'S entry point.
+
+    Exists because reimplementing the hash per consumer is a provenance measurement that
+    exists for whichever consumer was touched most recently. Three independent
+    recomputations of this stamp missed under three different conventions, and each
+    mismatch read as staleness rather than as a convention error -- so a consumer about to
+    record STALE was about to record it about a fresh artifact.
+
+    Returns a verdict rather than raising, so a caller can report rather than crash, and
+    names the convention in the result so a mismatch is diagnosable without reading this
+    file.
+    """
+    expected = source_stamp(dev)
+    found = artifact.get('source_sha256')
+    return {
+        'fresh': found == expected,
+        'expected_source_sha256': expected,
+        'found_source_sha256': found,
+        'convention': STAMP_CONVENTION,
+        'if_mismatched': (
+            'before recording STALE, check you used this convention: a hash of the raw '
+            'file bytes will NOT match and is the most common wrong guess'),
+    }
+
+
 def dev_query_input_rows(dev: dict) -> List[dict]:
     """The rows ``load_queries`` actually consumes: FLAT JSONL, one query per line.
 
@@ -1479,7 +1519,7 @@ def dev_query_inputs(dev: dict) -> dict:
     derivable from ``parent_smiles`` so excluding it loses nothing and avoids inviting a
     renderer to condition on it, and the second would label which records are hand-written.
     """
-    src = json.dumps(dev, sort_keys=True).encode()
+
     queries = []
     for q in dev['queries']:
         queries.append({
@@ -1492,7 +1532,17 @@ def dev_query_inputs(dev: dict) -> dict:
         'renderable_fields': list(RENDERABLE_QUERY_FIELDS),
         'join_key_fields': list(QUERY_JOIN_KEYS),
         'derived_from': 'DEV_QUERIES.json',
-        'source_sha256': hashlib.sha256(src).hexdigest(),
+        'source_sha256': source_stamp(dev),
+        'stamp_convention': STAMP_CONVENTION,
+        'verify_with': ('covalentformer_model.data.panels.verify_source_stamp(dev, this) '
+                        '-- do not reimplement the hash'),
+        'THIS_FILE_IS_NOT_AN_INPUT': (
+            'This JSON is the MANIFEST: provenance, the field contract and the stamp. It '
+            'is deliberately not loadable by load_queries -- its queries are nested '
+            '{join_keys, inputs} to keep join keys structurally out of reach of the '
+            'renderer. Loading it as the input file is the failure this field exists to '
+            'prevent, because it would surface as a loader bug. The model\'s input is '
+            'loadable_artifact below.'),
         'loadable_artifact': 'dev_query_inputs_v1.jsonl',
         'loadable_sha256': hashlib.sha256(
             ''.join(json.dumps(r, sort_keys=True) + '\n'

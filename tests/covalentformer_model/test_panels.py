@@ -1190,3 +1190,56 @@ def test_the_PUBLISHED_projection_is_fresh_against_the_live_source():
     assert fresh['loadable_sha256'] == hashlib.sha256(blob.encode()).hexdigest(), (
         '%s does not match what the live source projects to' % published['loadable_artifact'])
     assert published['loadable_sha256'] == fresh['loadable_sha256']
+
+
+def test_a_consumer_can_verify_the_stamp_without_reimplementing_it():
+    """Three people recomputed this stamp under three conventions and all three missed.
+
+    Raw file bytes, canonical-compact, queries-only -- each mismatch read as STALENESS
+    rather than as a convention error, and one consumer was about to record
+    USABLE_PROVENANCE_STALE about a fresh artifact. A hash whose convention does not
+    travel with it is not checkable, so the convention ships as a string and the
+    verification ships as a function.
+    """
+    import hashlib
+    dev = _artifact('DEV_QUERIES.json')
+    art = _artifact('DEV_QUERY_INPUTS.json')
+    v = panels.verify_source_stamp(dev, art)
+    assert v['fresh'], v
+    assert v['expected_source_sha256'] == art['source_sha256']
+    assert 'raw' in v['if_mismatched']
+
+    # the most common wrong guess must actually differ, or this test proves nothing
+    raw = hashlib.sha256(
+        open(os.path.join(PANEL_DIR, 'DEV_QUERIES.json'), 'rb').read()).hexdigest()
+    assert raw != art['source_sha256'], (
+        'if raw bytes happened to match, the convention would be untestable here')
+
+    # and the verdict must be a verdict, not an exception
+    stale = panels.verify_source_stamp(dev, {'source_sha256': '0' * 64})
+    assert stale['fresh'] is False
+    assert stale['expected_source_sha256'] == art['source_sha256']
+
+    # the convention and the entry point are published for a reader who has neither
+    assert 'sort_keys=True' in art['stamp_convention']
+    assert 'verify_source_stamp' in art['verify_with']
+
+
+def test_the_manifest_says_it_is_not_the_input_file():
+    """Both files exist and only one is loadable; resolving the wrong one looks like a
+    loader bug rather than a configuration mistake."""
+    art = _artifact('DEV_QUERY_INPUTS.json')
+    note = art['THIS_FILE_IS_NOT_AN_INPUT']
+    assert 'not loadable' in note and 'load_queries' in note
+    assert art['loadable_artifact'] == 'dev_query_inputs_v1.jsonl'
+    # and the claim must be true: the manifest really is refused by the loader
+    from covalentformer_model.inference import load_queries, InferenceError
+    import tempfile
+    with tempfile.NamedTemporaryFile('w', suffix='.jsonl', delete=False) as fh:
+        fh.write(json.dumps(art) + '\n')
+        p = fh.name
+    try:
+        with pytest.raises((InferenceError, Exception)):
+            load_queries(p)
+    finally:
+        os.unlink(p)
