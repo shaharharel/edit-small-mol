@@ -1,7 +1,6 @@
 {
  "budget": 50,
- "decoding_confound": "DECODING SETTINGS ARE OURS, NOT UPSTREAM'S. blazerye/DrugAssist-7B publishes no recommended sampling configuration (model card and generation_config.json checked at revision 83337f83), so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist result may therefore be ours and not the model's. Recorded on the stream rather than left to be inferred from a default.",
- "evaluator_commit": "0605c412f3dabf31280c96fe13f9417258878d64",
+ "evaluator_commit": "ec279494a6ccf8fa09a7d2fb7f0fd37f36afa7e3",
  "generation_record": {
   "method_specs": {
    "drugassist": {
@@ -47,14 +46,18 @@
    }
   ]
  },
+ "generator": {
+  "path": "experiments/covalentformer/v9_3_1/run_end_to_end_drugassist.py",
+  "sha256": "d635f7c6497f7eae6b471767f84f76f11790e19367e92421daf30bff9387b914",
+  "tracked_in_git_at_generation_time": true,
+  "why_recorded": "Links this artifact to the code that produced it. Recorded by the producer because an archive cannot measure trackedness from inside itself, and a generator no manifest names is invisible to any sweep."
+ },
  "k_values": [
   1,
   10,
   50
  ],
  "merge_reference_papers": false,
- "mode": "A",
- "mode_note": "MODE A: parent only, no objective. Comparable to mol2mol, random_edit and frequent_edit on these same 48 problems. NOT comparable to a goal-conditioned (mode B) model, and the two modes must never be pooled.",
  "pair_rows": [
   {
    "episode_uid": "99e800a4cbceb440",
@@ -1558,7 +1561,7 @@
  },
  "parse_accounting_note": "`ok` counts generations the PARSER accepted. tiers.tier3_sole_candidate is a fallback that takes a lone parseable candidate from a generation whose product marker was not matched. Do NOT read that count as format non-compliance without checking the marker case first: measured on this model, 94 of 100 such rows DID carry the field and differed only in case, which was our regex's defect and is now fixed. Quote validity alongside this split, and quote the split alongside what caused it.",
  "parse_rederived": {
-  "parser_commit": "0605c412f3dabf31280c96fe13f9417258878d64",
+  "parser_commit": "ec279494a6ccf8fa09a7d2fb7f0fd37f36afa7e3",
   "rows_whose_parse_changed": 761,
   "status_after": {
    "invalid": 479,
@@ -1970,68 +1973,20 @@
  },
  "reference_episode_key": "episode_uid",
  "reference_paper_key": "paper_id",
- "run_record": {
-  "attempts_path": "da_attempts.jsonl",
-  "attempts_per_query": 50,
-  "attempts_total": 2400,
-  "batch_size": 1,
-  "checkpoint_id": "blazerye/DrugAssist-7B@83337f83d30c",
-  "condition_id": "direct",
-  "decoding": {
-   "do_sample": true,
-   "enable_thinking": null,
-   "eos_from_tokenizer": true,
-   "eos_token_ids": [],
-   "max_new_tokens": 192,
-   "max_prompt_tokens": 3072,
-   "min_p": 0.0,
-   "repetition_penalty": 1.0,
-   "source": "blazerye/DrugAssist-7B publishes no recommended decoding settings (model card and generation_config.json checked, revision 83337f83). These are OUR choice: Llama-2 community defaults (temperature 0.7, top_p 0.9, top_k 40) with no repetition penalty. Flagged as a confound: a weak DrugAssist result may be ours and not the model's.",
-   "stop_strings": [
-    "</s>"
-   ],
-   "temperature": 0.7,
-   "top_k": 40,
-   "top_p": 0.9
-  },
-  "decoding_confound": "DECODING SETTINGS ARE OURS, NOT UPSTREAM'S. blazerye/DrugAssist-7B publishes no recommended sampling configuration (model card and generation_config.json checked at revision 83337f83), so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist result may therefore be ours and not the model's. Recorded on the stream rather than left to be inferred from a default.",
-  "device": "cuda",
-  "dtype": "float16",
-  "git_rev": "unknown",
-  "gpu": {
-   "compute_capability": "7.0",
-   "name": "Tesla V100-SXM2-16GB",
-   "total_bytes": 16935682048
-  },
-  "load_seconds": 5.4,
-  "method_id": "drugassist",
-  "n_queries": 48,
-  "peak_memory_allocated_bytes": 13993817600,
-  "peak_memory_allocated_gib": 13.033,
-  "peak_memory_reserved_bytes": 14197719040,
-  "peak_memory_reserved_gib": 13.223,
-  "platform": "Linux-6.8.0-1074-gcp-x86_64-with-glibc2.35",
-  "python": "3.11.15",
-  "queries_sha256": "a984aa7bf9d6cdd797655cb13b8be0c4c0ed21a2d9708cc47f85912f66859552",
-  "queries_source_manifest": "data/baselines/e2e_rules/manifest.json",
-  "queries_source_manifest_sha256": "e7d536e61076c37327902dbee26d645c203ad34a7524a6e0dda1f9a07eacd849",
-  "run_fingerprint": "97611fdd2becb130",
-  "seed": 20261225,
-  "status_counts": {
-   "invalid": 526,
-   "ok": 1874
-  },
-  "torch": "2.9.1+cu128",
-  "wall_seconds": 7692.1,
-  "weights_dir": "/home/shaharh_quris_ai/_lm_checkpoints_baselines/blazerye__DrugAssist-7B"
- },
  "scheduled": {
   "drugassist": 2400
  },
  "scoring_path_identity": {
   "commit_of_record": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
-  "git_diff_stat": "",
-  "identical": true,
+  "executed_path_unaffected": {
+   "cascade_reachable_for_this_stream": false,
+   "why": "scoring/cascade.py is reached only via T5, which cli.py gates on a `mol1` block (`if mol1 in (None, [], {}): return [], [], []`). This manifest carries mol1=None and produces no T5 table, so no cascade code runs for this stream."
+  },
+  "files_that_moved": [
+   "src/covalentformer_eval/scoring/cascade.py"
+  ],
+  "git_diff_stat": "src/covalentformer_eval/scoring/cascade.py | 217 ++++++++++++++++++++++++++++-\n 1 file changed, 211 insertions(+), 6 deletions(-)",
+  "identical": false,
   "paths_compared": [
    "src/covalentformer_eval/cli.py",
    "src/covalentformer_eval/io",
@@ -2041,8 +1996,8 @@
    "src/covalentformer_eval/references",
    "src/covalentformer_eval/molkey.py"
   ],
-  "scored_at": "0605c412f3dabf31280c96fe13f9417258878d64",
-  "what_this_means": "The three streams scored at the commit of record and this one were produced by a byte-identical scoring path, so the Hit@k figures are comparable despite the different commit labels. If `identical` is false, they are NOT comparable and the diff above names what moved."
+  "scored_at": "ec279494a6ccf8fa09a7d2fb7f0fd37f36afa7e3",
+  "what_this_means": "The compared scoring path moved ONLY in src/covalentformer_eval/scoring/cascade.py, which this stream never executes (no mol1 block, so T5 and the cascade are unreachable). Comparability holds but rests on that reachability evidence, which is weaker than a byte-identical path."
  },
  "series_members": {},
  "source": "real"

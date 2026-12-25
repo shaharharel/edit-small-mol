@@ -415,3 +415,32 @@ def test_an_also_present_stream_without_a_comparability_measurement_is_FAILED():
         failed = [names2[k] for k in key if not names2[k]["ok"]]
         assert failed, "stripping the identity block must fail the check"
         assert "cannot be established" in failed[0]["detail"], failed[0]["detail"]
+
+
+def test_a_named_generator_that_was_untracked_FAILS_the_check():
+    """The whole point: naming a generator is worthless if nobody checks it was tracked.
+
+    Planted, because the real streams all pass and "every stream passes" is not evidence that
+    the check works. The absent-field branch is checked separately so PREDATES cannot quietly
+    become the way everything passes.
+    """
+    from covalentformer_eval.baselines import package_runs as P
+    out = []
+
+    def check(name, ok, detail=""):
+        out.append({"check": name, "ok": ok, "detail": detail})
+
+    P._check_generator(check, "m", {"generator": {
+        "path": "experiments/ghost.py", "tracked_in_git_at_generation_time": False}})
+    tracked = [c for c in out if c["check"].endswith(":generator_tracked")]
+    assert tracked and not tracked[0]["ok"], out
+    assert "NOT tracked" in tracked[0]["detail"], tracked[0]["detail"]
+
+    out.clear()
+    P._check_generator(check, "m", {"generator": {
+        "path": "experiments/real.py", "tracked_in_git_at_generation_time": True}})
+    assert all(c["ok"] for c in out), out
+
+    out.clear()
+    P._check_generator(check, "m", {})
+    assert len(out) == 1 and out[0]["ok"] and "PREDATES" in out[0]["detail"], out

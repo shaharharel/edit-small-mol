@@ -502,6 +502,32 @@ shipped run's own.
 '''
 
 
+def _check_generator(check, label: str, man: dict) -> None:
+    """Require that a manifest naming a generator names a TRACKED one.
+
+    `run_end_to_end_rules.py` produced the evidence of record for frequent_edit 8 and
+    random_edit 4 and was untracked. A sweep for "untracked generators named in shipped
+    manifests" returns zero, because no manifest named it -- the population excludes the defect
+    by construction. So the field is required of producers and checked here.
+
+    Streams generated BEFORE the field existed are reported as a named gap rather than failed:
+    the only way to add the field to a stream of record is to re-score it, and mutating the
+    evidence of record to satisfy a new schema field trades a real provenance record for a
+    cosmetic one. Their absence is disclosed in BLOCKERS.md instead.
+    """
+    g = man.get("generator") or {}
+    if not g:
+        check(label + ":generator_named", True,
+              "PREDATES the generator field: this stream does not record the script that "
+              "produced it. Not failed, because adding it requires re-scoring the evidence of "
+              "record; disclosed as a gap in BLOCKERS.md.")
+        return
+    check(label + ":generator_named", bool(g.get("path")), str(g.get("path")))
+    check(label + ":generator_tracked", g.get("tracked_in_git_at_generation_time") is True,
+          "%s was%s tracked in git when it generated this stream"
+          % (g.get("path"), "" if g.get("tracked_in_git_at_generation_time") else " NOT"))
+
+
 def _mode_of(man: dict) -> Optional[str]:
     """The stream's generation mode, from the manifest rather than from the archive's wishes.
 
@@ -977,6 +1003,24 @@ def _blockers_md() -> str:
          "`build_notes.duplicate_method_streams`). A reviewer wanting assurance should compare "
          "those paths directly rather than relying on a passing check.",
          "",
+         "## Streams that do not record their generator", "",
+         "**`run_end_to_end_rules.py` produced `e2e_rules` -- the evidence of record for "
+         "`frequent_edit` 8 and `random_edit` 4 -- and was not tracked in git.** The script that "
+         "made two of the shipped streams existed only in a working tree, so replaying them from "
+         "source was not possible from the repository. It is tracked now.",
+         "",
+         "A sweep for *untracked generators named in shipped manifests* returns **zero**, and "
+         "that zero is vacuous: no manifest named it, so the population excludes the defect by "
+         "construction. The structural fix is therefore a **required `generator` field written "
+         "by the producer** -- path, sha256, and whether git tracked it at generation time, "
+         "which cannot be measured later from inside an extracted archive.",
+         "",
+         "Streams generated before that field existed do not carry it, and are **not** "
+         "retro-fitted: adding it means re-scoring, and re-scoring the evidence of record to "
+         "satisfy a new schema field trades a real provenance record for a cosmetic one. They "
+         "are listed instead. Check `*:generator_named` reports them as PREDATES rather than "
+         "passing silently or failing.",
+         "",
          "The coordinator owes a verifier check on stream-of-record identity and has "
          "deliberately not shipped one yet, on the grounds that a check whose negative branch "
          "has never been exercised is not worth having. Until it exists, **do not read package "
@@ -1383,6 +1427,7 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                   "with the stream of record cannot be established from the archive")
             n_rows = sum(1 for ln in open(prd_p) if ln.strip())
             check(label + ":rows_present", n_rows > 0, f"{n_rows} prediction rows")
+            _check_generator(check, label, eman)
 
     for method, meta in sorted(idx.get("methods", {}).items()):
         preds_p = os.path.join(root, meta["predictions"])
@@ -1418,6 +1463,7 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
         # assertion that the stream is comparable.
         ec = man.get("evaluator_commit")
         spi = man.get("scoring_path_identity") or {}
+        _check_generator(check, method, man)
         if ec == EVALUATOR_COMMIT_OF_RECORD:
             check(f"{method}:evaluator_commit_of_record", True, str(ec))
         elif spi.get("identical") is True and spi.get("git_diff_stat") == "" and \

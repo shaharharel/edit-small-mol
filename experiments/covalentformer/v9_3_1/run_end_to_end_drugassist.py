@@ -352,6 +352,8 @@ def op_score(a) -> int:
     manifest["profile"] = man_src.get("profile", "production")
     manifest["k_values"] = man_src.get("k_values", [1, 10, 50])
     manifest["evaluator_commit"] = _git_rev()
+    from covalentformer_eval.baselines.provenance import generator_record
+    manifest["generator"] = generator_record(REPO, __file__)
 
     # Comparability is MEASURED by the shared helper, so this runner and the rules runner
     # cannot drift in how they establish it -- the rules stream shipped once with no identity
@@ -363,6 +365,14 @@ def op_score(a) -> int:
     print("scoring path: " + ("byte-identical to %s" % EVALUATOR_COMMIT_OF_RECORD[:8]
                               if _spi["identical"] else _spi["what_this_means"][:160]))
 
+    # Parse/status accounting over the attempts AS SCORED -- i.e. after the re-parse above, so
+    # the tier split describes the stream the numbers come from and not the one on disk.
+    #
+    # This computation was deleted by my own edit when the private scoring-path block was
+    # replaced with the shared helper: the replaced span reached past the block being removed and
+    # took `tiers` with it. Caught by a NameError on the next score, not by any test, because no
+    # test runs op_score end to end.
+    tiers = ad.attempt_summary([_as_attempt(d) for d in atts])
     manifest["parse_accounting"] = tiers
     manifest["parse_rederived"] = reparse_delta
     manifest["parse_accounting_note"] = (

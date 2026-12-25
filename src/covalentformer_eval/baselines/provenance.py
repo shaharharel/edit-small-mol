@@ -81,3 +81,45 @@ def scoring_path_identity(repo: str, commit_of_record: str, scored_at: str,
             "paths_compared": list(SCORING_PATH), "git_diff_stat": diff or "",
             "files_that_moved": moved, "executed_path_unaffected": unreachable,
             "identical": identical, "what_this_means": meaning}
+
+
+def generator_record(repo: str, script_path: str) -> Dict[str, object]:
+    """Identify the script that produced a stream, and whether the repository still has it.
+
+    WHY THIS IS MANDATORY AND NOT A SWEEP
+
+    `run_end_to_end_rules.py` produced `e2e_rules` -- the evidence of record for frequent_edit 8
+    and random_edit 4 -- and was never tracked by git. A sweep for "untracked generators named in
+    shipped manifests" returns ZERO, because no manifest named it: the population excludes the
+    defect by construction, and the pass is vacuous. The archive verifies its own contents and
+    says nothing about whether the thing that made them still exists.
+
+    So the link is a REQUIRED field written by the producer, which cannot be absent without a
+    check noticing, rather than a scan over whatever happens to be mentioned.
+
+    `tracked` is measured with `git ls-files --error-unmatch` at generation time, because it
+    cannot be measured later from inside an extracted archive, and a field that can only be
+    checked where the problem does not occur is not a check.
+    """
+    rel = os.path.relpath(os.path.abspath(script_path), repo)
+    tracked = None
+    try:
+        tracked = subprocess.run(["git", "ls-files", "--error-unmatch", rel],
+                                 cwd=repo, capture_output=True, text=True).returncode == 0
+    except Exception:                                                    # noqa: BLE001
+        tracked = None
+    digest = None
+    try:
+        import hashlib
+        with open(os.path.join(repo, rel), "rb") as fh:
+            digest = hashlib.sha256(fh.read()).hexdigest()
+    except Exception:                                                    # noqa: BLE001
+        digest = None
+    return {
+        "path": rel,
+        "tracked_in_git_at_generation_time": tracked,
+        "sha256": digest,
+        "why_recorded": ("Links this artifact to the code that produced it. Recorded by the "
+                         "producer because an archive cannot measure trackedness from inside "
+                         "itself, and a generator no manifest names is invisible to any sweep."),
+    }

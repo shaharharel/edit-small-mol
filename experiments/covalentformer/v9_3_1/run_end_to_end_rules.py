@@ -155,6 +155,8 @@ def main() -> int:
     manifest["profile"] = a.profile
     manifest["k_values"] = [1, 10, 50]              # the key the evaluator reads (cli.py:1407)
     manifest["evaluator_commit"] = _git_rev()
+    from covalentformer_eval.baselines.provenance import generator_record
+    manifest["generator"] = generator_record(REPO, __file__)
     # Comparability with the streams scored at the commit of record is MEASURED, not assumed.
     # This stream shipped once without it, which is how an archive ends up carrying a stream
     # whose comparability nobody can establish -- see baselines/provenance.py.
