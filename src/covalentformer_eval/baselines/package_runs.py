@@ -695,10 +695,24 @@ def _copy_normalised(src_rel: str, stage: str, dest_rel: Optional[str] = None):
     return dest_rel, hits
 
 
-def _goal_to_test(stage: str) -> str:
-    """Build the TSV, downgrading any PASS whose evidence file is not actually in the tree."""
+def _goal_to_test(stage: str, methods: Dict[str, dict]) -> str:
+    """Build the TSV, downgrading any PASS whose evidence file is not actually in the tree.
+
+    G07's status is DERIVED from whether the drugassist stream is in this build, not written in
+    by hand. A hand-written status is a status that is wrong one build later -- and this one in
+    particular flips the moment a blocked run is collected, which is exactly when nobody
+    remembers to edit a table.
+    """
     rows, downgraded = [], []
     for req, entry, test, status, ev, lim in _G2T:
+        if req.startswith("G07") and "drugassist" in methods:
+            m = methods["drugassist"]
+            status, ev = "PASS", m["report"]
+            lim = ("Real inference on the V100, fp16, batch 1, scored through the same writer "
+                   "and the same dev evaluator as the other three streams. Mode A. Reported "
+                   "with its parse-tier split and its register pair, never as a single "
+                   "compliance number: the fallback count alone misleads in opposite "
+                   "directions on a chatty model and on a bare-SMILES control.")
         if status == "PASS" and ev and not os.path.exists(os.path.join(stage, ev)):
             downgraded.append(ev)
             status, lim = "FAIL", "EVIDENCE FILE MISSING FROM THE ARCHIVE (%s). %s" % (ev, lim)
@@ -1066,7 +1080,7 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     staged.append(_write(stage, "PACKAGE_SCOPE.md", PACKAGE_SCOPE_MD))
     # LAST of the generated documents, deliberately: it asserts that every PASS row's evidence
     # file is really in the tree, so it has to run after everything it can cite has been staged.
-    staged.append(_write(stage, "GOAL_TO_TEST.tsv", _goal_to_test(stage)))
+    staged.append(_write(stage, "GOAL_TO_TEST.tsv", _goal_to_test(stage, methods)))
     staged.append(_write(stage, "REQUIREMENTS.txt", REQUIREMENTS_TXT))
     staged.append(_write(stage, "conftest.py", TOP_CONFTEST))
     staged.append(_write(stage, "run_tests.sh", RUN_TESTS_SH))
