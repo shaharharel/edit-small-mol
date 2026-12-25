@@ -1000,7 +1000,13 @@ def test_the_criterion_is_published_not_just_the_list():
     which is how two independent implementations stop being independent.
     """
     pc = panels._multi_fragment_positive_control()
-    assert 'pharmaceutical counterion' in pc['criterion']
+    # the PROVENANCE form, which superseded the vocabulary-membership wording: that
+    # wording described an implementation, and the list behind it was built by counting
+    # what this panel happened to contain -- so the error category could only ever hold
+    # RARE fragments, whatever their chemistry.
+    assert 'FORMULATION ARTIFACT' in pc['criterion']
+    assert 'salted, solvated or co-crystallised' in pc['criterion']
+    assert 'substantive species' in pc['criterion']
     assert 'does not decide' in pc['what_the_criterion_does_not_decide'].lower() or \
         'salt vs co-crystal' in pc['what_the_criterion_does_not_decide']
     assert 'contested' in pc and 'inference owner' in pc['contested']
@@ -1022,3 +1028,91 @@ def test_connectivity_rows_name_the_fragments_by_identity():
                 assert len(row['unrecognised_fragments']) == 1, row
             if row['reason'] == panels.DISCONNECTION_MULTI:
                 assert len(row['unrecognised_fragments']) >= 2, row
+
+
+# --------------------------------------------------------------------------- #
+# Artifact key sets. CONNECTIVITY.json went stale with nobody noticing, because
+# the only consumer reads a narrow slice and could not miss what it never reads.
+# --------------------------------------------------------------------------- #
+
+def test_connectivity_artifact_carries_every_key_its_consumer_may_read():
+    """CONSUMER: the training owner, via derive_connectivity_exclusions.
+
+    They read `pair_uid` and `reason` today. The fragment lists were added so a label
+    could be AUDITED rather than trusted -- and shipped in the code while the artifact
+    stayed stale, which nothing caught, because a consumer cannot miss a field it does not
+    read. Whoever widens what they read should widen this assertion; that is why the
+    consumer is named here rather than in a commit message.
+    """
+    c = _artifact('CONNECTIVITY.json')
+    required = {'pair_uid', 'paper_id', 'engine', 'reason',
+                'counterion_fragments', 'unrecognised_fragments'}
+    for key in ('excluded_pair_uids_product_disconnected',
+                'flagged_pair_uids_parent_disconnected'):
+        assert c[key], key
+        for row in c[key]:
+            missing = required - set(row)
+            assert not missing, '%s row missing %s' % (key, sorted(missing))
+    # the rename must not strand a consumer reading the old spelling
+    assert c['reason_vocabulary_migration']['salt_or_counterion'] == \
+        panels.DISCONNECTION_SALT
+    for side in ('parent', 'product'):
+        assert c[side]['formulation_artifact'] == c[side]['salt_or_counterion']
+
+
+def test_the_inputs_projection_carries_no_gold():
+    """DEV_QUERIES.json carries gold by design, so the model's input is a projection."""
+    dev = _artifact('DEV_QUERIES.json')
+    pr = panels.dev_query_inputs(dev)
+    gold = {k for q in dev['queries'] for k in q
+            if k not in panels.RENDERABLE_QUERY_FIELDS + panels.QUERY_JOIN_KEYS}
+    assert gold, 'the source must actually carry gold, or this proves nothing'
+    payload = json.dumps(pr['queries'])
+    for k in gold:
+        assert '"%s"' % k not in payload, k
+    assert pr['n_queries'] == len(dev['queries'])
+    for q in pr['queries']:
+        assert set(q) == {'join_keys', 'inputs'}
+        assert set(q['inputs']) == set(panels.RENDERABLE_QUERY_FIELDS)
+
+
+def test_a_join_key_is_structurally_unreachable_by_the_renderer():
+    """paper_id is the highest-value memorisation handle in this corpus.
+
+    Our own R-arm measurement put 85.4% of an apparent specificity gap down to paper
+    identification, so this is separation by structure, not by convention -- a renderer
+    reading `inputs` cannot reach `paper_id` even by mistake.
+    """
+    pr = panels.dev_query_inputs(_artifact('DEV_QUERIES.json'))
+    for q in pr['queries']:
+        for k in panels.QUERY_JOIN_KEYS:
+            assert k not in q['inputs']
+        assert 'paper_id' in q['join_keys']
+        body = ' '.join(str(v) for v in q['inputs'].values())
+        assert q['join_keys']['paper_id'] not in body
+        assert q['join_keys']['query_id'] not in body
+
+
+def test_the_projection_detects_a_stale_source():
+    """A derived artifact that goes stale when its source is republished is today's
+    defect twice over -- once caught by a KeyError, once caught by nobody."""
+    dev = _artifact('DEV_QUERIES.json')
+    a = panels.dev_query_inputs(dev)
+    assert a['source_sha256'] == panels.dev_query_inputs(dev)['source_sha256']
+    moved = json.loads(json.dumps(dev))
+    moved['queries'][0]['objective'] = 'changed'
+    assert panels.dev_query_inputs(moved)['source_sha256'] != a['source_sha256']
+
+
+def test_one_vocabulary_not_two():
+    """Two lists make 'checkable against an external reference' ambiguous about which
+    list the reference checks. The six species this panel contributed were load-bearing:
+    without tartrate the cascade picked tartaric acid as the molecule on a tartrate salt.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    for smi in panels.CORPUS_DERIVED_SPECIES:
+        assert _is_formulation_fragment(Chem.MolFromSmiles(smi)), smi
+    # stereo-blind: the corpus writes tartaric acid with stereocentres
+    assert panels.classify_disconnection(
+        'O=C(O)[C@H](O)[C@@H](O)C(=O)O.CCOc1ccccc1') == panels.DISCONNECTION_SALT

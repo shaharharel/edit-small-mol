@@ -1157,77 +1157,93 @@ def overfit_records(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, st
 #: a published SALT form (the molecule plus a counterion -- correct extraction of a
 #: correct paper) or MULTIPLE SUBSTANTIVE FRAGMENTS (very likely an extraction defect).
 #: Whichever is larger would hide behind the other if they shared a counter.
-DISCONNECTION_SALT = 'salt_or_counterion'
+DISCONNECTION_SALT = 'formulation_artifact'
 
-#: THE CRITERION, stated so it can be applied independently and shown wrong.
+#: THE CRITERION, in its PROVENANCE form -- superseding the vocabulary-membership
+#: wording, because that wording described an implementation and this describes the thing
+#: being decided:
 #:
-#: A minor fragment is ``salt_or_counterion`` **iff it is a species that occurs as a
-#: pharmaceutical counterion or crystallisation solvent** -- membership in a vocabulary
-#: that is checkable against an external reference (the Handbook of Pharmaceutical Salts,
-#: or any approved-counterion list), not a property computed from the record.
+#:   A disconnected record is a FORMULATION ARTIFACT if every fragment but one comes from
+#:   how the compound was salted, solvated or co-crystallised. It is an EXTRACTION OR
+#:   ENCODING ERROR if two or more fragments are substantive species.
 #:
-#: WHAT THIS CRITERION DELIBERATELY DOES NOT DECIDE: whether the record is a *salt* (an
-#: ion pair) or a *co-crystal/solvate* (a neutral co-former). The inference owner is right
-#: that those are distinguished by the charge state of the partner, and right that neither
-#: classifier inspects it. **This corpus does not record it.** Measured over every
-#: disconnected record in the matched core, 336 minor fragments:
+#: WHY THE EARLIER WORDING WAS REPLACED: it said "a species that occurs as a pharmaceutical
+#: counterion", and the list behind it was built by enumerating the fragments this panel
+#: happened to contain. That makes a fragment a counterion BECAUSE IT RECURS, so the error
+#: category could only ever hold rare fragments whatever their chemistry, and the 8 -> 0
+#: was partly guaranteed by the construction rather than demonstrated by it. The provenance
+#: form does not depend on counting, and all three calls survive it:
+#:
+#:   formate solvate                      -> formulation   (how it was crystallised)
+#:   doc_46215 racemate as two enantiomers -> encoding error (one substance, written as two)
+#:   doc_17142 appended benzamidine        -> extraction error (a fragment that is not there)
+#:
+#: WHY THE NAMES CHANGED WITH IT: ``salt_or_counterion`` and
+#: ``multiple_substantive_fragments`` describe the SHAPE of the SMILES, while the criterion
+#: is about where the extra fragment came from. ``doc_46215`` is the case that separates
+#: them -- a racemate is two substantive fragments, and it is an encoding error, not a
+#: failed extraction. See REASON_VOCABULARY_MIGRATION for the old spellings.
+#:
+#: WHAT THIS CRITERION STILL DOES NOT DECIDE: whether a formulation record is a *salt* (an
+#: ion pair) or a *co-crystal/solvate* (a neutral co-former). That depends on the partner's
+#: charge state. **This corpus does not record it.** Measured over every disconnected
+#: record in the matched core, 336 minor fragments:
 #:
 #:     written as an ION      31   ([I-] 24, [Na+] 4, ...)
 #:     written NEUTRAL       305   (Cl 190, TFA 26, Br 20, O=CO 13, mesylic 10, ...)
 #:
 #: All 190 hydrochlorides are written ``.Cl`` -- neutral -- and nobody disputes that a
-#: hydrochloride is a counterion. Formic acid is written ``.O=CO``, by *the same
-#: convention*. So a charge-based criterion would put HCl and formate in the same class,
-#: and the class it would put them in is "neutral". Charge state as recorded therefore
-#: carries no information about the salt/co-crystal boundary, and that boundary is **not
-#: recoverable from these records**.
-#:
-#: WHY THE UNRESOLVED AXIS DOES NOT BLOCK THE DECISION: the category exists to separate
-#: "this fragment is here because of how the compound was isolated" from "this fragment is
-#: here because the extraction is wrong" -- correct extraction versus defect. Salt-versus-
-#: co-crystal is ORTHOGONAL to that. Formate is a pharmaceutical counterion or a
-#: crystallisation co-former; under either reading its presence is explained by isolation
-#: and not by an extraction error, so either reading yields the same label here. The two
-#: of us can continue to disagree about the chemistry without disagreeing about the
-#: classification, which is why this is published as a criterion rather than as my list.
+#: hydrochloride is a counterion. Formic acid is written ``.O=CO`` by *the same
+#: convention*, so a charge-based criterion would class HCl and formate together and class
+#: both as neutral. Two implementations ruled this out by measurement independently.
+#: Crucially the unresolved axis is ORTHOGONAL to the one above: formate is a counterion or
+#: a co-former, and under either reading it is formulation rather than error.
 COUNTERION_CRITERION = (
-    'a minor fragment is a counterion/solvate iff it is a species that occurs as a '
-    'pharmaceutical counterion or crystallisation solvent (vocabulary membership, '
-    'checkable against an external reference); this does NOT decide salt vs co-crystal, '
-    'which depends on charge state that this corpus does not record -- 305 of 336 minor '
-    'fragments are written neutral, including all 190 hydrochlorides'
+    'a disconnected record is a FORMULATION ARTIFACT if every fragment but one comes from '
+    'how the compound was salted, solvated or co-crystallised, and an EXTRACTION OR '
+    'ENCODING ERROR if two or more fragments are substantive species; this does NOT decide '
+    'salt vs co-crystal, which depends on charge state that this corpus does not record '
+    '-- 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides'
 )
-DISCONNECTION_MULTI = 'multiple_substantive_fragments'
+
+DISCONNECTION_MULTI = 'extraction_or_encoding_error'
 
 
-#: Counterions and solvates RDKit's DEFAULT SaltRemover list does not contain, derived by
-#: enumerating every minor fragment actually present in the matched-core panel rather than
-#: guessed. RDKit ships 15 salt definitions; this corpus's disconnected records use at
-#: least these as well, with their observed counts:
-#:   O=CO formic acid 13 · O=C(O)[C@H](O)[C@@H](O)C(=O)O tartaric 11 · CS(=O)(=O)O
-#:   mesylate 10 · O=C(O)C(=O)O oxalic 6 · CC(=O)O acetic 6 · O=C(O)/C=C/C(=O)O fumaric 3
-#:   · O=C(O)C(O)C(O)C(=O)O tartaric (no stereo) 2 · O=S(O)O sulfurous 2 · CCOC(C)=O ethyl
-#:   acetate (solvate) 2 · O=C(O)/C=C\\C(=O)O maleic 2 · NS(=O)(=O)O sulfamic 1
+#: The old spellings, kept because a consumer reads ``reason`` and a silent rename is a
+#: broken consumer. Published in the artifact so the mapping is not folklore.
+REASON_VOCABULARY_MIGRATION = {
+    'salt_or_counterion': DISCONNECTION_SALT,
+    'multiple_substantive_fragments': DISCONNECTION_MULTI,
+}
+
+
+#: THE CORPUS SPECIES THIS PANEL CONTRIBUTED, kept as provenance only -- the live
+#: vocabulary is the evaluator's, imported below. Enumerating these from the matched core
+#: found six species the evaluator lacked (tartrate, tosylate, fumarate, sulfamate,
+#: sulfurous acid, ethyl acetate), and they were load-bearing: without tartrate the
+#: cascade picked tartaric acid as the molecule on a tartrate salt.
 #:
-#: WHY THIS LIST EXISTS, recorded because the first version of this classifier was wrong:
-#: without it, all 13 formic-acid solvates were classified
-#: ``multiple_substantive_fragments`` -- i.e. reported as LIKELY EXTRACTION DEFECTS. Eight
-#: of them sat in the dev-query exclusions and would have sent someone to audit eight
-#: records that are correct extractions of correctly-reported formate salts. The category
-#: was only ever as good as the salt list behind it, and a short list does not fail
-#: loudly, it fails by calling ordinary chemistry a defect.
-EXTRA_COUNTERIONS = frozenset({
-    'O=CO',                                 # formic acid / formate
-    'O=C(O)[C@H](O)[C@@H](O)C(=O)O',        # L-tartaric
-    'O=C(O)C(O)C(O)C(=O)O',                 # tartaric, stereo unspecified
-    'CS(=O)(=O)O',                          # methanesulfonic / mesylate
-    'O=C(O)C(=O)O',                         # oxalic
-    'CC(=O)O',                              # acetic
-    'O=C(O)/C=C/C(=O)O',                    # fumaric
-    'O=C(O)/C=C\\C(=O)O',                   # maleic
-    'O=S(O)O',                              # sulfurous
-    'NS(=O)(=O)O',                          # sulfamic
-    'CCOC(C)=O',                            # ethyl acetate (solvate)
+#: WHY THIS IS NO LONGER THE LOOKUP, recorded because the construction was criticised and
+#: the criticism was right: enumerating "the minor fragments actually present in the panel"
+#: makes a fragment a counterion BECAUSE IT RECURS, so the defect category could only ever
+#: hold RARE fragments whatever their chemistry. The 8 -> 0 was therefore partly guaranteed
+#: by the construction rather than demonstrated by it: a genuinely substantive co-former
+#: appearing 13 times would have crossed into the salt bucket on exactly the evidence that
+#: moved formate. Frequency is a decent proxy -- there are only ~20 pharmaceutically common
+#: counterions -- but a proxy that coincides with the truth is still a proxy, which is the
+#: thing I said about someone else's ``count > 0`` guard before it was true of my own fix.
+CORPUS_DERIVED_SPECIES = frozenset({
+    'O=CO',                                 # formic acid / formate      (13)
+    'O=C(O)[C@H](O)[C@@H](O)C(=O)O',        # L-tartaric                 (11)
+    'O=C(O)C(O)C(O)C(=O)O',                 # tartaric, stereo unspecified (2)
+    'CS(=O)(=O)O',                          # methanesulfonic / mesylate (10)
+    'O=C(O)C(=O)O',                         # oxalic                      (6)
+    'CC(=O)O',                              # acetic                      (6)
+    'O=C(O)/C=C/C(=O)O',                    # fumaric                     (3)
+    'O=C(O)/C=C\\C(=O)O',                   # maleic                      (2)
+    'O=S(O)O',                              # sulfurous                   (2)
+    'NS(=O)(=O)O',                          # sulfamic                    (1)
+    'CCOC(C)=O',                            # ethyl acetate (solvate)     (2)
     'O=S(=O)(O)O',                          # sulfuric
     'OC(=O)CC(O)(CC(=O)O)C(=O)O',           # citric
     'O=S(=O)(O)c1ccc(C)cc1',                # tosylate
@@ -1240,17 +1256,26 @@ def _salt_remover():
 
 
 def _is_recognised_counterion(frag_smiles: str, remover=None) -> bool:
-    """Is this fragment, ON ITS OWN, a recognised counterion or solvate?
+    """Is this fragment, ON ITS OWN, a formulation species?
 
-    Identity, never size. Tested per fragment so the answer cannot depend on what it
-    happens to sit beside.
+    Identity, never size, and tested per fragment so the answer cannot depend on what it
+    happens to sit beside. **The vocabulary is the evaluator's single copy**, imported
+    rather than mirrored: with two lists, "checkable against an external reference" is
+    ambiguous about which list the reference is meant to check. Its membership is
+    stereo-blind, which was not a refinement but a live defect -- this panel writes
+    tartaric acid with stereocentres and a flat entry never matched it.
+
+    An unmatched vocabulary entry **fails OPEN into whatever the lookup falls back on**, so
+    a short list is silent: a lookup that falls back on a miss cannot report that it
+    missed. That is why the RDKit fallback below is a *supplement* and not the rule.
     """
     from rdkit import Chem
-    if frag_smiles in EXTRA_COUNTERIONS:
-        return True
+    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
     m = Chem.MolFromSmiles(frag_smiles)
     if m is None:
         return False
+    if _is_formulation_fragment(m):
+        return True
     try:
         stripped = (remover or _salt_remover()).StripMol(m)
     except Exception:
@@ -1368,6 +1393,71 @@ def reference_eligibility(products: Sequence[str], remover=None) -> dict:
     }
 
 
+#: Fields the prompt renderer MAY render. A closed set defined by PURPOSE -- what the model
+#: legitimately sees -- not an open set of names someone remembered to forbid. That
+#: inversion is the day's recurring lesson: an enumerated blocklist of observed bad cases
+#: stood in for a criterion three times today (a counterion list built from fragments we
+#: happened to see, a 6-heavy-atom cutoff, and a gold-field blocklist that spelled
+#: ``reference_product`` singular while the artifact writes ``reference_products`` and so
+#: accepted a scoring record). A whitelist cannot fail that way: a field is present because
+#: it is a known input, not absent because someone remembered it.
+RENDERABLE_QUERY_FIELDS = ('parent_smiles', 'objective')
+
+#: Join keys. Carried so a result can be matched back to the panel, and **structurally
+#: separated from the renderable fields so the renderer cannot reach them**.
+#:
+#: ``paper_id`` is the reason this separation is structural rather than conventional. Our
+#: own R-arm work measured that longer training buys PAPER IDENTIFICATION rather than
+#: specificity, and that 85.4% of an apparent specificity gap was paper identification. A
+#: paper_id reaching a prompt is the single highest-value memorisation handle in this
+#: corpus.
+QUERY_JOIN_KEYS = ('query_id', 'paper_id')
+
+
+def dev_query_inputs(dev: dict) -> dict:
+    """The inputs-only projection of DEV_QUERIES.json, derived and hash-stamped.
+
+    ``DEV_QUERIES.json`` carries gold by design and must never be the model's input, so a
+    separate artifact is needed -- but a hand-written one is not the panel. This is
+    generated from the panel by the same code that writes it, and stamped with the panel's
+    hash so staleness is detectable rather than silent. Two artifacts went stale today;
+    this is the most stale-prone kind there is, because republication of its source is
+    routine.
+
+    ``parent_is_disconnected`` and ``engine`` are deliberately absent: the first is
+    derivable from ``parent_smiles`` so excluding it loses nothing and avoids inviting a
+    renderer to condition on it, and the second would label which records are hand-written.
+    """
+    src = json.dumps(dev, sort_keys=True).encode()
+    queries = []
+    for q in dev['queries']:
+        queries.append({
+            'join_keys': {k: q.get(k) for k in QUERY_JOIN_KEYS},
+            'inputs': {k: q.get(k) for k in RENDERABLE_QUERY_FIELDS},
+        })
+    return {
+        'queries': queries,
+        'n_queries': len(queries),
+        'renderable_fields': list(RENDERABLE_QUERY_FIELDS),
+        'join_key_fields': list(QUERY_JOIN_KEYS),
+        'derived_from': 'DEV_QUERIES.json',
+        'source_sha256': hashlib.sha256(src).hexdigest(),
+        'contract': {
+            'renderable': ('only the fields under "inputs" may reach a prompt'),
+            'join_keys_are_not_inputs': (
+                'the fields under "join_keys" exist to match a result back to the panel '
+                'and MUST NOT be rendered; paper_id especially, because our own R-arm '
+                'measurement showed 85.4%% of an apparent specificity gap was paper '
+                'identification'),
+            'excluded_on_purpose': {
+                'parent_is_disconnected': 'derivable from parent_smiles',
+                'engine': 'provenance; would label the hand-written records',
+                'gold': 'every reference_* field, plus pair_uids and episode_uids',
+            },
+        },
+    }
+
+
 def connectivity_report(ann: pd.DataFrame, rows: Sequence[int]) -> dict:
     """The same connectivity policy, applied to the matched TRAINING comparison.
 
@@ -1427,11 +1517,14 @@ def connectivity_report(ann: pd.DataFrame, rows: Sequence[int]) -> dict:
             'ok': int(t['ok']),
             'salt_or_counterion': int(t[DISCONNECTION_SALT]),
             'multiple_substantive_fragments': int(t[DISCONNECTION_MULTI]),
+            'formulation_artifact': int(t[DISCONNECTION_SALT]),
+            'extraction_or_encoding_error': int(t[DISCONNECTION_MULTI]),
             'unparseable': int(t['unparseable'] + t['empty']),
             'connected_rate': (None if n == 0 else round(t['ok'] / n, 4)),
         }
     out['excluded_pair_uids_product_disconnected'] = bad_product_pairs
     out['flagged_pair_uids_parent_disconnected'] = bad_parent_pairs
+    out['reason_vocabulary_migration'] = dict(REASON_VOCABULARY_MIGRATION)
     out['policy'] = {
         'exclude_on': 'product (the supervision target)',
         'flag_only': 'parent (an input the model is handed, not something it emits)',
@@ -1486,11 +1579,16 @@ def _multi_fragment_positive_control() -> dict:
             'this pool PARTLY BECAUSE OF THIS CALL, which a reader cannot see from the '
             'number alone.'),
         'detector_fires_on_real_data': (
-            'This control proves the detector RUNS when the count is zero. That it FIRES '
-            'on real corpus data is a separate claim, established elsewhere: the matched '
-            'core carries genuine two-piece records -- doc_46215 x3, a racemate written '
-            'as two enantiomer fragments, and doc_17142 x1, the benzamidine the edit '
-            'removed concatenated onto the product. Neither claim establishes the other.'),
+            'This control proves the detector RUNS when the count is zero. It fires on '
+            'PROBES, not on data, and that distinction is load-bearing: a zero complement '
+            'must NOT be read as "no errors exist in the corpus". The real-data evidence '
+            'is this panel\'s own 4 records -- doc_46215 x3, a racemate written as two '
+            'enantiomer fragments, and doc_17142 x1, the benzamidine the edit removed '
+            'concatenated onto the product. A previously cited second source (28 '
+            'multi-fragment defects reported by the training owner) IS RETRACTED: their '
+            'cutoff was "second-largest fragment <= 6 heavy atoms", so a 7-heavy-atom '
+            'counterion beside a 43-atom drug read as an error; corrected to 114/1. It '
+            'was never the independent confirmation it was offered as.'),
         'why': ('a zero multiple_substantive_fragments count is only meaningful if the '
                 'detector can fire at all; this shows it separates a genuine two-piece '
                 'record from a salt, including the formate case that an earlier version '
@@ -1604,8 +1702,13 @@ def dev_queries(ann: pd.DataFrame, mask: pd.Series, assignment: Dict[str, str], 
                        'n_papers_excluded_as_unscorable': len(unscorable),
                        'papers_excluded_as_unscorable': [u['paper_id']
                                                          for u in unscorable],
+                       # Old key spellings retained: a consumer's test asserts them, and
+                       # a silent rename is a broken consumer.
                        'excluded_references_salt_or_counterion': n_salt,
                        'excluded_references_multiple_substantive_fragments': n_multi,
+                       'excluded_references_formulation_artifact': n_salt,
+                       'excluded_references_extraction_or_encoding_error': n_multi,
+                       'reason_vocabulary_migration': dict(REASON_VOCABULARY_MIGRATION),
                        'salt_vs_defect_note': (
                            'reported separately and never pooled: a published salt form '
                            'is a correct extraction of a correct paper, multiple '

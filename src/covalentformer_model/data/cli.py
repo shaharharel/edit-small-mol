@@ -16,6 +16,7 @@ Artifacts, one canonical path each:
     MATCHED_CORE.json        the identical X/G/H/S/Y subset for M1/M2/M3 + dev examples
     OVERFIT_RECORDS.json     8-16 short unambiguous training-only records
     DEV_QUERIES.json         8-16 exact matched dev queries with reference sets
+    DEV_QUERY_INPUTS.json    inputs-only projection of the above, hash-stamped
     FANOUT.json              the pre-training one-to-many report
     INSPECTION_SAMPLE.json   the 12 records read by hand
     PANEL_MANIFEST.json      the index: inputs, hashes, counts, every artifact
@@ -156,6 +157,8 @@ def main(argv=None) -> int:
     })
     w('OVERFIT_RECORDS.json', {'report': ofit['report'], 'records': dump_rows(ofit['rows'])})
     w('DEV_QUERIES.json', dq)
+    # inputs-only projection: DEV_QUERIES.json carries gold and cannot be the input
+    w('DEV_QUERY_INPUTS.json', panels.dev_query_inputs(dq))
     print('   dev-query eligibility: %d scorable, %d papers dropped as unscorable %s'
           % (dq['report']['n'], dq['report']['n_papers_excluded_as_unscorable'],
              dq['report']['papers_excluded_as_unscorable']))

@@ -1022,12 +1022,14 @@
   ],
   "report": {
     "desalting": "NOT performed -- out of scope, and a contract change",
+    "excluded_references_extraction_or_encoding_error": 0,
+    "excluded_references_formulation_artifact": 26,
     "excluded_references_multiple_substantive_fragments": 0,
     "excluded_references_salt_or_counterion": 26,
     "multi_fragment_detector_positive_control": {
       "contested": "The formate call moved 8 references from multiple_substantive_fragments to salt_or_counterion. The inference owner's independent classifier read it the other way. Recorded because the complement of the salt count is zero on this pool PARTLY BECAUSE OF THIS CALL, which a reader cannot see from the number alone.",
-      "criterion": "a minor fragment is a counterion/solvate iff it is a species that occurs as a pharmaceutical counterion or crystallisation solvent (vocabulary membership, checkable against an external reference); this does NOT decide salt vs co-crystal, which depends on charge state that this corpus does not record -- 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides",
-      "detector_fires_on_real_data": "This control proves the detector RUNS when the count is zero. That it FIRES on real corpus data is a separate claim, established elsewhere: the matched core carries genuine two-piece records -- doc_46215 x3, a racemate written as two enantiomer fragments, and doc_17142 x1, the benzamidine the edit removed concatenated onto the product. Neither claim establishes the other.",
+      "criterion": "a disconnected record is a FORMULATION ARTIFACT if every fragment but one comes from how the compound was salted, solvated or co-crystallised, and an EXTRACTION OR ENCODING ERROR if two or more fragments are substantive species; this does NOT decide salt vs co-crystal, which depends on charge state that this corpus does not record -- 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides",
+      "detector_fires_on_real_data": "This control proves the detector RUNS when the count is zero. It fires on PROBES, not on data, and that distinction is load-bearing: a zero complement must NOT be read as \"no errors exist in the corpus\". The real-data evidence is this panel's own 4 records -- doc_46215 x3, a racemate written as two enantiomer fragments, and doc_17142 x1, the benzamidine the edit removed concatenated onto the product. A previously cited second source (28 multi-fragment defects reported by the training owner) IS RETRACTED: their cutoff was \"second-largest fragment <= 6 heavy atoms\", so a 7-heavy-atom counterion beside a 43-atom drug read as an error; corrected to 114/1. It was never the independent confirmation it was offered as.",
       "detector_verified": true,
       "probes": {
         "connected_molecule": {
@@ -1037,23 +1039,23 @@
         },
         "enantiomer_pair_as_two_fragments": {
           "agrees": true,
-          "expected": "multiple_substantive_fragments",
-          "got": "multiple_substantive_fragments"
+          "expected": "extraction_or_encoding_error",
+          "got": "extraction_or_encoding_error"
         },
         "formate_solvate": {
           "agrees": true,
-          "expected": "salt_or_counterion",
-          "got": "salt_or_counterion"
+          "expected": "formulation_artifact",
+          "got": "formulation_artifact"
         },
         "hydrochloride_salt": {
           "agrees": true,
-          "expected": "salt_or_counterion",
-          "got": "salt_or_counterion"
+          "expected": "formulation_artifact",
+          "got": "formulation_artifact"
         },
         "two_substantive_rings": {
           "agrees": true,
-          "expected": "multiple_substantive_fragments",
-          "got": "multiple_substantive_fragments"
+          "expected": "extraction_or_encoding_error",
+          "got": "extraction_or_encoding_error"
         }
       },
       "what_the_criterion_does_not_decide": "salt vs co-crystal. That depends on the partner's charge state, which this corpus does not record: 305 of 336 minor fragments are written neutral, including all 190 hydrochlorides, so a charge-based rule would class HCl and formate together and class both as neutral. The axis is orthogonal to the one this category decides -- correct extraction vs defect -- so both readings of formate give the same label.",
@@ -1074,6 +1076,10 @@
     ],
     "partition": "validation (provisional)",
     "queries_with_a_disconnected_parent": 1,
+    "reason_vocabulary_migration": {
+      "multiple_substantive_fragments": "extraction_or_encoding_error",
+      "salt_or_counterion": "formulation_artifact"
+    },
     "salt_vs_defect_note": "reported separately and never pooled: a published salt form is a correct extraction of a correct paper, multiple substantive fragments is very likely an extraction defect, and pooling them would hide whichever is larger",
     "total_recoverable_references": 99,
     "total_references": 99
@@ -1090,7 +1096,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CN(C/C=C/c1ccc(C(F)(F)F)cc1)Cc1ccc2c(c1)OCCC2.Cl",
           "unrecognised_fragments": [
             "CN(C/C=C/c1ccc(C(F)(F)F)cc1)Cc1ccc2c(c1)OCCC2"
@@ -1117,7 +1123,7 @@
             "[I-]"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]",
           "unrecognised_fragments": [
             "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21"
@@ -1131,7 +1137,7 @@
             "[I-]"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21.[I-]",
           "unrecognised_fragments": [
             "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21"
@@ -1145,7 +1151,7 @@
             "[I-]"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21.[I-]",
           "unrecognised_fragments": [
             "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21"
@@ -1172,7 +1178,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.Nc1nc(-c2ccc(Br)cc2)nc2ccccc12",
           "unrecognised_fragments": [
             "Nc1nc(-c2ccc(Br)cc2)nc2ccccc12"
@@ -1199,7 +1205,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2",
           "unrecognised_fragments": [
             "N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
@@ -1213,7 +1219,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2",
           "unrecognised_fragments": [
             "N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
@@ -1240,7 +1246,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl",
           "unrecognised_fragments": [
             "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1"
@@ -1254,7 +1260,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
           "unrecognised_fragments": [
             "O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
@@ -1268,7 +1274,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.O=C(c1ccccc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
           "unrecognised_fragments": [
             "O=C(c1ccccc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
@@ -1282,7 +1288,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CS(=O)(=O)c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO",
           "unrecognised_fragments": [
             "CS(=O)(=O)c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
@@ -1296,7 +1302,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4)CC3=O)cc2)CC1.Cl",
           "unrecognised_fragments": [
             "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4)CC3=O)cc2)CC1"
@@ -1310,7 +1316,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cl.O=C(c1ccc(F)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1",
           "unrecognised_fragments": [
             "O=C(c1ccc(F)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
@@ -1324,7 +1330,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1.O=CO",
           "unrecognised_fragments": [
             "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(C#N)cc4)CC3=O)cc2)CC1"
@@ -1338,7 +1344,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "N#Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.O=CO",
           "unrecognised_fragments": [
             "N#Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
@@ -1352,7 +1358,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4F)CC3=O)cc2)CC1.O=CO",
           "unrecognised_fragments": [
             "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(F)cc4F)CC3=O)cc2)CC1"
@@ -1366,7 +1372,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "O=C(c1ccc(F)cc1F)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO",
           "unrecognised_fragments": [
             "O=C(c1ccc(F)cc1F)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
@@ -1380,7 +1386,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4cc(F)cc(F)c4)CC3=O)cc2)CC1.O=CO",
           "unrecognised_fragments": [
             "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4cc(F)cc(F)c4)CC3=O)cc2)CC1"
@@ -1394,7 +1400,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "O=C(c1cc(F)cc(F)c1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1.O=CO",
           "unrecognised_fragments": [
             "O=C(c1cc(F)cc(F)c1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
@@ -1408,7 +1414,7 @@
             "Cl"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1.Cl",
           "unrecognised_fragments": [
             "Cc1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1"
@@ -1422,7 +1428,7 @@
             "O=CO"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "O=C(c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1)N1CCC1.O=CO",
           "unrecognised_fragments": [
             "O=C(c1ccc(C(=O)N2CCN(c3ccc(OC4CCN(C5CCC5)CC4)cc3)C(=O)C2)cc1)N1CCC1"
@@ -1449,7 +1455,7 @@
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
           "unrecognised_fragments": [
             "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2)[C@@H]1C(=O)O"
@@ -1463,7 +1469,7 @@
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CCCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F",
           "unrecognised_fragments": [
             "CCCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O"
@@ -1477,7 +1483,7 @@
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "CCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O.O=C(O)C(F)(F)F",
           "unrecognised_fragments": [
             "CCC[C@@H]1C[C@H]2CC1[C@](N)(C(=O)O)[C@H]2C(=O)O"
@@ -1491,7 +1497,7 @@
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccc(Cl)cc2)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
           "unrecognised_fragments": [
             "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccc(Cl)cc2)[C@@H]1C(=O)O"
@@ -1505,7 +1511,7 @@
             "O=C(O)C(F)(F)F"
           ],
           "n_fragments": 2,
-          "reason": "salt_or_counterion",
+          "reason": "formulation_artifact",
           "smiles": "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2O)[C@@H]1C(=O)O.O=C(O)C(F)(F)F",
           "unrecognised_fragments": [
             "N[C@]1(C(=O)O)C2C[C@H](C[C@H]2CCc2ccccc2O)[C@@H]1C(=O)O"
