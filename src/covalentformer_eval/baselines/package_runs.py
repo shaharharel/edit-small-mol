@@ -1173,6 +1173,38 @@ def _blockers_md() -> str:
          "cost of the untracked generator, stated here rather than engineered into a pass. "
          "Streams produced after the field exists carry it; these two cannot.",
          "",
+         "## Slot reconciliation is permanently SKIPPED on these four streams", "",
+         "`packaging/verify_package.py`'s `slots` check reports **SKIPPED** for every stream in "
+         "this archive, because our prediction rows carry no `attempts_scheduled` field. Slot "
+         "reconciliation -- the check that every scheduled attempt is accounted for -- **has "
+         "never run on a baseline stream.** That is stated here because the skip itself was "
+         "always visible and nobody, across several readings of that output, asked what it was "
+         "skipping. **A skip with its reason attached is the honest form and is still invisible "
+         "if no one reads the reason.**",
+         "",
+         "The defect it would catch is a stream with missing or extra attempts per query -- a "
+         "partial run reporting the same Hit@k as a complete one.",
+         "",
+         "**That defect is covered, by a different check.** `*:coverage` in this package measures "
+         "attempts per query from the rows and reports whether the distribution is uniform; it "
+         "reaches all four streams and measures every one complete at 48 queries x 50 attempts. "
+         "Measured per query and not from the row total, because 50 attempts on one query and "
+         "none on another sums to the same total as uniform coverage.",
+         "",
+         "So the honest statement is narrow: **two checks were meant to cover one defect; one "
+         "was skipped for a missing field and the other did not exist. Now one is skipped and "
+         "the other does.** The four streams here stay skipped permanently -- the field cannot "
+         "be added without re-scoring, and reconstructing it at scoring time would record our "
+         "inference rather than the scheduler's accounting.",
+         "",
+         "**The next stream carries the field, not this one.** Adding it to a run already in "
+         "flight would give some rows the field and not others, and a per-query `max` over a "
+         "mixed stream reports the slots as reconciled when they are 60% reconciled -- **worse "
+         "than uniformly absent, because a uniform skip tells the truth.** When the field does "
+         "land it must come from the scheduler's own accounting and not be copied from the "
+         "manifest: a producer restating its own construction is not a second statement, and "
+         "two independent statements are the only reason a disagreement can exist to be caught.",
+         "",
          "**Still not covered:** anything a check cannot see. The `also_present` checks in this "
          "package do not verify that the two streams' rows actually DIFFER, so a duplicate copy "
          "would pass, and they do not check that an `also_present` report belongs to the stream "
