@@ -1281,3 +1281,34 @@ would have recorded `paper_id: null` for every E1Dev row and a downstream reader
 seen **a field that is present and empty**, not a field that was deliberately withheld.
 **An absence with no note is indistinguishable from an omission** — the same shape as the
 defaulted return, one artifact further downstream.
+
+### My own workaround became the hazard, so it is deleted rather than deprecated
+
+The inference owner taught `load_queries` the nested shape. Verified:
+
+```
+load_queries('data/e1dev_panel/supplied/E1Dev_inputs.json')  ->  n=46, paper_id {None}
+gold smuggled inside `inputs`                                ->  REFUSED (InferenceError)
+paper_id PLANTED in `join_keys`                              ->  Query.paper_id is None
+```
+
+That makes `cli.e1dev_to_jsonl` **not merely redundant but harmful**: it lifted `join_keys`
+into the row, which is **exactly the flattening that moved the paper_id guarantee from
+structural to behavioural** — the thing I had argued against an hour earlier and then
+reimplemented myself as a workaround. Keeping it as dead code would leave a path that
+silently undoes the fix the moment someone reaches for it, so it is **deleted**, with a
+comment where it stood saying why.
+
+Worth stating plainly: **I wrote the regression I had just finished arguing against.** The
+workaround was correct against the loader as it stood and became wrong when the loader
+improved, which is the ordinary way a local fix turns into a trap — it does not announce
+the moment it stops being needed.
+
+The guarantee is now structural again and pinned by a test that **plants** a `paper_id` in
+`join_keys` and asserts it does not arrive. The render-and-grep pin stays; three pins from
+three sides is what makes a guarantee safe to stop thinking about.
+
+**One gap, low severity, recorded not fixed:** `join_keys` is an unvalidated compartment.
+Gold placed there is **accepted and discarded** rather than refused — nothing reaches the
+Query or the prompt, so the safety property holds, but a producer who put a reference there
+expecting a refusal would get silence instead. Not worth a guard, worth knowing.

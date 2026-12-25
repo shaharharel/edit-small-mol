@@ -37,14 +37,13 @@ CKPT=${CKPT:-/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B}
 # E1Dev, the primary objective-conditioned panel. 46 queries x 50 = 2,300 slots per arm.
 # The 16-query mode B panel is plumbing only under the new order.
 #
-# The supplied artifact is a JSON ARRAY of nested {inputs, join_keys} records.
-# inference.load_queries reads LINE-DELIMITED json, so it fails on this file twice over --
-# not JSONL, and nested. cli.e1dev_to_jsonl reshapes it and then FEEDS load_queries rather
-# than bypassing it: their input-only guard is the valuable part (a field is allowed
-# because it is a KNOWN INPUT, not refused because someone enumerated its name), and
-# constructing Query objects ourselves would silently discard that check.
-SUPPLIED=${SUPPLIED:-$PANELS/e1dev/E1Dev_inputs.json}
-QUERIES=${QUERIES:-/mnt/bescratch/covf_v93_runs/e1dev_inputs.jsonl}
+# Loaded NATIVELY. load_queries now reads the supplied nested {inputs, join_keys} array,
+# so there is no reshaping step and join_keys never becomes a Query field. That is the
+# structural form of the paper-identity guarantee: measured, a paper_id planted in
+# join_keys yields Query.paper_id is None, so a reader cannot descend into what is not
+# there. An earlier local flattener did the job and is deliberately gone -- it lifted
+# join_keys into the row, which is the very flattening this replaces.
+QUERIES=${QUERIES:-$PANELS/e1dev/E1Dev_inputs.json}
 N=${N:-50}
 
 require_disk 20
@@ -54,16 +53,11 @@ require_file "$QUERIES" "dev queries"
 require_file data/covf_v93_runs/M0_PROMPT_CONTRACT.json "M0 prompt contract"
 
 # Reshape, then let THEIR loader validate. Then assert the separation by rendering.
-$PY - "$SUPPLIED" "$QUERIES" <<'PYEOF'
-import json, re, sys
-from covalentformer_model.cli import e1dev_to_jsonl
+$PY - "$QUERIES" <<'PYEOF'
+import re, sys
 from covalentformer_model.inference import load_queries, PromptRenderer, METHODS
 from covalentformer_model.backbone import load_tokenizer
-supplied, out = sys.argv[1], sys.argv[2]
-rep = e1dev_to_jsonl(supplied, out)
-print('[panel] %d records -> %s | inputs=%s join_kept=%s'
-      % (rep['n_records'], out, rep['input_fields'], rep['join_keys_kept']))
-qs = load_queries(out)                      # their input-only guard runs here
+qs = load_queries(sys.argv[1])              # nested array, read natively; guard runs here
 assert len(qs) == 46, 'expected 46 E1Dev queries, got %d' % len(qs)
 
 # The paper-identity guarantee, asserted by RENDERING and searching the output rather than
