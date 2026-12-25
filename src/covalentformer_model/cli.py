@@ -687,7 +687,8 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
                         n_prod_trunc_bad: int, products_per_plan: int,
                         n_plans_total: int, n_attempts_total: int,
                         n_queries: Optional[int] = None,
-                        parse_policy: str = 'strict_tags') -> dict:
+                        parse_policy: str = 'strict_tags',
+                        n_scheduled: Optional[int] = None) -> dict:
     """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
     `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save run
@@ -729,8 +730,16 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
     plan_rate = (n_plan_trunc_bad / n_plans_total) if n_plans_total else 0.0
     prod_rate = (n_prod_trunc_bad / n_attempts_total) if n_attempts_total else 0.0
     worst = max(plan_rate, prod_rate)
+    # Zero out of zero generations is not a pass. If every scheduled slot failed upstream
+    # no completion was ever produced, so truncation cannot be measured -- and reporting
+    # 'OK' there would read as "nothing was truncated" when the truth is "nothing was
+    # generated". Same rule as refusing to pass a prompt scan on zero examinable prompts.
+    nothing_examinable = (n_scheduled is not None and n_scheduled > 0
+                          and n_attempts_total == 0)
     if worst > tail_rate:
         verdict = 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    elif nothing_examinable:
+        verdict = 'NOT_EXAMINABLE'
     elif n_plan_trunc_bad or n_prod_trunc_bad:
         verdict = 'KNOWN_TAIL'
     else:
@@ -743,7 +752,14 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'slots_spent_by_truncated_plans': int(n_plan_trunc_bad) * int(products_per_plan),
         'products_truncated': int(n_prod_trunc),
         'products_truncated_and_unparseable': int(n_prod_trunc_bad),
-        'attempts_total': int(n_attempts_total),
+        'attempts_that_called_the_backend': int(n_attempts_total),
+        'attempts_scheduled': (int(n_scheduled) if n_scheduled is not None else None),
+        'denominator_note': (
+            'the truncation rate is over slots that CALLED THE BACKEND. A slot whose plan '
+            'failed spends its budget but makes no generation call and cannot have been '
+            'truncated; including it dilutes the rate. Scoring rates use the scheduled '
+            'budget instead -- that is the honest denominator for "did this method '
+            'answer", and a truncation rate asks a different question.'),
         'product_truncation_rate': round(prod_rate, 5),
         'tail_rate_threshold': tail_rate,
         'n_queries': n_queries,
@@ -790,7 +806,13 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         out['action'] = (
             'truncation rate %.2f%% is at or under the %.2f%% known tail of gold lengths. '
             'Expected, recorded, NOT a reason to rerun.' % (100 * worst, 100 * tail_rate))
+    if verdict == 'NOT_EXAMINABLE':
+        out['action'] = (
+            'every one of the %d scheduled slots failed upstream, so no completion was '
+            'ever generated and truncation cannot be measured. THIS IS NOT A PASS.'
+            % int(n_scheduled or 0))
     out['abort'] = verdict == 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    out['not_examinable'] = verdict == 'NOT_EXAMINABLE'
     return out
 
 
@@ -927,9 +949,8 @@ def op_infer(a):
                'truncated_by_our_token_budget': _truncation_verdict(
                    n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, n_prod_trunc_bad,
                    a.n_products, n_plans_total, n_examinable,
-                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT),
-               'attempts_scheduled': n_attempts,
-               'attempts_that_called_the_backend': n_examinable,
+                   n_queries=len(recs), parse_policy=_inf.POLICY_STRICT,
+                   n_scheduled=n_attempts),
                'rows': rows}
     else:
         task = tasks[0]

@@ -461,3 +461,31 @@ comparable on the **decision** and not only on the counts, and the test asserts
 **This is the cross-check paying for itself before a single GPU second.** Both defects were
 mine, both would have produced a plausible verdict, and neither was visible from inside my
 own file — the counts were right and the *rule over them* was wrong.
+
+### Same denominator defect, found independently on both sides
+
+The inference owner checked their denominator the same hour I checked mine, without
+either of us seeing the other's fix, and **both were over the scheduled budget**. Their
+measurement and mine agree to the digit: on a 5×10 with one plan in five malformed, 40 of
+200 slots never generate, and 2 truncations read **1.0% over 200 (OK) versus 1.2% over 160
+(ABORT)** — at exactly the threshold the coordinator set. Both now count slots that called
+the backend, with the scheduled figure reported beside it.
+
+Worth recording that two independent implementations made the *same* wrong choice: the
+scheduled budget is the obvious denominator because it is the one scoring uses. Scoring
+asks "did this method answer", for which every scheduled slot counts; truncation asks a
+different question and takes a different denominator. Nothing about either number says so,
+which is why both of us had to be told by the other.
+
+### Zero out of zero is not a pass — adopted, with a negative control
+
+Their further find: a run where **every** plan failed reported a clean zero truncations.
+Mine had the identical hole — `verdict: OK` on a run that generated nothing, which reads as
+"nothing was truncated" when the truth is "nothing was generated". Adopted their
+`NOT_EXAMINABLE` as a distinct verdict with `not_examinable: true` and an action line
+ending **THIS IS NOT A PASS**.
+
+The negative control matters and is asserted in the cross-check: a *genuine* 0 of 160
+still reads `OK`. Otherwise the fix is just a gate nothing can pass — which is the same
+mistake as the abort-on-any-truncation rule from earlier today, and the reason it is
+tested in both directions.

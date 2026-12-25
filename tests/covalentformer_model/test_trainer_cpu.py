@@ -963,10 +963,28 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     # Same denominator: slots whose plan failed never called the backend and cannot have
     # been truncated. Counting them would dilute the rate and flip the verdict.
     assert theirs['products']['n_considered'] == len(examinable) == N_PRODUCTS
+    # Zero out of zero generations is not a pass, in both counters, with the negative
+    # control that a GENUINE zero still reads OK -- so neither of us has merely made it
+    # impossible to pass.
+    dead = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 5, 0, n_queries=12, n_scheduled=50)
+    assert dead['verdict'] == 'NOT_EXAMINABLE' and dead['not_examinable'] is True
+    assert 'NOT A PASS' in dead['action']
+    clean = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 16, 160, n_queries=400,
+                                n_scheduled=200)
+    assert clean['verdict'] == 'OK' and clean['not_examinable'] is False
+    dead_run = inf.GenerationRun(
+        method_id='M3', checkpoint='stub', condition_id='x', root_seed=1, budget=6,
+        shape=(N_PLANS, N_PRODUCTS), plans=list(plans),
+        attempts=[inf.Attempt(query_id='q1', method_id='M3', checkpoint='stub',
+                              condition_id='x', seed=1, attempt_index=i,
+                              status=inf.ST_PLAN_MALFORMED) for i in range(6)])
+    assert inf._truncation_block(dead_run, N_PRODUCTS)['products'].get('not_examinable')
+
     # Same two-regime rule, so a gate-panel run and a corpus run are judged alike by both.
     for nq, expect in ((1, True), (inf.GATE_PANEL_MAX_QUERIES, True),
                        (400, False)):
-        m = _truncation_verdict(0, 0, 1, 1, N_PRODUCTS, 0, 400, n_queries=nq)
+        m = _truncation_verdict(0, 0, 1, 1, N_PRODUCTS, 0, 400, n_queries=nq,
+                                n_scheduled=400)
         t = inf._truncation_verdict(1, 400, nq)
         assert m['abort'] is t['abort'] is expect, (nq, m['abort'], t['abort'])
     # And the cut plan really did cost every one of its slots, unbackfilled.
