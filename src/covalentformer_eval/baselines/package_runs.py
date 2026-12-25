@@ -526,6 +526,41 @@ GENERATOR_GAP_ALLOWED = {
 }
 
 
+def _check_coverage(check, label: str, predictions_path: str, method: str) -> None:
+    """How many queries actually received attempts, MEASURED from the rows.
+
+    A query with no attempts does not error: it becomes an empty row and Hit@k is computed over
+    the full denominator. That is correct for a complete run and INDISTINGUISHABLE from one for a
+    partial -- a half-finished stream reports a real-looking Hit@50 over 48 problems while
+    covering some of them, and nothing in the artifact says which happened.
+
+    So coverage is asserted here rather than assumed, and it is measured per query rather than
+    from the row total: 50 attempts on one query and none on another sums to the same total as
+    uniform coverage. A total can be right while the distribution is not.
+    """
+    import collections
+    per = collections.Counter()
+    for ln in open(predictions_path, encoding="utf-8"):
+        if not ln.strip():
+            continue
+        try:
+            row = json.loads(ln)
+        except Exception:                                                # noqa: BLE001
+            continue
+        if row.get("method_id") == method:
+            per[row.get("query_id")] += 1
+    if not per:
+        return check(label + ":coverage", False, "no rows for this method")
+    counts = set(per.values())
+    uniform = len(counts) == 1
+    check(label + ":coverage", uniform,
+          "%d queries, %s" % (len(per),
+                              "%d attempts each (uniform)" % next(iter(counts)) if uniform
+                              else "NOT uniform: %s attempts/query, so some queries carry fewer "
+                                   "attempts than others and the denominator hides it"
+                                   % sorted(counts)))
+
+
 def _check_generator(check, label: str, man: dict, stream_name: str = "") -> None:
     """Require that a manifest naming a generator names a TRACKED one.
 
@@ -1605,6 +1640,7 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                       f"{rep_rel} is {'inside' if inside else 'NOT inside'} {sd}")
 
             _check_generator(check, label, eman, os.path.basename(sd))
+            _check_coverage(check, label, prd_p, method)
 
     # ---- the direction nobody looks for: a finished run shipped and reported as ABSENT --------
     #
@@ -1667,6 +1703,10 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
         spi = man.get("scoring_path_identity") or {}
         _check_generator(check, method, man,
                          os.path.basename(meta.get("stream_dir") or ""))
+        _prd = os.path.join(root, "evidence",
+                            os.path.basename(meta.get("stream_dir") or ""), "predictions.jsonl")
+        if os.path.isfile(_prd):
+            _check_coverage(check, method, _prd, method)
         if ec == EVALUATOR_COMMIT_OF_RECORD:
             check(f"{method}:evaluator_commit_of_record", True, str(ec))
         elif spi.get("identical") is True and spi.get("git_diff_stat") == "" and \

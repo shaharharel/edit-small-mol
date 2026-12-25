@@ -584,3 +584,48 @@ def test_a_finished_run_that_the_index_does_not_mention_is_caught():
         assert not bad[key]["ok"], "an unnamed stream in the archive must be caught"
         assert "reported as absent" in bad[key]["detail"], bad[key]["detail"]
         assert "e2e_ghost_run" in bad[key]["detail"], bad[key]["detail"]
+
+
+def test_coverage_is_measured_per_query_not_from_the_row_total():
+    """A total can be right while the distribution is not.
+
+    50 attempts on one query and none on another sums to the same row total as uniform
+    coverage, so a check that divides rows by queries would pass the very stream this exists to
+    catch. Planted with a stream whose total is correct and whose distribution is not.
+    """
+    import json, os, tempfile
+    from covalentformer_eval.baselines import package_runs as P
+    out = []
+
+    def check(name, ok, detail="", gap=False):
+        out.append({"check": name, "ok": ok, "detail": detail, "gap": gap})
+
+    def write(path, pairs):
+        with open(path, "w") as fh:
+            for qid, n in pairs:
+                for i in range(n):
+                    fh.write(json.dumps({"method_id": "m", "query_id": qid,
+                                         "attempt_index": i}) + "\n")
+
+    with tempfile.TemporaryDirectory() as td:
+        # Uniform: 4 queries x 10 attempts = 40 rows.
+        good = os.path.join(td, "good.jsonl")
+        write(good, [("q%d" % i, 10) for i in range(4)])
+        P._check_coverage(check, "m", good, "m")
+        assert out[-1]["ok"], out[-1]
+        assert "uniform" in out[-1]["detail"], out[-1]["detail"]
+
+        # SAME 40 rows, lopsided: one query has 25, another 5. A rows/queries check passes this.
+        bad = os.path.join(td, "bad.jsonl")
+        write(bad, [("q0", 25), ("q1", 5), ("q2", 5), ("q3", 5)])
+        assert sum(1 for _ in open(bad)) == sum(1 for _ in open(good)), "totals must match"
+        P._check_coverage(check, "m", bad, "m")
+        assert not out[-1]["ok"], out[-1]
+        assert "NOT uniform" in out[-1]["detail"], out[-1]["detail"]
+
+        # Rows belonging to another method do not count toward this one.
+        other = os.path.join(td, "other.jsonl")
+        with open(other, "w") as fh:
+            fh.write(json.dumps({"method_id": "someone_else", "query_id": "q0"}) + "\n")
+        P._check_coverage(check, "m", other, "m")
+        assert not out[-1]["ok"] and "no rows" in out[-1]["detail"], out[-1]
