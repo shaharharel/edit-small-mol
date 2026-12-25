@@ -1056,6 +1056,26 @@ GATE_PANEL_MAX_QUERIES = 16
 def _truncation_verdict(n_bad: int, n_total: int, n_queries: Optional[int]) -> dict:
     """Which rule applied, and what it says. The rule is stated, not left to be inferred."""
     small = bool(n_queries is not None and n_queries <= GATE_PANEL_MAX_QUERIES)
+    # A ZERO DENOMINATOR IS NOT A PASS, and this is the choke point for every caller.
+    #
+    # `0/0` previously rendered as "OK: 0/0 (0.0%) ... within the 1% threshold", word for word
+    # indistinguishable from a genuine 0 of 160. The block had a guard for the case where every
+    # slot failed upstream, but a run with NO attempts at all slipped past it into a clean OK.
+    # Fixing it here rather than in the caller covers products, plans and anything added later.
+    if not n_total:
+        return {
+            "rule_applied": "none: there was nothing to examine, so no threshold was applied.",
+            "panel": "gate" if small else "corpus",
+            "threshold": None,
+            "observed_rate": None,
+            "n_truncated_unparseable": n_bad,
+            "n_considered": 0,
+            "abort": False,
+            "not_examinable": True,
+            "verdict": ("NOT EXAMINABLE: no completion was generated, so truncation cannot be "
+                        "measured. A zero here is an absence of evidence, not a clean result. "
+                        "THIS IS NOT A PASS."),
+        }
     rate = (n_bad / n_total) if n_total else 0.0
     if small:
         rule = (f"gate panel ({n_queries} queries, <= {GATE_PANEL_MAX_QUERIES}): ANY truncation "

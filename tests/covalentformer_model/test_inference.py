@@ -1093,3 +1093,30 @@ def test_not_applicable_and_not_examinable_are_different_states(tmp_path):
     assert prod.get("not_examinable") is True
     assert prod.get("not_applicable") is not True, (
         "nothing generated is not the same as nothing to generate")
+
+
+def test_a_zero_denominator_is_never_a_pass_at_the_verdict_level():
+    """`0/0` read word-for-word identically to a genuine `0/160`.
+
+    My block had a guard for the case where every slot failed upstream, but a run with NO attempts
+    at all slipped past it into "OK: 0/0 (0.0%) ... within the 1% threshold". The guard belonged in
+    the verdict function, which is the choke point every caller goes through -- products, plans,
+    and whatever is added later.
+
+    The two axes the training owner identified: whether a stage EXISTS (not_applicable) is
+    separate from whether its output was EXAMINABLE (not_examinable). This is the second axis, and
+    it must not be inferable from a rate of 0.0.
+    """
+    from covalentformer_model.inference import _truncation_verdict
+    empty = _truncation_verdict(0, 0, 500)
+    assert empty["not_examinable"] is True
+    assert "THIS IS NOT A PASS" in empty["verdict"]
+    assert empty["observed_rate"] is None and empty["threshold"] is None, (
+        "a rate of 0.0 against a threshold invites the reader to conclude it passed; None is the "
+        "only honest value when nothing was measured")
+    assert empty["abort"] is False, "nothing to examine is not an abort either; it is unknown"
+
+    # The negative control, without which this is just a gate nothing can pass.
+    real = _truncation_verdict(0, 160, 500)
+    assert real["verdict"].startswith("OK:") and real.get("not_examinable") is not True
+    assert real["observed_rate"] == 0.0 and real["threshold"] == 0.01
