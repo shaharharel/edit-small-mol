@@ -441,6 +441,146 @@ def test_a_named_generator_that_was_untracked_FAILS_the_check():
         "path": "experiments/real.py", "tracked_in_git_at_generation_time": True}})
     assert all(c["ok"] for c in out), out
 
+    # PREDATES IS SCOPED TO STREAMS THAT CAN SHOW THEY PREDATE THE FIELD.
+    #
+    # This asserted that a manifest with NO generator key passes as PREDATES. Measured: a
+    # manifest dated today with no generator key passed under the same check name and the same
+    # message as a genuine legacy stream -- so the branch tested "the field is absent" while
+    # claiming "this stream predates the field", and every future omission inherited the
+    # exemption. It also shrank the denominator: a named generator emits two checks and can fail
+    # the second, an unnamed one emitted a single check that could fail nothing, so worse
+    # provenance produced a shorter and greener list.
+    #
+    # The reasoning for not re-scoring the evidence of record is unchanged and still right. What
+    # changed is that it now licenses disclosing a KNOWN gap rather than accepting an unknown one.
     out.clear()
-    P._check_generator(check, "m", {})
-    assert len(out) == 1 and out[0]["ok"] and "PREDATES" in out[0]["detail"], out
+    P._check_generator(check, "m", {"run_record": {"date": "2026-12-01 10:00:00"}})
+    assert len(out) == 1 and out[0]["ok"], out
+    assert out[0]["check"].endswith(":generator_predates_field"), (
+        "the disclosure must have its OWN check name, so a reviewer can grep for it instead of "
+        "reading a message: %s" % out[0]["check"])
+    assert "DISCLOSED GAP" in out[0]["detail"], out[0]["detail"]
+
+    # A stream that cannot show it predates the field FAILS -- the planted case that the old
+    # branch passed. Both a today-dated manifest and one with no date at all.
+    for man in ({"run_record": {"date": "2026-12-25 14:00:00"}}, {}):
+        out.clear()
+        P._check_generator(check, "m", man)
+        assert len(out) == 1 and not out[0]["ok"], (man, out)
+        assert out[0]["check"].endswith(":generator_named"), out[0]["check"]
+        assert "cannot be shown to predate" in out[0]["detail"], out[0]["detail"]
+
+
+def test_the_stream_of_record_declaration_is_derived_not_authored():
+    """The declaration must follow the slot assignment, or it is a pointer that can dangle.
+
+    The packaging verifier fails a declaration naming a stream that supplied no rows for that
+    method -- the stale-pointer case. Writing the file by hand is how it goes stale, so this
+    asserts the shipped file agrees with METHOD_INDEX.json for every method, and that the named
+    stream really carries rows for it.
+    """
+    import json, os, tempfile
+    from covalentformer_eval.baselines import package_runs as P
+    with tempfile.TemporaryDirectory() as td:
+        stage = os.path.join(td, "stage")
+        P.build(os.path.join(td, "a.zip"), stage_dir=stage,
+                extra_streams=["data/baselines/e2e_rules_saltfix"])
+        decl = json.load(open(os.path.join(stage, "evidence", "STREAM_OF_RECORD.json")))
+        idx = json.load(open(os.path.join(stage, "METHOD_INDEX.json")))["methods"]
+        assert decl, "no declaration was written"
+        for method, named in decl.items():
+            of_record = os.path.basename(idx[method]["stream_dir"])
+            assert named.split("/")[0] == of_record, (method, named, of_record)
+            rows = os.path.join(stage, "evidence", named)
+            assert os.path.isfile(rows), rows
+            methods_in_file = {json.loads(ln)["method_id"]
+                               for ln in open(rows) if ln.strip()}
+            assert method in methods_in_file, (method, sorted(methods_in_file))
+
+
+def test_an_also_present_stream_that_is_a_copy_cannot_pass_as_a_comparison():
+    """BLOCKERS.md asks a reviewer to DIFF the two streams; a copy makes that vacuous.
+
+    The two rules streams score identically by design -- that is precisely why the substitution
+    was invisible -- so agreement of METRICS proves nothing here. What would hollow out the
+    comparison is agreement of ROWS, and nothing looked at the rows at all. Planted in the
+    direction that matters: overwrite the also_present stream with the stream of record and the
+    check must refuse it.
+    """
+    import json
+    import os
+    import shutil
+    import tempfile
+
+    from covalentformer_eval.baselines import package_runs as P
+
+    if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules_saltfix")):
+        import pytest
+        pytest.skip("the second rules stream is not present in this checkout")
+
+    with tempfile.TemporaryDirectory() as td:
+        stage = os.path.join(td, "stage")
+        P.build(os.path.join(td, "c.zip"),
+                extra_streams=["data/baselines/e2e_rules_saltfix"], stage_dir=stage)
+
+        ok = {c["check"]: c for c in P.verify(stage)["checks"]}
+        diff_keys = [k for k in ok if k.endswith(":differs_from_the_stream_of_record")]
+        assert diff_keys, f"the difference check did not run: {sorted(ok)[:6]}"
+        assert all(ok[k]["ok"] for k in diff_keys), [ok[k] for k in diff_keys]
+        mine = [k for k in ok if k.endswith(":rows_present")]
+        assert all(ok[k]["ok"] for k in mine), [ok[k] for k in mine]
+
+        # PLANTED: make the second stream a byte copy of the first.
+        idx = json.load(open(os.path.join(stage, "METHOD_INDEX.json")))
+        meth = next(m for m, v in idx["methods"].items() if v.get("also_present"))
+        of_record = os.path.join(stage, idx["methods"][meth]["predictions"])
+        extra_dir = idx["methods"][meth]["also_present"][0]["stream_dir"]
+        target = os.path.join(stage, extra_dir, "predictions.jsonl")
+        shutil.copyfile(of_record, target)
+
+        bad = {c["check"]: c for c in P.verify(stage)["checks"]}
+        failed = [bad[k] for k in diff_keys if k in bad and not bad[k]["ok"]]
+        assert failed, "a row-identical copy must not pass as a comparable second stream"
+        assert "cannot show anything" in failed[0]["detail"], failed[0]["detail"]
+
+
+def test_a_finished_run_that_the_index_does_not_mention_is_caught():
+    """THE DIRECTION NOBODY LOOKS FOR: a result reported as ABSENT rather than reported wrong.
+
+    Every other check starts from METHOD_INDEX.json and asks whether what it names is present and
+    sound. None asks the converse -- whether something present is NAMED -- so a stream shipped in
+    the archive but in no slot and no also_present list is invisible to the entire verifier, and
+    the archive still reads as complete. A reviewer cannot notice an absence they were never
+    shown.
+    """
+    import json
+    import os
+    import shutil
+    import tempfile
+
+    from covalentformer_eval.baselines import package_runs as P
+
+    if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules")):
+        import pytest
+        pytest.skip("no rules stream in this checkout")
+
+    with tempfile.TemporaryDirectory() as td:
+        stage = os.path.join(td, "stage")
+        P.build(os.path.join(td, "c.zip"), stage_dir=stage)
+
+        key = "archive:every_stream_is_named_by_the_index"
+        ok = {c["check"]: c for c in P.verify(stage)["checks"]}
+        assert key in ok, f"the coverage check did not run: {sorted(ok)[:6]}"
+        assert ok[key]["ok"], ok[key]
+
+        # PLANTED: a finished run ships, and the index says nothing about it.
+        idx = json.load(open(os.path.join(stage, "METHOD_INDEX.json")))
+        src_rel = next(iter(idx["methods"].values()))["predictions"]
+        src_dir = os.path.dirname(os.path.join(stage, src_rel))
+        ghost = os.path.join(os.path.dirname(src_dir), "e2e_ghost_run")
+        shutil.copytree(src_dir, ghost)
+
+        bad = {c["check"]: c for c in P.verify(stage)["checks"]}
+        assert not bad[key]["ok"], "an unnamed stream in the archive must be caught"
+        assert "reported as absent" in bad[key]["detail"], bad[key]["detail"]
+        assert "e2e_ghost_run" in bad[key]["detail"], bad[key]["detail"]

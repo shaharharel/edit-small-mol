@@ -502,6 +502,12 @@ shipped run's own.
 '''
 
 
+#: The day the `generator` field became required. A stream whose own run_record predates this
+#: may disclose the gap; one that does not must name its generator. Dated rather than open-ended
+#: so the exemption cannot quietly become the normal path.
+GENERATOR_FIELD_INTRODUCED = "2026-12-25"
+
+
 def _check_generator(check, label: str, man: dict) -> None:
     """Require that a manifest naming a generator names a TRACKED one.
 
@@ -517,10 +523,48 @@ def _check_generator(check, label: str, man: dict) -> None:
     """
     g = man.get("generator") or {}
     if not g:
-        check(label + ":generator_named", True,
-              "PREDATES the generator field: this stream does not record the script that "
-              "produced it. Not failed, because adding it requires re-scoring the evidence of "
-              "record; disclosed as a gap in BLOCKERS.md.")
+        # WHAT THIS BRANCH TESTED AND WHAT IT CLAIMED WERE DIFFERENT THINGS.
+        #
+        # It keyed on the FIELD BEING ABSENT and reported "PREDATES the generator field", which
+        # is also true of every future stream that simply omits it. Measured: a manifest dated
+        # today with no generator key passed as PREDATES, under the SAME check name and the same
+        # message as a genuine legacy stream -- indistinguishable by verdict and by text.
+        #
+        # It shrank the denominator too. A stream naming a generator emits two checks and can
+        # fail the second; a stream naming none emitted one and could fail neither, so WORSE
+        # provenance produced a shorter, greener check list. "55/55 passed" counted that as
+        # equivalent.
+        #
+        # So the escape hatch is scoped to streams that can be SHOWN to predate the field, by
+        # their own run_record date, and it is reported under its own check name so a reviewer
+        # can grep for it instead of reading a message. A stream that cannot show it fails: the
+        # reasoning for not re-scoring the evidence of record is sound and unchanged, but it
+        # licenses disclosing a known gap, not accepting an unknown one.
+        when = str((man.get("run_record") or {}).get("date") or "")
+        predates = bool(when) and when[:10] < GENERATOR_FIELD_INTRODUCED
+        if predates:
+            check(label + ":generator_predates_field", True,
+                  "PREDATES the generator field (run_record.date %s, field introduced %s): this "
+                  "stream does not record the script that produced it. Not failed, because "
+                  "adding it requires re-scoring the evidence of record; disclosed in "
+                  "BLOCKERS.md. This is a DISCLOSED GAP, not a verified provenance record."
+                  % (when[:10], GENERATOR_FIELD_INTRODUCED))
+        else:
+            # The accurate reason these two streams have no generator is NOT a date. The script
+            # that produced them was UNTRACKED when it ran, so its revision exists in no commit;
+            # and the current revision cannot be used to re-derive the field, because the salt
+            # fix changed rule behaviour and re-running produces a DIFFERENT stream (which is
+            # why e2e_rules_saltfix exists as a separate stream rather than a replacement).
+            #
+            # So this fails, and the failure is the true statement. It is the concrete cost of
+            # the untracked generator: the stream of record for frequent_edit 8 and random_edit
+            # 4 cannot have its producing revision identified, and no later fix recovers that.
+            # A pass engineered around it would be worth less than a visible accurate failure.
+            check(label + ":generator_named", False,
+                  "names no generator and cannot be shown to predate the field (run_record.date "
+                  "%s, field introduced %s), so the PREDATES disclosure does not apply: an "
+                  "omission here is a stream whose producing script is simply unrecorded"
+                  % (when[:10] or "absent", GENERATOR_FIELD_INTRODUCED))
         return
     check(label + ":generator_named", bool(g.get("path")), str(g.get("path")))
     check(label + ":generator_tracked", g.get("tracked_in_git_at_generation_time") is True,
@@ -1021,10 +1065,50 @@ def _blockers_md() -> str:
          "are listed instead. Check `*:generator_named` reports them as PREDATES rather than "
          "passing silently or failing.",
          "",
-         "The coordinator owes a verifier check on stream-of-record identity and has "
-         "deliberately not shipped one yet, on the grounds that a check whose negative branch "
-         "has never been exercised is not worth having. Until it exists, **do not read package "
-         "verification as covering this.**", ""]
+         "**Stream substitution IS covered on the packaging path**, by "
+         "`packaging/verify_package.py::_check_stream_of_record` (commit `7f1552f`, written by "
+         "the inference owner, with planted failures in both directions). An earlier revision of "
+         "this file said the check was owed and not written; that was wrong, and it is corrected "
+         "here rather than removed.",
+         "",
+         "What makes that check independent is the **axis**, not its strictness. "
+         "`_check_methods` keys on the ASSET, which two rule baselines legitimately share and "
+         "therefore declare; the stream check keys on the STREAM the rows arrived in, which is "
+         "where a substitution lives. A shared vocabulary is invisible to one and an extra "
+         "stream is invisible to the other, **so neither whitelist can hole the other** -- and "
+         "no amount of tightening the asset check could have closed the gap, because the "
+         "whitelist written to keep that check credible is exactly the hole in it.",
+         "",
+         "It found this archive on its first run: `random_edit` and `frequent_edit` each have "
+         "2,400 rows in both `e2e_rules` and `e2e_rules_saltfix` with identical `method_id` and "
+         "`checkpoint`, so **nothing on a row distinguishes them**. `evidence/"
+         "STREAM_OF_RECORD.json` now names the stream of record per method, derived from the "
+         "slot assignment rather than written by hand. The `also_present` arrangement made that "
+         "correct; the declaration is what makes it legible to a reviewer.",
+         "",
+         "## The untracked generator has a cost that no later fix recovers", "",
+         "`e2e_rules` and `e2e_mol2mol_v7` fail `*:generator_named`, and the failure is the "
+         "accurate statement rather than a defect in the check. The reason is **not** that they "
+         "predate the field -- both were scored on 2026-12-25, the same day it was introduced, "
+         "and an earlier revision of this check would have excused them on exactly that false "
+         "premise.",
+         "",
+         "The real reason is that **`run_end_to_end_rules.py` was untracked when it produced "
+         "them**, so its revision exists in no commit, and the current revision cannot be used "
+         "to re-derive the field: the salt fix changed rule behaviour, so re-running yields a "
+         "DIFFERENT stream -- which is precisely why `e2e_rules_saltfix` ships as a separate "
+         "stream instead of replacing it.",
+         "",
+         "So the evidence of record for `frequent_edit` 8 and `random_edit` 4 **cannot have its "
+         "producing revision identified, and nothing recovers that now.** This is the concrete "
+         "cost of the untracked generator, stated here rather than engineered into a pass. "
+         "Streams produced after the field exists carry it; these two cannot.",
+         "",
+         "**Still not covered:** anything a check cannot see. The `also_present` checks in this "
+         "package do not verify that the two streams' rows actually DIFFER, so a duplicate copy "
+         "would pass, and they do not check that an `also_present` report belongs to the stream "
+         "it names. Both are open and assigned to the inference owner, deliberately not to the "
+         "author of the mechanism.", ""]
     for cls in (rd.CPU, rd.V100, rd.A100, rd.EXTERNAL):
         items, seen = [], set()
         for r in rd.MATRIX:
@@ -1268,6 +1352,16 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
         mode_claim, mode_note = (modes[0] if modes else "unknown"), (
             "Single mode %r, read from the streams present rather than assumed."
             % (modes[0] if modes else None))
+    # STREAM_OF_RECORD.json -- the declaration the packaging verifier's stream check requires,
+    # DERIVED from the slot assignment above rather than written by hand, so it cannot name a
+    # stream the rows did not come from. A method whose rows appear in two streams is exactly how
+    # a corrected run silently replaces the one of record: replay recomputes the same metrics
+    # from the substituted rows and hash identity preserves sameness by definition, so nothing
+    # downstream can see it. `also_present` made the arrangement correct; this makes it legible.
+    staged.append(_write_json(
+        os.path.join(stage, "evidence"), "STREAM_OF_RECORD.json",
+        {m: os.path.join(os.path.basename(meta["stream_dir"]), "predictions.jsonl")
+         for m, meta in sorted(methods.items()) if meta.get("stream_dir")}))
     staged.append(_write_json(stage, "METHOD_INDEX.json", {
         "evaluator_commit_of_record": EVALUATOR_COMMIT_OF_RECORD,
         "methods": methods,
@@ -1425,9 +1519,74 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                    % (espi.get("what_this_means") or "")[:120]) if espi else
                   "ships as evidence but records NO scoring_path_identity, so its comparability "
                   "with the stream of record cannot be established from the archive")
-            n_rows = sum(1 for ln in open(prd_p) if ln.strip())
-            check(label + ":rows_present", n_rows > 0, f"{n_rows} prediction rows")
+            # ROWS FOR *THIS METHOD*, not rows in the file. The count was over every line, so an
+            # also_present stream holding none of this method's rows passed on another method's.
+            # That is the substitution hole one level down: the slot names a file, the file is
+            # non-empty, and nothing asks whether the named method is in it.
+            extra_rows = [json.loads(l) for l in open(prd_p) if l.strip()]
+            mine = [r for r in extra_rows if r.get("method_id") == method]
+            check(label + ":rows_present", len(mine) > 0,
+                  f"{len(mine)} rows for {method} of {len(extra_rows)} in the file")
+
+            # NOT THE STREAM OF RECORD ITSELF. A self-referential entry passes every check above
+            # and tells a reviewer to diff a file against itself, which 'confirms' agreement
+            # trivially -- the strongest possible result from the weakest possible comparison.
+            own = os.path.dirname(meta.get("predictions") or "")
+            check(label + ":is_not_the_stream_of_record",
+                  os.path.normpath(sd) != os.path.normpath(own),
+                  f"also_present {sd} vs stream of record {own}")
+
+            # AND IT MUST ACTUALLY DIFFER. BLOCKERS.md tells a reviewer to compare these two
+            # streams; if the second is a copy of the first, the comparison is vacuous and reads
+            # as agreement. The two rules streams score identically BY DESIGN -- that is the whole
+            # reason the substitution was invisible -- so sameness of METRICS proves nothing and
+            # sameness of ROWS is the thing that would make the diff meaningless.
+            own_p = os.path.join(root, meta.get("predictions") or "")
+            if os.path.isfile(own_p) and os.path.normpath(sd) != os.path.normpath(own):
+                own_rows = [json.loads(l) for l in open(own_p) if l.strip()]
+                own_mine = [r for r in own_rows if r.get("method_id") == method]
+                same = (len(own_mine) == len(mine)
+                        and all(a == b for a, b in zip(own_mine, mine)))
+                check(label + ":differs_from_the_stream_of_record", not same,
+                      "row-identical to the stream of record, so the comparison BLOCKERS.md "
+                      "asks for cannot show anything" if same
+                      else f"{len(mine)} rows differ from the stream of record's {len(own_mine)}")
+
+            # The report named beside it must BELONG to it. A report path lifted from the stream
+            # of record would show the reviewer the right numbers from the wrong file, which is
+            # the original defect wearing the fix's clothes.
+            rep_rel = extra.get("report")
+            if rep_rel:
+                inside = os.path.normpath(str(rep_rel)).startswith(os.path.normpath(sd))
+                check(label + ":report_belongs_to_this_stream", inside,
+                      f"{rep_rel} is {'inside' if inside else 'NOT inside'} {sd}")
+
             _check_generator(check, label, eman)
+
+    # ---- the direction nobody looks for: a finished run shipped and reported as ABSENT --------
+    #
+    # Every check above starts from METHOD_INDEX.json and asks whether what it names is present
+    # and sound. Nothing asks the converse: whether something present is NAMED. A stream that is
+    # in the archive but in no slot and no also_present list is invisible to the whole verifier,
+    # and the failure mode is a result going UNREPORTED rather than reported wrong -- which no
+    # reviewer is looking for, because the archive reads as complete.
+    claimed = set()
+    for _m, _meta in (idx.get("methods") or {}).items():
+        if _meta.get("predictions"):
+            claimed.add(os.path.normpath(os.path.dirname(_meta["predictions"])))
+        for _e in _meta.get("also_present") or []:
+            if _e.get("stream_dir"):
+                claimed.add(os.path.normpath(_e["stream_dir"]))
+    on_disk = set()
+    for dirpath, _dirs, files in os.walk(root):
+        if "predictions.jsonl" in files or any(f.endswith(".predictions.jsonl") for f in files):
+            on_disk.add(os.path.normpath(os.path.relpath(dirpath, root)))
+    unclaimed = sorted(on_disk - claimed)
+    check("archive:every_stream_is_named_by_the_index", not unclaimed,
+          ("%d stream(s) ship in this archive and are named by no method slot and no "
+           "also_present entry: %s -- a finished run that the index does not mention is a result "
+           "reported as absent" % (len(unclaimed), unclaimed[:5])) if unclaimed
+          else "%d stream dir(s) on disk, all named by the index" % len(on_disk))
 
     for method, meta in sorted(idx.get("methods", {}).items()):
         preds_p = os.path.join(root, meta["predictions"])
