@@ -147,7 +147,27 @@ These come from hand-reading records and from the fanout tables, not from a test
   That is not a sampling artefact to be corrected; it is what the corpus is, and it means
   M3-R is solving an episode-level problem while its row count is pair-level. The
   98.6%-single-answer fanout measures completions per prompt, which is the wrong axis for
-  this question entirely. The two measurements are
+  this question entirely.
+
+  **Both axes measured together, which corrects a claim of mine in the middle of this
+  entry.** I wrote that M3-M was "the wrong arm" to run the sampler comparator on, because it
+  sits at max 3 rows per target. Measured on the shared panel:
+
+  | arm | completions/plan | max_fanout | distinct targets | rows/target max |
+  |---|---|---|---|---|
+  | M1 | 4.19 | 64 | 900 | 3 |
+  | M2 | 4.19 | 64 | 900 | 3 |
+  | M3-M | 4.19 | 64 | 900 | 3 |
+  | **M3-R** | **1.00** | **1** | **128** | **76** |
+
+  M1, M2 and M3-M are **identical on both axes**, so M3-M is a **representative** of the
+  fanout axis rather than its extreme — which is the stronger reading, because a fanout result
+  on M3-M then generalises to M1 and M2 instead of being a property of M3-M. **M3-R is the
+  only arm that differs from the other three on either axis, and it is the inverse on both.**
+  The comparator therefore runs on M3-M and M3-R, each recording `comparator_axis` so the two
+  are not read as one control run twice; skipping M1 and M2 loses nothing rather than being a
+  cost trade. (An earlier 3.81 completions/plan for M3-M differs from 4.19 only by the
+  128-episode subset.) The two measurements are
   different axes — completions per prompt against rows per completion — so one table
   column cannot show both, and the figure now ships in the fanout table rather than beside
   it. A test asserts the two axes **disagree** on M3-R; if they ever stop disagreeing, one
