@@ -67,3 +67,30 @@ If someone else's work is in there, either commit it first under its own attribu
 or say in your message that your commit carries it. A shared file — this project's
 `DATA_GENERATION_AUDIT.md` above all, which every owner is told to maintain
 continuously — needs this check every time, not only when you have been warned.
+
+
+## 2026-12-25 — the rule is sound and cannot protect you; verified
+
+Three further incidents today: `da65f6b` and `17f6d4e` each swept another owner's source into
+a commit whose message describes different work. Both victims were using explicit pathspecs.
+
+Tested in a scratch repository rather than reasoned about. With one file staged by another agent
+and one modified by me:
+
+```
+git commit -m msg -- mine.txt      -> commits ONLY mine.txt; theirs.txt still staged
+git commit --only mine.txt -m msg  -> identical
+```
+
+**So the documented form works, and it protects against YOU sweeping OTHERS. There is no form
+that protects you from being swept.** The sweep happens only when someone runs `git add -A` (or
+`git commit -a`) and then commits WITHOUT a pathspec — by then the other agent's content is
+already in their index and the pathspec discipline of the victim is irrelevant.
+
+This is why the rule keeps failing while everyone follows it: **the people following it are
+protected and the one who is not causes every incident.** It is a rule each agent keeps for
+everyone else's benefit, not its own, which is the hardest kind to sustain and the easiest to
+believe you are exempt from.
+
+The only recourse for a victim is the one both owners took unprompted: **commit the record of the
+correction separately**, so a retraction is not filed under a message about unrelated work.
