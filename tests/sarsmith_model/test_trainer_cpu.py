@@ -1359,6 +1359,22 @@ def test_the_salt_defect_label_is_consumed_not_recomputed():
     assert 'MEMBERSHIP ONLY' in cross
 
 
+def _connectivity_probe_record(pair_uid):
+    """A minimal Record carrying one pair_uid, for driving the connectivity consumer.
+
+    Built from the artifact's own listed uids rather than loaded from the panel, so the
+    test depends on ONE file instead of two and cannot fail on an unguarded input.
+    """
+    from sarsmith_model.tasks import Record
+
+    fields = {f: '' for f in Record.__dataclass_fields__}
+    fields['pair_uid'] = pair_uid
+    for k, v in (('mol_a', 'CCO'), ('mol_b', 'CCN'), ('paper_id', 'doc_probe')):
+        if k in fields:
+            fields[k] = v
+    return Record(**fields)
+
+
 def test_connectivity_artifact_carries_the_keys_THIS_consumer_reads():
     """Key-set assertion for `CONNECTIVITY.json`, named by its consumer.
 
@@ -1416,13 +1432,28 @@ def test_connectivity_artifact_carries_the_keys_THIS_consumer_reads():
     # {formulation_artifact, extraction_or_encoding_error}, and the consumer -- reading
     # with .get() defaults -- reported "115 excluded, 0 salt, 0 defect". Membership stayed
     # correct and both named counts silently became zero, which reads as a measured fact.
-    # The consumer now RAISES on an unmapped reason instead of defaulting it.
-    r = cli.derive_connectivity_exclusions(
-        cli.load_records('data/covf_v93_panels/matched_core_train_v1.jsonl'))
+    # The consumer now RAISES on an unmapped reason instead of defaulting it. This half
+    # used to load the live panel, which is NOT tracked -- so the test guarded one of its
+    # two inputs and walked into a FileNotFoundError on the other in any clean checkout.
+    # Guarding the artifact and then reading an unguarded file beside it is the same
+    # defect as a skip that points nowhere: the test announced which state it was in, and
+    # was wrong about it.
+    #
+    # The fix keeps the real artifact's vocabulary (that is the contract under test) and
+    # drops the panel dependency, by driving the consumer with records built FROM the
+    # artifact's own pair_uids. Fewer inputs, same assertion.
+    excluded_rows = doc['excluded_pair_uids_product_disconnected']
+    if not excluded_rows:
+        pytest.skip('CONNECTIVITY.json lists no exclusions -- nothing to account for')
+    synthetic = [_connectivity_probe_record(row['pair_uid']) for row in excluded_rows[:40]]
+    r = cli.derive_connectivity_exclusions(synthetic)
     assert r['excluded_salt_containing'] + r['excluded_multiple_substantive_fragments'] \
         == r['n_excluded'], (
             'the named buckets do not account for every excluded row: %s'
             % r['reason_counts'])
+    assert r['n_excluded'] == len(synthetic), (
+        'every probe record carries a pair_uid the artifact lists as excluded, so all of '
+        'them must be excluded; %d of %d were' % (r['n_excluded'], len(synthetic)))
 
 
 def test_a_stale_stamp_and_changed_inputs_are_two_verdicts_not_one(tmp_path):
