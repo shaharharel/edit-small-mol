@@ -231,6 +231,33 @@ matters more than the number.
   pins the fix against becoming a universal accept — a generation with no marker still does
   not reach tier 1.
 
+- **The same defect was in our own M0 detector, found by checking it against the
+  retraction above.** `<PRODUCT>…</PRODUCT>` and `Product: "…"` both landed in
+  `unparseable_output` — pooled straight back into the bucket the untagged status existed to
+  separate. On a pool of plausible untrained-model output: no tag at all 21, **named field
+  with the wrong spelling 38** (field_marker 24, tag_case_variant 14), genuine junk 21 —
+  **38 of 59 apparent `unparseable_output`, 64%, held a valid molecule and named the field.**
+  Same direction and similar magnitude as the 94-of-100 above.
+
+  **That 64% measures the bookkeeping, not ChemDFM.** The pool is a construction of
+  plausible outputs; the real proportions are unknown until M0 runs on weights, and the
+  figure must not be quoted as a property of the backbone. What it does mean is that the
+  earlier M0 accounting's `unparseable_output` count is an upper bound of unknown tightness
+  until re-measured.
+
+  **The rows are diagnosed, not accepted.** `recoverable_despite_format` is a diagnostic:
+  status stays `unparseable_output`, nothing is recovered, no failed row carries a product,
+  and it is computed for **every** method so it cannot tilt a comparison. Accepting them
+  would hand a frozen control credit for the format the learned arms were trained to
+  produce, and would make the untagged-vs-malformed split meaningless.
+
+- **Two strict rules composed into a third failure neither intended.** The twenty recovered
+  DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
+  was missed, and the fallback then refused them because it demands a **sole** candidate —
+  and prose around a missed marker offers more than one. Neither rule is wrong alone. This
+  is the least obvious part of the mechanism and the reason a per-rule review would not have
+  found it.
+
 - **The two "format absent" rates are anti-correlated by architecture, not merely on
   different scales.** Measured rather than assumed: **0 of 100 tier3 rows are bare
   molecules, and 0 of 378 accepted rows emitted a bare molecule at all.** DrugAssist always
