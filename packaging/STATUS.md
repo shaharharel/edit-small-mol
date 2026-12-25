@@ -544,6 +544,57 @@ classes**, and `pytest.raises` reports DID NOT RAISE while the code behaved corr
 eviction cannot reach it because the import happens at collection. **The fix is one import spelling
 across the suites — an owners' decision, deliberately held until the matched comparison is running.**
 
+## A's queue reconciliation: the subtraction was invalid, and the queue is not the campaign
+
+The order flagged that `3,136 - 2,664 - 26` does not equal 507. It does not, and **the subtraction was
+the wrong instrument rather than wrongly evaluated.** Measured by identity set difference on A:
+
+```
+MANIFEST_v5.tsv distinct keys      3,793   (md5 d78069b6394e1457a2e9ae11ec310a45, key is COLUMN 2)
+queued distinct keys               3,129
+built  distinct keys               2,673
+
+queued but unbuilt  = TRUE PENDING   524
+built but NOT in the queue            68   <- why a subtraction overstates completion
+built outside the manifest           607   <- expansion chunk_800-841 plus earlier union
+```
+
+**The subtraction assumes built is a subset of queued. 68 built keys are not in the queue**, so
+`queued - built - failures` is not a count of anything. Earlier ticks reporting 509, 507 and 444 all
+carried that defect; **524 by set difference is the figure, and it is what the order asks for.**
+
+### Unique pending MANIFEST identities, which is a different and larger number
+
+```
+manifest keys BUILT                2,066  of 3,793
+manifest keys NOT yet built        1,727
+   of those, currently QUEUED         43
+   of those, NOT in the queue      1,684
+```
+
+**"Jobs left" against the queue (524) is not "work left" against the manifest (1,727).** Finishing
+the present queue reaches at most ~2,590 of 3,793 manifest keys. Of the 1,684 unqueued manifest
+identities, the documented exclusions account for roughly 639 — 562 deliberately held ambiguous
+jobs, 52 oversized, 25 unqueueable mixture/salt SMILES — which **leaves on the order of 1,045
+manifest identities neither built nor queued nor accounted for by a recorded exclusion.** Stated as
+arithmetic, not as a claim that they are lost: the held set is held, and the remainder has not been
+traced to a decision. The standing "677 feasible jobs, ~43.7 GPU-h" figure describes **the queue**,
+not the campaign.
+
+**Headroom and liveness, same tick:** root 21 G free at 94% used (floor is 8 G, no action);
+`v93_cofold_out` 1.4 G, `v93_msa` 2.7 G; driver 1, boltz 4, GPU 30,456 / 40,960 MiB at 100%;
+zero `.tries` files in the queue, so no permanent failures are recorded there. The earlier
+`permafail=0` was read from `v93_work`, which the driver wipes per chunk, and **a count taken from
+a directory that is rebuilt every chunk is not evidence about retries.**
+
+### Fifth crude probe of the day, caught before it was reported
+
+My first pass took the manifest key from **column 1** and reported **235 distinct keys** against a
+ground truth of 3,793 — column 1 is `chunk_NNN`, so 235 is the number of chunks. It also reported
+"built outside manifest: 2,673", i.e. all of them, and "manifest unbuilt: 235", i.e. all of them.
+**Two impossible numbers and a third that happened to look plausible.** Caught by asking what the
+columns were before believing what they contained. Fifth instance today; same recovery each time.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
