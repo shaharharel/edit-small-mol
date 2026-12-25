@@ -239,3 +239,79 @@ prefix(50) of a 10x10 run is not the 5x10 run.
 `load_records` reads the group-structured `.json` panel by expanding each reference to as
 many rows as the corpus carried (`raw_rows_per_reference`). Expanding it to one row each
 would silently delete the imbalance the gate exists to measure.
+
+---
+
+## Resolved loss weighting, including formatting tokens (2026-12-25)
+
+Documentation of what the code DOES. No loss experiments were run and none are
+proposed here.
+
+### The weights, as resolved rather than as configured
+
+All four arms resolve to **uniform 1.0 on every field present in the example**,
+verified across 12 runs by calling the trainer's own `field_weights()` rather than
+reading the config. `field_losses` takes the mean token cross-entropy *within* each
+field, then a weighted mean over the fields **actually present**, normalised by the
+sum of the weights of those present fields.
+
+Two consequences of normalising over *present* fields, both deliberate:
+
+- An example missing a field is not penalised for it and does not dilute the others.
+- Because the divisor is the present-field weight sum, **a field's share depends on
+  how many other fields that example carries.** In M2 (hypothesis, strategy, product)
+  each field holds 1/3; in M3-M (product alone) product holds 1/1. The arms therefore
+  do not weight `product` equally against each other, and that is a property of the
+  task specs, not of the weights table. Reading "uniform 1.0" as "product counts the
+  same in M2 and M3-M" is the misreading this paragraph exists to prevent.
+
+### Formatting tokens: labelled, and weighted ZERO by construction
+
+`encode_example` sets `labels = [IGNORE_INDEX] * len(prompt_ids) + ids[len(prompt_ids):]`
+— so **every completion token carries a real label**, including the `<product>`-style
+tags, the separators between fields, and the appended EOS.
+
+But `field_losses` iterates over `field_spans` and sums only positions inside them.
+**The loss is span-indexed, not label-indexed.** A completion token that carries a
+label but falls outside every field span is never visited, and so contributes
+nothing and receives no gradient.
+
+Verified rather than inferred — with 16 labelled completion positions of which 6 lie
+inside the single field span:
+
+```
+grad inside  the field span : 1.978
+grad outside the field span : 0.000
+_token_counts reported      : {'product': 6}
+```
+
+So the resolved treatment is:
+
+| token class | label | contributes to loss |
+|---|---|---|
+| prompt | `IGNORE_INDEX` | no |
+| field value (product / hypothesis / strategy) | real | **yes, weight 1.0** |
+| tags and separators inside the completion | real | **no — zero gradient** |
+| appended EOS | real | **no — zero gradient** |
+
+### The EOS consequence, stated because it is load-bearing
+
+**No arm is trained to emit EOS.** The stop token sits outside every field span and
+receives no gradient in any of the four tasks.
+
+Generation nevertheless terminates, and the overfit gates reach 1.000 exact product
+recovery. That works because the pinned ChemDFM chat template already emits
+`<|im_end|>` (151645) and the base model was trained to produce it — so termination
+is **inherited from the backbone, not learned by the adapter.**
+
+This is the same shape as the `--frozen` warning elsewhere in the CLI: "a freshly
+initialised LoRA has B=0 and is mathematically the identity, so the outputs would
+very likely be right — which is exactly why this must be explicit." Stopping
+behaviour is currently correct for a reason we did not arrange, and a reader of the
+gate numbers cannot tell that from the numbers. If a future change moves the span
+boundary to include the closing tag, or relaxes `strict_tags` parsing, **this is the
+assumption that silently stops holding.**
+
+Not proposing a change: the order says document the existing weighting and run no
+loss experiments. Recorded so that the next person to touch span construction knows
+what is resting on it.

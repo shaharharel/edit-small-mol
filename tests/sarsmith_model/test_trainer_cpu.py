@@ -2160,3 +2160,44 @@ def test_a_cell_states_the_panel_it_ran_on_and_the_set_is_homogeneous():
         'stage-2 cells span %d panels: %s. A sampler comparison whose arms sat on '
         'different panels is not a comparison, and no per-cell number shows it.'
         % (len(distinct), panels))
+
+
+def test_tokens_outside_a_field_span_get_no_gradient():
+    """Formatting tokens and EOS carry labels but receive zero gradient.
+
+    `encode_example` labels EVERY completion token, tags and separators and the
+    appended EOS included. `field_losses` sums only positions inside `field_spans`:
+    the loss is span-indexed, not label-indexed. So a labelled token outside every
+    span is never visited.
+
+    This is documented in RUN_CONFIG.md as the resolved formatting-token treatment,
+    and the load-bearing consequence is that **no arm is trained to emit EOS** --
+    termination is inherited from the pinned ChemDFM template, which already emits
+    <|im_end|>, not learned by the adapter. The gates cannot distinguish those two.
+    If span construction ever grows to cover the closing tag, this test changes
+    meaning, which is the point of pinning it.
+    """
+    import torch
+
+    from sarsmith_model.masking import field_losses, IGNORE_INDEX
+
+    V, T = 50, 24
+    torch.manual_seed(0)
+    logits = torch.randn(1, T, V, requires_grad=True)
+    labels = torch.full((1, T), IGNORE_INDEX)
+    labels[0, 8:] = torch.randint(0, V, (T - 8,))     # whole completion is labelled
+    out = field_losses(logits, labels, [('product', 10, 16)])   # only part is a field
+    out['_weighted_mean'].backward()
+
+    g = logits.grad[0].abs().sum(-1)
+    inside = list(range(9, 15))                        # causal shift: [t0-1, t1-1)
+    outside = [i for i in range(T)
+               if i not in inside and int(labels[0, i]) != IGNORE_INDEX]
+
+    assert outside, 'no labelled out-of-span tokens -- the test proves nothing'
+    assert float(g[inside].sum()) > 0.0, 'field tokens must carry gradient'
+    assert float(g[outside].sum()) == 0.0, (
+        'labelled tokens outside every field span received gradient (%r); the loss '
+        'would no longer be span-indexed and RUN_CONFIG.md\'s formatting-token table '
+        'would be wrong' % float(g[outside].sum()))
+    assert out['_token_counts'] == {'product': 6}
