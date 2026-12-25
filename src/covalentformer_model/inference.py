@@ -1679,6 +1679,86 @@ def load_config(path: str) -> RunConfig:
 INPUT_BENIGN_FIELDS = frozenset({"episode_uids", "pair_uids", "notes"})
 
 
+#: The ONLY join key that may reach a Query. See _load_nested_queries for why this is one key and
+#: not none: the coordinator's brief said join keys must not become Query fields at all, and
+#: `query_id` cannot be among them, because it IS the join handle -- the brief itself says the
+#: scoring side "joins back through query_id", and every attempt, plan and accounting row is keyed
+#: on it. Taken as a deliberate exception rather than silently widened: every OTHER join key,
+#: `paper_id` foremost, stays out of the object entirely.
+JOIN_KEY_ADMITTED_TO_QUERY = "query_id"
+
+
+def _looks_nested(path: str) -> bool:
+    """A JSON array of nested records, versus one flat JSON object per line.
+
+    Sniffed from the first non-blank byte rather than from the extension, because the supplied
+    panel is named .json and the plumbing panel .jsonl but neither name is a contract. A file
+    whose first character is '[' cannot be JSONL -- a JSONL line is an object.
+    """
+    with open(path) as fh:
+        for line in fh:
+            line = line.strip()
+            if line:
+                return line.startswith("[")
+    return False
+
+
+def _load_nested_queries(path: str, known) -> List["Query"]:
+    """The supplied E1Dev shape: ``[{"inputs": {...}, "join_keys": {...}}, ...]``.
+
+    WHY THIS EXISTS. The supplied panel is a JSON ARRAY of 46 nested records and load_queries read
+    one flat JSON object per line, so it refused the panel of record for the primary E1 comparison
+    with a JSONDecodeError at line 1 column 2. Arm M0 was blocked on this loader, not on the file.
+
+    THE SEPARATION IS STRUCTURAL HERE, which is what makes it worth a second reader rather than a
+    flatten-and-reuse. Only ``inputs`` can become prompt-visible content; ``join_keys`` is read for
+    exactly one key and otherwise never enters the object the renderer sees. So `paper_id` -- the
+    highest-value memorisation handle in this corpus, 85.4% of an apparent specificity gap -- is
+    not merely unrendered by a renderer that happens to name its fields; it is ABSENT.
+
+    The whitelist-by-purpose holds on this path too: an undeclared field inside ``inputs`` is
+    REFUSED, not dropped, for the same reason it is on the flat path -- an enumerated list of bad
+    names fails on the name nobody thought of.
+    """
+    try:
+        data = json.loads(open(path).read())
+    except Exception as exc:                                       # noqa: BLE001
+        raise InferenceError(f"{path} is not readable as a JSON array: {exc}") from exc
+    if not isinstance(data, list):
+        raise InferenceError(f"{path} begins with '[' but does not parse as a JSON array")
+    out: List[Query] = []
+    for n, rec in enumerate(data, start=1):
+        if not isinstance(rec, dict) or "inputs" not in rec:
+            raise InferenceError(
+                f"{path}[{n}] has no `inputs` object. The nested panel separates renderable "
+                "inputs from join keys structurally; a record without `inputs` carries nothing "
+                "that may enter a prompt.")
+        inputs = rec.get("inputs") or {}
+        joins = rec.get("join_keys") or {}
+        if not isinstance(inputs, dict) or not isinstance(joins, dict):
+            raise InferenceError(f"{path}[{n}]: `inputs` and `join_keys` must both be objects")
+        unknown = sorted(set(inputs) - known)
+        if unknown:
+            raise InferenceError(
+                f"{path}[{n}] `inputs` carries undeclared field(s) {unknown}. Only a declared "
+                "Query field may enter a prompt, and an unknown one is refused rather than "
+                "dropped -- a gold field in an input file is one careless line away from a "
+                "prompt, and a list of forbidden names misses the name nobody thought of.")
+        fields = {k: v for k, v in inputs.items() if k in known}
+        qid = joins.get(JOIN_KEY_ADMITTED_TO_QUERY)
+        if qid is None:
+            raise InferenceError(
+                f"{path}[{n}] has no join_keys.{JOIN_KEY_ADMITTED_TO_QUERY}; every attempt, plan "
+                "and accounting row is keyed on it and the scoring side joins back through it.")
+        fields[JOIN_KEY_ADMITTED_TO_QUERY] = qid
+        # Every OTHER join key is deliberately NOT carried onto the Query. It stays in the
+        # artifact for scoring and rejoins through query_id.
+        out.append(Query(**fields))
+    if not out:
+        raise InferenceError(f"{path} holds no queries")
+    return out
+
+
 def load_queries(path: str) -> List[Query]:
     """Queries are INPUTS ONLY. A field that is not a known input is REFUSED, not ignored.
 
@@ -1697,6 +1777,8 @@ def load_queries(path: str) -> List[Query]:
     """
     known = {f for f in Query.__dataclass_fields__}
     allowed = known | INPUT_BENIGN_FIELDS
+    if _looks_nested(path):
+        return _load_nested_queries(path, known)
     #: Kept only to say something sharper when the unknown field is recognisably gold.
     gold_markers = ("reference", "product", "gold", "answer", "hypothesis", "strategy",
                     "value_", "doi", "title", "paper_text", "quote", "rationale")

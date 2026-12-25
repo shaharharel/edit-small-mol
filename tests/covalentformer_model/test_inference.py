@@ -1396,3 +1396,84 @@ def test_provenance_labels_are_not_treated_as_benign_inputs():
         raise AssertionError("a provenance label was accepted as an input field")
     except InferenceError as e:
         assert "engine" in str(e)
+
+
+def test_the_nested_and_flat_panels_build_the_same_query(tmp_path):
+    """Two readers for one contract drift unless something pins them to each other."""
+    import json
+
+    from covalentformer_model.inference import load_queries
+
+    flat = tmp_path / "flat.jsonl"
+    flat.write_text(json.dumps({"query_id": "q1", "parent_smiles": "CCO",
+                                "objective": "improve potency"}) + "\n")
+    nested = tmp_path / "nested.json"
+    nested.write_text(json.dumps([{"inputs": {"parent_smiles": "CCO",
+                                              "objective": "improve potency"},
+                                   "join_keys": {"query_id": "q1"}}]))
+
+    a, = load_queries(str(flat))
+    b, = load_queries(str(nested))
+    assert a == b, (a, b)
+
+    # THE ONE DELIBERATE ASYMMETRY, asserted so it is documented rather than discovered. A join
+    # key other than query_id reaches the Query on the flat path (the plumbing panel ships
+    # paper_id top-level) and NEVER on the nested path, where it stays in the artifact and
+    # rejoins through query_id. The coordinator's brief asked for the nested guarantee and for
+    # the flat panel to be left alone; those two together are exactly this difference.
+    flat2 = tmp_path / "flat2.jsonl"
+    flat2.write_text(json.dumps({"query_id": "q1", "parent_smiles": "CCO",
+                                 "objective": "improve potency", "paper_id": "doc_1"}) + "\n")
+    nested2 = tmp_path / "nested2.json"
+    nested2.write_text(json.dumps([{"inputs": {"parent_smiles": "CCO",
+                                               "objective": "improve potency"},
+                                    "join_keys": {"query_id": "q1", "paper_id": "doc_1"}}]))
+    c, = load_queries(str(flat2))
+    d, = load_queries(str(nested2))
+    assert c.paper_id == "doc_1"
+    assert d.paper_id is None, "a nested join key other than query_id must not reach the Query"
+    assert (c.query_id, c.parent_smiles, c.objective) == (d.query_id, d.parent_smiles, d.objective)
+
+
+def test_an_undeclared_field_inside_inputs_is_refused(tmp_path):
+    """The whitelist-by-purpose has to hold on BOTH readers or the new one is the way in."""
+    import json
+
+    from covalentformer_model.inference import InferenceError, load_queries
+
+    for bad in ({"parent_smiles": "CCO", "objective": "x", "reference_products": ["CCOC"]},
+                {"parent_smiles": "CCO", "objective": "x", "the_answer": "CCOC"},
+                {"parent_smiles": "CCO", "objective": "x", "engine": "gpt"}):
+        p = tmp_path / "n.json"
+        p.write_text(json.dumps([{"inputs": bad, "join_keys": {"query_id": "q1"}}]))
+        try:
+            load_queries(str(p))
+            raise AssertionError(f"accepted an undeclared input field: {sorted(bad)}")
+        except InferenceError as e:
+            assert "undeclared" in str(e), str(e)
+
+    # And a record with no inputs object at all is refused rather than silently empty.
+    p2 = tmp_path / "noinputs.json"
+    p2.write_text(json.dumps([{"join_keys": {"query_id": "q1"}}]))
+    try:
+        load_queries(str(p2))
+        raise AssertionError("accepted a record with no inputs")
+    except InferenceError as e:
+        assert "no `inputs`" in str(e)
+
+
+def test_the_supplied_e1dev_panel_loads_and_carries_no_paper_id():
+    """The blocker itself: this file refused with JSONDecodeError at line 1 column 2."""
+    import os
+
+    import pytest
+
+    from covalentformer_model.inference import load_queries
+    p = "data/e1dev_panel/supplied/E1Dev_inputs.json"
+    if not os.path.isfile(p):
+        pytest.skip("the supplied E1Dev panel is not in this checkout")
+    qs = load_queries(p)
+    assert len(qs) == 46, len(qs)
+    assert all(q.query_id and q.parent_smiles and q.objective for q in qs)
+    assert all(q.paper_id is None for q in qs), (
+        "paper_id must be ABSENT from the loaded object, not merely unrendered")
