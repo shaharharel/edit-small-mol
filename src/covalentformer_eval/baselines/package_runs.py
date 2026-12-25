@@ -916,7 +916,34 @@ def _blockers_md() -> str:
         return "# Blockers\n\nreadiness.py unavailable at package time.\n"
     L = ["# Open blockers, grouped by where each one clears", "",
          "Grouped this way on purpose: **most of these are not waiting on a GPU**, and a list "
-         "that said only \"blocked\" would hide that.", ""]
+         "that said only \"blocked\" would hide that.", "",
+         "## What the package verification does NOT cover", "",
+         "**Stream substitution is not checked by any verifier, mine or the reviewer's.** If a "
+         "method's rows were served from a different prediction stream than the one the manifest "
+         "names for that slot, every check in this archive still passes. Measured, not assumed:",
+         "",
+         "- **Replay cannot see it.** Replay recomputes the reported metrics from the shipped "
+         "rows. `e2e_rules` and `e2e_rules_saltfix` differ in 200 attempts and produce "
+         "byte-identical reports -- both hash to `75c0c3078aeb` -- so substituted rows that "
+         "preserve the metrics pass by construction.",
+         "- **The one-checkpoint-per-method check cannot see it.** `random_edit` and "
+         "`frequent_edit` legitimately share one development vocabulary, so they arrive at that "
+         "check with a *declared* share. The declaration that stops the check crying wolf is "
+         "exactly what would wave a substitution through.",
+         "- **A hash-identity check cannot see it**, because identity is the thing being "
+         "preserved.",
+         "",
+         "So a **value-preserving substitution cannot be detected by looking at values -- only "
+         "provenance can see it.** This archive's mitigation is structural, not a check: the "
+         "stream of record keeps the method slot and any second stream carrying the same method "
+         "ships under `also_present` with both paths named (see `METHOD_INDEX.json` and "
+         "`build_notes.duplicate_method_streams`). A reviewer wanting assurance should compare "
+         "those paths directly rather than relying on a passing check.",
+         "",
+         "The coordinator owes a verifier check on stream-of-record identity and has "
+         "deliberately not shipped one yet, on the grounds that a check whose negative branch "
+         "has never been exercised is not worth having. Until it exists, **do not read package "
+         "verification as covering this.**", ""]
     for cls in (rd.CPU, rd.V100, rd.A100, rd.EXTERNAL):
         items, seen = [], set()
         for r in rd.MATRIX:
