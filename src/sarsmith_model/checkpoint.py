@@ -135,6 +135,25 @@ def load_trainer_state(ckpt_dir: str, model, adapter_name: str, optimizer=None,
     config), then optimizer/scheduler/scaler/RNG, then the sampler cursor. Raises on a
     template or dataset mismatch instead of resuming onto different data.
     """
+    # A SNAPSHOT IS NOT A RESUME SOURCE, and this refuses rather than documents.
+    # Best-checkpoint snapshots are adapter-only: no optimizer, no scheduler, no
+    # consumed list. Resuming from one restores the weights and silently restarts the
+    # optimizer moments, the LR schedule and the example stream from zero -- a run that
+    # looks like a continuation and is not. The kind is read from the checkpoint's own
+    # declaration; a checkpoint written before this existed has no declaration and is
+    # treated as resumable, which is what it was.
+    _kind_path = os.path.join(ckpt_dir, 'CHECKPOINT_KIND.json')
+    if os.path.exists(_kind_path):
+        with open(_kind_path) as _fh:
+            _k = json.load(_fh)
+        if not _k.get('resumable', True):
+            raise ValueError(
+                'refusing to resume from %r: it declares kind=%r, which is an '
+                'inference snapshot carrying no optimizer, scheduler or consumed-example '
+                'state. Resuming would restart all three from zero while reporting a '
+                'continuation. Use a kind="resumable" checkpoint.'
+                % (ckpt_dir, _k.get('kind')))
+
     import torch
     from safetensors.torch import load_file
 

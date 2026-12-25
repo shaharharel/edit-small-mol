@@ -208,13 +208,24 @@ def test_stopping_state_and_best_survive_a_resume(tmp_path, monkeypatch):
     # --- leg 1: run with per-step checkpoints, let it stop on its own ---
     run_a, _ = _run(str(tmp_path), series, 'leg1', monkeypatch)
     rep_a = _report(run_a)
-    cks = sorted(d for d in os.listdir(run_a) if d.startswith('ck_'))
+    cks = sorted(d for d in os.listdir(run_a)
+                 if d.startswith('ck_') or d.startswith('snapshot_'))
     assert cks, 'no checkpoint to resume from'
 
     # The checkpoint to resume from must carry the stopper's state.
     import glob
-    mids = [c for c in cks if c.startswith('ck_best_')]
-    assert mids, 'no best-checkpoint was written, so nothing carries the stopper state'
+    mids = [c for c in cks if c.startswith('snapshot_best_')]
+    assert mids, 'no best snapshot was written, so nothing carries the stopper state'
+
+    # A snapshot must DECLARE itself non-resumable. These were adapter-only in fact
+    # (optimizer=None, scheduler=None, n_consumed=0) while sitting in a directory named
+    # like a resumable checkpoint -- so a resume would have restored the weights and
+    # silently restarted the optimizer, the schedule and the example stream from zero.
+    kp = os.path.join(run_a, mids[0], 'CHECKPOINT_KIND.json')
+    assert os.path.exists(kp), 'snapshot does not declare its kind'
+    kind = json.load(open(kp))
+    assert kind['kind'] == 'snapshot' and kind['resumable'] is False, kind
+    assert kind['adapter_subdir'] == 'adapter'
     mid = os.path.join(run_a, sorted(mids)[1] if len(mids) > 1 else mids[0])
     # meta.json, not MANIFEST.json: the latter holds file hashes only. Checked by
     # listing the directory rather than by assuming a name.
@@ -336,3 +347,53 @@ def test_excluded_monitor_records_are_counted_not_silently_dropped(tmp_path, mon
                   '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
                   '--device-map', 'cpu', '--seed', '20261222', '--max-len', '8'])
     assert 'monitor' in str(ei.value).lower() or 'max_len' in str(ei.value)
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_the_final_checkpoint_records_the_step_that_happened_not_the_one_planned(
+        tmp_path, monkeypatch):
+    """Six planned, stopped at three -> the last checkpoint is step 3, not step 6.
+
+    `trainer.train` returns the PLANNED stop as `final_step` and `op_train` saved using
+    `cfg.max_steps`, so a run that stopped early wrote `ck_step_000006`: the directory
+    name and the step recorded inside it both claimed three optimizer updates that never
+    happened. Anyone reading the checkpoint afterwards would have believed the schedule
+    completed.
+    """
+    spec = ORACLE['plateau']            # stops at epoch 1.5 == step 3 of 6
+    run_dir, _ = _run(str(tmp_path), spec['losses'], 'stepnum', monkeypatch)
+
+    ev = json.load(open(os.path.join(run_dir, 'train_M1.json')))
+    mc = ev['matched_comparison']
+    assert mc['PLANNED_optimizer_steps'] == 6
+    assert mc['REALIZED_optimizer_steps'] == 3, mc
+    assert mc['final_absolute_step'] == 3, mc
+    assert mc['stopped_early'], 'the run stopped early but did not say so'
+    # Planned and realized are BOTH present and distinguishable.
+    assert mc['PLANNED_examples_consumed'] != mc['REALIZED_examples_consumed']
+
+    resumable = sorted(d for d in os.listdir(run_dir) if d.startswith('ck_step_'))
+    assert resumable == ['ck_step_000003'], (
+        'the resumable checkpoint is named for a step that did not happen: %r'
+        % resumable)
+    kind = json.load(open(os.path.join(run_dir, resumable[0], 'CHECKPOINT_KIND.json')))
+    assert kind['resumable'] is True
+    assert kind['absolute_completed_optimizer_step'] == 3
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_a_snapshot_is_refused_as_a_resume_source(tmp_path, monkeypatch):
+    """Refused, not documented. Resuming from an adapter-only snapshot would restart the
+    optimizer, the LR schedule and the example stream from zero while reporting a
+    continuation -- the numbers would all look orderly."""
+    from sarsmith_model import backbone
+    from sarsmith_model.checkpoint import load_trainer_state
+
+    run_dir, _ = _run(str(tmp_path), ORACLE['plateau']['losses'], 'refuse', monkeypatch)
+    snaps = sorted(d for d in os.listdir(run_dir) if d.startswith('snapshot_best_'))
+    assert snaps, 'no snapshot written'
+
+    model, tok, _ = backbone.build_arm(TINY, adapters=('M1',), rank=4, alpha=8,
+                                       dropout=0.05, dtype='float32', device_map='cpu')
+    with pytest.raises(ValueError, match='refusing to resume'):
+        load_trainer_state(os.path.join(run_dir, snaps[0]), model, 'M1')

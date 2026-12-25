@@ -2274,7 +2274,16 @@ def op_train(a):
 
     saved = []
 
-    def save_fn(step, m, o, sc, samp, cons, stream_state, path=None):
+    def save_fn(step, m, o, sc, samp, cons, stream_state, path=None, kind='resumable'):
+        """kind='resumable' is a full training checkpoint; 'snapshot' is inference-only.
+
+        Not cosmetic. The best-checkpoint saves passed res_holder.get('opt') and
+        res_holder was never populated, so every one carried optimizer=None,
+        scheduler=None and n_consumed=0 while sitting in a directory named like a
+        resumable checkpoint. Adapter-only IN FACT and labelled resumable, which is the
+        worst pairing: a resume from one restores the weights and silently restarts the
+        optimizer, the LR schedule and the consumed list from zero.
+        """
         d = path or os.path.join(a.run_dir, 'ck_step_%06d' % step)
         if stopper is not None and isinstance(stream_state, dict):
             stream_state = dict(stream_state)
@@ -2283,7 +2292,16 @@ def op_train(a):
                                  samp.state_dict() if samp is not None else None,
                                  samp.dataset_fingerprint if samp is not None else 'row_uniform',
                                  TEMPLATE_VERSION, cfg.__dict__.copy(), extra=stream_state)
-        saved.append({'dir': d, 'step': step, 'manifest': man})
+        with open(os.path.join(d, 'CHECKPOINT_KIND.json'), 'w') as _fh:
+            json.dump({'kind': kind, 'resumable': kind == 'resumable',
+                       'absolute_completed_optimizer_step': int(step),
+                       'adapter_subdir': 'adapter',
+                       'note': ('adapter-only; REFUSED as a resume source'
+                                if kind != 'resumable' else
+                                'full training state: optimizer, scheduler, RNG, '
+                                'sampler position, consumed ids, stopping state')},
+                      _fh, indent=2)
+        saved.append({'dir': d, 'step': step, 'kind': kind, 'manifest': man})
         print('[train] checkpoint at step %d -> %s' % (step, d), flush=True)
         m.train()
 
@@ -2400,12 +2418,12 @@ def op_train(a):
             # enough, which is the distinction the user approved explicitly.
             _tr = [h['value'] for h in stopper.history if h.get('is_trained')]
             prev = min(_tr) if _tr else None
-            ck = os.path.join(a.run_dir, 'ck_best_step_%06d' % step)
+            ck = os.path.join(a.run_dir, 'snapshot_best_step_%06d' % step)
             is_new_min = prev is None or mv['value'] < prev
             if is_new_min:
                 save_fn(step, m, res_holder.get('opt'), res_holder.get('sched'),
                         sampler, list(res_holder.get('consumed') or []),
-                        {'epoch': epoch, 'stream_pos': 0}, path=ck)
+                        {'epoch': epoch, 'stream_pos': 0}, path=ck, kind='snapshot')
                 res_holder['last_best'] = ck
             d = stopper.observe(mv['value'], epoch, ckpt_dir=(ck if is_new_min else None),
                                 is_trained=True, detail=mv)
@@ -2439,6 +2457,8 @@ def op_train(a):
               'full planned schedule, and no early-stopping claim can be made about '
               'this run.')
 
+    res_holder['opt'] = opt
+    res_holder['sched'] = sched
     res = train(model, tok, eligible, cfg, a.run_dir, sampler=sampler,
                 start_step=start_step, consumed=consumed, save_fn=save_fn,
                 eval_fn=(eval_fn if stopper is not None else None),
@@ -2447,8 +2467,14 @@ def op_train(a):
                 optimizer=opt, scheduler=sched)
     if stopper is not None:
         es_report = write_early_stop_report(a.run_dir, stopper)
-    if not saved or saved[-1]['step'] != cfg.max_steps:
-        save_fn(cfg.max_steps, model, res['optimizer'], res['scheduler'], sampler,
+    # The ACTUAL completed step, not the planned one. A six-step schedule stopping at
+    # three wrote ck_step_000006: the directory name and the step inside it both claimed
+    # three optimizer updates that never happened. After a resume the absolute step is
+    # start_step + realized, which is why it is computed and not read off a counter that
+    # restarts at zero.
+    final_step = start_step + int(res.get('realized_optimizer_steps') or 0)
+    if not saved or saved[-1]['step'] != final_step:
+        save_fn(final_step, model, res['optimizer'], res['scheduler'], sampler,
                 res['consumed_example_ids'],
                 {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
     ev.update({'task': task, 'arms_sharing_the_panel': arms,
@@ -2460,6 +2486,12 @@ def op_train(a):
                    'microbatch': 1,
                    'effective_batch': cfg.accum,
                    'examples_consumed': cfg.max_steps * cfg.accum,
+                   'PLANNED_optimizer_steps': cfg.max_steps,
+                   'REALIZED_optimizer_steps': res.get('realized_optimizer_steps'),
+                   'PLANNED_examples_consumed': cfg.max_steps * cfg.accum,
+                   'REALIZED_examples_consumed': res.get('realized_examples_consumed'),
+                   'final_absolute_step': final_step,
+                   'stopped_early': res.get('stopped_early'),
                    'lr': cfg.lr, 'warmup_frac': cfg.warmup_frac,
                    'lr_schedule': 'warmup then cosine over max_steps',
                    'note': ('steps, effective batch and the LR schedule are set from '
