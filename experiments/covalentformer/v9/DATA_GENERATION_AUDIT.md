@@ -7896,3 +7896,53 @@ boundary, not vigilance at every comparison.
 
 **Limits honoured:** no new extraction, no external search, no new curation, sealed
 partition untouched, and this yields if it ever competes with training readiness.
+
+### 2026-12-25 — The fit/monitor split existed in the analysis and not in the run
+
+**LAUNCH BLOCKER, confirmed independently.** `grep -n "monitor\|is_monitor\|partition"
+src/sarsmith_model/cli.py` returns **zero hits**, and line 2217 defaults `matched_core` to
+`matched_core_train_v1.jsonl`. The CLI applies the connectivity filter and **no partition
+filter at all**, so every launch — default v1 or supplied v3 — selects all 240 monitor rows
+into training. `prepare_e1.py` computes the split; the launcher never reads it.
+
+**Every exposure figure reported to date, mine included** — 2,547 visits, 42.72% tuple
+coverage — describes a population the launcher would not have trained on.
+
+**Materialized as explicit artifacts, not a read-time filter**, so "which rows did this run
+train on" is answerable from a hash rather than reconstructed from a code path:
+
+| artifact | rows | papers | episodes | X/G prompts | sha256 |
+|---|---|---|---|---|---|
+| `fit_only_v3.jsonl` | **3,647** | **408** | **465** | **849** | `7824b830dae6501c…` |
+| `monitor_only_v3.jsonl` | **240** | **24** | 26 | 39 | `d3c1750940e8385c…` |
+
+All four expected fit figures reconcile exactly, and **reconciliation is a gate**: when the
+measured population disagrees with the expected one, nothing is written. A file that exists
+but misreconciles is worse than no file, because its hash can be pinned and quoted.
+
+**The two claims are not the same claim, and are now separate functions.**
+`assert_no_monitor_in_artifact` is a property of a FILE — necessary and worthless alone,
+since a launcher reading a different file satisfies it perfectly; it says so in its own
+output. `assert_no_monitor_in_consumed` is a property of a RUN: it reads
+`train_log.jsonl`'s `example_ids` and establishes what was actually consumed.
+
+The paper id is carried inside the example id (`TASK|paper_id|episode_uid|hash|rowN`), so
+the consumed population needs no side map. The format is **validated, not assumed** —
+`paper_from_example_id` raises on a changed layout, because a parser that silently returns
+nothing reports a clean separation. Verified on a real log: 60 optimizer steps, 720
+examples, 12 distinct papers, **0 monitor papers consumed**.
+
+**Refusals, each tested:** missing log, log with no `example_ids`, unresolvable ids, a
+monitor paper actually consumed, an empty monitor set, an empty artifact, and a changed id
+layout.
+
+**Positive control passes:** injecting one monitor record into the fit population causes a
+refusal (`doc_10521`). A separation check that has never refused anything is
+indistinguishable from one that cannot, so the control is part of the evidence rather than
+a one-off sanity check — and `positive_control` itself raises when no monitor row is
+available to inject, because a control that cannot run is not a control.
+
+**One hole of my own, caught here.** `assert_no_monitor_in_consumed` did **not** refuse an
+empty monitor set, while its sibling `assert_no_monitor_in_artifact` did — the same vacuity
+hole, one function over, inside the file whose entire subject is vacuous clean results.
+Fixed; both now raise.

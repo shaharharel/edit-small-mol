@@ -2138,3 +2138,118 @@ def test_macro_average_is_reported_and_named_the_honest_one():
     assert out['macro_is_the_honest_number'] is True
     empty = summarise([{'recall': None, 'n_targets': 3}])
     assert empty['macro_average'] is None and empty['rate_is_none_because']
+
+
+# ------------------------------------------------ fit / monitor partition artifacts
+
+MONITOR_PAPERS_FILE = ('/private/tmp/claude-501/s/481241379048/scratchpad/e1mine/'
+                       'split_and_exposure.json')
+
+
+def _monitor_papers():
+    if not os.path.exists(MONITOR_PAPERS_FILE):
+        pytest.skip('monitor reproduction not present')
+    return json.load(open(MONITOR_PAPERS_FILE))['monitor_papers']
+
+
+def test_partition_artifacts_reconcile_to_the_reviewer_figures():
+    """The artifact must reconcile or not exist; a misreconciling file can be pinned."""
+    art = _artifact('PARTITION_ARTIFACTS.json')
+    assert art['fit']['rows'] == 3647
+    assert art['fit']['papers'] == 408
+    assert art['fit']['episodes'] == 465
+    assert art['fit']['queries_xg'] == 849
+    assert art['monitor']['rows'] == 240
+    assert art['monitor']['papers'] == 24
+    assert art['fit']['rows'] + art['monitor']['rows'] == 3887
+    for side in ('fit', 'monitor'):
+        assert len(art[side]['sha256']) == 64
+
+
+def test_materialize_refuses_to_write_when_it_does_not_reconcile():
+    from sarsmith_model.data.partitions import materialize, PartitionError
+    import tempfile
+    rows = [{'paper_id': 'doc_a', 'pair_uid': '1', 'episode_uid': 'e',
+             'parent_smiles': 'CCO', 'objective': 'x'},
+            {'paper_id': 'doc_m', 'pair_uid': '2', 'episode_uid': 'f',
+             'parent_smiles': 'CC', 'objective': 'y'}]
+    with tempfile.TemporaryDirectory() as td:
+        with pytest.raises(PartitionError):
+            materialize(rows, ['doc_m'], td, expect_fit={'rows': 99})
+        assert not os.listdir(td), 'nothing may be written when reconciliation fails'
+        # and an empty monitor set writes the whole panel as fit -- refused
+        with pytest.raises(PartitionError):
+            materialize(rows, [], td)
+
+
+def test_the_two_partitions_share_no_paper():
+    mon = set(_monitor_papers())
+    fit = os.path.join(PANEL_DIR, 'fit_only_v3.jsonl')
+    monp = os.path.join(PANEL_DIR, 'monitor_only_v3.jsonl')
+    if not os.path.exists(fit):
+        pytest.skip('partition artifacts not built')
+    fp = {json.loads(l)['paper_id'] for l in open(fit) if l.strip()}
+    mp = {json.loads(l)['paper_id'] for l in open(monp) if l.strip()}
+    assert not (fp & mp)
+    assert mp == mon
+    assert not (fp & mon)
+
+
+def test_artifact_check_states_what_it_cannot_establish():
+    """A launcher reading a different file satisfies the artifact check perfectly."""
+    from sarsmith_model.data.partitions import assert_no_monitor_in_artifact
+    fit = os.path.join(PANEL_DIR, 'fit_only_v3.jsonl')
+    if not os.path.exists(fit):
+        pytest.skip('partition artifacts not built')
+    v = assert_no_monitor_in_artifact(fit, _monitor_papers())
+    assert v['clean'] is True
+    assert 'what_this_does_NOT_establish' in v
+    assert 'consumed this artifact' in v['what_this_does_NOT_establish']
+
+
+def test_consumed_check_refuses_every_way_it_could_pass_vacuously():
+    from sarsmith_model.data.partitions import (assert_no_monitor_in_consumed,
+                                                PartitionError, MonitorLeak)
+    import tempfile
+    mon = _monitor_papers()
+    with pytest.raises(PartitionError):          # no log at all
+        assert_no_monitor_in_consumed('/nonexistent/train_log.jsonl', mon)
+    with pytest.raises(PartitionError):          # empty monitor set
+        assert_no_monitor_in_consumed('data/covf_v93_runs/g1_overfit_M1/train_log.jsonl',
+                                      [])
+    with tempfile.TemporaryDirectory() as td:    # log with no example_ids
+        p = os.path.join(td, 'train_log.jsonl')
+        open(p, 'w').write(json.dumps({'step': 1, 'loss': 0.5}) + '\n')
+        with pytest.raises(PartitionError):
+            assert_no_monitor_in_consumed(p, mon)
+    with tempfile.TemporaryDirectory() as td:    # a monitor paper actually consumed
+        p = os.path.join(td, 'train_log.jsonl')
+        open(p, 'w').write(json.dumps(
+            {'step': 1, 'example_ids': ['M1|%s|ep|hash|row0' % mon[0]]}) + '\n')
+        with pytest.raises(MonitorLeak):
+            assert_no_monitor_in_consumed(p, mon)
+
+
+def test_example_id_parser_raises_on_a_changed_layout():
+    """A parser that silently returns nothing reports a clean separation."""
+    from sarsmith_model.data.partitions import paper_from_example_id, PartitionError
+    assert paper_from_example_id('M1|doc_61417|ep|hash|row7') == 'doc_61417'
+    for bad in ('M1|doc_1|x', 'M1|notapaper|a|b|row0', '', 'doc_1'):
+        with pytest.raises(PartitionError):
+            paper_from_example_id(bad)
+
+
+def test_positive_control_requires_a_refusal():
+    """A check that has never refused anything may be one that cannot."""
+    from sarsmith_model.data.partitions import positive_control, PartitionError
+    fit = os.path.join(PANEL_DIR, 'fit_only_v3.jsonl')
+    monp = os.path.join(PANEL_DIR, 'monitor_only_v3.jsonl')
+    if not os.path.exists(fit):
+        pytest.skip('partition artifacts not built')
+    f = [json.loads(l) for l in open(fit) if l.strip()]
+    m = [json.loads(l) for l in open(monp) if l.strip()]
+    out = positive_control(f, m, _monitor_papers())
+    assert out['refused'] is True and out['injected'] == 1
+    # a control that cannot run is not a control
+    with pytest.raises(PartitionError):
+        positive_control(f, [], _monitor_papers())
