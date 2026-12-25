@@ -13,14 +13,14 @@ R08 one Adam step changes an intended tensor only	covalentformer_model.trainer	r
 R09 fresh-process resume matches uninterrupted control	covalentformer_model.checkpoint	tests/covalentformer_model/test_checkpoint_resume.py	NOT_RUN		
 R10 real-weight overfit, >=80% greedy product recovery	covalentformer_model.trainer	real-weight gate on A100-B	NOT_RUN		
 R11 one-to-many: multiple references actually presented	covalentformer_model.sampling.GroupedSampler.realized_exposures	one-to-many stress test	NOT_RUN		
-R12 autonomous M3: decoded plan is what M3-M receives	covalentformer_model.inference	tests/covalentformer_model/test_plan_handoff.py	NOT_RUN		
-R13 malformed output is a failed attempt, no backfill	covalentformer_model.decode	tests/covalentformer_model/test_inference.py	NOT_RUN		
-R14 round-robin slot allocation across plans	covalentformer_model.inference	tests/covalentformer_model/test_inference.py	NOT_RUN		
-R15 T1/T2 at k=1,10,50 from one stored stream	covalentformer_model.writer_bridge + covalentformer_eval	tests/covalentformer_model/test_writer_bridge.py	NOT_RUN		
+R12 autonomous M3: decoded plan is what M3-M receives	covalentformer_model.inference	tests/covalentformer_model/test_plan_handoff.py	PASS	tests/covalentformer_model/test_plan_handoff.py, real pinned ChemDFM tokenizer + official chat template; mutation-tested (gold leak fails 2 assertions, blocked plan fails 3)	tokenizer only, no weights; real-adapter chain still owed
+R13 malformed output is a failed attempt, no backfill	covalentformer_model.decode	tests/covalentformer_model/test_inference.py	PASS	fixture run: 1000 predictions, 5 methods x 4 queries x K=50, all_accounted_for true by method and cell	fixture generator, not real weights
+R14 round-robin slot allocation across plans	covalentformer_model.inference	tests/covalentformer_model/test_inference.py	PASS	same fixture run; round-robin allocation across 5 plans	fixture generator, not real weights
+R15 T1/T2 at k=1,10,50 from one stored stream	covalentformer_model.writer_bridge + covalentformer_eval	tests/covalentformer_model/test_writer_bridge.py	PASS	T0/T1/T2 at k=1,10,50 from ONE stored stream via covalentformer_eval.cli.run	fixture stream; K-prefix stability demonstration still owed
 R16 pocket_mode none default, absent pocket never masquerades	covalentformer_model.tasks.render_pocket	tests/covalentformer_model/test_tasks_and_masks.py	PASS	26 passed at 329781c	fixtures per mode still owed
 R17 program exclusions held out before sampling	covalentformer_model.data.splits	tests/covalentformer_model/test_panels.py	NOT_RUN		FGFR4 closure recompute on D5K owed
 R18 no train-dev overlap of a directed pair or its reverse	covalentformer_model.data.splits	tests/covalentformer_model/test_panels.py	NOT_RUN		
-R19 three scored baseline streams replay exactly	covalentformer_eval.io.predictions	baseline replay	NOT_RUN		mode A only, not a head-to-head
+R19 three scored baseline streams replay exactly	covalentformer_eval.io.predictions	baseline replay	PASS	data/baselines/e2e_mol2mol_v7 + e2e_rules, report.md and report.json byte-identical on re-run; Hit@50 10/8/4 independently recounted	mode A only, not a head-to-head; positional query ids need the reversible map; rule validity depressed by our own salt handling
 R20 one checkpoint per method, two-method negative control	covalentformer_eval.io.predictions.assert_one_checkpoint_per_method	tests/test_multi_method_checkpoints.py	NOT_RUN		
 R21 E localization implemented and DISABLED in first comparison	covalentformer_model (optional)	-	NOT_RUN		optional per handoff section 7
 R22 contrastive alignment implemented and DISABLED	covalentformer_model (optional)	-	NOT_RUN		optional per handoff section 8
