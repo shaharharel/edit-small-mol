@@ -1280,3 +1280,84 @@ def test_no_paper_id_reaches_a_prompt_rendered_from_the_SHIPPED_inputs():
             assert q.paper_id not in body, '%s leaked into %s' % (q.paper_id, task)
             assert not pat.search(body), '%s: %s' % (task, pat.search(body).group(0))
     assert rendered >= len(queries), 'nothing rendered; the canary proved nothing'
+
+
+# --------------------------------------------------------------------------- #
+# E1Dev is SUPPLIED, not built here. These are the two panel-level checks that
+# found real defects on the 16-query panel, applied to the 46-query panel the
+# primary comparison actually runs on. Neither had ever been run on it.
+# --------------------------------------------------------------------------- #
+
+_E1DEV = os.path.join(os.path.dirname(__file__), '..', '..',
+                      'data', 'e1dev_panel', 'supplied')
+
+
+def _e1dev(name):
+    p = os.path.join(_E1DEV, name)
+    if not os.path.exists(p):
+        pytest.skip('E1Dev not in this checkout: %s' % name)
+    with open(p) as fh:
+        return json.load(fh)
+
+
+def test_every_e1dev_query_has_a_recoverable_reference():
+    """The check that found 3 impossible dev queries, which became 6 under replacement.
+
+    Pinned against the SUPPLIED panel because a re-supply could introduce the same defect
+    and nothing else would catch it: a query whose every reference is disconnected cannot
+    be hit by any generation and feeds a guaranteed miss to every arm's denominator
+    identically, which is invisible in a comparison between arms.
+    """
+    sc = _e1dev('E1Dev_scoring_only.json')
+    assert len(sc) == 46, 'the supplied panel is 46 queries; found %d' % len(sc)
+    unscorable, total, recoverable = [], 0, 0
+    for qid, d in sc.items():
+        refs = [x for x in (d.get('direct') or []) if x]
+        e = panels.reference_eligibility(refs)
+        total += e['n_references']
+        recoverable += e['n_recoverable']
+        if e['n_references'] and not e['n_recoverable']:
+            unscorable.append((qid, d.get('paper_id')))
+    assert total, 'no references at all: the check would pass vacuously'
+    assert not unscorable, 'queries with zero recoverable references: %s' % unscorable
+    assert recoverable == total, '%d of %d references are unrecoverable' % (
+        total - recoverable, total)
+
+
+def test_no_e1dev_query_names_a_held_out_programme():
+    """The check that found a leak in my own panel's TRAIN partition.
+
+    Run two ways on purpose: my predicate, and the checker's literal tokens over every
+    input field. A supplied artifact is exactly where a predicate tuned to this corpus
+    could pass while the tokens the package checker greps for do not.
+    """
+    inp = _e1dev('E1Dev_inputs.json')
+    assert len(inp) == 46
+    named = [q['join_keys'].get('query_id') for q in inp
+             if panels.names_a_held_out_programme(
+                 q['inputs'].get('objective'), None, None)]
+    assert not named, named
+    blob = json.dumps(inp)
+    found = {t: blob.count(t) for t in
+             ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554') if t in blob}
+    assert not found, found
+
+
+def test_e1dev_inputs_carry_no_paper_id_and_the_join_still_closes():
+    """The strongest form of the paper_id guarantee, already in force here.
+
+    The field is absent at every level, so there is nothing for a renderer to reach -- and
+    the value the run manifest wants is on the scoring side keyed by query_id, so the join
+    is a lookup rather than a redesign. Pinned because the absence is load-bearing: if a
+    re-supply started shipping paper_id in the inputs, the guarantee would silently become
+    behavioural again.
+    """
+    inp = _e1dev('E1Dev_inputs.json')
+    sc = _e1dev('E1Dev_scoring_only.json')
+    assert 'paper_id' not in json.dumps(inp)
+    for q in inp:
+        assert sorted(q['join_keys']) == ['query_id']
+        assert sorted(q['inputs']) == ['objective', 'parent_smiles']
+    qids = {q['join_keys']['query_id'] for q in inp}
+    assert qids == set(sc), 'the join does not close on query_id'
+    assert len({d.get('paper_id') for d in sc.values()}) == 46
