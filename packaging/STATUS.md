@@ -237,6 +237,48 @@ not been exercised is worth nothing — today's eighth instance. **Until it exis
 verification does not cover stream substitution, and this document should not be read as saying
 otherwise.**
 
+## A lookup that falls back on a miss cannot tell you it missed
+
+The deepest instance of the day, and the one whose mechanism nobody guessed.
+
+The corrected cascade still picked **tartaric acid** as "the molecule" on a tartrate salt — the
+exact failure the identity rule was written to remove, on the molecule chosen to demonstrate it.
+The cause was not six missing vocabulary entries. **The list already held tartaric acid**, as the
+flat `OC(=O)C(O)C(O)C(=O)O`; the corpus writes it with stereocentres, `O=C(O)[C@H](O)[C@@H](O)C(=O)O`,
+which canonicalises to a different string. The entry had been added for exactly this case and
+**never matched anything.**
+
+**The general fact: an unmatched vocabulary entry fails OPEN into the size fallback, so a short
+vocabulary is silent.** The mechanism was right, the behaviour was unchanged, and nothing reported
+a difference — which is why it survived review. A lookup that falls back on a miss cannot tell you
+it missed.
+
+Fixed two ways rather than one, because the union alone would have left the trap for the next
+species: membership is now **stereo-blind**, and the vocabulary is the **union**, in the evaluator.
+Verified independently here — ten salt cases including both tartrate stereoisomers and the flat
+form all resolve to the drug with `basis=sole_substantive_fragment`, and the racemate control still
+reports `largest_of_several_substantive`. What is pinned is the **basis**, not the answer:
+`largest_of_several_substantive` on a plain salt now fails the suite.
+
+**And the test was the failure, not a bystander.** It asserted that size and identity *disagree* on
+the tartrate case. They did — because identity never reached a verdict and deferred to size. The
+assertion was satisfied while the behaviour was precisely what it was written to prevent: **the
+instrument reporting its own construction, arriving inside the test written to stop it.**
+
+### Two corrections to this document's author, both the same shape
+
+**I measured one artifact and concluded about another, twice.** Searching `E2E_SUMMARY.json` for
+yield metrics and reporting that *the stream* carried none. And upgrading the training owner's
+retraction to "a number cannot do this" on the strength of the evaluator's tartrate inversion —
+where **0 of their 148 excluded rows have a counterion larger than its drug**, so a correctly-tuned
+threshold would have labelled every one right. They measured it and gave the credit back.
+
+Their observation on why that is hard: **an unexamined credit is still an unmeasured claim, and it
+arrives in your favour, which is the harder direction to check.** Every discipline in this document
+points at claims that might be wrong *against* us — planted failures, negative controls, "can this
+check fail?". A claim arriving in your favour triggers none of them, and the person positioned to
+check it has no reason to.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
