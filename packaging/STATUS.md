@@ -29,6 +29,19 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
    a `_warning` naming the fixture backend. What those demonstrate is plumbing — allocation,
    seeds, parsing, no-backfill, status mapping, accounting, scoring, prefix algebra — **and
    none of it is evidence that any model works.**
+5. **A row describing what we HOLD was read as a statement about what the run DID, and it
+   reached an external reviewer that way.** This table said of r06: *"the local copy stops at
+   step 19 — auth expired before the gate JSON was pulled."* True, and about our copy. The
+   reviewer's report came back saying **M2 reached step 19.** The run reached **60 of 60** and
+   passed. Nothing was miscalculated and nothing was overstated; the sentence simply did not
+   force the reader to notice which of the two it was about. This is the seventh instance of
+   the same family and **the first to escape the team**, which is the whole argument for the
+   planted failure and the decision-named test: a presentation defect is invisible to its
+   author by construction, so only a reader who does not already know the answer can find it.
+   **Every row in these tables now states the run's terminal state and its collection state as
+   two separate facts.** If the archive's other claims were taken from the same mid-run
+   snapshot, they may understate other completed work too — r07 through r10 were recorded as
+   "RAN TO COMPLETION, NOT COLLECTED" and all four have since collected and passed.
 
 ## Actual results
 
@@ -455,11 +468,14 @@ generalization result exists.**
 | r03 four independent adapters | ALL_PASS — each arm 137,625,600 trainable params in 672 tensors; 672/672 intended LoRA tensors changed; **0 of 579 frozen backbone tensors moved; 0 inactive-adapter tensors moved** | yes |
 | r04 overfit M1 | PASS — 16/16 greedy exact recovery, loss 2.9004 → 2.24e-05, replay after save+reload identical | yes |
 | r05 overfit M3-M | PASS — 16/16 exact recovery, loss 2.5270 → 1.14e-05, replay identical | yes |
-| r06 overfit M2 | PASS — 16/16 exact recovery **and well-formed plans**; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | **NO — reported, not yet held.** The local copy stops at step 19 (loss 6.7e-04); auth expired before the gate JSON was pulled |
-| r06 overfit M2 | PASS — 16/16 exact recovery **and well-formed plans**; loss 1.9116 → 6.94e-05; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | **NO — reported, not yet held.** Local copy stops at step 19; auth expired before the gate JSON was pulled |
+| r06 overfit M2 | PASS — **60/60 steps**, 16/16 exact recovery **and well-formed plans**; loss 1.9116 → 6.94e-05; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | yes — collected 2026-12-25; adapter sha256 `6f01649a2733909ba47e7a98`, 550,593,184 bytes |
 | Real tokenizer / template | PASS — ChemDFM's own ChatML, `chat_template` sha256 `44d5f08f…`, rendered probe `73051183…`, **byte-identical under transformers 4.46.3 and 5.9.0**; no Alpaca path (a test greps the shipped package); products round-trip across rings, charges, both slash directions, @/@@, both mu codepoints and U+2212 vs ASCII hyphen | yes, 36 tests |
 | CPU gate | PASS — 61 tests on the real tokenizer plus a tiny real `Qwen2ForCausalLM`, every docstring stating which; padding invariance, masked prompt labels, the shift, no cross-example packing, base frozen, only the intended adapter updating, adapter switching restoring bit-identical weights, no KV state across queries, and a **fresh-process resume matching the uninterrupted control step for step** (sample IDs identical, loss and grad norm within 1e-6, LR within 1e-12) | yes. **No number from the tiny model is reported as a learning result** |
-| r07 M3-R, r08 real-weight resume, r09 one-to-many, r10 autonomous M3 chain | **RAN TO COMPLETION, NOT COLLECTED** — recorded that way in `data/covf_v93_runs/GATES.md`, not as passing. The r10 command path was separately verified end-to-end on CPU against two saved tiny adapters (both load by name, R decodes, malformed plans account as failed slots with no resample and no fallback), so r10 is uncollected rather than suspect | no — stranded by the auth expiry |
+| r07 M3-R | PASS — 60/60 steps, `well_formed_plan_rate` 1.000; adapter sha256 `f9bd2624b32a107bc43ca737` | yes — collected 2026-12-25 |
+| r08 real-weight resume | PASS — `final_greedy_identical` and `greedy_at_reload_identical` both true, **logit deltas exactly 0.0, not within a tolerance** | yes — collected 2026-12-25 |
+| r09 one-to-many | PASS, and a **negative result**: grouped and row-uniform give the **same** `mean_reference_recall`, 0.9167 both (top-output share 0.5625 vs 0.59375). On the hand-written panel at this scale **the two samplers are indistinguishable** — the comparison had no power to show a difference even before the step-count mismatch below | yes — collected 2026-12-25 |
+| r10 autonomous M3 chain | PASS — 16/16 plans parsed, **0 failed slots**, real products | yes — collected 2026-12-25 |
+| ~~r07–r10 "RAN TO COMPLETION, NOT COLLECTED"~~ | superseded 2026-12-25 — all four collected and passing; the rows above replace it | the original wording — **RAN TO COMPLETION, NOT COLLECTED** — recorded that way in `data/covf_v93_runs/GATES.md`, not as passing. The r10 command path was separately verified end-to-end on CPU against two saved tiny adapters (both load by name, R decodes, malformed plans account as failed slots with no resample and no fallback), so r10 is uncollected rather than suspect | no — stranded by the auth expiry |
 
 M2 is the first gate where the structure loss and all three field losses fall together,
 which is what distinguishes learning the format from learning the answer.
