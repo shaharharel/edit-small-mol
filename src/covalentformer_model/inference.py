@@ -1605,6 +1605,9 @@ def load_covf_config(path: str) -> RunConfig:
     ref = sc.get("reference_manifest") or os.path.join(
         data.get("panel_dir", "data/covf_v93_panels"), "manifest.json")
     rc.reference_manifest = ref
+    # The scoring-side artifact that supplies paper_id when the input panel does not carry it.
+    # Named in the config, never guessed -- see writer_bridge._identity_join.
+    rc.identity_manifest = sc.get("identity_manifest")
     rc.multi_reference = bool(sc.get("multi_reference", True))
     rc.smoke = bool(inf.get("smoke", budget != 50 or k_vals != [1, 10, 50]))
     for key in ("queries_path", "oracle_plans_path"):

@@ -170,13 +170,64 @@ def to_stream(run: GenerationRun, n_queries: int):
 # Writing a run
 # ---------------------------------------------------------------------------------------------
 
+def _identity_join(cfg) -> tuple:
+    """query_id -> paper_id, from the SCORING artifact, for a manifest the input cannot supply.
+
+    The supplied E1Dev input carries no paper_id at any level -- `join_keys` is `{query_id}` --
+    which is correct for a generation input and leaves this manifest writing `paper_id: null` for
+    all 46 rows of the panel the primary comparison runs on. That is not a decision anyone took;
+    it is a consequence of the artifact we were handed. The value sits in the scoring artifact
+    keyed by query_id and the join is total: 46 of 46, 46 distinct.
+
+    ONLY paper_id CROSSES. The scoring artifact also carries `direct` -- the gold products -- and
+    `engine`. This reads one field by name rather than merging records, because a join written as
+    a merge is one careless line away from carrying references into a file the generation side
+    also reads. The manifest is scoring-side, so paper_id is proper here and the gold is not.
+
+    The path is taken from the config and never guessed: no configured artifact means no join and
+    a stated reason, not a silent null.
+    """
+    path = getattr(cfg, "identity_manifest", None)
+    if not path:
+        return {}, None, "no identity_manifest configured, so paper_id is whatever the input gave"
+    if not os.path.isfile(str(path)):
+        return {}, str(path), f"identity_manifest {path} does not exist"
+    try:
+        raw = json.loads(open(str(path)).read())
+    except Exception as exc:                                       # noqa: BLE001
+        return {}, str(path), f"identity_manifest {path} is unreadable: {exc}"
+    recs = raw.get("queries") if isinstance(raw, dict) and "queries" in raw else raw
+    if not isinstance(recs, dict):
+        return {}, str(path), (f"identity_manifest {path} is not an object keyed by query_id, so "
+                               "there is nothing to join on")
+    out = {}
+    for qid, rec in recs.items():
+        if isinstance(rec, dict) and rec.get("paper_id"):
+            out[str(qid)] = str(rec["paper_id"])
+    return out, str(path), f"{len(out)} query_id -> paper_id pairs"
+
+
 def _queries_block(queries: Sequence[Query], cfg: RunConfig) -> Dict[str, dict]:
     """The manifest's ``queries`` block: identity and grouping only, never a reference."""
+    joined, src, why = _identity_join(cfg)
     out: Dict[str, dict] = {}
     for q in queries:
+        paper = q.paper_id
+        # PROVENANCE PER ROW, because an absence with no note is indistinguishable from an
+        # omission -- and so is a value, once it is sitting in a field that two artifacts could
+        # have supplied. A reader of this manifest must be able to tell which one did.
+        if paper:
+            source = "input_panel"
+        elif q.query_id in joined:
+            paper = joined[q.query_id]
+            source = f"joined_on_query_id:{src}"
+        else:
+            source = f"absent: {why}" if not joined else (
+                f"absent: query_id not in {src} ({len(joined)} pairs available)")
         out[q.query_id] = {
             "parent_smiles": q.parent_smiles,
-            "paper_id": q.paper_id,
+            "paper_id": paper,
+            "paper_id_source": source,
             "episode_uid": q.episode_uid,
             "target_id": q.target_id,
             "split": q.split,

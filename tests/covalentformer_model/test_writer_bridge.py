@@ -1607,3 +1607,84 @@ def test_normalisation_does_not_turn_a_drug_into_a_counterion():
                 "CCOc1ccccc1.c1ccccc1C(=O)NCCN"):
         assert _principal_fragment(Chem.MolFromSmiles(smi))[1] == (
             "largest_of_several_substantive"), f"{smi} stopped being flagged as arbitrary"
+
+
+def _ns(**kw):
+    import types
+    kw.setdefault("condition_id", "p0_none")
+    kw.setdefault("identity_manifest", None)
+    return types.SimpleNamespace(**kw)
+
+
+def test_paper_id_joins_from_the_scoring_artifact_and_says_so():
+    """The manifest wrote paper_id: null for all 46 rows of the primary comparison's panel.
+
+    Not a decision anyone took -- the supplied E1Dev input carries no paper_id at any level, which
+    is correct for a generation input. The value sits in the scoring artifact keyed by query_id
+    and the join is total.
+    """
+    import os
+
+    import pytest
+
+    from covalentformer_model.inference import load_queries
+    from covalentformer_model.writer_bridge import _queries_block
+    inp = "data/e1dev_panel/supplied/E1Dev_inputs.json"
+    ident = "data/e1dev_panel/supplied/E1Dev_scoring_only.json"
+    if not (os.path.isfile(inp) and os.path.isfile(ident)):
+        pytest.skip("the supplied E1Dev panel is not in this checkout")
+
+    qs = load_queries(inp)
+    assert all(q.paper_id is None for q in qs), "the input must still carry no paper_id"
+    blk = _queries_block(qs, _ns(identity_manifest=ident))
+    assert len(blk) == 46
+    assert all(v["paper_id"] for v in blk.values()), "the join is total; nulls mean it broke"
+    assert all(v["paper_id_source"].startswith("joined_on_query_id:") for v in blk.values())
+    assert len({v["paper_id"] for v in blk.values()}) == 46, "46 distinct papers"
+
+    # ONLY paper_id CROSSES. The scoring artifact also carries `direct` -- the gold products --
+    # and `engine`; a join written as a merge would bring them along.
+    for v in blk.values():
+        assert "direct" not in v and "engine" not in v and "pair_uids" not in v, v
+
+
+def test_an_unjoinable_paper_id_is_a_named_absence_not_a_null():
+    """An absence with no note is indistinguishable from an omission -- and so is a value."""
+    import json
+
+    from covalentformer_model.inference import Query
+    from covalentformer_model.writer_bridge import _queries_block
+    q = Query(query_id="q1", parent_smiles="CCO", objective="x")
+
+    # nothing configured
+    blk = _queries_block([q], _ns())
+    assert blk["q1"]["paper_id"] is None
+    assert "no identity_manifest configured" in blk["q1"]["paper_id_source"]
+
+    # configured but the query is not in it
+    import tempfile
+    p = f"{tempfile.mkdtemp()}/ident.json"
+    json.dump({"other": {"paper_id": "doc_9"}}, open(p, "w"))
+    blk2 = _queries_block([q], _ns(identity_manifest=p))
+    assert blk2["q1"]["paper_id"] is None
+    assert "query_id not in" in blk2["q1"]["paper_id_source"], blk2["q1"]["paper_id_source"]
+
+    # configured but missing from disk -- a stated reason, never a silent null
+    blk3 = _queries_block([q], _ns(identity_manifest="/nonexistent/ident.json"))
+    assert "does not exist" in blk3["q1"]["paper_id_source"]
+
+
+def test_the_input_panel_wins_over_the_join():
+    """A joined value must never overwrite one the input actually carried, or the manifest stops
+    reporting what the generation side was given."""
+    import json
+    import tempfile
+
+    from covalentformer_model.inference import Query
+    from covalentformer_model.writer_bridge import _queries_block
+    p = f"{tempfile.mkdtemp()}/ident.json"
+    json.dump({"q1": {"paper_id": "doc_FROM_SCORING"}}, open(p, "w"))
+    q = Query(query_id="q1", parent_smiles="CCO", objective="x", paper_id="doc_FROM_INPUT")
+    blk = _queries_block([q], _ns(identity_manifest=p))
+    assert blk["q1"]["paper_id"] == "doc_FROM_INPUT"
+    assert blk["q1"]["paper_id_source"] == "input_panel"
