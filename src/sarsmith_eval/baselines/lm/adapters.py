@@ -328,12 +328,15 @@ CHEMDFM_BASE = LMMethodSpec(
     checkpoint_key="chemdfm_base",
     decoding=dec.CHEMDFM_DECODING,
     prompt=pr.CHEMDFM_PROMPT,
-    verified_against=(),
+    verified_against=("HFCausalBackend@cuda:A100-SXM4-40GB:bf16",),
     notes=(
         "The intended fine-tuning base, so this configuration is the matched control for every "
         "later fine-tune: same prompt, same decoding, same unmodified weights. Prompt rendering "
         "is verified byte-for-byte against the repository's own tokenizer (which downloads "
-        "without weights); generation is unverified -- 29.5 GB does not fit any available GPU."
+        "without weights). GENERATION IS NOW VERIFIED: the full 2,400-attempt M0 stream ran on "
+        "A100-B on 2026-12-25 at bfloat16, peak 27.846 GiB allocated of 40 GB. The earlier note "
+        "that 29.5 GB does not fit any available GPU was true of the V100 and of the A100s' free "
+        "memory at the time it was written, not of a dedicated 40 GB card."
     ),
 )
 

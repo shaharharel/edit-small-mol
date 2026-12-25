@@ -860,6 +860,18 @@ def _goal_to_test(stage: str, methods: Dict[str, dict]) -> str:
     """
     rows, downgraded = [], []
     for req, entry, test, status, ev, lim in _G2T:
+        if req.startswith("G09") and "chemdfm_base" in methods:
+            # DERIVED for the same reason G07 is, and this row is the proof of that comment:
+            # it sat at BLOCKED with "never executed" while the stream it describes was being
+            # scored. A hand-written status is wrong one build later.
+            m = methods["chemdfm_base"]
+            status, ev = "PASS", m["report"]
+            lim = ("Frozen, unmodified weights as the M0 control: bfloat16 on a 40 GB A100, "
+                   "peak 27.846 GiB, so the precision was NOT lowered to make it fit. Scored "
+                   "through the same writer and the same dev evaluator as the other streams. "
+                   "MODE A, so it is a control and not a head-to-head against any "
+                   "goal-conditioned arm. Its decoding-budget exposure CROSSES drugassist's, "
+                   "so no exclusion makes those two comparable and no secondary ships.")
         if req.startswith("G07") and "drugassist" in methods:
             m = methods["drugassist"]
             status, ev = "PASS", m["report"]
@@ -1398,7 +1410,8 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
                 "dry_run/case_interventions.json",
                 # The run record a method's verified_against claim points at. Without it the
                 # claim rests on a filename, which is precisely what must not be shipped.
-                "data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json"):
+                "data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json",
+                "data/covf_adapters/real_inference/chemdfm_base_a100b_2026-12-25.json"):
         if os.path.isfile(os.path.join(REPO, rel)):
             staged.append(_copy(rel, stage))
         else:
@@ -1792,6 +1805,42 @@ def verify(root: str, report_path: Optional[str] = None) -> dict:
                   "Weaker than a byte-identical path: comparability rests on the reachability "
                   "evidence recorded in scoring_path_identity.executed_path_unaffected."
                   % (ec, ", ".join(spi["files_that_moved"])))
+        elif (spi.get("commit_of_record") == EVALUATOR_COMMIT_OF_RECORD
+              and isinstance(spi.get("comparability_replay"), dict)):
+            # A FOURTH case, and the strongest of the three that are not a byte-identical path:
+            # the stream was RE-SCORED by the commit-of-record scoring code and the tables came
+            # back identical. That answers the question a diff can only argue about.
+            #
+            # It is accepted only after RE-DERIVING the shipped side from the report in this
+            # archive. A record claiming a match the shipped report does not show must fail, or
+            # this branch becomes a way to declare comparability instead of measuring it -- the
+            # same shape as an exemption that turns a deliberate failure into a pass.
+            rep = spi["comparability_replay"]
+            # DERIVED FROM THE VALIDATED PREDICTIONS PATH, not rebuilt from the manifest's own
+            # idea of where it lives: those two disagree exactly in the substitution case this
+            # verification exists to catch.
+            rep_p = os.path.join(os.path.dirname(preds_p), "report", "report.json")
+            try:
+                from sarsmith_eval.baselines.provenance import table_hashes
+                derived = table_hashes(rep_p)
+            except Exception as exc:                                      # noqa: BLE001
+                derived = {"__error__": str(exc)}
+            claimed = rep.get("shipped_table_hashes") or {}
+            if not rep.get("identical"):
+                check(f"{method}:evaluator_commit_of_record", False,
+                      "a comparability replay is recorded and it did NOT match: %r" % (rep,))
+            elif derived != claimed:
+                check(f"{method}:evaluator_commit_of_record", False,
+                      "the comparability replay claims shipped hashes %r but the report in this "
+                      "archive hashes to %r -- the record does not describe this report"
+                      % (claimed, derived))
+            else:
+                check(f"{method}:evaluator_commit_of_record", True,
+                      "scored at %s, NOT the commit of record. Comparability is MEASURED, not "
+                      "argued: the same attempts were re-scored by the commit-of-record scoring "
+                      "code and every table hash matched, and those shipped hashes were "
+                      "re-derived from the report in this archive (%d tables). %s"
+                      % (ec, len(derived), rep.get("how", "")))
         else:
             check(f"{method}:evaluator_commit_of_record", False,
                   "scored at %s, which is not the commit of record, and no empty scoring-path "

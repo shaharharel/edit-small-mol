@@ -13,8 +13,8 @@
     "external (asset/licence/approval)"
   ],
   "generated": "2026-12-24",
-  "generated_by": "python -m src.covalentformer_eval.baselines.readiness",
-  "headline": "TWELVE methods are now tracked, not eleven: `molact` was one row running a SINGLE-TURN prompt under an agentic workflow's name, and it is now two rows with two identities (molopt_single_turn, molact_agentic+turns8). The denominator moved with it and is stated rather than absorbed. THE FOUR AXES ARE SEPARATE AND MUST BE READ SEPARATELY. Implementation: 11 of 12 DONE (molact_agentic is PARTIAL -- its identity and budget accounting exist, its fidelity to the published workflow is UNVERIFIED). Checkpoint availability: 4 of 12 fully provenanced on disk. Generation from a real checkpoint: TWO methods have produced output from a real checkpoint -- mol2mol (CPU, 2026-12-24) and drugassist (Tesla V100, fp16, batch 1, 2026-12-24, measured peak 12.669 GiB). The other ten have loaded no checkpoint. END-TO-END SCORING: THREE of 12, all scored on 2026-12-25 through the COMMITTED evaluator at bfdbd1ad, with the evaluator commit stamped into each artifact. mol2mol (real 80 MB prior, CPU) plus random_edit and frequent_edit (provisional development vocabulary). All three ran the production literature schedule -- 50 attempts, prefixes 1/10/50 -- and ALL THREE RAN THE IDENTICAL 48 DESIGN PROBLEMS, verified by comparing parent sets and (paper, episode) keys: 48 of 48 overlap. So these are comparable to each other, which is the first time any two methods in this benchmark have been. RECOVERY AT k=50, IN COUNTS OF 48 PROBLEMS, which is how n=48 must be read: mol2mol 10, frequent_edit 8, random_edit 4. The mol2mol-over-frequent_edit margin is TWO PROBLEMS and is NOT a significant difference; the gap over random_edit is larger. Anyone quoting 0.208 against 0.167 as a ranking is quoting noise. AN EARLIER mol2mol RUN (2026-12-24, 48 x 16) WAS REPORTED AS THE FIRST END-TO-END RESULT AND IS RETRACTED. Its generator was not reproducible -- the same seed and budget returned different molecules -- and the evaluator that scored it cannot be identified, because src/covalentformer_eval/ was untracked. The 2026-12-25 mol2mol run SUPERSEDES it and is not a first result. See that row for the full account. THE DENOMINATOR CHANGED FROM 11 TO 12 BETWEEN REVIEWS and that matters for reading these numbers: it is a more honest frame, not a worse score. The rule-baseline numbers are PROVISIONAL -- a development vocabulary on unfrozen splits -- and are not benchmark results. mol2mol's are from one method, one seed, one mode, on a DEVELOPMENT population. Eight methods have still loaded no checkpoint.",
+  "generated_by": "python -m src.sarsmith_eval.baselines.readiness",
+  "headline": "TWELVE methods are now tracked, not eleven: `molact` was one row running a SINGLE-TURN prompt under an agentic workflow's name, and it is now two rows with two identities (molopt_single_turn, molact_agentic+turns8). The denominator moved with it and is stated rather than absorbed. THE FOUR AXES ARE SEPARATE AND MUST BE READ SEPARATELY. Implementation: 11 of 12 DONE (molact_agentic is PARTIAL -- its identity and budget accounting exist, its fidelity to the published workflow is UNVERIFIED). Checkpoint availability: 4 of 12 fully provenanced on disk. Generation from a real checkpoint: TWO methods have produced output from a real checkpoint -- mol2mol (CPU, 2026-12-24) and drugassist (Tesla V100, fp16, batch 1, 2026-12-24, measured peak 12.669 GiB). The other ten have loaded no checkpoint. END-TO-END SCORING: THREE of 12, all scored on 2026-12-25 through the COMMITTED evaluator at bfdbd1ad, with the evaluator commit stamped into each artifact. mol2mol (real 80 MB prior, CPU) plus random_edit and frequent_edit (provisional development vocabulary). All three ran the production literature schedule -- 50 attempts, prefixes 1/10/50 -- and ALL THREE RAN THE IDENTICAL 48 DESIGN PROBLEMS, verified by comparing parent sets and (paper, episode) keys: 48 of 48 overlap. So these are comparable to each other, which is the first time any two methods in this benchmark have been. RECOVERY AT k=50, IN COUNTS OF 48 PROBLEMS, which is how n=48 must be read: mol2mol 10, frequent_edit 8, random_edit 4. The mol2mol-over-frequent_edit margin is TWO PROBLEMS and is NOT a significant difference; the gap over random_edit is larger. Anyone quoting 0.208 against 0.167 as a ranking is quoting noise. AN EARLIER mol2mol RUN (2026-12-24, 48 x 16) WAS REPORTED AS THE FIRST END-TO-END RESULT AND IS RETRACTED. Its generator was not reproducible -- the same seed and budget returned different molecules -- and the evaluator that scored it cannot be identified, because src/sarsmith_eval/ was untracked. The 2026-12-25 mol2mol run SUPERSEDES it and is not a first result. See that row for the full account. THE DENOMINATOR CHANGED FROM 11 TO 12 BETWEEN REVIEWS and that matters for reading these numbers: it is a more honest frame, not a worse score. The rule-baseline numbers are PROVISIONAL -- a development vocabulary on unfrozen splits -- and are not benchmark results. mol2mol's are from one method, one seed, one mode, on a DEVELOPMENT population. Eight methods have still loaded no checkpoint.",
   "methods": [
     {
       "checkpoint_availability": {
@@ -26,14 +26,14 @@
       "end_to_end_evaluation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for random_edit -- T1 validity 0.850, uniqueness 0.842, distinct_non_parent_yield 0.708, diversity 0.420. T2 recovery n=48, n_missing=0, every prefix cut from ONE ordered list: hit_direct 0.000 @1, 0.000 @10, 0.083 @50; recall_direct 0.000 / 0.000 / 0.054; maxtan 0.449 / 0.585 / 0.652. IN COUNTS, which is how n=48 should be read: 0, 0 and 4 problems recovered of 48 -- the uniform prior recovers NOTHING at k=1 or k=10. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
+        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through sarsmith_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for random_edit -- T1 validity 0.850, uniqueness 0.842, distinct_non_parent_yield 0.708, diversity 0.420. T2 recovery n=48, n_missing=0, every prefix cut from ONE ordered list: hit_direct 0.000 @1, 0.000 @10, 0.083 @50; recall_direct 0.000 / 0.000 / 0.054; maxtan 0.449 / 0.585 / 0.652. IN COUNTS, which is how n=48 should be read: 0, 0 and 4 problems recovered of 48 -- the uniform prior recovers NOTHING at k=1 or k=10. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
         "state": "DONE"
       },
       "family": "rule baseline (RDKit)",
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "src/covalentformer_eval/baselines/rules.py + vocabulary.py; tests/covalentformer_eval/test_baseline_rules.py, test_baseline_vocabulary.py pass",
+        "evidence": "src/sarsmith_eval/baselines/rules.py + vocabulary.py; tests/sarsmith_eval/test_baseline_rules.py, test_baseline_vocabulary.py pass",
         "state": "DONE"
       },
       "method_id": "random_edit",
@@ -61,7 +61,7 @@
       "end_to_end_evaluation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through covalentformer_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for frequent_edit -- T1 validity 0.872, uniqueness 0.691, distinct_non_parent_yield 0.597, diversity 0.390. T2 recovery n=48, n_missing=0: hit_direct 0.063 @1, 0.104 @10, 0.167 @50; recall_direct 0.027 / 0.041 / 0.068; maxtan 0.509 / 0.626 / 0.664. IN COUNTS: 3, 5 and 8 problems recovered of 48. THE PAPER-SUPPORT PRIOR BEATS THE UNIFORM ONE AT EVERY PREFIX and the two methods differ in NOTHING but the prior, so that gap is the prior. It trades breadth for accuracy: uniqueness 0.691 against random_edit's 0.842, and lower yield and diversity. A reader seeing only T1 would pick the wrong control, which is an argument for reporting both tables and no composite. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
+        "evidence": "*** SCORED END-TO-END THROUGH THE COMMITTED EVALUATOR, 2026-12-25, ON A PROVISIONAL VOCABULARY. *** Both rule baselines went through sarsmith_eval.cli in ONE run: 48 design problems x 50 attempts x 2 methods = 4,800 scheduled attempts, seed 20261225, CPU, mode A, source='real', profile PRODUCTION (50 attempts, prefixes 1/10/50), evaluator_commit bfdbd1ad7b0c57d67d31192625be0e3e84027a84 stamped into the manifest. all_accounted_for TRUE over 96/96 cells, 0 missing. MEASURED for frequent_edit -- T1 validity 0.872, uniqueness 0.691, distinct_non_parent_yield 0.597, diversity 0.390. T2 recovery n=48, n_missing=0: hit_direct 0.063 @1, 0.104 @10, 0.167 @50; recall_direct 0.027 / 0.041 / 0.068; maxtan 0.509 / 0.626 / 0.664. IN COUNTS: 3, 5 and 8 problems recovered of 48. THE PAPER-SUPPORT PRIOR BEATS THE UNIFORM ONE AT EVERY PREFIX and the two methods differ in NOTHING but the prior, so that gap is the prior. It trades breadth for accuracy: uniqueness 0.691 against random_edit's 0.842, and lower yield and diversity. A reader seeing only T1 would pick the wrong control, which is an argument for reporting both tables and no composite. *** PROVISIONAL -- NOT A BENCHMARK RESULT. *** The vocabulary is the development build (9,268 transforms, fingerprint 1cdbfe4bed5aca67, is_frozen FALSE) with the held-out FGFR4 programme and its connected component removed; the final vocabulary must be rebuilt from the FROZEN TRAINING partition. The caveat is carried in the manifest (provisional: true), in every stream's policy_disclosure, in the run record and in the script, and it prints at the end of every run. The SCHEDULE is production while the VOCABULARY is provisional -- independent facts, kept separate so it is clear which one is provisional. Artifacts data/baselines/e2e_rules/. Reproduce: PYTHONPATH=src python experiments/covalentformer/v9_3_1/run_end_to_end_rules.py --n-queries 48 --attempts 50 --out data/baselines/e2e_rules.",
         "state": "DONE"
       },
       "family": "rule baseline (RDKit)",
@@ -103,7 +103,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "IMPLEMENTED 2026-12-24. Adapter src/covalentformer_eval/adapters/sequence_based.py::Mol2MolAdapter -- applicability, input construction, attempt accounting and prediction-writer integration, with tests/test_sequence_adapters.py (49 tests with the other two adapters, passing on CPU). Unlike Delete and Diffleop it imposes NO anchor policy: Mol2Mol consumes the whole parent and chooses its own site, so the harness supplies no part of the answer.",
+        "evidence": "IMPLEMENTED 2026-12-24. Adapter src/sarsmith_eval/adapters/sequence_based.py::Mol2MolAdapter -- applicability, input construction, attempt accounting and prediction-writer integration, with tests/test_sequence_adapters.py (49 tests with the other two adapters, passing on CPU). Unlike Delete and Diffleop it imposes NO anchor policy: Mol2Mol consumes the whole parent and chooses its own site, so the harness supplies no part of the answer.",
         "state": "DONE"
       },
       "method_id": "mol2mol",
@@ -138,7 +138,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/adapters/structure_based.py with an applicability gate; tests/test_structure_adapters.py, tests/test_baseline_exclusions.py (67 tests with the rule tests, passing). Interface tested on CPU; the model itself has not been run.",
+        "evidence": "adapter src/sarsmith_eval/adapters/structure_based.py with an applicability gate; tests/test_structure_adapters.py, tests/test_baseline_exclusions.py (67 tests with the rule tests, passing). Interface tested on CPU; the model itself has not been run.",
         "state": "DONE"
       },
       "method_id": "delete",
@@ -173,7 +173,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/adapters/structure_based.py (dec and linker modes, with the linker mode noting that a single parent is a decoration query and belongs to the dec checkpoint); tests/test_structure_adapters.py. Interface tested on CPU; the model itself has not been run.",
+        "evidence": "adapter src/sarsmith_eval/adapters/structure_based.py (dec and linker modes, with the linker mode noting that a single parent is a decoration query and belongs to the dec checkpoint); tests/test_structure_adapters.py. Interface tested on CPU; the model itself has not been run.",
         "state": "DONE"
       },
       "method_id": "diffleop",
@@ -208,7 +208,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "IMPLEMENTED 2026-12-24. Adapter src/covalentformer_eval/adapters/sequence_based.py::IncrementalCLMAdapter -- applicability, input construction and the prediction-writer contract, tested on CPU in tests/test_sequence_adapters.py. Interface only: `run` RAISES rather than returning an empty result, so 'generated nothing' and 'was never executed' cannot become the same row. The applicability check refuses an .h5 whose path is under example_workspace/, which is the specific mistake REGISTRY.md made -- a check that only asked whether a file exists would accept a PPARG demo run as a prior.",
+        "evidence": "IMPLEMENTED 2026-12-24. Adapter src/sarsmith_eval/adapters/sequence_based.py::IncrementalCLMAdapter -- applicability, input construction and the prediction-writer contract, tested on CPU in tests/test_sequence_adapters.py. Interface only: `run` RAISES rather than returning an empty result, so 'generated nothing' and 'was never executed' cannot become the same row. The applicability check refuses an .h5 whose path is under example_workspace/, which is the specific mistake REGISTRY.md made -- a check that only asked whether a file exists would accept a PPARG demo run as a prior.",
         "state": "DONE"
       },
       "method_id": "incremental_clm",
@@ -243,7 +243,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "IMPLEMENTED 2026-12-24, EXECUTION LOOP ADDED 2026-12-25. Adapter src/covalentformer_eval/adapters/sequence_based.py::ProbeAdapter -- applicability, input construction across the same leakage boundary as every other method, and the episode-accounting disclosure, tested on CPU in tests/test_sequence_adapters.py. `run` is no longer a stub: it drives a real multi-turn episode loop with SEPARATE model-call and tool-call budgets, a tool channel whose results are fed back as `tool` turns, in-episode retry on an unusable reply, and a parser that REFUSES to choose among several PRODUCT: candidates. Backends live in src/covalentformer_eval/baselines/probe_backend.py: StubChatBackend and OpenAICompatBackend satisfy ONE interface, so moving to a served model is a construction argument and not a rewrite (pinned by a test comparing their `chat` signatures). 23 tests in tests/test_probe_loop.py, passing on CPU. WITH NO BACKEND CONFIGURED `run` STILL RAISES -- unchanged -- because an agent adapter that silently returned nothing would be indistinguishable from an agent that gave up. WHAT THE GREEN SUITE DOES NOT SHOW: every one of those 23 tests drives a SCRIPTED STUB. They test the loop -- budgets, accounting, the tool channel, a failing backend -- and show nothing whatever about PROBE's chemistry or about whether the loop survives a real model's output. A stub run is stamped with a checkpoint id containing 'STUB' so it cannot be read as a result.",
+        "evidence": "IMPLEMENTED 2026-12-24, EXECUTION LOOP ADDED 2026-12-25. Adapter src/sarsmith_eval/adapters/sequence_based.py::ProbeAdapter -- applicability, input construction across the same leakage boundary as every other method, and the episode-accounting disclosure, tested on CPU in tests/test_sequence_adapters.py. `run` is no longer a stub: it drives a real multi-turn episode loop with SEPARATE model-call and tool-call budgets, a tool channel whose results are fed back as `tool` turns, in-episode retry on an unusable reply, and a parser that REFUSES to choose among several PRODUCT: candidates. Backends live in src/sarsmith_eval/baselines/probe_backend.py: StubChatBackend and OpenAICompatBackend satisfy ONE interface, so moving to a served model is a construction argument and not a rewrite (pinned by a test comparing their `chat` signatures). 23 tests in tests/test_probe_loop.py, passing on CPU. WITH NO BACKEND CONFIGURED `run` STILL RAISES -- unchanged -- because an agent adapter that silently returned nothing would be indistinguishable from an agent that gave up. WHAT THE GREEN SUITE DOES NOT SHOW: every one of those 23 tests drives a SCRIPTED STUB. They test the loop -- budgets, accounting, the tool channel, a failing backend -- and show nothing whatever about PROBE's chemistry or about whether the loop survives a real model's output. A stub run is stamped with a checkpoint id containing 'STUB' so it cannot be read as a result.",
         "state": "DONE"
       },
       "method_id": "probe",
@@ -263,44 +263,44 @@
     },
     {
       "checkpoint_availability": {
-        "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download; 29.54 GB needs a 40 GB A100 and the A100s have 22 GB and 27 GB free",
-        "blocker_class": "A100-only",
-        "evidence": "full provenance recorded in src/covalentformer_eval/baselines/lm/checkpoints.py: repo OpenDFM/ChemDFM-v2.0-14B, revision b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef (HF API, 2026-12-24), 6 safetensors shards totalling 29.54 GB with per-file sha256, licence agpl-3.0, not gated. Fetch command and staging path recorded. NOT downloaded.",
-        "state": "PARTIAL"
+        "blocker": null,
+        "blocker_class": null,
+        "evidence": "full provenance recorded in src/sarsmith_eval/baselines/lm/checkpoints.py: repo OpenDFM/ChemDFM-v2.0-14B, revision b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef (HF API, 2026-12-24), 6 safetensors shards totalling 29.54 GB with per-file sha256, licence agpl-3.0, not gated. Fetch command and staging path recorded. DOWNLOADED AND LOADED on A100-B 2026-12-25; peak 27.846 GiB allocated of 40 GB, so it fits with headroom. bfloat16, which the card supports -- the precision was NOT lowered to make it fit.",
+        "state": "DONE"
       },
       "end_to_end_evaluation": {
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download",
         "blocker_class": "A100-only",
-        "evidence": "the CHAIN is verified end to end on CPU with a stand-in checkpoint -- `conda run -n quris python experiments/covalentformer/run_lm_baseline_smoke.py --method STAND_IN_tiny_random_gpt2 --k 5` produced results/covalentformer_eval/lm_smoke/report/report.md with computed tables, 10/10 attempts accounted for, stamped FIXTURE. This method's own predictions have never been scored.",
+        "evidence": "the CHAIN is verified end to end on CPU with a stand-in checkpoint -- `conda run -n quris python experiments/covalentformer/run_lm_baseline_smoke.py --method STAND_IN_tiny_random_gpt2 --k 5` produced results/sarsmith_eval/lm_smoke/report/report.md with computed tables, 10/10 attempts accounted for, stamped FIXTURE. This method's own predictions have never been scored.",
         "state": "PARTIAL"
       },
       "family": "language model (14B)",
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/covalentformer_eval/test_lm_adapters.py (44 tests) and tests/covalentformer_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; prompt rendering verified BYTE-FOR-BYTE against the repository's own tokenizer -- tests/covalentformer_eval/test_lm_adapters.py::test_pinned_chatml_matches_the_real_tokenizer[OpenDFM/ChemDFM-v2.0-14B]",
+        "evidence": "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/sarsmith_eval/test_lm_adapters.py (44 tests) and tests/sarsmith_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; prompt rendering verified BYTE-FOR-BYTE against the repository's own tokenizer -- tests/sarsmith_eval/test_lm_adapters.py::test_pinned_chatml_matches_the_real_tokenizer[OpenDFM/ChemDFM-v2.0-14B]",
         "state": "DONE"
       },
       "method_id": "chemdfm_base",
       "notes": "THE FINE-TUNING BASE. Unmodified checkpoint preserved by provenance record and preserve_unmodified=True; decoding pinned to the model card's own settings (fingerprint 8159bd8735c141df) so a later fine-tune has a matched control. Its shipped generation_config.json has an eos that disagrees with its chat template; the adapter overrides it from the tokenizer, as the card does.",
       "real_inference": {
-        "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download",
-        "blocker_class": "A100-only",
-        "evidence": "NEVER RUN. No forward pass has been executed with these weights. The adapter's verified_against is empty and a test asserts it stays empty (tests/covalentformer_eval/test_lm_adapters.py::test_no_lm_method_claims_verification_against_real_weights)",
-        "state": "NOT_STARTED"
+        "blocker": null,
+        "blocker_class": null,
+        "evidence": "RUN IN FULL on A100-B 2026-12-25: 48 mode-A parents x 50 attempts = 2,400 attempts, seed 20261225, bfloat16, 9,270 s, peak 27.846 GiB. Stream data/baselines/e2e_chemdfm_m0, all 2,400 accounted for, 48/48 queries covered uniformly at 50. Hit@50 = 9/48 = 0.1875 (9/46 = 0.1957 on the corrected denominator; neither held-out query is among the hits). Reproduce: `python experiments/covalentformer/v9_3_1/run_end_to_end_drugassist.py generate --method chemdfm_base --attempts 50 --dtype bfloat16` on a 40 GB A100, then `... score --method chemdfm_base --attempts <out> --queries data/baselines/e2e_rules/manifest.json --budget 50`.",
+        "state": "DONE"
       },
       "scientific_readiness": {
-        "blocker": "29.54 GB of weights; does not fit the V100, needs A100-B",
-        "blocker_class": "A100-only",
-        "evidence": "No checkpoint has been loaded. It is also the M0 frozen control for the model track, so it is the one row whose scientific value does not depend on winning anything -- a frozen control that produces nothing informative is still the control.",
-        "state": "NOT_STARTED"
+        "blocker": "a goal-conditioned population; mode-A parents cannot answer a mode-B question",
+        "blocker_class": null,
+        "evidence": "RAN IN FULL as the M0 frozen control: Hit@50 = 9/48 on the 48 mode-A parents. Complete for engineering. SCIENTIFICALLY PARTIAL for one reason that running it again cannot fix: these 48 problems carry NO OBJECTIVE, so the number is a mode-A control and cannot be set against a goal-conditioned arm. It is the control it was meant to be, and it is not a head-to-head result. Its decoding-budget exposure CROSSES drugassist's (10 vs 9 queries, 6 shared), so under the pre-registered relation policy no exclusion makes the two comparable and no secondary ships.",
+        "state": "PARTIAL"
       }
     },
     {
       "checkpoint_availability": {
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download; 16.38 GB of fp16 weights exceeds the V100's 16 GB before any KV cache",
         "blocker_class": "A100-only",
-        "evidence": "src/covalentformer_eval/baselines/lm/checkpoints.py: Qwen/Qwen3-8B, revision b968826d9c46dd6066d109eabc6255188de91218, 5 shards / 16.38 GB with per-file sha256, apache-2.0, not gated. NOT downloaded.",
+        "evidence": "src/sarsmith_eval/baselines/lm/checkpoints.py: Qwen/Qwen3-8B, revision b968826d9c46dd6066d109eabc6255188de91218, 5 shards / 16.38 GB with per-file sha256, apache-2.0, not gated. NOT downloaded.",
         "state": "PARTIAL"
       },
       "end_to_end_evaluation": {
@@ -313,7 +313,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/covalentformer_eval/test_lm_adapters.py (44 tests) and tests/covalentformer_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; ChatML verified against Qwen's own tokenizer -- tests/covalentformer_eval/test_lm_adapters.py::test_pinned_chatml_matches_the_real_tokenizer[Qwen/Qwen3-8B]",
+        "evidence": "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/sarsmith_eval/test_lm_adapters.py (44 tests) and tests/sarsmith_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; ChatML verified against Qwen's own tokenizer -- tests/sarsmith_eval/test_lm_adapters.py::test_pinned_chatml_matches_the_real_tokenizer[Qwen/Qwen3-8B]",
         "state": "DONE"
       },
       "method_id": "qwen3",
@@ -335,7 +335,7 @@
       "checkpoint_availability": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "src/covalentformer_eval/baselines/lm/checkpoints.py: blazerye/DrugAssist-7B, revision 83337f83d30caca6c1dae77dccf8f3f13e119cb7, 2 .bin shards / 13.48 GB with per-file sha256, Llama 2 community licence, not gated. DOWNLOADED AND VERIFIED 2026-12-24 to ai-gpu:~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B -- both shards match their pinned sizes (9976634558 / 3500315539) and their pinned sha256 (634478181496732d... / b3836b89682fcb83...), checked with sha256sum before loading. Only the 8 pinned files were fetched; the 3.83 GB 4-bit GGUF was EXCLUDED by an explicit --include list, because it is a different model and would need its own method id. CORRECTION to REGISTRY.md's 17.3 GB: that figure adds the GGUF.",
+        "evidence": "src/sarsmith_eval/baselines/lm/checkpoints.py: blazerye/DrugAssist-7B, revision 83337f83d30caca6c1dae77dccf8f3f13e119cb7, 2 .bin shards / 13.48 GB with per-file sha256, Llama 2 community licence, not gated. DOWNLOADED AND VERIFIED 2026-12-24 to ai-gpu:~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B -- both shards match their pinned sizes (9976634558 / 3500315539) and their pinned sha256 (634478181496732d... / b3836b89682fcb83...), checked with sha256sum before loading. Only the 8 pinned files were fetched; the 3.83 GB 4-bit GGUF was EXCLUDED by an explicit --include list, because it is a different model and would need its own method id. CORRECTION to REGISTRY.md's 17.3 GB: that figure adds the GGUF.",
         "state": "DONE"
       },
       "end_to_end_evaluation": {
@@ -348,7 +348,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/covalentformer_eval/test_lm_adapters.py (44 tests) and tests/covalentformer_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; uses the Llama-2 prompt format, not ChatML. That renderer is unit-tested but NOT verified against the repository's tokenizer, because a tokenizer-level check for Llama-2 chat formatting is not a template comparison.",
+        "evidence": "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/sarsmith_eval/test_lm_adapters.py (44 tests) and tests/sarsmith_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; uses the Llama-2 prompt format, not ChatML. That renderer is unit-tested but NOT verified against the repository's tokenizer, because a tokenizer-level check for Llama-2 chat formatting is not a template comparison.",
         "state": "DONE"
       },
       "method_id": "drugassist",
@@ -356,7 +356,7 @@
       "real_inference": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "REAL INFERENCE 2026-12-24, the first LM baseline run on its own weights and the first on a GPU. ai-gpu (Tesla V100-SXM2-16GB, compute capability 7.0, so fp16 and no FlashAttention-2), batch size 1, k=4, seed=1, through LMMethodSpec DRUGASSIST's own prompt and decoding config and through LanguageModelAdapter.run_query -- not a hand-written transformers loop. 4/4 attempts produced a forward pass (measured from the backend's token accounting, independently of parsing) and 4/4 parsed at tier `strategy_product`, giving 2 distinct products. PEAK GPU MEMORY 12.669 GiB allocated / 12.691 GiB reserved of 15.77 GiB -- it fits with about 3 GiB spare at this prompt length. 8.7 s to load, 27.5 s for 4 attempts (20.7 s of it the first, warm-up-dominated). Record: data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json. THIS ESTABLISHES THAT THE METHOD RUNS AND THAT THIS HARNESS CAN DRIVE IT. It establishes nothing about its chemistry: the query was a single development parent, not the benchmark, and nothing was scored. Reproduce: on ai-gpu (us-central1-c, braided-course-312015), `~/miniconda3/envs/quris/bin/python ~/run_drugassist_v100.py --weights ~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B --k 4 --seed 1 --dtype float16 --device cuda`; needs sentencepiece and protobuf in that env (DrugAssist ships tokenizer.model and no tokenizer.json, so the slow Llama tokenizer must be converted) and the two shards verified by sha256sum beforehand. The record is checked by pytest tests/covalentformer_eval/test_lm_adapters.py -k run_record.",
+        "evidence": "REAL INFERENCE 2026-12-24, the first LM baseline run on its own weights and the first on a GPU. ai-gpu (Tesla V100-SXM2-16GB, compute capability 7.0, so fp16 and no FlashAttention-2), batch size 1, k=4, seed=1, through LMMethodSpec DRUGASSIST's own prompt and decoding config and through LanguageModelAdapter.run_query -- not a hand-written transformers loop. 4/4 attempts produced a forward pass (measured from the backend's token accounting, independently of parsing) and 4/4 parsed at tier `strategy_product`, giving 2 distinct products. PEAK GPU MEMORY 12.669 GiB allocated / 12.691 GiB reserved of 15.77 GiB -- it fits with about 3 GiB spare at this prompt length. 8.7 s to load, 27.5 s for 4 attempts (20.7 s of it the first, warm-up-dominated). Record: data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json. THIS ESTABLISHES THAT THE METHOD RUNS AND THAT THIS HARNESS CAN DRIVE IT. It establishes nothing about its chemistry: the query was a single development parent, not the benchmark, and nothing was scored. Reproduce: on ai-gpu (us-central1-c, braided-course-312015), `~/miniconda3/envs/quris/bin/python ~/run_drugassist_v100.py --weights ~/_lm_checkpoints_baselines/blazerye__DrugAssist-7B --k 4 --seed 1 --dtype float16 --device cuda`; needs sentencepiece and protobuf in that env (DrugAssist ships tokenizer.model and no tokenizer.json, so the slow Llama tokenizer must be converted) and the two shards verified by sha256sum beforehand. The record is checked by pytest tests/sarsmith_eval/test_lm_adapters.py -k run_record.",
         "state": "DONE"
       },
       "scientific_readiness": {
@@ -370,7 +370,7 @@
       "checkpoint_availability": {
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download; 15.23 GB leaves 0.8 GB on a V100 and batch 1 OOMs",
         "blocker_class": "A100-only",
-        "evidence": "src/covalentformer_eval/baselines/lm/checkpoints.py: little1d/MolOptAgent-7B, revision 9873d2660155212f6a31042466a53b21cca5eeeb, 4 shards / 15.23 GB with per-file sha256, apache-2.0, not gated. Qwen2ForCausalLM fine-tuned from little1d/MolEditAgent-7B. NOT downloaded.",
+        "evidence": "src/sarsmith_eval/baselines/lm/checkpoints.py: little1d/MolOptAgent-7B, revision 9873d2660155212f6a31042466a53b21cca5eeeb, 4 shards / 15.23 GB with per-file sha256, apache-2.0, not gated. Qwen2ForCausalLM fine-tuned from little1d/MolEditAgent-7B. NOT downloaded.",
         "state": "PARTIAL"
       },
       "end_to_end_evaluation": {
@@ -383,7 +383,7 @@
       "implementation": {
         "blocker": null,
         "blocker_class": null,
-        "evidence": "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/covalentformer_eval/test_lm_adapters.py (44 tests) and tests/covalentformer_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; its chat template is pinned locally because transformers 4.46.3 CANNOT read the standalone chat_template.jinja it ships (tokenizer loads with chat_template=None, verified 2026-12-24). The pinned ChatML is identical to the shipped template for a system+user turn.",
+        "evidence": "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/sarsmith_eval/test_lm_adapters.py (44 tests) and tests/sarsmith_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24; its chat template is pinned locally because transformers 4.46.3 CANNOT read the standalone chat_template.jinja it ships (tokenizer loads with chat_template=None, verified 2026-12-24). The pinned ChatML is identical to the shipped template for a system+user turn.",
         "state": "DONE"
       },
       "method_id": "molopt_single_turn",
@@ -405,7 +405,7 @@
       "checkpoint_availability": {
         "blocker": "weights not downloaded (acquisition is a separate approved task) AND no GPU that fits them: neither A100 is available to this owner -- A100-A is running the live cofolding campaign and must not be touched, A100-B belongs to the training owner and was not contended for -- and ai-gpu's V100 has 15.77 GiB of usable VRAM, which these three exceed or fill (ChemDFM 29.54 GB, Qwen3 16.38 GB, MolOptAgent 15.23 GB). That VRAM figure is arithmetic, NOT a measurement -- the one checkpoint of the four that was actually measured, DrugAssist at 13.48 GB, peaked at 12.669 GiB and fit, so the MolOptAgent case in particular should be measured before it is called impossible. ai-gpu's root volume now has 7.3 GB free, which is itself too little for another 7B download; 15.23 GB leaves 0.8 GB on a V100 and batch 1 OOMs",
         "blocker_class": "A100-only",
-        "evidence": "src/covalentformer_eval/baselines/lm/checkpoints.py: little1d/MolOptAgent-7B, revision 9873d2660155212f6a31042466a53b21cca5eeeb -- the SAME weights as molopt_single_turn, and that is recorded rather than disguised. NOT downloaded.",
+        "evidence": "src/sarsmith_eval/baselines/lm/checkpoints.py: little1d/MolOptAgent-7B, revision 9873d2660155212f6a31042466a53b21cca5eeeb -- the SAME weights as molopt_single_turn, and that is recorded rather than disguised. NOT downloaded.",
         "state": "PARTIAL"
       },
       "end_to_end_evaluation": {
@@ -418,7 +418,7 @@
       "implementation": {
         "blocker": "the turn-by-turn protocol has NOT been checked against the upstream release; what is implemented is the identity and the accounting, not a verified reproduction of the published workflow",
         "blocker_class": "external (asset/licence/approval)",
-        "evidence": "Registered as a SEPARATE METHOD IDENTITY 2026-12-24 (baselines/lm/adapters.py::MOLACT_AGENTIC), so it can never be reported as, or pooled with, molopt_single_turn. What IS implemented: the method identity, the turn-budget accounting and the stream disclosure. Its scored id carries the budget -- molact_agentic+turns8 -- exactly as PROBE carries its episode call budget, so two budgets cannot be pooled into one row, and its checkpoint IDENTITY differs from the single-turn arm's although the WEIGHTS are byte-identical: what a benchmark scores is a (weights, workflow) pair. Pinned by tests/covalentformer_eval/test_lm_adapters.py (8 tests).",
+        "evidence": "Registered as a SEPARATE METHOD IDENTITY 2026-12-24 (baselines/lm/adapters.py::MOLACT_AGENTIC), so it can never be reported as, or pooled with, molopt_single_turn. What IS implemented: the method identity, the turn-budget accounting and the stream disclosure. Its scored id carries the budget -- molact_agentic+turns8 -- exactly as PROBE carries its episode call budget, so two budgets cannot be pooled into one row, and its checkpoint IDENTITY differs from the single-turn arm's although the WEIGHTS are byte-identical: what a benchmark scores is a (weights, workflow) pair. Pinned by tests/sarsmith_eval/test_lm_adapters.py (8 tests).",
         "state": "PARTIAL"
       },
       "method_id": "molact_agentic",
@@ -448,14 +448,14 @@
     "end_to_end_evaluation": {
       "blocker": null,
       "blocker_class": null,
-      "evidence": "`conda run -n quris python experiments/covalentformer/run_lm_baseline_smoke.py --method STAND_IN_tiny_random_gpt2 --k 5` -> results/covalentformer_eval/lm_smoke/{predictions.jsonl, raw_generations.jsonl, manifest.json, report/report.md, report/accounting.json, smoke_summary.json}}: 2 queries x 5 attempts, 10/10 emitted, all_accounted_for true, source stamped fixture",
+      "evidence": "`conda run -n quris python experiments/covalentformer/run_lm_baseline_smoke.py --method STAND_IN_tiny_random_gpt2 --k 5` -> results/sarsmith_eval/lm_smoke/{predictions.jsonl, raw_generations.jsonl, manifest.json, report/report.md, report/accounting.json, smoke_summary.json}}: 2 queries x 5 attempts, 10/10 emitted, all_accounted_for true, source stamped fixture",
       "state": "DONE"
     },
     "family": "plumbing stand-in (NOT a baseline)",
     "implementation": {
       "blocker": null,
       "blocker_class": null,
-      "evidence": "adapter src/covalentformer_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/covalentformer_eval/test_lm_adapters.py (44 tests) and tests/covalentformer_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24",
+      "evidence": "adapter src/sarsmith_eval/baselines/lm/adapters.py; prompt, decoding, parsing and attempt accounting all exercised on CPU -- tests/sarsmith_eval/test_lm_adapters.py (44 tests) and tests/sarsmith_eval/test_lm_prediction_writers.py (17 tests), 61 passed 2026-12-24",
       "state": "DONE"
     },
     "method_id": "STAND_IN_tiny_random_gpt2",
@@ -463,7 +463,7 @@
     "real_inference": {
       "blocker": null,
       "blocker_class": null,
-      "evidence": "real forward passes on CPU -- tests/covalentformer_eval/test_lm_adapters.py::test_tiny_model_runs_on_cpu_and_accounts_for_every_attempt, and the smoke runner",
+      "evidence": "real forward passes on CPU -- tests/sarsmith_eval/test_lm_adapters.py::test_tiny_model_runs_on_cpu_and_accounts_for_every_attempt, and the smoke runner",
       "state": "DONE"
     },
     "scientific_readiness": {
@@ -482,8 +482,8 @@
   },
   "summary_counts_over_all_methods": {
     "checkpoint_availability": {
-      "DONE": 4,
-      "PARTIAL": 8
+      "DONE": 5,
+      "PARTIAL": 7
     },
     "end_to_end_evaluation": {
       "BLOCKED": 1,
@@ -497,14 +497,14 @@
     },
     "real_inference": {
       "BLOCKED": 2,
-      "DONE": 2,
-      "NOT_STARTED": 6,
+      "DONE": 3,
+      "NOT_STARTED": 5,
       "PARTIAL": 2
     },
     "scientific_readiness": {
       "BLOCKED": 5,
-      "NOT_STARTED": 4,
-      "PARTIAL": 2,
+      "NOT_STARTED": 3,
+      "PARTIAL": 3,
       "UNSUPPORTED": 1
     }
   }

@@ -1978,6 +1978,21 @@
  },
  "scoring_path_identity": {
   "commit_of_record": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84",
+  "comparability_replay": {
+   "how": "The same 2,400 attempts were re-scored with the commit-of-record versions of every file in the scoring path that genuinely differs (cli.py, molkey.py, report/tables.py, scoring/cascade.py, scoring/metrics.py), with only the namespace rename normalised so the old code imports under the new name. The other 8 movers are byte-identical after that normalisation. T0, T1 and T2 came back with identical content hashes, so no scored value depends on anything that changed between the commit of record and this build.",
+   "identical": true,
+   "replayed_table_hashes": {
+    "T0": "2f407cf95a20fcc8daab870a41c1c66d33b41fd793b85c9d1ee99a2db7647e58",
+    "T1": "f0a3ea6ee4199bd42e7545db8d2e4f697a78adcd121ab278899e4be670a9b70f",
+    "T2": "2628d849af0b7c4d3f50d5ab2ffe8b21cefa6445d60ead4d227058101e4dba44"
+   },
+   "shipped_table_hashes": {
+    "T0": "2f407cf95a20fcc8daab870a41c1c66d33b41fd793b85c9d1ee99a2db7647e58",
+    "T1": "f0a3ea6ee4199bd42e7545db8d2e4f697a78adcd121ab278899e4be670a9b70f",
+    "T2": "2628d849af0b7c4d3f50d5ab2ffe8b21cefa6445d60ead4d227058101e4dba44"
+   },
+   "why_recorded": "The shipped hashes are re-derivable from the report in this archive, so this record cannot claim a match the report does not show."
+  },
   "executed_path_unaffected": null,
   "files_that_moved": [
    "src/sarsmith_eval/cli.py",

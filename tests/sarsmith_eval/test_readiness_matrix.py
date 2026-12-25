@@ -10,9 +10,9 @@ import os
 
 import pytest
 
-from src.covalentformer_eval.baselines import readiness as R
-from src.covalentformer_eval.baselines.lm import adapters as ad
-from src.covalentformer_eval.baselines.lm import checkpoints as ck
+from src.sarsmith_eval.baselines import readiness as R
+from src.sarsmith_eval.baselines.lm import adapters as ad
+from src.sarsmith_eval.baselines.lm import checkpoints as ck
 
 HERE = os.path.dirname(os.path.abspath(R.__file__))
 
@@ -49,7 +49,7 @@ def test_markdown_and_json_are_up_to_date():
     with open(os.path.join(HERE, "READINESS.md")) as fh:
         assert fh.read() == R.to_markdown(), (
             "READINESS.md is stale: run "
-            "`python -m src.covalentformer_eval.baselines.readiness`")
+            "`python -m src.sarsmith_eval.baselines.readiness`")
     with open(os.path.join(HERE, "READINESS.json")) as fh:
         assert json.load(fh) == R.to_json(), "READINESS.json is stale: regenerate it"
 
@@ -128,7 +128,10 @@ def test_no_method_claims_real_inference_its_adapter_denies():
 #: LM methods that have genuinely produced output from their own weights. ONE ENTRY PER REAL RUN,
 #: added only together with a run record and a matrix cell that names the hardware and the result.
 #: UPDATED 2026-12-24: drugassist, on a V100.
-LM_METHODS_WITH_REAL_INFERENCE = {"drugassist"}
+# Added deliberately, one per real run, never widened to make a suite green:
+#   drugassist    2026-12-24, V100 fp16, 2,400 attempts
+#   chemdfm_base  2026-12-25, A100-B bf16, 2,400 attempts (the M0 frozen control)
+LM_METHODS_WITH_REAL_INFERENCE = {"drugassist", "chemdfm_base"}
 
 
 def test_only_the_declared_language_models_claim_real_inference():
@@ -215,7 +218,10 @@ def test_a_real_inference_claim_names_its_evidence():
 #: LM checkpoints whose weights have actually been fetched and checksum-verified, with where.
 #: UPDATED 2026-12-24: drugassist, staged on ai-gpu rather than on the machine-B volume the
 #: other three are destined for.
-DOWNLOADED_LM_CHECKPOINTS = {"drugassist"}
+# One entry per checkpoint actually fetched and hash-verified, added with the run that fetched it:
+#   drugassist    2026-12-24, staged on the V100 box
+#   chemdfm_base  2026-12-25, staged on A100-B (29.54 GB, 6 shards, per-file sha256)
+DOWNLOADED_LM_CHECKPOINTS = {"drugassist", "chemdfm_base"}
 
 
 def test_checkpoint_axis_matches_the_provenance_registry():

@@ -66,14 +66,14 @@ import tempfile
 
 import pytest
 
-from src.covalentformer_eval.baselines.lm import adapters as ad
-from src.covalentformer_eval.baselines.lm import checkpoints as ck
-from src.covalentformer_eval.baselines.lm import decoding as dec
-from src.covalentformer_eval.baselines.lm import prompts as pr
-from src.covalentformer_eval.baselines.lm.backends import (HFCausalBackend, ScriptedBackend,
+from src.sarsmith_eval.baselines.lm import adapters as ad
+from src.sarsmith_eval.baselines.lm import checkpoints as ck
+from src.sarsmith_eval.baselines.lm import decoding as dec
+from src.sarsmith_eval.baselines.lm import prompts as pr
+from src.sarsmith_eval.baselines.lm.backends import (HFCausalBackend, ScriptedBackend,
                                                            attempt_seed)
-from src.covalentformer_eval.baselines.lm.parsing import parse_generation
-from src.covalentformer_eval.generation.interface import LeakageRefusal, Mode, build_query
+from src.sarsmith_eval.baselines.lm.parsing import parse_generation
+from src.sarsmith_eval.generation.interface import LeakageRefusal, Mode, build_query
 
 PARENT = "c1ccc(CC(=O)N)cc1"
 PRODUCT = "c1cc(F)c(CC(=O)N)cc1"
@@ -160,7 +160,7 @@ def test_prompt_refuses_an_unrenderable_allowlisted_field(monkeypatch):
     that doing so does NOT silently start or stop showing the field: the prompt builder refuses a
     field it has no rendering rule for, so somebody has to choose.
     """
-    import src.covalentformer_eval.generation.interface as gi
+    import src.sarsmith_eval.generation.interface as gi
     monkeypatch.setattr(gi, "ALLOWED_INPUT_FIELDS",
                         gi.ALLOWED_INPUT_FIELDS | {"newly_reviewed_field"})
     with pytest.raises(pr.PromptError, match="does not know how to render"):
@@ -281,7 +281,7 @@ def test_backend_failure_is_an_attempt_not_a_crash():
 
 
 def test_every_attempt_has_a_contract_status():
-    from src.covalentformer_eval.io.predictions import VALID_STATUS
+    from src.sarsmith_eval.io.predictions import VALID_STATUS
     a = _stand_in(["bad(", "", "I cannot.", None, f"PRODUCT: {PRODUCT}"])
     for x in a.run_query(_query(), k=5, seed=1):
         assert x.status in VALID_STATUS
@@ -355,8 +355,12 @@ def test_every_lm_checkpoint_is_pinned_to_a_revision():
 #: Methods whose real weights have genuinely been loaded and generated from, with the evidence.
 #: A method may appear here only with a run record on disk, and the test below checks that the
 #: record exists and says what it claims. UPDATED 2026-12-24: drugassist, on a V100.
+#: UPDATED 2026-12-25: chemdfm_base, on A100-B -- the full 2,400-attempt M0 control, not a smoke
+#: run, and its prompt field is the verbatim prompt preserved from the stream rather than one
+#: re-rendered afterwards.
 REAL_INFERENCE_RECORDS = {
     "drugassist": "data/covf_adapters/real_inference/drugassist_v100_2026-12-24.json",
+    "chemdfm_base": "data/covf_adapters/real_inference/chemdfm_base_a100b_2026-12-25.json",
 }
 
 
@@ -447,7 +451,7 @@ def test_tiny_model_runs_on_cpu_and_accounts_for_every_attempt():
     `assert ... == 0 or True`, which could not fail and quietly made the test agnostic about
     whether anything had run at all.
     """
-    from src.covalentformer_eval.io.predictions import VALID_STATUS
+    from src.sarsmith_eval.io.predictions import VALID_STATUS
     spec = ad.STAND_IN
     backend = HFCausalBackend("hf-internal-testing/tiny-random-gpt2",
                               revision=spec.checkpoint.revision,

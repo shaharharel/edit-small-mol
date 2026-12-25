@@ -617,7 +617,7 @@ MATRIX: List[Row] = [
             "[OpenDFM/ChemDFM-v2.0-14B]",
         ),
         checkpoint=Cell(
-            PARTIAL,
+            DONE,
             f"full provenance recorded in {CKPT_MOD}: repo OpenDFM/ChemDFM-v2.0-14B, revision "
             "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef (HF API, 2026-12-24), 6 safetensors shards "
             "totalling 29.54 GB with per-file sha256, licence agpl-3.0, not gated. Fetch command "
@@ -631,7 +631,11 @@ MATRIX: List[Row] = [
             "attempts, seed 20261225, bfloat16, 9,270 s, peak 27.846 GiB. Stream "
             "data/baselines/e2e_chemdfm_m0, all 2,400 accounted for, 48/48 queries covered "
             "uniformly at 50. Hit@50 = 9/48 = 0.1875 (9/46 = 0.1957 on the corrected "
-            "denominator; neither held-out query is among the hits).",
+            "denominator; neither held-out query is among the hits). Reproduce: "
+            "`python experiments/covalentformer/v9_3_1/run_end_to_end_drugassist.py generate "
+            "--method chemdfm_base --attempts 50 --dtype bfloat16` on a 40 GB A100, then "
+            "`... score --method chemdfm_base --attempts <out> --queries "
+            "data/baselines/e2e_rules/manifest.json --budget 50`.",
         ),
         end_to_end=Cell(
             PARTIAL,

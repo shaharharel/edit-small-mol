@@ -1,0 +1,100 @@
+{
+  "attempts": [
+    {
+      "attempt_index": 0,
+      "forward_pass_ok": true,
+      "hit_token_limit": false,
+      "parse_tier": "tier1_marker",
+      "parsed_ok": true,
+      "query_id": "q_010425447f7365bb",
+      "status": "ok",
+      "tokens": 36
+    },
+    {
+      "attempt_index": 1,
+      "forward_pass_ok": true,
+      "hit_token_limit": false,
+      "parse_tier": "tier1_marker",
+      "parsed_ok": true,
+      "query_id": "q_010425447f7365bb",
+      "status": "ok",
+      "tokens": 39
+    },
+    {
+      "attempt_index": 2,
+      "forward_pass_ok": true,
+      "hit_token_limit": false,
+      "parse_tier": "tier1_marker",
+      "parsed_ok": true,
+      "query_id": "q_010425447f7365bb",
+      "status": "ok",
+      "tokens": 39
+    },
+    {
+      "attempt_index": 3,
+      "forward_pass_ok": true,
+      "hit_token_limit": false,
+      "parse_tier": "tier1_marker",
+      "parsed_ok": true,
+      "query_id": "q_010425447f7365bb",
+      "status": "ok",
+      "tokens": 34
+    }
+  ],
+  "attempts_note": "First 4 of 2400, verbatim from the stream. The full per-attempt record is the shipped predictions.jsonl and raw_log.jsonl, not this file.",
+  "attempts_total": 2400,
+  "batch_size": 1,
+  "checkpoint_id": "OpenDFM/ChemDFM-v2.0-14B@b3b1d2143bb3",
+  "decoding": {
+    "do_sample": true,
+    "enable_thinking": null,
+    "eos_from_tokenizer": true,
+    "eos_token_ids": [],
+    "max_new_tokens": 192,
+    "max_prompt_tokens": 3072,
+    "min_p": 0.0,
+    "repetition_penalty": 1.05,
+    "source": "OpenDFM/ChemDFM-v2.0-14B model card, revision b3b1d214 (do_sample, top_k, top_p, temperature, repetition_penalty verbatim; eos from tokenizer as the card does, NOT from the shipped generation_config.json which declares <|endoftext|>); max_new_tokens reduced 1024 -> 192 by us, for run cost, recorded as our change",
+    "stop_strings": [
+      "<|im_end|>"
+    ],
+    "temperature": 0.9,
+    "top_k": 20,
+    "top_p": 0.9
+  },
+  "decoding_confound": "DECODING SETTINGS ARE OURS, NOT UPSTREAM'S. blazerye/DrugAssist-7B publishes no recommended sampling configuration (model card and generation_config.json checked at revision 83337f83), so temperature 0.7 / top_p 0.9 / top_k 40 are this harness's choice. A weak DrugAssist result may therefore be ours and not the model's. Recorded on the stream rather than left to be inferred from a default.",
+  "dtype": "bfloat16",
+  "generation_seconds_total": 9466.9,
+  "git_rev": "unknown",
+  "gpu": {
+    "compute_capability": "8.0",
+    "name": "NVIDIA A100-SXM4-40GB",
+    "total_bytes": 42404806656
+  },
+  "k": 50,
+  "load_seconds": 14.1,
+  "method_id": "chemdfm_base",
+  "n_forward_passes_ok": 2400,
+  "n_parsed_ok": 2049,
+  "n_queries": 48,
+  "peak_memory_allocated_bytes": 29899916288,
+  "peak_memory_allocated_gib": 27.846,
+  "peak_memory_reserved_bytes": 30050091008,
+  "peak_memory_reserved_gib": 27.986,
+  "platform": "Linux-6.8.0-1069-gcp-x86_64-with-glibc2.35",
+  "prompt": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nStarting molecule (SMILES): Cn1cc2c3ccccc3nc-2c2ccccc21\n\nPropose a single modified molecule.\n\nAnswer in exactly this format and nothing else:\nSTRATEGY: <one sentence giving your reasoning>\nPRODUCT: <a single SMILES string for your proposed molecule>\n\nPropose ONE molecule. Do not list alternatives, do not number candidates, and do not repeat the starting molecule unchanged.<|im_end|>\n<|im_start|>assistant\n",
+  "prompt_is_verbatim_from_the_run": true,
+  "prompt_query_id": "q_010425447f7365bb",
+  "python": "3.11.15",
+  "queries_source_manifest": "data/baselines/e2e_rules/manifest.json",
+  "queries_source_manifest_sha256": "e7d536e61076c37327902dbee26d645c203ad34a7524a6e0dda1f9a07eacd849",
+  "run_fingerprint": "44787a1fb0f496e8",
+  "seed": 20261225,
+  "status_counts": {
+    "invalid": 351,
+    "ok": 2049
+  },
+  "torch": "2.9.1+cu128",
+  "weights_dir": "/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B",
+  "why_recorded": "Evidence that LMMethodSpec.verified_against names a backend this checkpoint actually produced output through. Written from the run record emitted by the run itself plus the preserved prompt; no field is reconstructed."
+}
