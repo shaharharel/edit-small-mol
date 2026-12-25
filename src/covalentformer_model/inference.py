@@ -1578,10 +1578,11 @@ def load_covf_config(path: str) -> RunConfig:
     queries = inf.get("queries")
     if not queries:
         raise InferenceError(
-            f"{path} sets no inference.queries, and there is no safe default. "
+            f"{path} sets no infer.queries, and there is no safe default. "
             "DEV_QUERIES.json is the SCORING artifact (it carries reference_products and "
             "reference_plans by design) and must never be used as the model's input. Point "
-            "`inference.queries` at an inputs-only query file.")
+            "`infer.queries` at an inputs-only query file, such as "
+            "data/covf_v93_panels/dev_query_inputs_v1.jsonl.")
     out_dir = inf.get("out_dir") or os.path.join(
         cfg.get("run_dir") or "runs", str(cfg.get("run_id") or "run"), "infer")
 

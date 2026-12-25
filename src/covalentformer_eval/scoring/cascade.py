@@ -229,6 +229,15 @@ def _normalised_key(frag: Chem.Mol):
     carboxylate or a sulfonate but leaves [Na+] and a quaternary ammonium charged, because those
     cannot be neutralised without changing the species. So no drug becomes a counterion by being
     normalised -- verified on the corpus, not assumed.
+
+    MEASURED SCOPE: THIS CHANGES ZERO REAL RECORDS, like the identity fix before it. The
+    coordinator reported the charge defect as live and then measured their own claim: of 139
+    multi-fragment occurrences in the matched-core panels, 16 carry a formal charge and 0 have
+    identity disagreeing with size. Their anion probes inverted only because they were built
+    against ethoxybenzene, a deliberately tiny drug chosen to expose ordering. So this is a
+    property pin on an armed trap, not a repair of a reported number -- the same standing as
+    _principal_fragment and explicitly NOT the standing of the C1 parent-fragment fix, which moved
+    6 misclassified attempts on shipped numbers.
     """
     try:
         neutral = _UNCHARGER.uncharge(Chem.Mol(frag))

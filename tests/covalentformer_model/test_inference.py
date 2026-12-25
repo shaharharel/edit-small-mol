@@ -1325,7 +1325,7 @@ def test_there_is_no_silent_default_query_filename(tmp_path):
     from covalentformer_model.inference import InferenceError, load_covf_config
 
     cfg = json.load(open("configs/covf_dev_smoke.json"))
-    assert not (cfg.get("inference") or {}).get("queries"), (
+    assert not (cfg.get("infer") or {}).get("queries"), (
         "the smoke config relies on the default, which is why the default must not be a guess")
     out = subprocess.run(["git", "log", "--oneline", "-1", "--",
                           "data/covf_v93_panels/dev_queries.jsonl"],
@@ -1338,7 +1338,7 @@ def test_there_is_no_silent_default_query_filename(tmp_path):
         load_covf_config(str(p))
         raise AssertionError("a config with no queries path should not reach the backend")
     except InferenceError as e:
-        assert "inference.queries" in str(e) and "SCORING artifact" in str(e)
+        assert "infer.queries" in str(e) and "SCORING artifact" in str(e)
     except Exception as e:                                             # noqa: BLE001
         raise AssertionError(f"failed on something other than the missing path: {e!r}")
 
