@@ -42,6 +42,123 @@ CONNECTIVITY_REPORT_KEYS = (
 )
 
 
+def exposures_from_consumed_log(run_dir: str) -> dict:
+    """Realized per-example exposures derived from the training log, for ANY sampler.
+
+    `sampler_exposures` in the run artifact comes from `GroupedSampler.realized_exposures()`.
+    `row_uniform_order` is a plain function with no such method, so every row_uniform cell
+    in stage 2 wrote `{}` -- and the sampler comparison the order asked for would have had
+    exposure numbers for one arm and none for the other. Reporting the grouped figure with
+    no counterpart would be a half-comparison wearing the shape of a whole one.
+
+    `train_log.jsonl` records `example_ids` per step for both samplers, so this derives the
+    exposures for both arms THE SAME WAY instead of taking one arm's from its sampler and
+    the other's from nowhere. A comparison whose two sides are computed by different code
+    is not a comparison, which is the rule I have been applying to other people's numbers.
+
+    The grouped arm can then be cross-checked against its own sampler's accounting; see
+    `exposure_crosscheck`. Agreement validates the derivation, disagreement is a finding.
+    """
+    import json as _json
+    import os as _os
+
+    path = _os.path.join(run_dir, 'train_log.jsonl')
+    if not _os.path.exists(path):
+        raise ConfigError('no train_log.jsonl in %s: exposures cannot be derived, and an '
+                          'absent exposure list must not be reported as an empty one'
+                          % run_dir)
+    counts: dict = {}
+    n_steps = 0
+    for line in open(path):
+        line = line.strip()
+        if not line:
+            continue
+        row = _json.loads(line)
+        ids = row.get('example_ids')
+        if ids is None:
+            continue
+        n_steps += 1
+        for eid in ids:
+            counts[eid] = counts.get(eid, 0) + 1
+    if not counts:
+        raise ConfigError('train_log.jsonl in %s carries no example_ids: unmeasured, not '
+                          'zero exposure' % run_dir)
+    visits = sum(counts.values())
+    return {
+        'source': 'train_log.jsonl:example_ids',
+        'n_steps_with_ids': n_steps,
+        'n_distinct_examples': len(counts),
+        'n_visits': visits,
+        'mean_visits_per_distinct': visits / len(counts),
+        'max_visits': max(counts.values()),
+        'n_seen_once': sum(1 for v in counts.values() if v == 1),
+        'counts': counts,
+    }
+
+
+def exposure_crosscheck(run_dir: str, sampler_exposures: Optional[dict]) -> dict:
+    """Compare log-derived exposures with the sampler's own, where both exist.
+
+    Agreement validates using the log for both arms. Disagreement is reported as a
+    finding rather than resolved by preferring one -- re-deriving someone else's quantity
+    and then trusting my own version is the mistake this whole construction exists to
+    avoid.
+    """
+    derived = exposures_from_consumed_log(run_dir)
+    if not sampler_exposures:
+        return {'verdict': 'NO_SAMPLER_ACCOUNTING_TO_COMPARE',
+                'note': 'this sampler exposes no realized_exposures(); the log-derived '
+                        'figure is the only measurement, and it is the same measurement '
+                        'taken for the other arm',
+                'derived_n_distinct': derived['n_distinct_examples'],
+                'derived_n_visits': derived['n_visits']}
+    a, b = derived['counts'], dict(sampler_exposures)
+
+    # Before comparing counts, check the two accountings even SPEAK THE SAME LANGUAGE.
+    # They do not: the log keys examples as "M3-M|doc_101103|<hash>|<hash>|row465" and the
+    # sampler as "comp|M3-M|<hash>|doc_53163|<hash>". Fully disjoint. My first version
+    # reported DIFFER with n_differing_counts=0 -- a disagreement verdict reached because
+    # nothing was shared to agree on, which reads as "the sampler's accounting is wrong"
+    # when the truth is "these are not comparable key by key". A defaulted verdict in the
+    # exact family I have been reporting in other people's checks all day.
+    #
+    # They also measure different things: realized_exposures() describes the PLANNED epoch
+    # order, the log records what this run actually CONSUMED before its step budget ran
+    # out. For a 6-step cell against a 3-epoch plan they must differ -- 192 against 576 --
+    # and that is correct behaviour from both, not a defect in either.
+    if set(a).isdisjoint(set(b)):
+        return {
+            'verdict': 'NOT_COMPARABLE_DIFFERENT_KEY_SPACES',
+            'log_key_example': sorted(a)[0] if a else None,
+            'sampler_key_example': sorted(b)[0] if b else None,
+            'derived_n_visits': derived['n_visits'],
+            'sampler_n_visits': sum(b.values()),
+            'note': ('the two accountings use disjoint identifier vocabularies, so no '
+                     'key-by-key comparison is possible. They also measure different '
+                     'quantities: the sampler reports the PLANNED epoch order, the log '
+                     'reports what this run CONSUMED within its step budget. Neither '
+                     'number is wrong; they answer different questions.'),
+            'use_for_comparison': ('the log-derived figure, which is computed identically '
+                                   'for both samplers'),
+        }
+
+    only_log = sorted(set(a) - set(b))[:5]
+    only_sampler = sorted(set(b) - set(a))[:5]
+    differing = sorted(k for k in set(a) & set(b) if a[k] != b[k])[:5]
+    agree = not (only_log or only_sampler or differing)
+    return {
+        'verdict': 'AGREE' if agree else 'DIFFER',
+        'n_only_in_log': len(set(a) - set(b)),
+        'n_only_in_sampler': len(set(b) - set(a)),
+        'n_differing_counts': sum(1 for k in set(a) & set(b) if a[k] != b[k]),
+        'examples_only_in_log': only_log,
+        'examples_only_in_sampler': only_sampler,
+        'examples_differing': differing,
+        'derived_n_visits': derived['n_visits'],
+        'sampler_n_visits': sum(b.values()),
+    }
+
+
 def resolve_connectivity_json(explicit=None, records_path=None) -> str:
     """Where the data owner's connectivity lists are, for THIS invocation.
 

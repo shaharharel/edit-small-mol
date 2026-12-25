@@ -1906,3 +1906,70 @@ def test_the_connectivity_keys_this_module_prints_are_the_ones_it_emits():
     assert sum(conn[k] for k, _ in CONNECTIVITY_REPORT_KEYS) == conn['n_excluded'], (
         'the printed categories do not sum to n_excluded: %s vs %d'
         % ({k: conn[k] for k, _ in CONNECTIVITY_REPORT_KEYS}, conn['n_excluded']))
+
+
+def test_exposures_are_derived_the_same_way_for_both_samplers(tmp_path):
+    """The sampler comparison must not take one arm's exposures from a method the other
+    arm does not have.
+
+    `sampler_exposures` comes from `GroupedSampler.realized_exposures()`. `row_uniform` is
+    a plain function with no such method, so every row_uniform cell in stage 2 wrote `{}`.
+    Reporting the grouped figure against nothing would be a half-comparison in the shape
+    of a whole one -- the same objection I raised about re-deriving other people's numbers,
+    pointed at my own artifact.
+
+    `train_log.jsonl` carries `example_ids` for both, so both are derived from it.
+    """
+    from sarsmith_model.cli import exposures_from_consumed_log
+
+    log = tmp_path / 'train_log.jsonl'
+    log.write_text('\n'.join(json.dumps({'step': i, 'example_ids': ids}) for i, ids in
+                             enumerate([['a', 'b'], ['a', 'c'], ['a', 'b']])))
+    got = exposures_from_consumed_log(str(tmp_path))
+
+    assert got['n_distinct_examples'] == 3 and got['n_visits'] == 6
+    assert got['max_visits'] == 3 and got['n_seen_once'] == 1       # c once
+    assert got['mean_visits_per_distinct'] == pytest.approx(2.0)
+
+    # An absent log is unmeasured, never zero exposure.
+    empty = tmp_path / 'nolog'
+    empty.mkdir()
+    with pytest.raises(Exception, match='must not be reported as an empty one'):
+        exposures_from_consumed_log(str(empty))
+
+
+def test_two_accountings_with_disjoint_keys_are_not_comparable_rather_than_differing():
+    """A verdict of DIFFER reached because nothing was shared is a defaulted verdict.
+
+    Measured on the real stage-2 artifacts: the log keys examples as
+    `M3-M|doc_101103|<hash>|<hash>|row465`, the sampler as
+    `comp|M3-M|<hash>|doc_53163|<hash>`. Fully disjoint, so `n_differing_counts` was 0 and
+    my first version still returned DIFFER -- which reads as "the sampler's accounting is
+    wrong" when the truth is "these cannot be compared key by key".
+
+    They also answer different questions: `realized_exposures()` describes the PLANNED
+    epoch order, the log records what the run CONSUMED inside its step budget. For a
+    6-step cell against a 3-epoch plan, 192 against 576 is both numbers being right.
+    """
+    from sarsmith_model.cli import exposure_crosscheck
+
+    import tempfile
+    with tempfile.TemporaryDirectory() as d:
+        with open(os.path.join(d, 'train_log.jsonl'), 'w') as fh:
+            fh.write(json.dumps({'step': 0, 'example_ids': ['log|x', 'log|y']}) + '\n')
+
+        disjoint = exposure_crosscheck(d, {'sampler|p': 3, 'sampler|q': 3})
+        assert disjoint['verdict'] == 'NOT_COMPARABLE_DIFFERENT_KEY_SPACES', disjoint
+        assert 'different questions' in disjoint['note']
+        assert disjoint['log_key_example'] and disjoint['sampler_key_example']
+
+        # A shared vocabulary with a real disagreement still reports DIFFER.
+        real = exposure_crosscheck(d, {'log|x': 1, 'log|y': 99})
+        assert real['verdict'] == 'DIFFER' and real['n_differing_counts'] == 1
+
+        agree = exposure_crosscheck(d, {'log|x': 1, 'log|y': 1})
+        assert agree['verdict'] == 'AGREE'
+
+        # No accounting at all is its own state, not an agreement.
+        none = exposure_crosscheck(d, {})
+        assert none['verdict'] == 'NO_SAMPLER_ACCOUNTING_TO_COMPARE'
