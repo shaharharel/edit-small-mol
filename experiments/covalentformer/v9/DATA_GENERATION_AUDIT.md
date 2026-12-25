@@ -8086,3 +8086,66 @@ with its cost, not taken.
 **Limitation.** One arm, one task, one panel. The 6/46 is a floor on what a shared parser recovers,
 not an estimate of the frozen model's design ability; `n_candidates_seen` is 1 by construction under
 a sole-candidate rule, so a generation containing two molecules is still unresolvable.
+
+### Finding 7 — With the contract supplied, M1 ignores it entirely and M2 opens every tag but closes few
+
+**Date.** 2026-12-25. **The format smoke gate failed, and the full generation run was not started.**
+Cost: ~4 GPU-minutes of an authorised 250.
+
+**Motivation.** Finding 5 showed the frozen arms were never told the output format. `contract_v1`
+supplies it. The gate before spending the budget was two **non-benchmark** queries × 5 attempts,
+checking raw output, structural validity and field parsing.
+
+**Method.** Two queries drawn from the train partition and verified absent from E1Dev **by paper id
+and by parent SMILES**. Frozen ChemDFM on A, bfloat16, M1 at 192 tokens and M2 at 384.
+
+**Result.** Nothing truncated in either arm (`hit_token_limit` 0/10 both; longest output 696 chars
+against a 384-token budget), so none of this is a budget effect.
+
+| tag | M1 / M0-Y | M2 / M0-HSY |
+|---|---|---|
+| `<hypothesis>` | 0/10 | **10/10** |
+| `</hypothesis>` | 0/10 | 1/10 |
+| `<strategy>` | 0/10 | **10/10** |
+| `</strategy>` | 0/10 | 6/10 |
+| `<product>` | 0/10 | **10/10** |
+| `</product>` | 0/10 | 2/10 |
+
+**M1 ignores the contract completely — 0/10 tags of any kind**, emitting a complete bare SMILES
+(`CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(Br)cc3oc2=O)c1`). The instruction is in the prompt and the model
+does not act on it; ChemDFM is evidently tuned hard toward bare-SMILES output for a single-molecule
+ask. **Writing the format down was necessary and is not sufficient.**
+
+**M2 is the opposite, and the contract demonstrably works structurally**: opening tags are perfect,
+**30/30 across all three fields**, on the arm that previously produced undelimited prose with
+nothing for any tier to resolve. It cannot reliably *close* them. One attempt emitted `</hustum>`
+and another a U+FFFD replacement character, pointing at the tag/value tokenization boundary already
+documented at `masking.py:44`.
+
+**Interpretation — the earlier asymmetry inverts under the contract.** M0-HSY was held on the
+ground that three undelimited prose fields leave nothing for a sole-candidate rule to resolve. With
+the contract, **M0-HSY is the more recoverable arm and M0-Y the less recoverable one**: M2 produces
+well-formed opening structure every time, M1 produces none. Any decision made on the pre-contract
+asymmetry has to be re-taken on this evidence.
+
+**Decision.** **Escalated; full run not started; no parser and no prompt changed beyond the
+contract.** Options put without a recommendation: report as measured (the frozen arms cannot follow
+an explicit output contract — now measured on the format axis *with the format supplied*, which is
+strictly better evidence than the earlier zero); a format-only placeholder example, which may or
+may not fall inside the "no chemical examples, no answers" constraint and is not mine to judge;
+accepting an unclosed final tag, which is parser policy and would be tuning after seeing a result;
+or stop-sequence/EOS handling, which is the inference owner's.
+
+**Separate observation, flagged not pursued.** M1's attempts 0, 1 and 2 are byte-identical under
+`do_sample: True` at temperature 0.9. That is not expected and may mean the sampling path is not
+varying per attempt on this arm. It is independent of the contract and should be checked before any
+arm is scored on diversity or distinct-yield.
+
+**Limitation.** Two queries, ten attempts per arm, one checkpoint. Sufficient to fail a gate —
+0/10 and 30/30 are not marginal — and not sufficient to estimate any rate.
+
+**Process note worth keeping.** The first smoke attempt was **refused by the prompt-boundary
+guard**: I had placed `hypothesis` and `strategy` in the panel's `inputs`, and those are gold for
+both tasks — M2 is supposed to *generate* them. The guard refused the file rather than dropping the
+fields, which is the behaviour that makes it a boundary rather than a filter: *a gold field in an
+input file is one careless line away from a prompt.* It caught me, not a hypothetical someone.
