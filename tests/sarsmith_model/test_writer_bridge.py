@@ -1464,47 +1464,60 @@ def test_the_counterion_list_has_exactly_one_copy():
         "the lower layer so the dependency runs that way")
 
 
-def _corpus_minor_fragments():
-    """Minor fragments ACTUALLY present in the panels, derived at test time.
+def _corpus_multifragment_records():
+    """Multi-fragment records from the panels, or from the shipped fixture when they are absent.
 
-    Keyed on the corpus and not on another owner's symbol: this test used to read
-    ``panels.EXTRA_COUNTERIONS``, which vanished the moment they adopted the single vocabulary --
-    so the test broke for the very change it had asked for. The corpus is the durable reference,
-    and it stays honest as the panels grow.
+    The live corpus wins whenever it is present, so both tests that read this keep growing with
+    the panels. The fixture stands in only in a clean checkout, where the panels are gitignored
+    and these tests FAILED rather than skipped -- correctly, since a bare checkout carries no
+    PROVENANCE.json to declare the exclusion. It is derived, not hand-written:
+    tests/fixtures/make_counterion_fixture.py, train split only.
+
+    Returns (records, source) so an assertion message can say which it read.
     """
     import glob
     import json
     import os
 
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
+    panels = sorted(glob.glob(os.path.join(root, "data", "covf_v93_panels",
+                                           "matched_core_*_v1.jsonl")))
+    if panels:
+        out = []
+        for f in panels:
+            for line in open(f):
+                r = json.loads(line)
+                for field in ("parent_smiles", "product", "product_smiles"):
+                    smi = r.get(field) or ""
+                    if smi.count(".") >= 1:
+                        out.append({"paper_id": r.get("paper_id"), "field": field,
+                                    "smiles": smi})
+        return out, "live corpus (%d panel files)" % len(panels)
+    fx = os.path.join(root, "tests", "fixtures", "corpus_multifragment_records.json")
+    return json.load(open(fx))["records"], "shipped fixture (clean checkout, train split only)"
+
+
+def _corpus_minor_fragments():
+    """Minor fragments ACTUALLY present in the corpus, derived at test time.
+
+    Keyed on the corpus and not on another owner's symbol: this test used to read
+    ``panels.EXTRA_COUNTERIONS``, which vanished the moment they adopted the single vocabulary --
+    so the test broke for the very change it had asked for. The corpus is the durable reference,
+    and it stays honest as the panels grow. Derived from _corpus_multifragment_records so the
+    species list and the record list cannot drift apart.
+    """
     from rdkit import Chem
     from sarsmith_eval.scoring.cascade import _is_formulation_fragment
-
-    _root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.realpath(__file__))))
-    _panels = sorted(glob.glob(os.path.join(_root, "data", "covf_v93_panels",
-                                            "matched_core_*_v1.jsonl")))
-    if not _panels:
-        # Clean checkout: the panels are gitignored, so the live corpus is absent. The
-        # declaration-keyed skip does NOT excuse this -- a bare checkout carries no
-        # PROVENANCE.json, so these two tests FAILED rather than skipped, which is the
-        # construction behaving correctly and the reason order 03 asks for a fixture.
-        # The fixture is DERIVED from the corpus (tests/fixtures/make_counterion_fixture.py),
-        # never hand-written: a hand-written list would assert what someone believed the
-        # corpus held, which is the exact failure these tests exist to catch.
-        _fx = os.path.join(_root, "tests", "fixtures", "corpus_minor_fragments.json")
-        return dict(json.load(open(_fx))["species"])
+    records, _src = _corpus_multifragment_records()
     seen = {}
-    for f in _panels:
-        for line in open(f):
-            r = json.loads(line)
-            for field in ("parent_smiles", "product", "product_smiles"):
-                frags = [x for x in (r.get(field) or "").split(".") if x]
-                if len(frags) < 2:
-                    continue
-                mols = {x: Chem.MolFromSmiles(x, sanitize=False) for x in frags}
-                known = [x for x, m in mols.items()
-                         if m is not None and _is_formulation_fragment(m)]
-                for x in known:
-                    seen[x] = seen.get(x, 0) + 1
+    for r in records:
+        frags = [x for x in r["smiles"].split(".") if x]
+        if len(frags) < 2:
+            continue
+        for x in frags:
+            m = Chem.MolFromSmiles(x, sanitize=False)
+            if m is not None and _is_formulation_fragment(m):
+                seen[x] = seen.get(x, 0) + 1
     return seen
 
 
@@ -1614,31 +1627,20 @@ def test_the_principal_fragment_is_never_itself_a_counterion():
     that falls through to size is only harmful when it picks the counterion, and this is the
     assertion that catches that however the miss arises.
     """
-    import glob
-    import json
-
-    _why = _AC.skip_reason('data/covf_v93_panels')
-    if _why:
-        pytest.skip(_why)
     from rdkit import Chem
     from sarsmith_eval.scoring.cascade import (_is_formulation_fragment,
                                                      _principal_fragment)
     offenders, examined = [], 0
-    for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
-        for line in open(f):
-            r = json.loads(line)
-            for field in ("parent_smiles", "product", "product_smiles"):
-                smi = r.get(field) or ""
-                if smi.count(".") < 1:
-                    continue
-                mol = Chem.MolFromSmiles(smi)
-                if mol is None:
-                    continue
-                examined += 1
-                frag, basis = _principal_fragment(mol)
-                if frag is not None and _is_formulation_fragment(frag):
-                    offenders.append((r.get("paper_id"), field, Chem.MolToSmiles(frag), basis))
-    assert examined >= 50, f"only {examined} multi-fragment records examined"
+    records, source = _corpus_multifragment_records()
+    for r in records:
+        mol = Chem.MolFromSmiles(r["smiles"])
+        if mol is None:
+            continue
+        examined += 1
+        frag, basis = _principal_fragment(mol)
+        if frag is not None and _is_formulation_fragment(frag):
+            offenders.append((r.get("paper_id"), r["field"], Chem.MolToSmiles(frag), basis))
+    assert examined >= 50, f"only {examined} multi-fragment records examined, from {source}"
     assert not offenders, f"a counterion was chosen as the molecule: {offenders[:5]}"
 
 
