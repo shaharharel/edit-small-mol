@@ -1807,3 +1807,38 @@ def test_connectivity_resolves_beside_the_panels_when_there_is_no_checkout(tmp_p
 
     # Nothing resolvable: name what THIS invocation wanted, not an irrelevant repo path.
     assert resolve_connectivity_json(None, '/nowhere/p.jsonl') == '/nowhere/CONNECTIVITY.json'
+
+
+def test_the_connectivity_keys_this_module_prints_are_the_ones_it_emits():
+    """Producer and consumer of the connectivity report must agree INSIDE this module.
+
+    Stage 2 died at its first training call on `KeyError:
+    'excluded_multi_fragment_defect'`. `derive_connectivity_exclusions` stopped emitting
+    that name when the data owner's vocabulary changed; I fixed the CONSUMPTION side to
+    raise on an unmapped reason and left the REPORTING side still spelling the old names.
+    **One module, two vocabularies** -- the same defect I had just finished reporting to
+    them about theirs, committed in my own file while writing the fix for it.
+
+    A KeyError is the right failure and it was loud, but it was loud at hour zero of a GPU
+    run rather than in CI, and only because stage 2 happened to be cheap to restart.
+    """
+    from sarsmith_model.cli import (CONNECTIVITY_REPORT_KEYS,
+                                    derive_connectivity_exclusions, load_records)
+
+    panel = pathlib.Path('data/covf_v93_panels/matched_core_train_v1.jsonl')
+    if not panel.exists():
+        pytest.skip('matched_core panel absent -- unmeasured, not satisfied')
+    conn = derive_connectivity_exclusions(load_records(str(panel))[:200])
+
+    for key, label in CONNECTIVITY_REPORT_KEYS:
+        assert key in conn, (
+            '%r is printed by op_train but not emitted by derive_connectivity_exclusions. '
+            'That is a KeyError at the first training call of a run.' % key)
+        assert isinstance(conn[key], int), (key, type(conn[key]))
+        assert label, key
+
+    # The counts must add up to the total, or the printed breakdown silently omits a
+    # category -- an absence that reads as a measurement, in a log line this time.
+    assert sum(conn[k] for k, _ in CONNECTIVITY_REPORT_KEYS) == conn['n_excluded'], (
+        'the printed categories do not sum to n_excluded: %s vs %d'
+        % ({k: conn[k] for k, _ in CONNECTIVITY_REPORT_KEYS}, conn['n_excluded']))

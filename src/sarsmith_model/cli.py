@@ -33,6 +33,15 @@ from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_u
 CONNECTIVITY_JSON = 'data/covf_v93_panels/CONNECTIVITY.json'
 
 
+#: The keys a consumer may print from `derive_connectivity_exclusions`, with their labels.
+#: Pinned by a test against what that function actually emits, so a vocabulary change fails
+#: in CI rather than at the first training call of a GPU run.
+CONNECTIVITY_REPORT_KEYS = (
+    ('excluded_salt_containing', 'salt'),
+    ('excluded_multiple_substantive_fragments', 'multi-fragment defect'),
+)
+
+
 def resolve_connectivity_json(explicit=None, records_path=None) -> str:
     """Where the data owner's connectivity lists are, for THIS invocation.
 
@@ -1674,10 +1683,17 @@ def op_train(a):
         drop = set(conn['excluded_query_ids'])
         recs = [r for r in recs
                 if (getattr(r, 'query_id', None) or r.pair_uid) not in drop]
-        print('[connectivity] %d excluded (%d salt / %d multi-fragment defect / '
-              '%d unparseable); %d kept. No desalting.'
-              % (conn['n_excluded'], conn['excluded_salt_containing'],
-                 conn['excluded_multi_fragment_defect'], conn['excluded_unparseable'],
+        # Read through CONNECTIVITY_REPORT_KEYS, not by spelling the names here. This line
+        # held `excluded_multi_fragment_defect` and `excluded_unparseable` -- neither of
+        # which `derive_connectivity_exclusions` has emitted since the vocabulary changed,
+        # so stage 2 died on a KeyError at its first training call. I had fixed the
+        # CONSUMPTION side to raise on an unmapped reason and left the REPORTING side
+        # spelling the old names: one module, two vocabularies, which is the same defect I
+        # had just finished reporting to the data owner about theirs.
+        print('[connectivity] %d excluded (%s); %d kept. No desalting.'
+              % (conn['n_excluded'],
+                 ' / '.join('%d %s' % (conn[k], label)
+                            for k, label in CONNECTIVITY_REPORT_KEYS),
                  conn['n_kept']))
     eligible = shared_episodes(recs, arms, a.max_episodes, a.seed)
     print('[train] %d records -> %d rows on the shared panel, task %s (arms %s)'
