@@ -213,6 +213,18 @@ matters more than the number.
   of 378 came in through a `tier3_sole_candidate` path that takes a lone SMILES from a
   generation that emitted **no marker at all**. A parser demanding the marker moves all 100
   to invalid. Validity can no longer be read from this stream without that split beside it.
+  **It must NOT be placed beside M0's `untagged_valid_smiles` count: the two are different
+  detectors, not different models.** Run head to head, they agree on exactly the case M0
+  produces — a bare molecule — and part on prose: one requires a single whitespace-delimited
+  token ("emitted a molecule and nothing else"), the other takes a lone parseable candidate
+  from anywhere in the text ("a molecule could be recovered from this output"). For a frozen
+  control those coincide; for a chat model that explains itself they do not. A reader given
+  both figures in one table would be comparing detectors. The overlap is unmeasured, because
+  no committed raw log contains a single tier3 row — report both counts rather than
+  reconciling them. The gap between the two is itself a fact about how chatty the model is.
+  A twelve-case boundary test now pins the stricter detector's edge, including the measured
+  step-0 output verbatim, so if the prose cases ever start passing the two numbers will not
+  silently become comparable-looking without being comparable.
 - **Everything in `RULE_BASELINE_YIELD_FINDINGS.md` before Appendix D — Appendix C included —
   was measured on a sample sharing ZERO of the 48 parents with the scored stream** (different
   sampler, seed and population unit). Those numbers are not the shipped run's accounting, and
