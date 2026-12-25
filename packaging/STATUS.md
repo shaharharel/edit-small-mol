@@ -690,11 +690,27 @@ truth is "no planning stage", and `.get('plans', {}).get('abort')` returns a cle
 `False` **by luck rather than by statement**. Three states, now distinct and asserted not to
 collapse into each other:
 
-| state | meaning | verdict |
+**And the mirror of it was in the other block**: on a direct arm it reported
+`plans_truncated: 0, plan_truncation_rate: 0.0` — **a measured zero for a stage that does not
+exist.** One side said nothing where there was nothing to say; the other said zero. Both read
+as "no plan truncations" when the truth is "this method has no planning stage".
+`plan_truncation_rate` is now `None` rather than `0.0` when not applicable, and the
+cross-check runs **M1 and M2** alongside the chain, including the assertion that would have
+failed: `assert 'plans' in theirs`.
+
+**The three states are distinguished by a PAIR of fields on different axes, not by one
+enum** — a point that corrects an earlier version of this table, and was nearly filed as a
+defect before the code turned out to be right:
+
+| | `plans_state` — does a planning stage exist? | `verdict` — were its products examinable? |
 |---|---|---|
-| `not_applicable` | a direct arm has no planning stage | by design, **not** a measured zero |
-| `not_examinable` | a chain whose plans all died generated nothing | absence of evidence, and a problem |
-| measured zero | plans ran, none truncated | a genuine pass |
+| direct arm | `not_applicable` | — |
+| chain whose plans all died | `measured` (plans really were drawn) | `not_examinable` — **absence of evidence, not a pass** |
+| clean chain | `measured` | a genuine zero — a pass |
+
+The dead chain and the clean chain **share** `plans_state: measured`, because plans genuinely
+were drawn in both. Collapsing the three onto one field would have forced two axes into one
+value — the exact collapse the states exist to prevent.
 
 That is the same zero-versus-not-examinable confusion fixed one level down, arriving one
 level up — now at three levels: the prompt scan, the truncation counter, and the cross-check
@@ -726,7 +742,10 @@ denominator for hours.** This is the same caution as the project's standing rule
 written for the external extraction stages and applying unchanged here. What settled the
 denominator was **reasoning about which question the number answers**, not the comparison.
 The comparison's real value was narrower and still worth the cost: it forced two owners to
-produce the same number from different code, which is what exposed the differing *rules*.
+produce the same number from different code, which is what exposed the differing *rules*. It
+is **a detector of divergence, not a proof of either side** — and it works only because the
+duplicate was written by someone reasoning independently. **A copy of one owner's code in the
+other's file would have reproduced the denominator along with everything else.**
 
 **And the second half of the planted-failure rule, which this session had not stated:**
 a genuine 0 of 160 must still read `OK`. The dead-run fix was paired with that control
