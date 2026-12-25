@@ -1497,3 +1497,71 @@ def test_a_null_field_is_stamped_with_why_and_a_partial_null_is_not(tmp_path):
     assert absent_field_stamp(partial) == {}, (
         'stamped "absent by design" over a field that is present on one row -- that '
         'asserts a decision about what is really missing data')
+
+
+def test_every_data_path_literal_in_my_files_resolves_on_disk():
+    """A path literal must name a directory that exists. Brand-agnostic by construction.
+
+    The SARsmith migration preserves `data/` because it holds evidence -- `command.txt`
+    records what actually ran, manifests record what was actually produced, and rewriting a
+    brand name inside them would falsify the record. But preserving the DIRECTORY does not
+    preserve the LITERAL: a substring rewrite of 29 references to `covf_v93_panels` and 18
+    to `covf_v93_runs` leaves code pointing at a directory nobody renamed.
+
+    The coordinator excluded those literals in `packaging/MIGRATION_MAPPING.md`. That file
+    is prose, and a claim in a file is only as good as the thing that checks it -- the same
+    reason `THIS_FILE_IS_NOT_AN_INPUT` got a test that actually feeds the manifest to the
+    loader.
+
+    So this does not spell the brand. It extracts every `data/...` literal from the files I
+    own and asserts the directory resolves. That catches a rename in EITHER direction and
+    survives the migration itself, where a test asserting the string `covf` would have to
+    be edited by the very substitution it exists to police -- and a test the migration
+    rewrites cannot police the migration.
+
+    Locally this passes either way, because the directories are tracked and a commit can
+    move them. It is here for A100-B, where `/mnt/bescratch/covf_v93_*` is a non-git
+    snapshot: the property that makes it immune to the rename makes it unable to follow one.
+    """
+    import re
+
+    roots = [pathlib.Path('src/covalentformer_model'),
+             pathlib.Path('tests/covalentformer_model'),
+             pathlib.Path('experiments/covalentformer/v9_3_launch')]
+    # In PYTHON only quoted literals count. Widening the scan to bare `data/...` matched
+    # English instead: a docstring's own ellipsis, and the phrase "the v9.3 data/sampling
+    # panels" in another owner's test. A check that fires on prose gets switched off, so
+    # the widening was reverted here and applied where it is sound.
+    #
+    # In SHELL a bare path IS a reference -- `require_file data/covf_v93_runs/...` and
+    # `PANELS=${PANELS:-data/covf_v93_panels}` carry no quotes, and those are precisely the
+    # references that must resolve on B. Comments are stripped first, for the same reason.
+    pat_py = re.compile(r"""['"](data/[A-Za-z0-9_./-]+)['"]""")
+    pat_sh = re.compile(r"""(?:['"]|[\s:}=-])(data/[A-Za-z0-9_./-]+)""")
+    checked, missing = 0, []
+    for root in roots:
+        if not root.exists():
+            continue
+        for f in sorted(list(root.glob('*.py')) + list(root.glob('*.sh'))):
+            text = f.read_text()
+            if f.suffix == '.sh':
+                text = '\n'.join(ln.split('#')[0] for ln in text.splitlines())
+                found = pat_sh.findall(text)
+            else:
+                found = pat_py.findall(text)
+            for lit in found:
+                # Only directory-ish prefixes: a run dir created at runtime is not a claim
+                # about what exists now.
+                top = pathlib.Path('/'.join(lit.split('/')[:2]))
+                if top.suffix:                      # a file literal, not a directory root
+                    continue
+                checked += 1
+                if not top.exists():
+                    missing.append('%s -> %s' % (f.name, top))
+
+    # A test that scanned nothing would pass. That is the canary-with-an-empty-cage defect,
+    # and it is the one this whole session has been clearing.
+    assert checked > 0, 'no data/ path literals found -- the scan matched nothing'
+    assert not missing, (
+        'path literal(s) naming a directory that does not exist: %s. A rename of the '
+        'literal without a move of the directory, or the reverse.' % missing)

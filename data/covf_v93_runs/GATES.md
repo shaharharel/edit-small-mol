@@ -1382,3 +1382,41 @@ A renamed path raises `FileNotFoundError` immediately; renamed columns agree wit
 themselves forever. `covft` needs a literal exclusion from the substitution. The paths need
 either an exclusion **or** a coordinated move on B — a choice, not a defect, and cheap only
 if made before the re-sync rather than discovered during it.
+
+### Their exclusion is prose, so the part that affects me is now a gate
+
+`packaging/MIGRATION_MAPPING.md` excludes the path literals correctly and cites the exact
+counts. It is **82 lines of prose with no executable mapping** — and a claim in a file is
+only as good as the thing that checks it, which is why `THIS_FILE_IS_NOT_AN_INPUT` got a
+test that actually feeds the manifest to the loader.
+
+`test_every_data_path_literal_in_my_files_resolves_on_disk` asserts every `data/...`
+reference in my files names a directory that exists. **Deliberately brand-agnostic:** a
+test asserting the string `covf` would have to be edited by the very substitution it exists
+to police, and **a test the migration rewrites cannot police the migration.** This one
+catches a rename in either direction and survives the rename itself.
+
+Mutation-tested both ways and restored byte-identical:
+
+```
+cli.py           covf_v93_panels -> sars_v93_panels   FAILS correctly
+run_00_arm_m0.sh covf_v93_runs   -> sars_v93_runs     FAILS correctly
+```
+
+**Widening the scan taught the sharper lesson.** A quoted-literal scan found 19 of 47
+references and would have reported a clean pass over the launchers — the files the hazard
+is actually about, since `require_file data/covf_v93_runs/...` and
+`PANELS=${PANELS:-data/covf_v93_panels}` carry no quotes. So I widened it to bare literals,
+**and it started matching English**: a docstring's own `data/...` ellipsis, and the phrase
+"the v9.3 data/sampling panels" in another owner's test, reported as two missing
+directories.
+
+That is the opposite failure to the one I was fixing, and it is worse in practice: **a check
+that fires on prose gets switched off**, taking its real coverage with it. Resolved by
+scoping per language — quoted only in Python, where bare `data/` appears in prose; bare but
+comment-stripped in shell, where a bare path *is* a reference. 29 literals, zero false
+positives, launchers covered.
+
+Also worth recording: **I reported "28 of 47 missed" inside the comment that widened the
+scan, before checking whether the widened version was sound.** It was not. The count was
+right and the conclusion drawn from it was premature in the same sentence.
