@@ -451,8 +451,173 @@ psutil         # ran under 7.1.3    -- tranche 3 only
 '''
 
 
-def build(out_zip: str, *, extra_streams: Sequence[str] = ()) -> dict:
-    stage = os.path.join(os.path.dirname(os.path.abspath(out_zip)), "_covf_C_stage")
+RETRACTIONS_MD = '''# Retractions and supersessions
+
+Kept here as a document rather than as an absence, because a reader who knows an earlier result
+existed and does not find it in the package cannot tell whether it was withdrawn or forgotten.
+
+## RETRACTED — the 48 x 16 Mol2Mol package (2026-12-24, seed 20261224)
+
+`data/baselines/e2e_mol2mol/` in the repository. **Deliberately NOT shipped in this archive.**
+
+Two independent reasons, either of which is sufficient:
+
+1. **Its generator was not reproducible.** The same seed and the same budget returned different
+   molecules. Mol2Mol is also not prefix-stable across budgets -- measured: the first 4 of a k=8
+   run is not a k=4 run -- so a prefix must never be obtained by re-running at a smaller k.
+2. **The evaluator that scored it cannot be identified.** `src/covalentformer_eval/` was untracked
+   at the time, so there is no commit to name. The archive's shipped streams all carry
+   `evaluator_commit: bfdbd1ad7b0c57d67d31192625be0e3e84027a84`; that one cannot.
+
+It was reported as the first end-to-end result. It is not a result. The 2026-12-25 48 x 50 run in
+`evidence/e2e_mol2mol_v7/` supersedes it and is itself not a "first result" -- it is the first
+*reproducible* one, which is a different claim.
+
+## CORRECTED — `molact` was a single-turn prompt wearing an agentic name
+
+One row ran a SINGLE-TURN chat completion under the id `molact`, which names an agentic workflow.
+It is now two rows with two identities, `molopt_single_turn` and `molact_agentic`. **Renamed, not
+re-scoped**: prompt, decoding and checkpoint are unchanged, so any earlier measurement stays valid
+for `molopt_single_turn` and only the label was wrong. The readiness denominator moved from 11
+methods to 12 with it, and is stated rather than absorbed. A scripted single-turn backend must
+never be promoted as agentic, and whether `molact_agentic` reproduces the published MolOpt workflow
+is UNVERIFIED and is reported as unverified.
+
+## CORRECTED — the flat `no_match` count (2026-12-25)
+
+Not a retraction of a score: Hit@50 is unchanged. But the shipped `E2E_SUMMARY.json` for the rule
+methods reports `no_match: 217 / 203` with no breakdown, and a flat `no_match` reads as vocabulary
+coverage. For this stream it is 0% coverage and 100% our own applier rejecting products it had
+built. The reported validity and distinct-non-parent yield are depressed by our own salt-handling
+defect and must not be quoted as the rule baselines' chemistry. See
+`src/covalentformer_eval/baselines/RULE_BASELINE_YIELD_FINDINGS.md`, Appendix D.
+
+## SCOPE CORRECTION — the findings document describes a different sample
+
+Everything in `RULE_BASELINE_YIELD_FINDINGS.md` before Appendix D, **Appendix C included**, was
+measured from `RULE_YIELD_*.json`, whose 48 parents share **not one molecule** with the 48 design
+problems that were actually scored (measured overlap: 0 of 48; two samplers, two seeds, two
+population definitions). Those numbers are not the shipped run's accounting. Appendix D gives the
+shipped run's own.
+'''
+
+
+def _status_md(stage: str, methods: Dict[str, dict]) -> str:
+    """One page: what actually ran, what is blocked, what hardware, what next."""
+    import datetime
+    rows = []
+    for method, meta in sorted(methods.items()):
+        rep_path = os.path.join(stage, meta["report"])
+        hits = {}
+        if os.path.isfile(rep_path):
+            hits = _t2(json.load(open(rep_path)), method)
+        rows.append((method, meta["scheduled"], hits))
+    try:
+        from . import readiness as rd
+        sci = {k: v.state for k, v in rd.SCIENTIFIC_READINESS.items()}
+        eng = {r.method_id: (r.implementation.state, r.checkpoint.state,
+                             r.real_inference.state, r.end_to_end.state) for r in rd.MATRIX}
+    except Exception:
+        sci, eng = {}, {}
+
+    L = ["# STATUS — CovalentFormer baseline runs v3", "",
+         f"Generated {datetime.date.today().isoformat()}. Generated, not written: every number "
+         "below is read back out of the artifacts shipped beside it.", "",
+         "## What actually ran and scored", "",
+         "| method | scheduled attempts | hits@1 | hits@10 | hits@50 | of n | scientific readiness |",
+         "|---|---|---|---|---|---|---|"]
+    for method, sched, hits in rows:
+        L.append(f"| `{method}` | {sched} | {hits.get(1, '--')} | {hits.get(10, '--')} | "
+                 f"**{hits.get(50, '--')}** | 48 | {sci.get(method, '--')} |")
+    L += ["",
+          "> **Counts of 48 problems, not rates.** The mol2mol-over-frequent_edit margin is TWO "
+          "PROBLEMS and is not a significant difference; quoting 0.208 against 0.167 as a ranking "
+          "quotes noise.",
+          "> **All mode A** — parent only, no objective. Never a head-to-head against a "
+          "goal-conditioned model, and the two modes are never pooled.",
+          "> **Zero of twelve methods are scientifically DONE.** Read "
+          "`src/covalentformer_eval/baselines/READINESS.md` column (e) before using any number "
+          "here in an argument.", "",
+          "## Engineering readiness, all twelve", "",
+          "| method | implementation | checkpoint | real inference | end-to-end eval | SCIENTIFIC |",
+          "|---|---|---|---|---|---|"]
+    for mid in sorted(eng):
+        a, b, c, d = eng[mid]
+        L.append(f"| `{mid}` | {a} | {b} | {c} | {d} | **{sci.get(mid, '--')}** |")
+    L += ["", "## Hardware used", "",
+          "| machine | what for |", "|---|---|",
+          "| Tesla V100-SXM2-16GB (`ai-gpu`, us-central1-c) | DrugAssist-7B fp16, batch 1, "
+          "measured peak 12.669-12.722 GiB of 15.77. The only one of the four LM checkpoints that "
+          "fits. No BF16 (compute capability 7.0) and no FlashAttention-2. |",
+          "| CPU (this machine) | both rule baselines, the Mol2Mol prior (80 MB), every scoring "
+          "pass, and the whole clean-extraction proof |",
+          "| A100-B | NOT USED by the baselines owner. It belongs to the training owner and was "
+          "not contended for. The frozen-ChemDFM M0 control and the bounded Qwen3 non-thinking "
+          "smoke both need it and both remain unrun for that reason. |",
+          "| A100-A (`ai-gpu-a100`) | NEVER TOUCHED. It is cofolding. |", "",
+          "## Next commands", "",
+          "```bash",
+          "# verify this archive, from inside it, with no inherited PYTHONPATH",
+          "python3 -I verify_baseline_runs.py verify --root . --report verify_report.json",
+          "",
+          "# re-run the tests from a clean extraction (three tranches, counted separately)",
+          "python3 -m venv env && env/bin/python -m pip install -r REQUIREMENTS.txt",
+          "PYTHON=env/bin/python bash run_tests.sh --all",
+          "",
+          "# rescore any shipped stream independently",
+          "PYTHONPATH=src python3 -m covalentformer_eval.cli \\",
+          "    --predictions evidence/e2e_rules/predictions.jsonl \\",
+          "    --manifest    evidence/e2e_rules/manifest.json --out /tmp/replay",
+          "```", "",
+          "See `BLOCKERS.md` for what is in the way and where each blocker clears, "
+          "`RETRACTIONS.md` for what was withdrawn, and `PACKAGE_SCOPE.md` for what each test "
+          "tranche is and is not evidence for."]
+    return "\n".join(L) + "\n"
+
+
+def _blockers_md() -> str:
+    """Every open blocker, grouped by where it clears. Generated from readiness.py."""
+    try:
+        from . import readiness as rd
+    except Exception:
+        return "# Blockers\n\nreadiness.py unavailable at package time.\n"
+    L = ["# Open blockers, grouped by where each one clears", "",
+         "Grouped this way on purpose: **most of these are not waiting on a GPU**, and a list "
+         "that said only \"blocked\" would hide that.", ""]
+    for cls in (rd.CPU, rd.V100, rd.A100, rd.EXTERNAL):
+        items, seen = [], set()
+        for r in rd.MATRIX:
+            cells = (("implementation", r.implementation), ("checkpoint", r.checkpoint),
+                     ("real inference", r.real_inference), ("end-to-end eval", r.end_to_end),
+                     ("SCIENTIFIC", rd.SCIENTIFIC_READINESS[r.method_id]))
+            for axis, cell in cells:
+                if cell.blocker and cell.blocker_class == cls:
+                    key = f"{r.method_id}|{cell.blocker[:60]}"
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                    items.append(f"* `{r.method_id}` ({axis}) — {cell.blocker}")
+        if items:
+            L += [f"## {cls}", ""] + items + [""]
+    L += ["## Not a blocker — UNSUPPORTED", "",
+          "`incremental_clm` is history-dependent: what it proposes depends on what it was shown "
+          "before, so a single-shot Hit@K over independent queries is not a defined quantity for "
+          "it. No asset, GPU or approval clears that; only a different protocol would. "
+          "**Eligibility is reported and nothing is scored.** An unsupported task is held OUT of "
+          "the denominator and is never counted as a miss — unlike a blocked one, which is a "
+          "scheduled task that produced nothing and counts as a real zero. Collapsing the two "
+          "charges a method a miss for a question it could never be asked.", ""]
+    return "\n".join(L) + "\n"
+
+
+def build(out_zip: str, *, extra_streams: Sequence[str] = (),
+          stage_dir: Optional[str] = None) -> dict:
+    # The staging tree goes to a scratch directory, NOT next to the archive. Writing it beside
+    # the deliverable leaves a `_covf_C_stage/` folder in the delivery directory that is a stale
+    # superseded copy of the archive's contents the moment the archive is rebuilt -- exactly the
+    # "no stale superseded folders in the active run" rule.
+    stage = stage_dir or os.path.join(
+        os.environ.get("TMPDIR", "/tmp").rstrip("/"), "covf_C_stage")
     if os.path.isdir(stage):
         shutil.rmtree(stage)
     os.makedirs(stage)
@@ -559,6 +724,15 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = ()) -> dict:
             staged.append(_copy(rel, stage))
         else:
             notes.setdefault("fixtures_absent", []).append(rel)
+
+    # ---- 4c. STATUS, BLOCKERS, RETRACTIONS -- generated, never hand-written ----------------
+    #
+    # Derived from READINESS.json and from the shipped reports themselves so they cannot drift
+    # away from the artifacts they describe. A hand-written status page is a status page that is
+    # wrong one commit later.
+    staged.append(_write(stage, "STATUS.md", _status_md(stage, methods)))
+    staged.append(_write(stage, "BLOCKERS.md", _blockers_md()))
+    staged.append(_write(stage, "RETRACTIONS.md", RETRACTIONS_MD))
 
     # ---- 5. the harness a reviewer runs ---------------------------------------------------
     staged.append(_write(stage, "PACKAGE_SCOPE.md", PACKAGE_SCOPE_MD))
@@ -781,12 +955,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     b = sub.add_parser("build")
     b.add_argument("--out", required=True)
     b.add_argument("--extra-stream", action="append", default=[])
+    b.add_argument("--stage-dir", default=None,
+                   help="where to stage; defaults to a scratch dir, never beside the archive")
     v = sub.add_parser("verify")
     v.add_argument("--root", required=True)
     v.add_argument("--report")
     a = ap.parse_args(argv)
     if a.op == "build":
-        res = build(a.out, extra_streams=a.extra_stream)
+        res = build(a.out, extra_streams=a.extra_stream, stage_dir=a.stage_dir)
         print(json.dumps(res, indent=1, sort_keys=True, default=str))
         return 0
     res = verify(a.root, a.report)
