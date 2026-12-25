@@ -183,7 +183,23 @@ def render_html(arms, gens, baselines, meta):
                 + ("<b> STOP</b>" if t["stop"] else "")
                 for t in traj)
         else:
-            tj = _fmt(NOT_MEASURED)
+            # console.log is block-buffered, so a RUNNING arm's evals are invisible there for
+            # minutes after they happen. The snapshots are not: one is written ONLY on a new
+            # minimum, so snapshot_best_step_000027 is itself evidence that step 27 improved.
+            # Saying "not measured" when that evidence is on disk understates what is known;
+            # presenting it as a monitor VALUE would overstate it. So: the steps, named as
+            # snapshot-derived, with the value still absent.
+            snaps = a.get("snapshots")
+            steps = []
+            if isinstance(snaps, list):
+                steps = sorted({int(m.group(1)) for s in snaps
+                                for m in [re.search(r"step_0*(\d+)", s)] if m})
+            if steps:
+                tj = ('<span class="na">value not measured</span> &mdash; new min at step '
+                      + ", ".join(f"<b>{s}</b>" for s in steps)
+                      + ' <span class="na">(from snapshots; console.log not yet flushed)</span>')
+            else:
+                tj = _fmt(NOT_MEASURED)
         rows.append(
             "<tr>"
             f'<td><b>{html.escape(a["id"])}</b></td>'
