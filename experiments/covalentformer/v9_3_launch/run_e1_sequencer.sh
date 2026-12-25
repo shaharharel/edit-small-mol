@@ -115,6 +115,27 @@ PROJECT=${PROJECT:-braided-course-312015}
 CLAIMS=$RUNS/_claims
 mkdir -p "$CLAIMS" 2>/dev/null || true
 
+# SINGLE COORDINATOR. Exactly one dispatcher may run at a time, enforced by its own
+# exclusive lock, so mkdir atomicity only has to hold against this process rather than
+# against a second dispatcher on another machine sharing a filesystem whose locking
+# semantics we have not verified. A claims directory that is NOT genuinely shared would
+# let two coordinators each believe they hold every GPU -- and NFS is exactly where that
+# assumption quietly fails. Rather than verify that, we remove the need for it.
+COORD_LOCK=$RUNS/_coordinator.lock
+if ! mkdir "$COORD_LOCK" 2>/dev/null; then
+  holder=$(cat "$COORD_LOCK/host" 2>/dev/null || echo unknown)
+  pid=$(cat "$COORD_LOCK/pid" 2>/dev/null || echo ?)
+  echo "REFUSED: another coordinator holds $COORD_LOCK (host $holder pid $pid). \
+Exactly one dispatcher may run. If that coordinator is dead, remove the lock by hand \
+AFTER confirming no training process is alive on either GPU." >&2
+  exit 80
+fi
+hostname > "$COORD_LOCK/host" 2>/dev/null || true
+echo $$ > "$COORD_LOCK/pid" 2>/dev/null || true
+# Released on ANY exit, including failure -- but claims are reconciled first, so the
+# lock never outlives the thing it protects.
+trap '_reconcile_claims 2>/dev/null; rm -rf "$COORD_LOCK" 2>/dev/null' EXIT
+
 worker_free() {   # worker_free <host>  -- idle GPU AND no live claim
   local h=$1
   [ -e "$CLAIMS/$h.claim" ] && return 1

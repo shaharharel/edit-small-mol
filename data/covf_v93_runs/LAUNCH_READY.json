@@ -1,0 +1,68 @@
+{
+  "state": "LAUNCH READY -- HELD ON USER APPROVAL",
+  "gpu_consumed": "none",
+  "selection_dryruns_against_HEAD": {
+    "M1": {
+      "GATE": "PASS",
+      "GATE_metric": "monitor_overlap",
+      "distinct_papers": 408,
+      "presentations": 849,
+      "monitor_papers_consumed": [],
+      "rows_with_no_paper_id": 0,
+      "eligible_rows": 3647,
+      "monitor_rows": 240,
+      "monitor_papers": 24,
+      "connectivity_excluded": 0
+    },
+    "M2": {
+      "GATE": "PASS",
+      "GATE_metric": "monitor_overlap",
+      "distinct_papers": 408,
+      "presentations": 849,
+      "monitor_papers_consumed": [],
+      "rows_with_no_paper_id": 0,
+      "eligible_rows": 3647,
+      "monitor_rows": 240,
+      "monitor_papers": 24,
+      "connectivity_excluded": 0
+    }
+  },
+  "panels": {
+    "fit_only_v3": {
+      "sha256_8": "7824b830",
+      "rows": 3647
+    },
+    "monitor_only_v3": {
+      "sha256_8": "d3c17509",
+      "rows": 240
+    }
+  },
+  "launch_file": "experiments/covalentformer/v9_3_launch/LAUNCH_M1_M2.sh",
+  "head": "282b094",
+  "arms": {
+    "M1": {
+      "host": "ai-gpu-a100-b",
+      "ckpt": "/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B"
+    },
+    "M2": {
+      "host": "ai-gpu-a100-a",
+      "ckpt": "/mnt/covfout/sarsmith_e1/ckpt/ChemDFM-v2.0-14B"
+    }
+  },
+  "training_settings": {
+    "epochs": 3,
+    "accum": 16,
+    "rank": 32,
+    "alpha": 64,
+    "dropout": 0.05,
+    "lr": "1e-4",
+    "sampler": "grouped",
+    "pocket_mode": "none",
+    "dtype": "bfloat16",
+    "device_map": "cuda:0",
+    "save_every": 40,
+    "min_free_gb": 20,
+    "early_stopping": "enabled via --monitor (not a separate flag)"
+  },
+  "gate": "USER_TRAINING_APPROVAL.json required on the host; no --force, no prompt"
+}

@@ -84,12 +84,17 @@ def test_a_claim_is_a_directory_so_a_crash_cannot_leave_a_permanent_lock_ambigui
     """
     claims = str(tmp_path / 'claims')
     os.makedirs(claims)
-    _harness('claim_worker armX >/dev/null; echo claimed\n', claims)
-    d = os.path.join(claims, 'hostA.claim')
-    assert os.path.isdir(d), 'claim is not a directory, so the race is not atomic'
-    assert open(os.path.join(d, 'arm')).read().strip() == 'armX', (
+    # Inspected WHILE the script runs. The coordinator's EXIT trap reconciles claims,
+    # so checking the directory after exit measures the cleanup, not the claim -- the
+    # probe would have been reading a state the code deliberately destroys.
+    r = _harness('h=$(claim_worker armX)\n'
+                 'echo "isdir=$([ -d "$CLAIMS/$h.claim" ] && echo yes || echo no)"\n'
+                 'echo "arm=$(cat "$CLAIMS/$h.claim/arm" 2>/dev/null)"\n', claims)
+    assert 'isdir=yes' in r.stdout, (
+        'claim is not a directory, so the race is not atomic: %r' % r.stdout)
+    assert 'arm=armX' in r.stdout, (
         'the claim does not record which arm holds it, so a stale claim cannot be '
-        'attributed to anything')
+        'attributed to anything: %r' % r.stdout)
 
 
 @pytest.mark.skipif(not os.path.exists(SEQ), reason='sequencer not present')
@@ -186,3 +191,47 @@ def test_run_one_arm_reads_the_trainer_status_not_the_pipe_status():
     assert 'PIPESTATUS[0]' in src, 'arm status is read from the end of the pipe'
     assert '--monitor "$MONITOR"' in src, 'arm trains without a monitor panel'
     assert 'matched_core_train_' in src, 'arm does not refuse the pre-split panel'
+
+
+@pytest.mark.skipif(not os.path.exists(SEQ), reason='sequencer not present')
+def test_exactly_one_coordinator_may_run():
+    """Single coordinator, so mkdir atomicity only has to hold against this process.
+
+    The alternative was verifying that the claims directory is genuinely shared across
+    machines. On a filesystem whose locking semantics we have not checked -- NFS being
+    exactly where this fails quietly -- two coordinators would each believe they held
+    every GPU. Removing the need for the assumption beats verifying it.
+    """
+    src = open(SEQ).read()
+    assert 'COORD_LOCK' in src and 'exit 80' in src
+    assert 'mkdir "$COORD_LOCK"' in src, 'the coordinator lock is not atomic'
+    # the lock must be released on EXIT, and claims reconciled BEFORE it goes
+    assert "trap '_reconcile_claims" in src and 'rm -rf "$COORD_LOCK"' in src
+    i_rec = src.index('_reconcile_claims 2>/dev/null')
+    i_rm = src.index('rm -rf "$COORD_LOCK"')
+    assert i_rec < i_rm, (
+        'the coordinator lock is dropped before claims are reconciled, so the lock '
+        'stops protecting the claims while they still exist')
+
+
+@pytest.mark.skipif(not os.path.exists('experiments/covalentformer/v9_3_launch/LAUNCH_M1_M2.sh'),
+                    reason='launch file not present')
+def test_the_launch_file_is_fully_resolved_and_gated():
+    """Every argument final, and not self-approvable.
+
+    A launch assembled at the terminal is a decision taken under time pressure beside an
+    idle GPU. And production training is gated on the USER's review: a gate the launching
+    party can satisfy is not a gate, so there is no --force and no prompt.
+    """
+    src = open('experiments/covalentformer/v9_3_launch/LAUNCH_M1_M2.sh').read()
+    assert 'USER_TRAINING_APPROVAL' in src and 'exit 71' in src
+    # Comments stripped first: the previous version of this assertion matched the
+    # comment that SAYS there is no --force, so the probe was reading my prose and
+    # calling it code. Fourth time today a check measured the wrong thing.
+    code = '\n'.join(l for l in src.split('\n') if not l.strip().startswith('#'))
+    assert '--force' not in code, 'the approval gate has an override'
+    # the two hosts hold the backbone at DIFFERENT paths; one hardcoded path fails on one
+    assert '/mnt/bescratch/_lm_ckpt' in src and '/mnt/covfout/sarsmith_e1/ckpt' in src
+    # the arm must go through run_one_arm.sh, not a second inline copy of the command
+    assert 'run_one_arm.sh' in src, 'the launch path has drifted from the dispatcher unit'
+    assert 'nohup' in src, 'a dropped SSH session would kill a multi-hour run'
