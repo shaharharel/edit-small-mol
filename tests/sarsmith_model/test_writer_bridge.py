@@ -34,6 +34,17 @@ from sarsmith_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS
 from sarsmith_eval.baselines.lm.decoding import STAND_IN_DECODING
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+
+# The declaration-keyed skip, loaded BY PATH: `packaging` is an installed PyPI
+# distribution and wins the dotted import. One implementation for every archive test.
+import importlib.util as _ilu  # noqa: E402
+_AC_SPEC = _ilu.spec_from_file_location(
+    '_sarsmith_archive_context',
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
+_AC = _ilu.module_from_spec(_AC_SPEC)
+_AC_SPEC.loader.exec_module(_AC)
+
 QUERIES = os.path.join(FIXTURES, "dev_queries.jsonl")
 ORACLE = os.path.join(FIXTURES, "oracle_plans.jsonl")
 REFERENCE_MANIFEST = os.path.join(FIXTURES, "dev_reference_manifest.json")
@@ -1473,6 +1484,9 @@ def test_every_corpus_counterion_resolves_by_identity_not_by_fallback():
     resolve as sole_substantive_fragment. `largest_of_several_substantive` on a plain salt means
     the vocabulary is short, and nothing failed when it was.
     """
+    _why = _AC.skip_reason('data/covf_v93_panels')
+    if _why:
+        pytest.skip(_why)
     from rdkit import Chem
     from sarsmith_eval.scoring.cascade import _principal_fragment
 
@@ -1564,6 +1578,9 @@ def test_the_principal_fragment_is_never_itself_a_counterion():
     import glob
     import json
 
+    _why = _AC.skip_reason('data/covf_v93_panels')
+    if _why:
+        pytest.skip(_why)
     from rdkit import Chem
     from sarsmith_eval.scoring.cascade import (_is_formulation_fragment,
                                                      _principal_fragment)

@@ -36,6 +36,17 @@ from sarsmith_model.tasks import Record
 from sarsmith_eval.baselines.lm.decoding import STAND_IN_DECODING
 
 FIXTURES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures")
+
+# The declaration-keyed skip, loaded BY PATH: `packaging` is an installed PyPI
+# distribution and wins the dotted import. One implementation for every archive test.
+import importlib.util as _ilu  # noqa: E402
+_AC_SPEC = _ilu.spec_from_file_location(
+    '_sarsmith_archive_context',
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+        os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
+_AC = _ilu.module_from_spec(_AC_SPEC)
+_AC_SPEC.loader.exec_module(_AC)
+
 Q = Query(query_id="Q1", parent_smiles="CCO", objective="improve potency",
           paper_id="P1", episode_uid="P1:e1")
 PLAN = "<hypothesis>h</hypothesis><strategy>s</strategy>"
@@ -1280,6 +1291,9 @@ def test_the_scoring_artifact_is_refused_as_an_input_file(tmp_path):
     Gold never reached a prompt, but only because the constructor drops unknown fields: an
     incidental whitelist was doing the work the docstring credited to the check.
     """
+    _why = _AC.skip_reason('data/covf_v93_panels')
+    if _why:
+        pytest.skip(_why)
     import json
     from sarsmith_model.inference import InferenceError, load_queries
 
