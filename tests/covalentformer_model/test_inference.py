@@ -996,3 +996,43 @@ def test_under_the_strict_policy_a_parsed_truncation_is_near_impossible():
     anywhere = parse_completion(trailing, ("product",), policy=POLICY_TAGS_ANYWHERE)
     assert not strict.ok and "outside" in (strict.reason or "")
     assert anywhere.ok, "tags_anywhere exists precisely to tolerate prose outside the tags"
+
+
+def test_a_slot_that_never_generated_is_not_in_the_truncation_denominator(tmp_path):
+    """A slot whose plan failed cannot be truncated, so counting it dilutes the rate.
+
+    Found while checking whether my truncation block and the training owner's count the same
+    thing before the GPU run rather than after. Measured on this 5x10 chain: 40 of 200 scheduled
+    slots never called the backend, and two truncations read as 1.0% over 200 (WITHIN the 1%
+    threshold) versus 1.2% over 160 (OVER it). The denominator alone flips the verdict.
+    """
+    from covalentformer_model.inference import _truncation_verdict
+    acct = _chain_run(tmp_path, [_PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_GOOD, _PLAN_MISCASED])
+    p = acct["truncated_by_our_token_budget"]["products"]
+    assert p["n_attempts_scheduled"] == 200
+    assert p["n_slots_that_never_generated"] == 40, (
+        "one plan in five malformed on a 5x10 chain spends 40 slots with no generation call")
+    assert p["n_considered"] == 160, (
+        f"denominator is {p['n_considered']}, should exclude the 40 that never generated")
+    assert "CALLED THE BACKEND" in p["denominator_note"]
+
+    # The boundary this protects, stated as the numbers that differ.
+    assert _truncation_verdict(2, 200, 500)["abort"] is False
+    assert _truncation_verdict(2, 160, 500)["abort"] is True
+
+    # Scoring rates still use the SCHEDULED budget: the two questions keep two denominators.
+    assert acct["attempts_scheduled"] == 200
+    assert acct["failed_downstream_slots"] == 40
+
+
+def test_a_run_where_nothing_generated_is_not_examinable_rather_than_clean(tmp_path):
+    """Zero truncations out of zero generations is not a pass. Same shape as the prompt scan."""
+    from covalentformer_model.inference import _truncation_verdict
+    acct = _chain_run(tmp_path, [_PLAN_JUNK])          # every plan malformed
+    p = acct["truncated_by_our_token_budget"]["products"]
+    assert p["n_considered"] == 0 and p["n_slots_that_never_generated"] > 0
+    assert p.get("not_examinable") is True
+    assert "NOT EXAMINABLE" in p["verdict"] and "not a pass" in p["verdict"], (
+        "a run with no completions must not report a clean truncation verdict")
+    # A genuine zero out of a real denominator IS a pass, and must still read as one.
+    assert _truncation_verdict(0, 160, 500)["verdict"].startswith("OK:")

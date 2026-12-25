@@ -1123,10 +1123,34 @@ def _truncation_block(run: GenerationRun, n_products: int,
     task = spec.task if spec else run.method_id
     block["task"] = task
     block["max_new_tokens"] = spec.max_new_tokens if spec else None
+    # DENOMINATOR: slots that actually CALLED THE BACKEND, not the scheduled budget.
+    #
+    # A slot whose owning plan failed to parse spends its place in the budget but makes no
+    # generation call, so it cannot possibly be truncated. Counting it in the truncation
+    # denominator dilutes the rate -- measured on a 5x10 chain with one plan in five malformed,
+    # 40 of 200 scheduled slots never generated, and 2 truncations read as 1.0% over 200 (within
+    # the 1% threshold) versus 1.2% over 160 (over it). The denominator alone flips the verdict.
+    #
+    # Scoring rates stay over the SCHEDULED budget, which is the honest denominator for "did this
+    # method answer"; a truncation rate is a different question and takes a different one. Both
+    # are reported so the two can never be confused for each other.
+    examinable = [a for a in run.attempts if a.status != ST_PLAN_MALFORMED]
     block["products"] = dict(
-        _truncation_verdict(block["products_truncated_and_unparseable"], len(run.attempts),
+        _truncation_verdict(block["products_truncated_and_unparseable"], len(examinable),
                             n_queries),
-        task=task, max_new_tokens=spec.max_new_tokens if spec else None)
+        task=task, max_new_tokens=spec.max_new_tokens if spec else None,
+        n_attempts_scheduled=len(run.attempts),
+        n_slots_that_never_generated=len(run.attempts) - len(examinable),
+        denominator_note=(
+            "Rate is over slots that CALLED THE BACKEND. A slot whose plan failed spends its "
+            "budget but makes no generation call and cannot be truncated; including it would "
+            "dilute the rate. Scoring rates use the scheduled budget instead."))
+    if run.attempts and not examinable:
+        block["products"]["verdict"] = (
+            "NOT EXAMINABLE: every scheduled slot failed upstream, so no completion was ever "
+            "generated and truncation cannot be measured. This is not a pass.")
+        block["products"]["abort"] = False
+        block["products"]["not_examinable"] = True
     if run.plans:
         planner = METHODS.get((spec.planner if spec else None) or "M3-R")
         block["plans"] = dict(_truncation_verdict(len(plan_trunc_bad), len(run.plans), n_queries),
