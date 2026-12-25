@@ -459,3 +459,64 @@ def test_prefix_stability_fails_loudly_when_n_plans_changes(tmp_path):
     assert st["stable"] is False, (
         "two chain shapes with different n_plans produced the same prefix; either the slot map "
         "or the seed derivation is not doing what the comment says")
+
+
+# ---------------------------------------------------------------------------------------------
+# The checkpoint map, and the negative control the execution order asks for
+# ---------------------------------------------------------------------------------------------
+
+def test_the_per_method_checkpoint_map_is_one_checkpoint_per_method(written):
+    from covalentformer_eval.io.predictions import (assert_one_checkpoint_per_method,
+                                                    load_predictions)
+    preds = load_predictions(written[0]["predictions_path"])
+    ck = assert_one_checkpoint_per_method(preds)
+    assert set(ck) == {"M1", "M3"}
+    assert len(set(ck.values())) == 2, "two methods shared one checkpoint id"
+    man = json.load(open(written[0]["manifest_skeleton_path"]))
+    specs = man["generation_record"]["method_specs"]
+    assert {m: specs[m]["checkpoint"] for m in ck} == ck, (
+        "the manifest's checkpoint map disagrees with the rows it describes")
+
+
+def test_two_methods_on_different_checkpoints_is_accepted_one_method_on_two_is_not(written):
+    """The negative control: the rule is about a METHOD spanning checkpoints, not a file.
+
+    A multi-method run carries one checkpoint per method by definition -- that is a normal
+    comparison. Averaging two checkpoints into ONE method's number attributes the result to
+    neither model, and that is what must be refused.
+    """
+    from covalentformer_eval.io.predictions import (MixedCheckpointError, assert_one_checkpoint_per_method,
+                                                    load_predictions)
+    preds = load_predictions(written[0]["predictions_path"])
+    assert_one_checkpoint_per_method(preds)                 # two methods, two checkpoints: fine
+    poisoned = list(preds)
+    import copy as _copy
+    bad = _copy.copy(poisoned[0])
+    bad.checkpoint = "some-other-checkpoint@999"
+    poisoned.append(bad)
+    with pytest.raises(MixedCheckpointError):
+        assert_one_checkpoint_per_method(poisoned)
+
+
+def test_a_lost_attempt_reports_as_a_crashed_run_not_a_shorter_one(tmp_path):
+    """Missing-attempt handling, explicitly: filled as error and RECORDED as filled."""
+    from covalentformer_eval.baselines.writers import PredictionStream
+    from covalentformer_model.inference import load_queries
+    cfg = _cfg(tmp_path, methods=["M1"], out_dir=str(tmp_path / "lost"))
+    be = SeedScriptedBackend({"M1": PRODUCT_POOL})
+    qs = load_queries(QUERIES)
+    run = run_method(be, qs, "M1", cfg, renderer=PromptRenderer(None),
+                     decoding=STAND_IN_DECODING)
+    run.attempts = [a for a in run.attempts if a.attempt_index != 7]     # a preemption
+    s = PredictionStream(run.method_id, run.checkpoint, run.condition_id, run.root_seed,
+                         budget=run.budget, is_stand_in=True)
+    from covalentformer_model.writer_bridge import attempt_to_stream_row
+    for a in run.attempts:
+        s.add(attempt_to_stream_row(a))
+    assert s.missing() and all(v == [7] for v in s.missing().values())
+    n = s.fill_missing_as_error("simulated preemption")
+    assert n == 4
+    acct = s.accounting()
+    assert acct["n_filled_as_error"] == 4 and not acct["missing"]
+    assert acct["by_contract_status"]["error"] >= 4
+    assert acct["emitted"] == 40, "the budget was silently reduced instead of recorded as lost"

@@ -1046,9 +1046,20 @@ class RunConfig:
     pocket_mode: str = "none"
     parse_policy: Dict[str, str] = field(default_factory=dict)
     oracle_plans_path: Optional[str] = None
+    #: Render prompts through THIS tokenizer's chat template, whatever the backend is. Set it to
+    #: the pinned backbone id to produce real serialized prompts and real token counts from a
+    #: fixture backend, with no weights -- which is how prompt length, template drift and the
+    #: plan handoff are checked before a GPU is booked. Ignored when the backend supplies its own.
+    tokenizer_id: Optional[str] = None
     k_values: Sequence[int] = (1, 10, 50)
     source: str = "fixture"
     keep_m_inputs: bool = True
+
+    #: Input paths resolved against the config file when they are not found from the working
+    #: directory. A review package is unpacked in a new temporary directory and must run there,
+    #: so a config naming its own sibling fixtures has to work from anywhere. ``out_dir`` is
+    #: deliberately NOT in this list: output belongs where the caller is, not beside the fixtures.
+    _RESOLVED_AGAINST_CONFIG = ("queries_path", "oracle_plans_path")
 
     @staticmethod
     def load(path: str) -> "RunConfig":
@@ -1061,6 +1072,13 @@ class RunConfig:
                 f"unknown configuration key(s) {unknown}. Refusing rather than ignoring: a "
                 "misspelled key would silently run the default and the run record would not say "
                 f"so. Known keys: {sorted(known)}")
+        base = os.path.dirname(os.path.abspath(path))
+        for key in RunConfig._RESOLVED_AGAINST_CONFIG:
+            v = d.get(key)
+            if v and not os.path.isabs(v) and not os.path.exists(v):
+                cand = os.path.join(base, v)
+                if os.path.exists(cand):
+                    d[key] = cand
         return RunConfig(**d)
 
     def policy_for(self, method_id: str) -> str:
@@ -1216,7 +1234,19 @@ def infer(cfg: RunConfig) -> dict:
     backend = build_backend(cfg)
     decoding = resolve_decoding(cfg.decoding)
     decoding.check_budget(cfg.budget)
-    tok = getattr(backend, "tokenizer", None) if cfg.backend.get("kind") != "scripted" else None
+    tok = getattr(backend, "tokenizer", None)
+    if tok is None and cfg.tokenizer_id:
+        from transformers import AutoTokenizer
+        try:
+            tok = AutoTokenizer.from_pretrained(cfg.tokenizer_id, local_files_only=True)
+        except Exception as exc:
+            raise InferenceError(
+                f"the config names tokenizer_id={cfg.tokenizer_id!r} and it is not in the local "
+                f"cache ({type(exc).__name__}: {exc}). Refusing to fall back to the plain-text "
+                "stand-in rendering silently: the prompts of the two renderings are not "
+                "comparable, and a run record saying 'chemdfm-official-v1' when it was not is "
+                "worse than a run that did not start. Stage the tokenizer, or remove "
+                "tokenizer_id to ask for the stand-in rendering deliberately.") from None
     renderer = PromptRenderer(tok, pocket_mode=cfg.pocket_mode)
 
     oracle = None
@@ -1273,6 +1303,12 @@ WHAT `infer` WRITES into out_dir:
 
 WHAT `score` WRITES: report.md, report.json, accounting.json, multi_reference.json,
   manifest_effective.json.
+
+THE EXAMPLE CONFIG NAMES tokenizer_id. That makes a fixture run render through the REAL pinned
+chat template with no weights, so prompt length, template drift and the plan handoff can all be
+checked before a GPU is booked. It needs the ChemDFM tokenizer in the local HF cache (4.8 MB, no
+weights). Without it the run REFUSES rather than quietly rendering the stand-in template under the
+real template's name; drop the tokenizer_id key to ask for the stand-in rendering deliberately.
 
 THE SOURCE STAMP. A stand-in backend forces source to 'fixture' and nothing can raise it back.
 cli.run additionally refuses source='real' unless the schedule is the production profile

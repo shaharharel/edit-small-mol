@@ -1,26 +1,60 @@
 {
-  "run_id": "EXAMPLE-fixture-plumbing",
-  "methods": ["M0-Y", "M0-HSY", "M1", "M2", "M3", "M3-M-supplied"],
-  "queries_path": "tests/covalentformer_model/fixtures/dev_queries.jsonl",
-  "oracle_plans_path": "tests/covalentformer_model/fixtures/oracle_plans.jsonl",
-  "out_dir": "runs/example_fixture",
   "backend": {
-    "kind": "seed_scripted",
     "by_task": {
-      "M1": ["<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1</product>", "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(Cl)cc1</product>", "<product>CCO</product>", "rambling prose with no tags"],
-      "M2": ["<hypothesis>h</hypothesis><strategy>s</strategy><product>Cc1ccc(cc1)S(=O)(=O)Nc1ccc(F)nc1</product>", "<hypothesis>h2</hypothesis><strategy>s2</strategy><product>CCN</product>", "<hypothesis>h3</hypothesis><strategy>s3</strategy>"],
-      "M3-R": ["<hypothesis>the back pocket is open</hypothesis><strategy>add a small lipophile</strategy>", "<hypothesis>pKa drives the liability</hypothesis><strategy>fluorinate next to the basic centre</strategy>", "no tags at all"],
-      "M3-M": ["<product>COc1cccc(NC(=O)c2ccc(F)cc2)c1</product>", "<product>C1CC1Oc1ccc2ncccc2c1</product>", "<product>CCN</product>", "<product>not-a-molecule(((</product>"]
-    }
+      "M1": [
+        "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1</product>",
+        "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(Cl)cc1</product>",
+        "<product>CCO</product>",
+        "rambling prose with no tags"
+      ],
+      "M2": [
+        "<hypothesis>h</hypothesis><strategy>s</strategy><product>Cc1ccc(cc1)S(=O)(=O)Nc1ccc(F)nc1</product>",
+        "<hypothesis>h2</hypothesis><strategy>s2</strategy><product>CCN</product>",
+        "<hypothesis>h3</hypothesis><strategy>s3</strategy>"
+      ],
+      "M3-M": [
+        "<product>COc1cccc(NC(=O)c2ccc(F)cc2)c1</product>",
+        "<product>C1CC1Oc1ccc2ncccc2c1</product>",
+        "<product>CCN</product>",
+        "<product>not-a-molecule(((</product>"
+      ],
+      "M3-R": [
+        "<hypothesis>the back pocket is open</hypothesis><strategy>add a small lipophile</strategy>",
+        "<hypothesis>pKa drives the liability</hypothesis><strategy>fluorinate next to the basic centre</strategy>",
+        "no tags at all"
+      ]
+    },
+    "kind": "seed_scripted"
   },
-  "decoding": "stand_in",
   "budget": 50,
+  "condition_id": "p0_none",
+  "decoding": "stand_in",
+  "k_values": [
+    1,
+    10,
+    50
+  ],
+  "methods": [
+    "M0-Y",
+    "M0-HSY",
+    "M1",
+    "M2",
+    "M3",
+    "M3-M-supplied"
+  ],
   "n_plans": 5,
   "n_products": 10,
-  "root_seed": 20261222,
-  "condition_id": "p0_none",
+  "oracle_plans_path": "oracle_plans.jsonl",
+  "out_dir": "runs/example_fixture",
+  "parse_policy": {
+    "M0-HSY": "tags_anywhere",
+    "M0-Y": "tags_anywhere",
+    "_default": "strict_tags"
+  },
   "pocket_mode": "none",
-  "parse_policy": {"_default": "strict_tags", "M0-Y": "tags_anywhere", "M0-HSY": "tags_anywhere"},
-  "k_values": [1, 10, 50],
-  "source": "fixture"
+  "queries_path": "dev_queries.jsonl",
+  "root_seed": 20261222,
+  "run_id": "EXAMPLE-fixture-plumbing",
+  "source": "fixture",
+  "tokenizer_id": "OpenDFM/ChemDFM-v2.0-14B"
 }
