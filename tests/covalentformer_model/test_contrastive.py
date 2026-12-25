@@ -544,6 +544,7 @@ def test_every_exclusion_reason_is_reachable():
     cases = [
         ('unparseable_parent', dict(parent_smiles='NOT_A_SMILES')),
         ('different_parent', dict(parent_smiles='CCCCCCCCO')),
+        ('missing_objective', dict(objective=None)),
         ('missing_strategy', dict(strategy=None)),
         ('strategy_too_short', dict(strategy='add F')),
         ('identical_strategy', dict(strategy=_A['strategy'])),
@@ -675,3 +676,68 @@ def test_unparseable_parent_gets_its_own_reason():
     good = _episode('pC_1', 'CCO', 'g', 'fluorinate the aromatic ring', ['CCF'])
     assert screen_contrast(a, good, curated_incompatible=lambda *_: True).status \
         == 'unparseable_parent'
+
+
+# ---------------------------------------------------------------------------
+# 6. Missing values arriving from pandas.
+# ---------------------------------------------------------------------------
+
+def test_present_normalizes_every_flavour_of_missing():
+    import pandas as pd
+    from covalentformer_model.contrastive import present
+    for v in (None, float('nan'), pd.NA, '', '   ', '\t\n'):
+        assert present(v) is None, repr(v)
+    assert present('  CCO ') == 'CCO'
+    assert present(42) == '42'
+    with pytest.raises(TypeError):
+        present(['CCO'])
+    with pytest.raises(TypeError):
+        present(True)
+
+
+def test_nan_strategy_is_missing_not_present():
+    """nan is TRUTHY, so `if not strategy` passed it straight through the missing check
+    and nan.lower() raised three calls later.  Every caller loads from pandas."""
+    a = _episode('pA_1', 'CCO', 'raise potency', float('nan'), ['CCF'])
+    b = _episode('pB_1', 'CCO', 'raise potency', 'lengthen the alkyl linker', ['CCN'])
+    assert screen_contrast(a, b, curated_incompatible=lambda *_: True).status \
+        == 'missing_strategy'
+
+
+def test_two_missing_objectives_do_not_count_as_the_same_objective():
+    """The near miss that mattered more than the crash.
+
+    With `or ''` both sides normalised to '' and compared EQUAL, so two rows with no
+    objective at all would have sailed past a filter whose entire purpose is that the
+    objective is held fixed.  With nan they compare UNEQUAL to each other -- including
+    to themselves -- and land in `different_objective`, inflating the one bucket the
+    headline result rests on.  Neither is right: an absent objective is not a
+    comparable context.
+    """
+    for missing in (None, float('nan')):
+        a = _episode('pA_1', 'CCO', missing, 'fluorinate the aromatic ring', ['CCF'])
+        b = _episode('pB_1', 'CCO', missing, 'lengthen the alkyl linker', ['CCN'])
+        got = screen_contrast(a, b, curated_incompatible=lambda *_: True).status
+        assert got == 'missing_objective', '%r gave %s' % (missing, got)
+
+
+def test_nan_fields_never_reach_a_text_routine():
+    from covalentformer_model.contrastive import _norm_text, _tokens
+    nan = float('nan')
+    assert _norm_text(nan) is None
+    assert _tokens(nan) == set()
+    assert strategy_similarity(nan, 'add a polar morpholine ring') == 0.0
+
+
+def test_nan_parent_is_unparseable_not_a_mismatch():
+    a = _episode('pA_1', float('nan'), 'g', 'fluorinate the aromatic ring', ['CCF'])
+    b = _episode('pB_1', 'CCO', 'g', 'lengthen the alkyl linker', ['CCN'])
+    assert screen_contrast(a, b, curated_incompatible=lambda *_: True).status \
+        == 'unparseable_parent'
+
+
+def test_nan_products_are_dropped_not_stringified():
+    a = _episode('pA_1', 'CCO', 'g', 'fluorinate the aromatic ring', [float('nan')])
+    b = _episode('pB_1', 'CCO', 'g', 'lengthen the alkyl linker', ['CCN'])
+    assert screen_contrast(a, b, curated_incompatible=lambda *_: True).status \
+        == 'missing_product'

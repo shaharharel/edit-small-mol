@@ -70,8 +70,8 @@ directed (parent, product).  Random sample of 1,000, seed 20261222::
     scored (map coverage)                772 / 1,000   77.2%
       with a confident atom positive     723 / 1,000   72.3%   <- what the loss can use
       symmetry-class only                 49
-    multi_fragment (unresolved salt)      71
-    mapping_timeout (5 s budget)          47
+    multi_fragment (unresolved salt)      71     <- see SALTS below
+    mapping_timeout (at mcs_timeout_s=5)  47     <- a COMPUTE SETTING, not chemistry
     ambiguous_map (non-equivalent)        46
     ambiguous_map_unbounded               24
     little_common_core                    22
@@ -81,6 +81,23 @@ directed (parent, product).  Random sample of 1,000, seed 20261222::
 985 positive atoms over 772 scored pairs = 1.28 per pair, 1.08 regions per pair: the
 labels are localized, which is what E is supposed to be.  Cost ~450 ms/pair, roughly
 half of it spent on the 4.7% that exhaust the MCS budget.
+
+The 47 timeouts are a function of ``mcs_timeout_s``, which defaults to 5.0 s on CPU.
+They are not a statement that those transformations are unmappable; they are a
+statement about a budget, and raising it would convert some of them at linear cost.
+The budget was not tuned, because 4.7% is not where the headline is lost.
+
+SALTS ARE A CROSS-CUTTING WEAKNESS, NOT A LOCAL ONE.
+The 71 multi-fragment rejections (7.1%, the single largest unscored bucket) are
+unresolved salts: a parent that parses as two fragments has no single frame to label
+atoms in, so E declines rather than guessing which fragment is the ligand.  This is
+worth stating once in the backlog rather than three times locally, because it has now
+surfaced independently in at least two places that share no code: the baselines owner
+found two of 48 baseline parents are salts whose counterion the applier silently
+drops, costing 4.2% of that denominator.  Dropping a counterion and declining to label
+are different failure modes of one missing capability -- the corpus has no canonical
+desalting step.  A shared desalter would pay in both places at once; until there is
+one, E's refusal is the conservative behaviour and the applier's drop is not.
 
 Tightening the symmetry gate to cover deletion disagreements (not only positives)
 changed these counts by nothing at all -- the same 772/723 before and after.  Real

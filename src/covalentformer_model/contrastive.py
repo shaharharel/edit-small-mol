@@ -38,45 +38,76 @@ COUNT BEFORE SPENDING.  Call ``find_eligible_contrasts`` and read
 this objective is retained as an EVALUATION only -- see ``plan_preference_report``,
 which needs no training at all.
 
-MEASURED ON D5K (Claude arm, 2026-12-25).  THAT COUNT IS ZERO.
---------------------------------------------------------------
-Source: ``data/v93_claude2k_ingest/reference/{episodes,pairs}.csv``.
-14,042 episodes; 61,623 usable structural pairs; 3,045 episodes carry both an
-objective and a strategy and join to a usable pair, giving 7,079 (episode, parent)
-rows in 6,004 parent groups, of which 784 hold two or more episodes -> 3,086 ordered
-comparisons screened.
+MEASURED ON THE FULL COMBINED D5K, 2026-12-25.  THAT COUNT IS ZERO.
+--------------------------------------------------------------------
+Counted twice: once on the Claude ingest alone, then again on the whole corpus after
+the panels landed, because the scarce ingredient here is a CROSS-PAPER, SAME-PARENT
+comparison and the chance of two different papers sharing a parent rises with the
+number of papers.  A zero measured on one arm would not have been a property of D5K.
 
-    different_objective          2,524      (G held fixed, as the spec prefers)
-    uncertain_scope                274
-    paraphrase_strategy             28
-    retrospective                   54
-    identical_strategy              14
-    strategy_too_short               6
-    structural criteria met        186
-    ELIGIBLE                         0
+Population follows RECONCILIATION.json exactly: primary-passing readings, GPT all
+papers + Claude FRESH papers only (the shared 300 carried on the GPT side).  That
+reproduces the reconciled headline, 4,886 publications / 139,360 pair rows, so this
+funnel and the data owner's counts stand on the same denominator.  Run over the RAW
+tables rather than the panel views, because the panels have the program holdouts
+already removed and this question is about the corpus, not about a modelling split.
 
-Those 186 are 62 distinct unordered episode pairs from 31 papers, and ALL 186 are
-same-paper.  Reading four of them settles what they are: one paper's objective
-"optimise potency further, beyond the first round of Topliss analogues" against the
-strategies "replace the whole benzyl with fused and heteroaromatic ring systems" and
-"replace the benzyl with a plain short alkyl, then saturated rings of increasing
-size".  Those are two branches of one campaign, deliberately run in sequence by the
-same chemists -- textbook "alternative valid strategies", which the spec excludes.
-Calling either the WRONG plan for the other's product would be simply false.  Hence
-``exclude_same_paper=True``, under which the structural count is 0 as well.
+                                   Claude arm     COMBINED D5K
+    publications                        2,297            4,886
+    (episode, parent) rows              7,079            7,909
+    distinct canonical parents          6,004            6,826
+    parents with 2+ episodes              784              787
+    ordered comparisons screened        3,086            3,116
+    of those, CROSS-PAPER                 212              326
+    ELIGIBLE                                0                0
 
-With ``exclude_same_paper=True`` the histogram collapses to its real shape::
+The ingredient did grow, and more than either arm alone explains: GPT contributes 38
+cross-paper comparisons and Claude-fresh 168, but the combined corpus has 326, so 120
+exist ONLY because the two arms were merged.  Doubling the pool still did not make the
+zero move, and the reason it did not is a property of the literature rather than of
+this screen: only 81 of 6,826 parent molecules (1.19%) appear in more than one paper
+at all.  Papers explore disjoint chemical series.  The 326 are not 326 independent
+objects either -- they reduce to 160 distinct unordered episode pairs over 102 paper
+pairs.  ``n_skipped_oversized_groups`` is 0, so these are complete denominators.
 
-    same_paper_campaign        2,874
-    different_objective          212      <- every remaining cross-paper comparison
-    ELIGIBLE                         0
+THE OBJECTIVE FILTER IS THE BINDING CONSTRAINT, AND IT IS NOT A STRING ARTEFACT.
+All 326 cross-paper comparisons die on ``different_objective``, and a filter that
+rejects 326 out of 326 should be assumed broken until shown otherwise: objectives are
+free text, so a byte-identical match across two papers is nearly impossible by
+construction, which would make the zero definitional rather than scientific.  So the
+objective test was relaxed from equality to content-word Jaccard and re-run::
 
-``n_skipped_oversized_groups`` is 0 on this run, so 3,086 is a complete denominator and
-not a clipped one.  So of 3,086 screened comparisons only 212 are cross-paper at all,
-and every one of those fails on the objective.  THE CORPUS CONTAINS NO CROSS-PAPER, SAME-PARENT,
-SAME-OBJECTIVE COMPARISON.  The zero is structural, not an artefact of a threshold:
-loosening ``paraphrase_jaccard`` or ``min_strategy_tokens`` cannot move it, because
-those filters never get a chance to run.
+    max similarity over all 326    0.364      <- the single closest pair in all of D5K
+    median                         0.000
+    >= 0.5                             0
+    >= 0.3                             8  -> and all 8 then fail uncertain_scope
+
+Nothing survives at any threshold a reader would accept, so the exclusion is real: the
+objectives genuinely differ.  The closest pair is worth keeping, because it shows what
+would happen if the gate were dropped.  Two adenosine-receptor papers, both probing the
+sugar-binding subdomain, are the most similar objectives in the corpus -- and their
+strategies are "put a small alkyl substituent on one sugar position of agonists already
+selective for each subtype" versus "make the sugar-ring change on ligands whose N6
+substitution already gives high A1 potency".  Those are COMPLEMENTARY, not mutually
+incompatible.  Training on that pair would teach the model that a correct plan is
+wrong.  The best candidate D5K has is a false negative.
+
+Dropping ``hold_g_fixed`` admits 146 of the 326 (160 still fail uncertain_scope, 10
+shared_product, 10 retrospective), and clearing the scope flags as well admits 306.
+That is the honest sensitivity of the result and it is reported here rather than
+buried: the zero rests on the spec's "comparable target context" requirement, and the
+numbers above are why that requirement is correct rather than conservative.
+
+The same-paper finding from the first count stands unchanged.  186 same-paper
+comparisons met every other structural criterion.  Reading four of them settles what
+they are: one paper's objective "optimise potency further, beyond the first round of
+Topliss analogues" against the strategies "replace the whole benzyl with fused and
+heteroaromatic ring systems" and "replace the benzyl with a plain short alkyl, then
+saturated rings of increasing size".  Two branches of one campaign, deliberately run
+in sequence by the same chemists -- textbook "alternative valid strategies", which the
+spec excludes.  Calling either the WRONG plan for the other's product would be false.
+Hence ``exclude_same_paper=True``, counted as its own named exclusion rather than
+folded into the total.
 
 Conclusion, recorded here so it is not re-derived: on this corpus the contrastive
 objective is an EVALUATION, not a training signal.  No GPU time, no training resource,
@@ -84,7 +115,7 @@ no adapter.  Reviving it as a loss requires an adjudicated contrast set that doe
 exist, and building one is a reader task, not a code change.
 
 Reproduce with ``find_eligible_contrasts`` over one row per (episode_uid,
-parent_smiles) built from those two tables; the flag mapping used was
+parent_smiles); the flag mapping used was
 ``retrospective <- hypothesis_role == 'post_hoc_explanation'`` and
 ``uncertain_scope <- intent_class != 'author_stated_intent' or hypothesis_role in
 {unclear, background_only, missing} or basis == 'unclear'``.
@@ -155,6 +186,7 @@ class ContrastiveConfig:
 EXCLUSION_REASONS = (
     'unparseable_parent',
     'different_parent',
+    'missing_objective',
     'different_objective',
     'missing_strategy',
     'strategy_too_short',
@@ -207,13 +239,53 @@ have had having more most less least very much many few other another same diffe
 both each any all some one two three new novel also further thus therefore however""".split())
 
 
-def _tokens(text: Optional[str]) -> Set[str]:
+def present(value) -> Optional[str]:
+    """A present, stripped string, or None.  THE ONLY WAY A FIELD ENTERS THIS MODULE.
+
+    Every caller of this screen loads from pandas, where a missing cell is ``nan`` --
+    and ``nan`` is TRUTHY.  Before this existed, ``if not strategy`` passed a missing
+    strategy straight through the missing-field check and ``nan.lower()`` then raised
+    an AttributeError three calls later; a missing objective raised in the same way.
+    Worse than the crash was the near miss: ``nan`` reaching an equality comparison
+    compares unequal to everything including itself, so a missing objective on both
+    sides would have read as "different objectives" and been excluded for the wrong
+    reason, inflating one bucket of the histogram the whole result rests on.
+
+    Mirrors ``tasks.Record.get_field``: None, NaN, pandas.NA and whitespace-only are all
+    ABSENT, and a container is a structural error in the caller rather than a value.
+    """
+    if value is None:
+        return None
+    if isinstance(value, (list, dict, tuple, set)):
+        raise TypeError('a field value must be a string or a missing scalar, never %s'
+                        % type(value).__name__)
+    if isinstance(value, bool):
+        raise TypeError('a text field must not carry a flag')
+    if not isinstance(value, str):
+        try:
+            if value != value:                   # NaN is the only value unequal to itself
+                return None
+        except (TypeError, ValueError):
+            return None                          # pandas.NA raises on comparison
+        try:
+            import pandas as _pd
+            if _pd.isna(value):
+                return None
+        except Exception:
+            pass
+        value = str(value)
+    value = value.strip()
+    return value or None
+
+
+def _tokens(text) -> Set[str]:
+    text = present(text)
     if not text:
         return set()
     return {w for w in _WORD_RE.findall(text.lower()) if w not in _STOP and len(w) > 2}
 
 
-def strategy_similarity(a: Optional[str], b: Optional[str]) -> float:
+def strategy_similarity(a, b) -> float:
     """Jaccard over content words.  A crude paraphrase detector ON PURPOSE.
 
     It is used only to EXCLUDE: a high score means "too similar to risk calling these
@@ -226,11 +298,9 @@ def strategy_similarity(a: Optional[str], b: Optional[str]) -> float:
     return len(ta & tb) / len(ta | tb)
 
 
-def _norm_smiles(s: Optional[str]) -> Optional[str]:
-    if not s or not isinstance(s, str):
-        return None
-    s = s.strip()
-    if not s:
+def _norm_smiles(s) -> Optional[str]:
+    s = present(s)
+    if s is None:
         return None
     try:
         from rdkit import Chem
@@ -242,9 +312,16 @@ def _norm_smiles(s: Optional[str]) -> Optional[str]:
         return s
 
 
-def _norm_text(s: Optional[str]) -> str:
-    """Lowercase content characters only, for exact-equality checks on free text."""
-    return ' '.join(_WORD_RE.findall((s or '').lower()))
+def _norm_text(s) -> Optional[str]:
+    """Lowercase content characters only, for exact-equality checks on free text.
+
+    Returns None for an absent value, NEVER ''.  Two missing objectives must not
+    compare equal and so must not pass a "same objective" test by both being blank.
+    """
+    s = present(s)
+    if s is None:
+        return None
+    return ' '.join(_WORD_RE.findall(s.lower()))
 
 
 def screen_contrast(right: dict, wrong: dict, cfg: Optional[ContrastiveConfig] = None,
@@ -265,9 +342,11 @@ def screen_contrast(right: dict, wrong: dict, cfg: Optional[ContrastiveConfig] =
     pw = _norm_smiles(wrong.get('parent_smiles'))
     prod_r = frozenset(x for x in (_norm_smiles(s) for s in right.get('products') or ()) if x)
     prod_w = frozenset(x for x in (_norm_smiles(s) for s in wrong.get('products') or ()) if x)
-    cand = dict(parent_smiles=pr or '', objective=right.get('objective') or '',
-                plan_right=(right.get('hypothesis') or '', right.get('strategy') or ''),
-                plan_wrong=(wrong.get('hypothesis') or '', wrong.get('strategy') or ''),
+    obj_r, obj_w = present(right.get('objective')), present(wrong.get('objective'))
+    sr, sw = present(right.get('strategy')), present(wrong.get('strategy'))
+    cand = dict(parent_smiles=pr or '', objective=obj_r or '',
+                plan_right=(present(right.get('hypothesis')) or '', sr or ''),
+                plan_wrong=(present(wrong.get('hypothesis')) or '', sw or ''),
                 products_right=prod_r, products_wrong=prod_w,
                 provenance={'right_episode_uid': right.get('episode_uid'),
                             'wrong_episode_uid': wrong.get('episode_uid'),
@@ -295,9 +374,13 @@ def screen_contrast(right: dict, wrong: dict, cfg: Optional[ContrastiveConfig] =
         return out('same_paper_campaign')
     # Prefer holding G fixed, to isolate plan use rather than objective use.
     if cfg.hold_g_fixed:
-        if _norm_text(right.get('objective')) != _norm_text(wrong.get('objective')):
+        # None != None is False in Python, so two MISSING objectives would compare equal
+        # and silently pass a filter whose whole point is that the objective is held
+        # fixed. An absent objective is not a comparable context.
+        if obj_r is None or obj_w is None:
+            return out('missing_objective')
+        if _norm_text(obj_r) != _norm_text(obj_w):
             return out('different_objective')
-    sr, sw = right.get('strategy'), wrong.get('strategy')
     if not sr or not sw:
         return out('missing_strategy')
     if len(_tokens(sr)) < cfg.min_strategy_tokens or len(_tokens(sw)) < cfg.min_strategy_tokens:
@@ -718,7 +801,7 @@ def plan_preference_report(scores_by_condition: Dict[str, Sequence[float]],
 
 __all__ = [
     'ContrastiveConfig', 'ContrastCandidate', 'EXCLUSION_REASONS',
-    'strategy_similarity', 'screen_contrast', 'find_eligible_contrasts',
+    'present', 'strategy_similarity', 'screen_contrast', 'find_eligible_contrasts',
     'assert_no_product_in_prompt', 'plan_product_score', 'score_plan_pair',
     'contrastive_term', 'symmetric_contrastive_term', 'contrastive_loss',
     'contrastive_aux_loss', 'apply_aux',
