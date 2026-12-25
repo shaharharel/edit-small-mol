@@ -2,14 +2,14 @@
 # status: PASS | FAIL | PARTIAL | NOT_RUN | BLOCKED. Filled from measured runs only.
 # A filename is not a claim. Every PASS row must name an evidence file that exists.
 requirement	code_entry_point	executable_test	status	evidence_file	limitation
-R01 official ChemDFM chat template, no Alpaca path	covalentformer_model.sampling.TEMPLATE_VERSION; masking.encode_example	tests/covalentformer_model/test_tokenizer_real.py	NOT_RUN		
-R02 completion-only loss, prompt and padding masked	covalentformer_model.masking.encode_example	tests/covalentformer_model/test_trainer_cpu.py	NOT_RUN		
+R01 official ChemDFM chat template, no Alpaca path	covalentformer_model.sampling.TEMPLATE_VERSION; masking.encode_example	tests/covalentformer_model/test_tokenizer_real.py	PASS	ChemDFM ChatML template renders byte-identically under transformers 4.46.3 and 5.9.0; chat_template sha256 44d5f08f..., rendered probe 73051183...; a test greps the shipped modules for any Alpaca path	none
+R02 completion-only loss, prompt and padding masked	covalentformer_model.masking.encode_example	tests/covalentformer_model/test_trainer_cpu.py	PASS	_structure mask verified on the real tokenizer; decoded span table shows the straddling >O token inside the product field and tags/EOS trained exactly once	none
 R03 field loss differentiable, one causal shift	covalentformer_model.masking.field_losses	tests/covalentformer_model/test_cf_model_handoff.py::test_actual_train_loss_keeps_gradient_and_shift	PASS	reviewer probe, 26 passed at 329781c	CPU, synthetic logits
 R04 missing field never becomes a supervised target	covalentformer_model.tasks.Record.get_field	tests/covalentformer_model/test_cf_model_handoff.py::test_missing_never_becomes_supervised_text	PASS	reviewer probe	
 R05 fanout counts distinct task completions	covalentformer_model.sampling.GroupedSampler.fanout_report	tests/covalentformer_model/test_cf_model_handoff.py::test_fanout_means_distinct_task_completions	PASS	reviewer probe	
 R06 sampler resume is structured JSON, no eval()	covalentformer_model.sampling.GroupedSampler.state_dict	tests/covalentformer_model/test_cf_model_handoff.py::test_rotation_restores_at_next_draw	PASS	reviewer probe	mid-epoch resume gate still owed
-R07 four independent adapters from the pinned frozen backbone	covalentformer_model.backbone	tests/covalentformer_model/test_trainer_cpu.py	NOT_RUN		
-R08 one Adam step changes an intended tensor only	covalentformer_model.trainer	real-weight gate on A100-B	NOT_RUN		
+R07 four independent adapters from the pinned frozen backbone	covalentformer_model.backbone	tests/covalentformer_model/test_trainer_cpu.py	PARTIAL	target modules DISCOVERED from the real checkpoint (q,k,v,o,gate,up,down x48; lm_head excluded); 137,625,600 trainable in 672 tensors = 0.92% of 14.77B	M1 only; M2/M3-R/M3-M still running
+R08 one Adam step changes an intended tensor only	covalentformer_model.trainer	real-weight gate on A100-B	PASS	M1 one-Adam-step: 672 intended LoRA tensors changed, 0 backbone, 0 inactive-adapter; loss 3.3379 -> 2.2543 on real ChemDFM-v2.0-14B	M1 arm only so far
 R09 fresh-process resume matches uninterrupted control	covalentformer_model.checkpoint	tests/covalentformer_model/test_checkpoint_resume.py	NOT_RUN		
 R10 real-weight overfit, >=80% greedy product recovery	covalentformer_model.trainer	real-weight gate on A100-B	NOT_RUN		
 R11 one-to-many: multiple references actually presented	covalentformer_model.sampling.GroupedSampler.realized_exposures	one-to-many stress test	NOT_RUN		

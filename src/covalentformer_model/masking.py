@@ -31,12 +31,34 @@ def assert_round_trip(tok, text: str) -> None:
 
 
 def encode_example(tok, rec: Record, task: str, pocket_mode: str = 'none',
-                   max_len: Optional[int] = None) -> Dict[str, object]:
+                   max_len: Optional[int] = None, **kw) -> Dict[str, object]:
     """Tokenize one example and mask every prompt and padding token.
 
     Returns input_ids, labels, and field_spans giving each supervised field's token
     range, so per-field loss is taken over VALUES and never over the tags.
+
+    ON A FAST TOKENIZER THIS DELEGATES to collate.encode_example_offsets, which locates
+    fields by offset mapping over the full sequence. The prefix-counting method below is
+    kept ONLY for tokenizers without offsets, and the reason is measured, not stylistic:
+    on the pinned ChemDFM vocabulary (Qwen2 BPE) a single token straddles the tag/value
+    boundary -- ``<product>[NH3+]...`` tokenizes with a ``>[`` token holding the value's
+    FIRST character -- so prefix counting mis-spanned 46 of 76 adversarial values and the
+    first token of every product, hypothesis and strategy received ZERO gradient. The
+    loss curve looked entirely normal.
+
+    The delegation is a late import rather than a module-level one because collate
+    imports from here; there is deliberately only ONE implementation of the correct
+    method, not a copy on each side.
+
+    Prefix counting remains correct for a character-level or whitespace tokenizer, where
+    no merge can cross a boundary, which is what the CPU suite's stub is.
     """
+    if getattr(tok, 'is_fast', False):
+        from .collate import encode_example_offsets
+        return encode_example_offsets(tok, rec, task, pocket_mode, max_len, **kw)
+    if kw:
+        raise TypeError('encode_example got %s, which only the offset path accepts; the '
+                        'tokenizer given is not fast' % ', '.join(sorted(kw)))
     messages = build_messages(rec, task, pocket_mode)
     completion, char_spans = render_completion(rec, task)
 
