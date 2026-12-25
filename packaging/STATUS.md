@@ -26,7 +26,7 @@ GPT-2. The head-to-head M1 / M2 / M3 comparison has **not** been run.
 | Prefix stability | direct arms unconditional; chain stable only while `n_plans` fixed; **NOT** stable across 5×10 → 10×10 | measured | `assert_prefix_compatible` raises rather than plotting it |
 | Multi-reference scoring | frequent_edit 0.219 ambiguous vs 0.063 single-answer; random_edit reverses (0.063 vs 0.125) | real baseline data | pooling would have averaged this away |
 | Edit region E | map coverage **77.2%** (772/1,000), 72.3% with a confident positive; 100% of pairs preserved for the core tasks | 1,000 random real D5K pairs, seed 20261222 | DISABLED by default. **A second ceiling multiplies with the first** — see below |
-| Contrastive | **0 eligible of 3,086 screened** (same_paper_campaign 2,874, different_objective 212) | 14,042 episodes, Claude ingest | scoped to that ingest, NOT established for D5K. Retained as evaluation only |
+| Contrastive | **0 eligible of 3,116 screened**; 326 cross-paper same-parent comparisons, none sharing an objective | **combined D5K, 4,886 publications**, raw tables not panel views | established on the corpus, not one arm. Retained as evaluation only; no training resource spent |
 
 ## Defects found and fixed — all one pattern
 
@@ -110,6 +110,31 @@ These come from hand-reading records and from the fanout tables, not from a test
   but stripping the parent before searching would let a short parent erase a real leak
   from its own product. The check now tests span containment, with a fixture pinning the
   failure mode.
+
+### Why the contrastive zero holds
+
+The recount on the combined corpus is the stronger result, and the way it was checked
+matters more than the number.
+
+- Cross-paper same-parent comparisons grew 212 → **326**, and **superadditively**: GPT
+  alone 38, Claude-fresh 168, combined 326 — 120 exist only because the arms were merged.
+  The scarce ingredient did grow. The zero did not move.
+- The structural reason is the literature, not the screen: **only 81 of 6,826 parents
+  (1.19%) appear in more than one paper.** Papers explore disjoint series.
+- **A filter rejecting 326 of 326 was assumed broken rather than believed.** All 326 died
+  on `different_objective`, and a byte-identical free-text match across two papers is
+  nearly impossible by construction — which would make the zero definitional rather than
+  scientific. Relaxed to content-word Jaccard: **max similarity across the entire corpus
+  0.364, median 0.000**, nothing above 0.5, and the 8 above 0.3 then fail `uncertain_scope`
+  independently. The exclusion is real.
+- The closest pair in D5K argues **for** the gate: two adenosine papers probing the same
+  sugar-binding subdomain whose strategies are **complementary, not incompatible**.
+  Training on it would teach the model that a correct plan is wrong. The best candidate
+  the corpus has is a false negative.
+- Sensitivity recorded, not buried: dropping `hold_g_fixed` admits 146 of 326; also
+  clearing the scope flags admits 306. The zero does rest on the comparable-target-context
+  requirement, and the Jaccard numbers are why that requirement is correct rather than
+  merely conservative.
 
 ## Open blockers
 
