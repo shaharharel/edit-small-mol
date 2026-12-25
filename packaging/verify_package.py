@@ -113,6 +113,40 @@ class Report:
             c[ch['status']] += 1
         return dict(c)
 
+    def close(self):
+        """Emit MISSING for every roster check that produced no verdict at all.
+
+        SKIPPED and MISSING are different objects and collapsing them is the defect this
+        method exists to stop. SKIPPED says "this could not run, and here is why" -- the
+        reason is attached and a reviewer can weigh it. MISSING says "no verdict was
+        emitted and nobody said why", which is not a statement about the package at all:
+        it is a hole in THIS verifier. So MISSING fails, while SKIPPED does not.
+
+        Without this, the number of checks a report contains depends on what the archive
+        happens to hold. `_check_stream_of_record` ran only inside the branch where some
+        row carried both a method and a checkpoint, and the no-evidence path skipped four
+        names but not that one -- so two different archives could both print a clean
+        summary while one of them had silently never asked the question. A pass count is
+        not a coverage measure when the count moves with the artifact.
+        """
+        emitted = {ch['name'] for ch in self.checks}
+        for name in ROSTER:
+            if name not in emitted:
+                self.fail(name, 'NO VERDICT WAS EMITTED. Not a finding about the package: '
+                                'this check has a path through the verifier that reaches '
+                                'neither a result nor a stated reason for skipping, so its '
+                                'absence from an earlier report means nothing either way')
+        return self.counts
+
+
+ROSTER = (
+    # Every check name this verifier can emit. A name here with no verdict is a FAIL,
+    # not a silence: see Report.close. Adding a check means adding its name here, which
+    # is the point -- the roster is what makes the denominator independent of the input.
+    'hashes', 'json_strict', 'imports', 'ids', 'slots', 'methods',
+    'stream_of_record', 'leakage', 'replay', 'caveats',
+)
+
 
 def sha256(path):
     h = hashlib.sha256()
@@ -907,7 +941,7 @@ def main():
      else rep.skip('replay', 'no --evidence given'))
     (check_caveats(rep, ev) if ev else rep.skip('caveats', 'no --evidence given'))
 
-    counts = rep.counts
+    counts = rep.close()
     json.dump({'code': code, 'evidence': ev, 'counts': counts, 'checks': rep.checks},
               open(out, 'w', encoding='utf-8'), indent=1, sort_keys=True)
     print('\n%s' % json.dumps(counts, sort_keys=True))

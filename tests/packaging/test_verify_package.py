@@ -648,3 +648,34 @@ def test_a_shared_asset_on_one_stream_each_still_passes(tmp_path):
     _write_stream(os.path.join(root, 'rules2'), 'frequent_edit', ['CCN'])
     verdict = _sor(root)
     assert verdict[0] == 'OK', 'a legitimately shared vocabulary must not fail this check'
+
+
+def test_a_check_that_emitted_no_verdict_fails_rather_than_being_absent():
+    """The denominator must not move with the archive.
+
+    Planted rather than asserted: a Report that emitted nine of ten roster names is
+    given to close(), and the tenth must come back FAIL. Asserting that a complete
+    report contains ten names would pass on a verifier that had silently dropped a
+    check AND dropped it from the roster, which is the case this guards.
+    """
+    rep = vp.Report()
+    for name in vp.ROSTER:
+        if name != 'stream_of_record':
+            rep.ok(name, 'planted')
+    counts = rep.close()
+    missing = [c for c in rep.checks if c['status'] == 'FAIL']
+    assert [c['name'] for c in missing] == ['stream_of_record']
+    assert 'NO VERDICT WAS EMITTED' in missing[0]['detail']
+    assert counts['FAIL'] == 1
+
+
+def test_close_adds_nothing_when_every_roster_check_reported():
+    """The converse, so the guard cannot pass by always failing something."""
+    rep = vp.Report()
+    for name in vp.ROSTER:
+        rep.skip(name, 'planted: a stated reason is NOT a missing verdict')
+    before = len(rep.checks)
+    counts = rep.close()
+    assert len(rep.checks) == before
+    assert counts.get('FAIL', 0) == 0
+    assert counts['SKIPPED'] == len(vp.ROSTER)
