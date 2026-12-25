@@ -1593,9 +1593,24 @@ def load_covf_config(path: str) -> RunConfig:
         n_products=per_plan, root_seed=int(inf.get("seed_root", 20261222)),
         condition_id=inf.get("condition_id", f"p0_{data.get('pocket_mode', 'none')}"),
         pocket_mode=data.get("pocket_mode", "none"),
-        parse_policy=dict(inf.get("parse_policy") or {"_default": POLICY_STRICT,
-                                                      "M0-Y": "tags_anywhere",
-                                                      "M0-HSY": "tags_anywhere"}),
+        # UNIFORM BY DEFAULT. This fallback used to hand M0-Y and M0-HSY `tags_anywhere` while
+        # everything else got strict, so a frozen arm and the trained arm it is compared against
+        # were read by two different parsers whenever a config omitted `parse_policy`.
+        #
+        # The asymmetry was found and removed ONCE BEFORE -- STATUS.md records it as "found and
+        # removed", and a test refuses any shipped CONFIG that carries a per-method policy. This
+        # hardcoded fallback was never touched, so every run launched from CLI flags rather than
+        # a config file still got it. A fix verified at one entry point, with the guard written
+        # at that same entry point, leaves every other path exactly as it was -- and the artifact
+        # saying "removed" is the part that makes it dangerous, because the next reader stops
+        # looking.
+        #
+        # Measured effect on the real M0-Y run before removal: 0 of 2,300 attempts parsed under
+        # EITHER policy, identical reason distributions. The bias ran in the frozen arm's favour
+        # and changed nothing, so it did not manufacture that result -- but identical primary
+        # parsing policies within a matched comparison is the requirement, not "a bias that
+        # happened not to matter this time".
+        parse_policy=dict(inf.get("parse_policy") or {"_default": POLICY_STRICT}),
         oracle_plans_path=inf.get("oracle_plans"),
         tokenizer_id=inf.get("tokenizer_id"), k_values=k_vals,
         source=inf.get("source", "real"), keep_m_inputs=True)

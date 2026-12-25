@@ -454,7 +454,7 @@ def resolve_connectivity_json(explicit=None, records_path=None) -> str:
         if c and _os.path.exists(c):
             return c
     return cands[0] if cands else CONNECTIVITY_JSON
-from .tasks import COMPLETE_TASKS, Record, TASK_SPECS
+from .tasks import COMPLETE_TASKS, OUTPUT_CONTRACT_VERSION, Record, TASK_SPECS
 from .trainer import (TrainConfig, generate_greedy, parse_fields, plan_quality,
                       product_recovery, train)
 
@@ -2565,12 +2565,44 @@ def load_config(path: str, op: str) -> dict:
 def echo_config(a, resolved: Optional[dict] = None) -> dict:
     """Print what ACTUALLY ran, not what the default was. Returns the echoed dict so the
     same values land in the run's evidence file."""
-    keys = ('op', 'model', 'records', 'run_dir', 'tasks', 'pocket_mode', 'rank', 'alpha',
-            'dropout', 'lr', 'accum', 'steps', 'max_len', 'seed', 'dtype', 'device_map',
-            'quantization', 'sampler', 'threshold', 'resume_from')
+    # THE TEST OF THIS FILE IS WHETHER A RECONCILIATION CAN BE DONE FROM IT ALONE. Three times
+    # in one day the resolved config could not answer a question the audit asked, because the
+    # quantity governing the run was not in it: `k` (the budget: the slot count had to be read
+    # from the output), and the parse policy (a matched-comparison requirement, absent entirely).
+    # A file whose purpose is to state what the run was configured to do has to carry everything
+    # the audit will later need to check, so `k`, `budget_k` and the resolved parse policy are
+    # now echoed with the rest.
+    keys = ('op', 'model', 'records', 'queries', 'run_dir', 'tasks', 'pocket_mode', 'rank',
+            'alpha', 'dropout', 'lr', 'accum', 'steps', 'max_len', 'seed', 'dtype', 'device_map',
+            'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k', 'method',
+            'frozen', 'decoding')
     out = {k: getattr(a, k, None) for k in keys}
     out['config_path'] = getattr(a, 'config', None)
     out['template_version'] = TEMPLATE_VERSION
+    out['output_contract_version'] = OUTPUT_CONTRACT_VERSION
+    # Recorded so verification 3 -- identical primary parsing policy within a matched comparison
+    # -- can be checked RESOLVED CONFIG TO RESOLVED CONFIG, which is how it was specified and
+    # which was impossible while this field did not exist.
+    from .decode import POLICY_STRICT as _PS
+    out['parse_policy_resolved'] = (
+        dict(resolved.get('parse_policy')) if resolved and resolved.get('parse_policy')
+        else {'_default': _PS,
+              '_note': 'uniform default; no per-method policy. A per-method entry here means a '
+                       'matched comparison is being read by two different parsers.'})
+    # DERIVED HERE, not read off `a`, because echo_config runs BEFORE op_infer sets that
+    # attribute -- reading it there recorded `null` and a null would be indistinguishable from
+    # "no flags were passed". Each echoed value says whether it was DECLARED on the command line
+    # or is this parser's default, so `budget_k: 50` in a direct run cannot read as a budget
+    # somebody chose when it is a default that governs nothing.
+    import sys as _sys
+    _argv = set(_sys.argv)
+    out['flag_provenance'] = {
+        k: ('declared_on_command_line' if ('--' + k.replace('_', '-')) in _argv
+            else 'parser_default_not_passed')
+        for k in ('k', 'budget_k', 'seed', 'dtype', 'device_map', 'decoding')}
+    out['flag_provenance']['_note'] = (
+        'a value marked parser_default_not_passed was NOT chosen for this run. For a direct '
+        'arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.')
     if resolved is not None:
         out['config_resolved'] = {k: v for k, v in resolved.items() if not k.startswith('_')}
     print('[config] resolved run configuration:')

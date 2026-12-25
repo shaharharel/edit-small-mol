@@ -1526,3 +1526,76 @@ def test_the_supplied_e1dev_panel_loads_and_carries_no_paper_id():
     assert all(q.query_id and q.parent_smiles and q.objective for q in qs)
     assert all(q.paper_id is None for q in qs), (
         "paper_id must be ABSENT from the loaded object, not merely unrendered")
+
+
+def test_the_parse_policy_FALLBACK_is_uniform_not_only_the_shipped_configs():
+    """The asymmetry was removed once and survived, because the guard covered one entry point.
+
+    `STATUS.md` records it as "found and removed" and a test refuses any shipped CONFIG carrying
+    a per-method parse policy. The hardcoded FALLBACK in RunConfig construction was never
+    touched, so every run launched from CLI flags rather than a config file still handed M0-Y
+    and M0-HSY `tags_anywhere` while the arms they are compared against got strict.
+
+    A fix verified at one entry point, with the guard written at that same entry point, leaves
+    every other path exactly as it was -- and the artifact saying "removed" is the part that
+    makes it dangerous, because the next reader stops looking. This test covers the path the
+    other one does not: a config with NO parse_policy at all.
+    """
+    import inspect
+
+    from sarsmith_model import inference as I
+
+    src = inspect.getsource(I)
+    i = src.find("parse_policy=dict(inf.get(")
+    assert i > 0, "the fallback construction moved; re-point this test at it"
+    frag = src[i:i + 400]
+    head = frag[:frag.find("\n", frag.find("),"))] if "),"  in frag else frag
+
+    assert "tags_anywhere" not in head, (
+        "the parse-policy FALLBACK names a per-method policy again:\n%s\n"
+        "Identical primary parsing policies within a matched comparison is the requirement. A "
+        "per-method default means a frozen arm and the trained arm it is compared against are "
+        "read by two different parsers whenever a config omits parse_policy." % head)
+    assert "POLICY_STRICT" in head, "the fallback must still name an explicit uniform default"
+
+
+def test_a_resolved_config_can_answer_the_audit_without_the_output_file():
+    """Three times in one day the resolved config could not answer what the audit asked.
+
+    `k` was absent, so a 46 x 50 = 2,300 reconciliation had to read the OUTPUT file; the parse
+    policy was absent entirely, so "identical primary parsing policy within a matched
+    comparison" could not be checked resolved-config to resolved-config as specified. The test
+    of this file is whether a reconciliation can be done FROM IT ALONE.
+    """
+    import json
+    import os
+    import subprocess
+    import sys
+    import tempfile
+
+    import pytest
+
+    repo = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
+    panel = os.path.join(repo, "data", "baselines", "smoke_nonbenchmark_queries.json")
+    if not os.path.isfile(panel):
+        pytest.skip("no query panel in this tree")
+    d = tempfile.mkdtemp()
+    subprocess.run(
+        [sys.executable, "-m", "sarsmith_model.cli", "infer", "--frozen", "--method", "M0-Y",
+         "--tasks", "M1", "--k", "7", "--run-dir", os.path.join(d, "r"), "--queries", panel,
+         "--model", "/nonexistent-on-purpose"],
+        capture_output=True, text=True, cwd=repo,
+        env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")), timeout=600)
+    cfg_path = os.path.join(d, "r", "resolved_config.json")
+    assert os.path.isfile(cfg_path), "a run must write its resolved config even when it fails"
+    cfg = json.load(open(cfg_path))
+
+    assert cfg["k"] == 7, "the budget that governs the run must be IN the run's own config"
+    assert cfg.get("parse_policy_resolved"), "the parse policy must be recorded to be comparable"
+    assert "tags_anywhere" not in json.dumps(cfg["parse_policy_resolved"]), (
+        "a per-method policy in a resolved config means a matched comparison is being read by "
+        "two different parsers")
+    # A default must not read as a declaration.
+    assert cfg["flag_provenance"]["k"] == "declared_on_command_line"
+    assert cfg["flag_provenance"]["budget_k"] == "parser_default_not_passed"
+    assert cfg.get("output_contract_version"), "the prompt contract is part of a run's identity"

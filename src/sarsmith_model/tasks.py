@@ -72,29 +72,23 @@ PARTIAL_TASKS = ('P-XY', 'P-H', 'P-S', 'P-HY', 'P-MH', 'P-MS')
 # given only a hypothesis is a different instruction from one given a full plan;
 # sharing one instruction would teach the model to guess which fields it was denied.
 INSTRUCTIONS = {
-    'M1':   'Propose one analogue of the input ligand that serves the stated objective. '
-            'Answer with the product only.',
+    'M1':   'Propose one analogue of the input ligand that serves the stated objective.',
     'M2':   'Propose a testable hypothesis, a strategy for testing it, and one analogue '
-            'of the input ligand that serves the stated objective. Answer with the '
-            'hypothesis, then the strategy, then the product.',
+            'of the input ligand that serves the stated objective.',
     'M3-R': 'Propose a testable hypothesis and a strategy for testing it, for the stated '
-            'objective on the input ligand. Answer with the hypothesis, then the strategy. '
-            'Do not propose a product.',
+            'objective on the input ligand. Do not propose a product.',
     'M3-M': 'Given the input ligand, the objective, and a hypothesis and strategy already '
-            'chosen, propose one analogue that carries out that plan. Answer with the '
-            'product only.',
+            'chosen, propose one analogue that carries out that plan.',
     'P-XY': 'Propose one analogue of the input ligand. No objective is supplied for this '
-            'molecule, so do not assume one. Answer with the product only.',
-    'P-H':  'Propose a testable hypothesis for the stated objective on the input ligand. '
-            'Answer with the hypothesis only.',
-    'P-S':  'Propose a strategy for the stated objective on the input ligand. '
-            'Answer with the strategy only.',
+            'molecule, so do not assume one.',
+    'P-H':  'Propose a testable hypothesis for the stated objective on the input ligand.',
+    'P-S':  'Propose a strategy for the stated objective on the input ligand.',
     'P-HY': 'Propose a testable hypothesis and one analogue of the input ligand that '
-            'serves the stated objective. Answer with the hypothesis, then the product.',
+            'serves the stated objective.',
     'P-MH': 'Given the input ligand, the objective and a hypothesis already chosen, propose '
-            'one analogue consistent with it. Answer with the product only.',
+            'one analogue consistent with it.',
     'P-MS': 'Given the input ligand, the objective and a strategy already chosen, propose '
-            'one analogue consistent with it. Answer with the product only.',
+            'one analogue consistent with it.',
 }
 
 # =================================================================================================
@@ -116,11 +110,11 @@ INSTRUCTIONS = {
 # WHAT IT DELIBERATELY DOES NOT CONTAIN: no chemical example, no sample answer, no scientific
 # guidance of any kind. It states the format and stops. An example molecule in the prompt would
 # contaminate every arm's output distribution and would make a recovery metric unreadable.
-OUTPUT_CONTRACT_VERSION = "contract_v1_2026-12-25"
+OUTPUT_CONTRACT_VERSION = "contract_v2_2026-12-25"
 
 #: Per-field placeholder. Says what goes in the slot, in format terms only.
 _SLOT = {
-    "product": "a single valid SMILES",
+    "product": "SMILES",
     "hypothesis": "one sentence",
     "strategy": "one sentence",
 }

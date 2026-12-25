@@ -1,0 +1,208 @@
+{
+  "absent_fields": {
+    "paper_id": {
+      "absent_by_design": true,
+      "joinable_on": "query_id",
+      "joined_from": null,
+      "n_rows": 2,
+      "present_on_any_row": false,
+      "reason": "the input artifact does not carry paper_id at any level, so no reader can descend into it. This is the structural form of the paper-identity guarantee, not an extraction failure.",
+      "this_manifest_joined_it": false,
+      "value_lives_in": "E1Dev_scoring_only.json"
+    }
+  },
+  "adapter_checkpoint_ids": {},
+  "adapters_attached": [],
+  "backbone_evidence": {
+    "activation_checkpointing": true,
+    "dtype_realized": "torch.bfloat16",
+    "dtype_realized_counts": {
+      "torch.bfloat16": 579
+    },
+    "dtype_request_honoured": true,
+    "dtype_requested": "bfloat16",
+    "target_modules": [
+      "down_proj",
+      "gate_proj",
+      "k_proj",
+      "o_proj",
+      "q_proj",
+      "up_proj",
+      "v_proj"
+    ],
+    "trainable": {
+      "first_20": [],
+      "n_frozen_params": 14770033664,
+      "n_trainable_params": 0,
+      "n_trainable_tensors": 0,
+      "names": [],
+      "trainable_fraction": 0.0
+    }
+  },
+  "budget_declaration": {
+    "budget_k_passed_on_command_line": false,
+    "k_passed_on_command_line": true,
+    "k_value": 5,
+    "note": "a value with k_passed_on_command_line=false is this parser's DEFAULT, not a budget anyone chose for this run"
+  },
+  "budget_k": 5,
+  "decoder": "inference.decode_direct",
+  "decoding_fingerprint": "162583979838de08",
+  "decoding_profile": "chemdfm_base",
+  "frozen_backbone": true,
+  "frozen_evidence": "no adapter attached and 0 trainable tensors. NOT relying on a fresh LoRA being the identity by virtue of its B=0 init -- that is a property of PEFT's default, not of our intent.",
+  "max_new_tokens": 384,
+  "max_new_tokens_reason": "per-method override of chemdfm_base's single max_new_tokens=192; gold completion lengths measured on 4,026 real corpus rows with the pinned tokenizer, budget set to ~3x the gate panel's gold maximum. See data/covf_v93_runs/GATES.md.",
+  "method_id": "M0-HSY",
+  "mode": "M2",
+  "n_queries": 2,
+  "n_trainable_tensors": 0,
+  "resolved_max_new_tokens": 384,
+  "rows": [
+    {
+      "attempts": [
+        {
+          "attempt_index": 0,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:product",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>By introducing a polar functional group, the binding affinity to LC3 can be increased through exploitation of an additional interaction.</hypothesis><strategy>Add a hydroxyl or amine group at the end of the long carbon chain on the right side of the input compound to create the test compound.</strategy><product>C[C@@H](O)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 1,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:product",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>By adding a methyl group to the phenyl ring of the input compound, we can potentially exploit an additional interaction with LC3, thereby increasing the binding affinity.</hypothesis><strategy>Design an analogue of the input compound with a methyl substituent on the phenyl ring and evaluate its binding affinity to LC3 compared to the original compound.</strategy><product>Cc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 2,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>By adding a basic nitrogen atom to the structure, the binding affinity to LC3 may be increased by exploiting an additional interaction</h\ufffd<strategy>Design and synthesize an analogue with an additional basic nitrogen atom and test its binding affinity to LC3 through biological assays</ strat\u00e9gie><product>CNC(=O)c1cccc(CC(C)C)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 3,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Introduction of a hydrogen bonding donor or acceptor near the LC3 binding site will increase binding affinity</h2><strategy>Design analogues with polar functional groups near the binding site and test their binding affinity to LC3</2><product>CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1C(=O)O",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 4,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Exploiting a hydrogen bond donor interaction with LC3 can increase the binding affinity of the ligand</h\n<strategy>Addition of hydroxyl group at C3 position of the A ring of the phenyl group</<product>CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        }
+      ],
+      "pair_uid": null,
+      "prompt_chars": 634,
+      "prompt_sha256": "bbcb067f415dfa63f3622aad578145d1e12d3b228ef5f42cb5017b03a607d3d9",
+      "query_id": "smoke_0369724f7fbf"
+    },
+    {
+      "attempts": [
+        {
+          "attempt_index": 0,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Replaced with chlorine atom at C-6 position to increase lipophilicity</h\n<strategy>Replace the hydrogen at C-6 position with chlorine atom</<strategy><product>CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(Cl)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 1,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Adding an aromatic appendage may increase binding affinity to LC3 by exploiting an additional interaction.</h\n<strategy>Design and test an analogue of the input ligand with an additional aromatic appendage to assess its binding affinity to LC3. </h<product>c1ccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)cc1C(C)CC",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 2,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Replaces the phenyl group with 4-(trifluoromethyl)phenyl which is more hydrophobic</h\ufffdypothesis><strategy>Design new molecules by replacing phenyl with 4-(trifluoromethyl)phenyl</strategy><product>CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4ccc(C(F)(F)F)cc4)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 3,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Adding a basic nitrogen near the carbonyl will exploit an additional interaction and thus increase binding affinity to LC3</hopyothesis><strategy>Substitute the 3-isoamyl group with a basic nitrogencontaining group</strategy><product>CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        },
+        {
+          "attempt_index": 4,
+          "hit_token_limit": false,
+          "parse_reason": "unclosed_tag:hypothesis",
+          "product_canonical": null,
+          "product_raw": null,
+          "raw_text": "<hypothesis>Repetitive modification of the hydrophobic region (C3 side chain) and introduction of polar groups will increase binding affinity to LC3 by exploitation of an additional interaction</h\ufffd>\n<strategy>Systematic synthesis of C3 analogues with increasing length and varying polar functional groups, and evaluation of the binding affinities via LC-MS</strategy>\n<product>CC(C)CCCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1",
+          "status": "unparseable_output"
+        }
+      ],
+      "pair_uid": null,
+      "prompt_chars": 634,
+      "prompt_sha256": "bbcb067f415dfa63f3622aad578145d1e12d3b228ef5f42cb5017b03a607d3d9",
+      "query_id": "smoke_5abf897aa49e"
+    }
+  ],
+  "truncated_by_our_token_budget": {
+    "abort": false,
+    "attempts_scheduled": 10,
+    "attempts_that_called_the_backend": 10,
+    "denominator_note": "the truncation rate is over slots that CALLED THE BACKEND. A slot whose plan failed spends its budget but makes no generation call and cannot have been truncated; including it dilutes the rate. Scoring rates use the scheduled budget instead -- that is the honest denominator for \"did this method answer\", and a truncation rate asks a different question.",
+    "hit_token_limit": {
+      "budget_hit": null,
+      "charged_to": "decoding_policy (ours), NOT the method",
+      "cost_rate": 0.0,
+      "do_not_equalise": "do NOT raise an arm's budget to match another's exposure. The per-task budgets were set from task-specific reasoning; changing them after seeing a truncation figure is tuning a parameter until the comparison looks clean. If one arm truncates materially more, report both numbers.",
+      "exposure_rate": 0.0,
+      "n": 0,
+      "n_invalid": 0,
+      "precedence": "a row that is BOTH truncated and rdkit_unparseable is charged HERE, not to the method. A SMILES cut in half is unparseable BECAUSE it was cut, and the remedy is the budget. Classifying on parse_reason first would charge every such row to the model's chemistry and hide the confound inside the method's own column -- classification ORDER decides attribution, and only one order is causal.",
+      "rate_note": "THREE denominators over three populations, and each must be quoted WITH its denominator every time: exposure_rate = truncated/attempts (rows that hit the ceiling); cost_rate = truncated-and-invalid/attempts (truncations that cost an attempt, and what drives the verdict); share_of_invalid = truncated-and-invalid/invalids (how much of the invalid rate is ours). On the reference stream these are 1.82%, 1.45% and 7.48% -- the same 8 rows three ways. Equating exposure and cost aborts runs over rows that truncated and still parsed; reporting cost as exposure understates how many completions the budget touched; and quoting share_of_invalid as either inflates our contribution five-fold. A later reader quoting any of these BARE is the remaining risk, which is why the denominator is in the key name and not only in this note.",
+      "share_of_invalid": null
+    },
+    "n_queries": 2,
+    "not_examinable": false,
+    "note": "stopped at OUR max_new_tokens, not at EOS; a truncated completion parses as malformed, so this is a run-cost setting appearing as the model failing, multiplied by products-per-plan for a plan. The rerun signal is a rate: gold lengths have a long tail (corpus max 527/607 tokens), so a small nonzero count at the raised budgets is expected.",
+    "parse_policy": "strict_tags",
+    "plan_truncation_rate": null,
+    "plan_truncation_rate_is_unmeasured": true,
+    "plans_note": "this method has no planning stage, so the plan counts below are NOT a measurement of zero",
+    "plans_state": "not_applicable",
+    "plans_total": 0,
+    "plans_truncated": 0,
+    "plans_truncated_and_unparseable": 0,
+    "product_truncation_rate": 0.0,
+    "product_truncation_rate_is_unmeasured": false,
+    "products_truncated": 0,
+    "products_truncated_and_unparseable": 0,
+    "regime": "gate_panel: ANY truncation aborts (<=16 queries; gold tops out at 71 tokens against a 256 cap, so one truncation is an anomaly, not a tail)",
+    "slots_spent_by_truncated_plans": 0,
+    "tail_rate_threshold": 0.0,
+    "truncated_but_parsed": 0,
+    "truncated_but_parsed_note": "the closing tag is the sentinel: a value cut mid-content loses it and fails under every policy, so these completed and our budget did not cost us the attempt. Under strict_tags only an exact landing after the final closing tag parses, so a nonzero count here is surprising and worth a look -- and this whole bucket stops being free if the parser is ever relaxed to recover unclosed output, because a truncated SMILES would then score as the answer.",
+    "verdict": "OK"
+  }
+}

@@ -150,3 +150,58 @@ def gate_a_scored_stream(predictions_path: str, manifest_path: str, report_path:
             % (label or "reference join"))
     hits = sum(1 for r in t0[0].get("rows", []) if r.get(hit_field))
     return assert_join_is_sound(preds, pair_rows, hits, label=label)
+
+
+class BackendNotOperationalError(RuntimeError):
+    """Raised instead of accepting a backend that exited cleanly having produced nothing."""
+
+
+def assert_backend_operational(attempts: Sequence[Mapping], *, label: str = "",
+                               text_field: str = "raw_text",
+                               status_field: str = "status") -> Dict[str, object]:
+    """Require a real generation AND a parsed attempt before a backend counts as operational.
+
+    THE MOTIVATING CASE. `run_00_arm_m0.sh` passed ``--device-map auto``; every attempt failed
+    with ``input_ids`` on CPU against a CUDA model, and the run **exited 0 and wrote an evidence
+    file reporting 19 seconds**. A process that produces nothing can exit clean, so exit status
+    is not evidence that a backend worked.
+
+    THE SECOND TRAP, WHICH IS WHY THIS DOES NOT KEY ON PARSED PRODUCTS ALONE. A gate that read
+    usability from ``product_canonical`` scored a real M0-Y run with 110 valid SMILES out of 128
+    as zero-usable and read it as a dead backend -- because under ``strict_tags`` an untagged
+    generation parses to None. The backend was fine; the parser policy was the story. Conflating
+    a prompt-contract mismatch with a hardware fault sends someone to debug CUDA.
+
+    So the two conditions are reported SEPARATELY and only ``generated_nothing`` is fatal:
+    generated-but-unparseable is a finding about the contract, not about the backend.
+    """
+    rows = list(attempts)
+    n = len(rows)
+    with_text = [r for r in rows if (r.get(text_field) or "").strip()]
+    parsed = [r for r in rows if str(r.get(status_field, "")) in ("ok", "untagged_valid_smiles")]
+    backend_errors = [r for r in rows if r.get("backend_error")]
+
+    out = {"label": label, "n_attempts": n, "n_with_generated_text": len(with_text),
+           "n_parsed_or_valid_untagged": len(parsed), "n_backend_errors": len(backend_errors),
+           "generated_nothing": n > 0 and not with_text,
+           "generated_but_unparseable": bool(with_text) and not parsed,
+           "note": ("generated_but_unparseable is a CONTRACT finding, not a backend fault; only "
+                    "generated_nothing indicates a dead backend")}
+
+    if n == 0:
+        raise BackendNotOperationalError(
+            "%s: zero attempts. A backend that was never called cannot be accepted as working; "
+            "a scheduled-but-absent attempt is not a failed attempt." % (label or "backend"))
+    if out["generated_nothing"]:
+        ex = ""
+        for r in rows:
+            if r.get("backend_error"):
+                ex = " First backend_error: %s" % str(r["backend_error"])[:160]
+                break
+        raise BackendNotOperationalError(
+            "%s: %d attempts and NOT ONE produced generated text. The process may well have "
+            "exited 0 and written a timing file -- `--device-map auto` did exactly that, "
+            "reporting 19 seconds while every attempt failed with input_ids on CPU against a "
+            "CUDA model. REFUSING to accept this backend as operational.%s"
+            % (label or "backend", n, ex))
+    return out
