@@ -61,6 +61,11 @@ PANEL_ARTIFACTS = [
      "the quarantined out-of-scope rows, preserved rather than deleted"),
     ("data/covf_v93_panels/CONNECTIVITY.json",
      "fragment-connectivity decisions behind the 115 product-disconnected exclusions"),
+    ("data/covf_v93_panels/fit_only_v3.jsonl",
+     "the fit-only population the production launcher must consume: 3,647 rows / 408 papers / "
+     "465 episodes / 849 X/G prompts, reconciled independently"),
+    ("data/covf_v93_panels/monitor_only_v3.jsonl",
+     "the monitor-only population: 240 rows / 24 papers / 26 episodes / 39 X/G"),
     ("data/covf_v93_panels/RESERVED_CROSS_SPLIT.json",
      "the records reserved for the manifest-scope molecule overlap -- the 2 rows that make "
      "v3 differ from v2"),
