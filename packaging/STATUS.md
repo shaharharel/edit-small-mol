@@ -260,10 +260,27 @@ generalization result exists.**
 | r04 overfit M1 | PASS — 16/16 greedy exact recovery, loss 2.9004 → 2.24e-05, replay after save+reload identical | yes |
 | r05 overfit M3-M | PASS — 16/16 exact recovery, loss 2.5270 → 1.14e-05, replay identical | yes |
 | r06 overfit M2 | PASS — 16/16 exact recovery **and well-formed plans**; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | **NO — reported, not yet held.** The local copy stops at step 19 (loss 6.7e-04); auth expired before the gate JSON was pulled |
-| r07 M3-R, r08 resume, r09 one-to-many, r10 autonomous M3 chain | running unobserved | no |
+| r06 overfit M2 | PASS — 16/16 exact recovery **and well-formed plans**; loss 1.9116 → 6.94e-05; per-field at the end hypothesis 1.2e-04, strategy 8.4e-05, product 2.1e-05, `_structure` 5.5e-05 | **NO — reported, not yet held.** Local copy stops at step 19; auth expired before the gate JSON was pulled |
+| Real tokenizer / template | PASS — ChemDFM's own ChatML, `chat_template` sha256 `44d5f08f…`, rendered probe `73051183…`, **byte-identical under transformers 4.46.3 and 5.9.0**; no Alpaca path (a test greps the shipped package); products round-trip across rings, charges, both slash directions, @/@@, both mu codepoints and U+2212 vs ASCII hyphen | yes, 36 tests |
+| CPU gate | PASS — 61 tests on the real tokenizer plus a tiny real `Qwen2ForCausalLM`, every docstring stating which; padding invariance, masked prompt labels, the shift, no cross-example packing, base frozen, only the intended adapter updating, adapter switching restoring bit-identical weights, no KV state across queries, and a **fresh-process resume matching the uninterrupted control step for step** (sample IDs identical, loss and grad norm within 1e-6, LR within 1e-12) | yes. **No number from the tiny model is reported as a learning result** |
+| r07 M3-R, r08 real-weight resume, r09 one-to-many, r10 autonomous M3 chain | **RAN TO COMPLETION, NOT COLLECTED** — recorded that way in `data/covf_v93_runs/GATES.md`, not as passing. The r10 command path was separately verified end-to-end on CPU against two saved tiny adapters (both load by name, R decodes, malformed plans account as failed slots with no resample and no fallback), so r10 is uncollected rather than suspect | no — stranded by the auth expiry |
 
 M2 is the first gate where the structure loss and all three field losses fall together,
 which is what distinguishes learning the format from learning the answer.
+
+**Two of the eight logged defects silently broke training and neither would have shown in a
+loss curve.** Prefix-counted spans mis-spanned 46 of 76 adversarial values on the real
+tokenizer, because Qwen2 BPE merges across the tag boundary (`>[`, `]</`) — so **the first
+token of every product, hypothesis and strategy received zero gradient**. And the field loss
+scored no tags and no EOS at all, so a trained model would never close a tag or stop; the
+`_structure` span fixes it, and that loss going **5.17 → 0.0** in r04 is the evidence it was
+needed rather than defensive. Three further defects looked like passes: the resume rebuilt
+the optimizer (gradients and sample IDs matched, weights did not), the seed was set after
+the adapter was attached, and a whole-model snapshot tried to clone 59 GB to host.
+
+Measured cost, which sets the dev run's shape: **0.673 s per microbatch, ~220
+sequence-tokens/s, ~10.8 s per optimizer step at accum 16**, 30.20 GiB peak allocated for
+fwd+bwd+AdamW at microbatch 1, 35.5 GiB with all four adapters resident.
 
 ### The held-out closure check is a clean zero, and it carries a positive control
 
