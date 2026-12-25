@@ -1159,3 +1159,34 @@ def test_the_shipped_inputs_jsonl_is_loadable_and_gold_free():
     import hashlib
     assert man['loadable_sha256'] == hashlib.sha256(blob.encode()).hexdigest()
     assert man['jsonl_fields'] == list(panels.QUERY_INPUT_JSONL_FIELDS)
+
+
+def test_the_PUBLISHED_projection_is_fresh_against_the_live_source():
+    """The STATE, not the mechanism -- the gap the mechanism test could not see.
+
+    `test_the_projection_detects_a_stale_source` compares dev_query_inputs(dev) against
+    itself and against a mutated source. That verifies the stamp RESPONDS TO CONTENT, and
+    it would pass unchanged if the artifact on disk were stale -- which is the only thing
+    the stamp exists to detect. A property asserted where the state is what matters is the
+    inverse of the usual defect and just as empty.
+
+    So this recomputes from the live source and compares to the published bytes, which is
+    the check that actually establishes freshness.
+    """
+    import hashlib
+    dev = _artifact('DEV_QUERIES.json')
+    published = _artifact('DEV_QUERY_INPUTS.json')
+    fresh = panels.dev_query_inputs(dev)
+
+    assert published['source_sha256'] == fresh['source_sha256'], (
+        'DEV_QUERY_INPUTS.json was built from a different DEV_QUERIES.json than the one on '
+        'disk: regenerate the panel rather than editing either file')
+    assert published['queries'] == fresh['queries']
+    assert published['jsonl_fields'] == fresh['jsonl_fields']
+
+    # and the loadable file the consumer actually reads
+    path = os.path.join(PANEL_DIR, published['loadable_artifact'])
+    blob = open(path).read()
+    assert fresh['loadable_sha256'] == hashlib.sha256(blob.encode()).hexdigest(), (
+        '%s does not match what the live source projects to' % published['loadable_artifact'])
+    assert published['loadable_sha256'] == fresh['loadable_sha256']
