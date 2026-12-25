@@ -507,3 +507,60 @@ def test_op_score_runs_end_to_end_as_a_subprocess():
         t0 = [t for t in rep["tables"] if t.get("table_id") == "T0"][0]
         assert len(t0["rows"]) == len(qman["queries"]), (len(t0["rows"]),
                                                          len(qman["queries"]))
+
+
+def test_scoring_refuses_attempts_from_a_different_population():
+    """An attempt naming a query the manifest does not have is not a coverage gap.
+
+    It means the two artifacts describe different experiments, and scoring them together
+    produces a number for a population that was never run. Coverage is REPORTED; a foreign
+    query_id is REFUSED, because there is no denominator under which the result is meaningful.
+
+    Planted both ways: the healthy subset must score, the foreign id must not.
+    """
+    import dataclasses, json, os, subprocess, sys, tempfile
+    import pytest
+    from covalentformer_eval.baselines.lm.adapters import LMAttempt
+
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
+    if not os.path.isfile(queries):
+        pytest.skip("query manifest absent from this checkout")
+    qids = sorted(json.load(open(queries))["queries"])[:2]
+
+    def _rows(ids):
+        return [dataclasses.asdict(LMAttempt(
+            # The REGISTERED checkpoint: the writer enforces one checkpoint per stream and
+            # refuses a foreign one ("pooling two is a scientific error"). Another correct
+            # refusal, and not one to work around with a laxer writer.
+            query_id=q, method_id="drugassist",
+            checkpoint="blazerye/DrugAssist-7B@83337f83d30c", condition_id="direct",
+            # The stream's registered seed: two seeds are two streams, and splicing them
+            # invents an attempt order. A third correct refusal met while writing this test.
+            seed=20261225, attempt_index=i, status="ok", product_smiles_raw="CCO",
+            parse_tier="tier1_marker", raw_text="PRODUCT: CCO"))
+            for q in ids for i in range(50)]
+
+    def _run(ids, td, name):
+        att = os.path.join(td, name + ".jsonl")
+        with open(att, "w") as fh:
+            for r in _rows(ids):
+                fh.write(json.dumps(r) + "\n")
+        return subprocess.run(
+            [sys.executable, os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
+                                          "run_end_to_end_drugassist.py"),
+             "score", "--attempts", att, "--queries", queries,
+             "--budget", "50", "--out", os.path.join(td, name)],
+            capture_output=True, text=True, cwd=repo,
+            env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")), timeout=1800)
+
+    with tempfile.TemporaryDirectory() as td:
+        ok = _run(qids, td, "healthy")
+        assert ok.returncode == 0, ok.stderr[-1500:]
+        # Partial coverage is stated in words a reader cannot mistake for a complete run.
+        assert "query coverage: 2/48" in ok.stdout, ok.stdout[:800]
+        assert "PARTIAL" in ok.stdout and "complete run" in ok.stdout, ok.stdout[:800]
+
+        bad = _run(qids + ["q_deadbeefdeadbeef"], td, "foreign")
+        assert bad.returncode != 0, "a foreign query_id was scored instead of refused"
+        assert "not the same population" in (bad.stdout + bad.stderr), bad.stdout[-800:]

@@ -268,6 +268,29 @@ def op_score(a) -> int:
     rec = json.load(open(rec_path)) if os.path.exists(rec_path) else {}
     print(f"attempts: {len(atts)}  run record: {'present' if rec else 'MISSING'}")
 
+    # QUERY COVERAGE, stated rather than assumed. A query with no attempts does not error: it
+    # becomes an empty row and Hit@k is computed over the full denominator, which is correct for
+    # a complete run and indistinguishable from one for a PARTIAL one. A stream scored halfway
+    # through generation therefore reports a real-looking Hit@50 over 48 problems while only
+    # covering some of them -- the same shape as a join that silently matched a subset.
+    #
+    # An attempt naming a query the manifest does not have is a different and worse case: the
+    # populations are not the same experiment, so it refuses rather than reporting coverage.
+    _att_q = {a.get("query_id") for a in atts}
+    _man_q = set(man_src.get("queries") or {})
+    _unknown = sorted(_att_q - _man_q)
+    if _unknown:
+        raise SystemExit(
+            "REFUSED: %d attempt query_id(s) are absent from the query manifest, so these are "
+            "not the same population: %s" % (len(_unknown), _unknown[:5]))
+    _covered = len(_att_q & _man_q)
+    print("query coverage: %d/%d queries have attempts%s"
+          % (_covered, len(_man_q),
+             "" if _covered == len(_man_q) else
+             "  <-- PARTIAL: %d queries have none, and their empty rows are counted in the "
+             "denominator. Do not report this as a complete run."
+             % (len(_man_q) - _covered)))
+
     # ---- re-derive the parse, on purpose and on the record -------------------------------
     #
     # The GENERATION is the evidence and is immutable; the PARSE is a derived view of it. This
