@@ -760,3 +760,61 @@ def test_op_infer_resolves_the_per_task_budget_rather_than_the_raw_profile():
     assert 'base_decoding = _inf.resolve_decoding' in src
     # And the chain must give the planner its own, larger budget.
     assert "_inf.METHODS['M3-R']" in src
+
+
+def test_a_product_less_m2_completion_is_rejected_on_both_paths():
+    """THE QUESTION BEHIND `truncated_but_parsed`.
+
+    An M2 completion cut after the strategy and before the product is perfectly well
+    formed and is missing the only field the comparison is about. If a parser accepts it,
+    then 'truncated but parsed' is not evidence the completion survived, and a truncation
+    at the cap would enter scoring as a plausible row that silently dropped part of its
+    job. Asserted on BOTH parsers, with the complete completion as a negative control so
+    the test is shown to be able to tell them apart."""
+    from covalentformer_model import inference as inf
+    from covalentformer_model.decode import parse_completion, POLICY_STRICT
+    from covalentformer_model.trainer import parse_fields
+
+    expected = inf.METHODS['M2'].expected_fields
+    assert expected == ('hypothesis', 'strategy', 'product')
+    full = ('<hypothesis>H</hypothesis><strategy>S</strategy>'
+            '<product>CCOc1ccccc1</product>')
+    cut = '<hypothesis>H</hypothesis><strategy>S</strategy>'
+    mid = '<hypothesis>H</hypothesis><strategy>S</strategy><product>CCOc1cc'
+
+    # --- the SCORED path rejects, and returns no fields at all ---
+    ok = parse_completion(full, expected, policy=POLICY_STRICT)
+    assert ok.ok and ok.fields['product'] == 'CCOc1ccccc1'
+    for text, reason in ((cut, 'missing_tag:product'), (mid, 'unclosed_tag:product')):
+        bad = parse_completion(text, expected, policy=POLICY_STRICT)
+        assert not bad.ok, text
+        assert bad.reason == reason, bad.reason
+        # Not even the hypothesis and strategy it DID produce come back, so a partial
+        # record cannot be assembled downstream from a rejected completion.
+        assert bad.fields == {}, bad.fields
+
+    # --- the GATE path rejects too, once told what the task requires ---
+    assert parse_fields(full, expected)['ok'] is True
+    for text in (cut, mid):
+        p = parse_fields(text, expected)
+        assert p['ok'] is False, text
+        assert any('product' in m for m in p['malformed']), p['malformed']
+    # And absence is NOT a failure for a task that does not ask for the field: M1's
+    # completion is a product alone, so a missing hypothesis is correct there.
+    m1 = parse_fields('<product>CCO</product>', ('product',))
+    assert m1['ok'] is True and m1['hypothesis'] is None
+
+
+def test_contract_failure_is_reported_separately_from_parse_rate():
+    """"It parsed" must not stand in for "it answered"."""
+    from covalentformer_model.trainer import product_recovery
+
+    gens = [{'pair_uid': 'a', 'raw': '<hypothesis>H</hypothesis><strategy>S</strategy>'
+                                     '<product>CCO</product>'},
+            {'pair_uid': 'b', 'raw': '<hypothesis>H</hypothesis><strategy>S</strategy>'}]
+    r = product_recovery(gens, [['CCO'], ['CCO']],
+                         ('hypothesis', 'strategy', 'product'))
+    assert r['exact_recovery'] == 0.5
+    assert r['parse_rate'] == 0.5
+    assert r['contract_failure_rate'] == 0.5
+    assert r['expected_fields'] == ['hypothesis', 'strategy', 'product']

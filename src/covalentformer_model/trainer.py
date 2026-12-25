@@ -324,9 +324,25 @@ def generate_greedy(model, tok, recs: Sequence[Record], task: str, pocket_mode: 
     return out
 
 
-def parse_fields(raw: str) -> dict:
+def parse_fields(raw: str, expected: Optional[Sequence[str]] = None) -> dict:
     """Strict parse of the completion contract. A malformed output is a FAILED ATTEMPT,
-    reported as such -- there is no fallback to a direct model and no repair pass."""
+    reported as such -- there is no fallback to a direct model and no repair pass.
+
+    ``expected`` is the TASK's completion fields. Without it this function can only judge
+    well-formedness of whatever tags appeared, which is not the same question: an M2
+    completion truncated after the strategy and before the product is perfectly well
+    formed and is missing the only field the comparison is about. Absence is correct for
+    M1 (which has no hypothesis) and a failure for M2, and nothing in the raw text says
+    which. So a caller that knows the task passes it, and a required field that is absent
+    is recorded in ``malformed`` rather than returned as a clean partial record.
+
+    The scored path does not rely on this: ``decode.parse_completion`` is given
+    ``expected_fields`` and already returns ``ok=False, reason='missing_tag:product'``
+    with an EMPTY field dict for that completion, so a product-less M2 cannot reach
+    scoring as a parsed row. This closes the same hole on the gate path, where the
+    partial record was previously returned with ``malformed: []`` -- which would have made
+    a truncated M2 look clean in the gate's parse rate.
+    """
     import re
     out = {'hypothesis': None, 'strategy': None, 'product': None, 'malformed': []}
     for name in ('hypothesis', 'strategy', 'product'):
@@ -335,24 +351,31 @@ def parse_fields(raw: str) -> dict:
             out[name] = m.group(1).strip()
         elif '<%s>' % name in raw:
             out['malformed'].append('%s: opening tag with no close' % name)
+    for name in (expected or ()):
+        if name in out and out[name] is None and not any(
+                mm.startswith('%s:' % name) for mm in out['malformed']):
+            out['malformed'].append('%s: required by the task and absent' % name)
+    out['ok'] = not out['malformed']
     return out
 
 
-def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]]) -> dict:
+def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]],
+                     expected: Optional[Sequence[str]] = None) -> dict:
     """Greedy exact product recovery against a MULTI-REFERENCE set per query.
 
     A single arbitrary reference is never treated as the sole correct answer: a hit is
     an exact canonical match to ANY supported reference for that prompt.
     """
-    n_hit = n_parse = n_valid = 0
+    n_hit = n_parse = n_valid = n_contract_fail = 0
     rows = []
     for g, ref in zip(gens, refs):
-        p = parse_fields(g['raw'])
+        p = parse_fields(g['raw'], expected)
         got = p['product']
         can = canonical_product(got) if got else None
         ref_can = [canonical_product(r) for r in ref]
         hit = bool(can is not None and can in ref_can)
         parsed = got is not None
+        n_contract_fail += bool(p['malformed'])
         valid = False
         if got:
             try:
@@ -370,15 +393,21 @@ def product_recovery(gens: Sequence[dict], refs: Sequence[Sequence[str]]) -> dic
                      'raw': g['raw']})
     n = max(1, len(gens))
     return {'n': len(gens), 'parse_rate': n_parse / n, 'valid_rate': n_valid / n,
-            'exact_recovery': n_hit / n, 'rows': rows}
+            'exact_recovery': n_hit / n,
+            # A completion can be well formed and still break the task's contract -- an
+            # M2 output truncated after the strategy has no product at all. Reported
+            # separately from parse_rate so "it parsed" cannot stand in for "it answered".
+            'contract_failure_rate': n_contract_fail / n,
+            'expected_fields': list(expected or ()), 'rows': rows}
 
 
-def plan_quality(gens: Sequence[dict]) -> dict:
+def plan_quality(gens: Sequence[dict],
+                 expected: Optional[Sequence[str]] = None) -> dict:
     """For M3-R: plan tokens and parseability, NOT exact free-text wording."""
     rows = []
     n_both = n_h = n_s = 0
     for g in gens:
-        p = parse_fields(g['raw'])
+        p = parse_fields(g['raw'], expected)
         h, s = p['hypothesis'], p['strategy']
         n_h += h is not None
         n_s += s is not None

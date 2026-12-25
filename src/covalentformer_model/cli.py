@@ -312,7 +312,8 @@ def op_overfit(a):
 
     gen0 = generate_greedy(model, tok, recs, task, a.pocket_mode,
                            max_new_tokens=a.max_new_tokens, eos_ids=eos)
-    step0 = (product_recovery(gen0, refs) if refs else plan_quality(gen0))
+    exp = TASK_SPECS[task][1]
+    step0 = (product_recovery(gen0, refs, exp) if refs else plan_quality(gen0, exp))
     print('[overfit] step 0: %s' % {k: v for k, v in step0.items() if k != 'rows'},
           flush=True)
 
@@ -324,7 +325,7 @@ def op_overfit(a):
 
     gen1 = generate_greedy(model, tok, recs, task, a.pocket_mode,
                            max_new_tokens=a.max_new_tokens, eos_ids=eos)
-    final = (product_recovery(gen1, refs) if refs else plan_quality(gen1))
+    final = (product_recovery(gen1, refs, exp) if refs else plan_quality(gen1, exp))
     print('[overfit] final: %s' % {k: v for k, v in final.items() if k != 'rows'},
           flush=True)
 
@@ -601,7 +602,7 @@ def op_onetomany(a):
         per_q = []
         for i, k in enumerate(keys):
             chunk = samples[i * a.k:(i + 1) * a.k]
-            prods = [canonical_product(parse_fields(g['raw'])['product'])
+            prods = [canonical_product(parse_fields(g['raw'], TASK_SPECS[task][1])['product'])
                      for g in chunk]
             prods = [p for p in prods if p]
             uniq = sorted(set(prods))
@@ -636,7 +637,7 @@ def op_onetomany(a):
             'train_history': res['history'],
             'sampler_exposures': (s.realized_exposures() if s else None),
             'n_distinct_rotation_buckets': (len(s.realized_exposures()) if s else None),
-            'greedy': product_recovery(greedy, refs),
+            'greedy': product_recovery(greedy, refs, TASK_SPECS[task][1]),
             'per_query_sampled': per_q,
             'repeated_label_imbalance': {
                 'n_groups': len(imbalanced),

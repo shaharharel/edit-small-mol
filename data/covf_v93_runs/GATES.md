@@ -316,3 +316,35 @@ proceeds on the first two.
 A truncation that still **parsed** is counted but does not trigger: the completion
 survived, so our budget did not cost us the attempt. Tested in both directions, plus an
 assertion that every method on a task shares that task's budget so the list cannot drift.
+
+---
+
+## Does the M2 parser reject a product-less completion? Measured: yes on the scored path, no on the gate path (2026-12-25)
+
+The lead's question behind `truncated_but_parsed`. Measured rather than argued, with the
+complete completion as a negative control so the test is shown able to tell them apart.
+
+| Completion | `decode.parse_completion` (SCORED) | `trainer.parse_fields` (GATE, before fix) |
+|---|---|---|
+| `<hypothesis>H</hypothesis><strategy>S</strategy><product>CCOc1ccccc1</product>` | `ok=True`, product returned | product returned, `malformed: []` |
+| `<hypothesis>H</hypothesis><strategy>S</strategy>` (cut before product) | **`ok=False`, `reason='missing_tag:product'`, `fields={}`** | **`product: None`, `malformed: []`** ← the hole |
+| `…<product>CCOc1cc` (cut mid-product) | **`ok=False`, `reason='unclosed_tag:product'`, `fields={}`** | `malformed: ['product: opening tag with no close']` |
+
+**So the inference holds on the scored path and I'll adopt it as the rule.** A product-less
+M2 cannot reach scoring as a parsed row: strict policy rejects it *and* returns an **empty**
+field dict, so not even the hypothesis and strategy it did produce come back — a partial
+record cannot be assembled downstream from a rejected completion. `truncated_but_parsed`
+there really does mean the completion survived.
+
+**But the lead's worry was correct about the gate path, which I own.** `trainer.parse_fields`
+returned the truncated M2 as a clean partial record with `malformed: []`. No scored number
+was at risk — `product_recovery` scores `product=None` as a miss — but the gate's
+`parse_rate` would have shown a truncated M2 as *parsed*, which is the same "plausible row
+from a step that silently dropped part of its job" one level down.
+
+Fixed: `parse_fields(raw, expected)` takes the **task's** completion fields, because absence
+is correct for M1 (no hypothesis) and a failure for M2, and nothing in the raw text says
+which. A required field that is absent now lands in `malformed`, and `ok` is set.
+`product_recovery` and `plan_quality` take `expected` and report
+**`contract_failure_rate` separately from `parse_rate`**, so "it parsed" cannot stand in for
+"it answered". Every gate call site passes `TASK_SPECS[task][1]`.
