@@ -2122,3 +2122,39 @@ The 3 are files under `data/` that are untracked, and the declaration-keyed cons
 declines to excuse them**: a bare checkout carries no `PROVENANCE.json`, so state 3b fires and they
 FAIL rather than skip. A skip has to be earned by an archive that declares the exclusion. **That is
 the construction behaving as specified, measured in the one place that could show it.**
+
+## 2026-12-25 — the rename differential, and the interface form of the comparison rule
+
+**The migrated tree reproduces the pre-migration tree to the bit through a GPU training path.**
+
+```
+PASS  n_steps_compared  final_greedy_identical  greedy_at_reload_identical
+next_sample_ids_identical  per_step_sample_ids_identical  next_step_loss
+per_step_loss_abs_diff      logit deltas (0.0, 0.0, True) both sides      ALL MATCH
+```
+
+This was the one thing the migration's own gates could not reach: **prompt hashes, sampler sequence
+and attempt accounting are all rendering-side.** The resume gate drives optimizer, checkpoint write,
+fresh-process reload and logit comparison. Run in a separate directory so the pre-migration tree
+survives as the control rather than being destroyed by the thing testing against it.
+
+### The rule the training owner generalised, recorded as theirs
+
+They had written, that morning: *when an artifact states a quantity, the only safe comparison is the
+one computed by whoever stated it.* **They scoped it to numbers. It applies to interfaces
+identically**, and three of today's lost rounds are the interface form:
+
+| guessed | the authority that existed |
+|---|---|
+| my stamp key | the stamping code |
+| the panel's `n_queries` | the panel's own header |
+| `--control` as a resume flag | `run_01_gates.sh`, **which had just run successfully** |
+
+The third is the sharpest: **the authority was not merely published, it was the very thing that had
+produced the artifact they were trying to reproduce.** Guessing a plausible name while holding the
+file that contains the real one is the same error as recomputing a quantity someone has already
+stated — and the numeric form of the rule, written down hours earlier, did not generalise on its own.
+
+My own four invocation errors today are the same family seen from the other side: `python -I`,
+`\s` and `\b` in POSIX ERE, and `--evidence` one level too high. **Every one returned a plausible
+number instead of an error**, and in three of the four I nearly reported it.
