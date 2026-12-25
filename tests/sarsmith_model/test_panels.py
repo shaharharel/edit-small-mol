@@ -1407,3 +1407,95 @@ def test_e1dev_inputs_carry_no_paper_id_and_the_join_still_closes():
     qids = {q['join_keys']['query_id'] for q in inp}
     assert qids == set(sc), 'the join does not close on query_id'
     assert len({d.get('paper_id') for d in sc.values()}) == 46
+
+
+# --------------------------------------------------------------------------- #
+# Preflight panel evidence (REPORTING.md bullet 2)
+# --------------------------------------------------------------------------- #
+
+def test_the_exclusion_ledger_chain_closes():
+    """A ledger whose steps do not sum to the final count has lost something silently."""
+    from sarsmith_model.data import preflight as pf
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    led = ev['exclusion_ledger']
+    assert led['chain_closes'] is True
+    steps = led['steps']
+    for s in steps:
+        assert 'denominator' in s and 'remaining' in s, s
+        assert s['remaining'] == s['denominator'] - s.get('removed', 0), s
+    assert steps[-1]['remaining'] == led['final_rows']
+    assert led['final_rows'] == ev['population_after_exclusions']['rows']
+
+
+def test_every_rate_has_its_denominator_or_says_why_not():
+    """A rate whose denominator is zero is None, never 0.0 -- across the whole artifact."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+
+    def walk(node, path=''):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k.endswith('_rate') and v is None:
+                    assert ('rate_is_none_because' in node
+                            or node.get('status') == 'unobserved'), (
+                        '%s/%s is None with no reason given' % (path, k))
+                walk(v, '%s/%s' % (path, k))
+        elif isinstance(node, list):
+            for i, v in enumerate(node):
+                walk(v, '%s[%d]' % (path, i))
+    walk(ev)
+
+
+def test_an_unmeasured_section_is_never_reported_as_a_clean_result():
+    """`unobserved` must not render as a pass. The two readings this package separates."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    for name, sec in ev.items():
+        if not isinstance(sec, dict):
+            continue
+        if sec.get('status') == 'unobserved':
+            v = (sec.get('verdict') or '') + (sec.get('explicitly_not') or '')
+            assert 'PASS' not in v.upper() or 'NOT EXAMINABLE' in v.upper(), name
+
+
+def test_the_monitor_split_is_labelled_supplied_not_measured():
+    """Reporting a supplied number as a measured one is the defect this package rules out."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    m = ev['monitor_split']
+    assert m['status'].startswith('supplied')
+    assert m['arithmetic_closes'] is True
+    assert 'not reproduced here' in m['what_was_verified']
+    assert m['what_was_not_verified']
+
+
+def test_leakage_axes_carry_denominators_and_prose_is_not_an_axis():
+    """An overlap of 0 over a denominator of 0 is an absent measurement, not a clean split.
+
+    And a '_note' key is prose: treating it as an axis once made a documentation string
+    report as a leakage VIOLATION -- a false alarm aimed at the one place nobody rechecks.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    lk = ev['cross_split_leakage']
+    assert not any(k.startswith('_') for k in lk['axes']), sorted(lk['axes'])
+    for name, ax in lk['axes'].items():
+        assert ax['denominator'], '%s has no denominator' % name
+        if ax['status'] == 'zero':
+            assert ax['overlapping'] == 0
+    assert lk['verdict'].startswith('PASS')
+    assert not lk['violations']
+
+
+def test_token_budgets_are_mapped_for_every_reported_task():
+    """An unmapped budget reported None as `n_over_budget`, which reads as 'fine'.
+
+    M3-R and M3-M were unmapped at first, so a column of numbers said None where it meant
+    NOT CHECKED -- the absence collapse this package exists to prevent, committed by the
+    module that defines the contract.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    t = ev['token_lengths']
+    if t.get('status') != 'measured':
+        pytest.skip('no tokenizer in this environment')
+    for task, d in t['per_task'].items():
+        assert d['budget'] is not None, '%s has no contracted budget' % task
+        assert d['n_over_budget'] is not None, task
+    assert t['distinct_rows_over_budget'] <= t['total_over_budget']
+    assert t['why_the_row_count_differs_from_the_overflow_count']

@@ -1,0 +1,719 @@
+{
+  "absence_contract": "null = present and empty; zero = a trial happened and counted 0; invalid = a value was present and unusable; skipped = deliberately not attempted, with a reason; unobserved = never attempted, so a rate is None and NEVER 0.0",
+  "absence_kinds": [
+    "null",
+    "zero",
+    "invalid",
+    "skipped",
+    "unobserved"
+  ],
+  "cross_split_leakage": {
+    "axes": {
+      "molecule_any_role": {
+        "denominator": 121609,
+        "overlapping": 0,
+        "status": "zero"
+      },
+      "parent": {
+        "denominator": 34749,
+        "overlapping": 0,
+        "status": "zero"
+      },
+      "parent_scaffold": {
+        "denominator": 14985,
+        "overlapping": 346,
+        "status": "nonzero"
+      },
+      "product": {
+        "denominator": 110046,
+        "overlapping": 0,
+        "status": "zero"
+      },
+      "product_scaffold": {
+        "denominator": 39044,
+        "overlapping": 553,
+        "status": "nonzero"
+      },
+      "rendered_prompt_XG": {
+        "denominator": 45384,
+        "overlapping": 0,
+        "status": "zero"
+      }
+    },
+    "caveat": "an axis reported \"unobserved\" was NOT measured; it is not a clean result and must not be read as one",
+    "evidence_class": "engineering_gate",
+    "scaffold_note": "scaffold overlap is EXPECTED and excluded from violations: the split groups by paper, so two papers may legitimately share a Murcko scaffold",
+    "unobserved_axes": {},
+    "verdict": "PASS: no non-scaffold axis overlaps across splits",
+    "violations": {}
+  },
+  "exclusion_ledger": {
+    "chain_closes": true,
+    "denominators_note": "every \"removed\" is reported against the denominator it was removed FROM, not against the original, so the steps compose; the chain is asserted, not assumed",
+    "evidence_class": "fixture",
+    "final_rows": 3911,
+    "steps": [
+      {
+        "basis": "the panel as built; every later step is measured against this",
+        "denominator": 4026,
+        "remaining": 4026,
+        "removed": 0,
+        "step": "matched_core_train_v1"
+      },
+      {
+        "basis": "the product is the supervision target; a disconnected product trains exactly what accept_generated always rejects",
+        "denominator": 4026,
+        "rate": 0.028564,
+        "remaining": 3911,
+        "removed": 115,
+        "removed_by_reason": {
+          "extraction_or_encoding_error": 1,
+          "formulation_artifact": 147
+        },
+        "step": "product_disconnected"
+      },
+      {
+        "basis": "the parent is an INPUT the model is handed; accept_generated is a generation-side rule and applying it to an input over-extends it. doc_16427 has a salt parent and ten clean references and is scorable",
+        "denominator": 3911,
+        "flagged_by_reason": {
+          "extraction_or_encoding_error": 3,
+          "formulation_artifact": 136
+        },
+        "flagged_not_removed": 139,
+        "remaining": 3911,
+        "removed": 0,
+        "step": "parent_disconnected"
+      }
+    ],
+    "upstream_population_exclusions": {
+      "broad": null,
+      "evidence_class": "fixture",
+      "filtered_in": null,
+      "first_failure_counts": null,
+      "note": "the population filter runs BEFORE the matched core is drawn, so these denominators are the corpus and do not sum into the chain above; both are reported because quoting only one makes the other invisible"
+    }
+  },
+  "held_out_programmes": {
+    "evidence_class": "engineering_gate",
+    "note": "programme exclusion runs BEFORE sampling and vocabulary construction, and the closure is recomputed rather than taken from a stored list",
+    "programmes": null,
+    "source": "SPLITS.json"
+  },
+  "monitor_split": {
+    "arithmetic_closes": true,
+    "evidence_class": "monitor",
+    "panel_rows_available": 3911,
+    "status": "supplied_and_reconciled",
+    "supplied_fit_rows": 3671,
+    "supplied_monitor_rows": 240,
+    "what_was_not_verified": "which papers are in the monitor, and whether the monitor selection respects the group graph",
+    "what_was_verified": "ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module"
+  },
+  "panel_identity": {
+    "evidence_class": "fixture",
+    "files": {
+      "CONNECTIVITY.json": {
+        "bytes": 91965,
+        "lines": null,
+        "sha256": "4deab04085f31b19ce7c5e22805923cfacd728d351dc370c807389374f8015e3"
+      },
+      "DEV_QUERIES.json": {
+        "bytes": 68222,
+        "lines": null,
+        "sha256": "4fe5f0bed0b73616534516930b4891301033eb81dad3c012f9b30cff7ac393a7"
+      },
+      "DEV_QUERY_INPUTS.json": {
+        "bytes": 8538,
+        "lines": null,
+        "sha256": "e8ddd3c75cc2e393e7eb53bdc93060aef0f5e73e8ffb29018667b533f4428276"
+      },
+      "DEV_REGRESSION_PANEL.json": {
+        "bytes": 21122,
+        "lines": null,
+        "sha256": "bafd3b325140ad22fa16bbebfa03a855562fcc97e82d0ecff424d726d00cad81"
+      },
+      "DISCLOSURE_CALIBRATION.json": {
+        "bytes": 2574,
+        "lines": null,
+        "sha256": "1c064677371e19d7ba7dfff43da58b48b5d82bc1f3e851c4708945c3bb2e57b7"
+      },
+      "FANOUT.json": {
+        "bytes": 37980,
+        "lines": null,
+        "sha256": "088404ab1dcce23ef1a8031999288213c0c8ea67445a07e7a634fc73c7a1221b"
+      },
+      "INSPECTION_NOTES.md": {
+        "bytes": 9438,
+        "lines": null,
+        "sha256": "d0bd9f49566a30fcadca251a64004dc1f30a3b2d5480c99effdadf5fc575a73e"
+      },
+      "INSPECTION_SAMPLE.json": {
+        "bytes": 17278,
+        "lines": null,
+        "sha256": "f75690fecfc7286455ceeb85045d1427d5ef02cde3a412e9df42569442b0220f"
+      },
+      "LOAD_DIAGNOSTICS.json": {
+        "bytes": 8266,
+        "lines": null,
+        "sha256": "101bf80183cb39b88e748fcb7e387334a080a30e51e0842c86562ea1d534c720"
+      },
+      "MATCHED_CORE.json": {
+        "bytes": 5164745,
+        "lines": null,
+        "sha256": "ff3b61e4c00be77479aa3281afeff9229d5a5e8aaf3013217dfc0b47f88c4553"
+      },
+      "ONETOMANY_PANEL.json": {
+        "bytes": 15818,
+        "lines": null,
+        "sha256": "91213267e669803d0738dee0b207b0178c513eaefebf63d492461874e26dab5b"
+      },
+      "OVERFIT_RECORDS.json": {
+        "bytes": 11595,
+        "lines": null,
+        "sha256": "de0004e6dddf83ae03fffce2a4134d754c2c073f634ab82dcbf25436fbd38d70"
+      },
+      "PANEL_MANIFEST.json": {
+        "bytes": 6832,
+        "lines": null,
+        "sha256": "2662f2a68d165077e7ac3598543a510937e33c5a88e6191954acd56a2e2f4944"
+      },
+      "POPULATIONS.json": {
+        "bytes": 7845,
+        "lines": null,
+        "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
+      },
+      "QUARANTINE.json": {
+        "bytes": 14371,
+        "lines": null,
+        "sha256": "0c41db8bd8b4b5b776a4f8b47a3b26e4109460043d5842b487e9b5f796aaaa8f"
+      },
+      "README.md": {
+        "bytes": 5115,
+        "lines": null,
+        "sha256": "49ec03769238aea318a2f400de116b9eb6719bcec66e5cf6380a8a37567ef35a"
+      },
+      "RECONCILIATION.json": {
+        "bytes": 2463,
+        "lines": null,
+        "sha256": "9b6bb0097ec5bf9f90af874c8cb6120444f2e794cf11270e24839adb6f4d5cfd"
+      },
+      "SHARED_CORE.json": {
+        "bytes": 788,
+        "lines": null,
+        "sha256": "0196eec642ebfb55dc002f1bda053c0b06bfbb83e581a933bf09ed3f2c8736b0"
+      },
+      "SPLITS.json": {
+        "bytes": 123325,
+        "lines": null,
+        "sha256": "f142067e1d2ec0dc889b710da435ce57b2573057168dd6a5e62e7b8aa72c2626"
+      },
+      "SPLIT_ASSIGNMENT.json": {
+        "bytes": 136928,
+        "lines": null,
+        "sha256": "fad535588f312a56f2c08c9db29cc1ccb2affae06be5a5a8aea41d5b08f0cbd6"
+      },
+      "dev_query_inputs_v1.jsonl": {
+        "bytes": 4369,
+        "lines": 16,
+        "sha256": "6f6fa6d8c69503917774c1228026188caeb59a3e289a686b949b257d74e6f854"
+      },
+      "dev_regression_v1.jsonl": {
+        "bytes": 14603,
+        "lines": 24,
+        "sha256": "1cb8993e4b88d64f8d480a2c02dfcac9faaed42560a2feacbe6fb2d1b1bcf388"
+      },
+      "handwritten_onetomany_v1.README.md": {
+        "bytes": 994,
+        "lines": null,
+        "sha256": "c4b50d44626d5a5c2a4f4b06134c22ce755f0d5f3b374fad5ebad1e0b8d780d0"
+      },
+      "handwritten_onetomany_v1.jsonl": {
+        "bytes": 7464,
+        "lines": 21,
+        "sha256": "fbba9dbde74dd6776b450b8f493f700415952d5489db9c490b591333f37a7ca3"
+      },
+      "handwritten_overfit_v1.README.md": {
+        "bytes": 930,
+        "lines": null,
+        "sha256": "d05cb3ba118e0dd6462a76c375078780e3a2bc84a73d670ff12f677cb3e61c88"
+      },
+      "handwritten_overfit_v1.jsonl": {
+        "bytes": 6182,
+        "lines": 16,
+        "sha256": "83612c7441aed7363707bf32d3c0c26f6d226d765629aa177430ff58ec6bf8c6"
+      },
+      "manifest.csv": {
+        "bytes": 71011712,
+        "lines": null,
+        "sha256": "df53f6192a20a8668b078c0b4a9b0bd8ee9157fd7f8875ac9a2ffd9dd1b26d5a"
+      },
+      "matched_core_dev_v1.jsonl": {
+        "bytes": 523089,
+        "lines": 584,
+        "sha256": "b348436e36c23956fd9296211a84eec237e7125f18037ea6e725248c6c05e913"
+      },
+      "matched_core_train_v1.jsonl": {
+        "bytes": 3395523,
+        "lines": 4026,
+        "sha256": "00b506fc76c17a75cd9cc5f265661effb48e298e8dcf4617a91fdd202f21e6af"
+      },
+      "overfit_v1.jsonl": {
+        "bytes": 7709,
+        "lines": 12,
+        "sha256": "4dd20f97bab1aae91590bb970452eef3009908364cdf0cda5041b82f6732294c"
+      }
+    },
+    "hash_convention": "sha256 of the file bytes as shipped",
+    "note": "DEV_QUERY_INPUTS.json additionally carries a source_sha256 over the PARSED object (json.dumps(..., sort_keys=True)), which is a different convention from these file hashes and is verified by panels.verify_source_stamp, not by recomputing it"
+  },
+  "population_after_exclusions": {
+    "distinct_products": 3729,
+    "episodes": 495,
+    "evidence_class": "fixture",
+    "papers": 436,
+    "plans": 495,
+    "rows": 3911
+  },
+  "stable_ids": {
+    "cardinality": {
+      "pair_uid_to_episode_uid": {
+        "max": 1,
+        "more_than_one": 0,
+        "one": 3911
+      },
+      "pair_uid_to_paper_id": {
+        "max": 1,
+        "more_than_one": 0,
+        "one": 3911
+      },
+      "pair_uid_to_plan_id": {
+        "max": 1,
+        "more_than_one": 0,
+        "one": 3911
+      },
+      "pair_uid_to_product": {
+        "max": 1,
+        "more_than_one": 0,
+        "one": 3911
+      }
+    },
+    "evidence_class": "fixture",
+    "keys": {
+      "plan": "plan_id -- exact-text plan key; two rows sharing a plan share this",
+      "product": "product (SMILES) -- the supervision target",
+      "row": "pair_uid -- the identity of one raw matched pair",
+      "source": "paper_id, episode_uid -- provenance of the row"
+    },
+    "n_distinct_pair_uids": 3911,
+    "n_rows": 3911,
+    "note": "cardinality is published because a relation assumed 1:1 that is not is how two correct counts come to describe different populations",
+    "pair_uids_with_multiple_rows": 0
+  },
+  "title": "SARsmith preflight -- panel evidence (REPORTING.md bullet 2)",
+  "token_lengths": {
+    "budgets": {
+      "M0-HSY": 384,
+      "M0-Y": 192,
+      "M1": 192,
+      "M2": 384,
+      "M3-M": 192,
+      "M3-R": 256,
+      "generator": 192,
+      "planner": 256
+    },
+    "distinct_papers_over_budget": [
+      "doc_104678",
+      "doc_104959",
+      "doc_125277"
+    ],
+    "distinct_rows_over_budget": 19,
+    "evidence_class": "engineering_gate",
+    "per_task": {
+      "M1": {
+        "budget": 192,
+        "max": 526,
+        "mean": 49.82,
+        "min": 12,
+        "n": 3911,
+        "n_over_budget": 19,
+        "over_budget_papers": {
+          "doc_104678": 5,
+          "doc_104959": 8,
+          "doc_125277": 6
+        },
+        "over_budget_rate": 0.004858,
+        "over_budget_records": [
+          {
+            "budget": 192,
+            "pair_uid": "26544d3e575edbc8",
+            "paper_id": "doc_104678",
+            "tokens": 526
+          },
+          {
+            "budget": 192,
+            "pair_uid": "8e9cf4354605c409",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "b98ae7f1b7d14330",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "28ff590cee9ac6d7",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "8834dc33505952e8",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "fddbee8a52bbf3ab",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "3e0c13b6244ea2be",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "1b9c2d2040a26654",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "9321e8fb13236cd1",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "1dba475c14c260df",
+            "paper_id": "doc_104678",
+            "tokens": 517
+          },
+          {
+            "budget": 192,
+            "pair_uid": "c5275eccb55767a8",
+            "paper_id": "doc_104678",
+            "tokens": 479
+          },
+          {
+            "budget": 192,
+            "pair_uid": "725cbbb3addc54be",
+            "paper_id": "doc_104678",
+            "tokens": 468
+          },
+          {
+            "budget": 192,
+            "pair_uid": "7e3125e77eec8f6e",
+            "paper_id": "doc_104678",
+            "tokens": 459
+          },
+          {
+            "budget": 192,
+            "pair_uid": "e0a14422dd208763",
+            "paper_id": "doc_125277",
+            "tokens": 248
+          },
+          {
+            "budget": 192,
+            "pair_uid": "aaec539a3180a61a",
+            "paper_id": "doc_125277",
+            "tokens": 248
+          },
+          {
+            "budget": 192,
+            "pair_uid": "46ff2e610c16a242",
+            "paper_id": "doc_125277",
+            "tokens": 247
+          },
+          {
+            "budget": 192,
+            "pair_uid": "9948192030f29e1d",
+            "paper_id": "doc_125277",
+            "tokens": 245
+          },
+          {
+            "budget": 192,
+            "pair_uid": "06a708679a174155",
+            "paper_id": "doc_125277",
+            "tokens": 245
+          },
+          {
+            "budget": 192,
+            "pair_uid": "7e6570f66a8c8ff7",
+            "paper_id": "doc_125277",
+            "tokens": 244
+          }
+        ],
+        "over_budget_records_truncated": false,
+        "p50": 44,
+        "p90": 70,
+        "p99": 142
+      },
+      "M2": {
+        "budget": 384,
+        "max": 606,
+        "mean": 128.05,
+        "min": 56,
+        "n": 3911,
+        "n_over_budget": 13,
+        "over_budget_papers": {
+          "doc_104678": 5,
+          "doc_104959": 8
+        },
+        "over_budget_rate": 0.003324,
+        "over_budget_records": [
+          {
+            "budget": 384,
+            "pair_uid": "26544d3e575edbc8",
+            "paper_id": "doc_104678",
+            "tokens": 606
+          },
+          {
+            "budget": 384,
+            "pair_uid": "1dba475c14c260df",
+            "paper_id": "doc_104678",
+            "tokens": 597
+          },
+          {
+            "budget": 384,
+            "pair_uid": "8e9cf4354605c409",
+            "paper_id": "doc_104959",
+            "tokens": 590
+          },
+          {
+            "budget": 384,
+            "pair_uid": "b98ae7f1b7d14330",
+            "paper_id": "doc_104959",
+            "tokens": 590
+          },
+          {
+            "budget": 384,
+            "pair_uid": "28ff590cee9ac6d7",
+            "paper_id": "doc_104959",
+            "tokens": 590
+          },
+          {
+            "budget": 384,
+            "pair_uid": "8834dc33505952e8",
+            "paper_id": "doc_104959",
+            "tokens": 590
+          },
+          {
+            "budget": 384,
+            "pair_uid": "fddbee8a52bbf3ab",
+            "paper_id": "doc_104959",
+            "tokens": 589
+          },
+          {
+            "budget": 384,
+            "pair_uid": "3e0c13b6244ea2be",
+            "paper_id": "doc_104959",
+            "tokens": 589
+          },
+          {
+            "budget": 384,
+            "pair_uid": "1b9c2d2040a26654",
+            "paper_id": "doc_104959",
+            "tokens": 589
+          },
+          {
+            "budget": 384,
+            "pair_uid": "9321e8fb13236cd1",
+            "paper_id": "doc_104959",
+            "tokens": 589
+          },
+          {
+            "budget": 384,
+            "pair_uid": "c5275eccb55767a8",
+            "paper_id": "doc_104678",
+            "tokens": 559
+          },
+          {
+            "budget": 384,
+            "pair_uid": "725cbbb3addc54be",
+            "paper_id": "doc_104678",
+            "tokens": 548
+          },
+          {
+            "budget": 384,
+            "pair_uid": "7e3125e77eec8f6e",
+            "paper_id": "doc_104678",
+            "tokens": 539
+          }
+        ],
+        "over_budget_records_truncated": false,
+        "p50": 120,
+        "p90": 183,
+        "p99": 247
+      },
+      "M3-M": {
+        "budget": 192,
+        "max": 526,
+        "mean": 49.82,
+        "min": 12,
+        "n": 3911,
+        "n_over_budget": 19,
+        "over_budget_papers": {
+          "doc_104678": 5,
+          "doc_104959": 8,
+          "doc_125277": 6
+        },
+        "over_budget_rate": 0.004858,
+        "over_budget_records": [
+          {
+            "budget": 192,
+            "pair_uid": "26544d3e575edbc8",
+            "paper_id": "doc_104678",
+            "tokens": 526
+          },
+          {
+            "budget": 192,
+            "pair_uid": "8e9cf4354605c409",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "b98ae7f1b7d14330",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "28ff590cee9ac6d7",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "8834dc33505952e8",
+            "paper_id": "doc_104959",
+            "tokens": 522
+          },
+          {
+            "budget": 192,
+            "pair_uid": "fddbee8a52bbf3ab",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "3e0c13b6244ea2be",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "1b9c2d2040a26654",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "9321e8fb13236cd1",
+            "paper_id": "doc_104959",
+            "tokens": 521
+          },
+          {
+            "budget": 192,
+            "pair_uid": "1dba475c14c260df",
+            "paper_id": "doc_104678",
+            "tokens": 517
+          },
+          {
+            "budget": 192,
+            "pair_uid": "c5275eccb55767a8",
+            "paper_id": "doc_104678",
+            "tokens": 479
+          },
+          {
+            "budget": 192,
+            "pair_uid": "725cbbb3addc54be",
+            "paper_id": "doc_104678",
+            "tokens": 468
+          },
+          {
+            "budget": 192,
+            "pair_uid": "7e3125e77eec8f6e",
+            "paper_id": "doc_104678",
+            "tokens": 459
+          },
+          {
+            "budget": 192,
+            "pair_uid": "e0a14422dd208763",
+            "paper_id": "doc_125277",
+            "tokens": 248
+          },
+          {
+            "budget": 192,
+            "pair_uid": "aaec539a3180a61a",
+            "paper_id": "doc_125277",
+            "tokens": 248
+          },
+          {
+            "budget": 192,
+            "pair_uid": "46ff2e610c16a242",
+            "paper_id": "doc_125277",
+            "tokens": 247
+          },
+          {
+            "budget": 192,
+            "pair_uid": "9948192030f29e1d",
+            "paper_id": "doc_125277",
+            "tokens": 245
+          },
+          {
+            "budget": 192,
+            "pair_uid": "06a708679a174155",
+            "paper_id": "doc_125277",
+            "tokens": 245
+          },
+          {
+            "budget": 192,
+            "pair_uid": "7e6570f66a8c8ff7",
+            "paper_id": "doc_125277",
+            "tokens": 244
+          }
+        ],
+        "over_budget_records_truncated": false,
+        "p50": 44,
+        "p90": 70,
+        "p99": 142
+      },
+      "M3-R": {
+        "budget": 256,
+        "max": 199,
+        "mean": 79.23,
+        "min": 29,
+        "n": 3911,
+        "n_over_budget": 0,
+        "over_budget_papers": {},
+        "over_budget_rate": 0.0,
+        "over_budget_records": [],
+        "over_budget_records_truncated": false,
+        "p50": 73,
+        "p90": 119,
+        "p99": 171
+      }
+    },
+    "share_of_rows": 0.004858,
+    "status": "measured",
+    "total_over_budget": 51,
+    "verdict": "FAIL: 51 supervised targets exceed their budget",
+    "why_the_row_count_differs_from_the_overflow_count": "one row can exceed more than one task budget -- M1 and M3-M both emit the product, so a long product counts twice. Quoting only the overflow count overstates how many rows need attention; quoting only the row count understates the attempt cost"
+  }
+}

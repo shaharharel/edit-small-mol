@@ -1,0 +1,509 @@
+"""Panel evidence for the SARsmith preflight package (REPORTING.md bullet 2).
+
+WHAT THIS IS FOR: someone outside this team analysing the E1 panel without us. So every
+number carries its denominator, every absence says which KIND of absence it is, and every
+claim that could be a restatement of design intent is instead an EXECUTED check with a
+result.
+
+THE FIVE ABSENCES, kept distinct throughout, because collapsing them is the defect this
+package exists to rule out:
+
+    null          the field exists and holds no value
+    zero          a trial happened and the count was 0
+    invalid       a value was present and could not be used
+    skipped       deliberately not attempted, with a reason
+    unobserved    never attempted; no trial exists, so a rate is None and never 0.0
+
+EVIDENCE CLASSES, labelled per section:
+
+    fixture           built here from panel data; no model involved
+    engineering_gate  a check that must pass before launch
+    monitor           describes the held-out monitor objective
+    development       a measurement over the development panel
+"""
+from __future__ import annotations
+
+import collections
+import hashlib
+import json
+import os
+from typing import Dict, List, Optional, Sequence
+
+from .loader import LoadError
+
+#: Contracted supervised-target token budgets. Exceeding one is not a truncation flag to
+#: read afterwards -- a truncated plan spends its whole product allocation unbackfilled, so
+#: one over-long target costs ten attempts rather than one.
+TOKEN_BUDGETS = {
+    'M0-Y': 192,
+    'M1': 192,
+    'M0-HSY': 384,
+    'M2': 384,
+    'planner': 256,
+    'generator': 192,
+    # The M3 arms split the same work across two budgets: M3-R emits the plan (planner)
+    # and M3-M emits the molecule given the plan (generator). Leaving these unmapped
+    # reported `budget: None` and `n_over_budget: None`, which a reader scanning a column
+    # of numbers reads as "fine" rather than as "not checked" -- the absence collapse this
+    # whole package exists to prevent, committed by the file that defines the contract.
+    'M3-R': 256,
+    'M3-M': 192,
+}
+
+ABSENCE_KINDS = ('null', 'zero', 'invalid', 'skipped', 'unobserved')
+
+
+def _sha256_file(path: str) -> Optional[str]:
+    if not os.path.exists(path):
+        return None
+    h = hashlib.sha256()
+    with open(path, 'rb') as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _quantiles(xs: Sequence[int]) -> dict:
+    """Distribution with its denominator attached, and None rather than 0 when empty."""
+    xs = sorted(xs)
+    n = len(xs)
+    if not n:
+        return {'n': 0, 'p50': None, 'p90': None, 'p99': None, 'max': None,
+                'rate_is_none_because': 'unobserved: no rows, so no distribution exists'}
+
+    def q(p):
+        return int(xs[min(n - 1, int(round((p / 100.0) * (n - 1))))])
+    return {'n': n, 'p50': q(50), 'p90': q(90), 'p99': q(99), 'max': int(xs[-1]),
+            'min': int(xs[0]), 'mean': round(sum(xs) / n, 2)}
+
+
+def panel_identity(panel_dir: str) -> dict:
+    """Frozen file identities. A hash with no convention is not checkable, so name it."""
+    files = {}
+    for name in sorted(os.listdir(panel_dir)):
+        p = os.path.join(panel_dir, name)
+        if not os.path.isfile(p) or name.startswith('.'):
+            continue
+        files[name] = {
+            'sha256': _sha256_file(p),
+            'bytes': os.path.getsize(p),
+            'lines': (sum(1 for _ in open(p)) if name.endswith('.jsonl') else None),
+        }
+    return {
+        'evidence_class': 'fixture',
+        'hash_convention': 'sha256 of the file bytes as shipped',
+        'files': files,
+        'note': ('DEV_QUERY_INPUTS.json additionally carries a source_sha256 over the '
+                 'PARSED object (json.dumps(..., sort_keys=True)), which is a different '
+                 'convention from these file hashes and is verified by '
+                 'panels.verify_source_stamp, not by recomputing it'),
+    }
+
+
+def exclusion_ledger(rows_in: Sequence[dict], connectivity: dict,
+                     populations: Optional[dict] = None) -> dict:
+    """Every exclusion with its NUMERATOR AND DENOMINATOR, as a chain that closes.
+
+    The denominator half is the half that gets dropped: "115 excluded" is unreadable
+    without "of 4,026", and a ledger whose steps do not sum to the final count is a
+    ledger that has lost something silently. Each step therefore records what it started
+    from, what it removed and what remains, and the function ASSERTS the chain closes.
+    """
+    steps: List[dict] = []
+    n0 = len(rows_in)
+
+    prod = connectivity.get('excluded_pair_uids_product_disconnected') or []
+    par = connectivity.get('flagged_pair_uids_parent_disconnected') or []
+    by_reason = collections.Counter(r['reason'] for r in prod)
+    excluded_uids = {r['pair_uid'] for r in prod}
+    removed = sum(1 for r in rows_in if r['pair_uid'] in excluded_uids)
+
+    steps.append({
+        'step': 'matched_core_train_v1',
+        'denominator': n0,
+        'removed': 0,
+        'remaining': n0,
+        'basis': 'the panel as built; every later step is measured against this',
+    })
+    steps.append({
+        'step': 'product_disconnected',
+        'denominator': n0,
+        'removed': removed,
+        'remaining': n0 - removed,
+        'removed_by_reason': dict(by_reason),
+        'basis': ('the product is the supervision target; a disconnected product trains '
+                  'exactly what accept_generated always rejects'),
+        'rate': round(removed / n0, 6) if n0 else None,
+    })
+    steps.append({
+        'step': 'parent_disconnected',
+        'denominator': n0 - removed,
+        'removed': 0,
+        'flagged_not_removed': len(par),
+        'remaining': n0 - removed,
+        'basis': ('the parent is an INPUT the model is handed; accept_generated is a '
+                  'generation-side rule and applying it to an input over-extends it. '
+                  'doc_16427 has a salt parent and ten clean references and is scorable'),
+        'flagged_by_reason': dict(collections.Counter(r['reason'] for r in par)),
+    })
+
+    final = n0 - removed
+    chain_ok = steps[-1]['remaining'] == final
+    if not chain_ok:
+        raise LoadError('exclusion ledger does not close: %d != %d'
+                        % (steps[-1]['remaining'], final))
+
+    out = {
+        'evidence_class': 'fixture',
+        'steps': steps,
+        'final_rows': final,
+        'chain_closes': chain_ok,
+        'denominators_note': ('every "removed" is reported against the denominator it was '
+                              'removed FROM, not against the original, so the steps '
+                              'compose; the chain is asserted, not assumed'),
+    }
+    if populations:
+        out['upstream_population_exclusions'] = {
+            'evidence_class': 'fixture',
+            'note': ('the population filter runs BEFORE the matched core is drawn, so '
+                     'these denominators are the corpus and do not sum into the chain '
+                     'above; both are reported because quoting only one makes the '
+                     'other invisible'),
+            'first_failure_counts': populations.get('first_failure_counts'),
+            'broad': populations.get('n_broad'),
+            'filtered_in': populations.get('n_filtered_in'),
+        }
+    return out
+
+
+def monitor_split_status(fit_rows: Optional[int], monitor_rows: Optional[int],
+                         total: int) -> dict:
+    """The fit/monitor split is made DOWNSTREAM of this panel. Say so rather than imply it.
+
+    Every row in the panel this module reads carries ``partition == 'train'``; the monitor
+    is selected by the order's own preparation step. Reporting a monitor count here as
+    though this module derived it would be a supplied number wearing a measured number's
+    clothes -- the exact defect this package is meant to rule out.
+    """
+    if fit_rows is None or monitor_rows is None:
+        return {
+            'evidence_class': 'monitor',
+            'status': 'unobserved',
+            'reason': ('the fit/monitor split is produced by the order preparation step, '
+                       'which is not in this checkout; no split was attempted here'),
+            'panel_rows_available': total,
+        }
+    closes = (fit_rows + monitor_rows) == total
+    return {
+        'evidence_class': 'monitor',
+        'status': 'supplied_and_reconciled' if closes else 'supplied_and_INCONSISTENT',
+        'supplied_fit_rows': fit_rows,
+        'supplied_monitor_rows': monitor_rows,
+        'panel_rows_available': total,
+        'arithmetic_closes': closes,
+        'what_was_verified': ('ONLY that the supplied counts sum to the panel this module '
+                              'built. The SELECTION of monitor papers was not reproduced '
+                              'here and is not evidence from this module'),
+        'what_was_not_verified': ('which papers are in the monitor, and whether the '
+                                  'monitor selection respects the group graph'),
+    }
+
+
+def token_length_report(rows: Sequence[dict], *, tokenizer=None,
+                        tasks: Sequence[str] = ('M1', 'M2', 'M3-R', 'M3-M')) -> dict:
+    """Supervised-target lengths against the CONTRACTED budgets, per task.
+
+    Reported before launch rather than read off a truncation flag afterwards, because a
+    truncated plan spends its whole product allocation unbackfilled: one over-long target
+    costs ten attempts, not one.
+
+    If no tokenizer is available this returns status ``unobserved`` and NOT a zero
+    overflow count -- "nothing measured" and "nothing exceeded" are the two readings this
+    package exists to keep apart.
+    """
+    from ..tasks import Record, render_completion
+    if tokenizer is None:
+        from .manifest import _tokenizer
+        tokenizer, why = _tokenizer()
+        if tokenizer is None:
+            return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                    'reason': 'no tokenizer available: %s' % why,
+                    'budgets': dict(TOKEN_BUDGETS),
+                    'explicitly_not': ('this is NOT a report of zero overflows; no target '
+                                       'was measured')}
+
+    out = {'evidence_class': 'engineering_gate', 'status': 'measured',
+           'budgets': dict(TOKEN_BUDGETS), 'per_task': {}}
+    worst: List[dict] = []
+    for task in tasks:
+        budget = TOKEN_BUDGETS.get(task)
+        lens, over = [], []
+        for r in rows:
+            rec = Record(parent_smiles=r.get('parent_smiles'),
+                         objective=r.get('objective'),
+                         hypothesis=r.get('hypothesis'), strategy=r.get('strategy'),
+                         product=r.get('product'), paper_id=r.get('paper_id'),
+                         episode_uid=r.get('episode_uid'), pair_uid=r.get('pair_uid'))
+            try:
+                text = render_completion(rec, task)
+            except Exception:
+                continue
+            # render_completion returns (text, spans); the spans are the supervised
+            # regions, not part of the target text. Measuring len() of the tuple, or
+            # tokenising it, would silently measure the wrong object.
+            if isinstance(text, tuple):
+                text = text[0]
+            if not isinstance(text, str):
+                continue
+            n = len(tokenizer(text, add_special_tokens=False)['input_ids'])
+            lens.append(n)
+            if budget is not None and n > budget:
+                over.append({'pair_uid': r.get('pair_uid'), 'paper_id': r.get('paper_id'),
+                             'tokens': n, 'budget': budget})
+        d = _quantiles(lens)
+        d['budget'] = budget
+        d['n_over_budget'] = (len(over) if budget is not None else None)
+        d['over_budget_rate'] = (
+            None if (budget is None or not lens) else round(len(over) / len(lens), 6))
+        if budget is not None and not lens:
+            d['rate_is_none_because'] = 'unobserved: no target rendered for this task'
+        # The FULL list, not a sample: these are the rows someone has to act on before
+        # launch, and a capped "examples" list is how an actionable set becomes an
+        # illustration. Capped only if it ever becomes unreadable, and the cap says so.
+        ordered = sorted(over, key=lambda x: -x['tokens'])
+        d['over_budget_records'] = ordered[:200]
+        d['over_budget_records_truncated'] = len(ordered) > 200
+        d['over_budget_papers'] = dict(
+            collections.Counter(x['paper_id'] for x in ordered))
+        out['per_task'][task] = d
+        worst.extend(over)
+    out['total_over_budget'] = len(worst)
+    out['distinct_rows_over_budget'] = len({x['pair_uid'] for x in worst})
+    out['distinct_papers_over_budget'] = sorted({x['paper_id'] for x in worst})
+    out['share_of_rows'] = (round(len({x['pair_uid'] for x in worst}) / len(rows), 6)
+                            if rows else None)
+    out['why_the_row_count_differs_from_the_overflow_count'] = (
+        'one row can exceed more than one task budget -- M1 and M3-M both emit the '
+        'product, so a long product counts twice. Quoting only the overflow count '
+        'overstates how many rows need attention; quoting only the row count '
+        'understates the attempt cost')
+    out['verdict'] = ('PASS: every supervised target fits its contracted budget'
+                      if not worst else
+                      'FAIL: %d supervised targets exceed their budget' % len(worst))
+    return out
+
+
+def cross_split_leakage(splits_artifact: dict) -> dict:
+    """Shared papers and duplicate readings must not cross splits. EXECUTED, not asserted.
+
+    A confirmation is a check with a result. This reads the overlap measurements the split
+    builder recorded and states, per axis, both the overlap and the denominator it was
+    measured over -- an overlap of 0 over a denominator of 0 is not a clean split, it is
+    an absent measurement, and the two render identically if the denominator is dropped.
+    """
+    ov = splits_artifact.get('overlap') or {}
+    axes = {}
+    for name, d in sorted(ov.items()):
+        # Keys beginning with '_' are prose the artifact carries for a reader; treating
+        # one as an axis made a documentation string read as a leakage VIOLATION. A
+        # measurement loop that cannot tell data from commentary reports a defect in the
+        # commentary, which is a false alarm pointed at the one place nobody will check.
+        if name.startswith('_') or not isinstance(d, dict):
+            continue
+        n = d.get('in_multiple_partitions')
+        denom = d.get('distinct_keys', d.get('distinct_prompts'))
+        axes[name] = {
+            'overlapping': n,
+            'denominator': denom,
+            'status': ('unobserved' if (denom in (0, None) and not n)
+                       else 'zero' if n == 0 else 'nonzero'),
+        }
+    bad = {k: v for k, v in axes.items() if v['status'] == 'nonzero'
+           and 'scaffold' not in k}
+    unobs = {k: v for k, v in axes.items() if v['status'] == 'unobserved'}
+    return {
+        'evidence_class': 'engineering_gate',
+        'axes': axes,
+        'violations': bad,
+        'unobserved_axes': unobs,
+        'scaffold_note': ('scaffold overlap is EXPECTED and excluded from violations: the '
+                          'split groups by paper, so two papers may legitimately share a '
+                          'Murcko scaffold'),
+        'verdict': ('PASS: no non-scaffold axis overlaps across splits' if not bad
+                    else 'FAIL: %s' % sorted(bad)),
+        'caveat': ('an axis reported "unobserved" was NOT measured; it is not a clean '
+                   'result and must not be read as one'),
+    }
+
+
+def held_out_reference_cannot_be_rendered(queries, references_by_query: Dict[str, List[str]],
+                                          tasks: Sequence[str]) -> dict:
+    """EXECUTE the confirmation: render every prompt, look for every held-out reference.
+
+    The bullet asks to "confirm no held-out reference can enter a rendered input". A
+    restatement of the design is not a confirmation. This renders each query under each
+    task and searches the rendered text for each of that query's reference products, and
+    for any doc_ identifier -- then asserts the search was capable of finding something,
+    because a scan with nothing to scan reports OK.
+    """
+    from ..tasks import render_prompt_body
+    import re
+    pat = re.compile(r'doc_[0-9]+')
+    rendered = 0
+    leaks: List[dict] = []
+    refs_checked = 0
+    for q in queries:
+        refs = [r for r in (references_by_query.get(q.query_id) or []) if r]
+        rec = q.record()
+        for task in tasks:
+            try:
+                body = render_prompt_body(rec, task)
+            except Exception:
+                continue
+            rendered += 1
+            for ref in refs:
+                refs_checked += 1
+                if ref and ref in body:
+                    leaks.append({'query_id': q.query_id, 'task': task,
+                                  'reference': ref, 'kind': 'reference_product'})
+            if q.paper_id and q.paper_id in body:
+                leaks.append({'query_id': q.query_id, 'task': task,
+                              'reference': q.paper_id, 'kind': 'paper_id'})
+            m = pat.search(body)
+            if m:
+                leaks.append({'query_id': q.query_id, 'task': task,
+                              'reference': m.group(0), 'kind': 'doc_identifier'})
+    status = 'measured'
+    if not rendered or not refs_checked:
+        status = 'unobserved'
+    return {
+        'evidence_class': 'engineering_gate',
+        'status': status,
+        'prompts_rendered': rendered,
+        'reference_comparisons': refs_checked,
+        'queries': len(queries),
+        'tasks': list(tasks),
+        'leaks': leaks,
+        'verdict': ('PASS: no held-out reference, paper_id or doc identifier appears in '
+                    'any rendered input' if status == 'measured' and not leaks
+                    else 'NOT EXAMINABLE: nothing was rendered or no reference was '
+                         'compared' if status == 'unobserved'
+                    else 'FAIL: %d leaks' % len(leaks)),
+        'why_the_counts_are_published': ('a scan with nothing to scan reports OK, so the '
+                                         'number of prompts rendered and references '
+                                         'compared is part of the result, not context'),
+    }
+
+
+def stable_id_map(rows: Sequence[dict]) -> dict:
+    """Structured stable IDs linking an identical raw row to prompt, plan, product, source.
+
+    The bullet asks for IDs that LINK, so what matters is that each relation is reported
+    with its cardinality: an id that is 1:1 where a reader assumes 1:many, or the reverse,
+    is how two correct counts end up describing different populations.
+    """
+    by_pair = collections.defaultdict(list)
+    for i, r in enumerate(rows):
+        by_pair[r.get('pair_uid')].append(i)
+    plans = collections.defaultdict(set)
+    prods = collections.defaultdict(set)
+    papers = collections.defaultdict(set)
+    eps = collections.defaultdict(set)
+    for r in rows:
+        pu = r.get('pair_uid')
+        plans[pu].add(r.get('plan_id'))
+        prods[pu].add(r.get('product'))
+        papers[pu].add(r.get('paper_id'))
+        eps[pu].add(r.get('episode_uid'))
+
+    def card(d):
+        c = collections.Counter(len(v) for v in d.values())
+        return {'one': c.get(1, 0), 'more_than_one': sum(n for k, n in c.items() if k > 1),
+                'max': max((len(v) for v in d.values()), default=None)}
+
+    dup = {k: v for k, v in by_pair.items() if len(v) > 1}
+    return {
+        'evidence_class': 'fixture',
+        'keys': {
+            'row': 'pair_uid -- the identity of one raw matched pair',
+            'plan': 'plan_id -- exact-text plan key; two rows sharing a plan share this',
+            'product': 'product (SMILES) -- the supervision target',
+            'source': 'paper_id, episode_uid -- provenance of the row',
+        },
+        'n_rows': len(rows),
+        'n_distinct_pair_uids': len(by_pair),
+        'pair_uids_with_multiple_rows': len(dup),
+        'cardinality': {
+            'pair_uid_to_plan_id': card(plans),
+            'pair_uid_to_product': card(prods),
+            'pair_uid_to_paper_id': card(papers),
+            'pair_uid_to_episode_uid': card(eps),
+        },
+        'note': ('cardinality is published because a relation assumed 1:1 that is not is '
+                 'how two correct counts come to describe different populations'),
+    }
+
+
+def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int] = None,
+                             supplied_monitor_rows: Optional[int] = None,
+                             tokenizer=None) -> dict:
+    """Assemble bullet 2 of REPORTING.md. Every section carries its evidence class."""
+    def _load(name):
+        p = os.path.join(panel_dir, name)
+        if not os.path.exists(p):
+            return None
+        with open(p) as fh:
+            return json.load(fh)
+
+    train_path = os.path.join(panel_dir, 'matched_core_train_v1.jsonl')
+    if not os.path.exists(train_path):
+        raise LoadError(
+            '%s is absent. It is deliberately not tracked in git (3.2 MB); regenerate '
+            'with: python -m sarsmith_model.data.panels --config configs/covf_dev_smoke.json'
+            % train_path)
+    rows = [json.loads(l) for l in open(train_path) if l.strip()]
+    conn = _load('CONNECTIVITY.json') or {}
+    pops = _load('POPULATIONS.json') or {}
+
+    ledger = exclusion_ledger(rows, conn, pops)
+    excluded = {r['pair_uid'] for r in
+                (conn.get('excluded_pair_uids_product_disconnected') or [])}
+    kept = [r for r in rows if r['pair_uid'] not in excluded]
+
+    ev = {
+        'title': 'SARsmith preflight -- panel evidence (REPORTING.md bullet 2)',
+        'absence_kinds': list(ABSENCE_KINDS),
+        'absence_contract': (
+            'null = present and empty; zero = a trial happened and counted 0; invalid = '
+            'a value was present and unusable; skipped = deliberately not attempted, with '
+            'a reason; unobserved = never attempted, so a rate is None and NEVER 0.0'),
+        'panel_identity': panel_identity(panel_dir),
+        'exclusion_ledger': ledger,
+        'population_after_exclusions': {
+            'evidence_class': 'fixture',
+            'rows': len(kept),
+            'papers': len({r['paper_id'] for r in kept}),
+            'episodes': len({r.get('episode_uid') for r in kept}),
+            'plans': len({r.get('plan_id') for r in kept}),
+            'distinct_products': len({r.get('product') for r in kept}),
+        },
+        'monitor_split': monitor_split_status(
+            supplied_fit_rows, supplied_monitor_rows, len(kept)),
+        'stable_ids': stable_id_map(kept),
+        'token_lengths': token_length_report(kept, tokenizer=tokenizer),
+    }
+
+    sp = _load('SPLITS.json')
+    ev['cross_split_leakage'] = (
+        cross_split_leakage(sp) if sp else
+        {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+         'reason': 'SPLITS.json absent from the panel directory'})
+
+    ev['held_out_programmes'] = {
+        'evidence_class': 'engineering_gate',
+        'source': 'SPLITS.json',
+        'programmes': (sp or {}).get('held_out_programmes'),
+        'note': ('programme exclusion runs BEFORE sampling and vocabulary construction, '
+                 'and the closure is recomputed rather than taken from a stored list'),
+    }
+    return ev

@@ -159,6 +159,15 @@ def main(argv=None) -> int:
     w('DEV_QUERIES.json', dq)
     # inputs-only projection: DEV_QUERIES.json carries gold and cannot be the input
     w('DEV_QUERY_INPUTS.json', panels.dev_query_inputs(dq))
+    # Preflight panel evidence (REPORTING.md bullet 2). Built from the artifacts above so
+    # it cannot describe a panel other than the one just written.
+    try:
+        from . import preflight as _pf
+        w('PREFLIGHT_PANEL_EVIDENCE.json', _pf.build_preflight_evidence(
+            str(out), supplied_fit_rows=3671, supplied_monitor_rows=240))
+    except Exception as _exc:
+        print('   preflight evidence NOT built: %s: %s' % (type(_exc).__name__, _exc))
+
     # the file load_queries actually consumes: flat JSONL, one query per line
     panels.write_query_inputs_jsonl(
         os.path.join(str(out), 'dev_query_inputs_v1.jsonl'),
