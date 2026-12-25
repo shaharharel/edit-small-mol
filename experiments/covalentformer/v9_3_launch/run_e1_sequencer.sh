@@ -181,17 +181,46 @@ run_arm() {   # run_arm <name> <task> <extra args...>
   log "ok $name"
 }
 
+# An interrupted dispatcher (Ctrl-C, SIGTERM, preemption) must not leave claims behind.
+# A stranded claim is indistinguishable from a busy GPU and blocks every later run.
+_reconcile_claims() {
+  local c
+  for c in "$CLAIMS"/*.claim; do
+    [ -e "$c" ] || continue
+    log "reconciling stranded claim $(basename "$c") held by $(cat "$c/arm" 2>/dev/null)" >&2
+    rm -rf "$c" 2>/dev/null || true
+  done
+}
+trap '_reconcile_claims' INT TERM
+
 dispatch_pair() {   # dispatch_pair <name1> <task1> <name2> <task2>
   local n1=$1 t1=$2 n2=$3 t2=$4 h1 h2 pid1 pid2 rc1 rc2
   h1=$(claim_worker "$n1") || exit 74
   log "  $n1 ($t1) -> $h1"
   remote_arm "$h1" "$n1" "$t1" & pid1=$!
-  h2=$(claim_worker "$n2") || exit 74
+  if ! h2=$(claim_worker "$n2"); then
+    # The first claim is already held. Exiting here without releasing it strands a
+    # worker that is doing nothing, and the next dispatcher sees the GPU as busy
+    # forever. Kill the arm we started before giving its card back.
+    log "no second worker for $n2; reconciling $n1 before exit" >&2
+    kill "$pid1" 2>/dev/null || true
+    wait "$pid1" 2>/dev/null || true
+    release_worker "$h1"
+    exit 74
+  fi
   log "  $n2 ($t2) -> $h2"
   remote_arm "$h2" "$n2" "$t2" & pid2=$!
   [ "$h1" != "$h2" ] || { log "REFUSED: both arms claimed $h1"; exit 77; }
-  wait $pid1; rc1=$?
-  wait $pid2; rc2=$?
+  # `wait $pid; rc=$?` under set -e EXITS on the first failing worker, so the second
+  # wait never runs: the sibling is never reconciled and NEITHER claim is released. The
+  # dispatcher would leave two stranded claims and a possibly-still-running remote job.
+  # `|| rc=$?` is what makes the failure a value instead of an exit.
+  rc1=0; rc2=0
+  wait "$pid1" || rc1=$?
+  wait "$pid2" || rc2=$?
+  # Released only AFTER both waits return. Releasing a claim whose remote job is still
+  # running would let the next arm be dispatched onto an occupied GPU -- two trainers on
+  # one card, which is the exact thing the claim exists to prevent.
   release_worker "$h1"; release_worker "$h2"
   [ $rc1 -eq 0 ] && [ $rc2 -eq 0 ] || {
     # A failed arm must NOT unlock its dependent generation. Stage C reads these

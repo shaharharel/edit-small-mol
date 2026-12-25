@@ -1,0 +1,90 @@
+{
+  "gate": "A",
+  "scope": "M1/M2 training readiness only",
+  "entry_point": "experiments/covalentformer/v9_3_launch/run_one_arm.sh (the unit the dispatcher hands a worker AND the unit a human runs directly -- deliberately one script so the two paths cannot drift)",
+  "backend": "tiny Qwen2ForCausalLM, real tokenizer + real ChatML template",
+  "refusals_exercised": {
+    "pre_split_panel": "REFUSED by name (exit 76)",
+    "disk_below_threshold": "REFUSED (exit 76); MIN_FREE_GB is a parameter, production default 20G unchanged"
+  },
+  "arms": {
+    "M1": {
+      "EFFECTIVE": {
+        "records": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_panels/fit_only_v3.jsonl",
+        "monitor": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_panels/monitor_only_v3.jsonl",
+        "early_stopping_enabled": true,
+        "sampler": "grouped",
+        "accum": 2,
+        "epochs": 1,
+        "steps": 0,
+        "rank": 4,
+        "alpha": 8,
+        "dropout": 0.05,
+        "lr": 0.0001,
+        "pocket_mode": "none",
+        "exclude_disconnected": true,
+        "seed": 20261222,
+        "template_version": "chemdfm-official-v1"
+      },
+      "monitor": {
+        "monitor_rows_in_panel": 240,
+        "monitor_rows_scored": 240,
+        "monitor_rows_excluded": 0,
+        "distinct_prompts_scored": 39,
+        "distinct_papers_scored": 24
+      },
+      "dedupe_plans": false,
+      "steps": {
+        "planned": 5,
+        "realized": 5,
+        "final_absolute": 5
+      },
+      "min_observed_value": 11.92493786098771,
+      "checkpoints": [
+        "ck_step_000002",
+        "ck_step_000004",
+        "snapshot_best_step_000002",
+        "snapshot_best_step_000005"
+      ]
+    },
+    "M2": {
+      "EFFECTIVE": {
+        "records": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_panels/fit_only_v3.jsonl",
+        "monitor": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_panels/monitor_only_v3.jsonl",
+        "early_stopping_enabled": true,
+        "sampler": "grouped",
+        "accum": 2,
+        "epochs": 1,
+        "steps": 0,
+        "rank": 4,
+        "alpha": 8,
+        "dropout": 0.05,
+        "lr": 0.0001,
+        "pocket_mode": "none",
+        "exclude_disconnected": true,
+        "seed": 20261222,
+        "template_version": "chemdfm-official-v1"
+      },
+      "monitor": {
+        "monitor_rows_in_panel": 240,
+        "monitor_rows_scored": 240,
+        "monitor_rows_excluded": 0,
+        "distinct_prompts_scored": 39,
+        "distinct_papers_scored": 24
+      },
+      "dedupe_plans": false,
+      "steps": {
+        "planned": 5,
+        "realized": 5,
+        "final_absolute": 5
+      },
+      "min_observed_value": 11.954790828284791,
+      "checkpoints": [
+        "ck_step_000002",
+        "ck_step_000004",
+        "snapshot_best_step_000002",
+        "snapshot_best_step_000005"
+      ]
+    }
+  }
+}
