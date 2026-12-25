@@ -240,6 +240,21 @@ generalization result exists.**
 M2 is the first gate where the structure loss and all three field losses fall together,
 which is what distinguishes learning the format from learning the answer.
 
+### The held-out closure check is a clean zero, and it carries a positive control
+
+294 distinct molecules (48 parents + 246 reference products) intersected against all six
+closure arms — FGFR4 258 / 99 / 160, ZAP70 185 / 34 / 51 — **zero overlap on every arm, at
+molecule AND Murcko-scaffold level**, compared byte for byte in `mol_key` spelling with no
+re-canonicalisation.
+
+**The control is the part that makes the zero worth anything.** A broken join also returns
+zero and reads as a legitimate empty result — and the first pass nearly shipped one: it
+read products under `product_smiles` / `mol_b` / `smiles_b`, found **0 products**, and that
+looked entirely reasonable. The actual key is `product_key`. The evidence therefore ships a
+spike test (inject one real closure molecule → exactly 1 hit, and that molecule is genuinely
+absent from ours) and a cross-check that the two key spellings agree before anything is
+intersected.
+
 ### Correction: the evaluator tree is no longer byte-identical to the frozen commit
 
 I previously recorded that `git diff bfdbd1ad..HEAD -- src/covalentformer_eval/` was empty
