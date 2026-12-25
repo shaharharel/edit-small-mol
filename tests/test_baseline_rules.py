@@ -701,3 +701,36 @@ def test_the_reachability_rule_holds_for_the_gates_that_ship_a_stream():
     with pytest.raises(ReferenceJoinError):
         assert_join_is_sound([{"product_key": "A", "query_id": "q"}], [], 0, label="no-refs")
 
+
+
+def test_queries_provenance_handles_both_shapes_instead_of_crashing_after_generation():
+    """--queries arrives as an export dict OR as a delivered panel's bare LIST.
+
+    The list shape raised AttributeError on payload.get() AFTER a complete 2,300-attempt
+    generation, destroying the run record for work that had already succeeded. The attempts
+    survived only because they are written incrementally. A provenance field must never be
+    able to discard a finished run, and an absent manifest must read as an absent manifest.
+    """
+    import importlib.util, os
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
+                        "run_end_to_end_drugassist.py")
+    spec = importlib.util.spec_from_file_location("_da_runner", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    # the shape that crashed
+    out = mod._queries_provenance([{"inputs": {}}, {"inputs": {}}])
+    assert out["queries_source_manifest"] is None
+    assert out["queries_source_manifest_sha256"] is None
+    assert "bare list of 2 records" in out["queries_source_basis"], out["queries_source_basis"]
+
+    # the shape that worked
+    out = mod._queries_provenance({"source_manifest": "m.json", "source_manifest_sha256": "ab"})
+    assert out["queries_source_manifest"] == "m.json"
+    assert out["queries_source_manifest_sha256"] == "ab"
+
+    # and neither shape may raise, which is the whole point
+    for payload in ([], {}, [{"a": 1}], {"source_manifest": None}):
+        got = mod._queries_provenance(payload)
+        assert "queries_source_basis" in got

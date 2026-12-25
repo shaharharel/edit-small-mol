@@ -158,6 +158,27 @@ def _sha256(path: str) -> str:
 # generate -- real weights, on the GPU box
 # ------------------------------------------------------------------------------------------
 
+
+def _queries_provenance(payload) -> dict:
+    """Provenance of --queries, for either shape it legitimately arrives in.
+
+    `export` emits a dict carrying source_manifest; a delivered panel is a bare LIST of
+    records and has no provenance block at all. Calling .get() on the list raised
+    AttributeError AFTER a full 2,300-attempt generation had succeeded, destroying the run
+    record for work that was already done. The absence of a manifest is now recorded as an
+    absence with its reason, which is the true statement, instead of being a crash.
+    """
+    if isinstance(payload, dict):
+        return {"queries_source_manifest": payload.get("source_manifest"),
+                "queries_source_manifest_sha256": payload.get("source_manifest_sha256"),
+                "queries_source_basis": "source_manifest block read from the queries payload"}
+    n = len(payload) if isinstance(payload, (list, tuple)) else "unknown"
+    return {"queries_source_manifest": None,
+            "queries_source_manifest_sha256": None,
+            "queries_source_basis":
+                "queries arrived as a bare list of %s records; this shape carries no "
+                "source_manifest block, so provenance is the queries_sha256 above" % n}
+
 def op_generate(a) -> int:
     import torch
     from sarsmith_eval.baselines.lm import adapters as ad
@@ -220,8 +241,7 @@ def op_generate(a) -> int:
            "torch": torch.__version__, "python": platform.python_version(),
            "platform": platform.platform(), "git_rev": _git_rev(),
            "queries_sha256": _sha256(a.queries), "attempts_path": a.out,
-           "queries_source_manifest": payload.get("source_manifest"),
-           "queries_source_manifest_sha256": payload.get("source_manifest_sha256")}
+           **_queries_provenance(payload)}
     if a.device.startswith("cuda"):
         rec.update(peak_memory_allocated_bytes=int(torch.cuda.max_memory_allocated()),
                    peak_memory_reserved_bytes=int(torch.cuda.max_memory_reserved()),

@@ -8493,3 +8493,49 @@ Tanimoto values on this panel, so the scoring host is not a confound.
 
 **Control.** A method filter matching no rows REFUSES rather than reporting 0/46 — the failure
 this whole finding is about is a clean zero that reads as a result.
+
+### Finding 14 — DrugAssist on the full E1Dev panel: a clean zero, below the do-nothing null
+
+**Date**: 2026-12-26 · **Method**: DrugAssist-7B (`blazerye/DrugAssist-7B`, float16, V100, batch 1),
+Mode B goal-conditioned, 46 E1Dev queries × 50 attempts = 2,300 scheduled and 2,300 delivered.
+Scored with `add_parent_baseline_column.py`; positive control verified before reporting
+(planting a true reference into an attempt stream yields `exact_identity=True`, `value=1.0`).
+
+| set | n | Hit@50 | MaxTan median | parent median | beats parent |
+|---|---|---|---|---|---|
+| **full panel** | 46 | **0 / 46** | 0.589 | 0.717 | **2 / 46** |
+| the 19 reported partial | 19 | 0 / 19 | 0.585 | 0.696 | 1 / 19 |
+| the 27 unseen at that time | 27 | 0 / 27 | 0.592 | 0.722 | 1 / 27 |
+
+**The partial held exactly.** The 19 queries' attempt streams are byte-identical between the
+partial and full files, and the 27 queries not yet generated when the partial was reported are
+statistically indistinguishable from them. **No query-position effect**; the caution attached to
+the partial was appropriate and turned out unnecessary, which is the right order.
+
+**Result.** 0 exact recoveries of 46. Median MaxTan 0.589 against a do-nothing null of 0.717,
+beating the unchanged parent on **2 of 46 queries**. Quality: `ok` 1,958 / 2,300 (85.1%),
+`tier1_marker` 2,040, `hit_token_limit` 42 (1.8%), `backend_error` 0, U_K median 12 of 50.
+
+**Interpretation.** DrugAssist is **below the echo-the-input null on this task**, matching the
+covalent-programmes negative already in the record. Its dominant failure is using the output
+marker correctly and then emitting a non-molecule; the quoted-SMILES hypothesis for that was
+tested and refuted (6 of 90 quoted, 0 recoverable by stripping).
+
+**Limitations.** Mode B only; never pooled with Mode A. Decoding is the shipped DrugAssist
+configuration, not tuned here. The parent baseline uses the same Morgan r=2 / 2048-bit
+fingerprint as MaxTan and inherits its biases.
+
+**A defect this run exposed, recorded because the run completed and the record did not.**
+Generation finished all 2,300 attempts and then the runner raised
+`AttributeError: 'list' object has no attribute 'get'` while writing its run record:
+`payload.get("source_manifest")` assumes `--queries` is the `export` subcommand's dict, but a
+delivered panel is a bare LIST. **`predictions.jsonl`, `manifest.json` and the report were
+never written, for work that had already succeeded** — the attempts survived only because they
+are appended incrementally. Fixed via `_queries_provenance()`, which records an absent manifest
+as absent with its reason for either shape, with a regression test over both. **A provenance
+field must not be able to discard a finished run.**
+
+**And the completion signal could not see it.** The launch wrapper exited 0 because `ssh` plus
+`nohup` returns on launch, not on outcome, so "completed (exit code 0)" was reported for a run
+whose final stage had crashed. The crash was found only by reading the remote log. **An exit
+code from a detached launcher carries no information about the work it launched.**
