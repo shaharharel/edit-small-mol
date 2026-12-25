@@ -541,6 +541,41 @@ expectation** — offsets against prefix counting, supervised-token count agains
 resume against an uninterrupted control, slot map against the declared budget. **None was
 caught by inspecting the output on its own.**
 
+### A caveat in a return value is not a caveat
+
+`report.json`, as the evaluator writes it, has **exactly two keys: `tables` and `title`.**
+Everything the scorer attached — the no-backfill evidence, the source stamp, the truncation
+verdict, and **the format-compliance caveat** — was attached to the dict the scoring function
+**returned**, never to a file. **Its own tests read that same dict, so they passed.** A
+reviewer opening the directory would have found none of it.
+
+The format-compliance caveat is the costly one: it is **the sentence standing between "the
+frozen control scored near zero" and "the frozen backbone cannot do the task"**, and it
+reached no reviewer. It was found only because someone went to assert that a new abort
+reached the report and discovered there was nothing to assert against. Where the test asked
+*is it reported*, it should have asked *is it on disk*.
+
+**Swept the rest of the codebase for the same shape**, since any component attaching
+statements to a returned dict has this bug and its tests pass too. Five other caveat
+producers; **all five write to disk** — `standing_caveats` in `PANEL_MANIFEST.json`,
+`_caveat` in `FANOUT.json`, `shared_structure_caveat` in `QUARANTINE.json`, and table-level
+caveats carried into `report.json`'s `tables` in **3 of 3 tables across all four shipped
+baseline reports**. The lost caveats were run-level only. *(A first pass of this sweep
+reported 0 of 0 because it called `.values()` on `tables`, which is a list, not a dict — the
+sweep needed its own check before its answer meant anything.)*
+
+The repair is a `generation_caveats.json` sidecar with a `READ_ME_FIRST` pointing at the
+numbers it qualifies, kept **out** of `report.json` because that file is compared
+byte-for-byte between packages elsewhere, with a test asserting it still has exactly its two
+keys so the fix cannot drift into breaking that.
+
+**`verify_package.py` now carries a `caveats` check** that never asks whether a caveat was
+produced, only whether a reader opening the directory would find one: a report whose tables
+carry no caveat on disk **FAILs**, a sidecar caveats file is counted and named in the output
+rather than being silently equivalent, and no report at all **SKIPs with the count read**.
+Four tests, each paired with its control — including the negative control of the same report
+with its caveat list emptied.
+
 ### The rule this session actually earned
 
 Two reviewers agreed that a check was too narrow, and widening it deleted the only check

@@ -210,3 +210,72 @@ def test_a_module_resolving_outside_the_staged_tree_still_fails(tmp_path):
     c = _imports_verdict(str(root))
     assert c['status'] == 'FAIL', c
     assert c['outside'], c
+
+
+# --------------------------------------------------------------------------
+# check_caveats: a caveat in a return value is not a caveat.
+#
+# The defect: a scorer attached its format-compliance caveat -- the sentence
+# standing between "the frozen control scored near zero" and "the frozen
+# backbone cannot do the task" -- to the dict its scoring function RETURNED,
+# never to a file. Its own tests read that dict and passed. Each test below is
+# paired with the control that shows it can tell the two cases apart.
+# --------------------------------------------------------------------------
+
+def _only(rep, name):
+    hits = [c for c in rep.checks if c['name'] == name]
+    assert len(hits) == 1, 'expected exactly one %r check, got %d' % (name, len(hits))
+    return hits[0]
+
+
+def _report_with(tmp_path, caveats):
+    d = tmp_path / 'run' / 'report'
+    d.mkdir(parents=True)
+    (d / 'report.json').write_text(json.dumps({
+        'title': 'T',
+        'tables': [{'table_id': 'T1', 'columns': ['a'], 'rows': [{'a': 1}],
+                    'caveats': caveats}],
+    }), encoding='utf-8')
+    return tmp_path
+
+
+def test_caveats_on_disk_pass(tmp_path):
+    root = _report_with(tmp_path, ['scored on 48 mode-A problems only'])
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'OK', c
+    assert c['tables_read'] == 1
+
+
+def test_a_report_whose_caveats_were_dropped_fails(tmp_path):
+    """The negative control: same report, caveat list emptied."""
+    root = _report_with(tmp_path, [])
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'FAIL', c
+    assert 'none carrying a caveat on disk' in ' '.join(c['bare'])
+
+
+def test_no_report_skips_with_a_count_rather_than_passing(tmp_path):
+    rep = vp.Report()
+    vp.check_caveats(rep, str(tmp_path))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'SKIPPED', c
+    assert c['reports_read'] == 0
+
+
+def test_a_sidecar_caveats_file_is_counted_and_reported(tmp_path):
+    """A scorer may keep run-level statements out of a report.json that is
+    compared byte-for-byte between packages. That spelling must be visible in
+    the verifier's own output, not silently equivalent to having none."""
+    root = _report_with(tmp_path, ['x'])
+    (root / 'run' / 'report' / 'generation_caveats.json').write_text(
+        json.dumps({'READ_ME_FIRST': 'M0 near zero reflects format compliance'}),
+        encoding='utf-8')
+    rep = vp.Report()
+    vp.check_caveats(rep, str(root))
+    c = _only(rep, 'caveats')
+    assert c['status'] == 'OK', c
+    assert c['sidecar_caveat_files'] == 1

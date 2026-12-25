@@ -617,6 +617,59 @@ def check_replay(rep, ev_root, streams, code_root=None):
            recomputed=recomputed, unlocated=unlocated[:20], unscorable=unscorable)
 
 
+def check_caveats(rep, ev_root):
+    """Every caveat a shipped report relies on must be ON DISK, not in a return value.
+
+    The defect this exists for: a scorer attached its no-backfill evidence, its source
+    stamp and -- worst -- its format-compliance caveat to the dict its scoring function
+    RETURNED, never to a file. Its own tests read that same dict, so they passed. The
+    format-compliance caveat is the sentence standing between "the frozen control scored
+    near zero" and "the frozen backbone cannot do the task", and it reached no reviewer.
+
+    A caveat that exists only in a return value is not a caveat, it is a comment. So this
+    check never asks whether a caveat was produced; it asks whether a reader opening the
+    directory would find one. A report whose tables carry no caveat at all FAILs, because
+    every table this pipeline writes qualifies something.
+    """
+    reports = []
+    for dirpath, _dirs, files in os.walk(ev_root):
+        for fn in files:
+            if fn == 'report.json':
+                reports.append(os.path.join(dirpath, fn))
+    if not reports:
+        return rep.skip('caveats', 'no report.json under the evidence root', reports_read=0)
+    bare, checked, tables_seen = [], 0, 0
+    for path in sorted(reports):
+        try:
+            doc = json.load(open(path, encoding='utf-8'))
+        except Exception as exc:                                   # noqa: BLE001
+            bare.append('%s: unreadable (%s)' % (os.path.relpath(path, ev_root), exc))
+            continue
+        checked += 1
+        tables = doc.get('tables')
+        tables = list(tables.values()) if isinstance(tables, dict) else (tables or [])
+        carried = 0
+        for tab in tables:
+            if isinstance(tab, dict):
+                tables_seen += 1
+                if tab.get('caveats'):
+                    carried += 1
+        if not carried:
+            bare.append('%s: %d table(s), none carrying a caveat on disk'
+                        % (os.path.relpath(path, ev_root), len(tables)))
+    # A sibling caveats file is the other accepted spelling, for a scorer that keeps its
+    # run-level statements out of a report compared byte-for-byte between packages.
+    sidecars = sum(1 for d, _x, f in os.walk(ev_root) for n in f
+                   if n.endswith('caveats.json'))
+    if bare:
+        return rep.fail('caveats', 'reports whose caveats are not on disk: %d' % len(bare),
+                        reports_read=checked, tables_read=tables_seen,
+                        sidecar_caveat_files=sidecars, bare=bare[:10])
+    return rep.ok('caveats', 'every report carries its caveats on disk',
+                  reports_read=checked, tables_read=tables_seen,
+                  sidecar_caveat_files=sidecars)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -644,6 +697,7 @@ def main():
         and [])
     (check_replay(rep, ev, streams, code_root=code) if ev
      else rep.skip('replay', 'no --evidence given'))
+    (check_caveats(rep, ev) if ev else rep.skip('caveats', 'no --evidence given'))
 
     counts = rep.counts
     json.dump({'code': code, 'evidence': ev, 'counts': counts, 'checks': rep.checks},
