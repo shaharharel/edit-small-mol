@@ -359,11 +359,15 @@ def op_overfit(a):
         # to 0.0 would report a FAIL -- sending the next reader to look at the model
         # instead of at the empty run. Neither is acceptable, so it is a third state.
         'GATE_not_examinable': final.get('vacuous', False) or final[key] is None,
-        'PASS': bool(final[key] is not None
-                     and final[key] >= a.threshold
-                     and losses and losses[-1] < losses[0]
-                     and not frozen_moved
-                     and any(r['changed'] for r in change)),
+        # None, not False. `PASS: False` would collapse "nothing was generated" into the
+        # same value as "the model failed the gate" -- so an absent result could
+        # impersonate a real one, which is the same defect as a fabricated zero with the
+        # sign flipped. A reader or a consumer that checks can now tell them apart.
+        'PASS': (None if (final.get('vacuous', False) or final[key] is None) else
+                 bool(final[key] >= a.threshold
+                      and losses and losses[-1] < losses[0]
+                      and not frozen_moved
+                      and any(r['changed'] for r in change))),
     })
     dump({'step0': step0, 'final': final}, os.path.join(a.run_dir, 'overfit_generations.json'))
     dump(change, os.path.join(a.run_dir, 'overfit_param_change.json'))

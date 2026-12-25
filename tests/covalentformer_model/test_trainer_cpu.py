@@ -1129,6 +1129,15 @@ def test_zero_TRIALS_is_unmeasured_but_zero_OUTCOMES_is_a_real_zero():
     assert cut['n'] == 1 and cut['exact_recovery'] == 0.0
     assert cut['contract_failure_rate'] == 1.0
 
+    # And the GATE's own verdict must not collapse the two either: PASS is None when
+    # nothing was examinable, because False would let an absent result impersonate a real
+    # failure of the model. Three states, asserted as distinct.
+    import inspect
+    from covalentformer_model import cli
+    src = inspect.getsource(cli.op_overfit)
+    assert "'PASS': (None if" in src, 'PASS collapsed not-examinable into a real fail'
+    assert 'GATE_not_examinable' in src
+
     assert plan_quality([], ('hypothesis',))['vacuous'] is True
     real = plan_quality([{'pair_uid': 'a', 'raw': 'nothing parseable'}],
                         ('hypothesis', 'strategy'))

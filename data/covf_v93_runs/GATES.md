@@ -632,3 +632,43 @@ by the other person or by applying their finding to a new site, and one *false* 
 caught only by a test whose name recorded a decision. The durable lesson is not the rule —
 it is that the rule has a boundary, and the boundary is "did a trial happen", which no
 amount of staring at a zero will tell you.
+
+**Caveat on that total, before anyone quotes it** (the inference owner's correction to my
+framing, accepted): all six were in code written *today*, under time pressure, by two
+people handing each other sharpened versions of the same idea. "None were found by our own
+test suites" is true and misleading — a suite catches regressions in settled code and none
+of this was settled. The honest claim is narrower: **the cross-check found defects in new
+code faster than either owner could alone.** That is a claim about velocity and
+independence, not about tests being useless, and the stronger version argues for writing
+fewer tests, which is wrong.
+
+What the six genuinely have in common is better than a count: **every one was a
+presentation defect — arithmetically correct, semantically wrong. Not one was a calculation
+error.** Tests check calculations well and presentation badly, which is why they were
+quiet, and why each fix was a sentence in the artifact rather than a changed number.
+
+### `PASS: False` let an absent result impersonate a real failure
+
+The inference owner found their `prefix_stability` returning `stable: False` for two empty
+streams — collapsing into the same value as a deliberate finding they ship on purpose
+(the chain is genuinely not prefix-stable across a change of `n_plans`). **My `PASS` field
+had the identical collapse**, one commit after I added `GATE_not_examinable` beside it: a
+run that generated nothing still reported `PASS: False`, the same value as a model that
+genuinely missed the threshold.
+
+Theirs could fabricate a finding about the architecture; mine could fabricate a failure of
+the model. Same defect, opposite signs — and in my case I had *just* added the field that
+records the distinction and still left the headline value collapsed, because I fixed the
+metric and not the verdict computed from it.
+
+`PASS` is now `None` when nothing was examinable. Three states a reader or a consumer can
+tell apart:
+
+| | `PASS` | `GATE_not_examinable` |
+|---|---|---|
+| gate passed | `True` | `False` |
+| model missed the threshold | `False` | `False` |
+| nothing was generated | `None` | `True` |
+
+The driver does not read `PASS`, so nothing downstream breaks; a consumer treating `None`
+as falsy still fails safe, and one that checks can now distinguish.
