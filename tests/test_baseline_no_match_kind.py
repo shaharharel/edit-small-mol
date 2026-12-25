@@ -234,3 +234,56 @@ def test_a_miscased_marker_with_noisy_prose_is_not_lost_to_two_rules_composing()
         "this is the composed failure that silently discarded 20 valid products (p=%r, %r)"
         % (p.status, p.reason))
     assert p.smiles, "a product was named and must be returned"
+
+
+# =============================================================================================
+# Prompt evidence. The order requires the EXACT rendered prompt, not one reconstructed later.
+#
+# This is the same defect class as `no_match_kind`: the prompt is computed on the way in and
+# could be dropped on the way out, and a field dropped on the way out is indistinguishable from
+# a field that was never computed. So the declaration is asserted alongside the emitted row.
+# =============================================================================================
+
+def test_the_prompt_field_is_declared_in_RAW_FIELDS_and_barred_from_scored_rows():
+    from covalentformer_eval.baselines import writers
+    assert "prompt" in writers._RAW_FIELDS, (
+        "the rendered prompt must be declared raw evidence; without the declaration it is "
+        "silently dropped when the raw log is written, exactly as no_match_kind was")
+    assert "prompt" not in writers._CONTRACT_FIELDS, (
+        "a prompt on a scored row is a leakage surface; it belongs in the raw log only")
+
+
+def test_the_recorded_prompt_is_byte_identical_to_what_the_renderer_produced():
+    """Pins 'exact', not 'equivalent'. A re-rendered prompt is not evidence of what was sent."""
+    from covalentformer_eval.baselines.lm.prompts import render_chatml
+    from covalentformer_eval.baselines import writers
+
+    msgs = [{"role": "system", "content": "You are a medicinal chemist."},
+            {"role": "user", "content": "Starting molecule (SMILES): CCO"}]
+    rendered = render_chatml(msgs)
+
+    stream = writers.PredictionStream(method_id="m", checkpoint="ck", condition_id="c",
+                                      seed=1, budget=1)
+    stream.add({"query_id": "q_0", "method_id": "m", "checkpoint": "ck", "condition_id": "c",
+                "seed": 1, "attempt_index": 0, "status": "ok",
+                "product_smiles_raw": "CCN", "prompt": rendered})
+    raw = stream._raw[-1]
+    assert raw["prompt"] == rendered, "the raw log must carry the rendered bytes verbatim"
+    # and the marker bytes in particular must survive, since they are what makes it the
+    # model's own format rather than a paraphrase of it
+    assert "<|im_start|>" in raw["prompt"] and "<|im_end|>" in raw["prompt"]
+
+
+def test_an_absent_prompt_is_absent_not_empty_so_rules_are_distinguishable_from_a_drop():
+    """A rule baseline has no prompt. That genuine absence must not look like a dropped field.
+
+    `_RAW_FIELDS` is written only when the value is not None, so a rule row carries no `prompt`
+    key at all -- which is how a reader tells 'this method has no prompt' from 'this method's
+    prompt went missing'.
+    """
+    from covalentformer_eval.baselines import writers
+    stream = writers.PredictionStream(method_id="r", checkpoint="v", condition_id="c",
+                                      seed=1, budget=1)
+    stream.add({"query_id": "q_0", "method_id": "r", "checkpoint": "v", "condition_id": "c",
+                "seed": 1, "attempt_index": 0, "status": "ok", "product_smiles_raw": "CCN"})
+    assert "prompt" not in stream._raw[-1]
