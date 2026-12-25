@@ -1543,3 +1543,63 @@ def test_the_markdown_leads_with_the_failing_gate():
         assert 'No fix is proposed' in md
     assert 'never `0.0`' in md
     assert 'NOT verified' in md
+
+
+def test_overflow_severity_separates_unreachable_from_marginal():
+    """A target at 2.7x cannot be emitted at ANY decoding setting; one at 1.05x can.
+
+    Reporting only "over budget" merges a scope decision with a tuning decision, and the
+    two argue for different answers.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    t = ev['token_lengths']
+    if t.get('status') != 'measured' or not t.get('total_over_budget'):
+        pytest.skip('no overflows measured here')
+    rows = t['rows_over_budget']
+    assert len(rows) == t['distinct_rows_over_budget']
+    for r in rows:
+        assert r['ratio'] > 1.0
+        assert r['severity'] in dict((b, n) for b, n in panels_preflight_bands()).values()
+    assert sum(t['rows_by_severity'].values()) == len(rows)
+    # the bands must actually discriminate, or the split is decoration
+    assert len(t['rows_by_severity']) >= 2, t['rows_by_severity']
+
+
+def panels_preflight_bands():
+    from sarsmith_model.data import preflight as pf
+    return pf.SEVERITY_BANDS
+
+
+def test_the_over_budget_rows_are_characterised_not_just_counted():
+    """19 peptides in a small-molecule panel is a scope question, not a budget question.
+
+    An unparseable product yields None backbone bonds, never 0 -- an unknown count must
+    not share a bucket with a confirmed small molecule.
+    """
+    from sarsmith_model.data import preflight as pf
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    t = ev['token_lengths']
+    if 'what_these_rows_are' not in t:
+        pytest.skip('characterisation not available')
+    w = t['what_these_rows_are']
+    assert w['over_budget_backbone_bonds']['min'] >= 10
+    assert w['all_other_rows_backbone_bonds']['median'] == 0
+    assert (w['product_chars_median']['over_budget']
+            > 5 * w['product_chars_median']['all_other_rows'])
+    assert pf.peptide_backbone_bonds('not a smiles at all') is None
+    assert pf.peptide_backbone_bonds('CCO') == 0
+
+
+def test_monitor_isolation_is_measured_and_not_vacuous():
+    """0 violations over a corpus where nothing is shared would prove nothing."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'monitor_isolation' not in ev:
+        pytest.skip('monitor paper list not supplied to this build')
+    i = ev['monitor_isolation']
+    assert i['status'] == 'measured'
+    assert i['verdict'].startswith('PASS')
+    assert not i['monitor_papers_sharing_any_molecule']
+    assert i['monitor_molecules_also_in_a_fit_paper'] == 0
+    assert i['molecules_owned_by_more_than_one_paper'] > 0, (
+        'the ban had nothing to exclude, so the PASS is vacuous')
+    assert i['monitor_molecules'] > 0

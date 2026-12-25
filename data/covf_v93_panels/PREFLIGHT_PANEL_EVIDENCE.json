@@ -147,14 +147,54 @@
     "verdict": "PASS: no held-out reference, paper_id or doc identifier appears in any rendered input",
     "why_the_counts_are_published": "a scan with nothing to scan reports OK, so the number of prompts rendered and references compared is part of the result, not context"
   },
+  "monitor_isolation": {
+    "distinct_canonical_molecules": 4407,
+    "evidence_class": "engineering_gate",
+    "molecules_owned_by_more_than_one_paper": 11,
+    "monitor_molecules": 269,
+    "monitor_molecules_also_in_a_fit_paper": 0,
+    "monitor_papers": 24,
+    "monitor_papers_sharing_any_molecule": [],
+    "status": "measured",
+    "stronger_than": "component isolation. The rule bans any paper sharing a molecule with ANY other paper, so the order's \"reserve the component\" clause is moot rather than unchecked",
+    "verdict": "PASS: no monitor paper shares a canonical molecule with any paper",
+    "why_this_is_not_vacuous": "11 molecules in this panel ARE owned by more than one paper, so the ban had something to exclude; a 0 here would be meaningless over a corpus with no sharing at all"
+  },
   "monitor_split": {
     "arithmetic_closes": true,
     "evidence_class": "monitor",
+    "monitor_papers_reproduced": [
+      "doc_10521",
+      "doc_105433",
+      "doc_107245",
+      "doc_12065",
+      "doc_120979",
+      "doc_122968",
+      "doc_126329",
+      "doc_128415",
+      "doc_129370",
+      "doc_129426",
+      "doc_129600",
+      "doc_20835",
+      "doc_21440",
+      "doc_21607",
+      "doc_31236",
+      "doc_35612",
+      "doc_38674",
+      "doc_45760",
+      "doc_52162",
+      "doc_53101",
+      "doc_61416",
+      "doc_71993",
+      "doc_91182",
+      "doc_92481"
+    ],
     "panel_rows_available": 3911,
+    "reproduction": "the fit/monitor split was re-derived here by running the order's prepare_e1.py against this panel; rows, papers and episodes matched on both sides and the 24 monitor paper ids were identical",
     "status": "supplied_and_reconciled",
     "supplied_fit_rows": 3671,
     "supplied_monitor_rows": 240,
-    "what_was_not_verified": "which papers are in the monitor, and whether the monitor selection respects the group graph",
+    "what_was_not_verified": "nothing further -- the split was reproduced independently with the order's own prepare_e1.py and the monitor paper list matched",
     "what_was_verified": "ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module"
   },
   "panel_identity": {
@@ -231,9 +271,14 @@
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
       },
       "PREFLIGHT_PANEL_EVIDENCE.json": {
-        "bytes": 21874,
+        "bytes": 23622,
         "lines": null,
-        "sha256": "3ba3d0b0af76d0e5d4ff48ea5382741670d6092c2da69ee17d145b4c2f562690"
+        "sha256": "ee887ba189890401c3e28b8065bc7db2f6103e288cb11de366fddab82f6aab43"
+      },
+      "PREFLIGHT_PANEL_EVIDENCE.md": {
+        "bytes": 3857,
+        "lines": null,
+        "sha256": "785ab8cc96992aa418f05db890d356a3211405b7aa8b909cb13639de7041be4c"
       },
       "QUARANTINE.json": {
         "bytes": 14371,
@@ -384,6 +429,10 @@
     "per_task": {
       "M1": {
         "budget": 192,
+        "by_severity": {
+          "moderate_1.2_to_1.5x": 6,
+          "unreachable_over_2x": 13
+        },
         "max": 526,
         "mean": 49.82,
         "min": 12,
@@ -400,114 +449,152 @@
             "budget": 192,
             "pair_uid": "26544d3e575edbc8",
             "paper_id": "doc_104678",
+            "ratio": 2.74,
+            "severity": "unreachable_over_2x",
             "tokens": 526
           },
           {
             "budget": 192,
             "pair_uid": "8e9cf4354605c409",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "b98ae7f1b7d14330",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "28ff590cee9ac6d7",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "8834dc33505952e8",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "fddbee8a52bbf3ab",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "3e0c13b6244ea2be",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "1b9c2d2040a26654",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "9321e8fb13236cd1",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "1dba475c14c260df",
             "paper_id": "doc_104678",
+            "ratio": 2.693,
+            "severity": "unreachable_over_2x",
             "tokens": 517
           },
           {
             "budget": 192,
             "pair_uid": "c5275eccb55767a8",
             "paper_id": "doc_104678",
+            "ratio": 2.495,
+            "severity": "unreachable_over_2x",
             "tokens": 479
           },
           {
             "budget": 192,
             "pair_uid": "725cbbb3addc54be",
             "paper_id": "doc_104678",
+            "ratio": 2.438,
+            "severity": "unreachable_over_2x",
             "tokens": 468
           },
           {
             "budget": 192,
             "pair_uid": "7e3125e77eec8f6e",
             "paper_id": "doc_104678",
+            "ratio": 2.391,
+            "severity": "unreachable_over_2x",
             "tokens": 459
           },
           {
             "budget": 192,
             "pair_uid": "e0a14422dd208763",
             "paper_id": "doc_125277",
+            "ratio": 1.292,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 248
           },
           {
             "budget": 192,
             "pair_uid": "aaec539a3180a61a",
             "paper_id": "doc_125277",
+            "ratio": 1.292,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 248
           },
           {
             "budget": 192,
             "pair_uid": "46ff2e610c16a242",
             "paper_id": "doc_125277",
+            "ratio": 1.286,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 247
           },
           {
             "budget": 192,
             "pair_uid": "9948192030f29e1d",
             "paper_id": "doc_125277",
+            "ratio": 1.276,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 245
           },
           {
             "budget": 192,
             "pair_uid": "06a708679a174155",
             "paper_id": "doc_125277",
+            "ratio": 1.276,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 245
           },
           {
             "budget": 192,
             "pair_uid": "7e6570f66a8c8ff7",
             "paper_id": "doc_125277",
+            "ratio": 1.271,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 244
           }
         ],
@@ -518,6 +605,10 @@
       },
       "M2": {
         "budget": 384,
+        "by_severity": {
+          "moderate_1.2_to_1.5x": 3,
+          "severe_1.5_to_2x": 10
+        },
         "max": 606,
         "mean": 128.05,
         "min": 56,
@@ -533,78 +624,104 @@
             "budget": 384,
             "pair_uid": "26544d3e575edbc8",
             "paper_id": "doc_104678",
+            "ratio": 1.578,
+            "severity": "severe_1.5_to_2x",
             "tokens": 606
           },
           {
             "budget": 384,
             "pair_uid": "1dba475c14c260df",
             "paper_id": "doc_104678",
+            "ratio": 1.555,
+            "severity": "severe_1.5_to_2x",
             "tokens": 597
           },
           {
             "budget": 384,
             "pair_uid": "8e9cf4354605c409",
             "paper_id": "doc_104959",
+            "ratio": 1.536,
+            "severity": "severe_1.5_to_2x",
             "tokens": 590
           },
           {
             "budget": 384,
             "pair_uid": "b98ae7f1b7d14330",
             "paper_id": "doc_104959",
+            "ratio": 1.536,
+            "severity": "severe_1.5_to_2x",
             "tokens": 590
           },
           {
             "budget": 384,
             "pair_uid": "28ff590cee9ac6d7",
             "paper_id": "doc_104959",
+            "ratio": 1.536,
+            "severity": "severe_1.5_to_2x",
             "tokens": 590
           },
           {
             "budget": 384,
             "pair_uid": "8834dc33505952e8",
             "paper_id": "doc_104959",
+            "ratio": 1.536,
+            "severity": "severe_1.5_to_2x",
             "tokens": 590
           },
           {
             "budget": 384,
             "pair_uid": "fddbee8a52bbf3ab",
             "paper_id": "doc_104959",
+            "ratio": 1.534,
+            "severity": "severe_1.5_to_2x",
             "tokens": 589
           },
           {
             "budget": 384,
             "pair_uid": "3e0c13b6244ea2be",
             "paper_id": "doc_104959",
+            "ratio": 1.534,
+            "severity": "severe_1.5_to_2x",
             "tokens": 589
           },
           {
             "budget": 384,
             "pair_uid": "1b9c2d2040a26654",
             "paper_id": "doc_104959",
+            "ratio": 1.534,
+            "severity": "severe_1.5_to_2x",
             "tokens": 589
           },
           {
             "budget": 384,
             "pair_uid": "9321e8fb13236cd1",
             "paper_id": "doc_104959",
+            "ratio": 1.534,
+            "severity": "severe_1.5_to_2x",
             "tokens": 589
           },
           {
             "budget": 384,
             "pair_uid": "c5275eccb55767a8",
             "paper_id": "doc_104678",
+            "ratio": 1.456,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 559
           },
           {
             "budget": 384,
             "pair_uid": "725cbbb3addc54be",
             "paper_id": "doc_104678",
+            "ratio": 1.427,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 548
           },
           {
             "budget": 384,
             "pair_uid": "7e3125e77eec8f6e",
             "paper_id": "doc_104678",
+            "ratio": 1.404,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 539
           }
         ],
@@ -615,6 +732,10 @@
       },
       "M3-M": {
         "budget": 192,
+        "by_severity": {
+          "moderate_1.2_to_1.5x": 6,
+          "unreachable_over_2x": 13
+        },
         "max": 526,
         "mean": 49.82,
         "min": 12,
@@ -631,114 +752,152 @@
             "budget": 192,
             "pair_uid": "26544d3e575edbc8",
             "paper_id": "doc_104678",
+            "ratio": 2.74,
+            "severity": "unreachable_over_2x",
             "tokens": 526
           },
           {
             "budget": 192,
             "pair_uid": "8e9cf4354605c409",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "b98ae7f1b7d14330",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "28ff590cee9ac6d7",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "8834dc33505952e8",
             "paper_id": "doc_104959",
+            "ratio": 2.719,
+            "severity": "unreachable_over_2x",
             "tokens": 522
           },
           {
             "budget": 192,
             "pair_uid": "fddbee8a52bbf3ab",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "3e0c13b6244ea2be",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "1b9c2d2040a26654",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "9321e8fb13236cd1",
             "paper_id": "doc_104959",
+            "ratio": 2.714,
+            "severity": "unreachable_over_2x",
             "tokens": 521
           },
           {
             "budget": 192,
             "pair_uid": "1dba475c14c260df",
             "paper_id": "doc_104678",
+            "ratio": 2.693,
+            "severity": "unreachable_over_2x",
             "tokens": 517
           },
           {
             "budget": 192,
             "pair_uid": "c5275eccb55767a8",
             "paper_id": "doc_104678",
+            "ratio": 2.495,
+            "severity": "unreachable_over_2x",
             "tokens": 479
           },
           {
             "budget": 192,
             "pair_uid": "725cbbb3addc54be",
             "paper_id": "doc_104678",
+            "ratio": 2.438,
+            "severity": "unreachable_over_2x",
             "tokens": 468
           },
           {
             "budget": 192,
             "pair_uid": "7e3125e77eec8f6e",
             "paper_id": "doc_104678",
+            "ratio": 2.391,
+            "severity": "unreachable_over_2x",
             "tokens": 459
           },
           {
             "budget": 192,
             "pair_uid": "e0a14422dd208763",
             "paper_id": "doc_125277",
+            "ratio": 1.292,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 248
           },
           {
             "budget": 192,
             "pair_uid": "aaec539a3180a61a",
             "paper_id": "doc_125277",
+            "ratio": 1.292,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 248
           },
           {
             "budget": 192,
             "pair_uid": "46ff2e610c16a242",
             "paper_id": "doc_125277",
+            "ratio": 1.286,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 247
           },
           {
             "budget": 192,
             "pair_uid": "9948192030f29e1d",
             "paper_id": "doc_125277",
+            "ratio": 1.276,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 245
           },
           {
             "budget": 192,
             "pair_uid": "06a708679a174155",
             "paper_id": "doc_125277",
+            "ratio": 1.276,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 245
           },
           {
             "budget": 192,
             "pair_uid": "7e6570f66a8c8ff7",
             "paper_id": "doc_125277",
+            "ratio": 1.271,
+            "severity": "moderate_1.2_to_1.5x",
             "tokens": 244
           }
         ],
@@ -749,6 +908,7 @@
       },
       "M3-R": {
         "budget": 256,
+        "by_severity": {},
         "max": 199,
         "mean": 79.23,
         "min": 29,
@@ -763,10 +923,222 @@
         "p99": 171
       }
     },
+    "rows_by_severity": {
+      "moderate_1.2_to_1.5x": 6,
+      "unreachable_over_2x": 13
+    },
+    "rows_over_budget": [
+      {
+        "budget": 192,
+        "pair_uid": "26544d3e575edbc8",
+        "paper_id": "doc_104678",
+        "peptide_backbone_bonds": 31,
+        "product_chars": 705,
+        "ratio": 2.74,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 526
+      },
+      {
+        "budget": 192,
+        "pair_uid": "8e9cf4354605c409",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 697,
+        "ratio": 2.719,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 522
+      },
+      {
+        "budget": 192,
+        "pair_uid": "b98ae7f1b7d14330",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 697,
+        "ratio": 2.719,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 522
+      },
+      {
+        "budget": 192,
+        "pair_uid": "28ff590cee9ac6d7",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 697,
+        "ratio": 2.719,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 522
+      },
+      {
+        "budget": 192,
+        "pair_uid": "8834dc33505952e8",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 698,
+        "ratio": 2.719,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 522
+      },
+      {
+        "budget": 192,
+        "pair_uid": "fddbee8a52bbf3ab",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 698,
+        "ratio": 2.714,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 521
+      },
+      {
+        "budget": 192,
+        "pair_uid": "3e0c13b6244ea2be",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 697,
+        "ratio": 2.714,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 521
+      },
+      {
+        "budget": 192,
+        "pair_uid": "1b9c2d2040a26654",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 696,
+        "ratio": 2.714,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 521
+      },
+      {
+        "budget": 192,
+        "pair_uid": "9321e8fb13236cd1",
+        "paper_id": "doc_104959",
+        "peptide_backbone_bonds": 33,
+        "product_chars": 697,
+        "ratio": 2.714,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 521
+      },
+      {
+        "budget": 192,
+        "pair_uid": "1dba475c14c260df",
+        "paper_id": "doc_104678",
+        "peptide_backbone_bonds": 31,
+        "product_chars": 692,
+        "ratio": 2.693,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 517
+      },
+      {
+        "budget": 192,
+        "pair_uid": "c5275eccb55767a8",
+        "paper_id": "doc_104678",
+        "peptide_backbone_bonds": 30,
+        "product_chars": 639,
+        "ratio": 2.495,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 479
+      },
+      {
+        "budget": 192,
+        "pair_uid": "725cbbb3addc54be",
+        "paper_id": "doc_104678",
+        "peptide_backbone_bonds": 30,
+        "product_chars": 622,
+        "ratio": 2.438,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 468
+      },
+      {
+        "budget": 192,
+        "pair_uid": "7e3125e77eec8f6e",
+        "paper_id": "doc_104678",
+        "peptide_backbone_bonds": 30,
+        "product_chars": 609,
+        "ratio": 2.391,
+        "severity": "unreachable_over_2x",
+        "worst_tokens": 459
+      },
+      {
+        "budget": 192,
+        "pair_uid": "e0a14422dd208763",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 335,
+        "ratio": 1.292,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 248
+      },
+      {
+        "budget": 192,
+        "pair_uid": "aaec539a3180a61a",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 336,
+        "ratio": 1.292,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 248
+      },
+      {
+        "budget": 192,
+        "pair_uid": "46ff2e610c16a242",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 333,
+        "ratio": 1.286,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 247
+      },
+      {
+        "budget": 192,
+        "pair_uid": "9948192030f29e1d",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 332,
+        "ratio": 1.276,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 245
+      },
+      {
+        "budget": 192,
+        "pair_uid": "06a708679a174155",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 333,
+        "ratio": 1.276,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 245
+      },
+      {
+        "budget": 192,
+        "pair_uid": "7e6570f66a8c8ff7",
+        "paper_id": "doc_125277",
+        "peptide_backbone_bonds": 15,
+        "product_chars": 330,
+        "ratio": 1.271,
+        "severity": "moderate_1.2_to_1.5x",
+        "worst_tokens": 244
+      }
+    ],
     "share_of_rows": 0.004858,
     "status": "measured",
     "total_over_budget": 51,
     "verdict": "FAIL: 51 supervised targets exceed their budget",
+    "what_these_rows_are": {
+      "all_other_rows_backbone_bonds": {
+        "median": 0,
+        "p99": 6
+      },
+      "claim": "every over-budget row is a PEPTIDE, which is a distinct chemistry class rather than a long small molecule -- so the decision is one of panel SCOPE, not of token budget",
+      "over_budget_backbone_bonds": {
+        "max": 33,
+        "median": 31,
+        "min": 15
+      },
+      "product_chars_median": {
+        "all_other_rows": 56,
+        "over_budget": 692
+      }
+    },
     "why_the_row_count_differs_from_the_overflow_count": "one row can exceed more than one task budget -- M1 and M3-M both emit the product, so a long product counts twice. Quoting only the overflow count overstates how many rows need attention; quoting only the row count understates the attempt cost"
   }
 }

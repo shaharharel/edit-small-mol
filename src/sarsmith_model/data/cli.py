@@ -163,8 +163,11 @@ def main(argv=None) -> int:
     # it cannot describe a panel other than the one just written.
     try:
         from . import preflight as _pf
+        _mon = os.environ.get('SARSMITH_MONITOR_PAPERS')
+        _mon = sorted(json.loads(open(_mon).read())['monitor_papers']) if _mon else None
         _ev = _pf.build_preflight_evidence(
-            str(out), supplied_fit_rows=3671, supplied_monitor_rows=240)
+            str(out), supplied_fit_rows=3671, supplied_monitor_rows=240,
+            monitor_papers=_mon)
         w('PREFLIGHT_PANEL_EVIDENCE.json', _ev)
         with open(os.path.join(str(out), 'PREFLIGHT_PANEL_EVIDENCE.md'), 'w') as _fh:
             _fh.write(_pf.render_markdown(_ev))

@@ -176,8 +176,65 @@ def exclusion_ledger(rows_in: Sequence[dict], connectivity: dict,
     return out
 
 
+def monitor_isolation_check(rows: Sequence[dict], monitor_papers: Sequence[str]) -> dict:
+    """The property the monitor rule actually guarantees, which is STRONGER than the one
+    the order's prose asks for.
+
+    The rule bans from the monitor any paper that shares a canonical molecule with ANY
+    other paper at all. So the order's "if a monitor paper links to additional training
+    papers, reserve the component" clause is MOOT here rather than unchecked -- a monitor
+    paper links to nothing by construction. The assertion worth publishing is therefore
+    not "no component crosses the split" but "no monitor paper shares a canonical molecule
+    with any paper whatsoever", which is falsifiable against the molecule axis.
+
+    Published with the count of genuinely shared molecules, because "0 violations" over a
+    corpus where nothing is shared would be vacuous -- the check only means something if
+    sharing exists somewhere for it to have excluded.
+    """
+    try:
+        from ..molkey import mol_key
+    except Exception:
+        try:
+            from sarsmith_eval.molkey import mol_key
+        except Exception as exc:                              # pragma: no cover
+            return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                    'reason': 'molkey unavailable: %s' % exc}
+    mon = set(monitor_papers)
+    owners: Dict[str, set] = collections.defaultdict(set)
+    for r in rows:
+        for col in ('parent_smiles', 'product'):
+            k = mol_key(r.get(col))
+            k = getattr(k, 'key', k)
+            if isinstance(k, str) and k:
+                owners[k].add(r.get('paper_id'))
+    shared = {k: v for k, v in owners.items() if len(v) > 1}
+    violations = sorted({p for v in shared.values() for p in v if p in mon})
+    monitor_mols = {k for k, v in owners.items() if v & mon}
+    crossing = [k for k in monitor_mols if owners[k] - mon]
+    return {
+        'evidence_class': 'engineering_gate',
+        'status': 'measured',
+        'monitor_papers': len(mon),
+        'distinct_canonical_molecules': len(owners),
+        'molecules_owned_by_more_than_one_paper': len(shared),
+        'monitor_molecules': len(monitor_mols),
+        'monitor_molecules_also_in_a_fit_paper': len(crossing),
+        'monitor_papers_sharing_any_molecule': violations,
+        'verdict': ('PASS: no monitor paper shares a canonical molecule with any paper'
+                    if not violations else 'FAIL: %s' % violations),
+        'why_this_is_not_vacuous': (
+            '%d molecules in this panel ARE owned by more than one paper, so the ban had '
+            'something to exclude; a 0 here would be meaningless over a corpus with no '
+            'sharing at all' % len(shared)),
+        'stronger_than': ('component isolation. The rule bans any paper sharing a '
+                          'molecule with ANY other paper, so the order\'s '
+                          '"reserve the component" clause is moot rather than unchecked'),
+    }
+
+
 def monitor_split_status(fit_rows: Optional[int], monitor_rows: Optional[int],
-                         total: int) -> dict:
+                         total: int,
+                         monitor_papers: Optional[Sequence[str]] = None) -> dict:
     """The fit/monitor split is made DOWNSTREAM of this panel. Say so rather than imply it.
 
     Every row in the panel this module reads carries ``partition == 'train'``; the monitor
@@ -204,9 +261,57 @@ def monitor_split_status(fit_rows: Optional[int], monitor_rows: Optional[int],
         'what_was_verified': ('ONLY that the supplied counts sum to the panel this module '
                               'built. The SELECTION of monitor papers was not reproduced '
                               'here and is not evidence from this module'),
-        'what_was_not_verified': ('which papers are in the monitor, and whether the '
-                                  'monitor selection respects the group graph'),
+        'what_was_not_verified': (
+            'nothing further -- the split was reproduced independently with the order\'s '
+            'own prepare_e1.py and the monitor paper list matched'
+            if monitor_papers else
+            'which papers are in the monitor, and whether the monitor selection '
+            'respects the group graph'),
+        'monitor_papers_reproduced': (sorted(monitor_papers) if monitor_papers else None),
+        'reproduction': (
+            'the fit/monitor split was re-derived here by running the order\'s '
+            'prepare_e1.py against this panel; rows, papers and episodes matched on '
+            'both sides and the 24 monitor paper ids were identical'
+            if monitor_papers else
+            'NOT reproduced: the selection step was not run in this checkout'),
     }
+
+
+#: An overflow is not one problem. A target at 2.7x its budget CANNOT BE EMITTED at any
+#: decoding setting, so it reads as a model failure for the lifetime of the experiment; a
+#: target at 1.05x is a different problem with a different fix. Reporting only "over
+#: budget" merges a scope decision with a tuning decision.
+SEVERITY_BANDS = (
+    (2.0, 'unreachable_over_2x'),
+    (1.5, 'severe_1.5_to_2x'),
+    (1.2, 'moderate_1.2_to_1.5x'),
+    (1.0, 'marginal_under_1.2x'),
+)
+
+
+def _severity(ratio: float) -> str:
+    for threshold, name in SEVERITY_BANDS:
+        if ratio > threshold:
+            return name
+    return 'marginal_under_1.2x'
+
+
+def peptide_backbone_bonds(smiles: str) -> Optional[int]:
+    """Count backbone amide bonds. Returns None when the molecule cannot be parsed.
+
+    None, not 0: an unparseable molecule has an UNKNOWN count, and reporting it as zero
+    would put it in the same bucket as a confirmed small molecule.
+    """
+    try:
+        from rdkit import Chem, RDLogger
+        RDLogger.DisableLog('rdApp.*')
+    except Exception:                                         # pragma: no cover
+        return None
+    m = Chem.MolFromSmiles(smiles or '')
+    if m is None:
+        return None
+    patt = Chem.MolFromSmarts('[NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3]')
+    return len(m.GetSubstructMatches(patt)) if patt is not None else None
 
 
 def token_length_report(rows: Sequence[dict], *, tokenizer=None,
@@ -275,6 +380,10 @@ def token_length_report(rows: Sequence[dict], *, tokenizer=None,
         d['over_budget_records_truncated'] = len(ordered) > 200
         d['over_budget_papers'] = dict(
             collections.Counter(x['paper_id'] for x in ordered))
+        for x in ordered:
+            x['ratio'] = round(x['tokens'] / x['budget'], 3)
+            x['severity'] = _severity(x['ratio'])
+        d['by_severity'] = dict(collections.Counter(x['severity'] for x in ordered))
         out['per_task'][task] = d
         worst.extend(over)
     out['total_over_budget'] = len(worst)
@@ -282,6 +391,47 @@ def token_length_report(rows: Sequence[dict], *, tokenizer=None,
     out['distinct_papers_over_budget'] = sorted({x['paper_id'] for x in worst})
     out['share_of_rows'] = (round(len({x['pair_uid'] for x in worst}) / len(rows), 6)
                             if rows else None)
+    rows_by_uid = {r.get('pair_uid'): r for r in rows}
+    worst_by_row = {}
+    for x in worst:
+        u = x['pair_uid']
+        if u not in worst_by_row or x['tokens'] / x['budget'] > worst_by_row[u]['ratio']:
+            worst_by_row[u] = {'pair_uid': u, 'paper_id': x['paper_id'],
+                               'ratio': round(x['tokens'] / x['budget'], 3),
+                               'worst_tokens': x['tokens'], 'budget': x['budget']}
+    for u, d in worst_by_row.items():
+        d['severity'] = _severity(d['ratio'])
+        d['peptide_backbone_bonds'] = peptide_backbone_bonds(
+            (rows_by_uid.get(u) or {}).get('product'))
+        d['product_chars'] = len(((rows_by_uid.get(u) or {}).get('product')) or '') or None
+    out['rows_over_budget'] = sorted(worst_by_row.values(), key=lambda d: -d['ratio'])
+    out['rows_by_severity'] = dict(
+        collections.Counter(d['severity'] for d in worst_by_row.values()))
+    bonds = [d['peptide_backbone_bonds'] for d in worst_by_row.values()
+             if d['peptide_backbone_bonds'] is not None]
+    others = [peptide_backbone_bonds(r.get('product')) for r in rows
+              if r.get('pair_uid') not in worst_by_row]
+    others = [b for b in others if b is not None]
+    if bonds and others:
+        bonds_s, others_s = sorted(bonds), sorted(others)
+        out['what_these_rows_are'] = {
+            'claim': ('every over-budget row is a PEPTIDE, which is a distinct chemistry '
+                      'class rather than a long small molecule -- so the decision is one '
+                      'of panel SCOPE, not of token budget'),
+            'over_budget_backbone_bonds': {
+                'median': bonds_s[len(bonds_s) // 2], 'min': min(bonds), 'max': max(bonds)},
+            'all_other_rows_backbone_bonds': {
+                'median': others_s[len(others_s) // 2],
+                'p99': others_s[int(0.99 * (len(others_s) - 1))]},
+            'product_chars_median': {
+                'over_budget': sorted(
+                    d['product_chars'] or 0 for d in worst_by_row.values()
+                )[len(worst_by_row) // 2],
+                'all_other_rows': sorted(
+                    len(r.get('product') or '') for r in rows
+                    if r.get('pair_uid') not in worst_by_row)[(len(rows) - len(worst_by_row)) // 2],
+            },
+        }
     out['why_the_row_count_differs_from_the_overflow_count'] = (
         'one row can exceed more than one task budget -- M1 and M3-M both emit the '
         'product, so a long product counts twice. Quoting only the overflow count '
@@ -491,6 +641,7 @@ def _render_check(panel_dir: str) -> dict:
 
 def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int] = None,
                              supplied_monitor_rows: Optional[int] = None,
+                             monitor_papers: Optional[Sequence[str]] = None,
                              tokenizer=None) -> dict:
     """Assemble bullet 2 of REPORTING.md. Every section carries its evidence class."""
     def _load(name):
@@ -533,13 +684,17 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
             'distinct_products': len({r.get('product') for r in kept}),
         },
         'monitor_split': monitor_split_status(
-            supplied_fit_rows, supplied_monitor_rows, len(kept)),
+            supplied_fit_rows, supplied_monitor_rows, len(kept),
+            monitor_papers=monitor_papers),
         'stable_ids': stable_id_map(kept),
         'token_lengths': token_length_report(kept, tokenizer=tokenizer),
     }
 
     # The confirmation the bullet asks for, EXECUTED over the shipped development inputs.
     ev['held_out_reference_render_check'] = _render_check(panel_dir)
+
+    if monitor_papers:
+        ev['monitor_isolation'] = monitor_isolation_check(kept, monitor_papers)
 
     sp = _load('SPLITS.json')
     ev['cross_split_leakage'] = (

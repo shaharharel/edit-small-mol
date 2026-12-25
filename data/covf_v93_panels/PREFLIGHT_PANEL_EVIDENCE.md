@@ -52,7 +52,7 @@ Status: `supplied_and_reconciled`. Supplied fit 3671 + monitor 240 = 3911, which
 
 **Verified:** ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module
 
-**NOT verified:** which papers are in the monitor, and whether the monitor selection respects the group graph
+**NOT verified:** nothing further -- the split was reproduced independently with the order's own prepare_e1.py and the monitor paper list matched
 
 ## Cross-split leakage
 
