@@ -209,22 +209,35 @@ matters more than the number.
   the 420 come from **two of the 48 parents, both salts**, whose counterion the applier
   drops — those two score 0/50 on both rule methods for a reason that is ours. Hit@50 is
   unaffected.
-- **26.5% of accepted DrugAssist rows were admitted by a fallback, not by the format.** 100
-  of 378 came in through a `tier3_sole_candidate` path that takes a lone SMILES from a
-  generation that emitted **no marker at all**. A parser demanding the marker moves all 100
-  to invalid. Validity can no longer be read from this stream without that split beside it.
-  **It must NOT be placed beside M0's `untagged_valid_smiles` count: the two are different
-  detectors, not different models.** Run head to head, they agree on exactly the case M0
-  produces — a bare molecule — and part on prose: one requires a single whitespace-delimited
-  token ("emitted a molecule and nothing else"), the other takes a lone parseable candidate
-  from anywhere in the text ("a molecule could be recovered from this output"). For a frozen
-  control those coincide; for a chat model that explains itself they do not. A reader given
-  both figures in one table would be comparing detectors. The overlap is unmeasured, because
-  no committed raw log contains a single tier3 row — report both counts rather than
-  reconciling them. The gap between the two is itself a fact about how chatty the model is.
-  A twelve-case boundary test now pins the stricter detector's edge, including the measured
-  step-0 output verbatim, so if the prose cases ever start passing the two numbers will not
-  silently become comparable-looking without being comparable.
+- **RETRACTED: the 26.5% DrugAssist fallback rate was measuring our own regex.** It was
+  first reported, by us and in this file, as 100 of 378 accepted rows arriving "from a
+  generation that emitted no marker at all", and read as format non-compliance. **The
+  marker was there.** The prompt asks for `PRODUCT: <SMILES>` and `ANSWER_MARKER` was
+  matched **case-sensitively**; of those 100 rows, **94 carried the product field and
+  differed only in case** — `Product:` ×92, `product:` ×2. Only 6 genuinely had none.
+  **True format non-compliance among accepted rows is 6 of 378 — 1.6%.**
+
+  It was not only mislabelling. Matched case-insensitively, the same 500 attempts re-parse
+  to tier1 356→**489**, tier3 100→**6**, `ok` 378→**398**: twenty valid products were being
+  **discarded outright**, because the marker was missed and the fallback then refused them
+  for not offering a *sole* candidate — prose around a missed marker offers more than one.
+  We were understating the method's validity. **This is the salt bug one layer over: our own
+  strictness reported as the method's failure**, published in the same report that warned
+  against exactly that for the rule baselines. The tier split is still reported, but never
+  again as an instruction-following score.
+
+  Scope was checked before anything changed: every row of both scored streams carries
+  `parse_tier: None` and was never marker-parsed, so **10 / 8 / 4 is untouched**. A control
+  pins the fix against becoming a universal accept — a generation with no marker still does
+  not reach tier 1.
+
+- **The two "format absent" rates are anti-correlated by architecture, not merely on
+  different scales.** Measured rather than assumed: **0 of 100 tier3 rows are bare
+  molecules, and 0 of 378 accepted rows emitted a bare molecule at all.** DrugAssist always
+  explains itself, so its `untagged_valid_smiles` rate is 0% where a frozen control's is
+  high. The earlier caution against tabling the two together stands, and now for a stronger
+  reason than detector mismatch.
+
 - **Everything in `RULE_BASELINE_YIELD_FINDINGS.md` before Appendix D — Appendix C included —
   was measured on a sample sharing ZERO of the 48 parents with the scored stream** (different
   sampler, seed and population unit). Those numbers are not the shipped run's accounting, and
@@ -266,6 +279,26 @@ looked entirely reasonable. The actual key is `product_key`. The evidence theref
 spike test (inject one real closure molecule → exactly 1 hit, and that molecule is genuinely
 absent from ours) and a cross-check that the two key spellings agree before anything is
 intersected.
+
+### The closure zero had real power to fail, and here is how much
+
+A zero is only evidence if the check could have come out otherwise. If every publication
+containing a closure molecule were itself excluded, the molecule-level zero would follow
+from the paper-level zero by construction and the check would be circular. It is not:
+
+| programme | unexcluded papers holding closure molecules | closure molecules in them | pair rows touching the closure |
+|---|---|---|---|
+| FGFR4_PILOT | 3 | 23 of 258 | 22 of 44 |
+| ZAP70_MOL1 | 6 | **132 of 185** | 144 of 181 |
+
+**71% of ZAP70's closure chemistry lives in publications the closure does not name**, so a
+paper-level all-clear covers only 29% of it and the intersection was testing a genuinely
+open surface.
+
+**An unplanned cross-check reconciles exactly**: 22 + 144 = **166**, which is precisely the
+"166 of 456 rows removed by closure `pair_uid` in a publication the closure does not name"
+derived earlier from the exclusion set. Two independent routes — one from the exclusions,
+one from the papers — to the same figure, neither designed as a check on the other.
 
 ### Correction: the evaluator tree is no longer byte-identical to the frozen commit
 
