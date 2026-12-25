@@ -520,3 +520,55 @@ def test_a_lost_attempt_reports_as_a_crashed_run_not_a_shorter_one(tmp_path):
     assert acct["n_filled_as_error"] == 4 and not acct["missing"]
     assert acct["by_contract_status"]["error"] >= 4
     assert acct["emitted"] == 40, "the budget was silently reduced instead of recorded as lost"
+
+
+# ---------------------------------------------------------------------------------------------
+# Replay of the real stored baseline streams
+# ---------------------------------------------------------------------------------------------
+
+#: The three 48-query, K=50 development streams and the Hit@50 counts recorded for them.
+#: MODE A (parent only). They are BASELINE INTEGRATION evidence and must never be read as, or
+#: pooled with, a head-to-head against the goal-conditioned models -- the execution order says so
+#: explicitly, and the two modes answer different questions. They are replayed here for one
+#: purpose: to show the score entry point reproduces committed evidence exactly on real recorded
+#: data rather than only on fixtures.
+STORED_STREAMS = {
+    "data/baselines/e2e_rules": {"frequent_edit": 8, "random_edit": 4},
+    "data/baselines/e2e_mol2mol_v7": {"mol2mol": 10},
+}
+
+
+@pytest.mark.parametrize("rel", sorted(STORED_STREAMS))
+def test_the_score_path_replays_the_stored_streams_to_the_recorded_counts(rel, tmp_path):
+    """Replay, do not regenerate. A missing historical file is a skip, never a substitute."""
+    root = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    d = os.path.join(root, rel)
+    preds = os.path.join(d, "predictions.jsonl")
+    man = os.path.join(d, "manifest.json")
+    if not (os.path.exists(preds) and os.path.exists(man)):
+        pytest.skip(f"stored stream {rel} is not in this checkout (data/ is gitignored); the "
+                    "replay check did not run. Substitutes are explicitly forbidden.")
+    out = tmp_path / os.path.basename(rel)
+    res = score(preds, man, str(out))
+    assert res["source"] == "real" and res["profile"] == "production"
+    assert res["k_values"] == [1, 10, 50]
+    assert res["all_accounted_for"] is True
+
+    report = json.load(open(res["report_json"]))
+    t0 = next(t for t in report["tables"] if t["table_id"] == "T0")
+    counts = {}
+    for row in t0["rows"]:
+        counts[row["method"]] = counts.get(row["method"], 0) + (1 if row["hit_D"] == 1 else 0)
+    assert counts == STORED_STREAMS[rel], (
+        f"replay of {rel} gives {counts}, the recorded evidence says {STORED_STREAMS[rel]}. A "
+        "discrepancy here is a change in the scoring path, the reference sets or the stream "
+        "itself and must be investigated, not accepted.")
+
+    # And the nesting property, on real data rather than on a fixture.
+    t2 = next(t for t in report["tables"] if t["table_id"] == "T2")
+    by_method = {}
+    for row in t2["rows"]:
+        by_method.setdefault(row["method"], {})[row["k"]] = row["hit_direct"]
+    for method, at_k in by_method.items():
+        vals = [float(at_k[k]) for k in sorted(at_k) if at_k[k] not in (None, "--")]
+        assert vals == sorted(vals), f"{method} Hit@K is not monotone in K: {at_k}"
