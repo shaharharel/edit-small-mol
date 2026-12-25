@@ -61,6 +61,9 @@ PANEL_ARTIFACTS = [
      "the quarantined out-of-scope rows, preserved rather than deleted"),
     ("data/covf_v93_panels/CONNECTIVITY.json",
      "fragment-connectivity decisions behind the 115 product-disconnected exclusions"),
+    ("data/covf_v93_panels/RESERVED_CROSS_SPLIT.json",
+     "the records reserved for the manifest-scope molecule overlap -- the 2 rows that make "
+     "v3 differ from v2"),
     ("data/covf_v93_panels/SPLIT_ASSIGNMENT.json", "partition assignment"),
 ]
 
