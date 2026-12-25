@@ -25,7 +25,12 @@ mkdir "$LOCK" 2>/dev/null || exit 0
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 
 # Busy? Nothing to decide. pgrep -c PRINTS 0 and EXITS 1, so capture stdout only.
-n=$(pgrep -c -x python 2>/dev/null); n=${n:-0}
+# pgrep -c PRINTS 0 and EXITS 1 when nothing matches, so capture stdout only and never
+# use the exit status. And do NOT default the empty case here: ${n:-0} would rewrite an
+# unreadable count as "no python running" BEFORE the guard below could see it, which
+# made the guard's own "" branch unreachable and turned a failed probe into a launch.
+# An unexecutable pgrep must refuse, not read as idle.
+n=$(pgrep -c -x python 2>/dev/null)
 case "$n" in (*[!0-9]*|"") log "REFUSED: python count unreadable '$n'"; exit 0 ;; esac
 [ "$n" -eq 0 ] || { log "busy: $n python process(es) running"; exit 0; }
 used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
