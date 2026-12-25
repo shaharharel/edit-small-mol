@@ -62,6 +62,13 @@ is conditioned on predicted positions only if that second step is ever enabled, 
 
 MEASURED MAP COVERAGE ON D5K (Claude arm, 2026-12-25)
 -----------------------------------------------------
+SUPERSESSION: these are 77.2% / 72.3%.  An earlier round of this measurement reported
+74.5% / 69.9% for the same two quantities and those numbers are WITHDRAWN -- they were
+taken before ``max_candidate_maps`` was raised to 24**2, when the total cap rejected
+adamantane-class parents the per-side cap claimed to allow.  Nothing about the corpus
+changed; a cap in this file did.  If two figures for map coverage are in circulation,
+77.2% is the live one.
+
 Source ``data/v93_claude2k_ingest/reference/pairs.csv`` via the snapshot at
 ``data/v93_d5k/claude_snapshot/pairs.csv`` (sha256 1821c1ec...): 66,395 pair rows,
 61,623 pass use_structural AND structures_resolved AND NOT null_edit, 61,121 unique
@@ -125,12 +132,48 @@ does not guarantee, and that rejected 5 of the 300 valid maps.  Fixed; see that
 function's docstring and ``test_verify_accepts_atom_index_order_that_is_not_string_order``.)
 
 77.2% is usable but it is NOT high enough to make E a load-bearing part of anything,
-and the 25.5% that fails is not random -- salts, symmetric scaffolds and big
+and the 22.8% that fails is not random -- salts, symmetric scaffolds and big
 transformations are over-represented in it, so an E-conditioned model would be trained
-on a biased slice.  The 22.8% breaks down as 7.1% unresolved salts, 4.7% MCS timeouts,
-7.0% ambiguous maps and 4.0% scaffold-scale or stereo-only changes.  Combined with the 54.5% token-collision ceiling above, the two
-numbers multiply into a weak signal.  THE CORE STAYS INDEPENDENT OF E.  That is the
-reported outcome, not a defect queued for repair.
+on a biased slice.  It breaks down as 7.1% unresolved salts, 4.7% MCS timeouts, 7.0%
+ambiguous maps and 4.0% scaffold-scale or stereo-only changes.
+
+THE TWO CEILINGS COMPOUND, AND THE PRODUCT IS THE NUMBER TO QUOTE
+-----------------------------------------------------------------
+Map coverage and token addressability are ceilings on different axes, so a reader who
+sees 77.2% alone will believe E is three-quarters usable.  It is not.  Both were
+therefore re-measured TOGETHER on ONE sample of 400 pairs, seed 20261222, rather than
+multiplied across two, because the product that matters is not "coverage x
+addressability".  What the loss needs is a POSITIVE atom that does not share a BPE
+token with a NEGATIVE one: two atoms in one token get one pooled vector and one logit,
+so if their labels disagree no parameter setting satisfies both and the balanced BCE
+just averages them.  A positive sharing a token with a MASKED atom is still perfectly
+learnable, which a naive product wrongly counts as lost::
+
+    pairs sampled                                400
+    scored with at least one positive atom       297   74.3%   (72.3% on the 1,000)
+    span map built AND verified                  297 / 297     0 failures
+    atoms singleton (separately addressable)   3,677 / 8,394   43.8%
+    positive atoms                               422
+      learnable (no negative in their token)     252   59.7%
+      sharing one logit with a NEGATIVE atom     170   40.3%   <- unlearnable, not hard
+    PAIRS END-TO-END USABLE                      178 / 400     44.5%  +/- 4.9
+    pairs losing every positive to a collision   119
+
+44.5% is the number to quote.  Two wrong ways to reach it are worth naming, because
+both are easy and both were nearly used.  Multiplying coverage by the COLLIDING share
+(0.772 x 0.545) gives 42% and is simply the wrong factor -- that product is the mapped
+AND colliding fraction, the bad part, and it lands near the right answer by accident.
+Multiplying coverage by the ADDRESSABLE share (0.772 x 0.438 = 32.5%) uses the right
+factors but still understates, because it assumes every collision destroys a positive
+when only a collision with an opposite label does.  Only the joint measurement gets it
+right, and the gap between 32.5% and 44.5% is a third of the usable corpus.
+
+So E is roughly TWO-FIFTHS usable, not three-quarters, and the per-atom metrics are
+capped on top of that: 40.3% of the positives that survive to the head cannot be
+separated from a negative no matter what the model learns.
+
+THE CORE STAYS INDEPENDENT OF E.  That is the reported outcome, not a defect queued
+for repair.
 """
 from __future__ import annotations
 
@@ -1184,7 +1227,7 @@ def edit_region_aux_loss(cfg: EditRegionConfig, logits=None, target=None, mask=N
     if out['loss'] is None or out['n_scored'] == 0:
         # Nothing was scorable. Return None rather than a zero: a zero would still be a
         # term in the trainer's sum, and this branch is reached routinely (a batch of
-        # all-masked labels is normal at 74.5% coverage).
+        # all-masked labels is normal at this coverage).
         return None
     return out['loss'] * cfg.aux_weight
 
