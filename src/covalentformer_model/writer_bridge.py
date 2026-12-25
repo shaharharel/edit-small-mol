@@ -918,7 +918,11 @@ def enrich_package_stream(package_path: str, manifest: dict, out_path: str) -> d
             raw = row.get("smiles") or ""
             row["smiles_raw"] = raw
             mk = accept_generated(raw) if raw else None
-            row["smiles"] = mk.key if (mk is not None and mk.ok) else ""
+            key = mk.key if (mk is not None and mk.ok) else ""
+            row["smiles"] = key
+            # Emitted explicitly as well: the verifier prefers `molkey` over any spelling of
+            # `smiles`, so naming it leaves the comparison independent of alias ordering.
+            row["molkey"] = key
             row["molkey_semantics"] = "canonical_mol_key"
             n_rows += 1
             dst.write(json_dumps_strict(row, sort_keys=True, default=str) + "\n")
