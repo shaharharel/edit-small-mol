@@ -47,11 +47,99 @@
     "verdict": "PASS: no non-scaffold axis overlaps across splits",
     "violations": {}
   },
+  "e1dev_leakage": {
+    "coverage": "7 of 10 tasks",
+    "coverage_caveat": "the unrendered tasks require a hypothesis or strategy as INPUT, which an inputs-only query does not carry. M3-M is among them and is checked separately through the plan handoff, which is the surface an inputs-only query cannot exercise",
+    "evidence_class": "engineering_gate",
+    "identity_leaks": [],
+    "prompts_rendered": 322,
+    "queries": 46,
+    "reference_comparisons": 2065,
+    "status": "measured",
+    "substring_hits_adjudicated_as_NOT_leaks": 7,
+    "substring_screen_hits": 7,
+    "tasks_NOT_rendered": {
+      "M3-M": "FieldMissing: M3-M requires hypothesis as INPUT and the record has none",
+      "P-MH": "FieldMissing: P-MH requires hypothesis as INPUT and the record has none",
+      "P-MS": "FieldMissing: P-MS requires strategy as INPUT and the record has none"
+    },
+    "tasks_rendered": [
+      "M1",
+      "M2",
+      "M3-R",
+      "P-H",
+      "P-HY",
+      "P-S",
+      "P-XY"
+    ],
+    "verdict": "PASS",
+    "why_the_screen_overfires": "a homologous SMILES contains its shorter homologue as a literal substring; this corpus is series-based, so that is the common case"
+  },
+  "e1dev_m3m_handoff": {
+    "evidence_class": "engineering_gate",
+    "generated_plan_reaches_the_prompt": true,
+    "gold_fields_reaching_M3M": [],
+    "non_vacuity": {
+      "bypassing_autonomous_record_renders_the_gold_plan": true,
+      "meaning": "the check can detect the leak it reports absent; a scan that could not is not evidence"
+    },
+    "queries_checked": 46,
+    "status": "measured",
+    "substring_screen_hits_adjudicated_as_NOT_leaks": 1,
+    "verdict": "PASS",
+    "why_this_is_a_separate_surface": "M3-M requires a hypothesis as INPUT, so it never renders from an inputs-only query. A prompt-side sweep silently skips it"
+  },
+  "empty_molecule_hash": {
+    "absence_is_represented_two_ways": {
+      "content_hash_columns": "sha256('') -- joins like a value, welds components",
+      "group_columns": "blank -- cannot weld anything, and is correct",
+      "why_it_matters": "the correct representation is already present in the same file, so this is an inconsistency rather than a missing capability"
+    },
+    "evidence_class": "monitor",
+    "hash": "e3b0c44298fc1c14",
+    "identified_as": "sha256('') -- verified by computing the digest, not by recognising the string",
+    "molecule_rows_affected": 5517,
+    "next_most_shared_real_molecule_papers": 10,
+    "panel_rows_affected": 0,
+    "panel_rows_with_an_empty_molecule_field": 0,
+    "papers_sharing_it": 744,
+    "remedy_if_the_hash_is_treated_as_a_molecule": {
+      "fit_rows_reserved": 619,
+      "share_of_fit": 0.169
+    },
+    "remedy_once_it_is_excluded": {
+      "fit_rows_reserved": 2,
+      "share_of_fit": 0.0005
+    },
+    "rows_by_field": {
+      "hypothesis_hash": {
+        "rows": 89210,
+        "share": 0.6422
+      },
+      "objective_hash": {
+        "rows": 27018,
+        "share": 0.1945
+      },
+      "parent_hash": {
+        "rows": 4848,
+        "share": 0.0349
+      },
+      "product_hash": {
+        "rows": 1645,
+        "share": 0.0118
+      },
+      "strategy_hash": {
+        "rows": 106520,
+        "share": 0.7669
+      }
+    },
+    "why_both_are_published": "the superseded number is the evidence that the check had teeth: a 300-fold difference turning entirely on whether a missing molecule counts as a shared one"
+  },
   "exclusion_ledger": {
     "chain_closes": true,
     "denominators_note": "every \"removed\" is reported against the denominator it was removed FROM, not against the original, so the steps compose; the chain is asserted, not assumed",
     "evidence_class": "fixture",
-    "final_rows": 3889,
+    "final_rows": 3887,
     "steps": [
       {
         "basis": "the panel as built; every later step is measured against this",
@@ -92,6 +180,14 @@
         "remaining": 3889,
         "removed": 22,
         "step": "out_of_scope_peptide"
+      },
+      {
+        "criterion": "paper shares a canonical molecule with a monitor paper at MANIFEST scope, transitively, through bridge papers that have no rows in the panel",
+        "denominator": 3889,
+        "disposition": "RESERVED -- preserved with provenance, never deleted",
+        "remaining": 3887,
+        "removed": 2,
+        "step": "reserved_cross_split_molecule_overlap"
       }
     ],
     "upstream_population_exclusions": {
@@ -156,6 +252,18 @@
     "verdict": "PASS: no held-out reference, paper_id or doc identifier appears in any rendered input",
     "why_the_counts_are_published": "a scan with nothing to scan reports OK, so the number of prompts rendered and references compared is part of the result, not context"
   },
+  "manifest_scope_isolation": {
+    "components_holding_both_a_monitor_and_a_fit_paper": 0,
+    "correction_of_record": "an earlier claim in this artifact -- \"no monitor paper shares a canonical molecule with any paper whatsoever\" -- was TRUE AT PANEL SCOPE and FALSE as written. It is corrected here rather than removed",
+    "evidence_class": "engineering_gate",
+    "fit_papers_implicated": [],
+    "monitor_molecules_shared_with_papers_that_have_no_fit_rows": 15,
+    "monitor_papers_implicated": [],
+    "scope": "manifest (all papers), transitive",
+    "status": "measured",
+    "verdict": "PASS: no monitor paper reaches any paper with rows in fit",
+    "what_this_does_NOT_claim": "that a monitor paper shares no molecule with any of the 4,705 manifest papers. 15 molecules are shared with papers that have NO rows in fit; those are not leaks, because there is nothing to train on, but the guarantee is about papers with fit rows and must be stated that way"
+  },
   "monitor_isolation": {
     "distinct_canonical_molecules": 4407,
     "evidence_class": "engineering_gate",
@@ -198,10 +306,10 @@
       "doc_91182",
       "doc_92481"
     ],
-    "panel_rows_available": 3889,
+    "panel_rows_available": 3887,
     "reproduction": "the fit/monitor split was re-derived here by running the order's prepare_e1.py against this panel; rows, papers and episodes matched on both sides and the 24 monitor paper ids were identical",
     "status": "supplied_and_reconciled",
-    "supplied_fit_rows": 3649,
+    "supplied_fit_rows": 3647,
     "supplied_monitor_rows": 240,
     "what_was_not_verified": "nothing further -- the split was reproduced independently with the order's own prepare_e1.py and the monitor paper list matched",
     "what_was_verified": "ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module"
@@ -280,14 +388,14 @@
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
       },
       "PREFLIGHT_PANEL_EVIDENCE.json": {
-        "bytes": 44085,
+        "bytes": 50856,
         "lines": null,
-        "sha256": "dce53a6f30e9e0e5fac92fb5d2abb6403be042a46ef89b82b60ab39c79128bd8"
+        "sha256": "74a6d39e00c8e36add30f9852082363b03894c81248be0c4cfe1d396f615965c"
       },
       "PREFLIGHT_PANEL_EVIDENCE.md": {
-        "bytes": 3939,
+        "bytes": 3997,
         "lines": null,
-        "sha256": "d8dabd18da52759d2e4fc45a3f5bad4d3dcba0997f9ff8ad55feb7c8289978f5"
+        "sha256": "326f697a57a68566b9463f810d81776fa645d283184fc1cb9bb1ed8f41ebc28b"
       },
       "QUARANTINE.json": {
         "bytes": 14371,
@@ -308,6 +416,11 @@
         "bytes": 2463,
         "lines": null,
         "sha256": "9b6bb0097ec5bf9f90af874c8cb6120444f2e794cf11270e24839adb6f4d5cfd"
+      },
+      "RESERVED_CROSS_SPLIT.json": {
+        "bytes": 1947,
+        "lines": null,
+        "sha256": "4495d8387fdbaa5fda3020e7a98199483a017d31cf691428a782ebf5ed8032d8"
       },
       "SHARED_CORE.json": {
         "bytes": 788,
@@ -373,6 +486,11 @@
         "bytes": 3253518,
         "lines": 3889,
         "sha256": "b71b10eeab984efdf052e3ca84b0e207d5ba1e14c22a69657eab9ed82ecbf369"
+      },
+      "matched_core_train_v3.jsonl": {
+        "bytes": 3252268,
+        "lines": 3887,
+        "sha256": "bc99913dc22787873e18676ec13da87f0f6e8c8b35cd9c01eb4e2a103d0dd908"
       },
       "overfit_v1.jsonl": {
         "bytes": 7709,
@@ -604,12 +722,27 @@
     "unparseable_products_not_judged": []
   },
   "population_after_exclusions": {
-    "distinct_products": 3707,
-    "episodes": 492,
+    "distinct_products": 3705,
+    "episodes": 491,
     "evidence_class": "fixture",
-    "papers": 433,
-    "plans": 492,
-    "rows": 3889
+    "papers": 432,
+    "plans": 491,
+    "rows": 3887
+  },
+  "reserved_cross_split": {
+    "basis": "doc_36693 shares a canonical molecule with monitor paper doc_128415 at MANIFEST scope, via bridge papers that have no rows in the panel. The panel-scope owners graph cannot see it, because a bridge paper outside the panel is invisible to it.",
+    "bridges": [
+      "doc_30781",
+      "doc_35634",
+      "doc_62226",
+      "doc_7"
+    ],
+    "disposition": "reserved; rows preserved verbatim with provenance, never modified",
+    "evidence_class": "fixture",
+    "papers": [
+      "doc_36693"
+    ],
+    "rows_reserved": 2
   },
   "stable_ids": {
     "cardinality": {
@@ -647,17 +780,7 @@
     "pair_uids_with_multiple_rows": 0
   },
   "superseded_numbers": {
-    "e1_fit_after": {
-      "distinct_targets": 3628,
-      "episodes": 466,
-      "hypotheses": 464,
-      "papers": 409,
-      "plans": 466,
-      "queries": 851,
-      "rows": 3649,
-      "three_visit_max": 1553
-    },
-    "e1_fit_before": {
+    "e1_fit_v1_original": {
       "distinct_targets": 3650,
       "episodes": 469,
       "hypotheses": 467,
@@ -667,6 +790,26 @@
       "rows": 3671,
       "three_visit_max": 1565
     },
+    "e1_fit_v2_after_peptides": {
+      "distinct_targets": 3628,
+      "episodes": 466,
+      "hypotheses": 464,
+      "papers": 409,
+      "plans": 466,
+      "queries": 851,
+      "rows": 3649,
+      "three_visit_max": 1553
+    },
+    "e1_fit_v3_after_reservation": {
+      "distinct_targets": 3626,
+      "episodes": 465,
+      "hypotheses": 463,
+      "papers": 408,
+      "plans": 465,
+      "queries": 849,
+      "rows": 3647,
+      "three_visit_max": 1551
+    },
     "e1_monitor_unchanged": {
       "distinct_targets": 240,
       "episodes": 26,
@@ -674,9 +817,31 @@
       "queries": 39,
       "rows": 240
     },
-    "m1_tuple_coverage_after": "1551/3628 = 42.75%",
-    "m1_tuple_coverage_before": "1563/3650 = 42.82%",
+    "exposure_replay_v3": {
+      "M1": {
+        "distinct_XGHSY": 1549,
+        "plan_texts": 465,
+        "prompts": 849,
+        "visits": 2547
+      },
+      "M2": {
+        "distinct_XGHSY": 1550,
+        "visits": 2547
+      },
+      "M3-M": {
+        "distinct_XGHSY": 1558,
+        "visits": 2583
+      },
+      "M3-R": {
+        "distinct_XGHSY": null,
+        "visits": 2547
+      }
+    },
+    "m1_tuple_coverage_v1": "1563/3650 = 42.82%",
+    "m1_tuple_coverage_v2": "1551/3628 = 42.75%",
+    "m1_tuple_coverage_v3": "1549/3626 = 42.72%",
     "monitor_paper_ids_unchanged": true,
+    "naive_empty_hash_remedy_superseded": "treating the empty-molecule hash as a molecule implicated 7 of 24 monitor papers, 84 fit papers and 619 fit rows (16.9%). Excluding it leaves 1 monitor paper, 1 fit paper and 2 rows. Both are published: the superseded number is what shows the check had teeth",
     "note": "the monitor is UNCHANGED -- all three peptide papers were in fit, so no monitor paper lost rows and none dropped out",
     "population_before_scope_limit": {
       "episodes": 495,

@@ -7481,3 +7481,82 @@ depend on. Qwen3 is held; weights stay staged at `/mnt/bescratch/_lm_ckpt/Qwen__
 566/69/18 passed, all three tranches exit 0. Run record:
 `data/covf_adapters/real_inference/chemdfm_base_a100b_2026-12-25.json`, whose `prompt` field is
 the **verbatim prompt preserved from the run**, not one re-rendered afterwards.
+
+### 2026-12-25 — An absent molecule, hashed, welded 744 papers into one component
+
+**Motivation.** A reviewer found a monitor/fit molecule overlap that panel-scope checks
+could not see. Re-derived independently from `manifest.csv` (138,904 rows, 4,705 papers,
+121,610 molecule hashes) rather than from the coordinator's figures.
+
+**Finding 1 — the empty-string hash.** The manifest stores a missing molecule as
+`e3b0c44298fc1c14`, which is `sha256("")[:16]` — verified by computing the digest, not by
+recognising the string. It is a well-formed hash and joins like any other, so union-find
+over the molecule graph welds every paper with a missing molecule into one component:
+**744 papers share it; the next most-shared REAL molecule has 10.**
+
+Incidence by field: `parent_hash` 4,848 rows (3.5%), `product_hash` 1,645 (1.2%),
+`objective_hash` 27,018 (19.5%), `hypothesis_hash` 89,210 (64.2%), `strategy_hash`
+106,520 (76.7%).
+
+The same manifest represents absence a SECOND way: `prompt_group_*` and `plan_group` use a
+BLANK, which cannot weld anything and is correct. The right representation is already in
+the file, so this is an inconsistency, not a missing capability.
+
+**Consequence, measured both ways.** Treating the hash as a molecule implicates 7 of 24
+monitor papers, 84 fit papers and **619 fit rows (16.9%)**. Excluding it leaves 1 monitor
+paper (`doc_128415`), 1 fit paper (`doc_36693`) and **2 rows (0.05%)**. A 300-fold
+difference turning entirely on whether a missing molecule counts as a shared one. Both
+numbers are published; the superseded one is the evidence that the check had teeth.
+
+This is the `budget: None` defect at corpus scale — an absence participating in a
+computation as though it were a value — and it sits in the manifest, upstream of every
+consumer.
+
+**Finding 2 — panel scope was the wrong scope.** The earlier claim "no monitor paper
+shares a canonical molecule with any paper whatsoever" was TRUE AT PANEL SCOPE and false as
+written. `doc_128415` reaches `doc_36693` through `doc_35634`, which has **zero rows in the
+panel**: a bridge paper outside the panel is invisible to an owners graph built from panel
+rows. Corrected in place, not removed. The corrected claim is also scoped explicitly: 15
+monitor molecules are shared with papers that have no fit rows, which are not leaks
+because there is nothing to train on.
+
+**Remedy.** `doc_36693`'s 2 rows RESERVED (preserved with provenance). Manifest-scope
+transitive check now returns 0 mixed components.
+
+**Finding 3 — substring leak detection is wrong for this corpus, in both directions.** The
+prompt-side scan over all 46 E1Dev queries reported 7 leaks. All 7 were one query where the
+parent `CCOc1cc(-c2c(C)noc2C)cc(C(O)c2ccccc2)c1` literally contains the reference
+`COc1cc(...)` — an ethyl ether written as one character more than its methyl homologue.
+This corpus is built from homologous series, so that is the common case, not a corner one.
+Substring matching would also MISS a genuine leak written as a different valid SMILES.
+Re-run on canonical molecular identity: **0 leaks over 46 queries, 322 prompts, 2,065
+reference comparisons**, 7 of 10 tasks, the 3 unrendered named with reasons. The same false
+positive then reappeared one function over in the M3-M handoff check and had to be caught
+twice.
+
+**M3-M plan handoff, checked separately.** M3-M requires a hypothesis as INPUT, so it never
+renders from an inputs-only query and a prompt-side sweep silently skips it. Checked by
+building a record with a GOLD plan and GOLD product, passing it through
+`autonomous_record`, substituting a GENERATED plan: **0 gold fields reach the prompt across
+46 queries**, generated plan confirmed present, and non-vacuity proved by bypassing
+`autonomous_record`, which makes the gold plan render.
+
+**Downstream (one recomputation, peptides + reservation).**
+
+| | v1 | v2 (peptides) | v3 (reservation) |
+|---|---|---|---|
+| fit rows | 3,671 | 3,649 | **3,647** |
+| fit papers | 412 | 409 | **408** |
+| fit episodes | 469 | 466 | **465** |
+| fit queries | 855 | 851 | **849** |
+| distinct targets | 3,650 | 3,628 | **3,626** |
+| M1 coverage | 42.82% | 42.75% | **42.72%** |
+
+Monitor UNCHANGED at every stage: 240 rows, 24 papers, 26 episodes, identical paper ids.
+
+Ledger: 4,026 → 3,911 (product-disconnected 115) → 3,889 (peptide 22) → **3,887**
+(reserved 2).
+
+**Limitation.** The manifest defect is reported, not fixed; fixing it is an upstream change
+outside this panel's scope. No panel row carries an empty molecule hash or an empty
+molecule field, so the panel itself is unaffected.

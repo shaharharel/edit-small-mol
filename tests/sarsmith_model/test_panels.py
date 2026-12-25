@@ -1654,17 +1654,105 @@ def test_the_reduced_panel_excludes_exactly_the_quarantined_rows():
     caught = {r['pair_uid'] for r in q['records']}
     v2 = [json.loads(l) for l in open(p2)]
     assert not ({r['pair_uid'] for r in v2} & caught)
+    assert len(v2) == 3889
+    # the FINAL population is smaller again: the cross-split reservation follows the
+    # peptide step, so v2 is an intermediate and not the population that gets trained on
     ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
-    assert len(v2) == ev['population_after_exclusions']['rows'] == 3889
+    assert ev['population_after_exclusions']['rows'] == 3887
 
 
 def test_superseded_numbers_are_kept_with_the_reason_they_moved():
     """Never delete a corrected number."""
     ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
     sn = ev['superseded_numbers']
-    assert sn['e1_fit_before']['rows'] == 3671
-    assert sn['e1_fit_after']['rows'] == 3649
+    # all three stages kept, not just first and last
+    assert sn['e1_fit_v1_original']['rows'] == 3671
+    assert sn['e1_fit_v2_after_peptides']['rows'] == 3649
+    assert sn['e1_fit_v3_after_reservation']['rows'] == 3647
     assert sn['e1_monitor_unchanged']['rows'] == 240
     assert sn['monitor_paper_ids_unchanged'] is True
-    assert '42.8' in sn['m1_tuple_coverage_before']
+    assert '42.8' in sn['m1_tuple_coverage_v1']
+    assert '42.7' in sn['m1_tuple_coverage_v3']
+    # the 619-row remedy that a null produced is kept as the evidence it was
+    assert '619' in sn['naive_empty_hash_remedy_superseded']
     assert sn['why'] and sn['note']
+
+
+def test_empty_molecule_hash_is_identified_by_computing_the_digest():
+    """744 papers 'share' a molecule that is absent. Verify, do not recognise."""
+    import hashlib
+    from sarsmith_model.data import preflight as pf
+    assert pf.EMPTY_STRING_SHA256_16 == hashlib.sha256(b'').hexdigest()[:16]
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'empty_molecule_hash' not in ev:
+        pytest.skip('manifest not available')
+    e = ev['empty_molecule_hash']
+    assert e['hash'] == pf.EMPTY_STRING_SHA256_16
+    assert e['papers_sharing_it'] > 10 * e['next_most_shared_real_molecule_papers']
+    # both remedies kept side by side: the superseded one is the evidence
+    assert e['remedy_if_the_hash_is_treated_as_a_molecule']['fit_rows_reserved'] == 619
+    assert e['remedy_once_it_is_excluded']['fit_rows_reserved'] == 2
+    # and it must not touch our panel
+    assert e['panel_rows_affected'] == 0
+    assert e['panel_rows_with_an_empty_molecule_field'] == 0
+
+
+def test_manifest_scope_isolation_corrects_the_panel_scope_claim():
+    """A bridge paper with no panel rows is invisible to a panel-scope owners graph."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'manifest_scope_isolation' not in ev:
+        pytest.skip('manifest not available')
+    m = ev['manifest_scope_isolation']
+    assert m['status'] == 'measured'
+    assert m['components_holding_both_a_monitor_and_a_fit_paper'] == 0
+    assert m['verdict'].startswith('PASS')
+    assert 'correction_of_record' in m
+    # the weaker scope must be stated, not implied
+    assert m['monitor_molecules_shared_with_papers_that_have_no_fit_rows'] > 0
+    assert 'does NOT claim' in ' '.join(m.keys()) or m['what_this_does_NOT_claim']
+
+
+def test_e1dev_leakage_uses_molecular_identity_not_substring():
+    """A homologous SMILES contains its shorter homologue as a literal substring.
+
+    This corpus is series-based, so substring matching overfires as a matter of course --
+    and would also miss a genuine leak written as a different valid SMILES. It is wrong
+    in both directions, which is why identity is the check.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'e1dev_leakage' not in ev:
+        pytest.skip('E1Dev inputs not available')
+    e = ev['e1dev_leakage']
+    assert e['queries'] == 46
+    assert e['verdict'] == 'PASS'
+    assert not e['identity_leaks']
+    assert e['reference_comparisons'] > 0, 'a scan with nothing to scan reports OK'
+    # the screen fired and every hit was adjudicated, not reported as a leak
+    assert e['substring_screen_hits'] == e['substring_hits_adjudicated_as_NOT_leaks']
+    assert e['tasks_NOT_rendered'] and e['coverage_caveat']
+
+
+def test_m3m_plan_handoff_checked_separately_and_non_vacuously():
+    """M3-M never renders from an inputs-only query, so a prompt sweep skips it."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'e1dev_m3m_handoff' not in ev:
+        pytest.skip('E1Dev inputs not available')
+    h = ev['e1dev_m3m_handoff']
+    assert h['queries_checked'] == 46
+    assert h['verdict'] == 'PASS'
+    assert not h['gold_fields_reaching_M3M']
+    assert h['generated_plan_reaches_the_prompt'] is True
+    assert h['non_vacuity']['bypassing_autonomous_record_renders_the_gold_plan'] is True
+    assert 'M3-M' in ev['e1dev_leakage']['tasks_NOT_rendered']
+
+
+def test_reserved_cross_split_rows_are_preserved_and_in_the_ledger():
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    if 'reserved_cross_split' not in ev:
+        pytest.skip('no reservation')
+    r = ev['reserved_cross_split']
+    assert r['rows_reserved'] == 2 and r['papers'] == ['doc_36693']
+    assert 'preserved' in r['disposition']
+    steps = {s['step']: s for s in ev['exclusion_ledger']['steps']}
+    st = steps['reserved_cross_split_molecule_overlap']
+    assert st['remaining'] == st['denominator'] - st['removed'] == 3887

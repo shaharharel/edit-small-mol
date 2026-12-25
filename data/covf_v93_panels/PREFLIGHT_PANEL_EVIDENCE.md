@@ -41,15 +41,16 @@ re-rendering are contract decisions, and the records are preserved as they are.
 | product_disconnected | 4026 | 115 | 3911 |
 | parent_disconnected | 3911 | 0 | 3911 |
 | out_of_scope_peptide | 3911 | 22 | 3889 |
+| reserved_cross_split_molecule_overlap | 3889 | 2 | 3887 |
 
-Final: **3889 rows**, 433 papers, 492 episodes, 492 plans, 3707 distinct products.
+Final: **3887 rows**, 432 papers, 491 episodes, 491 plans, 3705 distinct products.
 
 Parent-disconnected rows are **flagged and kept**, not removed: `accept_generated`
 is a generation-side rule and the parent is an input the model is handed.
 
 ## Monitor split — supplied, not measured
 
-Status: `supplied_and_reconciled`. Supplied fit 3649 + monitor 240 = 3889, which matches this panel.
+Status: `supplied_and_reconciled`. Supplied fit 3647 + monitor 240 = 3887, which matches this panel.
 
 **Verified:** ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module
 

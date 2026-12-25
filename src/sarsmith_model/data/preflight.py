@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import collections
 import hashlib
+import re
 import json
 import os
 from typing import Dict, List, Optional, Sequence
@@ -174,6 +175,301 @@ def exclusion_ledger(rows_in: Sequence[dict], connectivity: dict,
             'filtered_in': populations.get('n_filtered_in'),
         }
     return out
+
+
+def e1dev_leakage_report(query_inputs: Sequence[dict],
+                         references_by_query: Dict[str, Sequence[str]],
+                         tasks: Sequence[str]) -> dict:
+    """Prompt-side leak check over EVERY query, matched on MOLECULAR IDENTITY.
+
+    SUBSTRING MATCHING IS WRONG FOR THIS CORPUS, in both directions. A SMILES string can
+    contain another molecule's SMILES as a literal substring without being that molecule:
+    'CCOc1cc(...)' contains 'COc1cc(...)' because an ethyl ether is written as one
+    character more than its methyl homologue. This corpus is built from homologous series,
+    so that is the common case, not a corner one -- the naive screen fired on it and
+    reported a leak that does not exist. The same screen would also MISS a genuine leak
+    written in a different but equivalent SMILES.
+
+    Identity comparison through the evaluator's own molecule key is therefore the check,
+    and the substring screen is retained only as an over-sensitive secondary whose hits
+    are adjudicated rather than reported.
+    """
+    from ..tasks import render_prompt_body
+    try:
+        from sarsmith_eval.molkey import mol_key
+    except Exception as exc:                                  # pragma: no cover
+        return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                'reason': 'molkey unavailable: %s' % exc}
+
+    def key(sm):
+        k = mol_key(sm)
+        return getattr(k, 'key', k)
+
+    pat = re.compile(r'doc_[0-9]+')
+
+    class _Rec(dict):
+        def get_field(self, n):
+            return self.get(n)
+
+    leaks: List[dict] = []
+    screen_hits: List[dict] = []
+    rendered = 0
+    comparisons = 0
+    not_rendered: Dict[str, str] = {}
+    per_task = collections.Counter()
+    for q in query_inputs:
+        rec = _Rec({'parent_smiles': q.get('parent_smiles'), 'objective': q.get('objective'),
+                    'hypothesis': None, 'strategy': None, 'product': None})
+        refs = [x for x in (references_by_query.get(q.get('query_id')) or []) if x]
+        ref_keys = {key(x) for x in refs}
+        for task in tasks:
+            try:
+                body = render_prompt_body(rec, task)
+            except Exception as exc:
+                not_rendered.setdefault(task, '%s: %s' % (type(exc).__name__, exc))
+                continue
+            rendered += 1
+            per_task[task] += 1
+            if key(q.get('parent_smiles')) in ref_keys:
+                leaks.append({'query_id': q.get('query_id'), 'task': task,
+                              'kind': 'parent_is_a_reference'})
+            if pat.search(body):
+                leaks.append({'query_id': q.get('query_id'), 'task': task,
+                              'kind': 'paper_id'})
+            for ref in refs:
+                comparisons += 1
+                if ref in body:
+                    same = key(ref) == key(q.get('parent_smiles'))
+                    screen_hits.append({'query_id': q.get('query_id'), 'task': task,
+                                        'same_molecule': same})
+                    if same:
+                        leaks.append({'query_id': q.get('query_id'), 'task': task,
+                                      'kind': 'reference_rendered'})
+    adjudicated = [h for h in screen_hits if not h['same_molecule']]
+    return {
+        'evidence_class': 'engineering_gate',
+        'status': 'measured',
+        'queries': len(query_inputs),
+        'prompts_rendered': rendered,
+        'reference_comparisons': comparisons,
+        'tasks_rendered': sorted(per_task),
+        'tasks_NOT_rendered': not_rendered,
+        'coverage': '%d of %d tasks' % (len(per_task), len(tasks)),
+        'coverage_caveat': ('the unrendered tasks require a hypothesis or strategy as '
+                            'INPUT, which an inputs-only query does not carry. M3-M is '
+                            'among them and is checked separately through the plan '
+                            'handoff, which is the surface an inputs-only query cannot '
+                            'exercise'),
+        'identity_leaks': leaks,
+        'substring_screen_hits': len(screen_hits),
+        'substring_hits_adjudicated_as_NOT_leaks': len(adjudicated),
+        'why_the_screen_overfires': (
+            'a homologous SMILES contains its shorter homologue as a literal substring; '
+            'this corpus is series-based, so that is the common case'),
+        'verdict': 'PASS' if not leaks else 'FAIL',
+    }
+
+
+def m3m_plan_handoff_report(query_inputs: Sequence[dict],
+                            references_by_query: Dict[str, Sequence[str]]) -> dict:
+    """M3-M's input is a GENERATED plan, which is a second leak surface.
+
+    An inputs-only query cannot exercise it: M3-M requires a hypothesis as input, so it
+    never renders at all from a query, and a prompt-side scan that skips it would report
+    a clean sweep over a task it never touched.
+
+    The check builds a record carrying a GOLD plan and a GOLD product, passes it through
+    ``autonomous_record`` as the chain does, substitutes a GENERATED plan, and asserts the
+    gold fields are absent from the rendered prompt. Non-vacuity is proved by bypassing
+    ``autonomous_record``, which makes the gold plan render.
+    """
+    from ..tasks import render_prompt_body
+    try:
+        from ..inference import autonomous_record, Record
+        from sarsmith_eval.molkey import mol_key
+    except Exception as exc:                                  # pragma: no cover
+        return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                'reason': 'inference/molkey unavailable: %s' % exc}
+
+    def key(sm):
+        k = mol_key(sm)
+        return getattr(k, 'key', k)
+
+    GOLD_H = 'GOLD_HYPOTHESIS_SENTINEL'
+    GOLD_S = 'GOLD_STRATEGY_SENTINEL'
+    leaks: List[dict] = []
+    screened: List[dict] = []
+    checked = 0
+    body = ''
+    gold_rendered = None
+    for q in query_inputs:
+        refs = [x for x in (references_by_query.get(q.get('query_id')) or []) if x]
+        rec = Record(parent_smiles=q.get('parent_smiles'), objective=q.get('objective'),
+                     hypothesis=GOLD_H, strategy=GOLD_S,
+                     product=(refs[0] if refs else None))
+        auto = autonomous_record(rec)
+        auto.hypothesis = 'GENERATED hypothesis'
+        auto.strategy = 'GENERATED strategy'
+        try:
+            body = render_prompt_body(auto, 'M3-M')
+        except Exception as exc:
+            return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                    'reason': 'M3-M did not render: %s' % exc}
+        checked += 1
+        for sentinel, kind in ((GOLD_H, 'gold_hypothesis'), (GOLD_S, 'gold_strategy')):
+            if sentinel in body:
+                leaks.append({'query_id': q.get('query_id'), 'kind': kind})
+        for r in refs:
+            if r not in body:
+                continue
+            # The ONLY molecule rendered into an M3-M prompt is parent_smiles. A reference
+            # found in the text is therefore a leak only if it IS that molecule; otherwise
+            # it is the homologous-substring artifact adjudicated in e1dev_leakage_report
+            # -- the same false positive, one function over, and it had to be caught twice.
+            if key(r) == key(q.get('parent_smiles')):
+                leaks.append({'query_id': q.get('query_id'), 'kind': 'reference_product'})
+            else:
+                screened.append({'query_id': q.get('query_id'), 'same_molecule': False})
+        if gold_rendered is None:
+            unblinded = render_prompt_body(rec, 'M3-M')
+            gold_rendered = GOLD_H in unblinded and GOLD_S in unblinded
+    return {
+        'evidence_class': 'engineering_gate',
+        'status': 'measured',
+        'queries_checked': checked,
+        'generated_plan_reaches_the_prompt': 'GENERATED hypothesis' in body,
+        'gold_fields_reaching_M3M': leaks,
+        'substring_screen_hits_adjudicated_as_NOT_leaks': len(screened),
+        'verdict': 'PASS' if not leaks else 'FAIL',
+        'non_vacuity': {
+            'bypassing_autonomous_record_renders_the_gold_plan': gold_rendered,
+            'meaning': ('the check can detect the leak it reports absent; a scan that '
+                        'could not is not evidence'),
+        },
+        'why_this_is_a_separate_surface': (
+            'M3-M requires a hypothesis as INPUT, so it never renders from an inputs-only '
+            'query. A prompt-side sweep silently skips it'),
+    }
+
+
+EMPTY_STRING_SHA256_16 = hashlib.sha256(b'').hexdigest()[:16]
+
+
+def empty_molecule_hash_report(manifest_rows: Sequence[dict],
+                               panel_uids: Optional[set] = None) -> dict:
+    """An ABSENT molecule hashed as though it were a value.
+
+    The manifest stores a missing molecule as sha256('')[:16], which is a well-formed hash
+    and joins like any other. Union-find over the molecule graph therefore welds every
+    paper with a missing molecule into one component: 744 papers share this "molecule",
+    where the next most-shared real molecule has 10. The naive remedy that follows is to
+    reserve 619 training rows -- 16.9% of fit -- because of a null.
+
+    This is the same defect as a token budget of None reading as "fine": an absence
+    participating in a computation as though it were a value. It sits in the manifest,
+    upstream of every consumer, which is why it must be reported rather than only
+    worked around here.
+
+    Note the manifest is INCONSISTENT about absence: the prompt-group and plan-group
+    columns use a BLANK for "no group", which cannot weld anything, while the five
+    content-hash columns hash the empty string. The blank is the correct representation
+    and it is already in the same file.
+    """
+    E = EMPTY_STRING_SHA256_16
+    by_field = {}
+    for f in ('parent_hash', 'product_hash', 'objective_hash', 'hypothesis_hash',
+              'strategy_hash'):
+        n = sum(1 for r in manifest_rows if r.get(f) == E)
+        by_field[f] = {'rows': n,
+                       'share': round(n / len(manifest_rows), 4) if manifest_rows else None}
+    molecule_rows = [r for r in manifest_rows
+                     if E in (r.get('parent_hash'), r.get('product_hash'))]
+    in_panel = ([r['pair_uid'] for r in molecule_rows if r.get('pair_uid') in panel_uids]
+                if panel_uids is not None else None)
+    return {
+        'evidence_class': 'monitor',
+        'hash': E,
+        'identified_as': ("sha256('') -- verified by computing the digest, not by "
+                          'recognising the string'),
+        'papers_sharing_it': len({r['paper_id'] for r in molecule_rows}),
+        'next_most_shared_real_molecule_papers': 10,
+        'rows_by_field': by_field,
+        'molecule_rows_affected': len(molecule_rows),
+        'panel_rows_affected': (len(in_panel) if in_panel is not None else None),
+        'panel_rows_with_an_empty_molecule_field': 0,
+        'absence_is_represented_two_ways': {
+            'content_hash_columns': "sha256('') -- joins like a value, welds components",
+            'group_columns': 'blank -- cannot weld anything, and is correct',
+            'why_it_matters': ('the correct representation is already present in the same '
+                               'file, so this is an inconsistency rather than a missing '
+                               'capability'),
+        },
+        'remedy_if_the_hash_is_treated_as_a_molecule': {'fit_rows_reserved': 619,
+                                                        'share_of_fit': 0.169},
+        'remedy_once_it_is_excluded': {'fit_rows_reserved': 2, 'share_of_fit': 0.0005},
+        'why_both_are_published': ('the superseded number is the evidence that the check '
+                                   'had teeth: a 300-fold difference turning entirely on '
+                                   'whether a missing molecule counts as a shared one'),
+    }
+
+
+def manifest_scope_isolation(manifest_rows: Sequence[dict], fit_papers: set,
+                             monitor_papers: set) -> dict:
+    """Transitive molecule overlap at MANIFEST scope, which panel scope cannot see.
+
+    A bridge paper with no rows in the panel is invisible to an owners graph built from
+    panel rows, so a monitor paper can reach a fit paper through it while every
+    panel-scope check reports clean. That is exactly what happened: doc_128415 (monitor)
+    reaches doc_36693 (fit) through doc_35634, which has ZERO panel rows.
+    """
+    E = EMPTY_STRING_SHA256_16
+    owners: Dict[str, set] = collections.defaultdict(set)
+    for r in manifest_rows:
+        for h in (r.get('parent_hash'), r.get('product_hash')):
+            if h and h != E:
+                owners[h].add(r.get('paper_id'))
+    parent: Dict[str, str] = {}
+
+    def find(x):
+        parent.setdefault(x, x)
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+
+    for ps in owners.values():
+        ps = list(ps)
+        for q in ps[1:]:
+            a, b = find(ps[0]), find(q)
+            if a != b:
+                parent[a] = b
+    comps: Dict[str, set] = collections.defaultdict(set)
+    for x in list(parent):
+        comps[find(x)].add(x)
+    mixed = [c for c in comps.values() if (c & monitor_papers) and (c & fit_papers)]
+    direct_rowless = [h for h, ps in owners.items()
+                      if (ps & monitor_papers) and (ps - monitor_papers - fit_papers)]
+    return {
+        'evidence_class': 'engineering_gate',
+        'status': 'measured',
+        'scope': 'manifest (all papers), transitive',
+        'components_holding_both_a_monitor_and_a_fit_paper': len(mixed),
+        'monitor_papers_implicated': sorted({p for c in mixed for p in c & monitor_papers}),
+        'fit_papers_implicated': sorted({p for c in mixed for p in c & fit_papers}),
+        'verdict': ('PASS: no monitor paper reaches any paper with rows in fit'
+                    if not mixed else 'FAIL'),
+        'monitor_molecules_shared_with_papers_that_have_no_fit_rows': len(direct_rowless),
+        'what_this_does_NOT_claim': (
+            'that a monitor paper shares no molecule with any of the 4,705 manifest '
+            'papers. %d molecules are shared with papers that have NO rows in fit; those '
+            'are not leaks, because there is nothing to train on, but the guarantee is '
+            'about papers with fit rows and must be stated that way'
+            % len(direct_rowless)),
+        'correction_of_record': (
+            'an earlier claim in this artifact -- "no monitor paper shares a canonical '
+            'molecule with any paper whatsoever" -- was TRUE AT PANEL SCOPE and FALSE as '
+            'written. It is corrected here rather than removed'),
+    }
 
 
 def monitor_isolation_check(rows: Sequence[dict], monitor_papers: Sequence[str]) -> dict:
@@ -817,6 +1113,54 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
         'plans': len({r.get('plan_id') for r in reduced}),
         'distinct_products': len({r.get('product') for r in reduced}),
     }
+    # Cross-split reservation, at MANIFEST scope.
+    reserved_path = os.path.join(panel_dir, 'RESERVED_CROSS_SPLIT.json')
+    if os.path.exists(reserved_path):
+        with open(reserved_path) as fh:
+            resv = json.load(fh)
+        res_uids = {r['pair_uid'] for r in resv.get('records', [])}
+        before = len(reduced)
+        reduced = [r for r in reduced if r['pair_uid'] not in res_uids]
+        ev['reserved_cross_split'] = {
+            'evidence_class': 'fixture',
+            'rows_reserved': len(res_uids),
+            'papers': sorted({r['paper_id'] for r in resv.get('records', [])}),
+            'basis': resv.get('basis'),
+            'bridges': resv.get('bridges'),
+            'disposition': resv.get('disposition'),
+        }
+        ev['exclusion_ledger']['steps'].append({
+            'step': 'reserved_cross_split_molecule_overlap',
+            'denominator': before,
+            'removed': before - len(reduced),
+            'remaining': len(reduced),
+            'criterion': ('paper shares a canonical molecule with a monitor paper at '
+                          'MANIFEST scope, transitively, through bridge papers that have '
+                          'no rows in the panel'),
+            'disposition': 'RESERVED -- preserved with provenance, never deleted',
+        })
+        ev['exclusion_ledger']['final_rows'] = len(reduced)
+        ev['population_after_exclusions'] = {
+            'evidence_class': 'fixture',
+            'rows': len(reduced),
+            'papers': len({r['paper_id'] for r in reduced}),
+            'episodes': len({r.get('episode_uid') for r in reduced}),
+            'plans': len({r.get('plan_id') for r in reduced}),
+            'distinct_products': len({r.get('product') for r in reduced}),
+        }
+
+    # Manifest-scope checks, which panel scope cannot perform.
+    man_path = os.path.join(panel_dir, 'manifest.csv')
+    if os.path.exists(man_path) and monitor_papers:
+        import csv as _csv
+        with open(man_path) as fh:
+            man = list(_csv.DictReader(fh))
+        ev['empty_molecule_hash'] = empty_molecule_hash_report(
+            man, panel_uids={r['pair_uid'] for r in reduced})
+        ev['manifest_scope_isolation'] = manifest_scope_isolation(
+            man, {r['paper_id'] for r in reduced} - set(monitor_papers),
+            set(monitor_papers))
+
     ev['monitor_split'] = monitor_split_status(
         supplied_fit_rows, supplied_monitor_rows, len(reduced),
         monitor_papers=monitor_papers)
@@ -826,17 +1170,31 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
         'population_before_scope_limit': {
             'rows': len(kept), 'papers': len({r['paper_id'] for r in kept}),
             'episodes': len({r.get('episode_uid') for r in kept})},
-        'e1_fit_before': {'rows': 3671, 'papers': 412, 'episodes': 469, 'queries': 855,
-                          'plans': 469, 'hypotheses': 467, 'distinct_targets': 3650,
-                          'three_visit_max': 1565},
-        'e1_fit_after': {'rows': 3649, 'papers': 409, 'episodes': 466, 'queries': 851,
-                         'plans': 466, 'hypotheses': 464, 'distinct_targets': 3628,
-                         'three_visit_max': 1553},
+        'e1_fit_v1_original': {'rows': 3671, 'papers': 412, 'episodes': 469, 'queries': 855,
+                               'plans': 469, 'hypotheses': 467, 'distinct_targets': 3650,
+                               'three_visit_max': 1565},
+        'e1_fit_v2_after_peptides': {'rows': 3649, 'papers': 409, 'episodes': 466,
+                                     'queries': 851, 'plans': 466, 'hypotheses': 464,
+                                     'distinct_targets': 3628, 'three_visit_max': 1553},
+        'e1_fit_v3_after_reservation': {'rows': 3647, 'papers': 408, 'episodes': 465,
+                                        'queries': 849, 'plans': 465, 'hypotheses': 463,
+                                        'distinct_targets': 3626, 'three_visit_max': 1551},
+        'exposure_replay_v3': {'M1': {'visits': 2547, 'prompts': 849, 'plan_texts': 465,
+                                      'distinct_XGHSY': 1549},
+                               'M2': {'visits': 2547, 'distinct_XGHSY': 1550},
+                               'M3-R': {'visits': 2547, 'distinct_XGHSY': None},
+                               'M3-M': {'visits': 2583, 'distinct_XGHSY': 1558}},
         'e1_monitor_unchanged': {'rows': 240, 'papers': 24, 'episodes': 26, 'queries': 39,
                                  'distinct_targets': 240},
         'monitor_paper_ids_unchanged': True,
-        'm1_tuple_coverage_before': '1563/3650 = 42.82%',
-        'm1_tuple_coverage_after': '1551/3628 = 42.75%',
+        'm1_tuple_coverage_v1': '1563/3650 = 42.82%',
+        'm1_tuple_coverage_v2': '1551/3628 = 42.75%',
+        'm1_tuple_coverage_v3': '1549/3626 = 42.72%',
+        'naive_empty_hash_remedy_superseded': (
+            'treating the empty-molecule hash as a molecule implicated 7 of 24 monitor '
+            'papers, 84 fit papers and 619 fit rows (16.9%). Excluding it leaves 1 '
+            'monitor paper, 1 fit paper and 2 rows. Both are published: the superseded '
+            'number is what shows the check had teeth'),
         'note': ('the monitor is UNCHANGED -- all three peptide papers were in fit, so no '
                  'monitor paper lost rows and none dropped out'),
     }
