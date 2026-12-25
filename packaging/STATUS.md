@@ -657,6 +657,25 @@ and **two of its three parameters were wrong**. The cross-check worked *because 
 against an implementation that had made different choices, not against an expectation derived
 by the same person* — which is the one thing a test suite structurally cannot do for itself.
 
+**One limit on that claim, which the next finding imposes and which matters more than the
+finding.** Of the two defects, the cross-check found the **rule** difference. It did **not**
+find the denominator: **both implementations divided by the scheduled budget**, independently,
+and each author found it on their own within the same hour. A cross-check compares two
+implementations, so **it is blind to a wrong choice they share** — and this one was easy to
+share, because the scheduled budget is the denominator *scoring* uses, and scoring asks "did
+this method answer", where every slot counts. Truncation asks a different question.
+
+**Nothing about either number announces which question it belongs to.** So the honest reading
+is narrower than "the cross-check caught it": two reviewers agreeing is not evidence about a
+check, and **two implementations agreeing is not evidence about a number** — convergent error
+is the common case when one choice is more obvious than the other, and here the obvious one
+was wrong.
+
+**And the second half of the planted-failure rule, which this session had not stated:**
+a genuine 0 of 160 must still read `OK`. The dead-run fix was paired with that control
+deliberately, because the morning's abort-on-any-truncation was a gate nothing could pass.
+**Asserting that a fix can still pass is as necessary as asserting that it can fail.**
+
 ### The path that runs differed from the path that was tested, five times
 
 Two of today's defects are the same one in different files, found the same afternoon: a
