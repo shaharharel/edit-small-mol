@@ -35,7 +35,7 @@ import re
 import subprocess
 import sys
 
-ROSTER = ('evidence_untouched', 'path_literals_resolve', 'no_orphan_heredocs')
+ROSTER = ('evidence_untouched', 'path_literals_resolve', 'assembled_paths_resolve', 'no_orphan_heredocs')
 
 
 SNAP = None
@@ -169,6 +169,68 @@ def gate_path_literals_resolve(report):
                   'snapshot' % (len(missing), n))
 
 
+def gate_assembled_paths_resolve(report):
+    """A path built from segments never contains the path, so no literal scan can see it.
+
+    The baselines owner's finding, and a sibling class to the 499: the migration rewrote
+    the bare string 'covalentformer' inside
+
+        os.path.join(repo, 'experiments', 'covalentformer', 'v9_3_1', ...)
+
+    producing experiments/sarsmith/v9_3_1/..., which does not exist because experiments/
+    is preserved evidence. The string 'experiments/sarsmith' appears NOWHERE in that
+    source, so path_literals_resolve cannot reach it at any regex width -- it counts
+    literals and this is not a literal. Ten sites repo-wide; eight were still broken
+    after the migration and passed every gate, including the one widened that afternoon
+    for exactly this defect class.
+
+    Reconstructs each run of consecutive quoted segments inside a join( call and checks
+    the runs that begin at a preserved root: the same resolve question, asked of a shape
+    the other gate is structurally blind to.
+    """
+    files = [f for f in _run('git', 'ls-files').splitlines() if f.endswith('.py')
+             and not f.startswith('data/')]
+    seg_run = re.compile(r'join\(([^()]*)\)', re.S)
+    quoted = re.compile('[\'"]([A-Za-z0-9_.-]+)[\'"]')
+    missing, n = [], 0
+    for f in files:
+        try:
+            text = open(os.path.join(REPO, f), encoding='utf-8').read()
+        except (OSError, UnicodeDecodeError):
+            continue
+        for call in seg_run.findall(text):
+            segs = quoted.findall(call)
+            # Keep only a run that STARTS at a preserved root. Anything else is a
+            # relative fragment whose base cannot be known without executing the file,
+            # and guessing it is how a checker starts reporting on prose.
+            while segs and segs[0] not in _ROOT_NAMES:
+                segs = segs[1:]
+            if len(segs) < 2:
+                continue
+            n += 1
+            rel = '/'.join(segs)
+            probe = rel
+            while probe and probe not in _ROOT_NAMES and not os.path.exists(
+                    os.path.join(REPO, probe)):
+                probe = os.path.dirname(probe)
+            if probe == '' or probe in _ROOT_NAMES:
+                missing.append('%s -> %s' % (f, rel))
+    missing = sorted(set(missing))
+    base = _baseline('assembled_paths_resolve')
+    if base is None:
+        return report('assembled_paths_resolve', 'OK',
+                      'snapshot: %d of %d assembled path(s) from a preserved root already '
+                      'name nothing on disk' % (len(missing), n), snapshot=missing)
+    fresh = [m for m in missing if m not in base]
+    if fresh:
+        return report('assembled_paths_resolve', 'FAIL',
+                      '%d assembled path(s) stopped resolving across the migration'
+                      % len(fresh), examples=fresh[:10])
+    return report('assembled_paths_resolve', 'OK',
+                  '%d of %d assembled path(s) unresolved, unchanged from the snapshot'
+                  % (len(missing), n))
+
+
 def gate_no_orphan_heredocs(report):
     """No shell file may contain a line that is only a heredoc terminator.
 
@@ -288,6 +350,7 @@ def main():
 
     gate_evidence_untouched(report)
     gate_path_literals_resolve(report)
+    gate_assembled_paths_resolve(report)
     gate_no_orphan_heredocs(report)
 
     # Same discipline as the packaging verifier: a roster name with no verdict is a hole

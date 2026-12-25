@@ -1919,3 +1919,47 @@ exactly what it was, and nothing in a changed-lines report can say that the targ
 "no unexplained old names", run as a classification of every surviving occurrence rather than as a
 grep for zero. That is what found all three of the remaining defects, and it is the only method
 today that found something the dry run structurally could not have shown.
+
+## 2026-12-25 — a path built from segments never contains the path
+
+The baselines owner's finding, from the clean-extraction run. A sibling class to the 499 that
+`path_literals_resolve` **cannot reach at any regex width**:
+
+```python
+os.path.join(repo, 'experiments', 'covalentformer', 'v9_3_1', ...)   # rewritten segment
+```
+
+becomes `experiments/sarsmith/v9_3_1/...`, which does not exist. **The string
+`experiments/sarsmith` appears nowhere in that source.** The literal gate counts literals; this is
+not a literal. **Ten sites repo-wide, eight still broken after the migration, every gate green** —
+including the one I had widened that same afternoon for precisely this defect class, which is the
+second time today that widening addressed the wrong axis.
+
+Fixed the eight, and added `gate_assembled_paths_resolve`: it reconstructs each run of consecutive
+quoted segments inside a `join(` call, keeps the runs that begin at a preserved root, and asks the
+same resolve question of a shape the other gate is blind to. **Snapshot 0 of 65.** Planted the exact
+defect:
+
+```
+[FAIL] assembled_paths_resolve   tests/test_v9_3_1_render.py -> experiments/sarsmith/v9_3_1
+[OK  ] path_literals_resolve     unchanged from snapshot    <- blind to it, as expected
+```
+
+Both halves matter: the new gate fires, and the old one **still does not see it**, which is the
+evidence that this is a distinct class rather than a tuning problem.
+
+### Three failures of my own in the course of fixing it
+
+**My first scan returned 0 against a measured 10.** I used `\s` in `git grep -E`; **POSIX ERE has no
+`\s`**, so the pattern matched nothing and the zero had nothing to do with the data. I only noticed
+because the owner's count disagreed. A detector returning zero for a reason unrelated to its subject
+is the day's recurring shape, and this one was in the tool, not the logic.
+
+**The gate ran for two attempts without being registered.** The function parsed, the file imported,
+and the output said `3 gate(s), 0 failed` — correct, complete-looking, and missing the check
+entirely. **The ROSTER catches a named check that emits no verdict; it cannot catch a check whose
+name was never added to the roster.** That is the exact hole the roster was built to close, one level
+out, and it fails silently in the same direction.
+
+**And the gate's own insertion was reported as done when it was not** — I printed "gate added" from a
+script whose registration step had already printed `NOT FOUND` two lines above.
