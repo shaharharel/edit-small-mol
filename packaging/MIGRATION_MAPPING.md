@@ -1,0 +1,82 @@
+# SARsmith migration — explicit mapping, exclusions and gates
+
+Staged before execution. The order requires an explicit mapping, forbids broad replacement of
+scientific terms, and requires **"no unexplained old names"** — so every preserved old name below
+is explained rather than left to be discovered.
+
+## 1. Renamed
+
+| from | to | surface |
+|---|---|---|
+| `covalentformer_model` | `sarsmith_model` | 50 files |
+| `covalentformer_eval` | `sarsmith_eval` | 76 files |
+| `CovalentFormer` | `SARsmith` | 154 files |
+| `covalentformer` (other) | `sarsmith` | within the 481-file set |
+| `covf` **as a whole token** | `sars` | 129 files |
+| `CF_` env prefix | `SARSMITH_` | 4 live (1 is quoted order text) |
+| CLI entry point | `sarsmith` | `bin/`, package metadata |
+
+Scope: `src/`, `experiments/`, `scripts/`, `tests/`, `bin/`, `configs/`, `packaging/`, `manuscript/`,
+README and package metadata. **Imports standardise on bare top-level in the same commit** — `src.`
+is what makes `src` a package and creates the second class identity.
+
+## 2. Never substituted
+
+**`covalent` as a scientific term — 21,547 occurrences against `covalentformer`'s 3,047.** Every
+replacement anchors on the compound token. Covalent chemistry, covalent inhibitors, covalent docking
+and covalent anchors keep their names; the project no longer shares them.
+
+**`covft` — 548 occurrences of a DIFFERENT token** (`n_covft`, `in_covft`, `n_covft_acr`,
+`samples_covft.csv`, `m1a_v2_vs_covft`). A substring rewrite of `covf` renames these to `sarst…`,
+**corrupting stored result column names.** It needs a literal exclusion and not a gate, because the
+columns would be renamed **consistently on both sides of a before/after comparison**, so every
+execution gate below passes while the evidence is silently altered. `covf` is replaced only where it
+stands as a whole token.
+
+## 3. `data/` is evidence and is not renamed at all
+
+`data/covf_v93_runs/r0*/command.txt` records **the command that actually ran**. `manifest.json`,
+`SPLITS.json`, `GATES.md` and `SHA256SUMS` record what was actually produced. Rewriting a brand name
+inside them would falsify the record, which is the same prohibition as never deleting a corrected
+number. So:
+
+- **`data/covf_v93_panels`, `data/covf_v93_runs`, `data/covf_adapters`, baseline manifests and every
+  checksum file keep their names and contents.**
+- Code therefore keeps **reading** the legacy paths; only newly created artifacts take the new name.
+- This is the one place old names survive on purpose, and it is why the "no unexplained old names"
+  requirement is met by this section rather than by their absence.
+
+## 4. Shims
+
+Old import paths and the old CLI name forward for one release, as the order permits, **because
+saved adapters and queued jobs reference them.** The shim exposes **the same class objects**, not
+re-declarations: `sarsmith_eval.baselines.writers.StreamError is covalentformer_eval.baselines.writers.StreamError`
+must be `True`, or `except` clauses across the two spellings stop catching each other. Measured
+today on the current dual identity: `A is B` → **False**, `raise A` caught by `except B` → **NO**,
+with 48+ `pytest.raises` on our own exception classes live in one suite. The saving grace is
+direction — it yields `DID NOT RAISE`, a loud false failure, never a false pass.
+
+## 5. Gates — execution only
+
+**No parse check is admitted as an equality gate.** `bash -n` passed on a launcher holding orphaned
+Python behind a stray heredoc terminator, before the fix and after it: a syntax check answers
+whether a file is parseable, not whether an edit did what was meant, and those differ exactly when
+an edit leaves debris. A 481-file substitution is nothing but that case.
+
+Before/after, both required identical:
+
+1. **Rendered prompts** over the E1Dev panel and the 16-query plumbing panel.
+2. **Sampler sequence** at a fixed seed.
+3. **Score replay** on a stored prediction stream.
+4. **Prediction accounting** — scheduled = returned + failed, per method.
+5. **Exception identity** across the shim, and **clean install plus execution from an extracted
+   archive** — the two the order names explicitly, neither of which the four above can see.
+
+Gate 5 exists because gates 1-4 run inside the working tree, where both import spellings resolve;
+the clean-extraction case is the one that breaks when the `sys.path` setup and the import rewrite do
+not ship in the same change.
+
+## 6. Not touched
+
+Running processes and their checkouts. `/mnt/bescratch/covf_code` is a snapshot with no `.git`, so
+no commit here can reach it; the only requirement is not to re-sync code to a machine mid-run.
