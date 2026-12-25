@@ -838,3 +838,76 @@ a formate row later appears on the training panel, point 1 fails and point 2 sti
 Nothing here resolves the dispute, and this file takes no position on it. The reported
 breakdown for the dev panel should be read as provisional until they produce the criterion
 the coordinator asked for.
+
+### My mechanical staleness rule has a ~100% false-positive rate — withdrawn
+
+I proposed flagging **"any artifact whose generator has been edited since it was last
+written"** as a mechanical check. The coordinator ran it. It flags **472 of 472** artifacts
+under `data/baselines` and **37 of 37** under `data/covf_v93_runs`, including vendored
+tokenizer files (`vocab.json`, `special_tokens_map.json`) that no generator of ours ever
+wrote.
+
+**A detector with a ~100% false-positive rate is indistinguishable from no detector** —
+the same shape as a rate computed from nothing, this time arriving in a staleness check.
+**Timestamps say when a file was touched; they never say whether the output contract
+moved.** Withdrawn as a gate; worth running by hand once, which is how the real finding
+(12 of 17 panel artifacts older than `panels.py`) was obtained.
+
+Worth noting what I did wrong, because it is not the rule's content: **I proposed a
+detector confidently without measuring its false-positive rate**, in the same message where
+I was flagging someone else's unmeasured claim. The rule sounded mechanical, which is
+exactly the property that made it feel like it needed no measurement.
+
+**The implementable version is narrow and is what caught the first instance: a key-set test
+per consumed artifact, naming its consumer.** `DEV_QUERIES.json` was found by a `KeyError`
+on a key the stale artifact lacked. `CONNECTIVITY.json` had no such test, and this
+consumption is deliberately narrow enough not to notice a missing field — which is why the
+staleness was invisible from here and was found only by going looking after a message
+claimed the field existed.
+
+`test_connectivity_artifact_carries_the_keys_THIS_consumer_reads` now asserts the key set
+for `CONNECTIVITY.json`, **names `derive_connectivity_exclusions` as the consumer and the
+exact fields it reads**, and says in the docstring that widening the consumption means
+widening the assertion. A key set is only a contract while it matches what someone actually
+depends on. Mutation-tested — dropping either list key, dropping `reason` from a row, or
+injecting an unknown reason value each fail it; the last matters because an unrecognised
+reason would otherwise vanish from the salt/defect split silently rather than raising.
+
+**The scoring cascade does not reach my arms, verified rather than assumed.**
+`sampling.canonical_product` keys on the whole canonical SMILES with no fragment selection
+of any kind, so the tartrate defect (the corrected cascade still picking tartaric acid as
+the molecule) cannot move my distinct-product counts. Doubly so, since disconnected
+products are excluded from the training population before they reach a count.
+
+### The regeneration landed, and an audit of their rule — with one correction to my own credit
+
+`CONNECTIVITY.json` was regenerated while this was being written: **148/148 excluded rows
+now carry `counterion_fragments` and `unrecognised_fragments`**, and the first rows visible
+are tartrate salts with tartaric acid named as the counterion and the drug as unrecognised.
+The consumer-named key-set test passes; membership still agrees 148/148 on both panels and
+the 114/1 split is unchanged.
+
+Their published fragments make their criterion independently auditable, so it was audited:
+
+| check | result |
+|---|---|
+| **salt iff exactly one unrecognised fragment** | **148/148, zero violations** |
+| rows where the counterion is LARGER than the drug | **0** |
+
+**That second number corrects something in my favour that I should not keep.** The
+coordinator credited my retraction with a stronger reason than I had given — not "my
+number was too low" but "a number cannot do this" — on the strength of the tartrate case,
+where tartaric acid at 10 heavy atoms beats ethoxybenzene at 8 and **inverts the ordering,
+so no cutoff whatsoever would classify it.**
+
+That is true in general and **it is not demonstrated on this panel.** Zero of my 148
+excluded rows have a counterion larger than its drug, so a correctly-tuned size threshold
+would have labelled every one of them right. My 31 mislabels were all the "cutoff set too
+low" kind. The inverted case that proves a size rule *cannot* work lives on the evaluator's
+path, not in my exclusion set.
+
+So the honest version: **a size rule is the wrong instrument, and my own error was not the
+evidence for that.** I take the weaker reason for my retraction and the stronger claim
+stands on the inference owner's tartrate finding, which earned it. Recording this because
+the upgrade arrived unprompted and in my favour, and an unexamined credit is still an
+unmeasured claim.

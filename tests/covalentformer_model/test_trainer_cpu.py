@@ -1253,3 +1253,54 @@ def test_the_salt_defect_label_is_consumed_not_recomputed():
     # Membership is still checked independently; that is the half worth keeping.
     cross = inspect.getsource(cli.derived_connectivity_membership_crosscheck)
     assert 'MEMBERSHIP ONLY' in cross
+
+
+def test_connectivity_artifact_carries_the_keys_THIS_consumer_reads():
+    """Key-set assertion for `CONNECTIVITY.json`, named by its consumer.
+
+    CONSUMER: `cli.derive_connectivity_exclusions`, which reads
+    `excluded_pair_uids_product_disconnected[*].{pair_uid,reason}` and
+    `flagged_pair_uids_parent_disconnected[*].pair_uid`, and nothing else.
+
+    Why this test and not an mtime sweep. I proposed "flag any artifact whose generator was
+    edited since it was last written" as a mechanical rule; measured, it flags 472 of 472
+    artifacts under data/baselines and 37 of 37 under data/covf_v93_runs, including
+    vendored tokenizer files no generator of ours ever wrote. **A detector with a ~100%
+    false-positive rate is indistinguishable from no detector.** Timestamps say when a file
+    was touched; they never say whether the output contract moved.
+
+    The narrow version is what caught the first instance: `DEV_QUERIES.json` was found by a
+    KeyError on a key the stale artifact lacked. `CONNECTIVITY.json` had no such test, and
+    this consumption is deliberately narrow enough not to notice a missing field -- so the
+    staleness was invisible from here and was found only by going looking.
+
+    **If you widen what this consumer reads, widen this assertion with it.** That is the
+    whole reason the consumer is named above: a key set is only a contract while it matches
+    what someone actually depends on.
+    """
+    import json as _json
+    import pathlib as _pl
+
+    from covalentformer_model import cli
+
+    p = _pl.Path(cli.CONNECTIVITY_JSON)
+    if not p.exists():                      # not a silent pass: say which state this is
+        pytest.skip('CONNECTIVITY.json absent -- unmeasured, not satisfied')
+    doc = _json.loads(p.read_text())
+
+    for key in ('excluded_pair_uids_product_disconnected',
+                'flagged_pair_uids_parent_disconnected'):
+        assert key in doc, 'artifact is stale against its consumer: missing %s' % key
+        assert isinstance(doc[key], list), key
+
+    for row in doc['excluded_pair_uids_product_disconnected']:
+        assert 'pair_uid' in row and 'reason' in row, row
+    for row in doc['flagged_pair_uids_parent_disconnected']:
+        assert 'pair_uid' in row, row
+
+    # The reason vocabulary is read by name, so an unknown value would be dropped silently
+    # from the salt/defect split rather than raising.
+    seen = {r['reason'] for r in doc['excluded_pair_uids_product_disconnected']}
+    known = {'salt_or_counterion', 'multiple_substantive_fragments', 'unparseable'}
+    assert seen <= known, 'unknown reason value(s) would vanish from the split: %s' % (
+        seen - known)
