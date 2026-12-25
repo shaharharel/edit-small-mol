@@ -1702,3 +1702,26 @@ split says **92.5% is ChemDFM's own output and 7.5% is ours**, zero backend erro
 sentence is *"7.5% of the invalid rate is our configuration, and here is which 7.5%"* — not *"the
 invalid rate is a confound."* Figures above are the 550-row partial, for method validation only; the
 reportable split runs on the full 2,400.
+
+### Correction to the sweep above: I flagged four candidates and measured zero
+
+The entry above listed `hashes`, `imports` (twice) and `caveats` as skips that might fire on an
+input whose absence is itself the defect. **Measured against what the build actually produces, none
+of them is live.** `packaging/stage_archives.sh` and `package_runs.py` both write `SHA256SUMS.txt`
+inside every archive, covering every file but itself, so the `hashes` guard cannot fire on a real
+package. And the last real verification reports:
+
+```
+counts: {'OK': 9, 'SKIPPED': 1}
+SKIPPED  slots   no attempts_scheduled field to reconcile against
+```
+
+**Nine of ten checks ran. The single skip is `slots` — the one the baseline owner found by asking
+the right question, which I had asked of the wrong property.** I sorted my skips by *is the absent
+input required?* and concluded there were four to think about. They sorted theirs by *which defect
+does this let through?* and found the one that matters. **The first question produces a list of
+candidates; the second produces a finding.**
+
+Nothing to patch in the four. The `slots` ruling stands separately: the field is accepted on
+condition it comes from the scheduler's own accounting and not from the manifest, it does NOT go
+into the in-flight stream, and the four legacy streams stay skipped with the reason recorded.
