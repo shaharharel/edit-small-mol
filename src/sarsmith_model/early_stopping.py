@@ -292,6 +292,21 @@ def write_early_stop_report(run_dir: str, stopper: EarlyStopper) -> str:
     doc['restore_target'] = stopper.restore_target()
     doc['patience_anchor_ckpt'] = stopper.best_ckpt
     doc['patience_anchor_value'] = stopper.best_value
+    # THE TRUE MINIMUM, under a name that cannot be misread.
+    # `best_value` is the patience ANCHOR, which moves only on a >=0.5% relative
+    # improvement -- so on a run that drifts down slowly it reports a HIGHER number than
+    # the run actually reached. Observed in the tiny end-to-end: best_value 11.926588
+    # while the run reached 11.924938 and restore_target correctly pointed at the lower
+    # one. Anyone quoting `best_value` as the arm's best monitor loss would understate
+    # it, and the field name invites exactly that.
+    _trained = [h for h in stopper.history if not h.get('is_diagnostic')]
+    if _trained:
+        _lo = min(_trained, key=lambda h: h['value'])
+        doc['min_observed_value'] = _lo['value']
+        doc['min_observed_epoch'] = _lo.get('epoch')
+        doc['min_observed_ckpt'] = stopper.restore_target()
+        doc['best_value_is_the_anchor_not_the_minimum'] = (
+            stopper.best_value is not None and _lo['value'] < stopper.best_value)
     doc['anchor_and_restore_agree'] = (stopper.best_ckpt == stopper.restore_target())
     doc['note_on_best'] = (
         'restore_target is the LOWEST observed monitor value (earliest on tie). '

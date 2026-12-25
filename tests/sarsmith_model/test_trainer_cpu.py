@@ -2421,3 +2421,42 @@ def test_no_launcher_fits_on_a_pre_split_panel():
                 continue
             bad.append('%s:%d %s' % (os.path.basename(sh), i, st[:80]))
     assert not bad, 'launchers fitting on a pre-split panel:\n' + '\n'.join(bad)
+
+
+def test_every_launcher_invocation_actually_parses():
+    """An unsupported flag is only half the failure mode; a MISSING REQUIRED one is the
+    other, and no amount of reading the call shows it.
+
+    run_03's select-dryrun omitted --run-dir, which the op requires, so the gate died at
+    argparse before measuring anything -- the launcher failed at its first real step
+    while every flag it DID pass was valid. The check is to actually parse the call.
+    """
+    import glob
+    import re
+    import shlex
+    import subprocess
+    import sys
+    env = dict(os.environ, PYTHONPATH='src')
+    bad = []
+    for sh in glob.glob('experiments/covalentformer/v9_3_launch/*.sh'):
+        src = open(sh).read()
+        for op in ('train', 'select-dryrun'):
+            for m in re.finditer(r'cli %s\b((?:[^\n]*\\\n)*[^\n]*)' % re.escape(op), src):
+                call = m.group(1).replace('\\\n', ' ')
+                # substitute every shell variable with a placeholder path; we are
+                # testing ARGUMENT STRUCTURE, not the values.
+                call = re.sub(r'"\$\{?[A-Za-z_][A-Za-z0-9_]*(:-[^}]*)?\}?"', '/tmp/x', call)
+                call = re.sub(r'\$\{?[A-Za-z_][A-Za-z0-9_]*(:-[^}]*)?\}?', '/tmp/x', call)
+                call = call.split('2>&1')[0].split('|')[0]
+                try:
+                    argv = shlex.split(call)
+                except ValueError:
+                    continue
+                r = subprocess.run(
+                    [sys.executable, '-m', 'sarsmith_model.cli', op] + argv + ['--help'],
+                    capture_output=True, text=True, env=env)
+                if 'is required' in r.stderr or 'unrecognized' in r.stderr:
+                    bad.append('%s: cli %s -> %s' % (
+                        os.path.basename(sh), op,
+                        r.stderr.strip().split('\n')[-1][:110]))
+    assert not bad, 'launcher invocations that do not parse:\n' + '\n'.join(sorted(set(bad)))

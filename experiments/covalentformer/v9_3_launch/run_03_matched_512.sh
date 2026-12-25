@@ -60,8 +60,10 @@ esac
 # consumed example belongs to a monitor paper. A preflight that exercises a different
 # code path than the run is not a preflight.
 log "verifying fit/monitor disjointness against the DRY-RUN SELECTION, not the manifest"
+# --run-dir is REQUIRED by select-dryrun and was missing: the gate died at argparse
+# before measuring anything. The launcher would have failed at its first real step.
 $PY -u -m sarsmith_model.cli select-dryrun \
-    --records "$TRAIN" --monitor "$MONITOR" \
+    --records "$TRAIN" --monitor "$MONITOR" --run-dir "$R/selection" \
     --tasks M1 M2 M3-R M3-M --max-episodes "$EPISODES" \
     --sampler grouped --exclude-disconnected \
     --out "$R/LAUNCHER_SELECTION_PROOF.json" || die \

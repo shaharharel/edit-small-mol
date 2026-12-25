@@ -2637,13 +2637,23 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     # A file whose purpose is to state what the run was configured to do has to carry everything
     # the audit will later need to check, so `k`, `budget_k` and the resolved parse policy are
     # now echoed with the rest.
-    keys = ('op', 'model', 'records', 'queries', 'run_dir', 'tasks', 'pocket_mode', 'rank',
-            'alpha', 'dropout', 'lr', 'accum', 'steps', 'max_len', 'seed', 'dtype', 'device_map',
-            'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k', 'method',
-            'frozen', 'decoding')
+    # FOURTH INSTANCE of the same gap, found by the tiny end-to-end run: the config could
+    # not show that early stopping was enabled, nor on which panel, nor the epoch budget.
+    # `monitor` and `epochs` were simply absent, so an auditor reading this file would
+    # conclude early stopping was OFF on a run where it demonstrably ran -- the training
+    # log said [earlystop] on every evaluation. An absent field reads as a disabled
+    # feature, which is the same failure as a defaulted return: the artifact answers a
+    # question it does not actually know the answer to.
+    keys = ('op', 'model', 'records', 'monitor', 'queries', 'run_dir', 'tasks',
+            'pocket_mode', 'rank', 'alpha', 'dropout', 'lr', 'accum', 'epochs', 'steps',
+            'max_episodes', 'arms', 'exclude_disconnected', 'save_every', 'warmup_frac',
+            'clip', 'max_len', 'seed', 'dtype', 'device_map',
+            'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
+            'method', 'frozen', 'decoding')
     out = {k: getattr(a, k, None) for k in keys}
     out['config_path'] = getattr(a, 'config', None)
     out['template_version'] = TEMPLATE_VERSION
+    out['early_stopping_enabled'] = bool(getattr(a, 'monitor', None))
     out['output_contract_version'] = OUTPUT_CONTRACT_VERSION
     # Recorded so verification 3 -- identical primary parsing policy within a matched comparison
     # -- can be checked RESOLVED CONFIG TO RESOLVED CONFIG, which is how it was specified and
