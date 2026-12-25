@@ -114,13 +114,23 @@ every submodule already imported. **It is correct or incorrect depending on how 
 the import statement**, which is the finding, and it took three attempts to state correctly.
 
 ```
-import staticold, staticold.late, newpkg.late        one statement   -> classes identical   True
-import staticold                                     separate
-import staticold.late as a                            statements
-import newpkg.late as b                                              -> classes identical   False
+import staticold, staticold.late, newpkg.late        one statement        -> True
+import staticold / import staticold.late as a /      separate statements  -> False
+  import newpkg.late as b
+from staticold.late import L   (new name NOT yet imported -- COLD)       -> False
+from staticold.late import L   (new name already imported -- WARM)       -> True
 ```
 
-**Identical semantics, different result.** Under the second form the submodule is executed a second
+**`from X import Y` is 128 of the 164 old-name sites in this repository, 123 of them leaf-level,
+and it is the row that returns False.** The `import X.Y as Z` form appears at 3 sites. So the
+failing case is not an exotic spelling: it is the dominant one, whenever the new name has not
+already been imported in that process.
+
+**And a legacy consumer is always in the cold case by definition.** A saved adapter or a queued
+launcher imports old names only; nothing in it warms the new name first. **The one population a
+compatibility shim exists for is the population the static alias fails.**
+
+**Identical semantics, different result.** In the failing rows the submodule is executed a second
 time under the old name and becomes a distinct module object with distinct copies of every class, so
 `except covalentformer_eval...StreamError` stops catching `sarsmith_eval...StreamError` — the exact
 dual-identity bug this migration removes, rebuilt by the shim meant to bridge it.
@@ -137,8 +147,13 @@ eager submodule   True      late submodule    True      cold `from old.sub impor
 top-level class   True      raise NEW caught by OLD      True       two-level deep      True
 ```
 
-**Correction to my first version of this section, which was in the repository for about twenty
-minutes.** I wrote that a submodule *imported late* becomes a second object, and offered a single
+**Two corrections to this section, both from tests contradicting what I had already committed.**
+The first version said the cause was lateness, with a single `False` as evidence; the control test
+failed by *passing*. The second said the cause was statement form, measured on two forms -- and had
+not tested `from X import Y` at all, which is 128 of the 164 sites. Each correction was prompted by
+measuring the thing I had just finished asserting.
+
+**On the first version, which was in the repository for about twenty minutes.** I wrote that a submodule *imported late* becomes a second object, and offered a single
 `False` as the evidence. The lateness was not the cause — the shimctl fixture imports late and
 returns `True` — and my own control test, written in the one-statement form, failed by *passing*.
 **I had measured module-object identity in one run, read it as class identity, and built both a
