@@ -7946,3 +7946,80 @@ available to inject, because a control that cannot run is not a control.
 empty monitor set, while its sibling `assert_no_monitor_in_artifact` did — the same vacuity
 hole, one function over, inside the file whose entire subject is vacuous clean results.
 Fixed; both now raise.
+
+### Finding 5 — The frozen arms' prompt forbids the tag their parser requires, so they score ~0 by construction
+
+**Date.** 2026-12-25, discovered **before any K=50 score existed** — the only timing at which this can
+be raised without it being parser-tuning after seeing a baseline's number.
+
+**Motivation.** Pre-flight characterisation of the M0-Y output stream, done to know what conversion
+the `infer_M1.json` artifact needs before the run landed, rather than after.
+
+**Method.** Dumped the prompt actually sent, from the same `build_messages` path the run uses, and
+cross-tabulated attempt status against whether a product was extracted, on the completed k=8 run.
+
+**The prompt.**
+
+```
+[system] You are a medicinal chemist.
+[user]   Propose one analogue of the input ligand that serves the stated objective.
+         Answer with the product only.
+         INPUT SMILES: ...
+         OBJECTIVE: ...
+```
+
+**It does not ask for a `<product>` tag. It explicitly asks for "the product only."**
+
+**Result (368 attempts, 46 × 8).**
+
+| field | value |
+|---|---|
+| `status = untagged_valid_smiles` | **346 / 368 (94.0%)** |
+| `status = unparseable_output` | 22 / 368 |
+| `parse_reason = missing_tag:product` | 22 |
+| `product_canonical` populated | **0 / 368** |
+| `product_raw` populated | **0 / 368** |
+| `raw_text` populated | 368 / 368 |
+
+**Interpretation.** The model obeyed the prompt exactly and the parser failed it for omitting
+something the prompt told it not to produce. 94% of the rejected `raw_text` values are valid,
+parseable SMILES. Nothing is extracted from any of them, so Hit@k is 0 on every query regardless of
+chemistry.
+
+**This is not a defect report against the inference path.** Its policy is deliberate and
+pre-declared — its own comment records that a non-contract spelling is *"still a failed attempt,"*
+diagnostic only. The consequence is specific to **frozen** arms: M1 and M2 are LoRA-trained and
+training installs the tag, so they emit it and pass; M0-Y and M0-HSY have nothing that teaches it
+and a prompt that actively discourages it. **A frozen-vs-trained comparison on this panel therefore
+measures tag emission — which training installs and the prompt forbids — and not design quality.**
+The same shape as the standing findings that the pipeline scores its own formatting convention
+rather than its chemistry.
+
+**Scope.** The E1a primary contrast **M2 − M1 is unaffected**, since both are trained. Any M0 row
+placed in the same table would read as "the frozen model cannot design" when what it cannot do is
+emit an untaught tag.
+
+**Pre-existing policy, recorded to establish that the remedy is not an accommodation invented after
+seeing a zero.** `src/sarsmith_eval/baselines/lm/parsing.py` has declared a three-tier parse policy
+since before this run — `tier1_marker`, `tier2_code_fence`, `tier3_sole_candidate` — and the mode-A
+ChemDFM stream *used* tier 3: tier1_marker 2,368, tier3_sole_candidate 6, none 26, of 2,400. On that
+panel ChemDFM emitted the marker 98.7% of the time **because the baseline prompt asks for it.** The
+two arm families are read by two different parsers, which is itself the comparability problem.
+
+**Decision.** **Escalated to team-lead unscored; neither parser touched.** Options put without a
+recommendation: (1) score as-is as an honest instruction-following result, never as a design result;
+(2) apply the baselines' pre-declared tier 3 to the frozen arms so both families share one parser,
+disclosed as a distinct condition; (3) both, as two conditions, the only option that shows the
+effect size; (4) change the frozen prompt to request the tag and regenerate (~100 min of A100 per
+arm). The K=50 run was allowed to finish, since its `raw_text` is sufficient under options 2 and 3
+and the 2,300-slot reconciliation still applies.
+
+**Limitation.** Measured on the k=8 run, 368 attempts, one arm, one task. The K=50 run will confirm
+the rate at 2,300 but is not expected to change it, and the claim is about the prompt/parser
+contract rather than about a rate.
+
+**The pattern this extends.** A fifth instance of a correct-looking run that was going to report a
+meaningless number. `frozen_backbone`, `adapters_attached: []`, `n_trainable_tensors: 0`,
+`resolved_max_new_tokens: 192` and the 0.27% truncation tail were all correct and all verified.
+**Not one of those fields can see a prompt that contradicts the parser** — the defect lives between
+two subsystems that are each internally consistent.
