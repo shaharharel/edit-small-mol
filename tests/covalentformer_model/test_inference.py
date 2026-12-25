@@ -538,3 +538,59 @@ def test_the_attached_backend_refuses_an_adapter_it_does_not_hold(tiny_model_id)
     att = decode_direct(be, Q, METHODS["M0-Y"], renderer=r, decoding=STAND_IN_DECODING,
                         budget=1, root_seed=1, condition_id="c")
     assert att[0].checkpoint.endswith("+frozen")
+
+
+# ---------------------------------------------------------------------------------------------
+# untagged_valid_molecule: the detector's contract, pinned
+# ---------------------------------------------------------------------------------------------
+#
+# The baselines owner imports this for their frozen-ChemDFM M0 path, so its boundary is now a
+# SHARED definition and may not drift silently. It deliberately differs from their tier3
+# `sole_candidate` fallback, which takes a lone parseable candidate from anywhere in the text:
+# measured head to head, the two agree on a bare molecule and part on prose. They answer
+# different questions -- "emitted a molecule and nothing else" versus "a molecule could be
+# recovered from this output" -- and for a frozen control that emits bare SMILES they coincide.
+# If this test starts failing because the prose cases now pass, the two M0 numbers have silently
+# become incomparable.
+
+@pytest.mark.parametrize("raw,expected,why", [
+    ("CCOc1ccc(C(=O)Nc2ccccc2)cc1C<|im_end|>", True,
+     "the real measured M0 step-0 output, template marker and all"),
+    ("CCOc1ccccc1", True, "a bare valid SMILES"),
+    ("  CCOc1ccccc1  ", True, "surrounding whitespace is not prose"),
+    ("CCO", True, "a short molecule still counts; no minimum length"),
+    ("<product>CCOc1ccccc1</product>", False, "a recognised tag disqualifies: wrong case"),
+    ("<product>CCOc1ccccc1", False, "an unclosed tag is malformed, not untagged"),
+    ("</product>", False, "a bare closing tag is still a tag"),
+    ("Here is my answer: CCOc1ccccc1", False, "PROSE: not 'a molecule and nothing else'"),
+    ("The analogue is CCOc1ccccc1 and it helps.", False, "prose on both sides"),
+    ("not-a-molecule(((", False, "invalid chemistry"),
+    ("", False, "empty"),
+    ("<|im_end|>", False, "a marker alone leaves nothing"),
+])
+def test_the_untagged_detector_boundary_is_fixed(raw, expected, why):
+    from covalentformer_model.decode import untagged_valid_molecule
+    got = untagged_valid_molecule(raw)
+    assert (got is not None) is expected, f"{why}: {raw!r} -> {got!r}"
+
+
+def test_the_detector_returns_the_canonical_key_not_the_raw_string():
+    """The count must be auditable and de-duplicable, which needs a canonical form."""
+    from covalentformer_model.decode import untagged_valid_molecule
+    from covalentformer_eval.molkey import accept_generated
+    # Two spellings of one molecule must collapse to one key, else n_distinct_molecules lies.
+    a = untagged_valid_molecule("CCOc1ccc(cc1)C(=O)Nc1ccccc1")
+    b = untagged_valid_molecule("c1ccc(cc1)NC(=O)c1ccc(OCC)cc1")
+    assert a is not None and b is not None and a == b, (
+        "two spellings of the same molecule gave different keys; the distinct count would "
+        "overstate how much chemistry came back")
+    assert a == accept_generated("CCOc1ccc(cc1)C(=O)Nc1ccccc1").key
+
+
+def test_stripping_markers_never_alters_chemistry():
+    """The markers are the template's. A SMILES must survive stripping byte for byte."""
+    from covalentformer_model.decode import strip_template_markers
+    for smi in ("CCOc1ccc(cc1)C(=O)Nc1ccccc1", "C[C@H](N)C(=O)O", "[13CH4]", "CC(=O)[O-].[Na+]",
+                "C1=CC=C(C=C1)/C=C/C(=O)O"):
+        assert strip_template_markers(smi) == smi, f"{smi} was altered by marker stripping"
+        assert strip_template_markers(smi + "<|im_end|>") == smi
