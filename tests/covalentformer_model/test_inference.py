@@ -668,3 +668,152 @@ def test_a_correctly_spelled_plan_is_never_a_near_miss(tmp_path):
     assert junk["n_malformed_plans"] > 0
     assert junk["malformed_plans_naming_fields"]["n"] == 0, (
         "a plan with no fields at all must not count as having named them")
+
+
+# ---------------------------------------------------------------------------------------------
+# EOS: the checkpoint disagrees with itself, and the tokenizer is the one that is right
+# ---------------------------------------------------------------------------------------------
+#
+# The pinned ChemDFM tokenizer says eos = 151645 (<|im_end|>), which is what the chat template
+# closes a turn with and the reason generation stops at all. The SAME checkpoint's config.json and
+# generation_config.json both say 151643 (<|endoftext|>, which is also pad). Take the config's
+# value and every attempt runs to the token limit, which reads as a bad model rather than a bad
+# flag. The decoding profile records this choice too ("eos from tokenizer as the card does, NOT
+# from the shipped generation_config.json"); this closes it from the inference end.
+
+def test_the_eos_passed_to_generate_comes_from_the_tokenizer_not_the_model_config(tiny_model_id):
+    """Spy on the kwargs: a config that disagrees must not win."""
+    from covalentformer_model.inference import PeftAdapterBackend
+    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+    import transformers
+
+    tok = transformers.AutoTokenizer.from_pretrained(tiny_model_id)
+    tok.chat_template = (
+        "{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}<|im_end|>\n"
+        "{% endfor %}<|im_start|>assistant\n")
+    model = transformers.AutoModelForCausalLM.from_pretrained(tiny_model_id)
+    # The disagreement, reproduced: tokenizer and config name different EOS ids.
+    tok.eos_token_id = 151645 if tok.eos_token_id is None else tok.eos_token_id
+    model.config.eos_token_id = 151643
+    model.generation_config.eos_token_id = 151643
+    expected = tok.eos_token_id
+    assert expected != 151643, "the fixture must actually reproduce a disagreement"
+
+    seen = {}
+    real = model.generate
+
+    def spy(*a, **kw):
+        seen.update(kw)
+        return real(*a, **kw)
+
+    model.generate = spy
+    be = PeftAdapterBackend.from_arm(model, tok, backbone_id="tiny", adapter_checkpoints={},
+                                     device="cpu", is_stand_in=True)
+    be.generate("hello", decoding=BY_METHOD["stand_in"], seed=1, adapter=None)
+    assert "eos_token_id" in seen, (
+        "no eos_token_id reached generate; without it the model falls back to its own config "
+        "(151643 here) and runs to the token limit on every attempt")
+    got = seen["eos_token_id"]
+    got = got if isinstance(got, int) else list(got)[0]
+    assert got == expected, (
+        f"eos {got} reached generate but the tokenizer says {expected}. The checkpoint's "
+        "config.json and generation_config.json both declare <|endoftext|>; taking their value "
+        "makes every attempt run to max_new_tokens and look like a bad model.")
+
+
+def test_the_pinned_tokenizers_eos_is_im_end(chemdfm_tokenizer):
+    """The fact the above depends on, asserted against the REAL pinned tokenizer."""
+    assert chemdfm_tokenizer.eos_token_id == 151645, (
+        f"pinned tokenizer eos is {chemdfm_tokenizer.eos_token_id}, not 151645")
+    assert chemdfm_tokenizer.convert_ids_to_tokens(151645) == "<|im_end|>"
+
+
+# ---------------------------------------------------------------------------------------------
+# Truncation by OUR token budget, which costs ten slots when it lands on a plan
+# ---------------------------------------------------------------------------------------------
+#
+# chemdfm_base reduces the model card's max_new_tokens from 1024 to 192 for run cost, recorded
+# there as our change. A completion cut at 192 loses its closing tag and parses as malformed --
+# and for a PLAN that spends its whole product allocation, unbackfilled. So our own run-cost
+# setting can present as the planner failing, at n_products attempts a time. Same family as the
+# case-sensitivity and untagged findings: our configuration read as the model's failure.
+
+def test_a_real_backend_reports_hitting_our_token_limit(tiny_model_id):
+    """The flag the rest of this depends on, from a real transformers generate call."""
+    import dataclasses
+    import transformers
+    from covalentformer_model.inference import PeftAdapterBackend
+    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+
+    tok = transformers.AutoTokenizer.from_pretrained(tiny_model_id)
+    tok.chat_template = ("{% for m in messages %}<|im_start|>{{ m['role'] }}\n{{ m['content'] }}"
+                         "<|im_end|>\n{% endfor %}<|im_start|>assistant\n")
+    if tok.pad_token_id is None:
+        tok.pad_token = tok.eos_token or "<|endoftext|>"
+    model = transformers.AutoModelForCausalLM.from_pretrained(tiny_model_id)
+    be = PeftAdapterBackend.from_arm(model, tok, backbone_id="tiny", adapter_checkpoints={},
+                                     device="cpu", is_stand_in=True)
+    dec = dataclasses.replace(BY_METHOD["stand_in"], max_new_tokens=8)
+    g = be.generate("write a long answer", decoding=dec, seed=1, adapter=None)
+    assert g.n_new_tokens == 8 and g.hit_token_limit is True, (
+        f"generated {g.n_new_tokens} of {dec.max_new_tokens} and reported "
+        f"hit_token_limit={g.hit_token_limit}")
+
+
+class _TruncatingBackend:
+    """Returns a completion cut mid-tag, exactly as a token limit would leave it."""
+    is_stand_in = True
+    checkpoint_id = "truncating-fake@0"
+
+    def checkpoint_for(self, adapter):
+        return f"{self.checkpoint_id}+{adapter or 'frozen'}"
+
+    def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
+        from covalentformer_eval.baselines.lm.backends import GenerationResult
+        # The closing tag never arrives, which is what truncation actually looks like.
+        text = ("<hypothesis>the back pocket is open and the residue it exposes is"
+                if task == "M3-R" else "<product>CCOc1ccc(cc1)C(=O)Nc1ccc(F")
+        return GenerationResult(text=text, n_prompt_tokens=10,
+                                n_new_tokens=decoding.max_new_tokens, hit_token_limit=True)
+
+
+def test_a_truncated_plan_is_reported_as_our_budget_not_the_planners_failure(tmp_path):
+    """The number that would otherwise read as 'the planner cannot produce a valid plan'."""
+    from covalentformer_model.inference import (GenerationRun, METHODS, PromptRenderer, Query,
+                                                accounting, decode_plans)
+    from covalentformer_eval.baselines.lm.decoding import BY_METHOD
+
+    class _Tok:
+        chat_template = "x"
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=True):
+            return "".join(m["content"] for m in msgs)
+        def __call__(self, text, add_special_tokens=False):
+            return {"input_ids": list(range(len(text.split())))}
+
+    be = _TruncatingBackend()
+    r = PromptRenderer(_Tok(), "none")
+    q = Query(query_id="Q1", parent_smiles="CCO", objective="improve potency", paper_id="P1")
+    plans = decode_plans(be, q, renderer=r, decoding=BY_METHOD["stand_in"], n_plans=2,
+                         root_seed=1, planner_spec=METHODS["M3-R"])
+    assert all(p.hit_token_limit for p in plans), "the flag did not reach the plan row"
+    assert not any(p.ok for p in plans), "a plan cut mid-tag must not parse as valid"
+
+    run = GenerationRun(method_id="M3", checkpoint="ck", condition_id="c", root_seed=1,
+                        budget=20, attempts=[], plans=plans, shape=(2, 10))
+    blk = accounting(run, n_queries=1)["truncated_by_our_token_budget"]
+    assert blk["plans_truncated"] == 2
+    assert blk["plans_truncated_and_unparseable"] == 2
+    assert blk["slots_spent_by_truncated_plans"] == 20, (
+        "two truncated plans on a 2x10 shape spend twenty slots; that multiplication is the "
+        "whole reason this is reported separately from a product truncation")
+    assert "RAISE max_new_tokens AND RERUN" in blk["action"], (
+        "a truncated plan is an instruction to rerun, not a finding about the model")
+
+
+def test_an_untruncated_run_reports_no_truncation(tmp_path):
+    """Negative control: the block must not fire when the model finished on its own."""
+    from covalentformer_model.inference import accounting
+    acct = _chain_run(tmp_path, [_PLAN_GOOD])
+    blk = acct["truncated_by_our_token_budget"]
+    assert blk["plans_truncated"] == 0 and blk["products_truncated"] == 0
+    assert "action" not in blk, "no action should be suggested when nothing was truncated"

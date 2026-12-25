@@ -327,6 +327,10 @@ class PlanAttempt:
     #: spends all its slots: on the 5x10 shape one miscased plan costs TEN attempts, not one.
     near_miss_notation: str = ""
     near_miss_fields: Tuple[str, ...] = ()
+    #: The generation stopped because it reached OUR max_new_tokens, not because the model
+    #: finished. A truncated plan parses as an unclosed tag and spends all its slots, so this is
+    #: the most expensive place our own budget can be mistaken for the model's failure.
+    hit_token_limit: bool = False
     disclosed_product: bool = False
     raw_text: str = ""
     prompt: str = ""
@@ -378,6 +382,8 @@ class Attempt:
     #: usable", which is the error the baselines owner measured at 94 of 100 on their own marker.
     near_miss_notation: str = ""
     near_miss_canonical: str = ""
+    #: Stopped at OUR max_new_tokens rather than at EOS. Our budget, not the model's compliance.
+    hit_token_limit: bool = False
     extra_fields: Tuple[str, ...] = ()
     tokens: Optional[int] = None
     runtime: Optional[float] = None
@@ -505,7 +511,14 @@ class PeftAdapterBackend:
                 f"{sorted(self.adapter_paths)}. An adapter silently missing would run the frozen "
                 "backbone and report it under the adapter's method id.")
         p = self.adapter_paths[adapter]
-        return f"{self.backbone_id}+{adapter}@{_dir_fingerprint(p)}"
+        # A TRAINING STEP beats a hash of bytes: it ties a scored row to a point in training, so
+        # step 400 can never be averaged with step 1200 under one id. The trainer writes it to
+        # meta.json and load_trainer_state returns it as info['step']; read it here so the
+        # directly-configured path stamps the same thing the attached path does. Fall back to the
+        # content fingerprint only when the checkpoint does not state a step.
+        step = _step_from_meta(p)
+        return (f"{self.backbone_id}+{adapter}@step{step}" if step is not None
+                else f"{self.backbone_id}+{adapter}@{_dir_fingerprint(p)}")
 
     # ---- lazy loading ------------------------------------------------------------------
 
@@ -596,6 +609,24 @@ class PeftAdapterBackend:
         except Exception as exc:                # returned, never raised: partial runs must survive
             return GenerationResult(text=None, runtime_s=round(time.time() - t0, 3),
                                     error=f"{type(exc).__name__}: {exc}")
+
+
+def _step_from_meta(path: str) -> Optional[int]:
+    """The training step a checkpoint directory declares, or None.
+
+    The trainer's own ``meta.json`` is the source; a missing or unreadable one is NOT an error,
+    because a hand-assembled adapter directory legitimately has none and the content fingerprint
+    covers that case. What must never happen is inventing a step.
+    """
+    meta = os.path.join(path, "meta.json")
+    if not os.path.exists(meta):
+        return None
+    try:
+        with open(meta) as fh:
+            step = json.loads(fh.read(), parse_constant=_refuse_non_finite).get("step")
+    except (OSError, ValueError):
+        return None
+    return int(step) if isinstance(step, (int, float)) and not isinstance(step, bool) else None
 
 
 def _dir_fingerprint(path: str) -> str:
@@ -730,6 +761,7 @@ def _attempt_from_parse(parsed: ParsedCompletion, *, query, spec, checkpoint, co
         status=ST_OK, raw_text=parsed.raw_text, prompt=prompt,
         parse_policy=parse_policy, extra_fields=parsed.extra_fields,
         tokens=(gen.n_new_tokens or None), runtime=(gen.runtime_s or None),
+        hit_token_limit=bool(getattr(gen, "hit_token_limit", False)),
         backend_error=gen.error or "", product_rng_seed=int(product_seed),
     )
     if plan is not None:
@@ -873,6 +905,7 @@ def decode_plans(backend, query: Query, *, renderer: PromptRenderer, decoding, n
             near_miss_fields=tuple(near["fields"]) if near else (),
             raw_text=parsed.raw_text, prompt=prompt,
             n_prompt_tokens=gen.n_prompt_tokens, n_new_tokens=gen.n_new_tokens,
+            hit_token_limit=bool(getattr(gen, "hit_token_limit", False)),
             runtime_s=gen.runtime_s, backend_error=gen.error or ""))
     return plans
 
@@ -966,6 +999,40 @@ def decode_supplied_reasoning(backend, query: Query, *, renderer: PromptRenderer
 # ---------------------------------------------------------------------------------------------
 # Accounting
 # ---------------------------------------------------------------------------------------------
+
+def _truncation_block(run: GenerationRun, n_products: int) -> dict:
+    """Generations that stopped at OUR max_new_tokens rather than at EOS.
+
+    ``chemdfm_base`` reduces the model card's 1024 to 192 for run cost, recorded there as our
+    change. A completion cut at 192 loses its closing tag, so it parses as malformed -- and for a
+    PLAN that means its whole product allocation is spent and not backfilled. So our own budget
+    can appear as the planner failing, at n_products attempts a time.
+
+    Reported separately for plans and products because the costs differ by that factor. A nonzero
+    plan count is a reason to raise max_new_tokens and rerun, NOT a finding about the model.
+    """
+    plan_trunc = [p for p in run.plans if getattr(p, "hit_token_limit", False)]
+    plan_trunc_bad = [p for p in plan_trunc if not p.ok]
+    prod_trunc = [a for a in run.attempts if getattr(a, "hit_token_limit", False)]
+    per_plan = int(n_products or 0)
+    block = {
+        "plans_truncated": len(plan_trunc),
+        "plans_truncated_and_unparseable": len(plan_trunc_bad),
+        "slots_spent_by_truncated_plans": len(plan_trunc_bad) * per_plan,
+        "products_truncated": len(prod_trunc),
+        "products_truncated_and_unparseable": sum(1 for a in prod_trunc if a.status != ST_OK),
+        "note": ("Stopped at OUR max_new_tokens, not at EOS. A truncated completion loses its "
+                 "closing tag and parses as malformed, so this is our run-cost setting appearing "
+                 "as the model's failure. For a PLAN the cost is multiplied by products-per-plan, "
+                 "because an invalid plan spends its slots and is never backfilled."),
+    }
+    if plan_trunc_bad:
+        block["action"] = (
+            f"{len(plan_trunc_bad)} plan(s) were cut off by max_new_tokens and spent "
+            f"{len(plan_trunc_bad) * per_plan} product slots. RAISE max_new_tokens AND RERUN "
+            "before reading any number from this run: the planner was not given room to finish.")
+    return block
+
 
 def _plan_near_miss_block(run: GenerationRun, n_products: int) -> dict:
     """Failed plans that named their fields in another spelling, and what they cost.
@@ -1135,6 +1202,8 @@ def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
 
         "n_plan_calls": n_plans,
         "n_malformed_plans": malformed_plans,
+        "truncated_by_our_token_budget": _truncation_block(
+            run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0)),
         "malformed_plans_naming_fields": _plan_near_miss_block(
             run, (run.shape[1] if run.shape and len(run.shape) > 1 else 0)),
         "malformed_plan_rate": round(malformed_plans / n_plans, 6) if n_plans else None,
