@@ -3,16 +3,26 @@
     "excluded_on_purpose": {
       "engine": "provenance; would label the hand-written records",
       "gold": "every reference_* field, plus pair_uids and episode_uids",
-      "parent_is_disconnected": "derivable from parent_smiles"
+      "parent_is_disconnected": "NOT merely redundant with parent_smiles: it encodes a JUDGEMENT that two independent implementations got wrong today, so shipping a precomputed verdict as an input would freeze whichever version of the rule was live when the projection was built. Derived at use, there is one rule. This is the stale-artifact defect in a field rather than in a file.",
+      "source": "provenance about a record is not input to the problem"
     },
     "join_keys_are_not_inputs": "the fields under \"join_keys\" exist to match a result back to the panel and MUST NOT be rendered; paper_id especially, because our own R-arm measurement showed 85.4%% of an apparent specificity gap was paper identification",
-    "renderable": "only the fields under \"inputs\" may reach a prompt"
+    "renderable": "only the fields under \"inputs\" may reach a prompt",
+    "why_a_whitelist_cannot_miss_these": "the projection names what is ALLOWED, so a field is absent unless it was deliberately included -- a blocklist is absent only if someone thought of its name, which is how a guard spelling reference_product singular accepted an artifact writing reference_products plural"
   },
   "derived_from": "DEV_QUERIES.json",
   "join_key_fields": [
     "query_id",
     "paper_id"
   ],
+  "jsonl_fields": [
+    "query_id",
+    "parent_smiles",
+    "objective",
+    "paper_id"
+  ],
+  "loadable_artifact": "dev_query_inputs_v1.jsonl",
+  "loadable_sha256": "6f6fa6d8c69503917774c1228026188caeb59a3e289a686b949b257d74e6f854",
   "n_queries": 16,
   "queries": [
     {

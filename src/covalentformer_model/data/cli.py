@@ -159,6 +159,10 @@ def main(argv=None) -> int:
     w('DEV_QUERIES.json', dq)
     # inputs-only projection: DEV_QUERIES.json carries gold and cannot be the input
     w('DEV_QUERY_INPUTS.json', panels.dev_query_inputs(dq))
+    # the file load_queries actually consumes: flat JSONL, one query per line
+    panels.write_query_inputs_jsonl(
+        os.path.join(str(out), 'dev_query_inputs_v1.jsonl'),
+        panels.dev_query_input_rows(dq))
     print('   dev-query eligibility: %d scorable, %d papers dropped as unscorable %s'
           % (dq['report']['n'], dq['report']['n_papers_excluded_as_unscorable'],
              dq['report']['papers_excluded_as_unscorable']))

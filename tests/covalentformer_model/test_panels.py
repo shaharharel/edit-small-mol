@@ -1116,3 +1116,46 @@ def test_one_vocabulary_not_two():
     # stereo-blind: the corpus writes tartaric acid with stereocentres
     assert panels.classify_disconnection(
         'O=C(O)[C@H](O)[C@@H](O)C(=O)O.CCOc1ccccc1') == panels.DISCONNECTION_SALT
+
+
+def test_the_inputs_jsonl_loads_with_the_CONSUMERS_loader(tmp_path):
+    """The round-trip, because verifying an artifact against its producer is not verifying it.
+
+    The first version of this projection was a single JSON object with nested
+    {join_keys, inputs}. It expressed the structural separation exactly and **could not be
+    loaded**: load_queries reads one flat JSON object per line and refuses any field that
+    is not a declared Query field. Every test passed, because every test checked the
+    projection against my own schema. The consumer was never in the loop.
+    """
+    from covalentformer_model.inference import load_queries
+    dev = _artifact('DEV_QUERIES.json')
+    rows = panels.dev_query_input_rows(dev)
+    p = tmp_path / 'q.jsonl'
+    info = panels.write_query_inputs_jsonl(str(p), rows)
+    assert info['consumer_roundtrip'] == 'load_queries OK'
+    loaded = load_queries(str(p))
+    assert len(loaded) == len(dev['queries']) == 16
+    for q, src in zip(loaded, dev['queries']):
+        assert q.query_id == src['query_id']
+        assert q.parent_smiles == src['parent_smiles']
+        assert q.objective == src['objective']
+
+
+def test_the_shipped_inputs_jsonl_is_loadable_and_gold_free():
+    """The artifact that ships, not a fixture built from it."""
+    from covalentformer_model.inference import load_queries
+    path = os.path.join(PANEL_DIR, 'dev_query_inputs_v1.jsonl')
+    assert os.path.exists(path), 'the inference owner is blocked without this file'
+    loaded = load_queries(path)
+    assert len(loaded) == 16
+    dev = _artifact('DEV_QUERIES.json')
+    gold = {k for q in dev['queries'] for k in q
+            if k not in panels.QUERY_INPUT_JSONL_FIELDS}
+    blob = open(path).read()
+    for k in gold:
+        assert '"%s"' % k not in blob, k
+    # and the manifest's stamp must match the file that shipped
+    man = _artifact('DEV_QUERY_INPUTS.json')
+    import hashlib
+    assert man['loadable_sha256'] == hashlib.sha256(blob.encode()).hexdigest()
+    assert man['jsonl_fields'] == list(panels.QUERY_INPUT_JSONL_FIELDS)

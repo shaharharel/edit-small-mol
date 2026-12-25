@@ -1403,6 +1403,11 @@ def reference_eligibility(products: Sequence[str], remover=None) -> dict:
 #: it is a known input, not absent because someone remembered it.
 RENDERABLE_QUERY_FIELDS = ('parent_smiles', 'objective')
 
+#: The flat keys written to the JSONL the inference owner's ``load_queries`` consumes. Every
+#: one is a declared ``Query`` field, so the loader's whitelist accepts them by construction
+#: rather than by my remembering to match it.
+QUERY_INPUT_JSONL_FIELDS = ('query_id', 'parent_smiles', 'objective', 'paper_id')
+
 #: Join keys. Carried so a result can be matched back to the panel, and **structurally
 #: separated from the renderable fields so the renderer cannot reach them**.
 #:
@@ -1412,6 +1417,52 @@ RENDERABLE_QUERY_FIELDS = ('parent_smiles', 'objective')
 #: paper_id reaching a prompt is the single highest-value memorisation handle in this
 #: corpus.
 QUERY_JOIN_KEYS = ('query_id', 'paper_id')
+
+
+def dev_query_input_rows(dev: dict) -> List[dict]:
+    """The rows ``load_queries`` actually consumes: FLAT JSONL, one query per line.
+
+    WHY THIS EXISTS SEPARATELY FROM THE MANIFEST, recorded because the first version of this
+    projection was unusable: I published a single JSON object whose queries were nested
+    ``{join_keys, inputs}``, which expresses the structural separation beautifully and
+    **cannot be loaded**. ``load_queries`` reads one flat JSON object per line and refuses
+    any field that is not a declared ``Query`` field. My tests passed because they tested
+    the projection against my own schema; the consumer was never in the loop. An artifact
+    verified only against its producer is not verified.
+
+    ``paper_id`` is carried because it is a declared ``Query`` field and the join has to
+    work. It is safe because ``render_prompt_body`` NAMES the fields it renders rather than
+    iterating the record -- a property to preserve, not one to rebuild here.
+    """
+    rows = []
+    for q in dev['queries']:
+        rows.append({k: q.get(k) for k in QUERY_INPUT_JSONL_FIELDS})
+    return rows
+
+
+def write_query_inputs_jsonl(path: str, rows: Sequence[dict]) -> dict:
+    """Write the inputs JSONL, then LOAD IT BACK WITH THE CONSUMER'S OWN LOADER.
+
+    The round-trip is the point. The first projection was verified against my schema and
+    was unloadable by the only thing that reads it, so writing this file without calling
+    ``load_queries`` on it would repeat the error in a new shape. If the loader refuses the
+    file, this raises here -- at build time, in the owner's own pipeline -- rather than in
+    someone else's run.
+    """
+    os.makedirs(os.path.dirname(path) or '.', exist_ok=True)
+    with open(path, 'w') as fh:
+        for r in rows:
+            fh.write(json.dumps(r, sort_keys=True) + '\n')
+    try:
+        from ..inference import load_queries
+    except Exception as exc:                                  # pragma: no cover
+        return {'path': path, 'n': len(rows),
+                'consumer_roundtrip': 'SKIPPED: %s' % exc}
+    loaded = load_queries(path)
+    if len(loaded) != len(rows):
+        raise LoadError('%s: wrote %d queries and the consumer loaded %d'
+                         % (path, len(rows), len(loaded)))
+    return {'path': path, 'n': len(rows), 'consumer_roundtrip': 'load_queries OK'}
 
 
 def dev_query_inputs(dev: dict) -> dict:
@@ -1442,6 +1493,11 @@ def dev_query_inputs(dev: dict) -> dict:
         'join_key_fields': list(QUERY_JOIN_KEYS),
         'derived_from': 'DEV_QUERIES.json',
         'source_sha256': hashlib.sha256(src).hexdigest(),
+        'loadable_artifact': 'dev_query_inputs_v1.jsonl',
+        'loadable_sha256': hashlib.sha256(
+            ''.join(json.dumps(r, sort_keys=True) + '\n'
+                    for r in dev_query_input_rows(dev)).encode()).hexdigest(),
+        'jsonl_fields': list(QUERY_INPUT_JSONL_FIELDS),
         'contract': {
             'renderable': ('only the fields under "inputs" may reach a prompt'),
             'join_keys_are_not_inputs': (
@@ -1450,10 +1506,22 @@ def dev_query_inputs(dev: dict) -> dict:
                 'measurement showed 85.4%% of an apparent specificity gap was paper '
                 'identification'),
             'excluded_on_purpose': {
-                'parent_is_disconnected': 'derivable from parent_smiles',
+                'parent_is_disconnected': (
+                    'NOT merely redundant with parent_smiles: it encodes a JUDGEMENT that '
+                    'two independent implementations got wrong today, so shipping a '
+                    'precomputed verdict as an input would freeze whichever version of the '
+                    'rule was live when the projection was built. Derived at use, there is '
+                    'one rule. This is the stale-artifact defect in a field rather than in '
+                    'a file.'),
                 'engine': 'provenance; would label the hand-written records',
+                'source': 'provenance about a record is not input to the problem',
                 'gold': 'every reference_* field, plus pair_uids and episode_uids',
             },
+            'why_a_whitelist_cannot_miss_these': (
+                'the projection names what is ALLOWED, so a field is absent unless it was '
+                'deliberately included -- a blocklist is absent only if someone thought of '
+                'its name, which is how a guard spelling reference_product singular '
+                'accepted an artifact writing reference_products plural'),
         },
     }
 
