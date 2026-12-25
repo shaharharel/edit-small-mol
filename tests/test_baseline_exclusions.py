@@ -15,7 +15,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "src"))
 
-from covalentformer_eval.baselines import exclusions as ex
+from sarsmith_eval.baselines import exclusions as ex
 
 HELD_OUT = {"doc_held": "the held-out pilot programme"}
 
@@ -101,7 +101,7 @@ def test_a_pair_sharing_a_compound_with_the_programme_is_excluded():
 def test_the_component_is_transitive_through_the_pair_graph():
     """CRESOL reaches NAPHTHOL through doc_bridge's pair, so NAPHTHOL joins the component even
     though no held-out paper mentions it directly."""
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.molkey import mol_key
     e = _build()
     assert mol_key(NAPHTHOL).key in e.molecules
     assert e.counts["closure_rounds"] >= 1
@@ -125,7 +125,7 @@ def test_paper_contagion_when_asked_for_excludes_the_touched_paper():
 # --------------------------------------------------------------------------------------------
 
 def test_a_redrawn_analogue_sharing_the_scaffold_is_caught():
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.molkey import mol_key
     e = _build()
     assert mol_key(BIPHENYL_AMINE).key in e.molecules
     assert "p5" in e.pair_uids
@@ -134,7 +134,7 @@ def test_a_redrawn_analogue_sharing_the_scaffold_is_caught():
 def test_disabling_scaffold_expansion_lets_the_analogue_through():
     """The control for the test above: without the scaffold step the analogue is missed, which is
     what makes that step load-bearing rather than decorative."""
-    from covalentformer_eval.molkey import mol_key
+    from sarsmith_eval.molkey import mol_key
     e = _build(use_scaffold=False)
     assert mol_key(BIPHENYL_AMINE).key not in e.molecules
 
@@ -236,7 +236,7 @@ def test_counts_partition_holds_when_there_is_no_overlap():
 # =============================================================================================
 
 def test_the_build_state_check_catches_a_claim_that_a_method_ran_when_it_did_not():
-    from covalentformer_eval.baselines import readiness as R
+    from sarsmith_eval.baselines import readiness as R
 
     planted = R.Row(
         method_id="not_a_real_method", family="planted",
@@ -258,7 +258,7 @@ def test_the_build_state_check_catches_a_claim_that_a_method_ran_when_it_did_not
 
 def test_the_build_state_check_also_catches_the_direction_nobody_looks_for():
     """A finished run whose row still says NOT_STARTED. This is how a result goes unreported."""
-    from covalentformer_eval.baselines import readiness as R
+    from sarsmith_eval.baselines import readiness as R
 
     observed = R.observed_streams()
     ran = sorted(observed)
@@ -284,7 +284,7 @@ def test_the_build_state_check_also_catches_the_direction_nobody_looks_for():
 
 def test_observed_streams_reads_emitted_rows_not_the_scheduled_block():
     """A stream can be scheduled and emit nothing; only an emitted row proves a method ran."""
-    from covalentformer_eval.baselines import readiness as R
+    from sarsmith_eval.baselines import readiness as R
     observed = R.observed_streams()
     assert observed, "precondition: some stream exists"
     for method, streams in observed.items():
@@ -295,7 +295,7 @@ def test_observed_streams_reads_emitted_rows_not_the_scheduled_block():
 
 def test_the_matrix_and_the_build_currently_agree():
     """The live assertion. Meaningful only because the two tests above prove it can fail."""
-    from covalentformer_eval.baselines import readiness as R
+    from sarsmith_eval.baselines import readiness as R
     bad = R.disagreements_with_build_state()
     assert bad == [], f"readiness matrix disagrees with the build: {bad}"
 
@@ -308,7 +308,7 @@ def test_a_second_stream_for_the_same_method_never_takes_the_slot_silently():
     and see nothing wrong -- the worst kind of substitution, one that validates.
     """
     import json, os, tempfile
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     repo = P.REPO
     if not os.path.isdir(os.path.join(repo, "data/baselines/e2e_rules_saltfix")):
@@ -337,7 +337,7 @@ def test_the_archive_mode_claim_is_derived_and_flips_to_MIXED_when_it_must():
     first mode-B stream would have falsified it silently while the note went on asserting it.
     Planted both ways, because a claim that cannot become false is not a claim.
     """
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     assert P._mode_of({"mode": "A"}) == "A"
     assert P._mode_of({"mode": "B"}) == "B"
@@ -355,7 +355,7 @@ def test_the_archive_mode_claim_is_derived_and_flips_to_MIXED_when_it_must():
 def test_the_real_streams_are_all_mode_A_and_that_is_read_not_assumed():
     """The live assertion, meaningful because the test above proves the derivation can differ."""
     import glob, json, os
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     # Resolve BOTH layouts, for the same reason observed_streams does: the live checkout keeps
     # streams at data/baselines/<stream>/ and the extracted archive keeps them at
@@ -385,7 +385,7 @@ def test_an_also_present_stream_without_a_comparability_measurement_is_FAILED():
     must fail, naming the consequence.
     """
     import json, os, tempfile, shutil
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules_saltfix")):
         import pytest
@@ -424,7 +424,7 @@ def test_a_named_generator_that_was_untracked_FAILS_the_check():
     the check works. The absent-field branch is checked separately so PREDATES cannot quietly
     become the way everything passes.
     """
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
     out = []
 
     def check(name, ok, detail="", gap=False):   # gap: a disclosed, unrecoverable limitation
@@ -480,22 +480,47 @@ def test_the_stream_of_record_declaration_is_derived_not_authored():
     stream really carries rows for it.
     """
     import json, os, tempfile
-    from covalentformer_eval.baselines import package_runs as P
+    import pytest
+    from sarsmith_eval.baselines import package_runs as P
+
+    # TWO SITUATIONS, and the assertion must mean something in both. In a checkout the archive is
+    # built from data/baselines/*; inside an extracted archive that directory does not exist, so
+    # the build produced no methods and the test failed with "no declaration was written" -- a
+    # repo-shaped test reporting a packaging defect that was not there.
+    shipped = None
+    for root in (os.getcwd(), os.path.dirname(os.path.dirname(os.path.abspath(__file__)))):
+        cand = os.path.join(root, "evidence", "STREAM_OF_RECORD.json")
+        if os.path.isfile(cand) and os.path.isfile(os.path.join(root, "METHOD_INDEX.json")):
+            shipped = root
+            break
+    if shipped:
+        decl = json.load(open(os.path.join(shipped, "evidence", "STREAM_OF_RECORD.json")))
+        idx = json.load(open(os.path.join(shipped, "METHOD_INDEX.json")))["methods"]
+        _check_declaration_against_index(decl, idx, os.path.join(shipped, "evidence"))
+        return
+    if not os.path.isdir(os.path.join(os.getcwd(), "data", "baselines")):
+        pytest.skip("neither a built archive nor data/baselines/ is present here")
+
     with tempfile.TemporaryDirectory() as td:
         stage = os.path.join(td, "stage")
         P.build(os.path.join(td, "a.zip"), stage_dir=stage,
                 extra_streams=["data/baselines/e2e_rules_saltfix"])
         decl = json.load(open(os.path.join(stage, "evidence", "STREAM_OF_RECORD.json")))
         idx = json.load(open(os.path.join(stage, "METHOD_INDEX.json")))["methods"]
-        assert decl, "no declaration was written"
-        for method, named in decl.items():
-            of_record = os.path.basename(idx[method]["stream_dir"])
-            assert named.split("/")[0] == of_record, (method, named, of_record)
-            rows = os.path.join(stage, "evidence", named)
-            assert os.path.isfile(rows), rows
-            methods_in_file = {json.loads(ln)["method_id"]
-                               for ln in open(rows) if ln.strip()}
-            assert method in methods_in_file, (method, sorted(methods_in_file))
+        _check_declaration_against_index(decl, idx, os.path.join(stage, "evidence"))
+
+
+def _check_declaration_against_index(decl, idx, evidence_dir):
+    """The same assertions wherever the declaration came from."""
+    import json, os
+    assert decl, "no declaration was written"
+    for method, named in decl.items():
+        of_record = os.path.basename(idx[method]["stream_dir"])
+        assert named.split("/")[0] == of_record, (method, named, of_record)
+        rows = os.path.join(evidence_dir, named)
+        assert os.path.isfile(rows), rows
+        methods_in_file = {json.loads(ln)["method_id"] for ln in open(rows) if ln.strip()}
+        assert method in methods_in_file, (method, sorted(methods_in_file))
 
 
 def test_an_also_present_stream_that_is_a_copy_cannot_pass_as_a_comparison():
@@ -512,7 +537,7 @@ def test_an_also_present_stream_that_is_a_copy_cannot_pass_as_a_comparison():
     import shutil
     import tempfile
 
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules_saltfix")):
         import pytest
@@ -558,7 +583,7 @@ def test_a_finished_run_that_the_index_does_not_mention_is_caught():
     import shutil
     import tempfile
 
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
 
     if not os.path.isdir(os.path.join(P.REPO, "data/baselines/e2e_rules")):
         import pytest
@@ -594,7 +619,7 @@ def test_coverage_is_measured_per_query_not_from_the_row_total():
     catch. Planted with a stream whose total is correct and whose distribution is not.
     """
     import json, os, tempfile
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
     out = []
 
     def check(name, ok, detail="", gap=False):
@@ -639,7 +664,7 @@ def test_a_missing_predictions_file_fails_coverage_rather_than_skipping_it():
     reads identically to a stream that passed. Planted with a path that does not exist.
     """
     import os, tempfile
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
     out = []
 
     def check(name, ok, detail="", gap=False):
@@ -665,7 +690,7 @@ def test_coverage_uses_the_path_already_proven_to_exist():
     rows came from, coverage vanishes silently in the one scenario it exists for.
     """
     import inspect
-    from covalentformer_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines import package_runs as P
     src = inspect.getsource(P.verify)
     assert "_check_coverage(check, method, preds_p, method)" in src, \
         "coverage no longer reads the validated predictions path"

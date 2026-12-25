@@ -425,6 +425,42 @@ class TestEndToEndWithRealSMILES:
         np.testing.assert_array_equal(v, emb.encode("c1ccc(O)cc1").reshape(-1))
 
 
+def _repo_root_and_runner():
+    """Find the root by MARKER, not by counting directories up from __file__.
+
+    A fixed walk-up is wrong wherever the file sits at a different depth, and the review archive
+    relocates these tests into `tests/optional/`, one level deeper than the checkout. The fixed
+    form resolved `repo` to `<archive>/tests`, pointed PYTHONPATH at a directory that does not
+    exist, and failed with ModuleNotFoundError -- which reads as a packaging defect rather than a
+    path arithmetic error. (Same shape as a walk-up loop with a hardcoded sentinel stopping one
+    level short of what it was looking for.)
+
+    Returns `(root, runner_path_or_None)`. The runner is a repository script and deliberately
+    does NOT ship in the archive, so its absence is a skip, not a failure.
+    """
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    root = here
+    while root != os.path.dirname(root):
+        if os.path.isdir(os.path.join(root, "src", "sarsmith_eval")):
+            break
+        root = os.path.dirname(root)
+    else:                                                                # pragma: no cover
+        root = here
+    # Put the located root's src/ on sys.path BEFORE anything imports the package. A conftest
+    # does this in the repository and in most archive invocations, but which conftest pytest
+    # loads depends on how the tranche was invoked, and a test that imports the package in its
+    # own body must not depend on that. The archive's optional tranche is exactly the case where
+    # it did not hold: collection succeeded and the in-body import failed.
+    import sys
+    for cand in (os.path.join(root, "src"), root):
+        if os.path.isdir(cand) and cand not in sys.path:
+            sys.path.insert(0, cand)
+    runner = os.path.join(root, "experiments", "covalentformer", "v9_3_1",
+                          "run_end_to_end_drugassist.py")
+    return root, (runner if os.path.isfile(runner) else None)
+
+
 def test_op_score_runs_end_to_end_as_a_subprocess():
     """Run the REAL scoring entry point as a subprocess, because nothing else in this suite does.
 
@@ -442,9 +478,13 @@ def test_op_score_runs_end_to_end_as_a_subprocess():
     """
     import dataclasses, json, os, subprocess, sys, tempfile
     import pytest
-    from covalentformer_eval.baselines.lm.adapters import LMAttempt
 
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # Root first, package second. The import below is what failed in the archive's optional
+    # tranche, not the path arithmetic underneath it.
+    repo, runner = _repo_root_and_runner()
+    if runner is None:
+        pytest.skip("the runner script is a repository script and does not ship in the archive")
+    from sarsmith_eval.baselines.lm.adapters import LMAttempt
     queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
     if not os.path.isfile(queries):
         pytest.skip("query manifest absent from this checkout")
@@ -481,8 +521,7 @@ def test_op_score_runs_end_to_end_as_a_subprocess():
         out = os.path.join(td, "scored")
         proc = subprocess.run(
             [sys.executable,
-             os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
-                          "run_end_to_end_drugassist.py"),
+             runner,
              "score", "--attempts", att, "--queries", queries,
              "--budget", str(budget), "--out", out],
             capture_output=True, text=True, cwd=repo,
@@ -520,9 +559,13 @@ def test_scoring_refuses_attempts_from_a_different_population():
     """
     import dataclasses, json, os, subprocess, sys, tempfile
     import pytest
-    from covalentformer_eval.baselines.lm.adapters import LMAttempt
 
-    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # Root first, package second. The import below is what failed in the archive's optional
+    # tranche, not the path arithmetic underneath it.
+    repo, runner = _repo_root_and_runner()
+    if runner is None:
+        pytest.skip("the runner script is a repository script and does not ship in the archive")
+    from sarsmith_eval.baselines.lm.adapters import LMAttempt
     queries = os.path.join(repo, "data", "baselines", "e2e_rules", "manifest.json")
     if not os.path.isfile(queries):
         pytest.skip("query manifest absent from this checkout")
@@ -547,8 +590,7 @@ def test_scoring_refuses_attempts_from_a_different_population():
             for r in _rows(ids):
                 fh.write(json.dumps(r) + "\n")
         return subprocess.run(
-            [sys.executable, os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
-                                          "run_end_to_end_drugassist.py"),
+            [sys.executable, runner,
              "score", "--attempts", att, "--queries", queries,
              "--budget", "50", "--out", os.path.join(td, name)],
             capture_output=True, text=True, cwd=repo,
