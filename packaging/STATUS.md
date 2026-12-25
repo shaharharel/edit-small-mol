@@ -251,6 +251,23 @@ matters more than the number.
   would hand a frozen control credit for the format the learned arms were trained to
   produce, and would make the untagged-vs-malformed split meaningless.
 
+- **The planner amplifies a composed failure by its products-per-plan factor.** Strict plan
+  parsing is right; no-backfill — an invalid plan spending its assigned slots — is right, and
+  is what keeps a positional prefix an honest cross-section. Together:
+
+  | | malformed plans | failed slots | ok |
+  |---|---|---|---|
+  | all plans correctly spelled | 0 | 0 | 200/200 |
+  | one plan in five miscased | 4 | **40** | 160/200 |
+
+  **One miscased plan costs ten attempts, not one.** The identical slip in a direct arm costs
+  a single attempt. The planner also had **no near-miss diagnostic at all** —
+  `recoverable_despite_format` requires a molecule, so it cannot judge a hypothesis — which
+  made `n_malformed_plans` read as "the planner produced nothing". It now reports 9 malformed
+  plans / 90 failed downstream slots, **5 of which named their fields and account for 50 of
+  the 90**, with the amplification factor given as a number rather than left to be inferred
+  from two other fields.
+
 - **Two strict rules composed into a third failure neither intended.** The twenty recovered
   DrugAssist products were rejected *outright*, not downgraded: the case-sensitive marker
   was missed, and the fallback then refused them because it demands a **sole** candidate —
@@ -341,8 +358,13 @@ open surface.
 
 **An unplanned cross-check reconciles exactly**: 22 + 144 = **166**, which is precisely the
 "166 of 456 rows removed by closure `pair_uid` in a publication the closure does not name"
-derived earlier from the exclusion set. Two independent routes — one from the exclusions,
-one from the papers — to the same figure, neither designed as a check on the other.
+derived earlier from the exclusion set. Two independent routes — one from the exclusions, one
+from the papers — to the same figure, neither designed as a check on the other.
+
+**Scoped, because this was first written as stronger than it is**: both routes consume the
+same `SPLITS.json` snapshot. It is strong evidence that the two *derivations* agree and
+weaker evidence about the underlying corpus — if that snapshot were wrong, both routes would
+be wrong together.
 
 ### Correction: the evaluator tree is no longer byte-identical to the frozen commit
 
@@ -364,6 +386,14 @@ The claim that actually underwrites the replay is narrower and verified:
 Neither changed directory sits on the path from a stored `predictions.jsonl` to a score.
 This is **not** the same statement as "the checkout was clean", and it must not be written
 as one.
+
+### The rule this session actually earned
+
+Two reviewers agreed that a check was too narrow, and widening it deleted the only check
+that had found a real defect. **Agreement between reviewers is not evidence about a check.
+Only a planted failure is** — plant the defect the check exists to catch and confirm it still
+fails, and do that *before* agreeing, not after. Every repair here needed its own negative
+control, and the fix and the proof that the fix can fail are two different pieces of work.
 
 ## Open blockers
 
