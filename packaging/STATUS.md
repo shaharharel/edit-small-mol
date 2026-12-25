@@ -81,6 +81,30 @@ label — a *test that cannot pass on correct data*. It shares a root with the d
 negative branch was unreachable: ask the diff **"what correct state would make this fail?"**, the
 mirror of **"can this fail at all?"**
 
+## A tenth instance, in a different place: the specification, not the run
+
+Every defect catalogued above is in something that **ran**. This one is not, and it has not bitten.
+
+Stage 3 specifies work in **epochs**. On the post-exclusion 512-episode panel at accumulation 16
+× 3 epochs that resolves to **169 steps for the grouped sampler and 733 for row-uniform** — a
+4.3× mismatch, the same defect item 3 exists to fix, at the real budget instead of the smoke
+budget. Stage 3 is safe today **only because every arm in it is grouped**, which is a property
+nobody wrote down. The trap is armed and waits for someone to add a row-uniform comparator while
+leaving `--epochs 3` in place.
+
+Two things follow. **Measuring work in epochs is what generated the original 6-vs-28**, so the
+defect and its reintroduction share a cause rather than merely resembling each other. And the
+warning belongs **in the launcher at the point of use, not only in the evidence file** — the next
+person to add that comparator will be reaching for `--epochs`, not reading `GATES.md`. That is
+also the honest explanation for why the original survived: the flag was right there and the
+mismatch was not visible from it. **A warning filed where the correct reader would look is worth
+less than one filed where the mistaken reader will be standing.**
+
+A related correction of mine in the same exchange: I wrote "roughly 174 steps, where both samplers
+repeat" as the operating point. Both repeating is right; **174 is grouped's alone.** A figure
+correct for one arm, presented as characterising both — written in the same message that warned
+against letting a single budget choice masquerade as a measurement.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
