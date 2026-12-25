@@ -6922,3 +6922,33 @@ artifact as `THE_PANEL_RATED_A_DIFFERENT_OBJECT`.
 inputs `overfit_v1.jsonl` (12), `matched_core_train_v1.jsonl` (4,026), `matched_core_dev_v1.jsonl`
 (584), `dev_regression_v1.jsonl` (24). Closures publish `molecules`, `scaffolds` and
 `pair_uids_list` in `molkey.mol_key` spelling, not only counts.
+
+### 2026-12-25 (same day, addendum) — Result 4 understated it: M3-R's repetition is the shape of the task, not a tail
+
+Result 4 above quoted M3-R's five most repeated targets (106, 97, 76, 69, 64 raw rows), which
+reads as five unlucky outliers in an otherwise clean task. Promoting the measurement from a
+sibling key into the fanout table proper — so the axis is visible without opening the JSON —
+produced the distribution, and the distribution says something stronger.
+
+| task | completions per prompt = 1 | rows per distinct target p50 / p90 / p99 / max | targets answering ≥10 rows | share of rows on the top 1% of targets |
+|---|---|---|---|---|
+| M1 | 55.8% | 1 / 1 / 2 / 9 | 0 | 2.5% |
+| M2 | 52.1% | 1 / 1 / 2 / 4 | 0 | 2.2% |
+| **M3-R** | **98.6%** | **5 / 18 / 42 / 106** | **421 of 1,648** | **7.5%** |
+| M3-M | 52.6% | 1 / 1 / 2 / 4 | 0 | 2.5% |
+
+**M3-R's median rationale answers 5 pair rows, against 1 for every other task**, its p90 is 18,
+and **421 of its 1,648 distinct rationales each answer ten or more rows**. The other three tasks
+have *no* target answering ten rows at all. So this is not a heavy tail on an otherwise
+well-spread distribution — the whole distribution is shifted, and under row-uniform sampling the
+planner task is trained on a much smaller set of effective targets than its 3,200 prompt groups
+suggest.
+
+The inversion is now asserted rather than described: a test requires M3-R to look *cleaner* than
+M1 on completions-per-prompt **and** *worse* than M1 on rows-per-target. If those two columns
+ever stop disagreeing, one of them is redundant and the test fails rather than passing quietly.
+
+Why this is recorded as a correction to my own entry rather than an improvement: the top-5 list
+was accurate and was being read to mean the opposite of what the data supports, which is the same
+defect class as the rest of this day's findings — a number that is correct about something other
+than what a reader will take it for.
