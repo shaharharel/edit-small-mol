@@ -29,6 +29,29 @@ from datetime import datetime, timezone
 ROOT = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
 
 # REPORTING.md bullet -> what satisfies it and who owns it. Declared, so absence is visible.
+# The reviewer's third requirement: the package must ship IMPLEMENTATION, not summaries.
+# Only GIT-TRACKED files are shipped, so what is in the ZIP corresponds to the commit the
+# manifest names. An untracked file that someone expected is recorded as a declared omission
+# rather than quietly left out -- the same rule the sections follow.
+SOURCE_ROOTS = [
+    ("src/sarsmith_model", "model source"),
+    ("src/sarsmith_eval", "evaluator source"),
+    ("tests/sarsmith_model", "model tests"),
+    ("tests/sarsmith_eval", "evaluator tests"),
+    ("tests/packaging", "packaging tests"),
+    ("tests/fixtures", "shipped fixtures"),
+    ("experiments/covalentformer/v9_3_launch", "training launchers and gate library"),
+    ("packaging", "the packager itself, so this ZIP can be rebuilt from it"),
+]
+
+# Stage 1 and stage 2 results. Directories, walked for JSON; large raw logs excluded by size.
+RUN_RESULT_ROOT = "data/covf_v93_runs"
+RUN_RESULT_MAX_BYTES = 4 << 20
+
+# Packages whose version changes the numbers. Recorded as resolved, not as a requirements range.
+PINNED = ("torch", "transformers", "peft", "rdkit", "accelerate", "numpy", "datasets",
+          "sentencepiece", "safetensors", "tokenizers")
+
 SECTIONS = {
     "commit_and_tests": {
         "bullet": 1,
@@ -60,6 +83,13 @@ SECTIONS = {
         "bullet": 3,
         "owner": "team-lead",
         "asks": "Schedule replay: distinct tuples seen vs eligible per arm over three epochs.",
+    },
+    "implementation": {
+        "bullet": 3,
+        "owner": "team-lead",
+        "asks": "Current model and evaluator source, training launchers, configurations, "
+                "dependencies, relevant tests, early stopping implementation and tests, and "
+                "the real resolved training configurations. Evidence summaries are not enough.",
     },
     "status_table": {
         "bullet": 4,
@@ -171,6 +201,57 @@ def status_table(rows, blockers):
     return {**SECTIONS["status_table"], "status": "PRESENT", "jobs": rows, "blockers": blockers}
 
 
+def tracked(root):
+    out = sh("git ls-files -z -- %s" % root)
+    return [x for x in out.split("\0") if x]
+
+
+def collect_source():
+    """Git-tracked files under each source root, with what is NOT shipped said out loud."""
+    files, per_root = [], {}
+    for root, what in SOURCE_ROOTS:
+        got = tracked(root)
+        per_root[root] = {"what": what, "tracked_files": len(got)}
+        if not got:
+            per_root[root]["omitted"] = ("nothing tracked under this path at the named commit; "
+                                         "it is absent from the package, not empty in the repo")
+        files.extend(got)
+    return files, per_root
+
+
+def collect_run_results():
+    """Stage 1 and stage 2 artifacts. Oversized files are NAMED, never silently dropped."""
+    files, skipped = [], []
+    for rel in tracked(RUN_RESULT_ROOT):
+        full = os.path.join(ROOT, rel)
+        if not os.path.exists(full):
+            continue
+        n = os.path.getsize(full)
+        (files if n <= RUN_RESULT_MAX_BYTES else skipped).append(
+            rel if n <= RUN_RESULT_MAX_BYTES else {"path": rel, "bytes": n})
+    # untracked run outputs are real evidence too, but they are not at the commit: say so
+    untracked = [x for x in sh("git ls-files --others --exclude-standard -- %s"
+                               % RUN_RESULT_ROOT).splitlines() if x.endswith(".json")]
+    return files, skipped, untracked
+
+
+def dependencies():
+    out = {}
+    for name in PINNED:
+        try:
+            import importlib.metadata as md
+            out[name] = md.version(name)
+        except Exception as exc:
+            out[name] = {"resolved": None,
+                         "is_not": "version zero or absent from the environment",
+                         "reason": "%s: %s" % (type(exc).__name__, exc)}
+    out["_python"] = sys.version.split()[0]
+    out["_conda_env"] = os.environ.get("CONDA_DEFAULT_ENV")
+    out["_what"] = ("versions RESOLVED in the environment that produced the runs, not a "
+                    "requirements range. A range does not reproduce a number.")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
@@ -194,7 +275,28 @@ def main():
     manifest["sections"]["exposure_replay"] = exposure_replay(a.replay, a.split)
     manifest["sections"]["status_table"] = status_table(status_doc["jobs"], status_doc["blockers"])
 
+    src_files, per_root = collect_source()
+    run_files, run_skipped, run_untracked = collect_run_results()
+    manifest["sections"]["implementation"] = {
+        **SECTIONS["implementation"], "status": "PRESENT",
+        "source_files": len(src_files),
+        "roots": per_root,
+        "run_result_files": len(run_files),
+        "run_results_omitted_for_size": run_skipped,
+        "run_results_untracked_at_this_commit": run_untracked,
+        "only_tracked_files_are_shipped": (
+            "so the package corresponds to the commit the manifest names. An untracked run "
+            "output is real evidence but is not AT this commit, so it is listed rather than "
+            "shipped as though it were."),
+        "dependencies": dependencies(),
+    }
+
     payload = []  # (arcname, abspath)
+    for rel in src_files:
+        payload.append(("source/" + rel, os.path.join(ROOT, rel)))
+    for rel in run_files:
+        payload.append(("run_results/" + os.path.relpath(rel, RUN_RESULT_ROOT),
+                        os.path.join(ROOT, rel)))
     for name in ("panel_evidence", "training_gates"):
         rel = SECTIONS[name]["path"]
         full = os.path.join(ROOT, rel)
