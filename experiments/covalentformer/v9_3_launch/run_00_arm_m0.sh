@@ -17,8 +17,10 @@
 # control the script does not have, and would look reassuring precisely when the
 # resolution had gone wrong.
 #
-# 32 (query, method) cells x 50 attempts = 1,600 attempts, ~1.5 h at the measured
-# 3.39 s/attempt. NOT 800: M0-Y and M0-HSY are two methods over 16 queries.
+# 46 queries x 50 attempts = 2,300 per arm; M0-Y and M0-HSY are two arms, so 4,600 across
+# both. At the measured 3.39 s/attempt that is roughly 2.2 h per arm and a HALF DAY of card
+# time for the pair -- not the 1.5 h a 16-query panel implied. The earlier 1,600 came from
+# 32 (query, method) cells on the plumbing panel and is superseded.
 #
 # --frozen attaches NO adapter. Without it the task name becomes an adapter name and a
 # fresh LoRA is attached, whose B=0 init makes it the identity -- so the numbers would
@@ -44,6 +46,10 @@ CKPT=${CKPT:-/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B}
 # there. An earlier local flattener did the job and is deliberately gone -- it lifted
 # join_keys into the row, which is the very flattening this replaces.
 QUERIES=${QUERIES:-$PANELS/e1dev/E1Dev_inputs.json}
+# Passed so the manifest records that THIS run joined the absent paper_id through it. The
+# field is absent from the input artifact by design; the manifest has to say so either way,
+# because an absence with no note is indistinguishable from an omission.
+SCORING_ONLY=${SCORING_ONLY:-$PANELS/e1dev/E1Dev_scoring_only.json}
 N=${N:-50}
 
 require_disk 20
@@ -73,29 +79,6 @@ if leak:
 # Stronger than separation: the generation-side artifact carries NO paper_id at all.
 assert all(q.paper_id is None for q in qs), 'paper_id present on a generation-side Query'
 print('[panel] 46 prompts rendered, no identifier leak, paper_id absent entirely')
-PYEOF'
-import sys
-from covalentformer_model.cli import verify_projection
-from covalentformer_model.inference import load_queries, PromptRenderer, METHODS
-P = sys.argv[1]
-r = verify_projection(P + '/DEV_QUERY_INPUTS.json', P + '/DEV_QUERIES.json')
-print('[projection] %s | stamp %s via %s' % (r['verdict'], r['source_stamp_matches'],
-                                             r['stamp_convention']))
-if not r['USABLE']:
-    raise SystemExit('ABORT: projection NOT USABLE: %s' % r['renderable_mismatches'])
-# Behavioural check of the guarantee the flat rows no longer make structurally.
-import re
-from covalentformer_model.backbone import load_tokenizer
-qs = load_queries(P + '/dev_query_inputs_v1.jsonl')
-assert len(qs) == 16, len(qs)
-R = PromptRenderer(load_tokenizer(sys.argv[2] if len(sys.argv) > 2 else P + '/../_lm_checkpoints_baselines/ChemDFM-v2.0-14B'))
-leaked = [q.query_id for q in qs
-          if re.search(r'doc_[0-9]+', R.render(q.record(), METHODS['M0-Y'].task))]
-if leaked:
-    raise SystemExit('ABORT: paper_id reached the rendered prompt for %s. The R-arm '
-                     'measurement put 85.4%% of an apparent specificity gap down to paper '
-                     'identification, so this is not cosmetic.' % leaked)
-print('[projection] 16 queries load; no doc_ id reaches any rendered prompt')
 PYEOF
 
 for MB in M0-Y:M1:192 M0-HSY:M2:384; do
@@ -104,7 +87,7 @@ for MB in M0-Y:M1:192 M0-HSY:M2:384; do
   log "=== arm M0 / $method (task $task, max_new_tokens $mnt, $N attempts/query) ==="
   $PY -u -m covalentformer_model.cli infer \
       --model "$CKPT" --records "$QUERIES" --run-dir "$d" \
-      --tasks "$task" --method "$method" --frozen \
+      --tasks "$task" --method "$method" --frozen --scoring-only "$SCORING_ONLY" \
       --dtype bfloat16 --device-map auto \
       --decoding chemdfm_base --n-products "$N" 2>&1 | grep -vE 'it/s\]|it\]'
   persist_resolved "$d"

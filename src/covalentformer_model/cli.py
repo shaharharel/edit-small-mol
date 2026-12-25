@@ -1082,6 +1082,7 @@ def op_infer(a):
             'no adapter attached and %s trainable tensors. NOT relying on a fresh LoRA '
             'being the identity by virtue of its B=0 init -- that is a property of PEFT\'s '
             'default, not of our intent.' % out['n_trainable_tensors'])
+    out['absent_fields'] = absent_field_stamp(recs, getattr(a, 'scoring_only', None))
     return dump(out, os.path.join(a.run_dir, 'infer_%s.json' % '_'.join(tasks)))
 
 
@@ -1418,6 +1419,56 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
     }
 
 
+#: Where a field the manifest carries as null actually lives. Keyed by the field, not by the
+#: panel, because the next panel to omit something will omit it for the same reason.
+ABSENT_FIELD_SOURCES = {
+    'paper_id': ('E1Dev_scoring_only.json', 'query_id'),
+}
+
+
+def absent_field_stamp(queries, scoring_only_path=None) -> dict:
+    """Say WHY a field is null, for every field this manifest carries as null throughout.
+
+    A manifest is immutable evidence, so it has to explain itself at the time it is
+    written. ``paper_id: null`` across every row of a run is indistinguishable, to any
+    later reader, from a field that was dropped by accident or by a bug -- and the
+    difference matters most precisely when someone is auditing whether an identifier could
+    have reached the model. **An absence with no note is indistinguishable from an
+    omission.**
+
+    So this records three things per absent field: that it is absent by design, where the
+    value actually lives, and -- the part a stopgap would leave out -- **whether THIS
+    manifest joined it**. A manifest written before the join still has to explain itself;
+    one written after should say that it joined, rather than leaving a reader to infer
+    which era produced it from the file's date.
+
+    Only fields null on EVERY query are reported. A field null on some rows and not others
+    is a data question, not a provenance one, and saying 'absent by design' about it would
+    be the defaulted return wearing a new costume.
+    """
+    stamp: dict = {}
+    if not queries:
+        return stamp
+    for field, (src, key) in ABSENT_FIELD_SOURCES.items():
+        vals = [getattr(q, field, None) for q in queries]
+        if any(v is not None for v in vals):
+            continue                    # present somewhere: not an absence to explain
+        joined = bool(scoring_only_path)
+        stamp[field] = {
+            'present_on_any_row': False,
+            'n_rows': len(vals),
+            'absent_by_design': True,
+            'reason': ('the input artifact does not carry %s at any level, so no reader '
+                       'can descend into it. This is the structural form of the '
+                       'paper-identity guarantee, not an extraction failure.' % field),
+            'value_lives_in': src,
+            'joinable_on': key,
+            'this_manifest_joined_it': joined,
+            'joined_from': scoring_only_path if joined else None,
+        }
+    return stamp
+
+
 #: ``e1dev_to_jsonl`` was here. It flattened the supplied nested panel into the JSONL that
 #: ``load_queries`` used to require. The inference owner has since taught the loader the
 #: nested shape, so the helper is not merely redundant -- it is HARMFUL: it lifted
@@ -1695,6 +1746,12 @@ def main(argv=None):
                    help='decode under this METHOD id (M0-Y, M0-HSY, ...) instead of the '
                         'method whose id equals the task. Required for arm M0, whose two '
                         'methods run tasks M1 and M2 on the frozen backbone.')
+    p.add_argument('--scoring-only', default=None,
+                   help='path to E1Dev_scoring_only.json. Supplying it records in the '
+                        'manifest that THIS run joined the absent paper_id through it; '
+                        'omitting it records that this run did not. Either is honest, '
+                        'silence is not -- a manifest is immutable evidence and has to '
+                        'explain its own nulls at the time it is written.')
     p.add_argument('--frozen', action='store_true',
                    help='arm M0: decode from the FROZEN backbone with no adapter '
                         'attached. Without this the task name becomes an adapter name and '

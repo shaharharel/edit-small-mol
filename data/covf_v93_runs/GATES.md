@@ -1312,3 +1312,45 @@ three sides is what makes a guarantee safe to stop thinking about.
 Gold placed there is **accepted and discarded** rather than refused — nothing reaches the
 Query or the prompt, so the safety property holds, but a producer who put a reference there
 expecting a refusal would get silence instead. Not worth a guard, worth knowing.
+
+### `bash -n` passed on a broken launcher, and I had reported that pass as evidence
+
+Repointing arm M0 at E1Dev by text substitution left **orphaned Python from the old
+16-query preflight** sitting after the new block's `PYEOF`, introduced by a stray `PYEOF'`
+— a heredoc terminator with a quote glued to it. The file then contained two preflights,
+the second referring to `DEV_QUERY_INPUTS.json` and asserting `len(qs) == 16`.
+
+**`bash -n` passed. Before the fix and after it.** The stray quote opened a shell string
+that swallowed the orphaned block, so the file was *syntactically valid shell* describing
+something that would have failed or misbehaved at run time. I had already reported
+"launcher parses" in two messages as if that settled it.
+
+A syntax check answers "is this parseable", and I had been reading it as "does this do what
+I just changed it to do". Those differ exactly when an edit leaves debris, which is the case
+a syntax check is least able to see.
+
+**Replaced with execution.** The preflight block is now extracted from the script and run
+against the real panel:
+
+```
+[panel] 46 prompts rendered, no identifier leak, paper_id absent entirely
+```
+
+Also corrected in passing: the header still documented **1,600 attempts and ~1.5 h** from
+the 32-cell plumbing panel. Now 46 x 50 = **2,300 per arm, 4,600 across both, ~2.2 h per
+arm**. A stale comment that flatters the cost is worse than none — the figure a reader
+plans against lived four lines above the loop that no longer matches it.
+
+### The absent-field stamp
+
+`absent_fields` now goes into every inference manifest. For E1Dev it records that
+`paper_id` is null on all 46 rows **by design**, that the value lives in
+`E1Dev_scoring_only.json` keyed by `query_id`, and **whether this manifest joined it** —
+`--scoring-only` flips `this_manifest_joined_it`, so a manifest written before the join and
+one written after are distinguishable in evidence rather than by file date.
+
+The half that keeps this from becoming the thing it prevents: **a field null on SOME rows
+is not stamped.** That is missing data, not a design decision, and calling it "absent by
+design" would be the defaulted return wearing a new costume inside the function written to
+stop it. Pinned by mutating one row to carry a `paper_id` and asserting the stamp goes
+empty. The 16-query panel, which does carry the field, correctly stamps nothing.

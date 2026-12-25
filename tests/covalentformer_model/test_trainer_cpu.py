@@ -1446,3 +1446,54 @@ def test_the_supplied_panel_loads_natively_and_join_keys_stay_sealed(tmp_path):
     p2.write_text(_json.dumps(bad))
     with pytest.raises(Exception):
         load_queries(str(p2))
+
+
+def test_a_null_field_is_stamped_with_why_and_a_partial_null_is_not(tmp_path):
+    """`paper_id: null` across every row must say why; null on SOME rows must not.
+
+    A manifest is immutable evidence, so it explains itself at the time it is written. To
+    any later reader -- particularly one auditing whether an identifier could have reached
+    the model -- `paper_id: null` on all 46 rows is indistinguishable from a field dropped
+    by a bug. An absence with no note is indistinguishable from an omission.
+
+    The second half is the part that keeps this from becoming the thing it prevents. A
+    field null on SOME rows is a data question, not a provenance one, and stamping it
+    'absent by design' would assert a design decision about what is actually missing data
+    -- the defaulted return wearing a new costume, written by the function built to stop
+    it.
+    """
+    from covalentformer_model.cli import absent_field_stamp
+    from covalentformer_model.inference import load_queries
+
+    supplied = pathlib.Path('data/e1dev_panel/supplied/E1Dev_inputs.json')
+    if not supplied.exists():
+        pytest.skip('E1Dev not on disk -- unmeasured, not satisfied')
+    qs = load_queries(str(supplied))
+
+    # Absent on every row: stamped, and the stamp says this run did NOT join it.
+    st = absent_field_stamp(qs)['paper_id']
+    assert st['present_on_any_row'] is False and st['n_rows'] == 46
+    assert st['absent_by_design'] is True
+    assert st['value_lives_in'] == 'E1Dev_scoring_only.json'
+    assert st['joinable_on'] == 'query_id'
+    assert st['this_manifest_joined_it'] is False, (
+        'a manifest written before the join must say so, not stay silent and let a reader '
+        'infer the era from the file date')
+
+    # Joined: the same stamp must flip, so the two eras are distinguishable in evidence.
+    st2 = absent_field_stamp(qs, 'x/E1Dev_scoring_only.json')['paper_id']
+    assert st2['this_manifest_joined_it'] is True
+    assert st2['joined_from'] == 'x/E1Dev_scoring_only.json'
+
+    # Present on every row: nothing to explain, and no claim invented.
+    flat = pathlib.Path('data/covf_v93_panels/dev_query_inputs_v1.jsonl')
+    if flat.exists():
+        assert absent_field_stamp(load_queries(str(flat))) == {}
+
+    # PARTIAL absence must not be stamped: that is missing data, not a design decision.
+    import dataclasses
+    partial = [dataclasses.replace(q, paper_id=('doc_1' if i == 0 else None))
+               for i, q in enumerate(qs)]
+    assert absent_field_stamp(partial) == {}, (
+        'stamped "absent by design" over a field that is present on one row -- that '
+        'asserts a decision about what is really missing data')
