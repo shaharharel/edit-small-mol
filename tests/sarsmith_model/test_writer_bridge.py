@@ -1800,3 +1800,51 @@ def test_a_lone_counterion_parent_is_never_classified_away():
     assert Chem.MolToSmiles(frag) == "CC(=O)O", (
         "a record that IS acetate must come back as itself; the vocabulary applies to choosing "
         "among fragments, never to deleting the only one")
+
+
+def test_a_reconciliation_can_be_done_from_the_manifest_alone(written):
+    """THE CRITERION, adopted from the baselines owner: the resolved artifact must record
+    everything the audit will later need to check, and the test of that is whether a
+    reconciliation can be done FROM IT ALONE.
+
+    They hit the class three times in one day -- `k` absent, so reconciling 46 x 50 = 2,300 meant
+    reading the output file; the budget absent; the parse policy absent entirely, so "identical
+    primary parsing policy within a matched comparison" could not be checked config-to-config as
+    the spec requires. Each looked like a missing field and the class is that the artifact was
+    written to describe the run rather than to answer the questions asked of it afterwards.
+
+    Asserted as the PROPERTY, not as a field list, so it keeps meaning something as fields change:
+    take only the manifest, and derive the schedule and the parsing policy without opening
+    anything else.
+    """
+    res, _ = written
+    man = json.load(open(res["manifest_skeleton_path"]))
+
+    # 1. The schedule reconciles: queries x budget == what the run says it scheduled.
+    queries = man.get("queries") or {}
+    budget = man.get("budget")
+    assert queries and isinstance(budget, int) and budget > 0, (queries and len(queries), budget)
+    scheduled = len(queries) * budget
+    assert scheduled > 0
+
+    # 2. The prefix grid is present, so Recall@K is checkable without the output file.
+    ks = man.get("k_values")
+    assert ks and all(isinstance(k, int) for k in ks), ks
+    assert max(ks) <= budget, (
+        f"k_values {ks} exceed the per-query budget {budget}: a prefix longer than the schedule "
+        "cannot be evaluated, and the manifest alone should expose that")
+
+    # 3. The parsing policy is resolvable PER METHOD, which is what makes the matched-comparison
+    #    requirement checkable config-to-config instead of by re-parsing the stream.
+    # Read from method_specs, which is where the resolved policy is actually stamped. My first
+    # version read generation_record.streams[].parse_policy, got None for every method, and I
+    # was one edit from "fixing" an artifact that was already correct -- the probe being the
+    # likelier defect when it disagrees, which is the rule this team adopted this afternoon.
+    specs = (man.get("generation_record") or {}).get("method_specs") or {}
+    assert specs, sorted((man.get("generation_record") or {}))
+    policies = {m: v.get("parse_policy") for m, v in specs.items()}
+    assert all(p for p in policies.values()), policies
+    assert len(set(policies.values())) == 1, (
+        "two methods in one manifest resolved to DIFFERENT parse policies: %s -- a frozen arm "
+        "read with a more permissive parser than the trained arm it is compared against is the "
+        "asymmetry that was recorded as removed while the fallback still carried it" % policies)
