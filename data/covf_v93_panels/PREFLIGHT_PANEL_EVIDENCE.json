@@ -140,8 +140,13 @@
     "denominators_note": "every \"removed\" is reported against the denominator it was removed FROM, not against the original, so the steps compose; the chain is asserted, not assumed",
     "evidence_class": "fixture",
     "final_rows": 3887,
+    "reading_note": "this is a RECORD-COUNT progression, not a file series. Stages whose artifact is null never became a panel file: 3,911 in particular exists only as a count. The canonical panel is the final stage.",
     "steps": [
       {
+        "artifact": "matched_core_train_v1.jsonl",
+        "artifact_matches_step": true,
+        "artifact_rows": 4026,
+        "artifact_sha256": "00b506fc76c17a75cd9cc5f265661effb48e298e8dcf4617a91fdd202f21e6af",
         "basis": "the panel as built; every later step is measured against this",
         "denominator": 4026,
         "remaining": 4026,
@@ -149,6 +154,8 @@
         "step": "matched_core_train_v1"
       },
       {
+        "artifact": null,
+        "artifact_note": "none (intermediate) -- this stage is a count, not a file; there is nothing on disk to find",
         "basis": "the product is the supervision target; a disconnected product trains exactly what accept_generated always rejects",
         "denominator": 4026,
         "rate": 0.028564,
@@ -161,6 +168,8 @@
         "step": "product_disconnected"
       },
       {
+        "artifact": null,
+        "artifact_note": "none (intermediate) -- this stage is a count, not a file; there is nothing on disk to find",
         "basis": "the parent is an INPUT the model is handed; accept_generated is a generation-side rule and applying it to an input over-extends it. doc_16427 has a salt parent and ten clean references and is scorable",
         "denominator": 3911,
         "flagged_by_reason": {
@@ -173,6 +182,10 @@
         "step": "parent_disconnected"
       },
       {
+        "artifact": "matched_core_train_v2.jsonl",
+        "artifact_matches_step": true,
+        "artifact_rows": 3889,
+        "artifact_sha256": "b71b10eeab984efdf052e3ca84b0e207d5ba1e14c22a69657eab9ed82ecbf369",
         "basis": "user ruling 2026-12-25: peptides are out of scope for a small-molecule panel. Applied as a detectable rule, not as 19 row ids, so the next peptide entering the panel is caught too",
         "criterion": "product has >= 10 backbone amide bonds (SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3])",
         "denominator": 3911,
@@ -182,6 +195,10 @@
         "step": "out_of_scope_peptide"
       },
       {
+        "artifact": "matched_core_train_v3.jsonl",
+        "artifact_matches_step": true,
+        "artifact_rows": 3887,
+        "artifact_sha256": "bc99913dc22787873e18676ec13da87f0f6e8c8b35cd9c01eb4e2a103d0dd908",
         "criterion": "paper shares a canonical molecule with a monitor paper at MANIFEST scope, transitively, through bridge papers that have no rows in the panel",
         "denominator": 3889,
         "disposition": "RESERVED -- preserved with provenance, never deleted",
@@ -347,6 +364,11 @@
         "lines": null,
         "sha256": "088404ab1dcce23ef1a8031999288213c0c8ea67445a07e7a634fc73c7a1221b"
       },
+      "FGFR4_RESERVE_AND_INVENTORY.json": {
+        "bytes": 5160,
+        "lines": null,
+        "sha256": "6a4c237fe3075e17eb0904edefa04d8ed44b349cf183523b41a69b291ae09e99"
+      },
       "INSPECTION_NOTES.md": {
         "bytes": 9438,
         "lines": null,
@@ -388,14 +410,14 @@
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
       },
       "PREFLIGHT_PANEL_EVIDENCE.json": {
-        "bytes": 50813,
+        "bytes": 51056,
         "lines": null,
-        "sha256": "acfeeac4ca907c5bb1398e15a6d6f55d733b89f705ce1b7afd11b8345d154d74"
+        "sha256": "77ed71d225333a71920e69cb7ebb604c63a6b0a780e6d2a1679f72e7714bbee8"
       },
       "PREFLIGHT_PANEL_EVIDENCE.md": {
-        "bytes": 3997,
+        "bytes": 4240,
         "lines": null,
-        "sha256": "326f697a57a68566b9463f810d81776fa645d283184fc1cb9bb1ed8f41ebc28b"
+        "sha256": "18f36a730cc2b12bb473597648d753cd3524d4e0e27f5db3af30953eead84a58"
       },
       "QUARANTINE.json": {
         "bytes": 14371,

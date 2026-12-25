@@ -101,6 +101,64 @@ def panel_identity(panel_dir: str) -> dict:
     }
 
 
+#: Which ledger stages became a file on disk, and which are counts only.
+#: A quoted 3,911 matched no artifact and cost someone a 50-minute build while they
+#: looked for the tree it came from. The progression is a RECORD COUNT series, not a file
+#: series: three of its five stages never became a panel artifact. A reader who cannot
+#: find a file for a number must learn that there is no file, not conclude they are in
+#: the wrong checkout.
+LEDGER_ARTIFACTS = {
+    'matched_core_train_v1': 'matched_core_train_v1.jsonl',
+    'product_disconnected': None,
+    'parent_disconnected': None,
+    'out_of_scope_peptide': 'matched_core_train_v2.jsonl',
+    'reserved_cross_split_molecule_overlap': 'matched_core_train_v3.jsonl',
+}
+
+
+def label_ledger_artifacts(steps: Sequence[dict], panel_dir: str) -> List[dict]:
+    """Attach the file (or its absence) to every ledger step, and VERIFY the mapping.
+
+    The label is checked, not asserted: a named file whose row count disagrees with its
+    step is recorded as a mismatch rather than published as a fact. A wrong label is
+    worse than no label, because it sends the reader somewhere specific.
+    """
+    out = []
+    for st in steps:
+        d = dict(st)
+        name = LEDGER_ARTIFACTS.get(d.get('step'), '__unmapped__')
+        if name == '__unmapped__':
+            d['artifact'] = 'UNMAPPED -- this step was added without declaring whether it '\
+                            'produces a file'
+            out.append(d)
+            continue
+        if name is None:
+            d['artifact'] = None
+            d['artifact_note'] = ('none (intermediate) -- this stage is a count, not a '
+                                  'file; there is nothing on disk to find')
+            out.append(d)
+            continue
+        path = os.path.join(panel_dir, name)
+        if not os.path.exists(path):
+            d['artifact'] = name
+            d['artifact_note'] = 'DECLARED but NOT PRESENT at %s' % path
+            out.append(d)
+            continue
+        with open(path) as fh:
+            rows = sum(1 for line in fh if line.strip())
+        d['artifact'] = name
+        d['artifact_rows'] = rows
+        d['artifact_sha256'] = _sha256_file(path)
+        d['artifact_matches_step'] = (rows == d.get('remaining'))
+        if not d['artifact_matches_step']:
+            d['artifact_note'] = (
+                'MISMATCH: %s holds %d rows but this step ends at %s. The label is wrong '
+                'or the file is stale; do not trust either until resolved'
+                % (name, rows, d.get('remaining')))
+        out.append(d)
+    return out
+
+
 def exclusion_ledger(rows_in: Sequence[dict], connectivity: dict,
                      populations: Optional[dict] = None) -> dict:
     """Every exclusion with its NUMERATOR AND DENOMINATOR, as a chain that closes.
@@ -1175,6 +1233,12 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
             man, {r['paper_id'] for r in reduced} - set(monitor_papers),
             set(monitor_papers))
 
+    ev['exclusion_ledger']['steps'] = label_ledger_artifacts(
+        ev['exclusion_ledger']['steps'], panel_dir)
+    ev['exclusion_ledger']['reading_note'] = (
+        'this is a RECORD-COUNT progression, not a file series. Stages whose artifact is '
+        'null never became a panel file: 3,911 in particular exists only as a count. The '
+        'canonical panel is the final stage.')
     ev['monitor_split'] = monitor_split_status(
         supplied_fit_rows, supplied_monitor_rows, len(reduced),
         monitor_papers=monitor_papers)

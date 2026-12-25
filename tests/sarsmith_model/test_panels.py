@@ -1879,3 +1879,44 @@ def test_doi_year_returns_none_rather_than_guessing():
     assert doi_year('10.1021/acs.jmedchem.4c00758') == 2024
     assert doi_year('10.1000/not-an-acs-doi') is None
     assert doi_year('') is None and doi_year(None) is None
+
+
+def test_every_ledger_step_says_whether_it_is_a_file():
+    """A quoted 3,911 matched no artifact and cost someone a 50-minute build.
+
+    The progression is a record-count series, not a file series. A reader who cannot find
+    a file for a number must learn there is no file, not conclude they are in the wrong
+    checkout.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    led = ev['exclusion_ledger']
+    assert 'RECORD-COUNT progression' in led['reading_note']
+    for st in led['steps']:
+        assert 'artifact' in st, st['step']
+        assert 'UNMAPPED' not in str(st['artifact']), (
+            'a step was added without declaring whether it produces a file')
+        if st['artifact'] is None:
+            assert 'none (intermediate)' in st['artifact_note']
+        else:
+            # a named file must be verified against its step, not merely named
+            assert st['artifact_matches_step'] is True, st.get('artifact_note')
+            assert st['artifact_rows'] == st['remaining']
+            assert len(st['artifact_sha256']) == 64
+    # the three file-bearing stages are exactly v1, v2, v3
+    named = [st['artifact'] for st in led['steps'] if st['artifact']]
+    assert named == ['matched_core_train_v1.jsonl', 'matched_core_train_v2.jsonl',
+                     'matched_core_train_v3.jsonl']
+    # 3,911 is a count with no file, twice over
+    countless = [st['remaining'] for st in led['steps'] if st['artifact'] is None]
+    assert countless == [3911, 3911]
+
+
+def test_a_wrong_ledger_label_is_reported_not_published():
+    """A label that sends the reader somewhere specific is worse than no label."""
+    from sarsmith_model.data import preflight as pf
+    steps = [{'step': 'out_of_scope_peptide', 'remaining': 1}]   # deliberately wrong
+    out = pf.label_ledger_artifacts(steps, PANEL_DIR)
+    assert out[0]['artifact_matches_step'] is False
+    assert 'MISMATCH' in out[0]['artifact_note']
+    unknown = pf.label_ledger_artifacts([{'step': 'brand_new', 'remaining': 5}], PANEL_DIR)
+    assert 'UNMAPPED' in unknown[0]['artifact']
