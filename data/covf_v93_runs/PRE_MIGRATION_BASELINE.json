@@ -1,0 +1,174 @@
+{
+ "gate_1_prompt_hashes": {
+  "M0-HSY": {
+   "adapters_attached": [],
+   "frozen_backbone": true,
+   "n_trainable_tensors": 0,
+   "resolved_max_new_tokens": 384,
+   "rows": {
+    "e1_661ce45753788242": {
+     "prompt_chars": 535,
+     "prompt_sha256": "75f620ebf49176a6d5ec6ea5dce9b815223d808e3cb04a73a28dc986489e0073"
+    },
+    "e1_f3cb0a6be943d16e": {
+     "prompt_chars": 487,
+     "prompt_sha256": "eb3879b69e432075cb118b7b87a271950d4f13de9cac406e800fde8fb7b7c0f2"
+    }
+   },
+   "task": "M2"
+  },
+  "M0-Y": {
+   "adapters_attached": [],
+   "frozen_backbone": true,
+   "n_trainable_tensors": 0,
+   "resolved_max_new_tokens": 192,
+   "rows": {
+    "e1_661ce45753788242": {
+     "prompt_chars": 446,
+     "prompt_sha256": "7a0372ae5943cc4516fe249340f496e5edbcc90f434b35249632eed17efaa552"
+    },
+    "e1_f3cb0a6be943d16e": {
+     "prompt_chars": 398,
+     "prompt_sha256": "0b6725b7dc3a0d8a7946d47b18534419b058fb4bb3021e286d1de69f71c65feb"
+    }
+   },
+   "task": "M1"
+  }
+ },
+ "gate_2_sampler_sequence": {
+  "grouped_epoch_order": [
+   [
+    "M3-M",
+    "8f0897a4f6cd07768a51734ab9b744eb"
+   ],
+   [
+    "M3-M",
+    "ac25718566248ebc1269bcfbf6652344"
+   ],
+   [
+    "M3-M",
+    "4e520761174821fc35dc80e2537fff38"
+   ],
+   [
+    "M3-M",
+    "591e7421ac11dd284e5d59f1dab493de"
+   ],
+   [
+    "M3-M",
+    "2dd268b7b007238e666ce829ae6b6196"
+   ],
+   [
+    "M3-M",
+    "b7bf6d8b4ccb0ea7f9ea140158491af8"
+   ],
+   [
+    "M3-M",
+    "f91dc09ac8795c7ebc7514050adb3b59"
+   ],
+   [
+    "M3-M",
+    "416121bc3463524c970796132b56c94c"
+   ],
+   [
+    "M3-M",
+    "4c18a086b68901ac1bda5849fe030e32"
+   ],
+   [
+    "M3-M",
+    "a5eec30b1517630d6fc2a0e2ebab39f5"
+   ],
+   [
+    "M3-M",
+    "bd03b565a912178e394a9e02b15c64a6"
+   ],
+   [
+    "M3-M",
+    "be29e6f38585be9f7e6aa0a0df598ed4"
+   ]
+  ],
+  "n_records": 12,
+  "note": "AS EMITTED by epoch_order()/row_uniform_order(), not re-derived here.",
+  "panel": "data/covf_v93_panels/overfit_v1.jsonl",
+  "row_uniform_order": [
+   [
+    11,
+    "M3-M"
+   ],
+   [
+    10,
+    "M3-M"
+   ],
+   [
+    3,
+    "M3-M"
+   ],
+   [
+    1,
+    "M3-M"
+   ],
+   [
+    4,
+    "M3-M"
+   ],
+   [
+    9,
+    "M3-M"
+   ],
+   [
+    2,
+    "M3-M"
+   ],
+   [
+    5,
+    "M3-M"
+   ],
+   [
+    8,
+    "M3-M"
+   ],
+   [
+    0,
+    "M3-M"
+   ],
+   [
+    7,
+    "M3-M"
+   ],
+   [
+    6,
+    "M3-M"
+   ]
+  ],
+  "seed": 20261225,
+  "tasks": [
+   "M3-M"
+  ]
+ },
+ "gate_4_attempt_accounting": {
+  "M0-HSY": {
+   "attempts_returned": 16,
+   "n_queries": 2,
+   "statuses": {
+    "unparseable_output": 16
+   }
+  },
+  "M0-Y": {
+   "attempts_returned": 16,
+   "n_queries": 2,
+   "statuses": {
+    "unparseable_output": 16
+   }
+  }
+ },
+ "git_head": "9303561a1b859ad94c68ccb19ac0da91289e09fd",
+ "harness": {
+  "decoding": "chemdfm_base",
+  "device": "cpu",
+  "dtype": "float32",
+  "model": "tiny on-disk Qwen2 (2 layers, hidden 64), real ChemDFM tokenizer",
+  "panel": "first 2 records of data/e1dev_panel/supplied/E1Dev_inputs.json"
+ },
+ "invariant": "the RENDERED PROMPT, not the generated output: the output depends on the decode, the prompt is what a namespace rewrite could silently change.",
+ "what": "PRE-MIGRATION equality baseline for the SARsmith rename. Captured through the entry point the LAUNCHERS use: python -m covalentformer_model.cli infer. NOT bin/covf infer, which dispatches to inference --config and takes no --queries.",
+ "why_not_a_second_renderer": "prompt_sha256 is emitted by op_infer from the SAME PromptRenderer instance that decode_direct just used. A parallel renderer written for a gate is the two-chains defect, with the gate copy being the one nobody runs in anger."
+}

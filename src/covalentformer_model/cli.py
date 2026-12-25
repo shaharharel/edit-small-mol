@@ -18,6 +18,7 @@ Records come from a JSONL file, one object per line, with the Record field names
 Every op writes its evidence under ``--run-dir`` and prints the path.
 """
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -1003,6 +1004,15 @@ def op_infer(a):
     base_decoding = _inf.resolve_decoding(a.decoding)
 
     def _query(i, r):
+        # When the panel came in through --queries we already HAVE the Query, carrying the
+        # real query_id. Reconstructing from the Record invents 'row%d' when pair_uid is
+        # absent, and E1Dev rows have no pair_uid -- so every row in a scored artifact
+        # would be labelled row0, row1, ... and **could not be joined to
+        # E1Dev_scoring_only.json, which is keyed on query_id**. The whole point of the
+        # opaque e1_<hash> is that it is the join key; losing it here would make the
+        # generation side unscoreable while looking perfectly well-formed.
+        if _query_objs is not None:
+            return _query_objs[i]
         return _inf.Query(query_id=(r.pair_uid or 'row%d' % i), parent_smiles=r.parent_smiles,
                           objective=r.objective, paper_id=r.paper_id,
                           episode_uid=r.episode_uid, pair_uid=r.pair_uid,
@@ -1103,7 +1113,18 @@ def op_infer(a):
             tr = [at for at in attempts if getattr(at, 'hit_token_limit', False)]
             n_trunc += len(tr)
             n_trunc_bad += sum(1 for at in tr if at.status != _inf.ST_OK)
+            # The RENDERED PROMPT's hash, from the SAME renderer instance decode_direct
+            # just used -- not a second render for the gate. A parallel renderer written
+            # for a gate is the two-chains defect this module's own docstring warns about,
+            # with the gate's copy being the one nobody runs in anger. This is the
+            # pre/post-migration equality invariant: the output depends on the decode, but
+            # the prompt is what a namespace rewrite could silently change, and it is
+            # deterministic.
+            _ptxt = renderer.render(r, spec.task)
             rows.append({'query_id': q.query_id, 'pair_uid': r.pair_uid,
+                         'prompt_sha256': hashlib.sha256(
+                             _ptxt.encode('utf-8')).hexdigest(),
+                         'prompt_chars': len(_ptxt),
                          'attempts': [{'attempt_index': at.attempt_index,
                                        'status': at.status,
                                        'hit_token_limit': bool(
