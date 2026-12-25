@@ -1406,6 +1406,27 @@ def infer(cfg: RunConfig) -> dict:
 RUNBOOK = """
 RUNBOOK -- exact commands, all validated by running them.
 
+THE CANONICAL PATH is `bin/covf`, which routes everything through ONE config file:
+
+  bin/covf infer  configs/covf_dev_smoke.json              # generate
+  bin/covf score  configs/covf_dev_smoke.json RUN/predictions.jsonl
+  bin/covf replay configs/covf_dev_smoke.json RUN          # re-derive, and compare
+
+`replay` returns `agrees_with_shipped` when the run already holds a score/report.json: a replay
+that silently differs from the shipped numbers is the thing replay exists to catch.
+
+FROM ANOTHER PROCESS (the real run on A100-B is driven this way, not by the CLI):
+
+  from covalentformer_model.backbone import build_arm           # the loading policy of record
+  from covalentformer_model.inference import PeftAdapterBackend, decode_chain, Query
+
+  model, tok = build_arm(model_path, adapters=["M3-R", "M3-M"], ...)
+  backend = PeftAdapterBackend.from_arm(model, tok, backbone_id=..., adapter_checkpoints=...)
+  attempts, plans, m_inputs = decode_chain(backend, queries, ..., keep_m_inputs=True)
+
+  `decode_direct`, `decode_plans` and `decode_supplied_reasoning` take the same backend object.
+  Nothing here constructs a model: the arm is built by its owner and passed in.
+
   # 1. Fixture plumbing end to end (no weights, no GPU; FIXTURE OUTPUT, NOT A RESULT)
   PYTHONPATH=src python -m covalentformer_model.inference infer \\
       --config tests/covalentformer_model/fixtures/example_run_config.json \\
