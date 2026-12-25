@@ -1,12 +1,12 @@
 {
   "queries": [
     {
-      "query_id": "devq_d5e43fd60c68",
-      "paper_id": "doc_35005",
       "engine": "gpt",
       "episode_uids": [
         "f7abfe08680b01c7"
       ],
+      "n_references": 10,
+      "objective": "Explore site-1 substitutions to improve affinity for Bcl-2 while maintaining Bcl-xL affinity.",
       "pair_uids": [
         "02e9789171f69b01",
         "303032c96d08b84b",
@@ -19,8 +19,15 @@
         "e8a929980ce305c0",
         "f03d71061b429f27"
       ],
+      "paper_id": "doc_35005",
       "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4)CC3)cc2)cc1[N+](=O)[O-]",
-      "objective": "Explore site-1 substitutions to improve affinity for Bcl-2 while maintaining Bcl-xL affinity.",
+      "query_id": "devq_d5e43fd60c68",
+      "reference_plans": [
+        [
+          "An alternative scaffold can adopt a conformation similar to the original site-1 scaffold.",
+          "Use a scaffold hop and explore its substituent SAR."
+        ]
+      ],
       "reference_products": [
         "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4-c4ccccc4)CC3)cc2)cc1[N+](=O)[O-]",
         "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4-c4cccnc4)CC3)cc2)cc1[N+](=O)[O-]",
@@ -32,95 +39,88 @@
         "COc1ccccc1CN1CCN(c2ccc(C(=O)NS(=O)(=O)c3ccc(N[C@H](CCN(C)C)CSc4ccccc4)c([N+](=O)[O-])c3)cc2)CC1",
         "CSc1ccccc1CN1CCN(c2ccc(C(=O)NS(=O)(=O)c3ccc(N[C@H](CCN(C)C)CSc4ccccc4)c([N+](=O)[O-])c3)cc2)CC1",
         "Cc1ccccc1CN1CCN(c2ccc(C(=O)NS(=O)(=O)c3ccc(N[C@H](CCN(C)C)CSc4ccccc4)c([N+](=O)[O-])c3)cc2)CC1"
-      ],
-      "reference_plans": [
-        [
-          "An alternative scaffold can adopt a conformation similar to the original site-1 scaffold.",
-          "Use a scaffold hop and explore its substituent SAR."
-        ]
-      ],
-      "n_references": 10
+      ]
     },
     {
-      "query_id": "devq_323f84d9238f",
-      "paper_id": "doc_13735",
       "engine": "gpt",
       "episode_uids": [
         "064ad22eefaed6bb"
       ],
+      "n_references": 1,
+      "objective": "Seek a potentially metabolically more stable analogue with enhanced 5-HT2C/5-HT2A selectivity.",
       "pair_uids": [
         "e63c2d2b2a038091"
       ],
+      "paper_id": "doc_13735",
       "parent_smiles": "Cn1ccc2cc3c(cc21)CCN3C(=O)Nc1cccnc1",
-      "objective": "Seek a potentially metabolically more stable analogue with enhanced 5-HT2C/5-HT2A selectivity.",
-      "reference_products": [
-        "Cc1coc2cc3c(cc12)CCN3C(=O)Nc1cccnc1"
-      ],
+      "query_id": "devq_323f84d9238f",
       "reference_plans": [
         [
           "Steric bulk around the indole nitrogen of the parent is important for enhanced 5-HT2C/5-HT2A selectivity.",
           "Place steric bulk in the same region previously occupied by the pyrrole nitrogen substituent."
         ]
       ],
-      "n_references": 1
+      "reference_products": [
+        "Cc1coc2cc3c(cc12)CCN3C(=O)Nc1cccnc1"
+      ]
     },
     {
-      "query_id": "devq_ce25b0e9f5c3",
-      "paper_id": "doc_112222",
       "engine": "claude",
       "episode_uids": [
         "09aba233579d1340"
       ],
+      "n_references": 2,
+      "objective": "Improve affinity and selectivity for the primary receptor at the same time, by combining into one molecule the best substituent found at each of the three variable positions.",
       "pair_uids": [
         "a0b790b083dd3edc",
         "ea425afd8520ebe3"
       ],
+      "paper_id": "doc_112222",
       "parent_smiles": "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1C1CCCCC1)C1CC1",
-      "objective": "Improve affinity and selectivity for the primary receptor at the same time, by combining into one molecule the best substituent found at each of the three variable positions.",
-      "reference_products": [
-        "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1C1CCCCC1)c1ccccc1",
-        "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1c1cccc(Br)c1)C1CC1"
-      ],
+      "query_id": "devq_ce25b0e9f5c3",
       "reference_plans": [
         [
           "Each of the three positions had been varied on its own and each had yielded a best-performing substituent, so the authors expected the properties those substituents carried to add when brought together in a single compound.",
           "Hold the position that supplies raw affinity fixed across the whole final set and vary only the two positions that had supplied selectivity, so that any selectivity gain can be attributed."
         ]
       ],
-      "n_references": 2
+      "reference_products": [
+        "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1C1CCCCC1)c1ccccc1",
+        "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1c1cccc(Br)c1)C1CC1"
+      ]
     },
     {
-      "query_id": "devq_c14177e7da5e",
-      "paper_id": "doc_37284",
       "engine": "claude",
       "episode_uids": [
         "af3cef87dd12c7f7"
       ],
+      "n_references": 2,
+      "objective": "Improve oral absorption and the pharmacokinetic profile.",
       "pair_uids": [
         "8ad4d6ecbdbd79e8",
         "ec5453b01e66e4bf"
       ],
+      "paper_id": "doc_37284",
       "parent_smiles": "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OCCCN3CCCCC3)cc2)C(=O)C1",
-      "objective": "Improve oral absorption and the pharmacokinetic profile.",
-      "reference_products": [
-        "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl",
-        "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
-      ],
+      "query_id": "devq_c14177e7da5e",
       "reference_plans": [
         [
           "Molecules with fewer rotatable bonds are expected to have better pharmacokinetic properties, so taking the flexibility out of the linker should improve oral absorption.",
           "Fix the flexible linker inside a ring instead of leaving it as an open chain."
         ]
       ],
-      "n_references": 2
+      "reference_products": [
+        "CC(C)N1CCC(Oc2ccc(N3CCN(C(=O)c4ccc(Cl)cc4)CC3=O)cc2)CC1.Cl",
+        "Cl.O=C(c1ccc(Cl)cc1)N1CCN(c2ccc(OC3CCN(C4CCC4)CC3)cc2)C(=O)C1"
+      ]
     },
     {
-      "query_id": "devq_8027fd5b28eb",
-      "paper_id": "doc_13668",
       "engine": "claude",
       "episode_uids": [
         "edaebef50e363020"
       ],
+      "n_references": 9,
+      "objective": "Optimise the substitution on the heterocyclic ring of the lead with respect to biological activity.",
       "pair_uids": [
         "00ad8db7b1fa206d",
         "02c47c76a3d6c8e5",
@@ -132,8 +132,15 @@
         "a90550cbfd36fb75",
         "e254c22814d2f1c8"
       ],
+      "paper_id": "doc_13668",
       "parent_smiles": "CC(C)c1cccc(C(C)C)c1NC(=O)Nc1nn[nH]n1",
-      "objective": "Optimise the substitution on the heterocyclic ring of the lead with respect to biological activity.",
+      "query_id": "devq_8027fd5b28eb",
+      "reference_plans": [
+        [
+          "A calculated lipophilicity above a threshold of 6 was required for good in vivo efficacy, as the laboratory had observed in other series.",
+          "Lengthen the chain carried at that ring position."
+        ]
+      ],
       "reference_products": [
         "CC(C)c1cccc(C(C)C)c1NC(=O)NC1=NN(Cc2ccccc2)NN1",
         "CCCCCCCCCCCCCCCCN1NN=C(NC(=O)Nc2c(C(C)C)cccc2C(C)C)N1",
@@ -144,22 +151,15 @@
         "CCCCCCCCCN1NN=C(NC(=O)Nc2c(C(C)C)cccc2C(C)C)N1",
         "CCCCCCCCN1NN=C(NC(=O)Nc2c(C(C)C)cccc2C(C)C)N1",
         "CCCCCCN1NN=C(NC(=O)Nc2c(C(C)C)cccc2C(C)C)N1"
-      ],
-      "reference_plans": [
-        [
-          "A calculated lipophilicity above a threshold of 6 was required for good in vivo efficacy, as the laboratory had observed in other series.",
-          "Lengthen the chain carried at that ring position."
-        ]
-      ],
-      "n_references": 9
+      ]
     },
     {
-      "query_id": "devq_cd6ea5d46827",
-      "paper_id": "doc_120980",
       "engine": "gpt",
       "episode_uids": [
         "6fc8001b6aa7e382"
       ],
+      "n_references": 8,
+      "objective": "Improve metabolic stability while exploring substitution of the heteroaryl region.",
       "pair_uids": [
         "13da0ecf6f241cd3",
         "41f0b72cb3ae47e0",
@@ -170,8 +170,15 @@
         "e3aeab41811d8df5",
         "e4fb83a56d45cafd"
       ],
+      "paper_id": "doc_120980",
       "parent_smiles": "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3ccccc3n3cnnc23)cc1",
-      "objective": "Improve metabolic stability while exploring substitution of the heteroaryl region.",
+      "query_id": "devq_cd6ea5d46827",
+      "reference_plans": [
+        [
+          "The electron-rich heteroaryl ring may be susceptible to oxidative metabolism.",
+          "Vary substitution on the heteroaryl backbone."
+        ]
+      ],
       "reference_products": [
         "CCCc1nnc2c(Oc3ccc(NS(=O)(=O)c4cc(Cl)ccc4OC)cc3)nc3cc(C)c(C)cc3n12",
         "CCCc1nnc2c(Oc3ccc(NS(=O)(=O)c4cc(Cl)ccc4OC)cc3)nc3cc(F)c(F)cc3n12",
@@ -181,70 +188,63 @@
         "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3cc(C)c(C)cc3n3cnnc23)cc1",
         "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3cc(Cl)c(Cl)cc3n3cnnc23)cc1",
         "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3cc(F)c(F)cc3n3cnnc23)cc1"
-      ],
-      "reference_plans": [
-        [
-          "The electron-rich heteroaryl ring may be susceptible to oxidative metabolism.",
-          "Vary substitution on the heteroaryl backbone."
-        ]
-      ],
-      "n_references": 8
+      ]
     },
     {
-      "query_id": "devq_da7849cf7648",
-      "paper_id": "doc_15926",
       "engine": "gpt",
       "episode_uids": [
         "e31da2072e07444a"
       ],
+      "n_references": 1,
+      "objective": "Improve selectivity against 5-HT1B and 5-HT1D receptors.",
       "pair_uids": [
         "3990c7c16e48612f"
       ],
+      "paper_id": "doc_15926",
       "parent_smiles": "Cl.O=C(/C=C/c1c[nH]c2ccccc12)NCCCCN1CCc2ccc(OS(=O)(=O)C(F)(F)F)cc2C1",
-      "objective": "Improve selectivity against 5-HT1B and 5-HT1D receptors.",
-      "reference_products": [
-        "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
-      ],
+      "query_id": "devq_da7849cf7648",
       "reference_plans": [
         [
           "The flexible linker could be partly responsible for moderate selectivity against 5-HT1B and 5-HT1D receptors.",
           "Increase conformational constraint in the linker."
         ]
       ],
-      "n_references": 1
+      "reference_products": [
+        "Cl.N#Cc1ccc2c(c1)CN(CC[C@H]1CC[C@H](NC(=O)/C=C/c3ccccc3)CC1)CC2"
+      ]
     },
     {
-      "query_id": "devq_0c1d6a2b0eeb",
-      "paper_id": "doc_15533",
       "engine": "claude",
       "episode_uids": [
         "6511ce4f4d1cf87d"
       ],
+      "n_references": 1,
+      "objective": "Test whether the conformation the lead hexapeptide adopts in solution is the one the GnRH receptor recognises.",
       "pair_uids": [
         "561dce2880bf4688"
       ],
+      "paper_id": "doc_15533",
       "parent_smiles": "CC[C@H](C)[C@H](NC(=O)[C@H](CC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](N)Cc1c[nH]c2ccccc12)C(=O)N[C@H](C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)O)[C@@H](C)CC",
-      "objective": "Test whether the conformation the lead hexapeptide adopts in solution is the one the GnRH receptor recognises.",
-      "reference_products": [
-        "CC[C@H](C)[C@@H]1NC(=O)[C@@H](CC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@@H](Cc2c[nH]c3ccccc23)NC(=O)[C@@H](Cc2c[nH]c3ccccc23)NC(=O)[C@@H]([C@@H](C)CC)NC1=O"
-      ],
+      "query_id": "devq_0c1d6a2b0eeb",
       "reference_plans": [
         [
           "Structural work suggested that the lead hexapeptide takes up a cyclic conformation in solution.",
           "Hold the linear hexapeptide in that conformation by closing it head-to-tail."
         ]
       ],
-      "n_references": 1
+      "reference_products": [
+        "CC[C@H](C)[C@@H]1NC(=O)[C@@H](CC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@@H](Cc2c[nH]c3ccccc23)NC(=O)[C@@H](Cc2c[nH]c3ccccc23)NC(=O)[C@@H]([C@@H](C)CC)NC1=O"
+      ]
     },
     {
-      "query_id": "devq_3a5651115419",
-      "paper_id": "doc_127968",
       "engine": "claude",
       "episode_uids": [
         "236685d643047a22",
         "42206a1256f0c019",
         "647935407a5385e6"
       ],
+      "n_references": 13,
+      "objective": "Develop inhibitors of the target enzyme with high potency and antitumour activity.",
       "pair_uids": [
         "26ae89fcf4b45067",
         "338092dcfcac0b54",
@@ -260,23 +260,9 @@
         "e92b2a9d7d6cb26c",
         "ff5eeab18d3f86f9"
       ],
+      "paper_id": "doc_127968",
       "parent_smiles": "O=C(Cc1cccc(O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-      "objective": "Develop inhibitors of the target enzyme with high potency and antitumour activity.",
-      "reference_products": [
-        "CN(C)C(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
-        "CNC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
-        "CS(=O)(=O)NC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
-        "N#Cc1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
-        "NC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
-        "O=C(Cc1ccc(C(=O)O)cc1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(-c2nnn[nH]2)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(B(O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(C(=O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(C(F)(F)F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(OC(F)(F)F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
-        "O=C(Cc1cccc(P(=O)(O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1"
-      ],
+      "query_id": "devq_3a5651115419",
       "reference_plans": [
         [
           "A subpocket lined by two basic residues sits next to the terminal of the known inhibitors in the allosteric pocket, and the authors hypothesised that inhibitors designed for it would make polar interactions there.",
@@ -291,38 +277,52 @@
           "Put an ionisable acidic substituent on the terminal ring of the best compound of the previous round, so that it can form an ionic bond with the basic residues of that subpocket."
         ]
       ],
-      "n_references": 13
+      "reference_products": [
+        "CN(C)C(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
+        "CNC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
+        "CS(=O)(=O)NC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
+        "N#Cc1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
+        "NC(=O)c1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(c4cccnn4)C3)s2)c1",
+        "O=C(Cc1ccc(C(=O)O)cc1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(-c2nnn[nH]2)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(B(O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(C(=O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(C(F)(F)F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(OC(F)(F)F)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1",
+        "O=C(Cc1cccc(P(=O)(O)O)c1)Nc1nnc(N[C@@H]2CCN(c3cccnn3)C2)s1"
+      ]
     },
     {
-      "query_id": "devq_a248161dd325",
-      "paper_id": "doc_113567",
       "engine": "claude",
       "episode_uids": [
         "baaaf29f9488bdce"
       ],
+      "n_references": 1,
+      "objective": "Improve both the potency and the drug-like properties of the chemotype by changing the linker that joins the core.",
       "pair_uids": [
         "8b93c4a6f0cabaf3"
       ],
+      "paper_id": "doc_113567",
       "parent_smiles": "Cc1ccc(S(=O)(=O)n2cccc2[C@@H]2NC(=O)[C@H](Cc3c[nH]c4ccccc34)NC(=O)C[C@@H](c3ccc(Cl)cc3)NC(=O)C/C=C/[C@@H]2C)cc1",
-      "objective": "Improve both the potency and the drug-like properties of the chemotype by changing the linker that joins the core.",
-      "reference_products": [
-        "C[C@H]1/C=C/CC(=O)N[C@H](c2ccc(Cl)cc2)CC(=O)N[C@@H](Cc2c[nH]c3ccccc23)C(=O)N[C@H]1c1ccccc1"
-      ],
+      "query_id": "devq_a248161dd325",
       "reference_plans": [
         [
           "The authors took the second of the two docking modes -- the one in which the sulfonamide group contacts the magnesium ion -- as the binding mode to design against, because the simplified analogues' activities agreed with it.",
           "Choose which analogues to make computationally: dock a large virtual library of linker variants and take the lowest-energy poses in the two consensus binding modes as the ones to synthesise."
         ]
       ],
-      "n_references": 1
+      "reference_products": [
+        "C[C@H]1/C=C/CC(=O)N[C@H](c2ccc(Cl)cc2)CC(=O)N[C@@H](Cc2c[nH]c3ccccc23)C(=O)N[C@H]1c1ccccc1"
+      ]
     },
     {
-      "query_id": "devq_9fa4189a9e8e",
-      "paper_id": "doc_37267",
       "engine": "gpt",
       "episode_uids": [
         "566681f459171687"
       ],
+      "n_references": 11,
+      "objective": "Optimize FKBP12-binding fragment hits.",
       "pair_uids": [
         "05ff3f3c9a0372ed",
         "0be9832df8255ed5",
@@ -336,8 +336,15 @@
         "d197fe75317197de",
         "e418a7bd0bc4587e"
       ],
+      "paper_id": "doc_37267",
       "parent_smiles": "Cc1ccc(SCC(=O)N2CCOCC2)cc1",
-      "objective": "Optimize FKBP12-binding fragment hits.",
+      "query_id": "devq_9fa4189a9e8e",
+      "reference_plans": [
+        [
+          "A bulkier hydrophobic group at the phenyl para position may be preferred.",
+          "Modify the linker region between the phenyl ring and the morpholine group."
+        ]
+      ],
       "reference_products": [
         "CC(C)c1ccc(CCC(=O)N2CCOCC2)cc1",
         "CC(C)c1ccc(S(=O)(=O)CC(=O)N2CCOCC2C(=O)OCCCc2ccc[n+]([O-])c2)cc1",
@@ -350,22 +357,15 @@
         "COC(=O)C1COCCN1C(=O)CSc1ccc(C(C)C)cc1",
         "COc1ccc(CCC(=O)N2CCOCC2)cc1",
         "O=C(CCc1ccccc1)N1CCOCC1"
-      ],
-      "reference_plans": [
-        [
-          "A bulkier hydrophobic group at the phenyl para position may be preferred.",
-          "Modify the linker region between the phenyl ring and the morpholine group."
-        ]
-      ],
-      "n_references": 11
+      ]
     },
     {
-      "query_id": "devq_4d7ef6796133",
-      "paper_id": "doc_16427",
       "engine": "gpt",
       "episode_uids": [
         "f133727ab13a7060"
       ],
+      "n_references": 10,
+      "objective": "Maximize bioavailability across a series of p38 inhibitors.",
       "pair_uids": [
         "0cbb0d70723ac612",
         "2d602735f4b3b6d4",
@@ -378,8 +378,15 @@
         "bcf87bb540362027",
         "f0573ecaa423ce97"
       ],
+      "paper_id": "doc_16427",
       "parent_smiles": "CS(=O)(=O)O.C[C@]1(C(=O)N2CCOCC2)CO[C@H](c2nc(-c3ccc(F)cc3)c(-c3ccncc3)[nH]2)OC1",
-      "objective": "Maximize bioavailability across a series of p38 inhibitors.",
+      "query_id": "devq_4d7ef6796133",
+      "reference_plans": [
+        [
+          "Select compounds predicted to be absorbed from the intestine using polar surface area and physicochemical limits: PSA under 140 \u00c52, cLogP < 6.2, molecular weight < 550, fewer than 5 hydrogen-bond donors and fewer than 12 acceptors.",
+          "Choose complementary substituents at the two variable positions using an algorithm to select a near-combinatorial library."
+        ]
+      ],
       "reference_products": [
         "C=CCNc1nccc(-c2[nH]c([C@H]3OC[C@@](C)(C(=O)NCCOC)CO3)nc2-c2ccc(F)cc2)n1",
         "CC(C)NC(=O)[C@]1(C)CO[C@@H](c2nc(-c3ccc(F)cc3)c(-c3ccnc(NCC4CC4)n3)[nH]2)OC1",
@@ -391,23 +398,16 @@
         "COCCCNc1nccc(-c2[nH]c([C@H]3OC[C@@](C)(C(=O)NCCOC)CO3)nc2-c2ccc(F)cc2)n1",
         "COCCNc1nccc(-c2[nH]c([C@H]3OC[C@@](C)(C(=O)NCC4CC4)CO3)nc2-c2ccc(F)cc2)n1",
         "C[C@]1(C(=O)NC2CC2)CO[C@H](c2nc(-c3ccc(F)cc3)c(-c3ccnc(NCC4CC4)n3)[nH]2)OC1"
-      ],
-      "reference_plans": [
-        [
-          "Select compounds predicted to be absorbed from the intestine using polar surface area and physicochemical limits: PSA under 140 \u00c52, cLogP < 6.2, molecular weight < 550, fewer than 5 hydrogen-bond donors and fewer than 12 acceptors.",
-          "Choose complementary substituents at the two variable positions using an algorithm to select a near-combinatorial library."
-        ]
-      ],
-      "n_references": 10
+      ]
     },
     {
-      "query_id": "devq_b7e511b2d0e4",
-      "paper_id": "doc_128857",
       "engine": "claude",
       "episode_uids": [
         "56860f1bb65d2049",
         "a9f88f501c967205"
       ],
+      "n_references": 6,
+      "objective": "Enhance potency against FXIIa.",
       "pair_uids": [
         "0223be33496a9302",
         "484c06494b88b798",
@@ -416,16 +416,9 @@
         "a9951f7e0434811a",
         "c41c9d3b748d847d"
       ],
+      "paper_id": "doc_128857",
       "parent_smiles": "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2ccccc2)cc1",
-      "objective": "Enhance potency against FXIIa.",
-      "reference_products": [
-        "CC(C)C[C@@H](NC1CCCC1)C(=O)Nc1ccc(C(=O)n2nc(-c3ccccn3)nc2N)cc1",
-        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)[C@@H](CC2CCCCC2)NC2CCCCC2)cc1",
-        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)[C@@H](Cc2ccccc2)NC2CCCCC2)cc1",
-        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3c2CCCC3)cc1",
-        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3c2OCCO3)cc1",
-        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3ccccc23)cc1"
-      ],
+      "query_id": "devq_b7e511b2d0e4",
       "reference_plans": [
         [
           "A moiety carried by a different inhibitor is known from a crystal structure with the target to occupy the S3 and S1-beta subpockets, so carrying something like it should pick up those contacts.",
@@ -436,15 +429,22 @@
           "Put a larger, fused two-ring system in place of the single ring that reaches loop-A."
         ]
       ],
-      "n_references": 6
+      "reference_products": [
+        "CC(C)C[C@@H](NC1CCCC1)C(=O)Nc1ccc(C(=O)n2nc(-c3ccccn3)nc2N)cc1",
+        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)[C@@H](CC2CCCCC2)NC2CCCCC2)cc1",
+        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)[C@@H](Cc2ccccc2)NC2CCCCC2)cc1",
+        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3c2CCCC3)cc1",
+        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3c2OCCO3)cc1",
+        "Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3ccccc23)cc1"
+      ]
     },
     {
-      "query_id": "devq_fe0764ecd744",
-      "paper_id": "doc_114412",
       "engine": "gpt",
       "episode_uids": [
         "4fc85ef706b0776d"
       ],
+      "n_references": 7,
+      "objective": "Avoid the potential risk of a poor ADME profile.",
       "pair_uids": [
         "281d885ada3f303e",
         "417ec8accdd124ce",
@@ -454,8 +454,15 @@
         "c9ecb36950ca5ea1",
         "d25ed450b0462c8a"
       ],
+      "paper_id": "doc_114412",
       "parent_smiles": "O=C(O)c1ccc(C(=O)N2CCc3nc(-c4ccccc4)[nH]c(=O)c3C2)cc1",
-      "objective": "Avoid the potential risk of a poor ADME profile.",
+      "query_id": "devq_fe0764ecd744",
+      "reference_plans": [
+        [
+          "A free weakly acidic N\u2013H in the core is most likely responsible for the sometimes poor physicochemical properties of cyclic amides.",
+          "Remove the free N\u2013H from the core and explore alternative core scaffolds."
+        ]
+      ],
       "reference_products": [
         "Cn1c(-c2ccccc2)cc(=O)c2c1CCN(C(=O)c1ccc(C(=O)O)cc1)C2",
         "Cn1c(-c2ccccc2)nc2c(c1=O)CN(C(=O)c1ccc(C(=O)O)cc1)CC2",
@@ -464,73 +471,66 @@
         "O=C(O)c1ccc(C(=O)N2CCc3c(c(=O)n4n3CCCC4)C2)cc1",
         "O=C(O)c1ccc(C(=O)N2CCc3c(c(=O)oc4ccccc34)C2)cc1",
         "O=C(O)c1ccc(C(=O)N2CCc3nc4n(c(=O)c3C2)CCCC4)cc1"
-      ],
-      "reference_plans": [
-        [
-          "A free weakly acidic N\u2013H in the core is most likely responsible for the sometimes poor physicochemical properties of cyclic amides.",
-          "Remove the free N\u2013H from the core and explore alternative core scaffolds."
-        ]
-      ],
-      "n_references": 7
+      ]
     },
     {
-      "query_id": "devq_870e6cfc9dec",
-      "paper_id": "doc_119580",
       "engine": "claude",
       "episode_uids": [
         "a27bae87083d187b"
       ],
+      "n_references": 2,
+      "objective": "Raise potency further by stabilising the peptide's conformation along its helical region.",
       "pair_uids": [
         "1000d4f8b7c5c3b6",
         "ed04e1d335833f14"
       ],
+      "paper_id": "doc_119580",
       "parent_smiles": "CC[C@H](C)[C@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@H](C)NC(=O)[C@H](CCCNC(=N)N)NC(=O)[C@@H](NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCCNC(=N)N)NC(=O)CNC(=O)[C@H](CO)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCCCN)NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCC(=O)O)NC(C)=O)C(C)C)[C@@H](C)CC)C(C)C)C(=O)NC[C@H](C)C(=O)N[C@H](C(=O)N[C@@H](CO)C(=O)NCC(=O)N[C@@H](CCSC)C(=O)N[C@@H](CO)C(=O)N[C@H](C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCCN)C(N)=O)[C@@H](C)O)[C@@H](C)CC",
-      "objective": "Raise potency further by stabilising the peptide's conformation along its helical region.",
-      "reference_products": [
-        "CC[C@H](C)[C@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@H](C)NC(=O)[C@H](CCCNC(=N)N)NC(=O)[C@@H](NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCCNC(=N)N)NC(=O)CNC(=O)[C@H](CO)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCCCN)NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCC(=O)O)NC(C)=O)C(C)C)[C@@H](C)CC)C(C)C)C(=O)NC[C@H](C)C(=O)N[C@H](C(=O)N[C@@H](CCC(=O)O)C(=O)NCC(=O)N[C@@H](CCSC)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCCN)C(N)=O)[C@@H](C)CC",
-        "CC[C@H](C)[C@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@H](C)NC(=O)[C@H](CCCNC(=N)N)NC(=O)[C@@H](NC(=O)[C@H](CCCCN)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCCNC(=N)N)NC(=O)CNC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCCCN)NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCC(=O)O)NC(C)=O)C(C)C)[C@@H](C)CC)C(C)C)C(=O)NC[C@H](C)C(=O)N[C@H](C(=O)N[C@@H](CO)C(=O)NCC(=O)N[C@@H](CCSC)C(=O)N[C@@H](CO)C(=O)N[C@H](C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCCN)C(N)=O)[C@@H](C)O)[C@@H](C)CC"
-      ],
+      "query_id": "devq_870e6cfc9dec",
       "reference_plans": [
         [
           "The authors read the increased potency of their two best compounds as likely due to conformational stabilisation brought about by a salt bridge between the acidic residue at position 5 and the basic residue at position 9.",
           "Introduce further acid-base pairs systematically at (i, i + 4) spacings along the helical region of the chain."
         ]
       ],
-      "n_references": 2
+      "reference_products": [
+        "CC[C@H](C)[C@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@H](C)NC(=O)[C@H](CCCNC(=N)N)NC(=O)[C@@H](NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCCNC(=N)N)NC(=O)CNC(=O)[C@H](CO)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCCCN)NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCC(=O)O)NC(C)=O)C(C)C)[C@@H](C)CC)C(C)C)C(=O)NC[C@H](C)C(=O)N[C@H](C(=O)N[C@@H](CCC(=O)O)C(=O)NCC(=O)N[C@@H](CCSC)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCCN)C(N)=O)[C@@H](C)CC",
+        "CC[C@H](C)[C@H](NC(=O)[C@H](CCC(N)=O)NC(=O)[C@H](C)NC(=O)[C@H](CCCNC(=N)N)NC(=O)[C@@H](NC(=O)[C@H](CCCCN)NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCCNC(=N)N)NC(=O)CNC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CC(C)C)NC(=O)[C@H](CCCCN)NC(=O)[C@@H](NC(=O)[C@@H](NC(=O)[C@H](CCC(=O)O)NC(=O)[C@H](CCC(=O)O)NC(C)=O)C(C)C)[C@@H](C)CC)C(C)C)C(=O)NC[C@H](C)C(=O)N[C@H](C(=O)N[C@@H](CO)C(=O)NCC(=O)N[C@@H](CCSC)C(=O)N[C@@H](CO)C(=O)N[C@H](C(=O)N[C@@H](Cc1c[nH]c2ccccc12)C(=O)N[C@@H](CO)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCNC(=N)N)C(=O)N[C@@H](CCCCN)C(=O)N[C@@H](CCCCN)C(N)=O)[C@@H](C)O)[C@@H](C)CC"
+      ]
     },
     {
-      "query_id": "devq_b25098867459",
-      "paper_id": "doc_120830",
       "engine": "claude",
       "episode_uids": [
         "1586e9fb408f954d"
       ],
+      "n_references": 3,
+      "objective": "Starting from the synthetic lead, design analogues with improved antifungal activity and low cytotoxicity.",
       "pair_uids": [
         "02e4300765c26980",
         "7fc3f348c07a87e1",
         "d17602ee77a1878b"
       ],
+      "paper_id": "doc_120830",
       "parent_smiles": "CCCCCCCCCCCCCCC1(O)C=CC2=[N+](C)CCCN21.[I-]",
-      "objective": "Starting from the synthetic lead, design analogues with improved antifungal activity and low cytotoxicity.",
-      "reference_products": [
-        "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]",
-        "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21.[I-]",
-        "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21.[I-]"
-      ],
+      "query_id": "devq_b25098867459",
       "reference_plans": [
         [
           "Substituting the two core ring carbons C-7 and C-8 may improve overall antifungal properties, because the electron-deficient double bond between them may be open to attack by a nucleophilic centre of cellular enzymes, which may be what makes the lead non-selectively toxic.",
           "Modify the bicyclic core skeleton first and, on whichever skeleton proves best, vary the N-1 substituent afterwards."
         ]
       ],
-      "n_references": 3
+      "reference_products": [
+        "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]",
+        "CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)c3ccccc3CN21.[I-]",
+        "CCCCCCCCCCCCCCC1(O)c2ccccc2C2=[N+](C)CCCN21.[I-]"
+      ]
     }
   ],
   "report": {
-    "n": 16,
-    "papers": 16,
     "multi_reference_queries": 12,
-    "partition": "validation (provisional)",
-    "note": "references are stored HERE and never in the generation input; a query with several references keeps all of them"
+    "n": 16,
+    "note": "references are stored HERE and never in the generation input; a query with several references keeps all of them",
+    "papers": 16,
+    "partition": "validation (provisional)"
   }
 }

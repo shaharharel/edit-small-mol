@@ -776,10 +776,24 @@ def attach_components(corpus: Corpus, pairs: pd.DataFrame) -> pd.DataFrame:
 
 
 def write_json(path: str, obj) -> str:
-    """JSON with EXPLICIT nulls and no pickle anywhere in the pipeline."""
+    """JSON with EXPLICIT nulls, no pickle, and a BYTE-STABLE key order.
+
+    ``sort_keys=True`` is not cosmetic. A dict built by iterating a ``Counter`` or a set
+    comes out in an order that varies between runs, so two rebuilds of the same inputs at
+    the same seed produced artifacts that differed by key order alone -- measured:
+    ``SPLITS.json`` swapped ``shared_product`` and ``reversed_comparison`` with identical
+    values (269 and 25). That is harmless in itself and corrosive in aggregate: it makes
+    ``git diff`` on an artifact unreadable, so a real change hides among reordered keys,
+    and it falsifies the claim that the rebuild is reproducible. A reviewer who diffs two
+    builds should see only what actually changed.
+
+    ``allow_nan=False`` raises rather than emitting bare ``NaN``/``Infinity``, which
+    Python's json accepts and no other parser does.
+    """
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w') as fh:
-        json.dump(obj, fh, indent=2, default=_json_default, allow_nan=False)
+        json.dump(obj, fh, indent=2, default=_json_default, allow_nan=False,
+                  sort_keys=True)
     return path
 
 

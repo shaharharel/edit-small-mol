@@ -1,35 +1,56 @@
 {
-  "template_version": "chemdfm-official-v1",
-  "pocket_mode": "none",
-  "seed": 20261222,
+  "_caveat": "Distinct wording is not proof of a different scientific idea. plan_group is an exact-text key; near-duplicate plans stay distinct and show up as multiple plans per prompt.",
   "all": {
     "M1": {
-      "n_groups": 9212,
-      "fanout_fractions": {
-        "1": 0.5575336517585757,
-        "2-3": 0.2066869300911854,
-        "4-9": 0.1508901432913591,
-        "10+": 0.08488927485887972
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 106,
-      "mean_plans_per_prompt": 1.0174772036474165,
-      "mean_completions_per_plan": 3.4601514989864506,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 121,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 9
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 106,
+      "effective_weights": {
+        "distinct_completions": 32432,
+        "grouped_draws_per_epoch": 9212,
+        "groups": 9212,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.5321,
+        "row_uniform_rows": 32538
+      },
+      "fanout_fractions": {
+        "1": 0.5575336517585757,
+        "10+": 0.08488927485887972,
+        "2-3": 0.2066869300911854,
+        "4-9": 0.1508901432913591
+      },
+      "max_fanout": 106,
+      "mean_completions_per_plan": 3.4601514989864506,
+      "mean_plans_per_prompt": 1.0174772036474165,
+      "most_repeated_targets": [
+        {
+          "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
+          "raw_rows": 9
         },
-        "n_targets": 29918,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
+          "raw_rows": 5
+        },
+        {
+          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "2d8073be79323b9280cd741328622663",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "ac67694f70911d1e645580071b00cb94",
+          "raw_rows": 4
+        }
+      ],
+      "n_groups": 9212,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0251,
         "most_repeated": [
           {
@@ -53,67 +74,67 @@
             "raw_rows": 4
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
-          "raw_rows": 9
-        },
-        {
-          "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
-          "raw_rows": 5
-        },
-        {
-          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "2d8073be79323b9280cd741328622663",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "ac67694f70911d1e645580071b00cb94",
-          "raw_rows": 4
+        "n_targets": 29918,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 9,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
         }
-      ],
-      "effective_weights": {
-        "groups": 9212,
-        "row_uniform_rows": 32538,
-        "distinct_completions": 32432,
-        "grouped_draws_per_epoch": 9212,
-        "row_to_group_ratio": 3.5321,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     },
     "M2": {
-      "n_groups": 3200,
-      "fanout_fractions": {
-        "1": 0.52125,
-        "2-3": 0.2203125,
-        "4-9": 0.1603125,
-        "10+": 0.098125
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 41,
-      "mean_plans_per_prompt": 1.0196875,
-      "mean_completions_per_plan": 3.814894269077536,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 46,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 41,
+      "effective_weights": {
+        "distinct_completions": 12448,
+        "grouped_draws_per_epoch": 3200,
+        "groups": 3200,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.9028,
+        "row_uniform_rows": 12489
+      },
+      "fanout_fractions": {
+        "1": 0.52125,
+        "10+": 0.098125,
+        "2-3": 0.2203125,
+        "4-9": 0.1603125
+      },
+      "max_fanout": 106,
+      "mean_completions_per_plan": 3.814894269077536,
+      "mean_plans_per_prompt": 1.0196875,
+      "most_repeated_targets": [
+        {
+          "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
+          "raw_rows": 4
         },
-        "n_targets": 11860,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "e016ff80155a5048395efc38fcb6b004",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "bcb8f155e59fce150b171fdf4047b232",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
+          "raw_rows": 3
+        }
+      ],
+      "n_groups": 3200,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0223,
         "most_repeated": [
           {
@@ -137,151 +158,67 @@
             "raw_rows": 3
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "e016ff80155a5048395efc38fcb6b004",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "bcb8f155e59fce150b171fdf4047b232",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
-          "raw_rows": 3
-        }
-      ],
-      "effective_weights": {
-        "groups": 3200,
-        "row_uniform_rows": 12489,
-        "distinct_completions": 12448,
-        "grouped_draws_per_epoch": 3200,
-        "row_to_group_ratio": 3.9028,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    },
-    "M3-R": {
-      "n_groups": 3200,
-      "fanout_fractions": {
-        "1": 0.985625,
-        "2-3": 0.0140625,
-        "4-9": 0.0003125,
-        "10+": 0.0
-      },
-      "max_fanout": 5,
-      "duplicate_raw_rows_collapsed": 9226,
-      "mean_plans_per_prompt": 1.0196875,
-      "mean_completions_per_plan": 1.0,
-      "conflicts": {
-        "groups_spanning_multiple_publications": 0,
-        "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 46,
-        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
-      },
-      "target_repetition": {
+        "n_targets": 11860,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
         "raw_rows_per_distinct_target": {
-          "p50": 5,
-          "p90": 18,
-          "p99": 42,
-          "max": 106
-        },
-        "n_targets": 1648,
-        "n_targets_answering_10_or_more_rows": 421,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0752,
-        "most_repeated": [
-          {
-            "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
-            "raw_rows": 106
-          },
-          {
-            "completion_key": "d63cefe7af706a356c65df57a0749812",
-            "raw_rows": 97
-          },
-          {
-            "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
-            "raw_rows": 76
-          },
-          {
-            "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
-            "raw_rows": 69
-          },
-          {
-            "completion_key": "8dbd448494a465487186de4ca1427a3e",
-            "raw_rows": 64
-          }
-        ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
-          "raw_rows": 106
-        },
-        {
-          "completion_key": "d63cefe7af706a356c65df57a0749812",
-          "raw_rows": 97
-        },
-        {
-          "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
-          "raw_rows": 76
-        },
-        {
-          "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
-          "raw_rows": 69
-        },
-        {
-          "completion_key": "8dbd448494a465487186de4ca1427a3e",
-          "raw_rows": 64
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
         }
-      ],
-      "effective_weights": {
-        "groups": 3200,
-        "row_uniform_rows": 12489,
-        "distinct_completions": 3263,
-        "grouped_draws_per_epoch": 3200,
-        "row_to_group_ratio": 3.9028,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     },
     "M3-M": {
-      "n_groups": 3263,
-      "fanout_fractions": {
-        "1": 0.5262028807845541,
-        "2-3": 0.21820410665032178,
-        "4-9": 0.15997548268464604,
-        "10+": 0.09561752988047809
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 41,
-      "mean_plans_per_prompt": 1.0,
-      "mean_completions_per_plan": 3.814894269077536,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 0,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 41,
+      "effective_weights": {
+        "distinct_completions": 12448,
+        "grouped_draws_per_epoch": 3263,
+        "groups": 3263,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.8275,
+        "row_uniform_rows": 12489
+      },
+      "fanout_fractions": {
+        "1": 0.5262028807845541,
+        "10+": 0.09561752988047809,
+        "2-3": 0.21820410665032178,
+        "4-9": 0.15997548268464604
+      },
+      "max_fanout": 106,
+      "mean_completions_per_plan": 3.814894269077536,
+      "mean_plans_per_prompt": 1.0,
+      "most_repeated_targets": [
+        {
+          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
+          "raw_rows": 4
         },
-        "n_targets": 11710,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "461cf01a9328336a1794e49d3c24668a",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "3482c43259a5975c9e164f839586e744",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "94b1638898bf96fe84079ea7ba50602b",
+          "raw_rows": 4
+        }
+      ],
+      "n_groups": 3263,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0255,
         "most_repeated": [
           {
@@ -305,262 +242,43 @@
             "raw_rows": 4
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "461cf01a9328336a1794e49d3c24668a",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "3482c43259a5975c9e164f839586e744",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "94b1638898bf96fe84079ea7ba50602b",
-          "raw_rows": 4
-        }
-      ],
-      "effective_weights": {
-        "groups": 3263,
-        "row_uniform_rows": 12489,
-        "distinct_completions": 12448,
-        "grouped_draws_per_epoch": 3263,
-        "row_to_group_ratio": 3.8275,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    }
-  },
-  "engine_gpt": {
-    "M1": {
-      "n_groups": 4124,
-      "fanout_fractions": {
-        "1": 0.5177012609117362,
-        "2-3": 0.1959262851600388,
-        "4-9": 0.17119301648884577,
-        "10+": 0.11517943743937924
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 48,
-      "mean_plans_per_prompt": 1.017458777885548,
-      "mean_completions_per_plan": 4.142755004766444,
-      "conflicts": {
-        "groups_spanning_multiple_publications": 0,
-        "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 57,
-        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
-      },
-      "target_repetition": {
+        "n_targets": 11710,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
         "raw_rows_per_distinct_target": {
+          "max": 4,
           "p50": 1,
           "p90": 1,
-          "p99": 2,
-          "max": 9
-        },
-        "n_targets": 15991,
-        "n_targets_answering_10_or_more_rows": 0,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0227,
-        "most_repeated": [
-          {
-            "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
-            "raw_rows": 9
-          },
-          {
-            "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-            "raw_rows": 4
-          },
-          {
-            "completion_key": "2d8073be79323b9280cd741328622663",
-            "raw_rows": 4
-          },
-          {
-            "completion_key": "ac67694f70911d1e645580071b00cb94",
-            "raw_rows": 4
-          },
-          {
-            "completion_key": "709cdc4f86e694f16c6d087dc82c2516",
-            "raw_rows": 4
-          }
-        ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
-          "raw_rows": 9
-        },
-        {
-          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "2d8073be79323b9280cd741328622663",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "ac67694f70911d1e645580071b00cb94",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "709cdc4f86e694f16c6d087dc82c2516",
-          "raw_rows": 4
+          "p99": 2
         }
-      ],
-      "effective_weights": {
-        "groups": 4124,
-        "row_uniform_rows": 17431,
-        "distinct_completions": 17383,
-        "grouped_draws_per_epoch": 4124,
-        "row_to_group_ratio": 4.2267,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    },
-    "M2": {
-      "n_groups": 733,
-      "fanout_fractions": {
-        "1": 0.4392905866302865,
-        "2-3": 0.19645293315143247,
-        "4-9": 0.20327421555252387,
-        "10+": 0.16098226466575716
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 7,
-      "mean_plans_per_prompt": 1.015006821282401,
-      "mean_completions_per_plan": 5.373655913978495,
-      "conflicts": {
-        "groups_spanning_multiple_publications": 0,
-        "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 7,
-        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
-      },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
-        },
-        "n_targets": 3812,
-        "n_targets_answering_10_or_more_rows": 0,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.022,
-        "most_repeated": [
-          {
-            "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
-            "raw_rows": 4
-          },
-          {
-            "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
-            "raw_rows": 3
-          },
-          {
-            "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
-            "raw_rows": 3
-          },
-          {
-            "completion_key": "29be3037cce54898e20f84d239151418",
-            "raw_rows": 3
-          },
-          {
-            "completion_key": "5f31c34013ae45969fd23283b431da42",
-            "raw_rows": 3
-          }
-        ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "29be3037cce54898e20f84d239151418",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "5f31c34013ae45969fd23283b431da42",
-          "raw_rows": 3
-        }
-      ],
-      "effective_weights": {
-        "groups": 733,
-        "row_uniform_rows": 4005,
-        "distinct_completions": 3998,
-        "grouped_draws_per_epoch": 733,
-        "row_to_group_ratio": 5.4638,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     },
     "M3-R": {
-      "n_groups": 733,
-      "fanout_fractions": {
-        "1": 0.990450204638472,
-        "2-3": 0.009549795361527967,
-        "4-9": 0.0,
-        "10+": 0.0
-      },
-      "max_fanout": 3,
-      "duplicate_raw_rows_collapsed": 3261,
-      "mean_plans_per_prompt": 1.015006821282401,
-      "mean_completions_per_plan": 1.0,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 7,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 46,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 5,
-          "p90": 21,
-          "p99": 48,
-          "max": 106
-        },
-        "n_targets": 465,
-        "n_targets_answering_10_or_more_rows": 140,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0869,
-        "most_repeated": [
-          {
-            "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
-            "raw_rows": 106
-          },
-          {
-            "completion_key": "d63cefe7af706a356c65df57a0749812",
-            "raw_rows": 97
-          },
-          {
-            "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
-            "raw_rows": 76
-          },
-          {
-            "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
-            "raw_rows": 69
-          },
-          {
-            "completion_key": "bcf26c8368a72d78ba0a0e0a5347e62e",
-            "raw_rows": 48
-          }
-        ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 9226,
+      "effective_weights": {
+        "distinct_completions": 3263,
+        "grouped_draws_per_epoch": 3200,
+        "groups": 3200,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.9028,
+        "row_uniform_rows": 12489
       },
+      "fanout_fractions": {
+        "1": 0.985625,
+        "10+": 0.0,
+        "2-3": 0.0140625,
+        "4-9": 0.0003125
+      },
+      "max_fanout": 5,
+      "mean_completions_per_plan": 1.0,
+      "mean_plans_per_prompt": 1.0196875,
       "most_repeated_targets": [
         {
           "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
@@ -579,133 +297,98 @@
           "raw_rows": 69
         },
         {
-          "completion_key": "bcf26c8368a72d78ba0a0e0a5347e62e",
-          "raw_rows": 48
+          "completion_key": "8dbd448494a465487186de4ca1427a3e",
+          "raw_rows": 64
         }
       ],
-      "effective_weights": {
-        "groups": 733,
-        "row_uniform_rows": 4005,
-        "distinct_completions": 744,
-        "grouped_draws_per_epoch": 733,
-        "row_to_group_ratio": 5.4638,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    },
-    "M3-M": {
-      "n_groups": 744,
-      "fanout_fractions": {
-        "1": 0.43951612903225806,
-        "2-3": 0.1975806451612903,
-        "4-9": 0.20698924731182797,
-        "10+": 0.15591397849462366
-      },
-      "max_fanout": 106,
-      "duplicate_raw_rows_collapsed": 7,
-      "mean_plans_per_prompt": 1.0,
-      "mean_completions_per_plan": 5.373655913978495,
-      "conflicts": {
-        "groups_spanning_multiple_publications": 0,
-        "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 0,
-        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
-      },
+      "n_groups": 3200,
       "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
-        },
-        "n_targets": 3796,
-        "n_targets_answering_10_or_more_rows": 0,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0215,
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0752,
         "most_repeated": [
           {
-            "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-            "raw_rows": 4
+            "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
+            "raw_rows": 106
           },
           {
-            "completion_key": "c13ffcccf77255d4518da83c8d4dd886",
-            "raw_rows": 3
+            "completion_key": "d63cefe7af706a356c65df57a0749812",
+            "raw_rows": 97
           },
           {
-            "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
-            "raw_rows": 3
+            "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
+            "raw_rows": 76
           },
           {
-            "completion_key": "811be3f47e56d8e653762939628727d7",
-            "raw_rows": 3
+            "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
+            "raw_rows": 69
           },
           {
-            "completion_key": "cca5b0f6469170f0703ff512a1019411",
-            "raw_rows": 3
+            "completion_key": "8dbd448494a465487186de4ca1427a3e",
+            "raw_rows": 64
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "c13ffcccf77255d4518da83c8d4dd886",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "811be3f47e56d8e653762939628727d7",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "cca5b0f6469170f0703ff512a1019411",
-          "raw_rows": 3
+        "n_targets": 1648,
+        "n_targets_answering_10_or_more_rows": 421,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 106,
+          "p50": 5,
+          "p90": 18,
+          "p99": 42
         }
-      ],
-      "effective_weights": {
-        "groups": 744,
-        "row_uniform_rows": 4005,
-        "distinct_completions": 3998,
-        "grouped_draws_per_epoch": 744,
-        "row_to_group_ratio": 5.3831,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     }
   },
   "engine_claude": {
     "M1": {
-      "n_groups": 5088,
-      "fanout_fractions": {
-        "1": 0.5898191823899371,
-        "2-3": 0.21540880503144655,
-        "4-9": 0.13443396226415094,
-        "10+": 0.06033805031446541
-      },
-      "max_fanout": 66,
-      "duplicate_raw_rows_collapsed": 58,
-      "mean_plans_per_prompt": 1.01749213836478,
-      "mean_completions_per_plan": 2.906895885648059,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 64,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 58,
+      "effective_weights": {
+        "distinct_completions": 15049,
+        "grouped_draws_per_epoch": 5088,
+        "groups": 5088,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 2.9691,
+        "row_uniform_rows": 15107
+      },
+      "fanout_fractions": {
+        "1": 0.5898191823899371,
+        "10+": 0.06033805031446541,
+        "2-3": 0.21540880503144655,
+        "4-9": 0.13443396226415094
+      },
+      "max_fanout": 66,
+      "mean_completions_per_plan": 2.906895885648059,
+      "mean_plans_per_prompt": 1.01749213836478,
+      "most_repeated_targets": [
+        {
+          "completion_key": "461cf01a9328336a1794e49d3c24668a",
+          "raw_rows": 4
         },
-        "n_targets": 13947,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "4c38690db3b2f4c07d7e5a9542943ee2",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "3482c43259a5975c9e164f839586e744",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "9f109246e184064ebbc1a5a5a9b37097",
+          "raw_rows": 4
+        }
+      ],
+      "n_groups": 5088,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0277,
         "most_repeated": [
           {
@@ -729,67 +412,67 @@
             "raw_rows": 4
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "461cf01a9328336a1794e49d3c24668a",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "4c38690db3b2f4c07d7e5a9542943ee2",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "3482c43259a5975c9e164f839586e744",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "9f109246e184064ebbc1a5a5a9b37097",
-          "raw_rows": 4
+        "n_targets": 13947,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
         }
-      ],
-      "effective_weights": {
-        "groups": 5088,
-        "row_uniform_rows": 15107,
-        "distinct_completions": 15049,
-        "grouped_draws_per_epoch": 5088,
-        "row_to_group_ratio": 2.9691,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     },
     "M2": {
-      "n_groups": 2467,
-      "fanout_fractions": {
-        "1": 0.5456019456830158,
-        "2-3": 0.22740170247263883,
-        "4-9": 0.14754762869882448,
-        "10+": 0.07944872314552087
-      },
-      "max_fanout": 54,
-      "duplicate_raw_rows_collapsed": 34,
-      "mean_plans_per_prompt": 1.0210782326712606,
-      "mean_completions_per_plan": 3.354505756252481,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 39,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 34,
+      "effective_weights": {
+        "distinct_completions": 8450,
+        "grouped_draws_per_epoch": 2467,
+        "groups": 2467,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.439,
+        "row_uniform_rows": 8484
+      },
+      "fanout_fractions": {
+        "1": 0.5456019456830158,
+        "10+": 0.07944872314552087,
+        "2-3": 0.22740170247263883,
+        "4-9": 0.14754762869882448
+      },
+      "max_fanout": 54,
+      "mean_completions_per_plan": 3.354505756252481,
+      "mean_plans_per_prompt": 1.0210782326712606,
+      "most_repeated_targets": [
+        {
+          "completion_key": "e016ff80155a5048395efc38fcb6b004",
+          "raw_rows": 4
         },
-        "n_targets": 8048,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "bcb8f155e59fce150b171fdf4047b232",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "e03c6ddd16e3a42fd81e9220fb4d9621",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "9f5a03e44e9848a9f6d61bc2b5b706b6",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "f5b4b985a6916a76f36163017c26fdab",
+          "raw_rows": 3
+        }
+      ],
+      "n_groups": 2467,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0224,
         "most_repeated": [
           {
@@ -813,151 +496,67 @@
             "raw_rows": 3
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "e016ff80155a5048395efc38fcb6b004",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "bcb8f155e59fce150b171fdf4047b232",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "e03c6ddd16e3a42fd81e9220fb4d9621",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "9f5a03e44e9848a9f6d61bc2b5b706b6",
-          "raw_rows": 3
-        },
-        {
-          "completion_key": "f5b4b985a6916a76f36163017c26fdab",
-          "raw_rows": 3
-        }
-      ],
-      "effective_weights": {
-        "groups": 2467,
-        "row_uniform_rows": 8484,
-        "distinct_completions": 8450,
-        "grouped_draws_per_epoch": 2467,
-        "row_to_group_ratio": 3.439,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    },
-    "M3-R": {
-      "n_groups": 2467,
-      "fanout_fractions": {
-        "1": 0.9841913254965545,
-        "2-3": 0.015403323875152006,
-        "4-9": 0.00040535062829347385,
-        "10+": 0.0
-      },
-      "max_fanout": 5,
-      "duplicate_raw_rows_collapsed": 5965,
-      "mean_plans_per_prompt": 1.0210782326712606,
-      "mean_completions_per_plan": 1.0,
-      "conflicts": {
-        "groups_spanning_multiple_publications": 0,
-        "groups_spanning_multiple_engines": 0,
-        "groups_with_multiple_distinct_plans": 39,
-        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
-      },
-      "target_repetition": {
+        "n_targets": 8048,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
         "raw_rows_per_distinct_target": {
-          "p50": 4,
-          "p90": 17,
-          "p99": 39,
-          "max": 64
-        },
-        "n_targets": 1183,
-        "n_targets_answering_10_or_more_rows": 281,
-        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0625,
-        "most_repeated": [
-          {
-            "completion_key": "8dbd448494a465487186de4ca1427a3e",
-            "raw_rows": 64
-          },
-          {
-            "completion_key": "ad5588352df438c7a18595ebe549e655",
-            "raw_rows": 54
-          },
-          {
-            "completion_key": "454be5ea5854e22ea5563b6b39cab57f",
-            "raw_rows": 54
-          },
-          {
-            "completion_key": "d33df8484cd50a442dd7b9b7dcdba16a",
-            "raw_rows": 50
-          },
-          {
-            "completion_key": "ee4d7abece2b0dea7f8a4b9b595de8c6",
-            "raw_rows": 48
-          }
-        ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
-      },
-      "most_repeated_targets": [
-        {
-          "completion_key": "8dbd448494a465487186de4ca1427a3e",
-          "raw_rows": 64
-        },
-        {
-          "completion_key": "ad5588352df438c7a18595ebe549e655",
-          "raw_rows": 54
-        },
-        {
-          "completion_key": "454be5ea5854e22ea5563b6b39cab57f",
-          "raw_rows": 54
-        },
-        {
-          "completion_key": "d33df8484cd50a442dd7b9b7dcdba16a",
-          "raw_rows": 50
-        },
-        {
-          "completion_key": "ee4d7abece2b0dea7f8a4b9b595de8c6",
-          "raw_rows": 48
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
         }
-      ],
-      "effective_weights": {
-        "groups": 2467,
-        "row_uniform_rows": 8484,
-        "distinct_completions": 2519,
-        "grouped_draws_per_epoch": 2467,
-        "row_to_group_ratio": 3.439,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
+      }
     },
     "M3-M": {
-      "n_groups": 2519,
-      "fanout_fractions": {
-        "1": 0.5518062723302898,
-        "2-3": 0.2242953552997221,
-        "4-9": 0.14608971814211988,
-        "10+": 0.0778086542278682
-      },
-      "max_fanout": 54,
-      "duplicate_raw_rows_collapsed": 34,
-      "mean_plans_per_prompt": 1.0,
-      "mean_completions_per_plan": 3.354505756252481,
       "conflicts": {
-        "groups_spanning_multiple_publications": 0,
         "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
         "groups_with_multiple_distinct_plans": 0,
         "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "target_repetition": {
-        "raw_rows_per_distinct_target": {
-          "p50": 1,
-          "p90": 1,
-          "p99": 2,
-          "max": 4
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 34,
+      "effective_weights": {
+        "distinct_completions": 8450,
+        "grouped_draws_per_epoch": 2519,
+        "groups": 2519,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.368,
+        "row_uniform_rows": 8484
+      },
+      "fanout_fractions": {
+        "1": 0.5518062723302898,
+        "10+": 0.0778086542278682,
+        "2-3": 0.2242953552997221,
+        "4-9": 0.14608971814211988
+      },
+      "max_fanout": 54,
+      "mean_completions_per_plan": 3.354505756252481,
+      "mean_plans_per_prompt": 1.0,
+      "most_repeated_targets": [
+        {
+          "completion_key": "461cf01a9328336a1794e49d3c24668a",
+          "raw_rows": 4
         },
-        "n_targets": 7915,
-        "n_targets_answering_10_or_more_rows": 0,
+        {
+          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "3482c43259a5975c9e164f839586e744",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "94b1638898bf96fe84079ea7ba50602b",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "37be1dff469860fd6d4c2f61f346e06f",
+          "raw_rows": 4
+        }
+      ],
+      "n_groups": 2519,
+      "target_repetition": {
         "fraction_of_rows_on_the_top_1pct_of_targets": 0.0271,
         "most_repeated": [
           {
@@ -981,114 +580,442 @@
             "raw_rows": 4
           }
         ],
-        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second."
+        "n_targets": 7915,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
+        }
+      }
+    },
+    "M3-R": {
+      "conflicts": {
+        "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 39,
+        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 5965,
+      "effective_weights": {
+        "distinct_completions": 2519,
+        "grouped_draws_per_epoch": 2467,
+        "groups": 2467,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 3.439,
+        "row_uniform_rows": 8484
+      },
+      "fanout_fractions": {
+        "1": 0.9841913254965545,
+        "10+": 0.0,
+        "2-3": 0.015403323875152006,
+        "4-9": 0.00040535062829347385
+      },
+      "max_fanout": 5,
+      "mean_completions_per_plan": 1.0,
+      "mean_plans_per_prompt": 1.0210782326712606,
       "most_repeated_targets": [
         {
-          "completion_key": "461cf01a9328336a1794e49d3c24668a",
+          "completion_key": "8dbd448494a465487186de4ca1427a3e",
+          "raw_rows": 64
+        },
+        {
+          "completion_key": "ad5588352df438c7a18595ebe549e655",
+          "raw_rows": 54
+        },
+        {
+          "completion_key": "454be5ea5854e22ea5563b6b39cab57f",
+          "raw_rows": 54
+        },
+        {
+          "completion_key": "d33df8484cd50a442dd7b9b7dcdba16a",
+          "raw_rows": 50
+        },
+        {
+          "completion_key": "ee4d7abece2b0dea7f8a4b9b595de8c6",
+          "raw_rows": 48
+        }
+      ],
+      "n_groups": 2467,
+      "target_repetition": {
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0625,
+        "most_repeated": [
+          {
+            "completion_key": "8dbd448494a465487186de4ca1427a3e",
+            "raw_rows": 64
+          },
+          {
+            "completion_key": "ad5588352df438c7a18595ebe549e655",
+            "raw_rows": 54
+          },
+          {
+            "completion_key": "454be5ea5854e22ea5563b6b39cab57f",
+            "raw_rows": 54
+          },
+          {
+            "completion_key": "d33df8484cd50a442dd7b9b7dcdba16a",
+            "raw_rows": 50
+          },
+          {
+            "completion_key": "ee4d7abece2b0dea7f8a4b9b595de8c6",
+            "raw_rows": 48
+          }
+        ],
+        "n_targets": 1183,
+        "n_targets_answering_10_or_more_rows": 281,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 64,
+          "p50": 4,
+          "p90": 17,
+          "p99": 39
+        }
+      }
+    }
+  },
+  "engine_gpt": {
+    "M1": {
+      "conflicts": {
+        "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 57,
+        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
+      },
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 48,
+      "effective_weights": {
+        "distinct_completions": 17383,
+        "grouped_draws_per_epoch": 4124,
+        "groups": 4124,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 4.2267,
+        "row_uniform_rows": 17431
+      },
+      "fanout_fractions": {
+        "1": 0.5177012609117362,
+        "10+": 0.11517943743937924,
+        "2-3": 0.1959262851600388,
+        "4-9": 0.17119301648884577
+      },
+      "max_fanout": 106,
+      "mean_completions_per_plan": 4.142755004766444,
+      "mean_plans_per_prompt": 1.017458777885548,
+      "most_repeated_targets": [
+        {
+          "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
+          "raw_rows": 9
+        },
+        {
+          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
           "raw_rows": 4
         },
         {
-          "completion_key": "a04fbfaa6cbf153a665605aa06061db9",
+          "completion_key": "2d8073be79323b9280cd741328622663",
           "raw_rows": 4
         },
         {
-          "completion_key": "3482c43259a5975c9e164f839586e744",
+          "completion_key": "ac67694f70911d1e645580071b00cb94",
           "raw_rows": 4
         },
         {
-          "completion_key": "94b1638898bf96fe84079ea7ba50602b",
-          "raw_rows": 4
-        },
-        {
-          "completion_key": "37be1dff469860fd6d4c2f61f346e06f",
+          "completion_key": "709cdc4f86e694f16c6d087dc82c2516",
           "raw_rows": 4
         }
       ],
-      "effective_weights": {
-        "groups": 2519,
-        "row_uniform_rows": 8484,
-        "distinct_completions": 8450,
-        "grouped_draws_per_epoch": 2519,
-        "row_to_group_ratio": 3.368,
-        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply"
-      },
-      "cross_partition_collisions": 0
-    }
-  },
-  "token_percentiles": {
-    "M1": {
-      "n_sampled": 4000,
-      "prompt_tokens": {
-        "p50": 64,
-        "p90": 101,
-        "p99": 462,
-        "max": 633
-      },
-      "completion_tokens": {
-        "p50": 43,
-        "p90": 74,
-        "p99": 468,
-        "max": 703
-      },
-      "prompt_plus_completion_p99": 928
+      "n_groups": 4124,
+      "target_repetition": {
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0227,
+        "most_repeated": [
+          {
+            "completion_key": "c67f0882f343e6f119d7d7814d4d0ed2",
+            "raw_rows": 9
+          },
+          {
+            "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
+            "raw_rows": 4
+          },
+          {
+            "completion_key": "2d8073be79323b9280cd741328622663",
+            "raw_rows": 4
+          },
+          {
+            "completion_key": "ac67694f70911d1e645580071b00cb94",
+            "raw_rows": 4
+          },
+          {
+            "completion_key": "709cdc4f86e694f16c6d087dc82c2516",
+            "raw_rows": 4
+          }
+        ],
+        "n_targets": 15991,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 9,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
+        }
+      }
     },
     "M2": {
-      "n_sampled": 1542,
-      "prompt_tokens": {
-        "p50": 68,
-        "p90": 109,
-        "p99": 451,
-        "max": 625
+      "conflicts": {
+        "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 7,
+        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "completion_tokens": {
-        "p50": 121,
-        "p90": 179,
-        "p99": 583,
-        "max": 739
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 7,
+      "effective_weights": {
+        "distinct_completions": 3998,
+        "grouped_draws_per_epoch": 733,
+        "groups": 733,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 5.4638,
+        "row_uniform_rows": 4005
       },
-      "prompt_plus_completion_p99": 1053
-    },
-    "M3-R": {
-      "n_sampled": 1542,
-      "prompt_tokens": {
-        "p50": 68,
-        "p90": 109,
-        "p99": 451,
-        "max": 625
+      "fanout_fractions": {
+        "1": 0.4392905866302865,
+        "10+": 0.16098226466575716,
+        "2-3": 0.19645293315143247,
+        "4-9": 0.20327421555252387
       },
-      "completion_tokens": {
-        "p50": 73,
-        "p90": 114,
-        "p99": 161,
-        "max": 193
-      },
-      "prompt_plus_completion_p99": 523
+      "max_fanout": 106,
+      "mean_completions_per_plan": 5.373655913978495,
+      "mean_plans_per_prompt": 1.015006821282401,
+      "most_repeated_targets": [
+        {
+          "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "29be3037cce54898e20f84d239151418",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "5f31c34013ae45969fd23283b431da42",
+          "raw_rows": 3
+        }
+      ],
+      "n_groups": 733,
+      "target_repetition": {
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.022,
+        "most_repeated": [
+          {
+            "completion_key": "80ee8a5b6372d56bc7d9203e73fdae2c",
+            "raw_rows": 4
+          },
+          {
+            "completion_key": "5ef1c6a9bba8989d3da1f700f707a37d",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "9f88d6a1d1c350bdb89900537a57e480",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "29be3037cce54898e20f84d239151418",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "5f31c34013ae45969fd23283b431da42",
+            "raw_rows": 3
+          }
+        ],
+        "n_targets": 3812,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
+        }
+      }
     },
     "M3-M": {
-      "n_sampled": 1542,
-      "prompt_tokens": {
-        "p50": 141,
-        "p90": 211,
-        "p99": 519,
-        "max": 665
+      "conflicts": {
+        "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 0,
+        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
       },
-      "completion_tokens": {
-        "p50": 44,
-        "p90": 73,
-        "p99": 518,
-        "max": 696
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 7,
+      "effective_weights": {
+        "distinct_completions": 3998,
+        "grouped_draws_per_epoch": 744,
+        "groups": 744,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 5.3831,
+        "row_uniform_rows": 4005
       },
-      "prompt_plus_completion_p99": 1050
+      "fanout_fractions": {
+        "1": 0.43951612903225806,
+        "10+": 0.15591397849462366,
+        "2-3": 0.1975806451612903,
+        "4-9": 0.20698924731182797
+      },
+      "max_fanout": 106,
+      "mean_completions_per_plan": 5.373655913978495,
+      "mean_plans_per_prompt": 1.0,
+      "most_repeated_targets": [
+        {
+          "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
+          "raw_rows": 4
+        },
+        {
+          "completion_key": "c13ffcccf77255d4518da83c8d4dd886",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "811be3f47e56d8e653762939628727d7",
+          "raw_rows": 3
+        },
+        {
+          "completion_key": "cca5b0f6469170f0703ff512a1019411",
+          "raw_rows": 3
+        }
+      ],
+      "n_groups": 744,
+      "target_repetition": {
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0215,
+        "most_repeated": [
+          {
+            "completion_key": "56141e4f3cce6e61f98fe256fde84dfd",
+            "raw_rows": 4
+          },
+          {
+            "completion_key": "c13ffcccf77255d4518da83c8d4dd886",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "79563abc43b5c6498f32cc1c9b9106e8",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "811be3f47e56d8e653762939628727d7",
+            "raw_rows": 3
+          },
+          {
+            "completion_key": "cca5b0f6469170f0703ff512a1019411",
+            "raw_rows": 3
+          }
+        ],
+        "n_targets": 3796,
+        "n_targets_answering_10_or_more_rows": 0,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 4,
+          "p50": 1,
+          "p90": 1,
+          "p99": 2
+        }
+      }
     },
-    "tokenizer": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B",
-    "note": "measured on the pinned local ChemDFM tokenizer; a context length is chosen from these percentiles, never assumed"
+    "M3-R": {
+      "conflicts": {
+        "groups_spanning_multiple_engines": 0,
+        "groups_spanning_multiple_publications": 0,
+        "groups_with_multiple_distinct_plans": 7,
+        "note": "identical prompts can legitimately describe different intentions when target context is hidden; no hidden id is added to disambiguate them"
+      },
+      "cross_partition_collisions": 0,
+      "duplicate_raw_rows_collapsed": 3261,
+      "effective_weights": {
+        "distinct_completions": 744,
+        "grouped_draws_per_epoch": 733,
+        "groups": 733,
+        "note": "under grouped sampling each prompt is drawn once per epoch whatever its row count; the ratio is the weight distortion that row-uniform sampling would apply",
+        "row_to_group_ratio": 5.4638,
+        "row_uniform_rows": 4005
+      },
+      "fanout_fractions": {
+        "1": 0.990450204638472,
+        "10+": 0.0,
+        "2-3": 0.009549795361527967,
+        "4-9": 0.0
+      },
+      "max_fanout": 3,
+      "mean_completions_per_plan": 1.0,
+      "mean_plans_per_prompt": 1.015006821282401,
+      "most_repeated_targets": [
+        {
+          "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
+          "raw_rows": 106
+        },
+        {
+          "completion_key": "d63cefe7af706a356c65df57a0749812",
+          "raw_rows": 97
+        },
+        {
+          "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
+          "raw_rows": 76
+        },
+        {
+          "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
+          "raw_rows": 69
+        },
+        {
+          "completion_key": "bcf26c8368a72d78ba0a0e0a5347e62e",
+          "raw_rows": 48
+        }
+      ],
+      "n_groups": 733,
+      "target_repetition": {
+        "fraction_of_rows_on_the_top_1pct_of_targets": 0.0869,
+        "most_repeated": [
+          {
+            "completion_key": "a1bfd17334674b5e74285e7fc3f99571",
+            "raw_rows": 106
+          },
+          {
+            "completion_key": "d63cefe7af706a356c65df57a0749812",
+            "raw_rows": 97
+          },
+          {
+            "completion_key": "e4efede7699d3bd6b262f3fe75574b02",
+            "raw_rows": 76
+          },
+          {
+            "completion_key": "10a5ec3e68f24e06e76e23a91c425724",
+            "raw_rows": 69
+          },
+          {
+            "completion_key": "bcf26c8368a72d78ba0a0e0a5347e62e",
+            "raw_rows": 48
+          }
+        ],
+        "n_targets": 465,
+        "n_targets_answering_10_or_more_rows": 140,
+        "note": "a DIFFERENT axis from fanout_fractions: that counts distinct completions per prompt, this counts raw rows per distinct completion. A task can look single-answer on the first and be dominated by a handful of targets on the second.",
+        "raw_rows_per_distinct_target": {
+          "max": 106,
+          "p50": 5,
+          "p90": 21,
+          "p99": 48
+        }
+      }
+    }
   },
-  "_caveat": "Distinct wording is not proof of a different scientific idea. plan_group is an exact-text key; near-duplicate plans stay distinct and show up as multiple plans per prompt.",
+  "pocket_mode": "none",
   "prompt_cleanliness": {
-    "prompts_rendered_and_checked": 110103,
-    "product_is_substring_of_the_given_parent": 118,
-    "substring_note": "counted, not treated as leakage: the parent is supplied in the prompt, so a product string contained within it reveals nothing the model was not handed",
     "forbidden_fields": [
       "engine",
       "paper_id",
@@ -1133,6 +1060,79 @@
       "episode_note",
       "alternative",
       "interpretation"
-    ]
+    ],
+    "product_is_substring_of_the_given_parent": 118,
+    "prompts_rendered_and_checked": 110103,
+    "substring_note": "counted, not treated as leakage: the parent is supplied in the prompt, so a product string contained within it reveals nothing the model was not handed"
+  },
+  "seed": 20261222,
+  "template_version": "chemdfm-official-v1",
+  "token_percentiles": {
+    "M1": {
+      "completion_tokens": {
+        "max": 703,
+        "p50": 43,
+        "p90": 74,
+        "p99": 468
+      },
+      "n_sampled": 4000,
+      "prompt_plus_completion_p99": 928,
+      "prompt_tokens": {
+        "max": 633,
+        "p50": 64,
+        "p90": 101,
+        "p99": 462
+      }
+    },
+    "M2": {
+      "completion_tokens": {
+        "max": 739,
+        "p50": 121,
+        "p90": 179,
+        "p99": 583
+      },
+      "n_sampled": 1542,
+      "prompt_plus_completion_p99": 1053,
+      "prompt_tokens": {
+        "max": 625,
+        "p50": 68,
+        "p90": 109,
+        "p99": 451
+      }
+    },
+    "M3-M": {
+      "completion_tokens": {
+        "max": 696,
+        "p50": 44,
+        "p90": 73,
+        "p99": 518
+      },
+      "n_sampled": 1542,
+      "prompt_plus_completion_p99": 1050,
+      "prompt_tokens": {
+        "max": 665,
+        "p50": 141,
+        "p90": 211,
+        "p99": 519
+      }
+    },
+    "M3-R": {
+      "completion_tokens": {
+        "max": 193,
+        "p50": 73,
+        "p90": 114,
+        "p99": 161
+      },
+      "n_sampled": 1542,
+      "prompt_plus_completion_p99": 523,
+      "prompt_tokens": {
+        "max": 625,
+        "p50": 68,
+        "p90": 109,
+        "p99": 451
+      }
+    },
+    "note": "measured on the pinned local ChemDFM tokenizer; a context length is chosen from these percentiles, never assumed",
+    "tokenizer": "/Users/shaharharel/Documents/github/edit-small-mol/data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B"
   }
 }

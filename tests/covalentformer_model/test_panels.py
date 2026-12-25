@@ -794,3 +794,24 @@ def test_the_two_fanout_axes_disagree_on_m3r():
     assert (m3r['target_repetition']['raw_rows_per_distinct_target']['max'] >
             m1['target_repetition']['raw_rows_per_distinct_target']['max']), \
         'and WORSE than M1 on the repetition axis -- that inversion is the finding'
+
+
+def test_artifacts_are_written_with_a_stable_key_order():
+    """Two rebuilds of the same inputs must differ only where something changed.
+
+    Measured before the fix: SPLITS.json swapped `shared_product` and
+    `reversed_comparison` between runs with identical values (269, 25), because the dict
+    was built by iterating a Counter. Harmless alone; in aggregate it makes an artifact
+    diff unreadable and falsifies the reproducibility claim.
+    """
+    import glob
+    paths = sorted(glob.glob(os.path.join(PANEL_DIR, '*.json')))
+    if not paths:
+        pytest.skip('panels not built')
+    for p in paths:
+        with open(p) as fh:
+            raw = fh.read()
+        obj = json.loads(raw)
+        again = json.dumps(obj, indent=2, sort_keys=True, allow_nan=False)
+        assert raw.rstrip('\n') == again.rstrip('\n'), \
+            '%s is not written in sorted key order, so a rebuild diff is unreadable' % p
