@@ -37,7 +37,23 @@ while read -r id kind task extra; do
   case "$id" in ''|\#*) continue ;; esac
   case "$kind" in
     train)
-      [ -s "$RUNS/$id/train_log.jsonl" ] && continue
+      # "train_log.jsonl exists" means STARTED, not FINISHED. A job that died at step 3
+      # after writing 3 lines satisfied the old predicate and was skipped forever with
+      # nothing logged -- the same object as a detached launcher's exit 0 reporting on a
+      # crash it cannot see. early_stopping.json is written AT STOP, so it is the only
+      # artifact here that means finished. The busy check above guarantees no python is
+      # running by the time we reach this line, so train_log without early_stopping is a
+      # run that is NOT alive.
+      if [ -s "$RUNS/$id/early_stopping.json" ]; then
+        continue
+      elif [ -s "$RUNS/$id/train_log.jsonl" ]; then
+        # Visible, and deliberately NOT auto-relaunched: a fresh launch starts from step 0
+        # and would overwrite the partial run, while resuming needs the latest COMPLETE
+        # checkpoint, which is a different command. A loud skip beats a silent one and
+        # beats a wrong repair.
+        log "ATTENTION: $id has $(wc -l < "$RUNS/$id/train_log.jsonl" 2>/dev/null | tr -d ' ') train_log rows, NO early_stopping.json, and no live python -- it started and did not finish. NOT relaunching (that would restart from step 0); needs a resume from its latest ck_step_*."
+        continue
+      fi
       log "LAUNCHING train $task as $id (gpu ${used} MiB)"
       cd "$ROOT" || exit 1
       ROOT="$ROOT" RUNS="$RUNS" CODE="$CODE" CKPT="$CKPT" EPOCHS=3 ACCUM=16 \
