@@ -469,3 +469,29 @@ def test_the_handed_over_reproduction_cases(case, status, scored_runs):
     if scored_runs is not None:
         # The count must be IN the output, not inferable from a bare OK.
         assert 'all %d scored run(s)' % scored_runs in c['detail'], c['detail']
+
+
+def test_a_shipped_row_resting_on_n_zero_is_not_comparable():
+    """The consuming side of 'a rate whose denominator is zero'.
+
+    `hit_direct` is a RATE and `n` its denominator, so a shipped row with n == 0
+    yields rate * 0 == 0 for ANY rate. Recording that as 0 hits would then 'agree'
+    with a recomputed 0 -- vacuous agreement presented as a verified figure. The row
+    must be excluded and named, not counted as a match.
+    """
+    report = {'tables': [{'table_id': 'T2', 'rows': [
+        {'method': 'M_real', 'k': 1, 'hit_direct': 0.25, 'n': 48},
+        {'method': 'M_empty', 'k': 1, 'hit_direct': 0.0, 'n': 0},
+    ]}]}
+    found, empty = vp._shipped_hit_counts(report)
+    assert found == {('M_real', 1): 12}
+    assert empty == {('M_empty', 1)}
+
+
+def test_a_nonzero_rate_on_n_zero_is_also_excluded():
+    """The control that the exclusion is on the DENOMINATOR, not on the rate being 0:
+    an impossible row (a rate with no queries) must not slip through either."""
+    report = {'tables': [{'rows': [
+        {'method': 'M', 'k': 5, 'hit_direct': 0.9, 'n': 0}]}]}
+    found, empty = vp._shipped_hit_counts(report)
+    assert found == {} and empty == {('M', 5)}

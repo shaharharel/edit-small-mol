@@ -753,6 +753,25 @@ there are the generalisable part:
   the two turns the gate into one nothing can pass, which is this morning's mistake.
 - Paired with the control that a genuine 0 of 160 **still reads `OK` with a real rate**.
 
+  Two more instances fell out of writing that up, including one **in the table whose own
+  subject was numbers that mislead** — a `threshold: None` asserted for a case where it is
+  genuinely `0.01`, because plans *were* rated there. So the rotation-bucket `0`, the direct
+  arm's plan rate, the unexaminable product rate and the undrawn-plans rate are **one defect
+  in four places**, and fixing it per-axis is exactly why it recurred. One rule, stated once
+  and asserted on both axes in the same test:
+
+  > **A rate whose denominator is zero is `None`, never `0.0`.**
+
+  **Applying that rule to this package's own verifier found the consuming side of it.**
+  `hit_direct` is a rate and `n` its denominator, so a shipped row with `n == 0` yields
+  `rate * 0 == 0` for *any* rate — and `replay` would have recorded 0 hits, then found that
+  it "agreed" with a recomputed 0. **Vacuous agreement presented as a verified figure**, in
+  the check whose first version already shipped exactly that failure once. Such rows are now
+  excluded and named as not comparable, with the control that the exclusion keys on the
+  **denominator** and not on the rate being zero, so an impossible row — a nonzero rate with
+  no queries — does not slip through either. Archive C is unaffected: 12 values still
+  recomputed and agreeing, none resting on `n = 0`.
+
 **What this says about the practice, in the implementer's words:** the rate rule had been
 written, documented, and tested in both directions, all of it consistent and self-contained,
 and **two of its three parameters were wrong**. The cross-check worked *because it compared

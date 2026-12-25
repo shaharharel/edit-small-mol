@@ -450,6 +450,7 @@ def _shipped_hit_counts(obj):
     is reported as such.
     """
     found = {}
+    empty_denominators = set()
     def walk(o):
         if isinstance(o, dict):
             rows = o.get('rows')
@@ -462,6 +463,13 @@ def _shipped_hit_counts(obj):
                     n = r.get('n')
                     if meth is None or rate is None or not isinstance(n, (int, float)):
                         continue
+                    # n == 0 is the consuming side of 'a rate whose denominator is zero'.
+                    # rate * 0 == 0 for ANY rate, so a method with no queries would be
+                    # recorded as 0 hits and then 'agree' with a recomputed 0 -- vacuous
+                    # agreement presented as a verified figure. Counted and named instead.
+                    if not n:
+                        empty_denominators.add((str(meth), int(r['k'])))
+                        continue
                     try:
                         found[(str(meth), int(r['k']))] = int(round(float(rate) * n))
                     except (TypeError, ValueError):
@@ -472,7 +480,7 @@ def _shipped_hit_counts(obj):
             for v in o:
                 walk(v)
     walk(obj)
-    return found
+    return found, empty_denominators
 
 
 def _staged_mol_key(code_root):
@@ -652,9 +660,12 @@ def check_replay(rep, ev_root, streams, code_root=None):
 
     shipped = {}
     unreadable = []
+    empty_denominators = set()
     for rp in reports:
         try:
-            shipped.update(_shipped_hit_counts(json.load(open(rp, encoding='utf-8'))))
+            got, empty = _shipped_hit_counts(json.load(open(rp, encoding='utf-8')))
+            shipped.update(got)
+            empty_denominators |= empty
         except Exception as exc:                                   # noqa: BLE001
             unreadable.append('%s: %s' % (os.path.relpath(rp, ev_root), exc))
 
@@ -666,6 +677,11 @@ def check_replay(rep, ev_root, streams, code_root=None):
                 if shipped[(meth, k)] != n:
                     mismatches.append('%s %s k=%d: recomputed %d, shipped %d'
                                       % (rel, meth, k, n, shipped[(meth, k)]))
+            elif (meth, k) in empty_denominators:
+                # The shipped row exists but rests on n == 0. rate * 0 == 0 for any
+                # rate, so comparing against it is agreement with nothing.
+                unlocated.append('%s %s k=%d: shipped row has n=0, not comparable '
+                                 '(recomputed %d)' % (rel, meth, k, n))
             else:
                 unlocated.append('%s %s k=%d (recomputed %d)' % (rel, meth, k, n))
     recomputed.pop('_raw', None)
