@@ -58,6 +58,12 @@ PARSE_POLICIES = (POLICY_STRICT, POLICY_TAGS_ANYWHERE)
 R_EMPTY = "empty_output"
 R_BACKEND = "backend_error"
 R_MISSING = "missing_tag"
+#: Valid chemistry, no contract tags at all. The frozen M0 control does this at step 0: it emits
+#: a bare SMILES because it has never been shown the tag contract. Still a FAILED ATTEMPT under
+#: the strict rule -- the contract is not optional and the learned arms are held to it -- but a
+#: distinct one, because "produced a molecule in the wrong format" and "produced nothing usable"
+#: support opposite conclusions about the backbone and must never be pooled.
+R_UNTAGGED = "untagged_valid_smiles"
 R_UNCLOSED = "unclosed_tag"
 R_DUPLICATE = "duplicate_tag"
 R_ORDER = "fields_out_of_order"
@@ -247,6 +253,50 @@ class ProductCheck:
     canonical: Optional[str] = None
     reason: Optional[str] = None
     is_parent_copy: bool = False
+
+
+#: Chat-template markers that can survive into a decoded completion when the backend did not
+#: strip special tokens. They are the TEMPLATE's, not the model's chemistry, so they are removed
+#: before asking whether a bare completion names a molecule. Observed on real ChemDFM output:
+#: ``CCOc1ccc(C(=O)Nc2ccccc2)cc1C<|im_end|>``.
+_TEMPLATE_MARKERS = ("<|im_end|>", "<|im_start|>", "<|endoftext|>", "</s>", "<pad>")
+
+
+def strip_template_markers(text: str) -> str:
+    """Remove chat-template special tokens. Never touches anything SMILES-shaped."""
+    out = text or ""
+    for marker in _TEMPLATE_MARKERS:
+        out = out.replace(marker, "")
+    return out.strip()
+
+
+def untagged_valid_molecule(raw: str) -> Optional[str]:
+    """Does this completion carry NO contract tag yet still name a valid molecule?
+
+    Returns the canonical key if so, else None. This is the frozen M0 control's signature
+    behaviour at step 0: it emits a bare SMILES because it has never been shown the tag contract.
+
+    Distinguishing it is not leniency and changes no attempt's outcome -- the attempt still
+    FAILS, because the format is part of the task and the learned arms are held to it. It changes
+    only what the accounting can say. Pooled under `unparseable_output`, a reader concludes the
+    frozen backbone cannot do the chemistry; counted separately, the report can state the true
+    finding: it produced N valid molecules in a format the contract does not accept. Those are
+    opposite claims about the backbone and only one of them is true.
+    """
+    text = strip_template_markers(raw)
+    if not text:
+        return None
+    # Any recognised tag at all, open or close, disqualifies: this case is about the ABSENCE of
+    # the contract, not about a malformed instance of it.
+    for open_t, close_t in TAGS.values():
+        if open_t in text or close_t in text:
+            return None
+    # A bare completion is only this case if it is ONE molecule, not prose that happens to
+    # contain one. Whitespace-delimited single token, judged by the evaluator's own rule.
+    if len(text.split()) != 1:
+        return None
+    chk = check_product(text)
+    return chk.canonical if chk.ok else None
 
 
 def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck:

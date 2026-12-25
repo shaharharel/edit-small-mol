@@ -50,7 +50,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-from .decode import (POLICY_STRICT, PARSE_POLICIES, ParsedCompletion, check_product,
+from .decode import (POLICY_STRICT, PARSE_POLICIES, ParsedCompletion, R_UNTAGGED,
+                     check_product, untagged_valid_molecule,
                      disclosure_report, escape_field_text, parse_completion)
 from .sampling import TEMPLATE_VERSION
 from .tasks import POCKET_MODES, TASK_SPECS, Record, render_prompt_body
@@ -68,6 +69,11 @@ SEED_STREAM_PRODUCT = "product"
 #: ``writer_bridge.NATIVE_TO_CONTRACT_V93``, with each mapping's information loss written down.
 ST_OK = "ok"
 ST_UNPARSEABLE_OUTPUT = "unparseable_output"      # the completion did not match the tag contract
+#: Valid chemistry, no contract tags at all. STILL A FAILED ATTEMPT -- the format is part of the
+#: task and the learned arms are held to it -- but counted apart from `unparseable_output`,
+#: because "produced a molecule in the wrong format" and "produced nothing usable" support
+#: opposite conclusions about the frozen backbone. The M0 control does exactly this.
+ST_UNTAGGED_VALID_SMILES = "untagged_valid_smiles"
 ST_UNPARSEABLE_SMILES = "unparseable_smiles"      # tags parsed; the product is not a molecule
 ST_PLAN_MALFORMED = "plan_malformed"              # this slot's PLAN failed; slot spent, no backfill
 ST_BACKEND_ERROR = "backend_error"
@@ -356,6 +362,10 @@ class Attempt:
     prompt: str = ""
     parse_reason: Optional[str] = None
     parse_policy: str = POLICY_STRICT
+    #: Canonical key of a VALID molecule emitted with no contract tag at all. Retained so the
+    #: report can state how much real chemistry the frozen control produced in the wrong format.
+    #: NEVER promoted to product_smiles_raw -- the attempt failed and recovers nothing.
+    untagged_canonical: str = ""
     extra_fields: Tuple[str, ...] = ()
     tokens: Optional[int] = None
     runtime: Optional[float] = None
@@ -731,6 +741,16 @@ def _attempt_from_parse(parsed: ParsedCompletion, *, query, spec, checkpoint, co
         a.parse_reason = parsed.reason
         return a
     if not parsed.ok:
+        # Before calling it unparseable: did it emit a bare, VALID molecule with no tags? That is
+        # the frozen control's signature, and it fails for a different reason than malformed
+        # text does. The attempt still fails and nothing is recovered from it -- the raw string
+        # is NOT promoted to a product -- but the accounting can now say which happened.
+        untagged = untagged_valid_molecule(parsed.raw_text or "")
+        if untagged is not None:
+            a.status = ST_UNTAGGED_VALID_SMILES
+            a.parse_reason = R_UNTAGGED
+            a.untagged_canonical = untagged
+            return a
         a.status = ST_UNPARSEABLE_OUTPUT
         a.parse_reason = parsed.reason
         return a
@@ -921,6 +941,40 @@ def decode_supplied_reasoning(backend, query: Query, *, renderer: PromptRenderer
 # Accounting
 # ---------------------------------------------------------------------------------------------
 
+def _untagged_but_valid_block(run: GenerationRun, scheduled: int) -> dict:
+    """How much real chemistry came back in a format the contract does not accept.
+
+    This exists so the M0 control is not misread. The frozen backbone emits bare SMILES because
+    it was never shown the tag contract; pooled under `unparseable_output`, a near-zero score
+    reads as "the backbone cannot do the chemistry", which is false and is a statement about our
+    prompt rather than about ChemDFM. The attempts still FAIL -- nothing here is recovered, and
+    the learned arms are held to the same strict rule -- but the count separates the two
+    explanations, and the distinct molecule count shows the failures are not one string repeated.
+    """
+    untagged = [a for a in run.attempts if a.status == ST_UNTAGGED_VALID_SMILES]
+    n = len(untagged)
+    distinct = len({a.untagged_canonical for a in untagged if a.untagged_canonical})
+    block = {
+        "n": n,
+        "rate_of_scheduled": round(n / scheduled, 6) if scheduled else None,
+        "n_distinct_molecules": distinct,
+        "recovered_as_products": 0,
+        "note": (
+            "Valid molecules emitted with NO contract tag. Counted, NOT accepted: every one is a "
+            "failed attempt and none is scored. Reported separately because 'produced a molecule "
+            "in the wrong format' and 'produced nothing usable' support opposite conclusions "
+            "about the model, and the contract's single word 'invalid' cannot tell them apart."),
+    }
+    if n:
+        block["interpretation"] = (
+            f"This method emitted {n} valid molecule(s) ({distinct} distinct) in a format the "
+            "contract does not accept. Its score therefore reflects FORMAT COMPLIANCE as well as "
+            "chemistry, and this count is the quantity that separates the two. For a frozen "
+            "control that was never trained on the tag contract, a low score is substantially a "
+            "statement about the prompt, not about the backbone's chemistry.")
+    return block
+
+
 def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
     """Full accounting for one generation run. Every quantity the execution order names.
 
@@ -980,6 +1034,7 @@ def accounting(run: GenerationRun, *, n_queries: Optional[int] = None) -> dict:
         "attempts_returned": returned,
         "attempts_missing": scheduled - returned,
         "by_native_status": dict(sorted(st.items())),
+        "untagged_but_valid": _untagged_but_valid_block(run, scheduled),
         "n_ok": n_ok,
         "valid_fraction": round(len(with_product) / scheduled, 6) if scheduled else None,
         "n_parent_copies": parent_copies,
@@ -1079,6 +1134,10 @@ class RunConfig:
         with open(path) as fh:
             d = json.load(fh)
         known = {f for f in RunConfig.__dataclass_fields__}
+        # A leading underscore marks a COMMENT, matching the covf config's own `_note` keys. They
+        # are documentation and are dropped, not applied. Everything else is still refused: a
+        # misspelled real key would silently run the default and the run record would not say so.
+        d = {k: v for k, v in d.items() if not k.startswith("_")}
         unknown = sorted(set(d) - known)
         if unknown:
             raise InferenceError(

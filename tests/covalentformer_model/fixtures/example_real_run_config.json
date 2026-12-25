@@ -1,6 +1,11 @@
 {
   "run_id": "REPLACE-ME-dev-01",
-  "methods": ["M0-Y", "M1", "M2", "M3"],
+  "methods": [
+    "M0-Y",
+    "M1",
+    "M2",
+    "M3"
+  ],
   "queries_path": "REPLACE/WITH/dev_queries.jsonl",
   "out_dir": "REPLACE/WITH/output_dir",
   "backend": {
@@ -24,7 +29,14 @@
   "root_seed": 20261222,
   "condition_id": "p0_none",
   "pocket_mode": "none",
-  "parse_policy": {"_default": "strict_tags", "M0-Y": "tags_anywhere"},
-  "k_values": [1, 10, 50],
-  "source": "real"
+  "parse_policy": {
+    "_default": "strict_tags"
+  },
+  "k_values": [
+    1,
+    10,
+    50
+  ],
+  "source": "real",
+  "_parse_policy_note": "strict_tags for EVERY method, M0 included. A looser rule for the frozen control would flatter it on the one axis the learned arms were trained on. M0's untagged-but-valid output is COUNTED (untagged_valid_smiles), not accepted."
 }

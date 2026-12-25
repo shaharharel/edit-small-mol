@@ -48,7 +48,7 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .inference import (Attempt, GenerationRun, Query, RunConfig, ST_BACKEND_ERROR, ST_EMPTY,
                         ST_OK, ST_PLAN_MALFORMED, ST_UNPARSEABLE_OUTPUT, ST_UNPARSEABLE_SMILES,
-                        accounting)
+                        ST_UNTAGGED_VALID_SMILES, accounting)
 
 
 class BridgeError(RuntimeError):
@@ -68,6 +68,7 @@ NATIVE_TO_CONTRACT_V93: Dict[str, str] = {
     ST_OK: "ok",
     ST_UNPARSEABLE_OUTPUT: "invalid",
     ST_UNPARSEABLE_SMILES: "invalid",
+    ST_UNTAGGED_VALID_SMILES: "invalid",
     ST_PLAN_MALFORMED: "error",
     ST_BACKEND_ERROR: "error",
     ST_EMPTY: "empty",
@@ -88,6 +89,15 @@ LOSSY_MAPPINGS_V93: Dict[str, Tuple[str, str]] = {
         "invalid",
         "the completion did not match the tag contract. Format compliance is part of what is "
         "measured, so the attempt is spent rather than reparsed."),
+    ST_UNTAGGED_VALID_SMILES: (
+        "invalid",
+        "THE MOST MISREADABLE MAPPING IN THIS TABLE. The model emitted a VALID MOLECULE with no "
+        "contract tags at all -- the frozen M0 control's behaviour, because it was never shown "
+        "the tag contract. The attempt genuinely fails and recovers nothing, so 'invalid' is "
+        "correct; but pooled with malformed text under one word it reads as 'the backbone "
+        "cannot do the chemistry', when the backbone did the chemistry and missed the format. "
+        "Those are opposite claims. The count is on its own line in by_native_status and is "
+        "spelled out in untagged_but_valid in the accounting."),
 }
 
 
@@ -761,6 +771,33 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
                 "failed_downstream_slots": a.get("failed_downstream_slots"),
                 "n_malformed_plans": a.get("n_malformed_plans")}
             for m, a in accts.items() if a.get("n_malformed_plans") is not None}
+    # THE FORMAT-COMPLIANCE CAVEAT, per method, in the shipped report.
+    #
+    # Without it a reader sees M0 near zero and concludes the frozen backbone cannot do the task.
+    # What it cannot do is guess an output format it was never trained on -- a statement about
+    # our prompt, not about ChemDFM. The caveat appears for ANY method with untagged-but-valid
+    # output, not just M0, because whoever has it has the same confound.
+    caveats = {}
+    for m, a in accts.items():
+        ub = a.get("untagged_but_valid") or {}
+        if ub.get("n"):
+            caveats[m] = {
+                "n_untagged_but_valid": ub["n"],
+                "n_distinct_molecules": ub.get("n_distinct_molecules"),
+                "rate_of_scheduled": ub.get("rate_of_scheduled"),
+                "recovered_as_products": 0,
+                "statement": (
+                    f"{m}'s score reflects FORMAT COMPLIANCE as well as chemistry. It emitted "
+                    f"{ub['n']} valid molecule(s) ({ub.get('n_distinct_molecules')} distinct) "
+                    "carrying no contract tag, each scored as a failed attempt. That count is "
+                    "the quantity separating 'cannot do the chemistry' from 'did the chemistry "
+                    "in a format the contract does not accept'. For a FROZEN control never "
+                    "trained on the tag contract, a low score here is substantially a statement "
+                    "about the prompt rather than about the backbone."),
+            }
+    if caveats:
+        res["format_compliance_caveats"] = caveats
+
     for key in ("source_stamp_statement", "is_smoke", "real_inputs"):
         if key in gen:
             res[key] = gen[key]

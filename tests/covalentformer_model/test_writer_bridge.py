@@ -20,7 +20,9 @@ import pytest
 
 from covalentformer_model.inference import (Attempt, GenerationRun, METHODS, PromptRenderer,
                                            Query, RunConfig, SeedScriptedBackend,
-                                           ST_PLAN_MALFORMED, accounting, infer, run_method)
+                                           ST_PLAN_MALFORMED, ST_UNPARSEABLE_OUTPUT,
+                                           ST_UNTAGGED_VALID_SMILES, accounting, infer,
+                                           run_method)
 from covalentformer_model.writer_bridge import (AMBIGUOUS, BridgeError, LOSSY_MAPPINGS_V93,
                                                 NO_REFERENCE, PACKAGE_STATUS_FAILED_PLAN,
                                                 SINGLE_ANSWER,
@@ -805,3 +807,107 @@ def test_a_package_row_is_ok_only_when_the_attempt_actually_parsed(written, tmp_
                 "a molecule, and the slot accounting would then count it as returned")
         if r["native_status"] == "plan_malformed":
             assert r["status"] == PACKAGE_STATUS_FAILED_PLAN
+
+
+# ---------------------------------------------------------------------------------------------
+# Untagged-but-valid output: the M0 control must not be misread
+# ---------------------------------------------------------------------------------------------
+#
+# The training owner measured what frozen ChemDFM + zero-init LoRA emits at step 0: bare SMILES
+# with no tags, e.g. `CCOc1ccc(C(=O)Nc2ccccc2)cc1C<|im_end|>`. Good chemistry, wrong format.
+# Under the strict contract that is a failed attempt and stays one -- but pooled under
+# `unparseable_output` it reads as "the frozen backbone cannot do the task", which is false.
+
+#: The real measured output, verbatim, plus the cases it must stay distinct from.
+_M0_STEP0_POOL = [
+    "CCOc1ccc(C(=O)Nc2ccccc2)cc1C<|im_end|>",         # measured: valid molecule, no tags
+    "COc1cccc(NC(=O)c2ccc(F)cc2)c1",                   # bare valid SMILES, no marker
+    "rambling prose with no tags and no molecule",     # genuinely unparseable
+    "<product>CCN</product>",                          # correctly tagged
+]
+
+
+@pytest.fixture(scope="module")
+def _m0_run(tmp_path_factory):
+    out = tmp_path_factory.mktemp("m0shape")
+    cfg = RunConfig(run_id="m0-shape", methods=["M0-Y"], queries_path=QUERIES,
+                    out_dir=str(out / "infer"),
+                    backend={"kind": "seed_scripted", "by_task": {"M1": _M0_STEP0_POOL}},
+                    decoding="stand_in", budget=20, n_plans=1, n_products=20,
+                    root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+                    parse_policy={"_default": "strict_tags"}, k_values=[1, 10, 20],
+                    source="fixture")
+    return infer(cfg), out
+
+
+def test_untagged_valid_chemistry_is_counted_apart_from_malformed_text(_m0_run):
+    """The two failure modes support opposite conclusions and must never be pooled."""
+    res, _ = _m0_run
+    acct = json.load(open(res["accounting_path"]))["M0-Y"]
+    st = acct["by_native_status"]
+    assert st.get("untagged_valid_smiles", 0) > 0, "the measured M0 output was not recognised"
+    assert st.get("unparseable_output", 0) > 0, "genuinely malformed text must still be its own"
+    assert "untagged_valid_smiles" in st and "unparseable_output" in st, (
+        "pooling these two is the misreading this status exists to prevent")
+
+
+def test_an_untagged_attempt_still_fails_and_recovers_nothing(_m0_run):
+    """Counted, NOT accepted. The contract is not optional and no product is promoted."""
+    res, _ = _m0_run
+    acct = json.load(open(res["accounting_path"]))["M0-Y"]
+    assert acct["untagged_but_valid"]["recovered_as_products"] == 0
+    rows = [json.loads(l) for l in open(res["predictions_path"])]
+    for r in rows:
+        if r["status"] == "ok":
+            continue
+        assert not r.get("product_smiles_raw"), (
+            "a failed attempt must not carry a product: promoting untagged output would give "
+            "the frozen control credit the learned arms earn by following the format")
+    # And the raw bytes are retained so the count can be audited.
+    traces = [json.loads(l) for l in open(res["traces_path"])]
+    untagged = [t for t in traces if t.get("status") == "untagged_valid_smiles"]
+    assert untagged and all(t.get("raw_text") for t in untagged)
+    assert all(t.get("untagged_canonical") for t in untagged), (
+        "the canonical molecule must be retained, else the count cannot be checked")
+
+
+def test_the_contract_collapses_both_to_invalid_which_is_why_the_count_exists(_m0_run):
+    """The mapping is correct AND lossy; the loss is exactly what the separate line restores."""
+    res, _ = _m0_run
+    assert to_contract_status("untagged_valid_smiles") == "invalid"
+    assert to_contract_status(ST_UNPARSEABLE_OUTPUT) == "invalid"
+    assert "untagged_valid_smiles" in LOSSY_MAPPINGS_V93
+    acct = json.load(open(res["accounting_path"]))["M0-Y"]
+    st = acct["by_native_status"]
+    rows = [json.loads(l) for l in open(res["predictions_path"])]
+    n_invalid = sum(1 for r in rows if r["status"] == "invalid")
+    assert n_invalid == st.get("untagged_valid_smiles", 0) + st.get("unparseable_output", 0), (
+        "the contract pools them; the native line is the only place the split survives")
+
+
+def test_the_shipped_report_states_the_format_compliance_caveat(_m0_run, tmp_path):
+    """Item 3: a reader of the report must be told, without digging into accounting."""
+    res, out = _m0_run
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "s"),
+               k_values=[1, 10, 20])
+    cav = sc.get("format_compliance_caveats") or {}
+    assert "M0-Y" in cav, "the caveat is missing from the shipped report"
+    text = cav["M0-Y"]["statement"]
+    assert "FORMAT COMPLIANCE" in text and "frozen" in text.lower()
+    assert cav["M0-Y"]["recovered_as_products"] == 0
+    assert cav["M0-Y"]["n_untagged_but_valid"] > 0
+
+
+def test_no_method_gets_a_looser_parse_policy_than_the_learned_arms():
+    """M0 must not be handed leniency the trained arms do not get.
+
+    `tags_anywhere` tolerates prose around the tags. It would not even have helped the untagged
+    case -- a missing tag fails under both policies -- but an asymmetric rule favouring the
+    control is the kind the execution order warns about, so the shipped defaults are uniform.
+    """
+    from covalentformer_model.inference import load_covf_config
+    for name in ("example_run_config.json", "example_real_run_config.json"):
+        pol = json.load(open(os.path.join(FIXTURES, name))).get("parse_policy") or {}
+        assert set(pol) <= {"_default"}, (
+            f"{name} gives a per-method parse policy: {pol}. Only a uniform default may ship.")
+        assert pol.get("_default") == "strict_tags"

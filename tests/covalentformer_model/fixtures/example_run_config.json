@@ -47,8 +47,6 @@
   "oracle_plans_path": "oracle_plans.jsonl",
   "out_dir": "runs/example_fixture",
   "parse_policy": {
-    "M0-HSY": "tags_anywhere",
-    "M0-Y": "tags_anywhere",
     "_default": "strict_tags"
   },
   "pocket_mode": "none",
@@ -56,5 +54,6 @@
   "root_seed": 20261222,
   "run_id": "EXAMPLE-fixture-plumbing",
   "source": "fixture",
-  "tokenizer_id": "OpenDFM/ChemDFM-v2.0-14B"
+  "tokenizer_id": "OpenDFM/ChemDFM-v2.0-14B",
+  "_parse_policy_note": "strict_tags for EVERY method, M0 included. A looser rule for the frozen control would flatter it on the one axis the learned arms were trained on. M0's untagged-but-valid output is COUNTED (untagged_valid_smiles), not accepted."
 }
