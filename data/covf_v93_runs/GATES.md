@@ -568,3 +568,24 @@ control that a genuine clean run keeps a real rate and a real threshold.
 This is the third time today a number was correct as a value and wrong as a statement —
 after the rotation-bucket `0` and the direct arm's `plan_truncation_rate: 0.0`. All three
 were found by reading the artifact as a reader would, not by any test.
+
+### The rule, stated once instead of per axis
+
+Checking the correction above found a fourth instance in the same function: with no plans
+drawn, `plan_truncation_rate` still printed `0.0`. Each of these was fixed where it was
+found, which is why there were four of them.
+
+**One rule, applied to both axes: a rate whose denominator is zero is `None`, never
+`0.0`.** Plus `*_is_unmeasured` flags stating it outright, and the threshold shown only
+when at least one axis was rated.
+
+| Case | plan rate | product rate | threshold |
+|---|---|---|---|
+| neither axis rated | `None` | `None` | `None` |
+| genuine clean run | `0.0` | `0.0` | `0.01` |
+
+Spelling the rule per-axis is what produced four separate instances of one defect in a
+single day — the rotation-bucket `0`, the direct arm's plan rate, the unexaminable product
+rate, and the undrawn-plans rate. The general form is worth keeping: **a value computed
+from nothing is not a measurement of zero, and the only durable fix is one rule rather
+than four patches.**

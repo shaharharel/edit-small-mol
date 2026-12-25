@@ -976,6 +976,15 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     # But UNKNOWN is not a failure: abort stays False, or this becomes a gate nothing
     # can pass. The verdict carries the problem, not the abort flag.
     assert dead['abort'] is False
+    # ONE rule for both axes: a rate whose denominator is zero is None. Asserted on the
+    # plan axis too, because spelling it per-axis is what produced three separate
+    # instances of the same defect today.
+    nothing_rated = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 0, 0, n_queries=400,
+                                        n_scheduled=50)
+    assert nothing_rated['plan_truncation_rate'] is None
+    assert nothing_rated['product_truncation_rate'] is None
+    assert nothing_rated['tail_rate_threshold'] is None
+    assert nothing_rated['verdict'] == 'NOT_EXAMINABLE'
     clean = _truncation_verdict(0, 0, 0, 0, N_PRODUCTS, 16, 160, n_queries=400,
                                 n_scheduled=200)
     assert clean['verdict'] == 'OK' and clean['not_examinable'] is False
@@ -984,6 +993,8 @@ def test_the_two_truncation_counters_agree_on_the_same_run():
     assert clean['product_truncation_rate'] == 0.0
     assert clean['tail_rate_threshold'] == 0.01
     assert clean['product_truncation_rate_is_unmeasured'] is False
+    assert clean['plan_truncation_rate'] == 0.0
+    assert clean['plan_truncation_rate_is_unmeasured'] is False
     dead_run = inf.GenerationRun(
         method_id='M3', checkpoint='stub', condition_id='x', root_seed=1, budget=6,
         shape=(N_PLANS, N_PRODUCTS), plans=list(plans),

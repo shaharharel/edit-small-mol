@@ -764,8 +764,13 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
         'plans_note': ('this method has no planning stage, so the plan counts below are '
                        'NOT a measurement of zero' if plans_state == 'not_applicable'
                        else 'plans were drawn and counted'),
-        'plan_truncation_rate': (None if plans_state == 'not_applicable'
+        # ONE rule, applied to both axes: a rate whose denominator is zero is None, never
+        # 0.0. Three separate instances of this today came from spelling it per-axis.
+        'plan_truncation_rate': (None if (plans_state == 'not_applicable'
+                                          or not n_plans_total)
                                  else round(plan_rate, 5)),
+        'plan_truncation_rate_is_unmeasured': (plans_state == 'not_applicable'
+                                               or not n_plans_total),
         'slots_spent_by_truncated_plans': int(n_plan_trunc_bad) * int(products_per_plan),
         'products_truncated': int(n_prod_trunc),
         'products_truncated_and_unparseable': int(n_prod_trunc_bad),
