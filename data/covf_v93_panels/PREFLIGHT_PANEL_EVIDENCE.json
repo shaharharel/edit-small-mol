@@ -51,7 +51,7 @@
     "chain_closes": true,
     "denominators_note": "every \"removed\" is reported against the denominator it was removed FROM, not against the original, so the steps compose; the chain is asserted, not assumed",
     "evidence_class": "fixture",
-    "final_rows": 3911,
+    "final_rows": 3889,
     "steps": [
       {
         "basis": "the panel as built; every later step is measured against this",
@@ -83,6 +83,15 @@
         "remaining": 3911,
         "removed": 0,
         "step": "parent_disconnected"
+      },
+      {
+        "basis": "user ruling 2026-12-25: peptides are out of scope for a small-molecule panel. Applied as a detectable rule, not as 19 row ids, so the next peptide entering the panel is caught too",
+        "criterion": "product has >= 10 backbone amide bonds (SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3])",
+        "denominator": 3911,
+        "disposition": "QUARANTINED -- preserved with provenance, never deleted",
+        "remaining": 3889,
+        "removed": 22,
+        "step": "out_of_scope_peptide"
       }
     ],
     "upstream_population_exclusions": {
@@ -189,10 +198,10 @@
       "doc_91182",
       "doc_92481"
     ],
-    "panel_rows_available": 3911,
+    "panel_rows_available": 3889,
     "reproduction": "the fit/monitor split was re-derived here by running the order's prepare_e1.py against this panel; rows, papers and episodes matched on both sides and the 24 monitor paper ids were identical",
     "status": "supplied_and_reconciled",
-    "supplied_fit_rows": 3671,
+    "supplied_fit_rows": 3649,
     "supplied_monitor_rows": 240,
     "what_was_not_verified": "nothing further -- the split was reproduced independently with the order's own prepare_e1.py and the monitor paper list matched",
     "what_was_verified": "ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module"
@@ -271,19 +280,24 @@
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
       },
       "PREFLIGHT_PANEL_EVIDENCE.json": {
-        "bytes": 23622,
+        "bytes": 44085,
         "lines": null,
-        "sha256": "ee887ba189890401c3e28b8065bc7db2f6103e288cb11de366fddab82f6aab43"
+        "sha256": "dce53a6f30e9e0e5fac92fb5d2abb6403be042a46ef89b82b60ab39c79128bd8"
       },
       "PREFLIGHT_PANEL_EVIDENCE.md": {
-        "bytes": 3857,
+        "bytes": 3939,
         "lines": null,
-        "sha256": "785ab8cc96992aa418f05db890d356a3211405b7aa8b909cb13639de7041be4c"
+        "sha256": "d8dabd18da52759d2e4fc45a3f5bad4d3dcba0997f9ff8ad55feb7c8289978f5"
       },
       "QUARANTINE.json": {
         "bytes": 14371,
         "lines": null,
         "sha256": "0c41db8bd8b4b5b776a4f8b47a3b26e4109460043d5842b487e9b5f796aaaa8f"
+      },
+      "QUARANTINE_PEPTIDES.json": {
+        "bytes": 44094,
+        "lines": null,
+        "sha256": "3b28ac7505fe596b2fb906febc75102c85faf796562874004d2ac3ab53827b43"
       },
       "README.md": {
         "bytes": 5115,
@@ -355,6 +369,11 @@
         "lines": 4026,
         "sha256": "00b506fc76c17a75cd9cc5f265661effb48e298e8dcf4617a91fdd202f21e6af"
       },
+      "matched_core_train_v2.jsonl": {
+        "bytes": 3253518,
+        "lines": 3889,
+        "sha256": "b71b10eeab984efdf052e3ca84b0e207d5ba1e14c22a69657eab9ed82ecbf369"
+      },
       "overfit_v1.jsonl": {
         "bytes": 7709,
         "lines": 12,
@@ -364,13 +383,233 @@
     "hash_convention": "sha256 of the file bytes as shipped",
     "note": "DEV_QUERY_INPUTS.json additionally carries a source_sha256 over the PARSED object (json.dumps(..., sort_keys=True)), which is a different convention from these file hashes and is verified by panels.verify_source_stamp, not by recomputing it"
   },
-  "population_after_exclusions": {
-    "distinct_products": 3729,
-    "episodes": 495,
+  "peptide_scope_limit": {
+    "caught_that_were_NOT_over_budget": [
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "e2c2d1efc096ea11",
+        "paper_id": "doc_125277",
+        "product_chars": 243,
+        "was_over_token_budget": false
+      },
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "c855390164ca5893",
+        "paper_id": "doc_125277",
+        "product_chars": 245,
+        "was_over_token_budget": false
+      },
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "9258a7102ca361b0",
+        "paper_id": "doc_125277",
+        "product_chars": 246,
+        "was_over_token_budget": false
+      }
+    ],
+    "caught_that_were_over_budget": 19,
+    "coincidence_check": "the catch does NOT equal the set that failed the token budget: 3 extra rows are excluded by the rule alone. A criterion whose catch exactly matched that set would be a list wearing a rule's clothes -- which is why threshold 12, catching exactly those 19, was rejected: it SPLIT doc_125277, leaving 3 of its 9 peptide rows in the panel",
+    "complete_per_paper": true,
+    "criterion": "product has >= 10 backbone amide bonds (SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3])",
+    "disposition": "QUARANTINED, not deleted -- rows keep their provenance",
     "evidence_class": "fixture",
-    "papers": 436,
-    "plans": 495,
-    "rows": 3911
+    "papers": [
+      "doc_104678",
+      "doc_104959",
+      "doc_125277"
+    ],
+    "per_paper_completeness": {
+      "doc_104678": {
+        "rows_caught": 5,
+        "rows_in_panel": 5
+      },
+      "doc_104959": {
+        "rows_caught": 8,
+        "rows_in_panel": 8
+      },
+      "doc_125277": {
+        "rows_caught": 9,
+        "rows_in_panel": 9
+      }
+    },
+    "records": [
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "8e9cf4354605c409",
+        "paper_id": "doc_104959",
+        "product_chars": 697,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "b98ae7f1b7d14330",
+        "paper_id": "doc_104959",
+        "product_chars": 697,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "28ff590cee9ac6d7",
+        "paper_id": "doc_104959",
+        "product_chars": 697,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "8834dc33505952e8",
+        "paper_id": "doc_104959",
+        "product_chars": 698,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "fddbee8a52bbf3ab",
+        "paper_id": "doc_104959",
+        "product_chars": 698,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "3e0c13b6244ea2be",
+        "paper_id": "doc_104959",
+        "product_chars": 697,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "1b9c2d2040a26654",
+        "paper_id": "doc_104959",
+        "product_chars": 696,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 33,
+        "pair_uid": "9321e8fb13236cd1",
+        "paper_id": "doc_104959",
+        "product_chars": 697,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 31,
+        "pair_uid": "1dba475c14c260df",
+        "paper_id": "doc_104678",
+        "product_chars": 692,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 31,
+        "pair_uid": "26544d3e575edbc8",
+        "paper_id": "doc_104678",
+        "product_chars": 705,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 30,
+        "pair_uid": "7e3125e77eec8f6e",
+        "paper_id": "doc_104678",
+        "product_chars": 609,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 30,
+        "pair_uid": "c5275eccb55767a8",
+        "paper_id": "doc_104678",
+        "product_chars": 639,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 30,
+        "pair_uid": "725cbbb3addc54be",
+        "paper_id": "doc_104678",
+        "product_chars": 622,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "7e6570f66a8c8ff7",
+        "paper_id": "doc_125277",
+        "product_chars": 330,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "9948192030f29e1d",
+        "paper_id": "doc_125277",
+        "product_chars": 332,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "06a708679a174155",
+        "paper_id": "doc_125277",
+        "product_chars": 333,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "e0a14422dd208763",
+        "paper_id": "doc_125277",
+        "product_chars": 335,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "aaec539a3180a61a",
+        "paper_id": "doc_125277",
+        "product_chars": 336,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 15,
+        "pair_uid": "46ff2e610c16a242",
+        "paper_id": "doc_125277",
+        "product_chars": 333,
+        "was_over_token_budget": true
+      },
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "e2c2d1efc096ea11",
+        "paper_id": "doc_125277",
+        "product_chars": 243,
+        "was_over_token_budget": false
+      },
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "c855390164ca5893",
+        "paper_id": "doc_125277",
+        "product_chars": 245,
+        "was_over_token_budget": false
+      },
+      {
+        "backbone_amide_bonds": 11,
+        "pair_uid": "9258a7102ca361b0",
+        "paper_id": "doc_125277",
+        "product_chars": 246,
+        "was_over_token_budget": false
+      }
+    ],
+    "rows_caught": 22,
+    "scope_not_taken": {
+      "note": "peptides in this panel run continuously from tetrapeptides (3 backbone bonds) to 33-mers; there is NO chemical cliff, so any threshold is a scope choice rather than a measurement. The one applied is the narrowest that is coherent over the papers actually ruled on",
+      "threshold_3_or_more_backbone_bonds": {
+        "papers": 23,
+        "rows": 183
+      },
+      "threshold_5_or_more_backbone_bonds": {
+        "papers": 15,
+        "rows": 87
+      }
+    },
+    "threshold": 10,
+    "unparseable_products_not_judged": []
+  },
+  "population_after_exclusions": {
+    "distinct_products": 3707,
+    "episodes": 492,
+    "evidence_class": "fixture",
+    "papers": 433,
+    "plans": 492,
+    "rows": 3889
   },
   "stable_ids": {
     "cardinality": {
@@ -406,6 +645,45 @@
     "n_rows": 3911,
     "note": "cardinality is published because a relation assumed 1:1 that is not is how two correct counts come to describe different populations",
     "pair_uids_with_multiple_rows": 0
+  },
+  "superseded_numbers": {
+    "e1_fit_after": {
+      "distinct_targets": 3628,
+      "episodes": 466,
+      "hypotheses": 464,
+      "papers": 409,
+      "plans": 466,
+      "queries": 851,
+      "rows": 3649,
+      "three_visit_max": 1553
+    },
+    "e1_fit_before": {
+      "distinct_targets": 3650,
+      "episodes": 469,
+      "hypotheses": 467,
+      "papers": 412,
+      "plans": 469,
+      "queries": 855,
+      "rows": 3671,
+      "three_visit_max": 1565
+    },
+    "e1_monitor_unchanged": {
+      "distinct_targets": 240,
+      "episodes": 26,
+      "papers": 24,
+      "queries": 39,
+      "rows": 240
+    },
+    "m1_tuple_coverage_after": "1551/3628 = 42.75%",
+    "m1_tuple_coverage_before": "1563/3650 = 42.82%",
+    "monitor_paper_ids_unchanged": true,
+    "note": "the monitor is UNCHANGED -- all three peptide papers were in fit, so no monitor paper lost rows and none dropped out",
+    "population_before_scope_limit": {
+      "episodes": 495,
+      "papers": 436,
+      "rows": 3911
+    },
+    "why": "the peptide scope ruling changed every downstream count. The previous figures are kept rather than deleted, with the reason they moved"
   },
   "title": "SARsmith preflight -- panel evidence (REPORTING.md bullet 2)",
   "token_lengths": {

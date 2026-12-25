@@ -40,15 +40,16 @@ re-rendering are contract decisions, and the records are preserved as they are.
 | matched_core_train_v1 | 4026 | 0 | 4026 |
 | product_disconnected | 4026 | 115 | 3911 |
 | parent_disconnected | 3911 | 0 | 3911 |
+| out_of_scope_peptide | 3911 | 22 | 3889 |
 
-Final: **3911 rows**, 436 papers, 495 episodes, 495 plans, 3729 distinct products.
+Final: **3889 rows**, 433 papers, 492 episodes, 492 plans, 3707 distinct products.
 
 Parent-disconnected rows are **flagged and kept**, not removed: `accept_generated`
 is a generation-side rule and the parent is an input the model is handed.
 
 ## Monitor split — supplied, not measured
 
-Status: `supplied_and_reconciled`. Supplied fit 3671 + monitor 240 = 3911, which matches this panel.
+Status: `supplied_and_reconciled`. Supplied fit 3649 + monitor 240 = 3889, which matches this panel.
 
 **Verified:** ONLY that the supplied counts sum to the panel this module built. The SELECTION of monitor papers was not reproduced here and is not evidence from this module
 

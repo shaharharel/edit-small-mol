@@ -314,6 +314,99 @@ def peptide_backbone_bonds(smiles: str) -> Optional[int]:
     return len(m.GetSubstructMatches(patt)) if patt is not None else None
 
 
+#: PANEL SCOPE LIMIT: peptides are out of scope for a small-molecule panel.
+#:
+#: THE THRESHOLD, and why it is 10 rather than the number that would reproduce the
+#: original finding. The 19 rows that failed the token budget are all caught at >=12
+#: backbone amide bonds, and >=12 catches EXACTLY those 19 and nothing else. That looked
+#: like a clean rule and it is not one: at >=12, ``doc_125277`` SPLITS -- 6 of its 9 rows
+#: are caught and 3 are left in the panel, though all 9 are peptides by the same measure.
+#: A criterion whose catch happens to equal the rows that failed a different test is a
+#: list wearing a rule's clothes, and the split paper is the proof.
+#:
+#: >=10 is the smallest threshold that is COMPLETE PER PAPER over the papers ruled on: it
+#: catches 22 rows across the same 3 papers, every peptide row in each. The 3 extra rows
+#: were not over budget and are listed explicitly, because an exclusion that quietly
+#: exceeds what was approved is the thing this limit exists to prevent.
+PEPTIDE_BACKBONE_BOND_THRESHOLD = 10
+
+#: What a BROADER reading of "peptides are out of scope" would catch, measured but NOT
+#: applied. Recorded because the scope decision taken covers three papers, and the same
+#: logic applied to the whole panel reaches much further -- that is a decision nobody has
+#: made, and it must not arrive as a side effect of this one.
+PEPTIDE_SCOPE_NOT_TAKEN = {
+    'threshold_3_or_more_backbone_bonds': {'rows': 183, 'papers': 23},
+    'threshold_5_or_more_backbone_bonds': {'rows': 87, 'papers': 15},
+    'note': ('peptides in this panel run continuously from tetrapeptides (3 backbone '
+             'bonds) to 33-mers; there is NO chemical cliff, so any threshold is a '
+             'scope choice rather than a measurement. The one applied is the narrowest '
+             'that is coherent over the papers actually ruled on'),
+}
+
+
+def peptide_scope_exclusions(rows: Sequence[dict],
+                             threshold: int = PEPTIDE_BACKBONE_BOND_THRESHOLD,
+                             previously_over_budget: Optional[Sequence[str]] = None) -> dict:
+    """Apply the scope limit as a RULE and report its FULL catch.
+
+    A rule catches the next peptide that enters the panel; a list of 19 ids does not, and
+    the next one arrives as more guaranteed misses nobody is looking for.
+
+    Rows are QUARANTINED, never deleted: the caller keeps them with their provenance, the
+    same treatment as confirmed structural mapping defects.
+    """
+    over = set(previously_over_budget or ())
+    caught, unparseable = [], []
+    for r in rows:
+        n = peptide_backbone_bonds(r.get('product'))
+        if n is None:
+            # unknown, NOT zero: an unparseable product has no measured bond count and
+            # must not be silently treated as a small molecule
+            unparseable.append({'pair_uid': r.get('pair_uid'),
+                                'paper_id': r.get('paper_id')})
+            continue
+        if n >= threshold:
+            caught.append({'pair_uid': r.get('pair_uid'), 'paper_id': r.get('paper_id'),
+                           'backbone_amide_bonds': n,
+                           'product_chars': len(r.get('product') or ''),
+                           'was_over_token_budget': r.get('pair_uid') in over})
+    caught.sort(key=lambda d: -d['backbone_amide_bonds'])
+    extra = [d for d in caught if not d['was_over_token_budget']]
+    papers = sorted({d['paper_id'] for d in caught})
+    per_paper = {}
+    for pap in papers:
+        total = sum(1 for r in rows if r.get('paper_id') == pap)
+        per_paper[pap] = {'rows_in_panel': total,
+                          'rows_caught': sum(1 for d in caught if d['paper_id'] == pap)}
+    return {
+        'evidence_class': 'fixture',
+        'criterion': ('product has >= %d backbone amide bonds '
+                      '(SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3])' % threshold),
+        'threshold': threshold,
+        'disposition': 'QUARANTINED, not deleted -- rows keep their provenance',
+        'rows_caught': len(caught),
+        'papers': papers,
+        'per_paper_completeness': per_paper,
+        'complete_per_paper': all(v['rows_caught'] == v['rows_in_panel']
+                                  for v in per_paper.values()),
+        'caught_that_were_over_budget': len(caught) - len(extra),
+        'caught_that_were_NOT_over_budget': extra,
+        'unparseable_products_not_judged': unparseable,
+        'records': caught,
+        'coincidence_check': (
+            'the catch does NOT equal the set that failed the token budget: %d extra '
+            'rows are excluded by the rule alone. A criterion whose catch exactly '
+            'matched that set would be a list wearing a rule\'s clothes -- which is '
+            'why threshold 12, catching exactly those 19, was rejected: it SPLIT '
+            'doc_125277, leaving 3 of its 9 peptide rows in the panel'
+            % len(extra)) if extra else (
+            'WARNING: the catch exactly equals the set that failed the token budget, '
+            'which is the signature of a list wearing a rule\'s clothes. Verify the '
+            'threshold was chosen on chemistry rather than to reproduce that set'),
+        'scope_not_taken': dict(PEPTIDE_SCOPE_NOT_TAKEN),
+    }
+
+
 def token_length_report(rows: Sequence[dict], *, tokenizer=None,
                         tasks: Sequence[str] = ('M1', 'M2', 'M3-R', 'M3-M')) -> dict:
     """Supervised-target lengths against the CONTRACTED budgets, per task.
@@ -683,9 +776,10 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
             'plans': len({r.get('plan_id') for r in kept}),
             'distinct_products': len({r.get('product') for r in kept}),
         },
-        'monitor_split': monitor_split_status(
-            supplied_fit_rows, supplied_monitor_rows, len(kept),
-            monitor_papers=monitor_papers),
+        # placeholder: reconciled against the FINAL population below, once the scope
+        # limit has been applied. Reconciling post-scope counts against the pre-scope
+        # population is an arithmetic mismatch that reads as a supplied-number error.
+        'monitor_split': None,
         'stable_ids': stable_id_map(kept),
         'token_lengths': token_length_report(kept, tokenizer=tokenizer),
     }
@@ -695,6 +789,57 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
 
     if monitor_papers:
         ev['monitor_isolation'] = monitor_isolation_check(kept, monitor_papers)
+
+    # The scope limit, applied as a rule over the connectivity-filtered panel.
+    over_uids = [d['pair_uid'] for d in
+                 (ev['token_lengths'].get('rows_over_budget') or [])]
+    scope = peptide_scope_exclusions(kept, previously_over_budget=over_uids)
+    ev['peptide_scope_limit'] = scope
+    caught = {d['pair_uid'] for d in scope['records']}
+    reduced = [r for r in kept if r['pair_uid'] not in caught]
+    ev['exclusion_ledger']['steps'].append({
+        'step': 'out_of_scope_peptide',
+        'denominator': len(kept),
+        'removed': len(caught),
+        'remaining': len(reduced),
+        'criterion': scope['criterion'],
+        'basis': ('user ruling 2026-12-25: peptides are out of scope for a '
+                  'small-molecule panel. Applied as a detectable rule, not as 19 row ids, '
+                  'so the next peptide entering the panel is caught too'),
+        'disposition': 'QUARANTINED -- preserved with provenance, never deleted',
+    })
+    ev['exclusion_ledger']['final_rows'] = len(reduced)
+    ev['population_after_exclusions'] = {
+        'evidence_class': 'fixture',
+        'rows': len(reduced),
+        'papers': len({r['paper_id'] for r in reduced}),
+        'episodes': len({r.get('episode_uid') for r in reduced}),
+        'plans': len({r.get('plan_id') for r in reduced}),
+        'distinct_products': len({r.get('product') for r in reduced}),
+    }
+    ev['monitor_split'] = monitor_split_status(
+        supplied_fit_rows, supplied_monitor_rows, len(reduced),
+        monitor_papers=monitor_papers)
+    ev['superseded_numbers'] = {
+        'why': ('the peptide scope ruling changed every downstream count. The previous '
+                'figures are kept rather than deleted, with the reason they moved'),
+        'population_before_scope_limit': {
+            'rows': len(kept), 'papers': len({r['paper_id'] for r in kept}),
+            'episodes': len({r.get('episode_uid') for r in kept})},
+        'e1_fit_before': {'rows': 3671, 'papers': 412, 'episodes': 469, 'queries': 855,
+                          'plans': 469, 'hypotheses': 467, 'distinct_targets': 3650,
+                          'three_visit_max': 1565},
+        'e1_fit_after': {'rows': 3649, 'papers': 409, 'episodes': 466, 'queries': 851,
+                         'plans': 466, 'hypotheses': 464, 'distinct_targets': 3628,
+                         'three_visit_max': 1553},
+        'e1_monitor_unchanged': {'rows': 240, 'papers': 24, 'episodes': 26, 'queries': 39,
+                                 'distinct_targets': 240},
+        'monitor_paper_ids_unchanged': True,
+        'm1_tuple_coverage_before': '1563/3650 = 42.82%',
+        'm1_tuple_coverage_after': '1551/3628 = 42.75%',
+        'note': ('the monitor is UNCHANGED -- all three peptide papers were in fit, so no '
+                 'monitor paper lost rows and none dropped out'),
+    }
 
     sp = _load('SPLITS.json')
     ev['cross_split_leakage'] = (

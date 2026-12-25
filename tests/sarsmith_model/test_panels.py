@@ -1462,8 +1462,15 @@ def test_the_monitor_split_is_labelled_supplied_not_measured():
     m = ev['monitor_split']
     assert m['status'].startswith('supplied')
     assert m['arithmetic_closes'] is True
-    assert 'not reproduced here' in m['what_was_verified']
-    assert m['what_was_not_verified']
+    if m.get('monitor_papers_reproduced'):
+        # the split has since been RE-DERIVED here by running the order's own
+        # prepare_e1.py against this panel, so the honest label changed with the facts
+        assert len(m['monitor_papers_reproduced']) == 24
+        assert 'prepare_e1' in m['reproduction']
+        assert m['what_was_not_verified'].startswith('nothing further')
+    else:
+        assert 'not reproduced here' in m['what_was_verified']
+        assert 'which papers are in the monitor' in m['what_was_not_verified']
 
 
 def test_leakage_axes_carry_denominators_and_prose_is_not_an_axis():
@@ -1603,3 +1610,61 @@ def test_monitor_isolation_is_measured_and_not_vacuous():
     assert i['molecules_owned_by_more_than_one_paper'] > 0, (
         'the ban had nothing to exclude, so the PASS is vacuous')
     assert i['monitor_molecules'] > 0
+
+
+def test_the_peptide_scope_limit_is_a_rule_not_a_list_of_ids():
+    """A rule catches the next peptide; 19 row ids do not.
+
+    The decisive check is completeness PER PAPER. A threshold of 12 backbone bonds
+    catches exactly the 19 rows that failed the token budget -- and SPLITS doc_125277,
+    leaving 3 of its 9 peptide rows in the panel. A criterion whose catch equals the set
+    that failed a different test is a list wearing a rule's clothes.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    sc = ev['peptide_scope_limit']
+    assert sc['complete_per_paper'], sc['per_paper_completeness']
+    for pap, d in sc['per_paper_completeness'].items():
+        assert d['rows_caught'] == d['rows_in_panel'], pap
+    # the rule must exceed the over-budget set, or it is that set renamed
+    assert sc['caught_that_were_NOT_over_budget'], sc['coincidence_check']
+    assert sc['rows_caught'] > sc['caught_that_were_over_budget']
+    assert sc['disposition'].startswith('QUARANTINED')
+    assert sc['scope_not_taken']['threshold_3_or_more_backbone_bonds']['rows'] > \
+        sc['rows_caught'], 'the broader reading must be recorded as not taken'
+
+
+def test_quarantined_peptides_are_preserved_not_deleted():
+    """Do not modify original submissions -- same treatment as structural defects."""
+    q = _artifact('QUARANTINE_PEPTIDES.json')
+    assert q['reason'] == 'out_of_scope_peptide'
+    assert 'preserved verbatim' in q['disposition']
+    assert len(q['records']) == q['rows_caught'] == 22
+    v1 = {json.loads(l)['pair_uid']: json.loads(l)
+          for l in open(os.path.join(PANEL_DIR, 'matched_core_train_v1.jsonl'))}
+    for r in q['records']:
+        orig = v1[r['pair_uid']]
+        assert orig == r, 'a quarantined row was modified'
+
+
+def test_the_reduced_panel_excludes_exactly_the_quarantined_rows():
+    p2 = os.path.join(PANEL_DIR, 'matched_core_train_v2.jsonl')
+    if not os.path.exists(p2):
+        pytest.skip('v2 panel not built')
+    q = _artifact('QUARANTINE_PEPTIDES.json')
+    caught = {r['pair_uid'] for r in q['records']}
+    v2 = [json.loads(l) for l in open(p2)]
+    assert not ({r['pair_uid'] for r in v2} & caught)
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    assert len(v2) == ev['population_after_exclusions']['rows'] == 3889
+
+
+def test_superseded_numbers_are_kept_with_the_reason_they_moved():
+    """Never delete a corrected number."""
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    sn = ev['superseded_numbers']
+    assert sn['e1_fit_before']['rows'] == 3671
+    assert sn['e1_fit_after']['rows'] == 3649
+    assert sn['e1_monitor_unchanged']['rows'] == 240
+    assert sn['monitor_paper_ids_unchanged'] is True
+    assert '42.8' in sn['m1_tuple_coverage_before']
+    assert sn['why'] and sn['note']
