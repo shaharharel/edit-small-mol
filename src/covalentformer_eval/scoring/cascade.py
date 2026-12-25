@@ -268,6 +268,18 @@ def _principal_fragment(mol: Chem.Mol):
     Returns ``(fragment, basis)``. ``basis`` is reported rather than hidden, because when two or
     more substantive fragments are present the choice IS arbitrary and a reader must see that
     rather than receive a confident answer.
+
+    MEASURED SCOPE, so nobody reads more into this than it earned: across all 287 multi-fragment
+    records in the matched-core panels, identity and size pick the SAME fragment in every case --
+    the fix changes zero real records today, and 4 still fall through to size (racemates, which
+    size also gets right). The corpus has no instance where a counterion outweighs its drug; the
+    data owner measured 0 of 148 on their side independently. So this is a LATENT defect fixed,
+    not live breakage repaired. The trap was armed and real, and the instance count is zero.
+
+    The C1 parent-fragment fix above is the opposite case and should not be conflated with it: 6
+    misclassified attempts measured on the shipped DrugAssist baseline, with a 26% self-echo rate
+    on the dihydrochloride query. One of these two fixes corrected reported numbers; this one did
+    not.
     """
     frags = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
     if not frags:

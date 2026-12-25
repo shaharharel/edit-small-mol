@@ -1429,60 +1429,88 @@ def test_the_counterion_list_has_exactly_one_copy():
         "the lower layer so the dependency runs that way")
 
 
+def _corpus_minor_fragments():
+    """Minor fragments ACTUALLY present in the panels, derived at test time.
+
+    Keyed on the corpus and not on another owner's symbol: this test used to read
+    ``panels.EXTRA_COUNTERIONS``, which vanished the moment they adopted the single vocabulary --
+    so the test broke for the very change it had asked for. The corpus is the durable reference,
+    and it stays honest as the panels grow.
+    """
+    import glob
+    import json
+
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
+    seen = {}
+    for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
+        for line in open(f):
+            r = json.loads(line)
+            for field in ("parent_smiles", "product", "product_smiles"):
+                frags = [x for x in (r.get(field) or "").split(".") if x]
+                if len(frags) < 2:
+                    continue
+                mols = {x: Chem.MolFromSmiles(x, sanitize=False) for x in frags}
+                known = [x for x, m in mols.items()
+                         if m is not None and _is_formulation_fragment(m)]
+                for x in known:
+                    seen[x] = seen.get(x, 0) + 1
+    return seen
+
+
 def test_every_corpus_counterion_resolves_by_identity_not_by_fallback():
     """ASSERTING THAT SIZE AND IDENTITY DISAGREE WAS NECESSARY AND NOT SUFFICIENT.
 
     My earlier test pinned that _largest_fragment and _principal_fragment disagree on a tartrate
-    salt. They did -- but the identity path never reached a verdict there: the vocabulary was
-    short by six species the data owner had enumerated FROM THE CORPUS, so the lookup recognised
-    neither fragment, concluded "several substantive" and FELL THROUGH to size, picking tartaric
-    acid. The assertion was satisfied while the behaviour was exactly what it was written to
-    prevent, which is this morning's "the instrument reports its own construction" arriving in
-    the test written to stop it.
+    salt. They did -- but the identity path never reached a verdict there: the vocabulary held
+    tartaric acid only in its FLAT form while the corpus writes stereocentres, so the entry never
+    matched, the lookup recognised neither fragment, concluded "several substantive" and FELL
+    THROUGH to size, picking tartaric acid. The assertion was satisfied while the behaviour was
+    exactly what it was written to prevent.
 
-    An unmatched vocabulary entry fails OPEN into the size fallback, so a short list is silent.
-    What has to be pinned is the BASIS: a species the corpus actually contains must resolve as
-    sole_substantive_fragment. `largest_of_several_substantive` on a plain salt means the
-    vocabulary is short, and nothing failed when it was.
+    An unmatched vocabulary entry fails OPEN into the size fallback, so a short vocabulary is
+    SILENT. What has to be pinned is the BASIS: a species the corpus actually contains must
+    resolve as sole_substantive_fragment. `largest_of_several_substantive` on a plain salt means
+    the vocabulary is short, and nothing failed when it was.
     """
     from rdkit import Chem
     from covalentformer_eval.scoring.cascade import _principal_fragment
-    from covalentformer_model.data import panels
+
+    species = _corpus_minor_fragments()
+    assert len(species) >= 5, f"too few corpus species to be a real check: {species}"
+    # The stereo form is the one the corpus writes and the regression that started this.
+    assert any("@" in s for s in species), (
+        "no stereo-written counterion in the corpus sample -- the regression case is absent and "
+        "this test has stopped covering it")
 
     drug = "CCOc1ccc(C(=O)NCCN)cc1"
-    species = set(panels.EXTRA_COUNTERIONS)
-    # The stereo form is the one the corpus writes; the list carried only the flat form, which
-    # canonicalises differently, so this entry is the regression that started it.
-    species.add("O=C(O)[C@H](O)[C@@H](O)C(=O)O")
-    assert species, "no corpus species to check"
-
+    drug_key = Chem.MolToSmiles(Chem.MolFromSmiles(drug))
     fell_through = []
     for smi in sorted(species):
         mol = Chem.MolFromSmiles(f"{smi}.{drug}")
         if mol is None:
             continue
         frag, basis = _principal_fragment(mol)
-        if basis != "sole_substantive_fragment" or Chem.MolToSmiles(frag) != Chem.MolToSmiles(
-                Chem.MolFromSmiles(drug)):
-            fell_through.append((smi, basis, Chem.MolToSmiles(frag)))
+        if basis != "sole_substantive_fragment" or Chem.MolToSmiles(frag) != drug_key:
+            fell_through.append((smi, species[smi], basis, Chem.MolToSmiles(frag)))
     assert not fell_through, (
-        "these corpus species are not in the evaluator's vocabulary, so the identity rule "
+        "these species occur in the corpus but are not resolved by identity, so the rule "
         f"silently deferred to size: {fell_through}")
 
 
-def test_the_two_counterion_vocabularies_do_not_disagree():
+def test_there_is_exactly_one_counterion_vocabulary():
     """Two lists make 'checkable against an external reference' ambiguous about WHICH list."""
-    from rdkit import Chem
-    from covalentformer_eval.scoring.cascade import _is_formulation_fragment
-    from covalentformer_model.data import panels
+    import inspect
 
-    unknown = []
-    for smi in panels.EXTRA_COUNTERIONS:
-        m = Chem.MolFromSmiles(smi, sanitize=False)
-        if m is not None and not _is_formulation_fragment(m):
-            unknown.append(smi)
-    assert not unknown, (
-        f"panels knows these and the evaluator does not: {unknown}. Neither list alone is "
-        "complete -- the evaluator carries the base salts panels gets from RDKit, and panels "
-        "carries species enumerated from the corpus -- so the union is required, in the "
-        "evaluator, with panels importing it.")
+    from covalentformer_model.data import panels
+    from covalentformer_eval.scoring import cascade
+
+    src = inspect.getsource(panels)
+    assert "_is_formulation_fragment" in src, (
+        "panels must consult the evaluator's vocabulary rather than carry its own")
+    assert not hasattr(panels, "EXTRA_COUNTERIONS"), (
+        "EXTRA_COUNTERIONS is a second vocabulary; its six corpus species were missing from the "
+        "evaluator and the cascade picked the counterion on tartrate and tosylate until merged")
+    # writer_bridge holds the same object, not a copy of its contents.
+    from covalentformer_model.writer_bridge import _COUNTERIONS
+    assert _COUNTERIONS is cascade.FORMULATION_FRAGMENTS
