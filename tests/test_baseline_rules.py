@@ -409,3 +409,100 @@ def test_accounting_uses_the_parent_key_it_is_given_not_a_truncated_smiles():
     assert split.uncovered_parents == 2
     assert split.uncovered_attempts == merged.uncovered_attempts == 4, \
         "the ATTEMPT count is unaffected by the parent key; only the parent count moves"
+
+
+# =============================================================================================
+# The multi-component (salt) application defect, fixed 2026-12-25.
+#
+# RunReactants returns only the component it matched, so a salted parent lost its counterion and
+# the conservation gate -- which subtracted the fragment from the WHOLE parent -- rejected a
+# correct edit as `atoms_not_conserved`. 198 of 420 residual attempts on the shipped rule
+# streams, concentrated in 2 of 48 parents that each scored 0/50 on BOTH rule methods.
+# =============================================================================================
+
+def test_a_salted_parent_keeps_its_counterion_instead_of_being_rejected():
+    from covalentformer_eval.baselines.rules import _apply
+    smi, err = _apply("CCO.Cl", "[*]O", "[*]N", 0)
+    assert err == "", f"a salt must not be rejected, got {err!r}"
+    assert smi is not None
+    parts = set(smi.split("."))
+    assert "Cl" in parts, f"counterion dropped: {smi!r}"
+    assert "CCN" in parts, f"edit not applied: {smi!r}"
+
+
+def test_every_untouched_component_survives_not_merely_the_first():
+    """Two counterions: a fix that reattached only one would pass the test above."""
+    from covalentformer_eval.baselines.rules import _apply
+    smi, err = _apply("CCO.[Na+].[Cl-]", "[*]O", "[*]N", 0)
+    assert err == ""
+    parts = sorted(smi.split("."))
+    assert parts == sorted(["CCN", "[Na+]", "[Cl-]"]), parts
+
+
+def test_the_fix_is_a_no_op_for_single_component_parents():
+    """46 of the 48 scored parents are single-component. The fix must not touch them at all.
+
+    Pinned as an equality against the pre-fix computation, not merely 'it still works': the
+    risk of a multi-component branch is that it changes the common path by accident.
+    """
+    from covalentformer_eval.baselines.rules import _apply, _heavy, _frag_heavy
+    for parent, before, after in (("CCO", "[*]O", "[*]N"),
+                                  ("c1ccccc1O", "[*]O", "[*]N"),
+                                  ("CCOCC", "[*]O", "[*]S")):
+        smi, err = _apply(parent, before, after, 0)
+        if err:
+            continue
+        assert "." not in smi, f"single-component parent gained a component: {smi!r}"
+        # the conservation identity the original code asserted, restated here
+        assert _heavy(smi) == _heavy(parent) - _frag_heavy(before) + _frag_heavy(after)
+
+
+def test_the_collapse_gate_keeps_its_full_strength_inside_the_component():
+    """The gate exists to catch a template that eats the molecule. It must still do that.
+
+    If the fix had relaxed conservation to 'any component may shrink', this is the case that
+    would have started passing and a baseline emitting ethane would score as diverse.
+    """
+    from covalentformer_eval.baselines.rules import _apply
+    smi, err = _apply("COc1ccccc1CCO", "[*]O", "[*]C", 0)
+    assert smi is None
+    assert err.startswith("atoms_not_conserved:"), err
+
+
+def test_a_collapse_inside_a_salted_parent_is_still_caught():
+    """The combination: carrying components through must not smuggle a collapse past the gate."""
+    from covalentformer_eval.baselines.rules import _apply
+    smi, err = _apply("COc1ccccc1CCO.Cl", "[*]O", "[*]C", 0)
+    assert smi is None, f"a collapse was reassembled into a plausible salt: {smi!r}"
+    assert err.startswith("atoms_not_conserved:"), err
+
+
+def test_an_unresolvable_multicomponent_scope_is_reported_not_guessed():
+    """Nothing mapping back must be REPORTED, never reassembled into a plausible-looking salt.
+
+    This calls the production helper with a product whose atoms carry no back-pointers, which is
+    the state the branch exists for. The earlier version of this test recomputed the same
+    arithmetic itself and so could not fail when the production code did.
+    """
+    from covalentformer_eval.baselines.rules import _react_scope
+    from rdkit import Chem
+
+    class _Atom:
+        def HasProp(self, _): return False
+        def GetProp(self, _): raise AssertionError("must not be reached")
+
+    class _Chosen:
+        def GetAtoms(self): return [_Atom(), _Atom()]
+
+    mol = Chem.MolFromSmiles("CCO.Cl")
+    scope, untouched, err = _react_scope(mol, _Chosen(), "CCO.Cl")
+    assert scope is None and untouched == []
+    assert err.startswith("multicomponent_scope_unresolved:0_components_touched_of_2"), err
+
+
+def test_single_component_scope_resolution_is_exactly_the_old_behaviour():
+    """The helper must return the parent untouched, so the caller's arithmetic is unchanged."""
+    from covalentformer_eval.baselines.rules import _react_scope
+    from rdkit import Chem
+    scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), None, "CCO")
+    assert (scope, untouched, err) == ("CCO", [], "")

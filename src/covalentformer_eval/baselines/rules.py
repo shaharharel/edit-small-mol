@@ -301,6 +301,29 @@ def _apply(parent: str, before: str, after: str, site_index: int, attach: str = 
         # A dummy reaching the product means the mapping failed; such a molecule must never score.
         return None, "product_contains_dummy"
 
+    # ---- multi-component parents: RunReactants returns ONLY the component it matched.
+    #
+    # A salted parent such as "CCO.Cl" comes back as "CCN", not "CCN.Cl" -- the counterion is
+    # dropped wholesale. The conservation gate below then subtracts the fragment from the WHOLE
+    # parent, finds the product short by exactly the counterion, and rejects a perfectly correct
+    # edit as `atoms_not_conserved`. Measured consequence on the shipped rule streams: 198 of 420
+    # residual attempts, concentrated in just 2 of 48 parents, both of which scored 0/50 on BOTH
+    # rule methods for this reason alone. The vocabulary had offered 55 and 586 applicable
+    # transforms respectively; none of them could ever have produced a scored row.
+    #
+    # The reacting component is identified from the product's own `react_atom_idx` back-pointers
+    # rather than guessed, and the untouched components are carried through verbatim. The
+    # reaction is still run on the WHOLE molecule so that RunReactants' enumeration -- which
+    # `site_index` indexes into -- is byte-for-byte the one it was before; running it per
+    # component would permute that enumeration and land the draw on a different site, which is
+    # the exact failure the comment above warns about.
+    #
+    # For a SINGLE-component parent `untouched` is empty and every line below reduces to the
+    # original computation. That is the property the regression test pins.
+    react_scope, untouched, scope_err = _react_scope(mol, chosen, parent)
+    if scope_err:
+        return None, scope_err
+
     # ---- atom conservation: the edit must replace the fragment, not consume the molecule.
     #
     # The attachment wildcard is unconstrained, so a reaction template can match with [*:1] on the
@@ -311,11 +334,44 @@ def _apply(parent: str, before: str, after: str, site_index: int, attach: str = 
     # Those are valid, sanitisable molecules. They pass every structural check and would be counted
     # toward validity, uniqueness, diversity and novelty -- a baseline emitting ethane would score
     # as diverse. Only the atom count reveals it, so the count is a hard gate rather than a warning.
-    exp = _heavy(parent) - _frag_heavy(before) + _frag_heavy(after)
+    #
+    # The gate is applied WITHIN the reacting component. It keeps its full strength there: the
+    # nitromethane case is a single-component collapse and is still caught.
+    exp = _heavy(react_scope) - _frag_heavy(before) + _frag_heavy(after)
     got = _heavy(smi)
     if got != exp:
         return None, f"atoms_not_conserved:expected_{exp}_got_{got}"
+    if untouched:
+        smi = ".".join([smi] + untouched)
     return smi, ""
+
+
+def _react_scope(mol, chosen, parent: str):
+    """Resolve which component of ``mol`` the reaction edited.
+
+    Returns ``(react_scope_smiles, untouched_component_smiles, error)``. Extracted from
+    ``_apply`` so the unresolvable case can be tested directly -- inline, its only test was a
+    reimplementation of the same arithmetic, which cannot fail when the production code breaks.
+
+    For a single-component parent this returns ``(parent, [], "")`` and the caller's arithmetic
+    is bit-for-bit what it was before multi-component support existed.
+    """
+    from rdkit import Chem
+    frags = Chem.GetMolFrags(mol)
+    if len(frags) <= 1:
+        return parent, [], ""
+    touched = {int(a.GetProp("react_atom_idx")) for a in chosen.GetAtoms()
+               if a.HasProp("react_atom_idx")}
+    owning = [i for i, grp in enumerate(frags) if touched & set(grp)]
+    if len(owning) != 1:
+        # Either nothing mapped back, or the edit spans components. Neither is a salt, and
+        # neither may be silently reassembled: reported rather than guessed.
+        return None, [], ("multicomponent_scope_unresolved:%d_components_touched_of_%d"
+                          % (len(owning), len(frags)))
+    parts = Chem.GetMolFrags(mol, asMols=True, sanitizeFrags=False)
+    return (Chem.MolToSmiles(parts[owning[0]]),
+            [Chem.MolToSmiles(f) for i, f in enumerate(parts) if i != owning[0]],
+            "")
 
 
 def _heavy(smiles: str) -> int:

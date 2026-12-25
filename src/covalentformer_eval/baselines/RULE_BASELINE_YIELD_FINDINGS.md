@@ -497,3 +497,100 @@ than folded into either bucket. Regression test `tests/test_baseline_no_match_ki
 description. The **stored streams are not regenerated** — their raw log still has no
 `no_match_kind`, and the reconstruction above is shipped as a documented post-hoc derivation whose
 rule the regression test pins against the writer's.
+
+---
+
+## Appendix E — the multi-component application defect: fixed, and worth nothing at the scored level
+
+**Date:** 2026-12-25. **Status:** fix shipped; a consequence of it is escalated and unresolved.
+
+### E.1 The defect
+
+`_apply` ran the reaction on the whole parent and then checked atom conservation against the
+whole parent. RDKit's `RunReactants` returns **only the component it matched**, so a salted
+parent such as `CCO.Cl` came back as `CCN` — the counterion dropped wholesale — and the
+conservation gate found the product short by exactly the counterion's heavy atoms and rejected
+a correct edit as `atoms_not_conserved`.
+
+Minimal reproduction, which is the whole bug:
+
+| parent | product | parent heavy | gate expected | verdict |
+|---|---|---|---|---|
+| `CCO` | `CCN` | 3 | 3 | accepted |
+| `CCO.Cl` | `CCN` | 4 | 4 | **rejected** |
+| `CCO.[Na+].[Cl-]` | `CCN` | 5 | 5 | **rejected** |
+
+### E.2 The fix
+
+The reacting component is identified from the product's own `react_atom_idx` back-pointers, the
+untouched components are carried through verbatim, and conservation is checked **within** the
+reacting component. The reaction is still run on the whole molecule, so `RunReactants`'
+enumeration — which `site_index` indexes into — is byte-for-byte what it was; running it per
+component would permute that enumeration and land the draw on a different site, the exact
+failure the surrounding comment warns about. For a single-component parent (46 of 48 queries)
+`_react_scope` returns the parent untouched and every line reduces to the original computation;
+that no-op property is pinned by its own test, as is the collapse gate's undiminished strength
+both inside a single component and inside a salted one.
+
+### E.3 What it recovered: 200 attempts, and no score whatsoever
+
+| | shipped (pre-fix) | with the fix |
+|---|---|---|
+| `frequent_edit` empty / ok | 203 / 2092 | **103 / 2191** |
+| `random_edit` empty / ok | 217 / 2039 | **117 / 2138** |
+| residual `no_match` (both) | 420 | **220** |
+| the two dead parents | 100 `empty`, 100 `empty` | **98 ok + 2 invalid, 100 ok** |
+
+200 attempts stopped being falsely reported as "the vocabulary offered nothing"; 198 became
+valid products. The two parents that were dead for a reason that was entirely ours now produce
+chemistry. The remaining 220 are the known fragment-does-not-carry-its-environment limitation
+and are correctly rejected.
+
+**And not one reported number moved.** `validity` 0.8717 / 0.8496, `distinct_non_parent_yield`
+0.5967 / 0.7075, `diversity`, `median_parent_distance`, and Hit@50 of 8 and 4 are all
+**byte-identical**: the two `report.json` files have the same sha256, `75c0c3078aeb`, and an
+independent re-score of the fixed predictions reproduces it again.
+
+That identity was itself checked rather than assumed. A planted control — the same evaluator on
+a 20-row truncation — returns a different sha, so the evaluator does read the file it is given.
+
+### E.4 Why: the scorer rejects exactly what the fix now produces
+
+`accept_generated` rejects disconnected output by spec §2, and deliberately refuses to strip to
+the largest fragment, because "silently repairing a model's output would credit it for a
+molecule it did not emit". The 198 recovered products are salts. They move from `empty` to
+`invalid`, and `n_valid` — hence every quality column — is unchanged. The fix is correct at the
+application layer and worth precisely zero at the scored layer.
+
+### E.5 The consequence, which is NOT ours to settle
+
+The corpus keeps salts: of 246 `pair_rows`, three carry a **disconnected `product_key`**, and
+the convention is visibly the authors' own — one parent is a bis-hydrochloride whose published
+product is a **mono**-hydrochloride, so the counterion count changes across the pair.
+
+Those three references belong to just two episodes, and in both the count of reachable
+references is **zero**:
+
+| episode | references | disconnected | reachable |
+|---|---|---|---|
+| `930c311e76ffcdd8` | 2 | 2 | **0** |
+| `c6b7d8802729db5f` | 1 | 1 | **0** |
+
+A hit on them requires emitting a disconnected molecule, which the spec rejects. So **2 of the
+48 problems (4.2%) cannot be scored as a hit by any method, ever**, and they currently sit in
+the denominator as guaranteed misses for every arm — the project's own "do not count unsupported
+inputs as misses" rule, broken one level down, at the reference rather than the input.
+
+Three options, none of which may be chosen by the person who found it:
+
+1. **Desalt references and generations symmetrically.** Changes every method's scores and
+   contradicts spec §2's refusal to repair output.
+2. **Mark the two queries unsupported** and hold them out of the denominator, as
+   `incremental_clm` is held out — reported explicitly, never as a miss. Matches existing
+   practice. Would move every published rate: Hit@50 denominators go 48 → 46.
+3. **Leave it and document it.** Costs every arm the same 4.2%, so no ranking changes.
+
+Option 2 matches how this project already treats the unsupported, but all three move or
+annotate numbers that are already shipped, so the choice is escalated and **no number in this
+appendix has been restated under any of them**. Recorded 2026-12-25; the fix is in, the
+denominator question is open.
