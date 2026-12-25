@@ -378,6 +378,47 @@ protection was a side effect of an ergonomic choice while the stated protection 
 than a redundant check, because a reviewer reading the guard sees a deliberate defence and has no
 reason to look for what is really holding the line.**
 
+## An absent field is not a determination — and a second field is not a fix
+
+Three defects in one small table, all arithmetically correct, reported by the baselines owner.
+
+**dtype was a file away from where the misreading happens.** Moved into the row label
+(`float16 / Tesla V100-SXM2-16GB`), on the same principle as the launcher warning: **a fact belongs
+where the mistaken reader will be standing**, not in the provenance file they will not open.
+
+**The denominator was the literal `48`.** Now counted.
+
+**mol2mol was labelled "rule-based (no model)" because it records no dtype.** That is **an absence
+read as a determination** — the third instance today of the same conflation, after a dropped field
+read as one never computed and a zero category count read as a clean corpus. Now
+`cpu, precision not recorded`, which is what was actually known.
+
+**And the near-miss is the most useful part: a `gpu_name` field was added before noticing the record
+already carried a nested `gpu` dict naming the V100.** The packager simply was not reading it.
+Reverted — **the fix was to read the field, and a second one would have drifted.** Adding a field
+where one exists does not correct the report, it creates two sources of truth that agree until they
+do not.
+
+### The warning that was right with a wrong conclusion — and the refusal that matters
+
+The ChemDFM dry run flagged *"scoring path differs from the commit of record"*, one file: the
+corrected `cascade.py`. **The cascade is reached only via T5, which is gated on `mol1`.** Verified
+here independently, from both sides: `mol1` is `None` in all five shipped manifests, and **no T5 key
+appears anywhere in any of the five reports.** So no cascade code executes for any baseline stream,
+and **the cascade fix cannot move any baseline number — no appendix entry is owed.** The salt defect
+reaches these streams through `accept_generated`, a different path, already recorded in Appendix F.
+
+**What makes this worth recording is what was not done.** Narrowing the compared path list until the
+diff vanished would have cleared the warning and is **the same move as accepting a commit label** —
+refused earlier the same morning. Instead: the manifest records what moved, the reachability
+evidence and the gate condition, and the verifier gains a third accepted case **explicitly named as
+the weakest of the three.** A ledger whose entries are not ranked becomes an allow-list by degrees.
+
+**One note on my own check.** My first probe for T5 was a substring test that returned True for all
+five streams — it would have read as a contradiction of a correct claim. A key-level scan returned
+NONE. **A probe too crude to distinguish presence from coincidence does not get to speak**, which is
+the same rule as a join returning zero.
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
