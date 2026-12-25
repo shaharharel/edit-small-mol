@@ -57,8 +57,8 @@
   }
  },
  "closure_source": "data/covf_v93_panels/SPLITS.json (data owner; molecule-level lists materialised 2026-12-25)",
- "generated": "2026-12-25T03:41:25",
- "git_rev": "738746062f45fbf07752184645b5e0b58a287eff",
+ "generated": "2026-12-25T04:00:15",
+ "git_rev": "55fe83e3306f398a1ca872b4b9bc5b8a0841e1ea",
  "key_spelling": {
   "cross_check_query_parents_equal_pair_row_parents": true,
   "note": "The closure's `molecules` and the manifests' `parent_key`/`product_key` are BOTH already in covalentformer_eval.molkey.mol_key spelling, so these sets are compared BYTE FOR BYTE. Nothing was re-canonicalised: a second canonicalisation is a second chance to disagree."
@@ -73,6 +73,32 @@
  "paper_level_cross_check": {
   "n_closure_papers_combined_fgfr4": 8,
   "note": "Independently, the paper-level check: ZERO of the 48 scored queries and ZERO of the 246 pair_rows sit on any of the 8 papers named by the combined FGFR4 closure. The closure widened from 4 to 8 papers and 99 to 258 molecules; the scored runs excluded only the original 4, and the widening changes nothing because the overlap was already empty."
+ },
+ "statistical_power": {
+  "closure_molecules_living_in_unexcluded_papers": {
+   "FGFR4_PILOT": "23 of 258",
+   "ZAP70_MOL1": "132 of 185",
+   "attribution": "MEASURED BY THE DATA OWNER, not re-derived here: SPLITS.json does not carry a paper-to-molecule mapping, so this owner can reproduce the PAPER list but not these molecule counts."
+  },
+  "consequence": "71% of ZAP70_MOL1's closure molecules live in publications the closure does NOT exclude, so a paper-level all-clear covers only 29% of that programme's chemistry. The molecule-level intersection was testing a genuinely open surface.",
+  "cross_check": "22 FGFR4 + 144 ZAP70 closure-touching pair rows in unexcluded papers = 166, which equals the data owner's independently derived '166 of 456 removed rows sit in a publication the closure does not name'. Two routes, one figure, neither planned as a check on the other.",
+  "independently_reproduced": "The 9 publications below were derived here from SPLITS.json's own papers_touched minus papers, and match the data owner's independently reported list exactly (FGFR4 3, ZAP70 6).",
+  "unexcluded_papers_containing_closure_molecules": {
+   "FGFR4_PILOT": [
+    "doc_35003",
+    "doc_48743",
+    "doc_59222"
+   ],
+   "ZAP70_MOL1": [
+    "doc_112510",
+    "doc_120669",
+    "doc_124944",
+    "doc_44797",
+    "doc_45163",
+    "doc_91359"
+   ]
+  },
+  "why": "A zero is only evidence if it could have come out otherwise. If every publication containing a closure molecule were itself excluded, this molecule-level zero would follow from the paper-level zero BY CONSTRUCTION and would confirm consistency rather than verify absence. It does not follow."
  },
  "trap_check": {
   "hits_after_spiking": 1,

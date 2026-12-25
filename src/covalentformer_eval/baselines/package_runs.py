@@ -1114,8 +1114,21 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
             for fn in sorted(filenames):
                 full = os.path.join(dirpath, fn)
                 z.write(full, os.path.relpath(full, stage))
+    # Both numbers measured HERE, from the file just written, and emitted as ONE line beside
+    # the archive. The point is transcription: reporting a fresh sha256 next to a byte count
+    # carried over from the previous build is a mistake that survives review, because the hash
+    # verifies and nobody re-measures the size. It happened -- 1,004,870 was quoted against
+    # 25a2d82e and belonged to 3179a237. A copy-pasteable pair removes the chance to pair them
+    # wrongly. It lives OUTSIDE the zip because an archive cannot contain its own hash.
+    n_bytes, digest = os.path.getsize(out_zip), _sha256(out_zip)
+    ident = ("%s  %s\n%d bytes  %s\n"
+             % (digest, os.path.basename(out_zip), n_bytes, os.path.basename(out_zip)))
+    with open(out_zip + ".identity.txt", "w") as fh:
+        fh.write(ident)
+    print("ARCHIVE IDENTITY (quote both lines together, do not retype):\n" + ident)
     return {"zip": out_zip, "stage": stage, "n_files": len(rows) + 1,
-            "bytes": os.path.getsize(out_zip), "sha256": _sha256(out_zip), "notes": notes,
+            "bytes": n_bytes, "sha256": digest,
+            "identity_file": out_zip + ".identity.txt", "notes": notes,
             "methods": sorted(methods)}
 
 
