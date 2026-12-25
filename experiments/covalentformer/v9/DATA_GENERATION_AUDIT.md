@@ -7309,3 +7309,62 @@ charge, 0 where identity disagrees with size.** The trap is armed and not firing
 property worth pinning, not a fire. A superseded claim that it was a live defect here was
 withdrawn by its author, who had measured synthetic probes built against a deliberately tiny drug
 and concluded about the corpus.
+
+### 2026-12-25 (same day, addendum) — the verifier was inside the loop four times
+
+**The day's single recurring defect, stated as a class because four separate findings were
+instances of it: the party that built a thing verified it against its own construction.**
+
+| what was verified | against what | how it failed |
+|---|---|---|
+| counterion vocabulary | the panel's own fragment frequencies | a fragment was a counterion *because it recurred*, so the error category could only hold rare fragments |
+| `multiple_substantive_fragments > 0` | a count a defect had produced | the guard and the bug were load-bearing for each other |
+| `DEV_QUERY_INPUTS.json` | the schema its author wrote minutes earlier | expressed the contract exactly and **could not be loaded** by the only consumer |
+| `source_sha256` | the convention its author chose | three consumers recomputed it three ways and all three read a **convention error as staleness** |
+
+**Two of these were verified by a second party and still failed**, which is why this is a class
+and not four mistakes: the projection was independently reviewed against the *requirements the
+reviewer had written*, and it passed. **Neither loop contained the consumer, and both felt like
+verification from inside.** Tests and an independent reviewer are the two things that normally
+make a check trustworthy; here they were the two things that hid it.
+
+**The only check that broke the loop, in every instance, was calling the consumer's own code.**
+Everything adopted today has that shape — a key-set test per consumed artifact **naming its
+consumer**, `write_query_inputs_jsonl` **loading its own output back through `load_queries`**, and
+`verify_source_stamp` published so no consumer reimplements the hash. Stated as a rule:
+**whoever did not write the thing is the one who asserts it.**
+
+#### The stamp-convention instance, measured
+
+```
+stamp on file                                 4d328699e4c88fcff6da6cf5
+json.dumps(dev, sort_keys=True)               4d328699e4c88fcff6da6cf5   MATCH
+raw file bytes (the natural guess)            4fe5f0bed0b7361653451693
+```
+
+A hash is only checkable if its convention travels with it. Three independent recomputations
+(raw bytes ×2, canonical-compact, queries-only) all mismatched, and **every mismatch read as
+staleness rather than as a convention error** — the dangerous direction, because a consumer was
+about to record `USABLE_PROVENANCE_STALE` about a fresh artifact and nothing downstream would
+have contradicted it. Fixed with `source_stamp()` as the single implementation and
+`verify_source_stamp()` as the consumer entry point, returning a **verdict rather than raising**
+so a caller reports instead of crashing. A test asserts the raw-bytes hash **differs**, since if
+it ever coincided the convention would be silently untestable.
+
+#### Which file is of record
+
+`dev_query_inputs_v1.jsonl` is the model's input. `DEV_QUERY_INPUTS.json` is the **manifest** and
+is deliberately not loadable — its queries are nested `{join_keys, inputs}` precisely to keep join
+keys structurally out of the renderer's reach. Resolving the manifest as the input would surface
+as a loader bug rather than a path mistake, so it carries `THIS_FILE_IS_NOT_AN_INPUT`, and a test
+feeds it to `load_queries` and asserts refusal: the claim is **verified, not written**.
+
+#### A property not earned, recorded as such
+
+This classifier's failure direction is safe — a missed vocabulary entry reads as *two
+unrecognised fragments* and fails toward an auditable false positive, never toward picking the
+wrong molecule. **That was not designed.** It follows from the rule shape ("a record is a
+formulation artifact iff exactly one fragment is unrecognised"), which was chosen for
+identity-over-size; the safe direction came with it. Recorded because a future rule change could
+lose it silently, and because the same charge-state miss that was **live** in the evaluator's
+cascade was only **latent** here for exactly this reason.
