@@ -1463,3 +1463,21 @@ sourced from `data/baselines/e2e_rules/manifest.json`. So it is a different axis
 46-query objective-conditioned E1Dev comparison, not a superseded version of it — worth
 stating because my first reading of "262 queries, no objectives" was heading toward
 reporting that their run was on the wrong panel.
+
+**Resolved: the job publishes its own progress, and I derived it twice from proxies.**
+
+```
+[24/48] 4748s (3.96s/attempt) {'ok': 1003, 'invalid': 197}
+[25/48] 4943s (3.95s/attempt) {'ok': 1045, 'invalid': 205}
+240 s observation: attempts 1250 -> 1350 (+100, two query blocks)
+```
+
+Its log states `[25/48]` and its own s/attempt. I had computed both from `wc -l` on an
+output file and a line count of a pretty-printed input — **the third proxy in one
+investigation for a quantity the producer was already publishing.** Not hung; writes arrive
+in per-query blocks of 50, so the 25-second flat window was expected. ~23 queries left at
+3.95 s/attempt is **~76 minutes**, matching the corrected figure and not the 789 I nearly
+sent.
+
+Incidental, theirs not mine: **`invalid` is running at 205/1250 = 16.4%** on the frozen M0
+mode-A baseline.
