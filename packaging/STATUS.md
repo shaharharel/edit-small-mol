@@ -786,6 +786,30 @@ there are the generalisable part:
   excluding the row is correct. The control that the exclusion keys on the denominator rather
   than on the rate being zero is what keeps it there.
 
+  **Auditing against the corrected rule found two more, one of them the overfit gate's own
+  verdict** — and the mechanism there is a distinct idiom worth naming: **`max(1, len(gens))`
+  fabricates a denominator**, so a rate is always computable and never absent.
+
+  | site | before | after |
+  |---|---|---|
+  | `product_recovery([])` | `exact_recovery: 0.0` | `None` + `vacuous: true` |
+  | `plan_quality([])` | `hypothesis_rate: 0.0` | `None` + `vacuous: true` |
+
+  **`exact_recovery` is the overfit gate's threshold metric.** A run that generated nothing
+  returned `0.0`, so the gate read *"the model recovered nothing"* instead of *"nothing was
+  generated"* — **a FAIL for the wrong reason, sending whoever reads it to debug the model
+  rather than the empty run.** The gate now has a third state and prints `NOT EXAMINABLE …
+  look at the run, not at the model`. Asserted in both directions with the boundary as the
+  discriminator: zero trials → `None`; two generations that both failed → an honest `0.0`;
+  one truncated M2 attempt → a trial that keeps its zero.
+
+  **The durable part is the boundary, not the rule.** *Did a trial happen* is **not visible in
+  the zero** — no amount of looking at `0.0` says whether it came from a measurement or from
+  nothing, so it can only be decided at the site that knows whether something was attempted.
+  That is why a test with the decision in its name catches what a negative control cannot.
+  And the repair is never "apply the rule again": it is **state it once where every caller
+  passes through**, which is what moving the guard into the verdict function did.
+
   **And what caught the wrong change was not a negative control** — it was a test written
   earlier with **the decision in its name**. Negative controls found nearly everything else
   today; this one needed a test that recorded *why* a choice had been made, which is a
