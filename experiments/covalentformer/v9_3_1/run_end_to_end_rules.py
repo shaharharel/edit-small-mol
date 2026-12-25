@@ -24,6 +24,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import platform
@@ -37,12 +38,42 @@ REPO = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0, os.path.join(REPO, "src"))
 sys.path.insert(0, HERE)
 
-PROVISIONAL = (
+PROVISIONAL_DEV = (
     "PROVISIONAL DEVELOPMENT VOCABULARY -- NOT A BENCHMARK RESULT. Built from the development "
     "partition with the held-out FGFR4 programme and its connected component removed. The final "
     "benchmark vocabulary must be rebuilt from the FROZEN TRAINING partition only; the splits are "
     "not frozen (is_frozen: false) and no rule-baseline number may be reported as a scored "
     "benchmark result until they are.")
+
+
+def _disclosure_for(vocab_json: dict, split_status: str) -> str:
+    """DERIVE the disclosure from the vocabulary actually loaded; never assert it.
+
+    The hardcoded text above described a development build. Once a train-only vocabulary was
+    mined, that text MISDESCRIBED the run it was attached to -- it still claimed the development
+    partition, and it still demanded a rebuild that had already happened. A policy disclosure is
+    part of the scored identity (`<method> + <policy>`), so a stale one mislabels a correct
+    artifact just as surely as a wrong number misreports it.
+
+    The remaining limitation is real but DIFFERENT from the one the old text named: the split
+    assignment itself is still PROVISIONAL, so the partition this was mined from is not frozen.
+    Saying so precisely is the point -- "not a benchmark result" for the right reason.
+    """
+    prov = (vocab_json.get("provenance") or {})
+    partition = str(prov.get("partition", "UNSTATED"))
+    train_only = partition.startswith("TRAIN_ONLY")
+    frozen_split = str(split_status).upper() == "FROZEN"
+    if not train_only:
+        return PROVISIONAL_DEV
+    if not frozen_split:
+        return (
+            "TRAIN-ONLY VOCABULARY, UNFROZEN SPLITS -- NOT YET A BENCHMARK RESULT. Mined from "
+            "the training partition alone (%s), so these controls have NOT seen the evaluation "
+            "papers' transforms: that leak is closed. What remains is that the split assignment "
+            "is still PROVISIONAL, so the partition itself may change. The number is sound for "
+            "the split as it stands and is not a frozen benchmark figure." % partition)
+    return ("FROZEN TRAIN-ONLY VOCABULARY. Mined from the frozen training partition alone (%s); "
+            "the controls have not seen the evaluation papers' transforms." % partition)
 
 
 def _git_rev() -> str:
@@ -79,12 +110,31 @@ def main() -> int:
         return 2
     vocab = vocabulary.TransformVocabulary.from_json(vocab_path)
     _vj = json.load(open(vocab_path))
+    try:
+        _split_status = json.load(open(os.path.join(
+            REPO, "data", "covf_v93_panels", "SPLIT_ASSIGNMENT.json"))).get("status", "UNKNOWN")
+    except Exception:                                                     # noqa: BLE001
+        _split_status = "UNKNOWN"
+    PROVISIONAL = _disclosure_for(_vj, _split_status)
+    print("disclosure (derived from the loaded vocabulary): " + PROVISIONAL[:90] + "...")
     vmeta = _vj.get("meta", {}) or {}
     fingerprint = _vj.get("fingerprint") or vmeta.get("fingerprint") or "nofingerprint"
     if vmeta.get("is_frozen"):
         print("NOTE: this vocabulary declares is_frozen=true; the provisional label may be stale.")
     # The vocabulary IS the checkpoint for a rule baseline: it is the only learned artifact.
-    ck = f"vocab/{os.path.basename(a.vocab)}@{fingerprint}"
+    #
+    # The id pins the TRANSFORM SET, not only the provenance. `provenance.fingerprint()` hashes
+    # the provenance dict -- counts and labels -- so it moves when nothing about the vocabulary
+    # moved, and, far worse, it would NOT move if the transforms changed while the counts held.
+    # Measured: two builds from byte-identical input gave mcs_timeout 147 vs 144 and
+    # identity_transform 28 vs 27 (RDKit's MCS timeout is WALL-CLOCK bounded, so CPU contention
+    # reclassifies pairs), which changed the fingerprint 6163f238 -> 192125b2 while the transform
+    # set stayed at 528. A checkpoint id that cannot detect a content change is not pinning the
+    # thing it exists to pin.
+    _content = hashlib.sha256(
+        json.dumps(_vj["transforms"], sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()[:16]
+    ck = f"vocab/{os.path.basename(a.vocab)}@{fingerprint}+content.{_content}"
     print(f"vocabulary: {len(vocab.transforms):,} transforms   checkpoint id: {ck}")
 
     qmeta, queries = {}, []

@@ -129,12 +129,19 @@ def main() -> int:
                 for r in jrows if r.get("parent_smiles") and r.get("product")]
         source_note = ("%s (%d rows, sha256 %s, partitions %s, %d papers)"
                        % (a.from_jsonl, len(jrows), src_sha[:16], parts, len(jpapers)))
+        # The partition label travels INSIDE the vocabulary json. This source was nearly wrong
+        # twice -- a superseded panel, and the reference pairs table instead of the matched-core
+        # slice -- and both times every count would still have reconciled. An artifact that can
+        # be mis-sourced invisibly has to name its source where it cannot be separated from it.
+        _src_tag = "_src_%s_%s" % (os.path.basename(a.from_jsonl).replace(".jsonl", ""),
+                                   src_sha[:16])
         print("mining from " + source_note, flush=True)
         # `sub` was the reference table; the paper universe for any split restriction is now
         # this file's, not that one's.
         present_override = set(jpapers)
     else:
         present_override = None
+        _src_tag = ""
 
     excluded = set(_held_out_papers(ref))
     split_note = "no split restriction: mined over every paper in the structural view"
@@ -157,7 +164,7 @@ def main() -> int:
     vocab = mine_transforms.mine(
         rows,
         partition=("TRAIN_ONLY_%s_seed_from_assignment_structural_fgfr4component_excluded"
-                   % a.only_split) if a.only_split else
+                   % a.only_split + _src_tag) if a.only_split else
                   "PROVISIONAL_dev_2026-12-24_gpt3k_structural",
         excluded_papers=excluded,
         excluded_components=["fgfr4_pilot_doc_124539"],
@@ -167,7 +174,7 @@ def main() -> int:
     vocab.to_json(a.out)
 
     p = vocab.provenance
-    print(json.dumps({
+    report = {
         "out": a.out,
         "transforms": len(vocab),
         "fingerprint": p.fingerprint(),
@@ -188,7 +195,12 @@ def main() -> int:
         "exclusion_method": "connected_component_via_exclusions.fgfr4_exclusion"
                             + ("; plus every paper not explicitly in the chosen split"
                                if a.only_split else ""),
-    }, indent=2))
+    }
+    report_path = a.out.replace(".json", "") + ".report.json"
+    with open(report_path, "w") as fh:
+        json.dump(report, fh, indent=2, sort_keys=True)
+    report["report_path"] = report_path
+    print(json.dumps(report, indent=2))
     return 0
 
 
