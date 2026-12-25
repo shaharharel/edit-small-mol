@@ -1312,13 +1312,18 @@ def test_my_eligibility_agrees_with_the_published_panel_per_query():
         "a query with no recoverable reference cannot be hit by any generation and would feed a "
         "guaranteed miss to every arm's denominator identically")
 
-    # Both sides of the salt split are published, and on the SELECTION POOL the complement is
-    # NOT empty -- which is exactly why printing it was required.
+    # BOTH SIDES OF THE SALT SPLIT MUST BE PRESENT. Presence, not nonzero-ness: the instruction
+    # was to print the complement even when it is empty, and the pool's composition legitimately
+    # changes between publications. I originally asserted > 0 here, which was my own addition and
+    # was wrong -- it failed the moment the pool genuinely had no substantive-fragment exclusions.
+    # A test that demands a category be non-empty is a test that forbids the clean case.
     rep = d["report"]
-    assert rep["excluded_references_salt_or_counterion"] > 0
-    assert rep["excluded_references_multiple_substantive_fragments"] > 0, (
-        "if this is ever zero, check that it is measured and not merely absent")
+    for key in ("excluded_references_salt_or_counterion",
+                "excluded_references_multiple_substantive_fragments"):
+        assert key in rep, f"{key} must be printed even when zero"
+        assert isinstance(rep[key], int)
     assert "NOT performed" in rep["desalting"]
+    assert "never pooled" in rep["salt_vs_defect_note"]
 
 
 def test_the_largest_fragment_is_measured_in_atoms_not_characters():
