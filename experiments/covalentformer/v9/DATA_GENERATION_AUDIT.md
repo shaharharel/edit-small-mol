@@ -8447,3 +8447,49 @@ rather than in DrugAssist's own row:**
 479. Caught because a clean 0 against 2,400 rows of real generated text is the uniform result the
 reachability rule says to distrust.
 
+
+### Finding 13 — Only one baseline clears the do-nothing null, and MaxTan cannot separate the rest
+
+**Date**: 2026-12-26 · **Motivation**: a zero reported without a do-nothing column cannot
+distinguish "the task is hard" from "the model is not doing the task". Approved retroactively
+for every baseline by the integration owner. **Method**: rescored the STORED streams only —
+no regeneration, no budget or parser touched — adding `parent_baseline_maxtan`, the maximum
+Tanimoto of the UNCHANGED parent to the query's reference set, beside every Hit@50 and MaxTan
+figure. **Sample**: 46 E1Dev queries, 295 direct references, k=50.
+**Script**: `experiments/covalentformer/v9_3_1/add_parent_baseline_column.py`
+
+| arm | Hit@50 | MaxTan median | parent median | beats parent |
+|---|---|---|---|---|
+| mol2mol + goal_blind | **12 / 46** | 0.737 | 0.717 | **25 / 46** |
+| M0-Y `tier3_sole_candidate` | 6 / 46 | 0.703 | 0.717 | 20 / 46 |
+| M0-Y `contract_strict` | 0 / 46 | 0.000 | 0.717 | 0 / 46 |
+| frequent_edit | 0 / 46 | 0.630 | 0.717 | 5 / 46 |
+| random_edit | 0 / 46 | 0.618 | 0.717 | 4 / 46 |
+| DrugAssist mode B (19/46, partial) | 0 / 19 | 0.585 | 0.696 | 1 / 19 |
+
+**Results.** *Mol2Mol is the only arm above the null*, and only barely: +0.020 median, 25 of 46
+queries. **M0-Y `tier3` recovers 6 references while sitting BELOW the null on median MaxTan**
+(0.703 vs 0.717) and beating the parent on only 20 of 46 — exact recovery and average proximity
+disagree, and reporting either alone misrepresents the arm. The rule controls are below the null,
+which strengthens rather than weakens them as controls. DrugAssist is furthest below.
+
+**Interpretation.** The parent of a matched molecular pair is by construction highly similar to
+its product, so **MaxTan ~0.717 is what an arm gets for returning its input unchanged**. Every
+arm's MaxTan median falls in 0.585–0.737, a band centred on that null. **MaxTan therefore does
+not separate arms at this scale and must not be used to rank them**; exact recovery (Hit@K) is
+the only metric here with a meaningful floor. This retroactively weakens any comparison made on
+MaxTan alone.
+
+**`contract_strict`'s 0.000 is a parse artifact, not a chemistry result.** The parser rejects
+every attempt, so U_K is empty and MaxTan is 0.0 by construction with `failure=True`. It must be
+labelled as "nothing was scored", never as "the molecules were poor" — the two are
+indistinguishable in the number and opposite in meaning.
+
+**Limitations.** DrugAssist is 19 of 46 queries and those are the front of the query list, so a
+position effect is not excluded; it will be rerun on the full panel. The parent baseline uses the
+same Morgan r=2 / 2048-bit fingerprint as MaxTan, so it inherits any bias that representation
+carries. Three rdkit versions were checked and produce byte-identical canonical forms and
+Tanimoto values on this panel, so the scoring host is not a confound.
+
+**Control.** A method filter matching no rows REFUSES rather than reporting 0/46 — the failure
+this whole finding is about is a clean zero that reads as a result.
