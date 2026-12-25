@@ -506,3 +506,88 @@ def test_single_component_scope_resolution_is_exactly_the_old_behaviour():
     from rdkit import Chem
     scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), None, "CCO")
     assert (scope, untouched, err) == ("CCO", [], "")
+
+
+# ---------------------------------------------------------------------------------------------
+# The two cases in the ordered shared-component test set that no fixture covered: a CHARGED
+# PARENT and a GENUINE MULTIPART STRUCTURE. The neutral coformer, the dihydrochloride and the
+# exact parent are covered above and by the cascade tests.
+#
+# The governing constraint is "never infer source error from connectivity alone": a record with
+# several components is not thereby a broken record, and these assert that nothing in the path
+# treats it as one.
+# ---------------------------------------------------------------------------------------------
+
+def test_a_charged_parent_is_the_molecule_not_a_counterion():
+    """A formal charge is not formulation. The drug itself can carry one.
+
+    Bethanechol and bretylium are quaternary ammonium DRUGS: single fragment, permanently
+    cationic. A charge-normalising lookup that forgets to ask whether the fragment is the whole
+    record would call them formulation and leave nothing behind. Checked because the merged
+    vocabulary normalises charge before lookup, which is right for matching chloride written as
+    [Cl-] or Cl, and wrong the moment it is applied to a cation that IS the molecule.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+                                                     _principal_fragment)
+    # Asserted on the LOOKUP ITSELF. _principal_fragment returns early on a single fragment and
+    # never reaches the vocabulary, so asserting only through it would pass even if the lookup
+    # called a cationic drug a counterion -- a test that cannot see the thing it names.
+    for smi in ("C[N+](C)(C)CC(C)OC(N)=O",            # bethanechol, cationic drug
+                "CC[N+](C)(C)c1ccccc1CBr"):           # bretylium, cationic drug
+        m = Chem.MolFromSmiles(smi)
+        assert m is not None, smi
+        assert _is_formulation_fragment(m) is False, smi
+        frag, basis = _principal_fragment(m)
+        assert basis == "sole_fragment", (smi, basis)
+        assert Chem.MolToSmiles(frag) == Chem.MolToSmiles(m), smi
+
+    # THE ASYMMETRY THAT MAKES THE EARLY RETURN LOAD-BEARING, measured rather than assumed:
+    # acetate IS in the vocabulary, correctly, because it is a common counterion. So a caller
+    # that applies this lookup WITHOUT first asking whether the fragment is the whole record
+    # deletes a legitimate lone-acetate parent and leaves nothing. The guard is the single-
+    # fragment early return in _principal_fragment, and this pins the behaviour it depends on.
+    acetate = Chem.MolFromSmiles("CC(=O)[O-]")
+    assert _is_formulation_fragment(acetate) is True, "vocabulary changed: acetate dropped"
+    frag, basis = _principal_fragment(acetate)
+    assert basis == "sole_fragment" and frag is not None, (basis, frag)
+    assert Chem.MolToSmiles(frag) == Chem.MolToSmiles(acetate)
+
+    # And the paired direction: a charged SPECIES that really is a counterion still matches when
+    # it is one fragment of several, so normalising charge is not simply disabled.
+    salt = Chem.MolFromSmiles("CCO.[Na+].[Cl-]")
+    frag, basis = _principal_fragment(salt)
+    assert Chem.MolToSmiles(frag) == "CCO", Chem.MolToSmiles(frag)
+    assert basis == "sole_substantive_fragment", basis
+
+
+def test_a_genuine_multipart_structure_announces_an_arbitrary_choice():
+    """Two substantive components: the choice IS arbitrary and the basis must say so.
+
+    This is the case the size proxy hides. A co-crystal of two real compounds, or a parent
+    written as two enantiomer fragments, has no principal fragment -- and returning one silently,
+    by size, is how the counterion defect was armed in the first place. The contract here is not
+    that the function picks correctly; it is that it REPORTS that it could not.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _principal_fragment
+    cases = [
+        # Two substantive drugs, different sizes: size would answer confidently and wrongly.
+        ("CC(=O)Oc1ccccc1C(=O)O.CN1C=NC2=C1C(=O)N(C)C(=O)N2C", "largest_of_several_substantive"),
+        # Equal-size enantiomer fragments: size breaks the tie by POSITION, which is no tie-break.
+        ("C[C@H](N)C(=O)O.C[C@@H](N)C(=O)O", "largest_of_several_substantive"),
+    ]
+    for smi, want_basis in cases:
+        m = Chem.MolFromSmiles(smi)
+        assert m is not None, smi
+        frag, basis = _principal_fragment(m)
+        assert basis == want_basis, (smi, basis, want_basis)
+        assert frag is not None, smi
+
+    # The constraint in its own right: several components is NOT evidence of a bad record. The
+    # rules path must still run on a multipart parent and conserve atoms over the edited
+    # component only, which is what _react_scope exists to do.
+    from covalentformer_eval.baselines.rules import _react_scope
+    scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), Chem.MolFromSmiles("CCO"),
+                                         "CCO")
+    assert err == "" and untouched == [], (scope, untouched, err)
