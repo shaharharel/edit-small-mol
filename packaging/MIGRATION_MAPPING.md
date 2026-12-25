@@ -106,32 +106,45 @@ way is not counted.
 Running processes and their checkouts. `/mnt/bescratch/covf_code` is a snapshot with no `.git`, so
 no commit here can reach it; the only requirement is not to re-sync code to a machine mid-run.
 
-## 7. The shim is a finder, because a static alias reproduces the bug it prevents
+## 7. The shim is a finder, because the static alias's result depends on the caller's syntax
 
 The order requires the shims to expose **the same Python class objects** and to be tested for
-exception identity. The obvious implementation — `sys.modules[old] = new`, plus a loop aliasing
-every submodule already imported — satisfies an obvious test and **fails in production**:
+exception identity. The obvious implementation is `sys.modules[old] = new` plus a loop aliasing
+every submodule already imported. **It is correct or incorrect depending on how the consumer writes
+the import statement**, which is the finding, and it took three attempts to state correctly.
 
 ```
-static alias, submodule imported one line AFTER the shim loads
-    oldpkg.later is newpkg.later          False
+import staticold, staticold.late, newpkg.late        one statement   -> classes identical   True
+import staticold                                     separate
+import staticold.late as a                            statements
+import newpkg.late as b                                              -> classes identical   False
 ```
 
-A submodule imported late is re-executed under the old name and becomes a **second module object
-with second copies of every class**, so `except covalentformer_eval...StreamError` stops catching
-`sarsmith_eval...StreamError`. **That is the dual-identity bug the migration exists to remove,
-reproduced by the shim written to prevent it** — and it would have shipped, because the eager case
-and the top-level case both pass.
+**Identical semantics, different result.** Under the second form the submodule is executed a second
+time under the old name and becomes a distinct module object with distinct copies of every class, so
+`except covalentformer_eval...StreamError` stops catching `sarsmith_eval...StreamError` — the exact
+dual-identity bug this migration removes, rebuilt by the shim meant to bridge it.
+
+**A bridge whose correctness depends on the syntax at a call site we do not control is not a
+bridge.** Saved adapters and queued launchers were written without knowing any of this, and the
+failing form is the ordinary one.
 
 `packaging/shim_template/_compat_shim.py` is a meta-path finder instead: every old name is
-redirected to the new module **at import time, however late**. Measured on the prototype:
+redirected to the new module at import time, under every form. Measured:
 
 ```
-late submodule same object    True        eager submodule same object   True
-late class same object        True        top-level exception same      True
-raise NEW caught by OLD       True
+eager submodule   True      late submodule    True      cold `from old.sub import X`   True
+top-level class   True      raise NEW caught by OLD      True       two-level deep      True
 ```
 
-The template is parameterised `@NEW@` / `@OLD@` and is instantiated once per renamed package.
-Exception identity, clean installation and execution from an extracted archive are gate 5, and the
+**Correction to my first version of this section, which was in the repository for about twenty
+minutes.** I wrote that a submodule *imported late* becomes a second object, and offered a single
+`False` as the evidence. The lateness was not the cause — the shimctl fixture imports late and
+returns `True` — and my own control test, written in the one-statement form, failed by *passing*.
+**I had measured module-object identity in one run, read it as class identity, and built both a
+mechanism and a documented justification on a result I had not reproduced.** The claim survives
+in a sharper form only because the control test contradicted it and I bisected instead of
+re-explaining.
+
+Exception identity, clean installation and execution from an extracted archive are gate 5; the
 baseline owner runs the extraction half from an empty directory.
