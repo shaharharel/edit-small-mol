@@ -516,6 +516,18 @@ def _check_stream_of_record(rep, streams_by_method, ev_root):
     result. Undeclared ambiguity fails; a declaration naming a stream that supplied no rows for
     that method fails, because that is the stale-pointer case.
     """
+    # NOTHING TO CHECK IS NOT A CLEAN RESULT, and this check had the defect it exists to catch.
+    #
+    # With no methods, `ambiguous` is empty and the old code returned OK: "0 method(s), each
+    # supplied by exactly one stream" -- a sentence asserting a property of nothing, reading as
+    # verified provenance. A package whose rows carry no method at all would have passed the
+    # provenance check. Found by applying the baselines owner's rule to my own work hours after
+    # writing it: the check must be able to FAIL on the input it is given, and with zero methods
+    # no branch here could.
+    if not streams_by_method:
+        return rep.skip('stream_of_record',
+                        'no row carried a method, so NOTHING was examined for stream '
+                        'substitution; this is an absent check, not a clean one')
     ambiguous = {m: sorted(v) for m, v in streams_by_method.items() if len(v) > 1}
     if not ambiguous:
         return rep.ok('stream_of_record',

@@ -713,3 +713,27 @@ def test_a_stream_present_but_attributed_to_no_method_fails():
     assert rep.counts['FAIL'] == 1
     # and the control, so the check cannot pass by always failing
     assert sorted({'good/predictions.jsonl'} - attributed) == []
+
+
+def test_nothing_to_check_is_not_a_clean_stream_of_record(tmp_path):
+    """MY OWN CHECK HAD THE DEFECT IT EXISTS TO CATCH, found hours after I wrote it.
+
+    With no methods it returned OK: "0 method(s), each supplied by exactly one stream" -- a
+    sentence asserting a property of nothing, which reads as verified provenance. A package whose
+    rows carry no method at all would have passed the substitution check.
+
+    The baselines owner's rule is what found it: the check must be able to FAIL on the input it
+    is given. With zero methods no branch could. Their join gate had the identical shape -- with
+    no references there are no matches, so "matches coexist with Hit@k == 0" could never fire and
+    an unloaded reference set reported a sound join.
+    """
+    rep = _Rep()
+    vp._check_stream_of_record(rep, {}, str(tmp_path))
+    state, name, msg, _kw = rep.calls[-1]
+    assert state == 'SKIP', f"nothing examined must not be a pass: {state} {msg}"
+    assert 'NOTHING was examined' in msg and 'not a clean one' in msg, msg
+
+    # And the populated case is unaffected: one stream per method still passes.
+    rep2 = _Rep()
+    vp._check_stream_of_record(rep2, {'m': {'a/predictions.jsonl'}}, str(tmp_path))
+    assert rep2.calls[-1][0] == 'OK', rep2.calls[-1]
