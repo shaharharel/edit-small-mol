@@ -44,7 +44,27 @@ _AC_SPEC = _ilu.spec_from_file_location(
     os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
         os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
 _AC = _ilu.module_from_spec(_AC_SPEC)
-_AC_SPEC.loader.exec_module(_AC)
+try:
+    _AC_SPEC.loader.exec_module(_AC)
+except (FileNotFoundError, AttributeError) as _exc:   # pragma: no cover - archive shape
+    # A module-level exec_module that hard-fails takes the WHOLE FILE's collection with it:
+    # 49 tests error instead of the two that actually read this helper. Found by running
+    # the archive simulation rather than reasoning about it -- `packaging/` is shipped
+    # today, so this only bites if that ever changes, which is exactly the kind of
+    # dependency that changes without anyone telling the test that relies on it.
+    _AC_LOAD_ERROR = _exc
+    _AC = None
+else:
+    _AC_LOAD_ERROR = None
+
+
+def _archive_context():
+    """The archive helper, or a clear failure naming why it is unavailable."""
+    if _AC is None:
+        pytest.fail('packaging/archive_context.py could not be loaded (%s), so an absent '
+                    'input cannot be distinguished from a declared exclusion. That '
+                    'distinction is the whole point of the check.' % _AC_LOAD_ERROR)
+    return _AC
 
 #: The build that ships the launchers, for disclosures about tests that read them.
 LAUNCHER_BUILD = 'SARsmith_code_review_v4 (ships experiments/, where the launchers live)'
@@ -1230,7 +1250,22 @@ def test_the_launcher_blocks_on_every_non_passing_verdict(tmp_path):
     import subprocess
     repo = pathlib.Path(__file__).resolve().parents[2]
     lib = repo / 'experiments/covalentformer/v9_3_launch/lib_gate.sh'
-    assert lib.exists(), lib
+    if not lib.exists():
+        # DISCLOSURE, not a bare skip. This is the test that caught the 499 rewritten
+        # references during the migration -- the single most load-bearing check we have on
+        # the launchers -- and it reads a directory the archive excludes. A reader who has
+        # been scrolling past SKIPPED cannot tell that this one stopped verifying the thing
+        # it was written for, so the skip names the guarantee and the build that ships it.
+        reason = _archive_context().skip_reason(str(lib))
+        if reason is None:
+            pytest.fail(
+                '%s is missing and no archive declares experiments/ excluded. This gate '
+                'caught the 499 rewritten references; its input vanishing unannounced is a '
+                'defect, not a skip.' % lib)
+        pytest.skip('%s %s' % (reason, _archive_context().unverified_here(
+            'the launchers block on every non-passing verdict (NOT_EXAMINABLE, an '
+            'unmeasured None, an unreadable verdict key and a missing artifact all block)',
+            LAUNCHER_BUILD)))
 
     cases = {
         'pass': ({'PASS': True}, 'PASS', True),
@@ -1595,6 +1630,19 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
     roots = [pathlib.Path('src/sarsmith_model'),
              pathlib.Path('tests/sarsmith_model'),
              pathlib.Path('experiments/covalentformer/v9_3_launch')]
+    # PARTIAL audit, not all-or-nothing. A path audit that skips when some of its paths are
+    # excluded reports nothing while looking like it reported -- the sibling of a widened
+    # detector that goes inert, where the shape of a result hides the absence of one. So:
+    # audit every literal that CAN be resolved, declare the share that cannot, and fail on
+    # any literal whose directory is neither present nor declared excluded.
+    #
+    # MEASURED LIMITATION, stated rather than left for a reader to assume: every literal in
+    # my files currently sits under ONE top-level directory, `data/`. So in today's archive
+    # the partial branch is unreachable -- `data` is either excluded (all 25 undeclarable,
+    # disclosed skip) or present (all audited). The partial handling is live for the first
+    # literal added under a second top-level directory, and claiming it is exercised today
+    # would be asserting coverage this test does not have.
+    excluded_declared = set(_archive_context().excluded_dirs(str(pathlib.Path.cwd())) or ())
     # In PYTHON only quoted literals count. Widening the scan to bare `data/...` matched
     # English instead: a docstring's own ellipsis, and the phrase "the v9.3 data/sampling
     # panels" in another owner's test. A check that fires on prose gets switched off, so
@@ -1605,7 +1653,7 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
     # references that must resolve on B. Comments are stripped first, for the same reason.
     pat_py = re.compile(r"""['"](data/[A-Za-z0-9_./-]+)['"]""")
     pat_sh = re.compile(r"""(?:['"]|[\s:}=-])(data/[A-Za-z0-9_./-]+)""")
-    checked, missing = 0, []
+    checked, missing, undeclarable = 0, [], []
     for root in roots:
         if not root.exists():
             continue
@@ -1622,13 +1670,29 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
                 top = pathlib.Path('/'.join(lit.split('/')[:2]))
                 if top.suffix:                      # a file literal, not a directory root
                     continue
+                if not top.exists() and top.parts[0] in excluded_declared:
+                    undeclarable.append('%s -> %s' % (f.name, top))
+                    continue           # cannot be audited here; counted, not ignored
                 checked += 1
                 if not top.exists():
                     missing.append('%s -> %s' % (f.name, top))
 
     # A test that scanned nothing would pass. That is the canary-with-an-empty-cage defect,
     # and it is the one this whole session has been clearing.
-    assert checked > 0, 'no data/ path literals found -- the scan matched nothing'
+    # Declare the unauditable share rather than letting it vanish into a pass.
+    if undeclarable:
+        print('[path-audit] %d literal(s) not auditable here: their top-level directory is '
+              'declared excluded by this archive. Audited %d.'
+              % (len(undeclarable), checked))
+    assert checked > 0 or undeclarable, (
+        'no data/ path literals found at all -- the scan matched nothing, which is the '
+        'empty-cage failure rather than a clean audit')
+    if checked == 0:
+        pytest.skip('every path literal lives under a directory this archive declares '
+                    'excluded (%d literals); %s'
+                    % (len(undeclarable),
+                       _archive_context().unverified_here('every data path literal resolves on disk',
+                                           LAUNCHER_BUILD)))
     assert not missing, (
         'path literal(s) naming a directory that does not exist: %s. A rename of the '
         'literal without a move of the directory, or the reverse.' % missing)
