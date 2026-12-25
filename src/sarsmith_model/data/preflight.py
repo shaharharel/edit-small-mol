@@ -107,6 +107,32 @@ def panel_identity(panel_dir: str) -> dict:
 #: series: three of its five stages never became a panel artifact. A reader who cannot
 #: find a file for a number must learn that there is no file, not conclude they are in
 #: the wrong checkout.
+#: Whether each exclusion is a MEASUREMENT or a POLICY. The two have different
+#: rebuttals -- a measurement is contested with data, a policy is contested with a
+#: judgement -- so a reader cannot evaluate an undifferentiated list of drops. Four FGFR4
+#: drops sat in one list, two of each kind, and the distinction is what made it readable.
+LEDGER_KINDS = {
+    'matched_core_train_v1': ('baseline', 'the starting population, nothing removed'),
+    'product_disconnected': (
+        'measurement',
+        'the product SMILES contains a "." -- a fact about the string, contestable only '
+        'by showing the string is different'),
+    'parent_disconnected': (
+        'measurement',
+        'same test on the parent; these rows are FLAGGED and KEPT, so the count is '
+        'unchanged and that is itself the finding'),
+    'out_of_scope_peptide': (
+        'measurement_under_a_policy_threshold',
+        'the backbone amide bond count is measured; the threshold of 10 is a scope '
+        'CHOICE, and the artifact records what a broader reading would catch'),
+    'reserved_cross_split_molecule_overlap': (
+        'measurement',
+        'the molecule is shared with a monitor paper at manifest scope -- a graph fact; '
+        'the decision to reserve rather than re-draw the monitor is the policy, and it '
+        'is recorded separately'),
+}
+
+
 LEDGER_ARTIFACTS = {
     'matched_core_train_v1': 'matched_core_train_v1.jsonl',
     'product_disconnected': None,
@@ -127,6 +153,19 @@ def label_ledger_artifacts(steps: Sequence[dict], panel_dir: str) -> List[dict]:
     for st in steps:
         d = dict(st)
         name = LEDGER_ARTIFACTS.get(d.get('step'), '__unmapped__')
+        kind = LEDGER_KINDS.get(d.get('step'))
+        if kind:
+            d['exclusion_kind'] = kind[0]
+            d['exclusion_kind_basis'] = kind[1]
+            d['how_to_contest_it'] = (
+                'with data -- show the measurement is wrong'
+                if kind[0] == 'measurement' else
+                'with a judgement -- the threshold or the decision is the arguable part'
+                if 'policy' in kind[0] else
+                'nothing to contest; this is the starting population')
+        else:
+            d['exclusion_kind'] = ('UNDECLARED -- a step was added without saying whether '
+                                   'it is a measurement or a policy')
         if name == '__unmapped__':
             d['artifact'] = 'UNMAPPED -- this step was added without declaring whether it '\
                             'produces a file'

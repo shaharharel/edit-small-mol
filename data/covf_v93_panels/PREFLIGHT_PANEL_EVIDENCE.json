@@ -149,6 +149,9 @@
         "artifact_sha256": "00b506fc76c17a75cd9cc5f265661effb48e298e8dcf4617a91fdd202f21e6af",
         "basis": "the panel as built; every later step is measured against this",
         "denominator": 4026,
+        "exclusion_kind": "baseline",
+        "exclusion_kind_basis": "the starting population, nothing removed",
+        "how_to_contest_it": "nothing to contest; this is the starting population",
         "remaining": 4026,
         "removed": 0,
         "step": "matched_core_train_v1"
@@ -158,6 +161,9 @@
         "artifact_note": "none (intermediate) -- this stage is a count, not a file; there is nothing on disk to find",
         "basis": "the product is the supervision target; a disconnected product trains exactly what accept_generated always rejects",
         "denominator": 4026,
+        "exclusion_kind": "measurement",
+        "exclusion_kind_basis": "the product SMILES contains a \".\" -- a fact about the string, contestable only by showing the string is different",
+        "how_to_contest_it": "with data -- show the measurement is wrong",
         "rate": 0.028564,
         "remaining": 3911,
         "removed": 115,
@@ -172,11 +178,14 @@
         "artifact_note": "none (intermediate) -- this stage is a count, not a file; there is nothing on disk to find",
         "basis": "the parent is an INPUT the model is handed; accept_generated is a generation-side rule and applying it to an input over-extends it. doc_16427 has a salt parent and ten clean references and is scorable",
         "denominator": 3911,
+        "exclusion_kind": "measurement",
+        "exclusion_kind_basis": "same test on the parent; these rows are FLAGGED and KEPT, so the count is unchanged and that is itself the finding",
         "flagged_by_reason": {
           "extraction_or_encoding_error": 3,
           "formulation_artifact": 136
         },
         "flagged_not_removed": 139,
+        "how_to_contest_it": "with data -- show the measurement is wrong",
         "remaining": 3911,
         "removed": 0,
         "step": "parent_disconnected"
@@ -190,6 +199,9 @@
         "criterion": "product has >= 10 backbone amide bonds (SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3])",
         "denominator": 3911,
         "disposition": "QUARANTINED -- preserved with provenance, never deleted",
+        "exclusion_kind": "measurement_under_a_policy_threshold",
+        "exclusion_kind_basis": "the backbone amide bond count is measured; the threshold of 10 is a scope CHOICE, and the artifact records what a broader reading would catch",
+        "how_to_contest_it": "with a judgement -- the threshold or the decision is the arguable part",
         "remaining": 3889,
         "removed": 22,
         "step": "out_of_scope_peptide"
@@ -202,6 +214,9 @@
         "criterion": "paper shares a canonical molecule with a monitor paper at MANIFEST scope, transitively, through bridge papers that have no rows in the panel",
         "denominator": 3889,
         "disposition": "RESERVED -- preserved with provenance, never deleted",
+        "exclusion_kind": "measurement",
+        "exclusion_kind_basis": "the molecule is shared with a monitor paper at manifest scope -- a graph fact; the decision to reserve rather than re-draw the monitor is the policy, and it is recorded separately",
+        "how_to_contest_it": "with data -- show the measurement is wrong",
         "remaining": 3887,
         "removed": 2,
         "step": "reserved_cross_split_molecule_overlap"
@@ -364,10 +379,20 @@
         "lines": null,
         "sha256": "088404ab1dcce23ef1a8031999288213c0c8ea67445a07e7a634fc73c7a1221b"
       },
-      "FGFR4_RESERVE_AND_INVENTORY.json": {
-        "bytes": 5160,
+      "FGFR4_RECOVERY_BENCHMARK.json": {
+        "bytes": 30321,
         "lines": null,
-        "sha256": "6a4c237fe3075e17eb0904edefa04d8ed44b349cf183523b41a69b291ae09e99"
+        "sha256": "a61e2b23356a1aaf9d99143e03bb528c2dd3e8b44e439f23424edd9d102218d7"
+      },
+      "FGFR4_RESERVE_AND_INVENTORY.json": {
+        "bytes": 6804,
+        "lines": null,
+        "sha256": "6e1b9d154e25f3fd8c964d7f74e79a6c8d92a87c1a9090c4380d89d1111e88c3"
+      },
+      "FIT_MONITOR_MANIFESTS.json": {
+        "bytes": 3723,
+        "lines": null,
+        "sha256": "b29631778de3254c146014d11128d3266ca42c55b0a7780f50174ffea0d40d6f"
       },
       "INSPECTION_NOTES.md": {
         "bytes": 9438,
@@ -404,15 +429,20 @@
         "lines": null,
         "sha256": "2662f2a68d165077e7ac3598543a510937e33c5a88e6191954acd56a2e2f4944"
       },
+      "PARTITION_ARTIFACTS.json": {
+        "bytes": 1338,
+        "lines": null,
+        "sha256": "f0d1cdf7ed10e71ce183599a7ec72f2b593feee3d8e230842a2ec2934248b539"
+      },
       "POPULATIONS.json": {
         "bytes": 7845,
         "lines": null,
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
       },
       "PREFLIGHT_PANEL_EVIDENCE.json": {
-        "bytes": 51056,
+        "bytes": 52397,
         "lines": null,
-        "sha256": "77ed71d225333a71920e69cb7ebb604c63a6b0a780e6d2a1679f72e7714bbee8"
+        "sha256": "d4bf38a3f49090da774427edd17e58a6a59ea03845de41f350fee3956b2a06b3"
       },
       "PREFLIGHT_PANEL_EVIDENCE.md": {
         "bytes": 4240,
@@ -469,6 +499,11 @@
         "lines": 24,
         "sha256": "1cb8993e4b88d64f8d480a2c02dfcac9faaed42560a2feacbe6fb2d1b1bcf388"
       },
+      "fit_only_v3.jsonl": {
+        "bytes": 3045337,
+        "lines": 3647,
+        "sha256": "7824b830dae6501c7d10e15c2744eb61de302d7d1102226ff69cbbbf06750ff1"
+      },
       "handwritten_onetomany_v1.README.md": {
         "bytes": 994,
         "lines": null,
@@ -513,6 +548,11 @@
         "bytes": 3252268,
         "lines": 3887,
         "sha256": "bc99913dc22787873e18676ec13da87f0f6e8c8b35cd9c01eb4e2a103d0dd908"
+      },
+      "monitor_only_v3.jsonl": {
+        "bytes": 206931,
+        "lines": 240,
+        "sha256": "d3c1750940e8385c2e8a2cd6e3df629bddc09dba1a65c90a3243b61d5b63059f"
       },
       "overfit_v1.jsonl": {
         "bytes": 7709,

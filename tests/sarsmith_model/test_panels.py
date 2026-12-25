@@ -2320,3 +2320,30 @@ def test_an_unsupplied_training_log_is_unobserved_not_clean():
                       expect_fit={'rows': 3647}, expect_monitor={'rows': 240})
     assert m['consumed_check']['status'] == 'unobserved'
     assert 'UNMEASURED, not clean' in m['consumed_check']['explicitly_not']
+
+
+def test_every_exclusion_declares_measurement_or_policy():
+    """The two kinds have different rebuttals: data versus judgement.
+
+    A reader cannot evaluate an undifferentiated list of drops. Four FGFR4 drops sat in
+    one list, two measurements and two policies, and the distinction is what made it
+    readable -- so it belongs at every site where exclusions are reported.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    for st in ev['exclusion_ledger']['steps']:
+        assert 'exclusion_kind' in st, st['step']
+        assert 'UNDECLARED' not in st['exclusion_kind'], (
+            'a step was added without saying whether it is a measurement or a policy')
+        assert st['exclusion_kind_basis']
+        assert st['how_to_contest_it']
+    kinds = {st['step']: st['exclusion_kind'] for st in ev['exclusion_ledger']['steps']}
+    assert kinds['product_disconnected'] == 'measurement'
+    # the peptide threshold is the arguable part, and must not read as a pure measurement
+    assert 'policy' in kinds['out_of_scope_peptide']
+
+
+def test_an_undeclared_exclusion_kind_is_reported_not_defaulted():
+    from sarsmith_model.data import preflight as pf
+    out = pf.label_ledger_artifacts([{'step': 'brand_new_step', 'remaining': 5}],
+                                    PANEL_DIR)
+    assert 'UNDECLARED' in out[0]['exclusion_kind']
