@@ -1250,3 +1250,34 @@ reorganising `supplied/` and `builder/` after it was written. Not a data problem
 `shasum -c` reports two failures, and an external extractor following the handoff would
 read that as a corrupt delivery. Worth saying precisely: **the panel is verified; its
 checksum manifest is not runnable as shipped.**
+
+### The option they deferred is already in force on the primary panel
+
+The data owner laid out three options for the `paper_id` guarantee — flat (behavioural),
+nested (structural), or **drop the field entirely** (strongest) — and declined to pick
+unilaterally because the third costs `writer_bridge._queries_block` its paper grouping.
+
+**Measured: option 3 is already in force on E1Dev, and the cost is already paid.**
+
+```
+_queries_block(E1Dev queries) → n=46, distinct paper_id values: {None}
+grouping possible from the INPUT side: False
+paper_id on the SCORING side, keyed by query_id: 46 distinct
+```
+
+The supplied panel carries no `paper_id` at any level, so the manifest's paper grouping is
+**already gone on the panel the primary comparison runs on** — not as a decision anyone
+took, but as a consequence of the artifact we were handed. The trade table describes a
+choice about the 16-query plumbing panel while the 46-query panel has already made it.
+
+So this is **not a trade-off to weigh, it is a gap to close**: `_queries_block` writes
+`paper_id: None` for all 46 rows, and the value it wants is available on the scoring side
+keyed by `query_id`. That is the inference owner's file and their call; what changes is that
+the question is no longer "should we accept this cost" but "the cost is live on the primary
+panel, here is where the value is".
+
+Worth noting which way the error would have gone: had nobody measured this, the manifest
+would have recorded `paper_id: null` for every E1Dev row and a downstream reader would have
+seen **a field that is present and empty**, not a field that was deliberately withheld.
+**An absence with no note is indistinguishable from an omission** — the same shape as the
+defaulted return, one artifact further downstream.
