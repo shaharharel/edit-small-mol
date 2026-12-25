@@ -91,11 +91,64 @@ preflight_disk() {
   [ "$free" -ge 25 ] || { log "REFUSED: under 25G free"; exit 73; }
 }
 
+# ---- WORKERS -------------------------------------------------------------------------
+# TWO A100s, and they are INTERCHANGEABLE. An earlier version of this file said "this box
+# has ONE A100" and ran dependency-parallel arms back to back. That was wrong: it came
+# from a stale hardware constraint, and planning around it cost real wall time.
+#
+# Arms are therefore dispatched to whichever worker is FREE, never to a named host, and
+# an idle GPU is never reserved for a future dependency. Two workers may not claim the
+# same GPU -- that is a refusal, not a convention, because two trainers on one card
+# silently halve each other's throughput and neither run's timing means anything.
+WORKERS=${WORKERS:-"ai-gpu-a100-a ai-gpu-a100-b"}
+ZONE=${ZONE:-us-central1-b}
+PROJECT=${PROJECT:-braided-course-312015}
+CLAIMS=$RUNS/_claims
+mkdir -p "$CLAIMS" 2>/dev/null || true
+
+worker_free() {   # worker_free <host>  -- idle GPU AND no live claim
+  local h=$1
+  [ -e "$CLAIMS/$h.claim" ] && return 1
+  local used
+  used=$(gcloud compute ssh "$h" --zone "$ZONE" --project "$PROJECT" \
+           --command 'nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits' \
+           2>/dev/null | tr -dc '0-9')
+  [ -n "$used" ] && [ "$used" -lt 2000 ]
+}
+
+# CLAIM_TRIES/CLAIM_SLEEP are injectable so the exhaustion path can be TESTED. A retry
+# budget that can only be exercised by waiting two hours is a branch nobody ever runs.
+CLAIM_TRIES=${CLAIM_TRIES:-240}
+CLAIM_SLEEP=${CLAIM_SLEEP:-30}
+
+claim_worker() {  # claim_worker <arm> -> echoes the host it claimed
+  local arm=$1 i h
+  for i in $(seq 1 "$CLAIM_TRIES"); do
+    for h in $WORKERS; do
+      if worker_free "$h"; then
+        # mkdir is the atomic primitive here: two sequencers racing for one host
+        # cannot both succeed, so "no two workers on one GPU" holds without a lock file
+        # that a crash would leave behind as a permanent claim.
+        if mkdir "$CLAIMS/$h.claim" 2>/dev/null; then
+          echo "$arm" > "$CLAIMS/$h.claim/arm"
+          printf '%s' "$h"; return 0
+        fi
+      fi
+    done
+    sleep "$CLAIM_SLEEP"
+  done
+  # To STDERR. claim_worker's stdout IS its return value -- `h=$(claim_worker ...)` --
+  # so a log line written to stdout here would be captured as a hostname. Caught by the
+  # dispatch test, which saw "C=[[20:26] REFUSED: no free worker...]" where it expected
+  # an empty string: the refusal text was being handed back as the worker to run on.
+  log "REFUSED: no free worker for $arm after $CLAIM_TRIES tries" >&2
+  return 74
+}
+
+release_worker() { rm -rf "$CLAIMS/$1.claim" 2>/dev/null || true; }
+
 gpu_idle() { [ "$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits)" -lt 2000 ]; }
 
-# One heavy job at a time on B. Jobs that the ORDER calls parallel are
-# dependency-parallel; this box has ONE A100, so they are run back to back.
-# Saying "parallel" and serialising silently would misreport the schedule.
 await_gpu() {
   local i
   for i in $(seq 1 240); do gpu_idle && return 0; sleep 30; done
@@ -119,6 +172,32 @@ run_arm() {   # run_arm <name> <task> <extra args...>
   log "ok $name"
 }
 
+dispatch_pair() {   # dispatch_pair <name1> <task1> <name2> <task2>
+  local n1=$1 t1=$2 n2=$3 t2=$4 h1 h2 pid1 pid2 rc1 rc2
+  h1=$(claim_worker "$n1") || exit 74
+  log "  $n1 ($t1) -> $h1"
+  remote_arm "$h1" "$n1" "$t1" & pid1=$!
+  h2=$(claim_worker "$n2") || exit 74
+  log "  $n2 ($t2) -> $h2"
+  remote_arm "$h2" "$n2" "$t2" & pid2=$!
+  [ "$h1" != "$h2" ] || { log "REFUSED: both arms claimed $h1"; exit 77; }
+  wait $pid1; rc1=$?
+  wait $pid2; rc2=$?
+  release_worker "$h1"; release_worker "$h2"
+  [ $rc1 -eq 0 ] && [ $rc2 -eq 0 ] || {
+    # A failed arm must NOT unlock its dependent generation. Stage C reads these
+    # directories; letting it run on a half-trained arm would score a run that never
+    # finished and report it as a result.
+    log "REFUSED: $n1 exit $rc1, $n2 exit $rc2 -- dependent stages do not run"; exit 78; }
+}
+
+remote_arm() {      # remote_arm <host> <name> <task>
+  local h=$1 name=$2 task=$3
+  gcloud compute ssh "$h" --zone "$ZONE" --project "$PROJECT" --command \
+    "bash $ROOT/run_one_arm.sh '$name' '$task' '$TRAIN' '$MONITOR'" \
+    >> "$RUNS/e1_${name}.remote.log" 2>&1
+}
+
 main() {
   mkdir -p "$RUNS"; : > "$SEQ_LOG"
   log "E1 sequencer, ${HORIZON}h horizon, panel $(basename "$PANEL")"
@@ -134,9 +213,8 @@ main() {
   # STAGE B..E are E1 TRAINING. The gate stands here, before the first one.
   require_approval
 
-  log "--- stage B: M1, M2 (dependency-parallel; serialised on one GPU) ---"
-  run_arm m1 M1
-  run_arm m2 M2
+  log "--- stage B: M1 and M2 CONCURRENTLY, one per free worker ---"
+  dispatch_pair m1 M1 m2 M2
 
   log "--- stage C: best-checkpoint evaluation for M1, M2 ---"
   for a in m1 m2; do
@@ -148,9 +226,8 @@ main() {
         --dtype bfloat16 --device-map cuda:0 ) 2>&1 | grep -vE 'it/s\]|it\]'
   done
 
-  log "--- stage D: M3-R, M3-M (dependency-parallel; serialised) ---"
-  run_arm m3r M3-R
-  run_arm m3m M3-M
+  log "--- stage D: M3-R and M3-M CONCURRENTLY, one per free worker ---"
+  dispatch_pair m3r M3-R m3m M3-M
 
   log "--- stage E: autonomous M3 chain evaluation ---"
   await_gpu
