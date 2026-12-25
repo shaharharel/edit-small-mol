@@ -31,6 +31,33 @@ from .collate import (STRUCTURE_FIELD, collate_batch, decoded_span_table,
 from .masking import field_losses
 from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_uniform_order
 CONNECTIVITY_JSON = 'data/covf_v93_panels/CONNECTIVITY.json'
+
+
+def resolve_connectivity_json(explicit=None, records_path=None) -> str:
+    """Where the data owner's connectivity lists are, for THIS invocation.
+
+    The module default is repo-relative. On A100-B the panels live at an absolute path
+    outside any checkout, so a run there resolved it against the code directory, found
+    nothing, and aborted -- correctly and loudly, but for a reason that is ours rather than
+    the data's. Caught by stage 2 failing in its first seconds.
+
+    Resolution order, most specific first: an explicit --connectivity-json; the directory
+    the records panel came from, since the lists ship beside the panels they describe; then
+    the repo-relative default. Returns the first that EXISTS, else the default so the
+    caller's own error names the path it actually looked for.
+    """
+    import os as _os
+    cands = []
+    if explicit:
+        cands.append(explicit)
+    if records_path:
+        first = str(records_path).split(',')[0]
+        cands.append(_os.path.join(_os.path.dirname(first), 'CONNECTIVITY.json'))
+    cands.append(CONNECTIVITY_JSON)
+    for c in cands:
+        if c and _os.path.exists(c):
+            return c
+    return cands[0] if cands else CONNECTIVITY_JSON
 from .tasks import COMPLETE_TASKS, Record, TASK_SPECS
 from .trainer import (TrainConfig, generate_greedy, parse_fields, plan_quality,
                       product_recovery, train)
@@ -1641,7 +1668,9 @@ def op_train(a):
     # give each arm a different realized panel from the same seed.
     conn = None
     if getattr(a, 'exclude_disconnected', False):
-        conn = derive_connectivity_exclusions(recs)
+        conn = derive_connectivity_exclusions(
+            recs, connectivity_json=resolve_connectivity_json(
+                getattr(a, 'connectivity_json', None), getattr(a, 'records', None)))
         drop = set(conn['excluded_query_ids'])
         recs = [r for r in recs
                 if (getattr(r, 'query_id', None) or r.pair_uid) not in drop]
@@ -1887,6 +1916,11 @@ def main(argv=None):
                    help='decode under this METHOD id (M0-Y, M0-HSY, ...) instead of the '
                         'method whose id equals the task. Required for arm M0, whose two '
                         'methods run tasks M1 and M2 on the frozen backbone.')
+    p.add_argument('--connectivity-json', default=None,
+                   help="path to the data owner's CONNECTIVITY.json. Defaults to the "
+                        'directory the records panel came from, then the repo-relative '
+                        'location. Needed when the panels live outside a checkout, as they '
+                        'do on A100-B.')
     p.add_argument('--queries', default=None,
                    help='an INPUTS-ONLY query panel (E1Dev_inputs.json or a flat JSONL), '
                         'read with inference.load_queries so its input-only guard runs. '

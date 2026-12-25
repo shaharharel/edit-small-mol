@@ -12,7 +12,6 @@ Each test is an assertion about a property that would otherwise fail silently.
 import json
 import os
 
-import os
 import pathlib
 import sys
 
@@ -1766,3 +1765,45 @@ def test_an_absent_column_is_declared_in_the_artifact_not_in_a_message(tmp_path)
     # stamped with a blank reason.
     with pytest.raises(ConfigError):
         stamp_absent_columns(str(tmp_path), ['a_column_nobody_recorded'], 'x')
+
+
+def test_connectivity_resolves_beside_the_panels_when_there_is_no_checkout(tmp_path,
+                                                                           monkeypatch):
+    """The data owner's lists are found beside the panels, not only in a repo checkout.
+
+    `CONNECTIVITY_JSON` is repo-relative. On A100-B the panels live at an absolute path
+    outside any checkout, so a run from the code directory resolved it against the wrong
+    root, found nothing, and aborted. The abort was correct and loud -- it names the path it
+    looked for -- but the reason was ours, not the data's. Stage 2 failed in its first
+    seconds on exactly this, which is the cheapest possible place to find it.
+
+    Resolution is most-specific-first: explicit flag, then the directory the records panel
+    came from (the lists ship beside the panels they describe), then the repo default. When
+    nothing resolves it returns the FIRST candidate rather than a default, so the caller's
+    error names the path this invocation actually wanted instead of a repo path that was
+    never relevant.
+    """
+    from sarsmith_model.cli import resolve_connectivity_json
+
+    panels = tmp_path / 'panels'
+    panels.mkdir()
+    (panels / 'CONNECTIVITY.json').write_text('{}')
+    code = tmp_path / 'code'
+    code.mkdir()
+    monkeypatch.chdir(code)                      # no data/ here, as on B
+
+    assert not pathlib.Path('data/covf_v93_panels/CONNECTIVITY.json').exists()
+    got = resolve_connectivity_json(None, str(panels / 'matched_core_train_v1.jsonl'))
+    assert got == str(panels / 'CONNECTIVITY.json'), got
+
+    # Explicit beats inference.
+    assert resolve_connectivity_json(str(panels / 'CONNECTIVITY.json')) == str(
+        panels / 'CONNECTIVITY.json')
+
+    # A comma-separated records list resolves against its FIRST entry, which is the panel
+    # the run is actually keyed on.
+    multi = '%s,%s' % (panels / 'a.jsonl', tmp_path / 'other' / 'b.jsonl')
+    assert resolve_connectivity_json(None, multi) == str(panels / 'CONNECTIVITY.json')
+
+    # Nothing resolvable: name what THIS invocation wanted, not an irrelevant repo path.
+    assert resolve_connectivity_json(None, '/nowhere/p.jsonl') == '/nowhere/CONNECTIVITY.json'
