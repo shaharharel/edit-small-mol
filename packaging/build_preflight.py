@@ -132,6 +132,12 @@ SECTIONS = {
                 "asserted against the ACTUALLY CONSUMED training examples, and a positive control "
                 "in which one injected monitor record causes refusal before optimization starts.",
         "path": "data/covf_v93_runs/LAUNCHER_SELECTION_PROOF.json",
+        # A gate is only a gate if it refuses something. The PASS artifact alone cannot
+        # distinguish "no monitor rows were consumed" from "nothing was examined" -- the
+        # exact failure this gate first exhibited, returning PASS having measured nothing.
+        # So the refusal ships NAMED beside the pass, not merely swept in with the run
+        # results, and the section states that both are required to read either.
+        "companion": "data/covf_v93_runs/LAUNCHER_SELECTION_POSITIVE_CONTROL.json",
     },
     "early_stopping_integration": {
         "bullet": "review-2 blocker 2",
@@ -375,8 +381,15 @@ def main():
         if name == os.environ.get("SARSMITH_PREFLIGHT_PLANT_ABSENT"):
             full = os.path.join(ROOT, "__planted_absence_for_tests__")   # cannot exist
         if os.path.exists(full):
+            comp = SECTIONS[name].get("companion")
+            comp_full = os.path.join(ROOT, comp) if comp else None
+            if comp and not os.path.exists(comp_full):
+                raise SystemExit(
+                    "section %s declares a companion that is missing: %s. The pass cannot "
+                    "ship without its refusal." % (name, comp))
             manifest["sections"][name] = {
                 **SECTIONS[name], "status": "PRESENT",
+                **({"companion_sha256": sha256_file(comp_full)} if comp else {}),
                 "file": "evidence/" + os.path.basename(rel),
                 "sha256": sha256_file(full),
             }
