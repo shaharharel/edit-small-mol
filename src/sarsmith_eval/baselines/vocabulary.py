@@ -379,11 +379,40 @@ class TransformVocabulary:
                 out.append((i, t, tuple(p for p, _ in pairs), tuple(m for _, m in pairs)))
         return out
 
+    @staticmethod
+    def content_sha256(rows: list) -> str:
+        """Hash the TRANSFORMS, not the description of them.
+
+        `provenance.fingerprint()` hashes the provenance dict -- counts and labels -- so it is a
+        hash of the artifact's DESCRIPTION. It moves when nothing about the vocabulary moved, and,
+        far worse, **it does not move when the transforms change while the counts hold.** A
+        checkpoint id that cannot detect a content change is not pinning the thing it exists to
+        pin. Measured: two builds from byte-identical input gave mcs_timeout 147 vs 144 and
+        identity_transform 28 vs 27 while the transform set stayed at 528.
+        """
+        import hashlib
+
+        return hashlib.sha256(
+            json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
+
     def to_json(self, path: str) -> None:
+        rows = [
+            {"before": t.before, "after": t.after, "attach": t.attach,
+             "n_papers": t.n_papers, "n_pairs": t.n_pairs, "papers": sorted(t.papers)}
+            for t in self._transforms
+        ]
         payload = {
             "schema_version": VOCAB_SCHEMA_VERSION,
             "provenance": self.provenance.as_dict(),
             "fingerprint": self.provenance.fingerprint(),
+            # THE ARTIFACT IS THE PIN, NOT THE RECIPE. RDKit's MCS limit is wall-clock bounded, so
+            # the build is a function of machine load and cannot be made reproducible by seeding.
+            # Consumers load this file and verify this hash; they do not rebuild and hope. A
+            # rebuild that disagrees RAISES rather than quietly becoming the new vocabulary.
+            "content_sha256": self.content_sha256(rows),
+            "transforms_are_the_pin": (
+                "content_sha256 covers the transforms; `fingerprint` covers only the provenance "
+                "description and cannot detect a content change. Verify content_sha256."),
             "transforms": [
                 # `attach` is written. It used not to be, and that single omission was the whole
                 # defect behind 12-15 no-match outcomes per 20 attempts: every vocabulary reloaded
@@ -391,13 +420,40 @@ class TransformVocabulary:
                 # reaction template could match with the mapped atom on the FRAGMENT side and
                 # carry the scaffold away. The attempt was then charged to the baseline as a
                 # failure of its chemistry rather than to us as a loss of our own metadata.
-                {"before": t.before, "after": t.after, "attach": t.attach,
-                 "n_papers": t.n_papers, "n_pairs": t.n_pairs, "papers": sorted(t.papers)}
-                for t in self._transforms
+                r for r in rows
             ],
         }
         with open(path, "w") as fh:
             json.dump(payload, fh, indent=2)
+
+    @classmethod
+    def pin_existing(cls, path: str) -> dict:
+        """Add a content pin to a vocabulary written before the pin existed. Does NOT rebuild.
+
+        Rebuilding is the wrong remedy here and would defeat the purpose: the build is wall-clock
+        nondeterministic, so a rebuild produces a DIFFERENT artifact and pins that instead of the
+        one the baselines were actually scored against. This reads the transforms exactly as
+        written and records their hash, leaving every byte of the transform list untouched.
+        """
+        with open(path) as fh:
+            payload = json.load(fh)
+        if "content_sha256" in payload:
+            return {"path": path, "already_pinned": True,
+                    "content_sha256": payload["content_sha256"]}
+        rows = payload["transforms"]
+        digest = cls.content_sha256(rows)
+        payload["content_sha256"] = digest
+        payload["transforms_are_the_pin"] = (
+            "content_sha256 covers the transforms; `fingerprint` covers only the provenance "
+            "description and cannot detect a content change. Verify content_sha256.")
+        payload["pinned_retroactively"] = (
+            "hash recorded over the transforms AS WRITTEN; this artifact was not rebuilt, because "
+            "the build is wall-clock nondeterministic and a rebuild would pin a different "
+            "vocabulary than the one already scored against.")
+        with open(path, "w") as fh:
+            json.dump(payload, fh, indent=2)
+        return {"path": path, "already_pinned": False, "content_sha256": digest,
+                "n_transforms": len(rows)}
 
     @classmethod
     def from_json(cls, path: str) -> "TransformVocabulary":
@@ -431,4 +487,23 @@ class TransformVocabulary:
                 f"vocabulary provenance fingerprint mismatch in {path}: the file was edited after "
                 "it was written, so it no longer records which partition built it."
             )
+        # The provenance check above validates the DESCRIPTION. It passes unchanged when every
+        # transform in the file has been altered, which is the failure it most needs to catch, so
+        # the content is verified separately and the absence of the hash is refused rather than
+        # skipped -- an unverifiable artifact must not read as a verified one.
+        recorded = payload.get("content_sha256")
+        if recorded is None:
+            raise ValueError(
+                f"{path} carries no content_sha256, so its transforms cannot be verified. It was "
+                "written before the content pin existed, and the provenance fingerprint it does "
+                "carry would not change if every transform in it had been edited. Rebuild it, or "
+                "pin it deliberately -- do not load an artifact whose content nothing checks.")
+        actual = cls.content_sha256(rows)
+        if actual != recorded:
+            raise ValueError(
+                f"vocabulary CONTENT mismatch in {path}: recorded {recorded}, found {actual}. The "
+                "transforms are not the ones this file was written with. The build is wall-clock "
+                "nondeterministic (RDKit's MCS limit), so a rebuild legitimately differs -- which "
+                "is exactly why the artifact is the pin and a divergent rebuild raises here "
+                "instead of silently becoming the vocabulary a baseline was scored against.")
         return vocab

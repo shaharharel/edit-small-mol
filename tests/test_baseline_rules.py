@@ -591,3 +591,69 @@ def test_a_genuine_multipart_structure_announces_an_arbitrary_choice():
     scope, untouched, err = _react_scope(Chem.MolFromSmiles("CCO"), Chem.MolFromSmiles("CCO"),
                                          "CCO")
     assert err == "" and untouched == [], (scope, untouched, err)
+
+
+def test_the_vocabulary_is_pinned_by_content_because_provenance_cannot_see_a_content_change():
+    """Ruling: pin the ARTIFACT, not the recipe.
+
+    RDKit's MCS limit is wall-clock bounded, so the build is a function of machine load and
+    cannot be made reproducible by seeding. Measured: two builds from byte-identical input gave
+    mcs_timeout 147 vs 144 and identity_transform 28 vs 27 while the transform set held at 528.
+    So consumers load a hashed artifact and verify it; they do not rebuild and hope.
+
+    The defect this closes is NOT the nondeterminism. `provenance.fingerprint()` hashes the
+    provenance dict -- counts and labels -- so it is a hash of the artifact's DESCRIPTION: it
+    moves when nothing moved, and it does NOT move when every transform changes. This test
+    asserts that second direction directly, because it is the one that matters and the one no
+    amount of reading would reveal.
+    """
+    import json
+    import os
+
+    import pytest
+    from sarsmith_eval.baselines import package_runs as P
+    from sarsmith_eval.baselines.vocabulary import TransformVocabulary, VocabularyProvenance
+
+    src = None
+    for root in (P.REPO, os.getcwd()):
+        c = os.path.join(root, "data", "baselines", "vocab_train_only_v3.json")
+        if os.path.isfile(c):
+            src = c
+            break
+    if src is None:
+        pytest.skip("no pinned vocabulary in this tree")
+
+    assert TransformVocabulary.from_json(src), "the pinned artifact must load"
+
+    payload = json.load(open(src))
+    assert payload.get("content_sha256"), "a shipped vocabulary must carry a content pin"
+
+    # Edit one transform. Counts, labels and papers are untouched.
+    payload["transforms"][0]["after"] = "[*:1]CCCCCCCC"
+
+    # THE POINT: the provenance fingerprint still matches. It cannot see this.
+    prov = VocabularyProvenance(**{k: v for k, v in payload["provenance"].items()
+                                   if k != "is_frozen"})
+    assert prov.fingerprint() == payload["fingerprint"], (
+        "this test is built on the provenance hash being blind to a content edit; if it now "
+        "detects one, the content pin may be redundant and this test should be revisited")
+
+    # The content hash does see it.
+    assert TransformVocabulary.content_sha256(payload["transforms"]) != payload["content_sha256"]
+
+    tmp = os.path.join(os.path.dirname(src), "_tampered_probe.json")
+    try:
+        json.dump(payload, open(tmp, "w"))
+        with pytest.raises(ValueError) as e:
+            TransformVocabulary.from_json(tmp)
+        assert "CONTENT mismatch" in str(e.value)
+
+        # An artifact nothing checks must not read as a verified one.
+        payload.pop("content_sha256")
+        json.dump(payload, open(tmp, "w"))
+        with pytest.raises(ValueError) as e2:
+            TransformVocabulary.from_json(tmp)
+        assert "no content_sha256" in str(e2.value)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)
