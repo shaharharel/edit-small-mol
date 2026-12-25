@@ -109,12 +109,17 @@ cleanliness by going blind.
 
 These come from hand-reading records and from the fanout tables, not from a test failure.
 
-- **PROXY_FILTERED admits pairs that are not matched pairs.** A similarity-search episode
-  — parent and product sharing no core, hypothesis being the generic similar-property
-  principle — sits inside it with every evidence column clean. Measured rather than
-  patched: **11.6% of PROXY_FILTERED pairs are below Tanimoto 0.40 and only 40.4% share a
-  Murcko scaffold.** Nothing was removed; a scaffold hop is a real design move and this
-  corpus records them. But "matched pair" is not what this population means.
+- **Nothing in the extraction's evidence columns distinguishes a similarity-search
+  episode from a design pair.** A similarity-search episode — parent and product sharing
+  no core, hypothesis being the generic similar-property principle — sits inside
+  PROXY_FILTERED with `sar_comparison`, `stated_series_parent` and
+  `explicit_design_progression` all clean and not ambiguous. The point is not that the
+  population is misnamed: PROXY_FILTERED is named for what it is, mechanically
+  proxy-filtered rather than validated. The point is that **a consumer cannot filter these
+  out with the fields we ship**, however the population is named. That is a gap in the
+  extraction contract, not in the labelling. Measured rather than patched: **11.6% of
+  PROXY_FILTERED pairs are below Tanimoto 0.40 and only 40.4% share a Murcko scaffold.**
+  Nothing was removed — a scaffold hop is a real design move and this corpus records them.
 - **M3-R's fanout is clean and its supervision is not.** 98.6% of M3-R prompt groups are
   single-answer, which looks ideal — but its most-repeated targets carry 106, 97, 76, 69
   and 64 raw rows each. **One rationale is the gold answer for up to 106 rows.** Low
