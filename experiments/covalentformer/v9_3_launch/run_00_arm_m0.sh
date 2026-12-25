@@ -30,13 +30,16 @@ source experiments/covalentformer/v9_3_launch/lib_gate.sh
 export PYTHONPATH=src
 R=${R:-/mnt/bescratch/covf_v93_runs}
 PANELS=${PANELS:-/mnt/bescratch/covf_v93_panels}
-CKPT=${CKPT:-/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B}
+# Verified on B by index weight_map and byte total: 6/6 shards, 29.5 GB.
+# NOT /mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B -- that path has no shards; the
+# staged copy is one level down under OpenDFM__ChemDFM-v2.0-14B.
+CKPT=${CKPT:-/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B}
 QUERIES=${QUERIES:?set QUERIES to the inputs-only dev query artifact}
 N=${N:-50}
 
 require_disk 20
 require_gpu_free
-require_file "$CKPT/config.json" "staged ChemDFM checkpoint (no download needed)"
+require_checkpoint "$CKPT"
 require_file "$QUERIES" "dev queries"
 require_file data/covf_v93_runs/M0_PROMPT_CONTRACT.json "M0 prompt contract"
 

@@ -67,6 +67,39 @@ is not a pass." ;;
   esac
 }
 
+# require_checkpoint DIR -- shards, by the INDEX and by BYTES, not by config.json.
+#
+# `hf download --include` with several patterns prints a green success, exits 0 in under a
+# second, and can have fetched 5 MB of configs and tokenizer files with NOT ONE of the six
+# weight shards -- measured on this exact checkpoint. config.json would be present, so a
+# existence check on it passes and the next symptom is a load error whose obvious
+# hypothesis (a bad revision pin) is the wrong one. Verified here against the index's own
+# weight_map, which is the only thing that knows how many shards there should be.
+require_checkpoint() {
+  local d="$1"
+  require_file "$d/config.json" "checkpoint config"
+  require_file "$d/model.safetensors.index.json" "shard index"
+  "$PY" - "$d" <<'PYEOF'
+import json, os, sys
+d = sys.argv[1]
+idx = json.load(open(os.path.join(d, 'model.safetensors.index.json')))
+need = set(idx['weight_map'].values())
+have = {f for f in os.listdir(d) if f.endswith('.safetensors')}
+missing = sorted(need - have)
+if missing:
+    raise SystemExit('ABORT: %d of %d shards missing from %s: %s. A present config.json is '
+                     'not evidence of weights.' % (len(missing), len(need), d, missing))
+want = int(idx['metadata']['total_size'])
+got = sum(os.path.getsize(os.path.join(d, f)) for f in need)
+if got < want:
+    raise SystemExit('ABORT: shards total %d bytes, index says %d. Short by %.1f MB -- a '
+                     'truncated or still-downloading shard.' % (got, want,
+                                                                (want - got) / 1e6))
+print('checkpoint ok: %d/%d shards, %.1f GB, index-verified' % (len(need), len(need),
+                                                                got / 1e9))
+PYEOF
+}
+
 # persist_resolved RUN_DIR  -- the resolved settings travel with the run
 persist_resolved() {
   require_file "$1/resolved_config.json" "resolved configuration echoed by cli.main"

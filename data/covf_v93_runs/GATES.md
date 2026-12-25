@@ -947,3 +947,46 @@ train, 33 / 0 on dev.**
 The general lesson is narrower than "test your artifacts". It is that **a consumer reading
 a vocabulary by name must fail closed**, because the failure mode of reading by name is not
 an error, it is a zero — and a zero is the one wrong answer that looks like a result.
+
+### The prompt contract verified on B: one check, three claims
+
+Computed the 32-prompt M0 aggregate **on A100-B**, under transformers **5.9.0**, using the
+**real 14B checkpoint's own tokenizer** — against the local value computed under **4.46.3**
+with the pinned tokenizer copy.
+
+```
+local  (4.46.3, pinned copy)  60ec20748add519b77cdc2644b1c689d47fe1a2bf139c2722e1d7fb0fa4a1124
+A100-B (5.9.0, real ckpt)     60ec20748add519b77cdc2644b1c689d47fe1a2bf139c2722e1d7fb0fa4a1124
+```
+
+**Identical.** Three things this settles that were previously assumed:
+
+1. **R01's claim that the official ChatML render holds byte-identically on 5.9.0 as on
+   4.46.3.** That claim is mine, so it needed checking by a run and not by its author —
+   the asymmetry that has caught every other instance this week.
+2. **That the pinned tokenizer copy is faithful to the real checkpoint's.** Every gate in
+   this repo has implicitly relied on it; none of them tested it.
+3. **That condition 1 of the M0 contract is satisfiable across environments** — a control
+   produced by a separate process on a different transformers version is *checkable*, not
+   merely hoped for.
+
+Point 3 is the evidence for the scheduling argument rather than a restatement of it. *A
+verified condition is strictly more useful than a shared resource, because it survives the
+resource being unavailable* — and it also survives the resource being **wrong**, which
+co-location does not. One shared process would have produced two streams that agreed with
+each other whether or not either matched the contract.
+
+### A present config.json is not evidence of weights
+
+The staged-checkpoint path I was given (`/mnt/bescratch/_lm_ckpt/ChemDFM-v2.0-14B`) has
+**zero shards** — the real copy is one level down under `OpenDFM__ChemDFM-v2.0-14B`, and
+the original dispatch path `_lm_checkpoints_baselines/ChemDFM-v2.0-14B` has all six. My
+launcher checked `config.json`, which **the empty path would have passed**, and the next
+symptom would have been a load error whose obvious hypothesis is a bad revision pin — the
+wrong one, exactly as in the `hf download --include` trap.
+
+`require_checkpoint` now verifies against the index's own `weight_map` (the only thing that
+knows how many shards there should be) **and** the byte total, catching a truncated or
+still-downloading shard as well as a missing one. Mutation-tested against a
+config-present/shards-absent directory: blocked, with the reason named. Verified on B:
+**6/6 shards, 29.5 GB, index-consistent.**

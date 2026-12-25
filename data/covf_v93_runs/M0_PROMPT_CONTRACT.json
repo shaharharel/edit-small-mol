@@ -283,5 +283,25 @@
    "attempts_per_query": 50,
    "seed": "must be recorded; equality not required but the value is"
   }
+ },
+ "cross_environment_verification": {
+  "claim": "the 32-prompt aggregate is identical on the local machine and on A100-B, across two transformers versions and two copies of the tokenizer",
+  "local": {
+   "transformers": "4.46.3",
+   "tokenizer": "pinned copy under data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B",
+   "aggregate_sha256": "60ec20748add519b77cdc2644b1c689d47fe1a2bf139c2722e1d7fb0fa4a1124"
+  },
+  "a100_b": {
+   "transformers": "5.9.0",
+   "tokenizer": "the real checkpoint's own, /mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B",
+   "aggregate_sha256": "60ec20748add519b77cdc2644b1c689d47fe1a2bf139c2722e1d7fb0fa4a1124",
+   "renderer_is_stand_in": false
+  },
+  "result": "IDENTICAL",
+  "what_this_settles": [
+   "R01's claim that the pinned ChatML render holds byte-identically on 5.9.0 as well as 4.46.3 -- verified on the box rather than believed from a second-hand template check. The claim was mine, so it needed checking by a run and not by its author.",
+   "that the pinned tokenizer copy is faithful to the real 14B checkpoint tokenizer, which every prior gate on this repo has implicitly assumed",
+   "that condition 1 of the M0 stand-in contract is satisfiable ACROSS environments, so a control produced by a separate process is checkable rather than merely hoped for -- which is the whole argument for a verified condition over a shared resource"
+  ]
  }
 }
