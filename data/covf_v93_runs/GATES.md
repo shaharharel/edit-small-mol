@@ -767,3 +767,44 @@ rather than the smoke budget. The trap is not in any current run; it is in the *
 the specification*, which still measures work in epochs. Recorded in the launcher at the
 point of use, because the next person to add a comparator there will be reaching for
 `--epochs`, not reading this file.
+
+
+## My salt/defect split was wrong in the same direction theirs had been
+
+The data owner supplied the connectivity lists with a recommendation: **exclude on the
+product, flag the parent.** The product is the supervision target, so a disconnected
+product trains the model to emit exactly what `accept_generated` always rejects. The
+parent is an input the model is handed, and `accept_generated` is a generation-side rule;
+their decisive case is `doc_16427`, a salt parent with **ten clean references**, which a
+naive "disconnected → exclude" rule would have dropped for an input property. Excluding
+both sides costs ~287 of 4,610 rows (6.2%) to buy nothing. Adopted as recommended.
+
+Cross-checking my own derivation against their lists produced the useful result:
+
+| | mine | theirs | agree |
+|---|---|---|---|
+| **which rows** (148 corpus-wide) | 148 | 148 | **yes, exactly** |
+| **the salt/defect label** | 87 / 28 | 114 / 1 | **no — 31 rows** |
+
+**Membership agreed perfectly and the labels did not.** My split keyed on "second-largest
+fragment ≤ 6 heavy atoms", so a 7-heavy-atom counterion sitting beside a 43-atom drug came
+back as a *multi-fragment extraction defect*. It is not; it is a published salt.
+
+The part worth recording is that **this is the same error, in the same direction, as the
+one they had already found and fixed in their own classifier** — they called 8 formate
+solvates likely defects because RDKit's `SaltRemover` ships 15 definitions and formic acid
+is not among them, and rebuilding from the panel's actual fragment vocabulary took the
+genuine defect surface from 22 records to 4. Two independent implementations, the same
+over-calling of defects, because **a size threshold cannot distinguish a published
+counterion from a broken extraction.** Only the vocabulary can.
+
+So the classification is now **consumed from their artifact, never recomputed**, with a
+test pinning that no heavy-atom cutoff creeps back in. What survives of my implementation
+is the half that was worth having: an independent **membership** cross-check, which agrees
+148/148 and is reported per panel.
+
+I had already sent the 28 to the data owner as evidence their detector "fires on real
+corpus data". It does not — the real product-side defect count is **1** on the training
+panel. Retracted to them directly. The number was wrong in the direction that would have
+made their defect surface look seven times larger than it is, which is the direction that
+wastes their time, and I had quoted it to them as support.
