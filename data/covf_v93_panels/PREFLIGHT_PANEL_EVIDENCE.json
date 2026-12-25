@@ -99,6 +99,54 @@
     "programmes": null,
     "source": "SPLITS.json"
   },
+  "held_out_reference_render_check": {
+    "coverage_caveat": "the verdict covers ONLY the tasks under tasks_actually_rendered. A task listed in tasks_NOT_rendered was never scanned, so this result says nothing about it -- 7 of 10 tasks rendered",
+    "evidence_class": "engineering_gate",
+    "inputs_artifact": "dev_query_inputs_v1.jsonl",
+    "leaks": [],
+    "prompts_per_task": {
+      "M1": 16,
+      "M2": 16,
+      "M3-R": 16,
+      "P-H": 16,
+      "P-HY": 16,
+      "P-S": 16,
+      "P-XY": 16
+    },
+    "prompts_rendered": 112,
+    "queries": 16,
+    "reference_comparisons": 693,
+    "references_from": "DEV_QUERIES.json (the scoring artifact, never an input)",
+    "status": "measured",
+    "tasks": [
+      "M1",
+      "M2",
+      "M3-R",
+      "M3-M",
+      "P-XY",
+      "P-H",
+      "P-S",
+      "P-HY",
+      "P-MH",
+      "P-MS"
+    ],
+    "tasks_NOT_rendered": {
+      "M3-M": "FieldMissing: M3-M requires hypothesis as INPUT and the record has none",
+      "P-MH": "FieldMissing: P-MH requires hypothesis as INPUT and the record has none",
+      "P-MS": "FieldMissing: P-MS requires strategy as INPUT and the record has none"
+    },
+    "tasks_actually_rendered": [
+      "M1",
+      "M2",
+      "M3-R",
+      "P-H",
+      "P-HY",
+      "P-S",
+      "P-XY"
+    ],
+    "verdict": "PASS: no held-out reference, paper_id or doc identifier appears in any rendered input",
+    "why_the_counts_are_published": "a scan with nothing to scan reports OK, so the number of prompts rendered and references compared is part of the result, not context"
+  },
   "monitor_split": {
     "arithmetic_closes": true,
     "evidence_class": "monitor",
@@ -181,6 +229,11 @@
         "bytes": 7845,
         "lines": null,
         "sha256": "7af0c404ac117ddb204151d7138b75fd23c344a10784d4561bce0bcfb446ab82"
+      },
+      "PREFLIGHT_PANEL_EVIDENCE.json": {
+        "bytes": 21874,
+        "lines": null,
+        "sha256": "3ba3d0b0af76d0e5d4ff48ea5382741670d6092c2da69ee17d145b4c2f562690"
       },
       "QUARANTINE.json": {
         "bytes": 14371,

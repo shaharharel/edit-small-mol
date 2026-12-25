@@ -352,15 +352,22 @@ def held_out_reference_cannot_be_rendered(queries, references_by_query: Dict[str
     rendered = 0
     leaks: List[dict] = []
     refs_checked = 0
+    per_task = collections.Counter()
+    not_rendered = {}
     for q in queries:
         refs = [r for r in (references_by_query.get(q.query_id) or []) if r]
         rec = q.record()
         for task in tasks:
             try:
                 body = render_prompt_body(rec, task)
-            except Exception:
+            except Exception as exc:
+                # A task that never rendered was NOT checked. Swallowing it silently
+                # would let a PASS cover tasks the scan never touched -- the clean-looking
+                # half of the same defect this module reports on.
+                not_rendered.setdefault(task, '%s: %s' % (type(exc).__name__, exc))
                 continue
             rendered += 1
+            per_task[task] += 1
             for ref in refs:
                 refs_checked += 1
                 if ref and ref in body:
@@ -376,9 +383,17 @@ def held_out_reference_cannot_be_rendered(queries, references_by_query: Dict[str
     status = 'measured'
     if not rendered or not refs_checked:
         status = 'unobserved'
+    covered = sorted(per_task)
     return {
         'evidence_class': 'engineering_gate',
         'status': status,
+        'tasks_actually_rendered': covered,
+        'prompts_per_task': dict(per_task),
+        'tasks_NOT_rendered': not_rendered,
+        'coverage_caveat': (
+            'the verdict covers ONLY the tasks under tasks_actually_rendered. A task '
+            'listed in tasks_NOT_rendered was never scanned, so this result says nothing '
+            'about it -- %d of %d tasks rendered' % (len(covered), len(tasks))),
         'prompts_rendered': rendered,
         'reference_comparisons': refs_checked,
         'queries': len(queries),
@@ -444,6 +459,36 @@ def stable_id_map(rows: Sequence[dict]) -> dict:
     }
 
 
+def _render_check(panel_dir: str) -> dict:
+    """Render every shipped development input under every task and hunt for gold.
+
+    Uses the artifact that actually ships, loaded with the CONSUMER's loader, because an
+    artifact verified against its producer is not verified.
+    """
+    path = os.path.join(panel_dir, 'dev_query_inputs_v1.jsonl')
+    dev_path = os.path.join(panel_dir, 'DEV_QUERIES.json')
+    if not (os.path.exists(path) and os.path.exists(dev_path)):
+        return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                'reason': 'dev_query_inputs_v1.jsonl or DEV_QUERIES.json absent',
+                'explicitly_not': 'this is NOT a report that no leak was found'}
+    try:
+        from ..inference import load_queries
+        from ..tasks import TASK_SPECS
+    except Exception as exc:                                  # pragma: no cover
+        return {'evidence_class': 'engineering_gate', 'status': 'unobserved',
+                'reason': 'consumer loader unavailable: %s' % exc}
+    queries = load_queries(path)
+    with open(dev_path) as fh:
+        dev = json.load(fh)
+    refs = {}
+    for q in dev['queries']:
+        refs[q['query_id']] = [r for r in (q.get('reference_products') or []) if r]
+    out = held_out_reference_cannot_be_rendered(queries, refs, tuple(TASK_SPECS))
+    out['inputs_artifact'] = 'dev_query_inputs_v1.jsonl'
+    out['references_from'] = 'DEV_QUERIES.json (the scoring artifact, never an input)'
+    return out
+
+
 def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int] = None,
                              supplied_monitor_rows: Optional[int] = None,
                              tokenizer=None) -> dict:
@@ -493,6 +538,9 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
         'token_lengths': token_length_report(kept, tokenizer=tokenizer),
     }
 
+    # The confirmation the bullet asks for, EXECUTED over the shipped development inputs.
+    ev['held_out_reference_render_check'] = _render_check(panel_dir)
+
     sp = _load('SPLITS.json')
     ev['cross_split_leakage'] = (
         cross_split_leakage(sp) if sp else
@@ -507,3 +555,123 @@ def build_preflight_evidence(panel_dir: str, *, supplied_fit_rows: Optional[int]
                  'and the closure is recomputed rather than taken from a stored list'),
     }
     return ev
+
+
+def render_markdown(ev: dict) -> str:
+    """A summary for someone outside this team analysing the panel without us.
+
+    Leads with what FAILS. A preflight document whose reader has to hunt for the failing
+    gate is a document that has buried its only actionable content.
+    """
+    L: List[str] = []
+    a = L.append
+    a('# SARsmith preflight — panel evidence')
+    a('')
+    a('Bullet 2 of REPORTING.md. Every number below carries its denominator, and the five')
+    a('kinds of absence are kept apart: **null** (present and empty), **zero** (a trial')
+    a('happened and counted 0), **invalid** (present and unusable), **skipped**')
+    a('(deliberately not attempted), **unobserved** (never attempted — a rate is `None`,')
+    a('never `0.0`).')
+    a('')
+
+    t = ev.get('token_lengths', {})
+    lk = ev.get('cross_split_leakage', {})
+    rc = ev.get('held_out_reference_render_check', {})
+    gates = [('Token budgets', t.get('verdict') or t.get('reason')),
+             ('Cross-split leakage', lk.get('verdict') or lk.get('reason')),
+             ('Held-out reference in a rendered input',
+              rc.get('verdict') or rc.get('reason')),
+             ('Exclusion ledger closes',
+              'PASS' if ev.get('exclusion_ledger', {}).get('chain_closes') else 'FAIL')]
+    a('## Gates')
+    a('')
+    a('| gate | result |')
+    a('| --- | --- |')
+    for name, v in gates:
+        mark = '**FAIL**' if str(v).startswith('FAIL') else (
+            '**NOT EXAMINABLE**' if 'NOT EXAMINABLE' in str(v) else 'PASS')
+        a('| %s | %s — %s |' % (name, mark, v))
+    a('')
+
+    if t.get('status') == 'measured' and t.get('total_over_budget'):
+        a('## The failing gate, in detail')
+        a('')
+        a('%d supervised targets exceed their contracted budget, over **%d distinct rows**'
+          % (t['total_over_budget'], t['distinct_rows_over_budget']))
+        a('(%.3f%% of the population), concentrated in %d papers: %s.'
+          % (100 * (t.get('share_of_rows') or 0),
+             len(t['distinct_papers_over_budget']),
+             ', '.join('`%s`' % p for p in t['distinct_papers_over_budget'])))
+        a('')
+        a('> %s' % t['why_the_row_count_differs_from_the_overflow_count'])
+        a('')
+        a('| task | budget | n | p50 | p99 | max | over budget |')
+        a('| --- | --- | --- | --- | --- | --- | --- |')
+        for task, d in t['per_task'].items():
+            a('| %s | %s | %s | %s | %s | %s | %s |'
+              % (task, d['budget'], d['n'], d['p50'], d['p99'], d['max'],
+                 d['n_over_budget']))
+        a('')
+        a('The full actionable list ships as `token_lengths.per_task.<task>'
+          '.over_budget_records` with `pair_uid`, `paper_id` and token count — not a')
+        a('capped sample. **No fix is proposed here:** truncating, dropping or')
+        a('re-rendering are contract decisions, and the records are preserved as they are.')
+        a('')
+
+    pop = ev.get('population_after_exclusions', {})
+    led = ev.get('exclusion_ledger', {})
+    a('## Population and exclusion ledger')
+    a('')
+    a('| step | from | removed | remaining |')
+    a('| --- | --- | --- | --- |')
+    for s in led.get('steps', []):
+        a('| %s | %s | %s | %s |' % (s['step'], s['denominator'],
+                                     s.get('removed', 0), s['remaining']))
+    a('')
+    a('Final: **%s rows**, %s papers, %s episodes, %s plans, %s distinct products.'
+      % (pop.get('rows'), pop.get('papers'), pop.get('episodes'), pop.get('plans'),
+         pop.get('distinct_products')))
+    a('')
+    a('Parent-disconnected rows are **flagged and kept**, not removed: `accept_generated`')
+    a('is a generation-side rule and the parent is an input the model is handed.')
+    a('')
+
+    m = ev.get('monitor_split', {})
+    a('## Monitor split — supplied, not measured')
+    a('')
+    a('Status: `%s`. ' % m.get('status') +
+      'Supplied fit %s + monitor %s = %s, which matches this panel.'
+      % (m.get('supplied_fit_rows'), m.get('supplied_monitor_rows'),
+         m.get('panel_rows_available')))
+    a('')
+    a('**Verified:** %s' % m.get('what_was_verified'))
+    a('')
+    a('**NOT verified:** %s' % m.get('what_was_not_verified'))
+    a('')
+
+    a('## Cross-split leakage')
+    a('')
+    a('| axis | overlapping | denominator | |')
+    a('| --- | --- | --- | --- |')
+    for name, ax in (lk.get('axes') or {}).items():
+        note = 'expected' if 'scaffold' in name else ''
+        a('| %s | %s | %s | %s |' % (name, ax['overlapping'], ax['denominator'], note))
+    a('')
+    a('> %s' % lk.get('scaffold_note', ''))
+    a('')
+
+    a('## Held-out reference in a rendered input')
+    a('')
+    a('%s prompts rendered over %s queries, %s reference comparisons, **%d leaks**.'
+      % (rc.get('prompts_rendered'), rc.get('queries'),
+         rc.get('reference_comparisons'), len(rc.get('leaks') or [])))
+    a('')
+    if rc.get('tasks_NOT_rendered'):
+        a('**Coverage:** %s' % rc.get('coverage_caveat'))
+        a('')
+        for task, why in rc['tasks_NOT_rendered'].items():
+            a('- `%s` — %s' % (task, why))
+        a('')
+    a('> %s' % rc.get('why_the_counts_are_published', ''))
+    a('')
+    return '\n'.join(L) + '\n'

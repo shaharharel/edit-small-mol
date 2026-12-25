@@ -1499,3 +1499,47 @@ def test_token_budgets_are_mapped_for_every_reported_task():
         assert d['n_over_budget'] is not None, task
     assert t['distinct_rows_over_budget'] <= t['total_over_budget']
     assert t['why_the_row_count_differs_from_the_overflow_count']
+
+
+def test_the_render_check_reports_which_tasks_it_never_scanned():
+    """A PASS must not cover tasks the scan never touched.
+
+    Three tasks (M3-M, P-MH, P-MS) take the plan as INPUT, which an inputs-only dev query
+    does not have, so they legitimately never render. Legitimate or not, a verdict that
+    silently covered 7 of 10 tasks while listing 10 would be the clean-looking half of the
+    defect this module reports on.
+    """
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    rc = ev['held_out_reference_render_check']
+    if rc.get('status') != 'measured':
+        pytest.skip('render check not measured in this checkout')
+    assert rc['verdict'].startswith('PASS')
+    assert not rc['leaks']
+    assert rc['prompts_rendered'] == sum(rc['prompts_per_task'].values())
+    assert rc['reference_comparisons'] > 0, 'a scan with nothing to scan reports OK'
+    covered = set(rc['tasks_actually_rendered'])
+    skipped = set(rc['tasks_NOT_rendered'])
+    assert covered and not (covered & skipped)
+    assert covered | skipped == set(rc['tasks'])
+    for task, why in rc['tasks_NOT_rendered'].items():
+        assert why.strip(), '%s was skipped with no reason' % task
+    assert '%d of %d' % (len(covered), len(rc['tasks'])) in rc['coverage_caveat']
+
+
+def test_the_markdown_leads_with_the_failing_gate():
+    """A preflight whose reader must hunt for the failing gate has buried its only
+    actionable content."""
+    from sarsmith_model.data import preflight as pf
+    ev = _artifact('PREFLIGHT_PANEL_EVIDENCE.json')
+    md = pf.render_markdown(ev)
+    assert '## Gates' in md
+    gates_at = md.index('## Gates')
+    t = ev['token_lengths']
+    if t.get('status') == 'measured' and t.get('total_over_budget'):
+        assert '**FAIL**' in md[gates_at:gates_at + 1200]
+        # the actionable detail, not just the verdict
+        for p in t['distinct_papers_over_budget']:
+            assert p in md, p
+        assert 'No fix is proposed' in md
+    assert 'never `0.0`' in md
+    assert 'NOT verified' in md

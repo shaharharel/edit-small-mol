@@ -163,8 +163,11 @@ def main(argv=None) -> int:
     # it cannot describe a panel other than the one just written.
     try:
         from . import preflight as _pf
-        w('PREFLIGHT_PANEL_EVIDENCE.json', _pf.build_preflight_evidence(
-            str(out), supplied_fit_rows=3671, supplied_monitor_rows=240))
+        _ev = _pf.build_preflight_evidence(
+            str(out), supplied_fit_rows=3671, supplied_monitor_rows=240)
+        w('PREFLIGHT_PANEL_EVIDENCE.json', _ev)
+        with open(os.path.join(str(out), 'PREFLIGHT_PANEL_EVIDENCE.md'), 'w') as _fh:
+            _fh.write(_pf.render_markdown(_ev))
     except Exception as _exc:
         print('   preflight evidence NOT built: %s: %s' % (type(_exc).__name__, _exc))
 
