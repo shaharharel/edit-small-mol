@@ -52,8 +52,11 @@ RUN_RESULT_MAX_BYTES = 4 << 20
 # which a reviewer cannot check the panel numbers without. Listed explicitly so that a file
 # we meant to ship and could not is a NAMED omission, not an absence nobody notices.
 PANEL_ARTIFACTS = [
+    ("data/covf_v93_panels/matched_core_train_v3.jsonl",
+     "the canonical training panel the numbers describe: v2 minus the 2 rows reserved for "
+     "the cross-split component"),
     ("data/covf_v93_panels/matched_core_train_v2.jsonl",
-     "the post-exclusion training panel the numbers describe"),
+     "superseded by v3; shipped because the ledger's 3,889 step refers to it"),
     ("data/covf_v93_panels/QUARANTINE_PEPTIDES.json",
      "the quarantined out-of-scope rows, preserved rather than deleted"),
     ("data/covf_v93_panels/CONNECTIVITY.json",
