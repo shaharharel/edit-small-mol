@@ -58,8 +58,12 @@ JSON
 
 # --- A: code -------------------------------------------------------------------------
 A="$STAGE/A"; mkdir -p "$A"
-for p in src/covalentformer_model src/covalentformer_eval tests/covalentformer_model \
-         bin configs packaging scripts/ops; do
+# src/data is NOT optional: covalentformer_model/edit_region.py imports
+# data.mmp_atom_mapping_fast for its MMP fast path. Leaving it out shipped an archive
+# whose own code could not run -- two tests proved it from the clean extraction, having
+# passed in the live checkout the whole time.
+for p in src/covalentformer_model src/covalentformer_eval src/data tests/covalentformer_model \
+         bin configs packaging scripts/ops tests/packaging; do
   [ -e "$p" ] || continue
   mkdir -p "$A/$(dirname "$p")"
   rsync -a "${EXCLUDES[@]}" "$p" "$A/$(dirname "$p")/"
