@@ -594,3 +594,100 @@ Option 2 matches how this project already treats the unsupported, but all three 
 annotate numbers that are already shipped, so the choice is escalated and **no number in this
 appendix has been restated under any of them**. Recorded 2026-12-25; the fix is in, the
 denominator question is open.
+
+### E.6 Decision: option 2, forward only — both denominators recorded, nothing overwritten
+
+**Decided by the coordinator 2026-12-25.** The execution order had already ruled on this class
+one level up — *"use only recoverable references for the corresponding scored denominator.
+Report exclusions. … Do not introduce arbitrary desalting"* — which excludes option 1 in so many
+words and option 3 by implication, since "leave it, documented" keeps unreachable references in
+the scored denominator. The dev panel was rebuilt on exactly this basis (six papers excluded,
+16 of 16 scorable, 99 of 99 references recoverable, per-reference reasons published).
+
+**Correction to the warrant I originally gave.** I justified option 2 as matching
+`incremental_clm`'s holdout. That is a **method**-level holdout — the method has no general
+pretrained prior and cannot be run at all. At the **query** level there is no baselines
+precedent: all five shipped reports carry every query as `status: scored` (48, 48, 48, 96, 96).
+Option 2 therefore establishes a query-level holdout in the baselines **for the first time**, and
+the real warrant is the order's item 2 and the rebuilt dev panel, not `incremental_clm`. The
+vocabulary already exists and was merely unused — `status`, `status_reason`, `maxtan_na` and
+`hit_P: None` are all present in the shipped rows, so this populates a field rather than
+inventing one.
+
+**Both denominators, side by side. The shipped column is not restated.**
+
+| method | hits@50 | as shipped (n=48) | with the 2 unhittable held out (n=46) |
+|---|---|---|---|
+| `mol2mol` | 10 | 10/48 = 0.2083 | 10/46 = **0.2174** |
+| `frequent_edit` | 8 | 8/48 = 0.1667 | 8/46 = **0.1739** |
+| `random_edit` | 4 | 4/48 = 0.0833 | 4/46 = **0.0870** |
+| `drugassist` | 1 | 1/48 = 0.0208 | 1/46 = **0.0217** |
+
+Neither held query scored a hit in any of the four streams, which is what "unhittable by
+construction" predicts and is the check that it is really the references and not the methods.
+
+**A join that returned the right answer for the wrong reason, caught.** `e2e_mol2mol_v7` names
+its queries POSITIONALLY, so the two held `q_<hash>` ids matched **zero** of its rows and the
+first pass reported mol2mol's denominator as unchanged at 48 — a plausible number, since a
+stream legitimately need not contain every query. Applying `MOL2MOL_QUERY_ID_MAP.json` resolves
+them to **`q0014` and `q0022`**, both present, neither a hit. The held-out column above is the
+mapped figure. A zero-match join is the standing trap in this project and it reappeared inside
+the correction for a different one.
+
+Every arm moves by the same 4.2%, so **no ranking changes** — which is both what makes the
+correction safe and what made the defect invisible.
+
+---
+
+## Appendix F — the salt-echo defect in the shipped DrugAssist report
+
+**Date:** 2026-12-25. **Status:** corrected values recorded beside the originals; **not re-run**,
+and the shipped report is **not overwritten**.
+
+### F.1 The defect
+
+A model echoing a salt parent's organic body canonicalises to that body alone, which never equals
+the disconnected parent's key. The echo therefore scored `ok=True, is_parent_copy=False` — a
+valid, **novel** product. On a salt parent the echo-the-input null was invisible.
+
+### F.2 Corrected values
+
+Measured on the shipped stream. `non_parent_yield` counts **unique** non-parent keys, so three
+identical echoes remove exactly one unique entry:
+
+| query | parent | as shipped | corrected |
+|---|---|---|---|
+| `q_0efe3ed093bd53f3` | sodium salt, 2 fragments | 0.42 | **0.40** |
+| `q_f2602903d45bf6a4` | dihydrochloride, 3 fragments | 0.14 | **0.12** |
+
+Two percentage points on two of 48 queries. The **1 of 48** headline, the 12 replayed Hit@k
+values and the register pair are unaffected: reference matching does not depend on parent-copy
+classification.
+
+### F.3 Why it is recorded despite the magnitude
+
+On the dihydrochloride, DrugAssist returned its own input **9 times in 35 parsed attempts — 26%**
+(6 echoes of the whole salt, correctly counted; 3 echoes of the organic body, scored novel). That
+is the degenerate mode the v8 covalent programmes measured our models falling into, sitting in a
+shipped artifact and a third of it labelled novel. The magnitude of the metric correction is not
+the finding; the 26% is.
+
+### F.4 I over-counted this at first, by the exact defect under investigation
+
+My own first measurement said **11** body-echoes, not 3 — I compared the largest fragment by
+heavy-atom count of each product against the parent's. Seven of those 11 are
+`CC(C)C(C)SSC(C)(C)Cl.Cl.O=C(...)`: the parent body **plus a new disulfide fragment**. The parent
+body is the largest fragment, so a largest-fragment test calls them echoes. They are not echoes —
+the model added a whole separate chemical entity.
+
+The coordinator's 3 is correct and my 11 was wrong, and I reached 11 by using
+**largest-fragment-as-the-molecule** — the precise assumption I had been warned about in the same
+exchange, after the inference owner had already hit it three times in one morning (by string
+length on `[I-]`, by heavy-atom count on tartaric acid, by position on a racemate). Mine is the
+fourth instance, committed while verifying a report of the first three. **Size was never the
+property that makes something a counterion**, and knowing that sentence is not the same as not
+reaching for the proxy.
+
+The 7 are their own finding and are not echoes: a valid, novel-scoring product consisting of the
+unchanged input with an unrelated fragment appended. Recorded here rather than folded into either
+bucket.
