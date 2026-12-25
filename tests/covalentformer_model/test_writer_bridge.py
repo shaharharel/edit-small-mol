@@ -1514,3 +1514,96 @@ def test_there_is_exactly_one_counterion_vocabulary():
     # writer_bridge holds the same object, not a copy of its contents.
     from covalentformer_model.writer_bridge import _COUNTERIONS
     assert _COUNTERIONS is cascade.FORMULATION_FRAGMENTS
+
+
+def test_a_species_matches_in_every_form_the_corpus_writes_it_in():
+    """CHARGE WAS THE SAME TRAP AS STEREO, ONE AXIS OVER, AND IT WAS LIVE.
+
+    After the stereo fix, `Cc1ccc(S(=O)(=O)[O-])cc1` still was not
+    `Cc1ccc(S(=O)(=O)O)cc1`, so a tosylate written as the ANION missed the vocabulary and the
+    lookup failed open into size -- picking the counterion. The data owner had already measured
+    the exposure without anyone connecting it: 305 of 336 minor fragments are written neutral, so
+    31 are written CHARGED and were matched only by whichever form someone happened to type.
+
+    Stereo was one way a species becomes two canonical strings; charge is another; there will be
+    a third. So the vocabulary is now keyed on a NORMALISED species (neutralised, stereo
+    stripped) and the burden sits on one function rather than on the completeness of a list.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _principal_fragment
+
+    drug = "CCOc1ccc(C(=O)NCCN)cc1"
+    drug_key = Chem.MolToSmiles(Chem.MolFromSmiles(drug))
+    # Each pair is ONE species written two ways. Both must resolve identically.
+    pairs = {
+        "tosylate": ("Cc1ccc(S(=O)(=O)O)cc1", "Cc1ccc(S(=O)(=O)[O-])cc1"),
+        "mesylate": ("CS(=O)(=O)O", "CS(=O)(=O)[O-]"),
+        "fumarate": ("O=C(O)/C=C/C(=O)O", "[O-]C(=O)/C=C/C(=O)[O-]"),
+        "L-tartrate": ("O=C(O)[C@H](O)[C@@H](O)C(=O)O",
+                       "[O-]C(=O)[C@H](O)[C@@H](O)C(=O)[O-]"),
+        "D-tartrate": ("O=C(O)[C@@H](O)[C@H](O)C(=O)O",
+                       "[O-]C(=O)[C@@H](O)[C@H](O)C(=O)[O-]"),
+    }
+    bad = []
+    for name, forms in pairs.items():
+        for form in forms:
+            frag, basis = _principal_fragment(Chem.MolFromSmiles(f"{form}.{drug}"))
+            if basis != "sole_substantive_fragment" or Chem.MolToSmiles(frag) != drug_key:
+                bad.append((name, form, basis))
+    assert not bad, f"these forms of a known species did not resolve by identity: {bad}"
+
+
+def test_the_principal_fragment_is_never_itself_a_counterion():
+    """The property, asserted over the whole corpus rather than over probes.
+
+    Stronger than checking a hand list: whatever the vocabulary knows or misses, the fragment
+    chosen as THE MOLECULE must never be one the vocabulary recognises as formulation. A miss
+    that falls through to size is only harmful when it picks the counterion, and this is the
+    assertion that catches that however the miss arises.
+    """
+    import glob
+    import json
+
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+                                                     _principal_fragment)
+    offenders, examined = [], 0
+    for f in glob.glob("data/covf_v93_panels/matched_core_*_v1.jsonl"):
+        for line in open(f):
+            r = json.loads(line)
+            for field in ("parent_smiles", "product", "product_smiles"):
+                smi = r.get(field) or ""
+                if smi.count(".") < 1:
+                    continue
+                mol = Chem.MolFromSmiles(smi)
+                if mol is None:
+                    continue
+                examined += 1
+                frag, basis = _principal_fragment(mol)
+                if frag is not None and _is_formulation_fragment(frag):
+                    offenders.append((r.get("paper_id"), field, Chem.MolToSmiles(frag), basis))
+    assert examined >= 50, f"only {examined} multi-fragment records examined"
+    assert not offenders, f"a counterion was chosen as the molecule: {offenders[:5]}"
+
+
+def test_normalisation_does_not_turn_a_drug_into_a_counterion():
+    """The risk the normaliser creates, pinned as a negative control.
+
+    Neutralising before lookup could in principle collapse a real molecule onto a counterion key.
+    RDKit's Uncharger is conservative -- it neutralises a carboxylate or sulfonate but leaves
+    [Na+] and a quaternary ammonium charged, because those cannot be neutralised without changing
+    the species -- so a quaternary-ammonium DRUG beside its iodide must still resolve to the drug.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import _principal_fragment
+
+    frag, basis = _principal_fragment(Chem.MolFromSmiles("[I-].C[N+](C)(C)Cc1ccccc1"))
+    assert Chem.MolToSmiles(frag) == Chem.MolToSmiles(
+        Chem.MolFromSmiles("C[N+](C)(C)Cc1ccccc1"))
+    assert basis == "sole_substantive_fragment"
+
+    # And the genuinely-multi-substantive controls must still refuse to pick confidently.
+    for smi in ("N[C@@H]1C[C@H]1c1ccccc1.N[C@H]1C[C@@H]1c1ccccc1",
+                "CCOc1ccccc1.c1ccccc1C(=O)NCCN"):
+        assert _principal_fragment(Chem.MolFromSmiles(smi))[1] == (
+            "largest_of_several_substantive"), f"{smi} stopped being flagged as arbitrary"

@@ -33,6 +33,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from rdkit import Chem, RDLogger
+from rdkit.Chem.MolStandardize import rdMolStandardize
 from rdkit.Chem import AllChem
 
 RDLogger.DisableLog("rdApp.*")
@@ -209,6 +210,33 @@ Cc1ccc(S(=O)(=O)O)cc1 NS(=O)(=O)O O=S(O)O CCOC(C)=O O=C(O)/C=C/C(=O)O
 """.split())
 
 
+def _normalised_key(frag: Chem.Mol):
+    """One species, one key: neutralise the charge, drop the stereo, then canonicalise.
+
+    THE VOCABULARY WAS KEYED ON A REPRESENTATION, NOT ON A SPECIES, and that cost two rounds.
+    Tartaric acid was held flat while the corpus writes stereocentres, so the entry never matched
+    and tartrate fell through to size. Fixing stereo left the identical trap one axis over:
+    `Cc1ccc(S(=O)(=O)[O-])cc1` is not `Cc1ccc(S(=O)(=O)O)cc1`, so a tosylate written as the ANION
+    missed and picked the counterion. The data owner had already measured the exposure without
+    anyone connecting it -- 305 of 336 minor fragments are written neutral, so 31 are written
+    charged and were matched only by whichever form someone happened to type.
+
+    Stereo was one way a species becomes two canonical strings; charge is another; there will be
+    a third. So the fix is not more entries and not a third blindness flag but NORMALISING BEFORE
+    LOOKUP, which puts the burden on one function instead of on the completeness of a list.
+
+    Uncharger is deliberately conservative and that is what makes this safe: it neutralises a
+    carboxylate or a sulfonate but leaves [Na+] and a quaternary ammonium charged, because those
+    cannot be neutralised without changing the species. So no drug becomes a counterion by being
+    normalised -- verified on the corpus, not assumed.
+    """
+    try:
+        neutral = _UNCHARGER.uncharge(Chem.Mol(frag))
+        return Chem.MolToSmiles(neutral, isomericSmiles=False)
+    except Exception:                                          # noqa: BLE001
+        return None
+
+
 def _is_formulation_fragment(frag: Chem.Mol) -> bool:
     """Membership is STEREO-BLIND, and that was not a refinement -- it was the live defect.
 
@@ -223,10 +251,13 @@ def _is_formulation_fragment(frag: Chem.Mol) -> bool:
     stereochemistry and a counterion matches however the record happens to write it.
     """
     try:
-        return (Chem.MolToSmiles(frag, isomericSmiles=False) in _FORMULATION_KEYS
-                or Chem.MolToSmiles(frag) in _FORMULATION_KEYS)
+        if (Chem.MolToSmiles(frag, isomericSmiles=False) in _FORMULATION_KEYS
+                or Chem.MolToSmiles(frag) in _FORMULATION_KEYS):
+            return True
     except Exception:                                          # noqa: BLE001
         return False
+    key = _normalised_key(frag)
+    return bool(key) and key in _NORMALISED_KEYS
 
 
 def _canon_or_none(smi: str) -> Optional[str]:
@@ -250,6 +281,19 @@ def _canon_flat(smi: str):
 _FORMULATION_KEYS = frozenset(
     k for k in ([_canon_or_none(s) for s in FORMULATION_FRAGMENTS]
                 + [_canon_flat(s) for s in FORMULATION_FRAGMENTS]) if k)
+
+_UNCHARGER = rdMolStandardize.Uncharger()
+
+
+def _normalised_entry_key(smi: str):
+    m = Chem.MolFromSmiles(smi)
+    return _normalised_key(m) if m is not None else None
+
+
+#: The same normalisation applied to the vocabulary itself, so one species has one key whatever
+#: protonation state or stereochemistry either side happens to be written in.
+_NORMALISED_KEYS = frozenset(
+    k for k in (_normalised_entry_key(s) for s in FORMULATION_FRAGMENTS) if k)
 
 
 def _principal_fragment(mol: Chem.Mol):
