@@ -29,7 +29,8 @@ from . import backbone
 from .collate import (STRUCTURE_FIELD, collate_batch, decoded_span_table,
                       encode_example_offsets, encode_prompt_only, length_report)
 from .masking import field_losses
-from .sampling import GroupedSampler, TEMPLATE_VERSION, canonical_product, row_uniform_order
+from .sampling import (GroupedSampler, TEMPLATE_VERSION, canonical_product,
+                       plan_key, prompt_group_key, row_uniform_order)
 CONNECTIVITY_JSON = 'data/covf_v93_panels/CONNECTIVITY.json'
 
 
@@ -2331,29 +2332,61 @@ def op_train(a):
             import torch
             was_training = m.training
             m.eval()
-            rows = []
+            rows, excluded = [], []
             try:
                 with torch.no_grad():
                     for i, rec in enumerate(monitor_rows):
                         try:
                             ex = encode_example_offsets(tok, rec, task, a.pocket_mode,
                                                         cfg.max_len)
-                        except ValueError:
-                            continue      # never truncate a target; skip and count
+                        except ValueError as err:
+                            # "skip and count" -- and nothing counted. A monitor record
+                            # dropped silently shrinks the denominator of the objective
+                            # the stopping rule is defined against, and no artifact said
+                            # so. Excluded records are now recorded with their reason.
+                            excluded.append({'pair_uid': getattr(rec, 'pair_uid', None),
+                                             'paper_id': rec.paper_id,
+                                             'reason': str(err)[:200]})
+                            continue
                         b = collate_batch([ex], tok.pad_token_id or 0, 'right',
                                           device=next(m.parameters()).device)
                         o = m(input_ids=b['input_ids'],
                               attention_mask=b['attention_mask'], use_cache=False)
                         fl = field_losses(o.logits.float(), b['labels'],
                                           b['field_spans'], weights=cfg.field_weights())
+                        # GROUP ON THE RENDERED PROMPT, not on a row identifier.
+                        # This was `prompt_id = pair_uid` and `plan_text = plan_id`, both
+                        # unique per row, so within-prompt averaging collapsed to a
+                        # per-row mean and the planner dedup removed nothing. On the
+                        # monitor panel that is 240 "prompts" where there are 39 -- the
+                        # nested objective reduced to a flat row mean, which is a
+                        # different quantity wearing the same name.
                         rows.append({'paper_id': rec.paper_id,
-                                     'prompt_id': getattr(rec, 'pair_uid', str(i)),
-                                     'plan_text': getattr(rec, 'plan_id', None),
+                                     'prompt_id': prompt_group_key(rec, task,
+                                                                   a.pocket_mode,
+                                                                   TEMPLATE_VERSION),
+                                     'plan_text': plan_key(rec),
                                      'loss': float(fl['_metrics']['_weighted_mean'])})
             finally:
                 if was_training:
                     m.train()
-            return nested_monitor_loss(rows, dedupe_plans=es_cfg.dedupe_plans)
+            mv = nested_monitor_loss(rows, dedupe_plans=es_cfg.dedupe_plans)
+            # REALIZED monitor counts, per arm, beside the panel size. "240 rows" is the
+            # panel; what the objective was actually computed over is this.
+            mv['monitor_rows_in_panel'] = len(monitor_rows)
+            mv['monitor_rows_scored'] = len(rows)
+            mv['monitor_rows_excluded'] = len(excluded)
+            mv['monitor_exclusions'] = excluded[:20]
+            mv['distinct_prompts_scored'] = len({r['prompt_id'] for r in rows})
+            mv['distinct_papers_scored'] = len({r['paper_id'] for r in rows})
+            mv['dedupe_plans'] = es_cfg.dedupe_plans
+            if not rows:
+                raise TrainingFault(
+                    'monitor_empty',
+                    'every one of the %d monitor records was excluded, so the monitor '
+                    'loss would be computed over nothing. An empty objective cannot be '
+                    'reported as a value.' % len(monitor_rows))
+            return mv
 
         def eval_fn(step, m):
             epoch = step / float(steps_per_epoch)

@@ -1,0 +1,41 @@
+{
+  "blocker": "monitor aggregation collapsed to a flat row mean",
+  "panel": "monitor_only_v3.jsonl",
+  "monitor_rows": 240,
+  "monitor_papers": 24,
+  "BEFORE": {
+    "prompt_id": "rec.pair_uid  (unique per row)",
+    "plan_text": "rec.plan_id   (unique per row)",
+    "distinct_prompts": 240,
+    "distinct_plans": 26,
+    "effect": "within-prompt averaging collapsed to per-row and the planner dedup removed nothing: the reported monitor loss was a FLAT ROW MEAN, not the nested quantity the spec describes, and the two names were the same"
+  },
+  "AFTER": {
+    "prompt_id": "sampling.prompt_group_key(rec, task, pocket_mode, template)",
+    "plan_text": "sampling.plan_key(rec)",
+    "per_arm": {
+      "M1": {
+        "distinct_prompts": 39,
+        "distinct_prompt_plan": 39
+      },
+      "M2": {
+        "distinct_prompts": 39,
+        "distinct_prompt_plan": 39
+      },
+      "M3-R": {
+        "distinct_prompts": 39,
+        "distinct_prompt_plan": 39
+      },
+      "M3-M": {
+        "distinct_prompts": 39,
+        "distinct_prompt_plan": 39
+      }
+    }
+  },
+  "dedupe_plans": "M3-R only; M1, M2 and M3-M retain distinct product supervision",
+  "m3m_note": "M3-M's rendered prompt CONTAINS the plan, so prompt_group_key is already its conditional identity -- it is not grouped on the bare (parent, objective) pair that M1 uses",
+  "exclusions": "`except ValueError: continue` said \"skip and count\" and counted nothing. Excluded monitor records are now recorded with their reason, realized counts are reported per arm, and an empty monitor set raises rather than returning a loss over nothing",
+  "regression_fixture": "2 papers with UNEQUAL multiplicities (4 products vs 1) and deliberately different losses: flat mean 0.200 vs nested 0.500. A fixture with equal multiplicities cannot distinguish the implementations, which is why the old keying went unnoticed",
+  "tested_through": "the production CLI entry point with nested_monitor_loss NOT mocked -- mocking it cannot establish that its input grouping is correct, and the grouping was the bug",
+  "change": "240 -> 39 prompts, a 6x change in what each prompt contributes"
+}

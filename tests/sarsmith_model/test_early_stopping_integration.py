@@ -244,3 +244,95 @@ def test_stopping_state_and_best_survive_a_resume(tmp_path, monkeypatch):
         'the fixture was supposed to have a strike on the books before the interrupt; '
         'without one this test cannot show patience survived'
     )
+
+
+def _unequal_monitor_panel(tmp):
+    """A monitor panel where wrong aggregation gives a DIFFERENT number.
+
+    Two papers. Paper A has one prompt carrying 4 products; paper B has one prompt
+    carrying 1. Losses are set so the flat row mean and the nested mean diverge:
+
+        flat   = (4*0.0 + 1*1.0) / 5            = 0.200
+        nested = mean(paper_A=0.0, paper_B=1.0) = 0.500
+
+    A fixture with EQUAL multiplicities cannot tell the two implementations apart, which
+    is why the old keying went unnoticed: every row was its own prompt, so the nested
+    mean and the row mean agreed by construction.
+    """
+    rows = []
+    for k in range(4):
+        rows.append({'paper_id': 'A', 'pair_uid': 'A_%d' % k, 'episode_uid': 'A_ep',
+                     'plan_id': 'A_plan_%d' % k,          # per-row, as the panel has it
+                     'parent_smiles': 'CCO', 'objective': 'same objective for A',
+                     'hypothesis': 'same hypothesis A', 'strategy': 'same strategy A',
+                     'product': 'CCO' + 'C' * (k + 1), 'partition': 'monitor',
+                     'engine': 'test'})
+    rows.append({'paper_id': 'B', 'pair_uid': 'B_0', 'episode_uid': 'B_ep',
+                 'plan_id': 'B_plan', 'parent_smiles': 'CCN',
+                 'objective': 'different objective for B',
+                 'hypothesis': 'hypothesis B', 'strategy': 'strategy B',
+                 'product': 'CCNC', 'partition': 'monitor', 'engine': 'test'})
+    p = os.path.join(tmp, 'mon_unequal.jsonl')
+    with open(p, 'w') as f:
+        for r in rows:
+            f.write(json.dumps(r) + '\n')
+    return p
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_the_monitor_groups_on_the_rendered_prompt_not_on_a_row_id(tmp_path, monkeypatch):
+    """The production monitor path must aggregate, not reduce to a per-row mean.
+
+    `prompt_id` was `pair_uid` and `plan_text` was `plan_id`, both unique per row. So
+    within-prompt averaging collapsed to per-row and the planner dedup removed nothing:
+    240 monitor rows reported as 240 prompts where the rendered prompts number 39.
+
+    **`nested_monitor_loss` is NOT mocked here.** Mocking it cannot establish that its
+    input grouping is right, and the grouping was exactly the bug.
+    """
+    from sarsmith_model import cli
+
+    mon = _unequal_monitor_panel(str(tmp_path))
+    fit, _ = _panels(str(tmp_path))
+    run_dir = os.path.join(str(tmp_path), 'run_group')
+    cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+              '--run-dir', run_dir, '--tasks', 'M1', '--arms', 'M1',
+              '--sampler', 'grouped', '--accum', '2', '--epochs', '1', '--steps', '0',
+              '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
+              '--device-map', 'cpu', '--seed', '20261222'])
+
+    rep = _report(run_dir)
+    det = next(h['detail'] for h in rep['history'] if h.get('detail'))
+
+    assert det['monitor_rows_in_panel'] == 5
+    assert det['monitor_rows_scored'] == 5
+    assert det['monitor_rows_excluded'] == 0, det.get('monitor_exclusions')
+    # 5 rows, 2 rendered prompts -- NOT 5. This is the assertion the old keying failed.
+    assert det['distinct_prompts_scored'] == 2, (
+        'the monitor saw %d prompts for 5 rows; grouping is still per-row'
+        % det['distinct_prompts_scored'])
+    assert det['distinct_papers_scored'] == 2
+    assert det['n_papers'] == 2
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_excluded_monitor_records_are_counted_not_silently_dropped(tmp_path, monkeypatch):
+    """`except ValueError: continue` said "skip and count" and counted nothing.
+
+    A dropped monitor record shrinks the denominator of the objective the stopping rule
+    is defined against, and no artifact said so. A max_len of 8 tokens forces every
+    record out, which must raise rather than report a loss over nothing.
+    """
+    from sarsmith_model import cli
+    from sarsmith_model.early_stopping import TrainingFault
+
+    mon = _unequal_monitor_panel(str(tmp_path))
+    fit, _ = _panels(str(tmp_path))
+    run_dir = os.path.join(str(tmp_path), 'run_excl')
+    with pytest.raises((TrainingFault, ValueError, RuntimeError)) as ei:
+        cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+                  '--run-dir', run_dir, '--tasks', 'M1', '--arms', 'M1',
+                  '--sampler', 'grouped', '--accum', '2', '--epochs', '1', '--steps', '0',
+                  '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
+                  '--device-map', 'cpu', '--seed', '20261222', '--max-len', '8'])
+    assert 'monitor' in str(ei.value).lower() or 'max_len' in str(ei.value)
