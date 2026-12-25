@@ -1120,15 +1120,32 @@ ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.a
 #: quaternary ammonium it would also be WRONG: removing the iodide changes the charge state
 #: rather than removing a spectator. Those are different grounds and the weaker one is "out of
 #: scope"; record both.
-#: Counterions, rebuilt by the data owner FROM EVIDENCE rather than from a library default, and
-#: adopted here so our two reports classify the same molecule the same way.
+#: THE CRITERION, stated, because a list is not one.
 #:
-#: Their rule, which is why I changed mine: RDKit's SaltRemover ships 15 definitions and formate
-#: is not among them, so every formate solvate was being filed as a likely extraction defect.
-#: Enumerating the minor fragments actually present in the panel gives HCl 190, TFA 26, HI 24,
-#: HBr 20, formic 13, tartaric 11, mesylate 10, water 7, oxalic 6, acetic 6 and the rest. I asked
-#: for a stated rule before aligning, because matching their numbers by quietly editing my set
-#: would have produced agreement without either of us deciding anything.
+#: A disconnected record is a FORMULATION artifact if every fragment but one comes from how the
+#: compound was salted, solvated or co-crystallised. It is an EXTRACTION OR ENCODING error if two
+#: or more fragments are substantive species. That is the question the two exclusion categories
+#: are actually asking, and it can be applied per molecule by either of us independently.
+#:
+#: I first adopted this set to match the data owner's republished count, on the grounds that they
+#: had given me "a rule". On re-reading they gave a PROCEDURE -- enumerate the minor fragments
+#: actually present in the panel (HCl 190, TFA 26, HI 24, HBr 20, formic 13, tartaric 11,
+#: mesylate 10, water 7, oxalic 6, acetic 6, ...). That is not a criterion, and it is CIRCULAR
+#: with respect to the thing being measured: if a fragment counts as a counterion because it
+#: recurs, then "likely extraction defect" can only ever hold RARE fragments, whatever the
+#: chemistry. Their 8 -> 0 is therefore partly guaranteed by the construction.
+#:
+#: Frequency is a good PROXY for the criterion -- there are only ~20 pharmaceutically common
+#: counterions, so they recur -- which is why their list is right even though their stated
+#: procedure does not establish it. The criterion above is what I believe the evidence was a
+#: proxy for, and it is what this set implements.
+#:
+#: A pure charge test cannot decide it: verified that HCl and formic acid are written NEUTRAL, so
+#: only [Na+]/[O-] and [I-]/[N+] register as ion pairs. Papers write salts neutrally, so charge
+#: alone would reject the hydrochlorides everyone agrees are salts.
+#:
+#: OPEN: the list's completeness is the residual risk. A fragment not on it is "unrecognised",
+#: which is NOT evidence of an extraction defect -- only the absence of a formulation explanation.
 #:
 #: Used ONLY to classify an exclusion for reporting -- never to strip anything. Desalting is out
 #: of scope, and for a quaternary ammonium it would also be WRONG: removing the iodide changes the
