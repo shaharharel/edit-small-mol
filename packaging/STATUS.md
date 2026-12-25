@@ -327,6 +327,57 @@ carried it.
 the methods. Shipped column not restated; warrant is the order's item 2 and the rebuilt dev panel,
 not the method-level `incremental_clm` precedent.
 
+## A running mean cannot show you a trend reversal — my hypothesis, refuted by my own test
+
+I diagnosed the baselines run's rising s/attempt (2.6 → 3.09 → 3.39 → 3.66) as **O(n²)
+serialization**, offered KV-cache growth and output length as alternatives, and proposed timing
+generation separately from the write. **The test was right and it refuted my hypothesis outright.**
+
+| query | s/attempt | mean tokens | **ms/token** |
+|---|---|---|---|
+| 1 | 2.34 | 41.6 | **56.0** |
+| 5 | 4.10 | 73.5 | **55.6** |
+| 7 | 5.26 | 94.7 | **55.5** |
+| 9 | 5.78 | 103.1 | **56.0** |
+| 10 | 2.90 | 52.3 | **55.7** |
+
+**ms/token flat under 5%, and time outside generation is exactly 0 — `sum_runtime` equals wall
+elapsed, 1791s against 1791s.** No write overhead exists to find. Output length is the whole story.
+
+**The sequence was never monotonic**: per-query it runs 2.34, 3.24, 2.70, 3.46, 4.10, 2.70, 5.26,
+3.34, 5.78, **2.90**. The figures reported to me were the runner's **cumulative** average, which
+integrates varying output lengths and can therefore only rise smoothly. **A running mean cannot show
+you a trend reversal, which is exactly what query 10 was.**
+
+**My error was skipping my own discipline.** I have spent the day insisting that a number be
+identified before it is explained, and I explained a sequence without asking whether it was
+cumulative or per-query. A monotonic sequence is *evidence of smoothing* at least as much as
+evidence of a trend, and the smoothing hypothesis is the cheaper one to test. By-product worth
+keeping: **56 ms/token is a constant on that box**, so remaining time is predictable from total
+tokens rather than attempt count, and `hit_token_limit` ≈ 0% confirms 192 is ample for the M0-Y task.
+
+### A fix that discards true information is worse than the wrong value it replaced
+
+`METHOD_INDEX.json` carried `"mode": "A"` as a literal with a note asserting **"Every scored stream
+here is MODE A"** — and that note *is* the claim that stops a parent-only baseline being read as a
+head-to-head. The dev panel is goal-conditioned, so this **would have shipped false within the
+hour, in the artifact whose only job is to prevent that comparison.**
+
+The first fix read just the top-level key and returned `"unknown"` for two streams — **worse than
+the literal, because the literal was right for most rows and `unknown` discards true information.**
+Now read per stream from both spellings, returning `MIXED-WITHIN-STREAM` when records disagree
+rather than picking one, with the archive claim flipped to MIXED and an explicit refusal to pool.
+**Found by reading the output, not by the build failing.**
+
+### The sharpest form of the blocklist finding is not mine
+
+I credited the `Query` constructor's silent drop of unknown fields with being what actually stopped
+gold reaching a prompt. The inference owner went further: **the drop was not a safety mechanism, it
+was a convenience for ignoring extra columns.** Nobody wrote it to protect anything. The real
+protection was a side effect of an ergonomic choice while the stated protection was inert — **worse
+than a redundant check, because a reviewer reading the guard sees a deliberate defence and has no
+reason to look for what is really holding the line.**
+
 ## Actual results
 
 | What | Result | On what | Not what it shows |
