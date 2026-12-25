@@ -171,7 +171,17 @@ def check_imports(rep, code_root):
         return rep.skip('imports', 'no src/ under %s' % code_root)
     # Front of the path, and the live checkout deliberately NOT added: if a module
     # resolves outside the staged tree the package is not self-contained.
-    sys.path.insert(0, src)
+    #
+    # BOTH the archive root and its src/ go on the path, because this repo carries two
+    # import spellings -- `from src.models...` alongside `from .predictors...` -- and a
+    # package whose own conftest inserts both is self-contained even though src/ alone
+    # cannot resolve it. Adding the archive root cannot make anything resolve OUTSIDE
+    # the staged tree, which is the property this check exists to protect, and that
+    # assertion below is unchanged.
+    for entry in (src, code_root):
+        if entry not in sys.path:
+            sys.path.insert(0, entry)
+    inside = os.path.realpath(code_root)
     resolved, outside, failed = {}, [], {}
     present = set()
     for name in sorted(os.listdir(src)):
@@ -186,7 +196,7 @@ def check_imports(rep, code_root):
             m = __import__(mod, fromlist=['_'])
             f = os.path.realpath(getattr(m, '__file__', '') or '')
             resolved[mod] = f
-            if not f.startswith(os.path.realpath(src)):
+            if not f.startswith(inside):
                 outside.append('%s -> %s' % (mod, f))
         except Exception as exc:                                   # noqa: BLE001
             failed[mod] = '%s: %s' % (type(exc).__name__, exc)

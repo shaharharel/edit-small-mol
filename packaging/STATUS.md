@@ -240,6 +240,27 @@ generalization result exists.**
 M2 is the first gate where the structure loss and all three field losses fall together,
 which is what distinguishes learning the format from learning the answer.
 
+### Correction: the evaluator tree is no longer byte-identical to the frozen commit
+
+I previously recorded that `git diff bfdbd1ad..HEAD -- src/covalentformer_eval/` was empty
+and that HEAD **is** the evaluator of record. That is no longer true, and one of the
+changes is mine. Eight files now differ: `MANIFEST.md`, six under `baselines/`
+(`READINESS.json`, `READINESS.md`, `RULE_BASELINE_YIELD_FINDINGS.md`, `package_runs.py`,
+`readiness.py`, `writers.py`) and `splits/groups.py` — the last being my own NaN-clique
+guard.
+
+The claim that actually underwrites the replay is narrower and verified:
+**the scoring path is byte-identical to `bfdbd1ad`.**
+
+    git diff --stat bfdbd1ad..HEAD -- src/covalentformer_eval/cli.py \
+        src/covalentformer_eval/io src/covalentformer_eval/report \
+        src/covalentformer_eval/scoring src/covalentformer_eval/generation
+    (empty)
+
+Neither changed directory sits on the path from a stored `predictions.jsonl` to a score.
+This is **not** the same statement as "the checkout was clean", and it must not be written
+as one.
+
 ## Open blockers
 
 | # | Blocker | Owner of the decision |
