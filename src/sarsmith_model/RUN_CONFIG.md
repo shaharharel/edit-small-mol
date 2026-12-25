@@ -137,6 +137,25 @@ About 5 MB, against 28 GB of weights:
 
 Or point the tests elsewhere with `SARSMITH_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
 
+**On any host that already has the backbone, fetch nothing — point the variable at the weights.**
+The real checkpoint directory carries `tokenizer_config.json`, `special_tokens_map.json` and
+`added_tokens.json`, which is enough; measured by the coordinator on A100-B against `b93b464`:
+
+    SARSMITH_CHEMDFM_TOKENIZER=/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B \
+      CUDA_VISIBLE_DEVICES="" PYTHONPATH=src python -m pytest \
+      tests/sarsmith_model/test_checkpoint_resume.py -q
+    # 5 passed in 19.34 s
+
+`CUDA_VISIBLE_DEVICES=""` so a CPU test can never claim a GPU mid-training.
+
+**These five tests SKIP by default, on every host.** The fallback path
+`data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B` is under the gitignored `data/` tree and exists
+only if somebody ran the copy above, so a fresh clone skips them silently — including
+`test_a_partial_adapter_restore_is_refused`, which guards a partial restore being a silently
+different model. A test that skips on every machine is a test nobody has, and it reports as a
+green run. If you are changing `checkpoint.py`, set the variable: the local suite will not tell
+you that the resume path went unexercised.
+
 # Measured hardware numbers (A100-B, 2026-12-25)
 
 | quantity | value |
