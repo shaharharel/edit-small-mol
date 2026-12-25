@@ -31,17 +31,39 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
 from sarsmith_model.data import loader, panels, splits  # noqa: E402
 from sarsmith_model.data.loader import LoadError  # noqa: E402
 
-# The declaration-keyed skip, loaded BY PATH: `packaging` is an installed PyPI
-# distribution and wins the dotted import, raising ModuleNotFoundError that names OUR
-# module for a collision we did not cause. One implementation for all seven archive
-# tests, so two owners do not write two spellings of one construction.
-import importlib.util as _ilu  # noqa: E402
-_AC_SPEC = _ilu.spec_from_file_location(
-    '_sarsmith_archive_context',
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-        os.path.realpath(__file__)))), 'packaging', 'archive_context.py'))
-_AC = _ilu.module_from_spec(_AC_SPEC)
-_AC_SPEC.loader.exec_module(_AC)
+class _ArchiveContext:
+    """Lazy, point-of-use loader for the declaration-keyed skip.
+
+    Loaded BY PATH, because `packaging` is an installed PyPI distribution that wins the
+    dotted import. Loaded LAZILY because the module-level form hard-failed at COLLECTION
+    in the training owner's simulated-archive run, taking all 49 tests in their file down
+    instead of the two that read it -- a helper for deciding whether two tests may skip
+    should not be able to delete a file's whole suite.
+    """
+
+    _mod = None
+
+    def _load(self):
+        if _ArchiveContext._mod is None:
+            import importlib.util as ilu
+            p = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
+                os.path.realpath(__file__)))), 'packaging', 'archive_context.py')
+            spec = ilu.spec_from_file_location('_sarsmith_archive_context', p)
+            if spec is None or spec.loader is None:
+                raise RuntimeError('archive_context.py not loadable at %s' % p)
+            mod = ilu.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            _ArchiveContext._mod = mod
+        return _ArchiveContext._mod
+
+    def skip_reason(self, path, start=None):
+        return self._load().skip_reason(path, start)
+
+    def unverified_here(self, guarantee, verified_in):
+        return self._load().unverified_here(guarantee, verified_in)
+
+
+_AC = _ArchiveContext()
 
 PANEL_DIR = os.path.join(os.path.dirname(__file__), '..', '..',
                          'data', 'covf_v93_panels')
