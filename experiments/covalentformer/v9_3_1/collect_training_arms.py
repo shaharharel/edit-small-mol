@@ -57,7 +57,8 @@ def _checkpoints(arm_dir, root):
             continue
         kind_path = os.path.join(p, "CHECKPOINT_KIND.json")
         rec = {"path": _rel(root, p), "kind_json": None, "kind_json_absent_because": None,
-               "kind": None, "resumable": None, "bytes": 0, "trainer_state_bytes": None}
+               "kind": None, "resumable": None, "directory_total_bytes": 0,
+               "trainer_state_pt_bytes": None, "adapter_dir_bytes": None}
         total = 0
         for dirpath, _dirs, files in os.walk(p):
             for fn in files:
@@ -65,10 +66,20 @@ def _checkpoints(arm_dir, root):
                     total += os.path.getsize(os.path.join(dirpath, fn))
                 except OSError:
                     pass
-        rec["bytes"] = total
+        rec["directory_total_bytes"] = total
+        ad = os.path.join(p, "adapter")
+        if os.path.isdir(ad):
+            asz = 0
+            for dirpath, _d, files in os.walk(ad):
+                for fn in files:
+                    try:
+                        asz += os.path.getsize(os.path.join(dirpath, fn))
+                    except OSError:
+                        pass
+            rec["adapter_dir_bytes"] = asz
         ts = os.path.join(p, "trainer_state.pt")
         if os.path.exists(ts):
-            rec["trainer_state_bytes"] = os.path.getsize(ts)
+            rec["trainer_state_pt_bytes"] = os.path.getsize(ts)
         if os.path.exists(kind_path):
             rec["kind_json"] = _rel(root, kind_path)
             try:
@@ -116,8 +127,9 @@ def _compute(arm_dir, train_log):
     gpu_hours assumes ONE GPU held for the whole wall time, which is true for these arms and
     is stated rather than hidden: a run sharing a GPU would make this an overestimate.
     """
-    rec = {"wall_seconds": None, "wall_seconds_absent_because": None,
-           "gpu_hours": None, "gpu_hours_basis": None, "host": None}
+    rec = {"wall_seconds_estimated_from_mtimes": None,
+           "wall_seconds_absent_because": None,
+           "gpu_hours_estimated": None, "gpu_hours_basis": None, "host": None}
     cfg = os.path.join(arm_dir, "resolved_config.json")
     if os.path.exists(cfg):
         try:
@@ -135,10 +147,14 @@ def _compute(arm_dir, train_log):
             "no resolved_config.json, so there is no recorded start time; train_log mtime "
             "alone gives an end without a beginning")
         return rec
-    rec["wall_seconds"] = round(end - start, 1)
-    rec["gpu_hours"] = round(rec["wall_seconds"] / 3600.0, 3)
-    rec["gpu_hours_basis"] = ("one GPU held for the whole wall time, measured from "
-                              "resolved_config.json mtime to train_log.jsonl mtime")
+    rec["wall_seconds_estimated_from_mtimes"] = round(end - start, 1)
+    rec["gpu_hours_estimated"] = round(
+        rec["wall_seconds_estimated_from_mtimes"] / 3600.0, 3)
+    rec["gpu_hours_basis"] = (
+        "ESTIMATE, not a measurement: one GPU assumed held for the whole span, "
+        "and the span itself is resolved_config.json mtime to train_log.jsonl "
+        "mtime. Overestimates a shared GPU; a crashed-and-resumed run counts "
+        "the gap as compute.")
     return rec
 
 
@@ -240,11 +256,13 @@ if __name__ == "__main__":
             print("    new min at step(s) %s, from snapshots"
                   % (r["new_min_steps_from_snapshots"] or "unknown"))
         for c in r["checkpoints"]:
-            print("  ckpt %-28s kind=%-10s resumable=%-5s %s bytes%s"
-                  % (os.path.basename(c["path"]), c["kind"], c["resumable"], f'{c["bytes"]:,}',
+            print("  ckpt %-28s kind=%-10s resumable=%-5s %s B dir%s"
+                  % (os.path.basename(c["path"]), c["kind"], c["resumable"], f'{c["directory_total_bytes"]:,}',
                      "" if c["kind_json"] else "  <-- NO DECLARATION: " +
                      (c["kind_json_absent_because"] or "")[:60]))
         cp = r["compute"]
-        print("  compute: %s" % (("%.1fs, %.3f GPU-hours" % (cp["wall_seconds"], cp["gpu_hours"]))
-                                 if cp["wall_seconds"] is not None
+        print("  compute: %s" % (("~%.1fs, ~%.3f GPU-hours (ESTIMATED from mtimes)"
+                                  % (cp["wall_seconds_estimated_from_mtimes"],
+                                     cp["gpu_hours_estimated"]))
+                                 if cp["wall_seconds_estimated_from_mtimes"] is not None
                                  else "ABSENT (%s)" % cp["wall_seconds_absent_because"]))
