@@ -529,3 +529,59 @@ def get(method_id: str) -> LMMethodSpec:
         return REGISTRY[method_id]
     except KeyError:
         raise KeyError(f"no LM method {method_id!r}; known: {sorted(REGISTRY)}") from None
+
+
+#: Why an attempt ended up `invalid`, split by WHOSE failure it is. The rate alone is
+#: uninterpretable: a generation failure and a parse failure have different remedies and only one
+#: of them is ours, so an invalid rate quoted without this split cannot support any conclusion
+#: about a method's chemistry.
+INVALID_CAUSES = (
+    "backend_error",          # ours (infrastructure): the call itself failed
+    "truncated_at_budget",    # OURS (decoding policy): cut off by max_new_tokens
+    "emitted_nothing",        # the method's: no candidate at all, not truncated
+    "unparseable_product",    # the method's: a product was offered and RDKit rejected it
+    "policy_declined",        # OURS (parse/accept policy): parseable, refused by our rules
+)
+
+
+def invalid_breakdown(attempts) -> dict:
+    """Split `invalid` attempts by cause, so the rate can be interpreted at all.
+
+    The distinction that matters for a baseline comparison is whether the method failed or WE
+    declined it. If a trained arm emits more parseable text than a frozen backbone, part of any
+    measured advantage is formatting rather than chemistry -- and that is indistinguishable from
+    a real result unless this split is reported beside the rate.
+
+    `truncated_at_budget` is deliberately attributed to US. A generation cut off by
+    max_new_tokens did not fail to do chemistry; it was stopped. Counting it against the method
+    would charge the baseline for our decoding configuration.
+    """
+    import collections
+    out = collections.Counter()
+    for a in attempts:
+        status = a.status if hasattr(a, "status") else a.get("status")
+        if status != "invalid":
+            continue
+        get = (lambda k: getattr(a, k, None)) if hasattr(a, "status") else a.get
+        if get("backend_error"):
+            out["backend_error"] += 1
+        elif get("hit_token_limit"):
+            out["truncated_at_budget"] += 1
+        elif not get("n_candidates_seen"):
+            out["emitted_nothing"] += 1
+        elif "rdkit_unparseable" in str(get("parse_reason") or ""):
+            out["unparseable_product"] += 1
+        else:
+            out["policy_declined"] += 1
+    total = sum(out.values())
+    ours = out["backend_error"] + out["truncated_at_budget"] + out["policy_declined"]
+    return {
+        "n_invalid": total,
+        "by_cause": {k: out[k] for k in INVALID_CAUSES if out[k]},
+        "attributable_to_us": ours,
+        "attributable_to_method": total - ours,
+        "note": ("`attributable_to_us` is a confound in any comparison against this baseline: "
+                 "truncation and parse policy are our configuration, not the method's "
+                 "chemistry. Reported beside the rate because the rate alone cannot "
+                 "distinguish them."),
+    }

@@ -287,3 +287,46 @@ def test_an_absent_prompt_is_absent_not_empty_so_rules_are_distinguishable_from_
     stream.add({"query_id": "q_0", "method_id": "r", "checkpoint": "v", "condition_id": "c",
                 "seed": 1, "attempt_index": 0, "status": "ok", "product_smiles_raw": "CCN"})
     assert "prompt" not in stream._raw[-1]
+
+
+def test_invalid_breakdown_attributes_truncation_to_us_not_the_method():
+    """The split exists so an invalid rate can be interpreted; the attribution is its point.
+
+    A generation cut off by max_new_tokens did not fail to do chemistry -- it was stopped.
+    Counting it against the method charges the baseline for our decoding configuration, which is
+    exactly how a formatting difference becomes a reported chemistry result.
+
+    Planted per cause, because a breakdown that silently lumps two causes together reads as a
+    confident attribution and is the thing this is meant to prevent.
+    """
+    from covalentformer_eval.baselines.lm.adapters import invalid_breakdown
+
+    def row(**kw):
+        base = dict(status="invalid", backend_error="", hit_token_limit=False,
+                    n_candidates_seen=1, parse_reason="")
+        base.update(kw)
+        return base
+
+    cases = {
+        "backend_error": row(backend_error="CUDA OOM"),
+        # Truncation takes precedence over the unparseable product it produced: a SMILES cut in
+        # half is unparseable BECAUSE it was cut, and the remedy is the budget, not the model.
+        "truncated_at_budget": row(hit_token_limit=True,
+                                   parse_reason="marker_present_but_unusable:rdkit_unparseable"),
+        "emitted_nothing": row(n_candidates_seen=0, parse_reason="no_parseable_candidate"),
+        "unparseable_product": row(
+            parse_reason="marker_present_but_unusable:rdkit_unparseable"),
+        "policy_declined": row(parse_reason="disconnected"),
+    }
+    for cause, r in cases.items():
+        b = invalid_breakdown([r])
+        assert b["by_cause"] == {cause: 1}, (cause, b["by_cause"])
+
+    ours = {"backend_error", "truncated_at_budget", "policy_declined"}
+    b = invalid_breakdown(list(cases.values()))
+    assert b["n_invalid"] == 5, b
+    assert b["attributable_to_us"] == len(ours), b
+    assert b["attributable_to_method"] == len(cases) - len(ours), b
+
+    # `ok` rows are never counted: the denominator is the budget, not the failures.
+    assert invalid_breakdown([dict(status="ok")])["n_invalid"] == 0
