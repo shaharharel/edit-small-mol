@@ -1,0 +1,78 @@
+{
+  "config_version": "covf/1",
+  "run_id": "dev_smoke_001",
+  "notes": "Development smoke. NOT a benchmark. Pocket conditioning off, optional features off.",
+
+  "backbone": {
+    "name": "ChemDFM-v2.0-14B",
+    "path": "/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B",
+    "revision": "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef",
+    "dtype": "bfloat16",
+    "load_in_4bit": false,
+    "template_version": "chemdfm-official-v1",
+    "allow_alpaca_fallback": false
+  },
+
+  "lora": {
+    "r": 32, "alpha": 64, "dropout": 0.05,
+    "target_modules": null,
+    "_target_modules_note": "null means: inspect named_modules at load and fail loudly rather than guess. Set explicitly only after printing the real names."
+  },
+
+  "data": {
+    "panel_dir": "data/covf_v93_panels",
+    "population": "matched_core",
+    "split_seed": 20261222,
+    "split_fractions": [0.75, 0.10, 0.15],
+    "split_group_by": "paper_id",
+    "held_out_programs": ["FGFR4", "ZAP70", "historical_evaluation"],
+    "max_train_episodes": 512,
+    "pocket_mode": "none",
+    "enable_partial_tasks": false
+  },
+
+  "train": {
+    "tasks": ["M1", "M2", "M3-R", "M3-M"],
+    "separate_adapter_per_task": true,
+    "optimizer": "adamw", "lr": 1e-4, "warmup_frac": 0.03, "max_grad_norm": 1.0,
+    "microbatch": 1, "grad_accum": 16,
+    "epochs": 1, "max_epochs": 3,
+    "max_seq_len": null,
+    "_max_seq_len_note": "null means: measure actual lengths first. Never truncate a target or cut a SMILES -- bucket or exclude, and log the exclusions.",
+    "activation_checkpointing": true,
+    "use_cache_while_training": false,
+    "eval_at_fractions": [0.0, 0.1, 0.5, 1.0],
+    "stop_after_consecutive_dev_declines": 2,
+    "sampler": "grouped",
+    "_sampler_note": "grouped | row_uniform. row_uniform is the mandated comparator, not an alternative default."
+  },
+
+  "infer": {
+    "budget_k": 50, "plans": 5, "products_per_plan": 10,
+    "allocation": "round_robin_across_plans",
+    "backfill_failed_plans": false,
+    "seed_root": 20261222,
+    "diagnostic_supplied_reasoning": false,
+    "_diag_note": "Oracle H/S is a DIAGNOSTIC only, never autonomous validation, and must report its edit/product disclosure rate."
+  },
+
+  "score": {
+    "profile": "T1_T2", "k_values": [1, 10, 50],
+    "multi_reference": true,
+    "aggregate": ["query_weighted", "paper_level"],
+    "cluster_unit": "paper_id",
+    "evaluator_commit": "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"
+  },
+
+  "optional_features": {
+    "edit_region_E": {"enabled": false, "aux_weight": 0.1},
+    "contrastive_M5": {"enabled": false, "weight": 0.1, "temperature": 1.0},
+    "_note": "Both must stay disabled for the matched first comparison. Enabling either makes the run a separate ablation, not part of the head-to-head."
+  },
+
+  "hardware": {
+    "machine": "ai-gpu-a100-b", "zone": "us-central1-b",
+    "scratch": "/mnt/bescratch/covf_v93",
+    "_disk_note": "B's root is 93% full. Write every checkpoint, log and cache under scratch."
+  }
+}
