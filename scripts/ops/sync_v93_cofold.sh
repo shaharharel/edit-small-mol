@@ -14,15 +14,21 @@ ip_of () {
 sync_one () {
   local tag=$1 ip=$2
   mkdir -p "$DEST/$tag"
-  # structures + confidence + markers; skip the volatile per-residue dumps
+  # structures + confidence + markers. The per-residue dumps WERE excluded as volatile;
+  # order 03 requires confidence preserved at the pause, and they measure 61 MB against a
+  # 2,517 MB tree -- the exclusion was never buying anything worth the gap it left.
   rsync -rltz \
-    --exclude='*.npz' --exclude='pae_*' --exclude='pde_*' --exclude='plddt_*' \
     -e "$SSH" "$U@$ip:v93_cofold_out/" "$DEST/$tag/predictions/" >> "$LOG" 2>&1
   # inputs + logs + driver (small)
   rsync -rltz -e "$SSH" \
     "$U@$ip:v93_cofold/cofold/" "$DEST/$tag/inputs/" >> "$LOG" 2>&1
   rsync -rltz -e "$SSH" "$U@$ip:v93_msa/" "$DEST/$tag/msa_cache/" >> "$LOG" 2>&1
-  for f in MANIFEST_v5.tsv yaml_smi_map.tsv v93_progress.log v93_driver2.sh v93_startup.log v93_conf_summary.json; do
+  # v93_driver2.sh was in this list and does not exist: the driver is v93_driver5.sh. So
+  # "back up the driver config" has been copying nothing, silently, for the life of this
+  # script -- the same stale-driver-name defect the tick prompt carries a warning about.
+  for f in MANIFEST_v5.tsv yaml_smi_map.tsv v93_progress.log v93_startup.log \
+           v93_conf_summary.json v93_driver5.sh v93_sup_once.sh v93_supervisor.sh \
+           resume_after_boot.sh v93_boltz.log v93_driver5.out; do
     rsync -ltz -e "$SSH" "$U@$ip:$f" "$DEST/$tag/" >> "$LOG" 2>&1
   done
   echo "$(date -u +%FT%TZ) $tag cif=$(find "$DEST/$tag/predictions" -name '*_model_0.cif' 2>/dev/null|wc -l|tr -d ' ') conf=$(find "$DEST/$tag/predictions" -name 'confidence_*.json' 2>/dev/null|wc -l|tr -d ' ')" >> "$LOG"
