@@ -681,3 +681,40 @@ def test_a_tighter_match_cap_never_gives_a_wrong_answer(cap):
     else:
         assert tight.unscored_reason == 'ambiguous_map_unbounded'
         assert tight.negative == frozenset()
+
+
+def test_disabled_changes_nothing_a_trainer_can_observe():
+    """Integration-level version of the off-switch claim, for E ALONE.
+
+    (Deliberately not combined with the contrastive term: the handoff says to test the
+    two independently and not to combine them in this sprint. This asserts E is off,
+    which is the opposite of combining.)
+
+    Beyond the loss value: the gradients must match, the disabled head must receive no
+    gradient of its own, and the RNG stream must be at the same position afterwards --
+    a feature that merely adds zero would still have drawn from the generator and
+    silently desynchronised every later sample from the control arm.
+    """
+    def step(use_feature):
+        torch.manual_seed(1234)
+        w = torch.nn.Parameter(torch.randn(8))
+        total = (w ** 2).mean()
+        if use_feature:
+            cfg = EditRegionConfig()                      # DEFAULT, i.e. disabled
+            # A fixed tensor, not torch.randn: drawing here would consume RNG in the
+            # feature arm only and the test would be measuring its own artifact. A real
+            # trainer runs no head forward at all while E is disabled.
+            logits = [torch.tensor([0.4, -0.2, 0.1, -0.9, 0.3], requires_grad=True)]
+            aux = edit_region_aux_loss(cfg, logits, [[1., 0, 0, 0, 0]], [[1., 1, 1, 1, 1]])
+            total = apply_aux(total, cfg, aux)
+            total.backward()
+            return float(total.detach()), w.grad.clone(), torch.rand(3), logits[0].grad
+        total.backward()
+        return float(total.detach()), w.grad.clone(), torch.rand(3), None
+
+    with_f = step(True)
+    without = step(False)
+    assert with_f[0] == without[0], 'loss value differs'
+    assert torch.equal(with_f[1], without[1]), 'gradients differ'
+    assert torch.equal(with_f[2], without[2]), 'the RNG stream diverged'
+    assert with_f[3] is None, 'the disabled head received a gradient'

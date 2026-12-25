@@ -527,3 +527,44 @@ def test_plan_preference_report_handles_empty():
     rep = plan_preference_report({'original': []})
     assert rep['conditions']['original']['mean_score'] is None
     assert rep['conditions']['original']['n'] == 0
+
+
+def test_disabled_changes_nothing_a_trainer_can_observe():
+    """Integration-level version of the off-switch claim, for the contrastive term
+    ALONE -- not combined with E, which the handoff defers.
+
+    The RNG check matters as much as the loss check: a term that merely adds zero would
+    still have drawn from the generator and desynchronised every later sample from the
+    control arm, which no loss curve would show.
+    """
+    def step(use_feature):
+        torch.manual_seed(1234)
+        w = torch.nn.Parameter(torch.randn(8))
+        total = (w ** 2).mean()
+        if use_feature:
+            cfg = ContrastiveConfig()                     # DEFAULT, i.e. disabled
+            s_r = torch.tensor(-2.0, requires_grad=True)
+            aux = contrastive_aux_loss(cfg, [(s_r, torch.tensor(-0.5))])
+            total = apply_aux(total, cfg, aux)
+            total.backward()
+            return float(total.detach()), w.grad.clone(), torch.rand(3), s_r.grad
+        total.backward()
+        return float(total.detach()), w.grad.clone(), torch.rand(3), None
+
+    with_f, without = step(True), step(False)
+    assert with_f[0] == without[0]
+    assert torch.equal(with_f[1], without[1])
+    assert torch.equal(with_f[2], without[2]), 'the RNG stream diverged'
+    assert with_f[3] is None, 'the disabled term produced a gradient'
+
+
+def test_unparseable_parent_gets_its_own_reason():
+    """Two identical unreadable parents are a data defect, not a mismatch; counting
+    them as 'different_parent' would hide one as the other."""
+    a = _episode('pA_1', 'NOT_A_SMILES', 'g', 'fluorinate the aromatic ring', ['CCF'])
+    b = _episode('pB_1', 'NOT_A_SMILES', 'g', 'lengthen the alkyl linker', ['CCN'])
+    assert screen_contrast(a, b, curated_incompatible=lambda *_: True).status \
+        == 'unparseable_parent'
+    good = _episode('pC_1', 'CCO', 'g', 'fluorinate the aromatic ring', ['CCF'])
+    assert screen_contrast(a, good, curated_incompatible=lambda *_: True).status \
+        == 'unparseable_parent'

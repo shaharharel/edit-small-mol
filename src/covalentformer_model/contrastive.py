@@ -152,6 +152,7 @@ class ContrastiveConfig:
 
 
 EXCLUSION_REASONS = (
+    'unparseable_parent',
     'different_parent',
     'different_objective',
     'missing_strategy',
@@ -240,7 +241,8 @@ def _norm_smiles(s: Optional[str]) -> Optional[str]:
         return s
 
 
-def _norm_objective(s: Optional[str]) -> str:
+def _norm_text(s: Optional[str]) -> str:
+    """Lowercase content characters only, for exact-equality checks on free text."""
     return ' '.join(_WORD_RE.findall((s or '').lower()))
 
 
@@ -275,8 +277,13 @@ def screen_contrast(right: dict, wrong: dict, cfg: Optional[ContrastiveConfig] =
     def out(status: str) -> ContrastCandidate:
         return ContrastCandidate(status=status, **cand)
 
-    # Start on the SAME PARENT.
-    if pr is None or pw is None or pr != pw:
+    # Start on the SAME PARENT.  An unparseable parent gets its own reason rather than
+    # being counted as "different": two identical unreadable strings are not a
+    # mismatch, and a histogram that conflates them hides a data defect as a
+    # scientific one.
+    if pr is None or pw is None:
+        return out('unparseable_parent')
+    if pr != pw:
         return out('different_parent')
     if (right.get('episode_uid') is not None
             and right.get('episode_uid') == wrong.get('episode_uid')):
@@ -287,14 +294,14 @@ def screen_contrast(right: dict, wrong: dict, cfg: Optional[ContrastiveConfig] =
         return out('same_paper_campaign')
     # Prefer holding G fixed, to isolate plan use rather than objective use.
     if cfg.hold_g_fixed:
-        if _norm_objective(right.get('objective')) != _norm_objective(wrong.get('objective')):
+        if _norm_text(right.get('objective')) != _norm_text(wrong.get('objective')):
             return out('different_objective')
     sr, sw = right.get('strategy'), wrong.get('strategy')
     if not sr or not sw:
         return out('missing_strategy')
     if len(_tokens(sr)) < cfg.min_strategy_tokens or len(_tokens(sw)) < cfg.min_strategy_tokens:
         return out('strategy_too_short')
-    if _norm_objective(sr) == _norm_objective(sw):
+    if _norm_text(sr) == _norm_text(sw):
         return out('identical_strategy')
     j = strategy_similarity(sr, sw)
     cand['provenance']['strategy_jaccard'] = round(j, 4)
