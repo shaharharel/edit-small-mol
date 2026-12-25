@@ -50,23 +50,39 @@ def _inputs(tmp_path):
     return clean, replay, split, status
 
 
-def _build(tmp_path):
+def _build(tmp_path, env=None):
     clean, replay, split, status = _inputs(tmp_path)
     out = tmp_path / "pf.zip"
+    e = dict(os.environ)
+    e.update(env or {})
     r = subprocess.run([sys.executable, BUILDER, "--out", str(out),
                         "--clean-run", str(clean), "--replay", str(replay),
                         "--split", str(split), "--status", str(status)],
-                       capture_output=True, text=True, cwd=ROOT)
+                       capture_output=True, text=True, cwd=ROOT, env=e)
     assert r.returncode == 0, r.stderr
     with zipfile.ZipFile(out) as z:
         return json.loads(z.read("MANIFEST.json")), z.read("README.md").decode(), z.namelist()
 
 
-def test_a_section_nobody_produced_ships_as_ABSENT_with_a_reason_and_an_owner(tmp_path):
-    manifest, readme, _ = _build(tmp_path)
+def test_a_section_nobody_produced_ships_as_ABSENT_with_a_reason_and_an_owner(tmp_path,
+                                                                               monkeypatch):
+    """Absence is PLANTED, because relying on a real one made this test self-defeating.
+
+    It first asserted that some section was genuinely missing. That held while bullet 3 was
+    outstanding and stopped holding the moment every section shipped -- so the test passed
+    for exactly as long as the package was incomplete, and failed on success. It said so in
+    its own failure message, which is the only reason this was a two-minute fix.
+
+    Now it moves a declared section's evidence path to somewhere nothing exists, so the
+    ABSENT branch is exercised whatever the real package contains.
+    """
+    m = _mod()
+    victim = "training_gates"
+    monkeypatch.setitem(m.SECTIONS[victim], "path", "data/__no_such_file_for_this_test__.json")
+    manifest, readme, _ = _build(tmp_path, env={"SARSMITH_PREFLIGHT_PLANT_ABSENT": victim})
     absent = [k for k, v in manifest["sections"].items() if v["status"] == "ABSENT"]
-    assert absent, ("this test is only meaningful while some section is genuinely missing; "
-                    "if every section now ships, replace this with a planted absence")
+    assert victim in absent, ("the planted absence did not reach the manifest, so this test "
+                              "is no longer exercising the ABSENT branch")
     for k in absent:
         sec = manifest["sections"][k]
         assert sec["reason"], "%s is absent without saying why" % k
@@ -105,10 +121,23 @@ def test_an_arm_with_no_tuple_measure_reports_None_coverage_not_zero(tmp_path):
 def test_every_shipped_file_carries_its_sha256(tmp_path):
     manifest, _, names = _build(tmp_path)
     shipped = [n for n in names if n not in ("MANIFEST.json", "README.md")]
-    assert shipped
+    assert shipped, ("nothing shipped at all. In a clean checkout the run results and panel "
+                     "artifacts are absent, but the source roots are tracked, so an empty "
+                     "payload means git ls-files returned nothing -- a packaging failure, "
+                     "not a sparse checkout")
+    EMPTY = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     for n in shipped:
-        assert manifest["files"][n]["sha256"], "%s shipped without a hash" % n
-        assert manifest["files"][n]["bytes"] > 0
+        f = manifest["files"][n]
+        assert f["sha256"], "%s shipped without a hash" % n
+        assert f["bytes"] >= 0
+        # A zero-byte file is legitimate -- an empty __init__.py is a real package marker --
+        # so size is not the integrity check. What must hold is that the hash AGREES with the
+        # size: an empty file must carry the empty digest and a non-empty one must not.
+        # Today that digest wrecked a component analysis, where 744 papers "shared" a molecule
+        # that was absent. Here it is the correct answer, and the point is the same either
+        # way: sha256("") means "nothing was there", and a check has to know which it wants.
+        assert (f["sha256"] == EMPTY) == (f["bytes"] == 0), (
+            "%s: hash and size disagree about whether the file is empty" % n)
 
 
 def test_the_manifest_records_whether_the_checkout_was_dirty(tmp_path):

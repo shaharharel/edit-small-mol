@@ -328,6 +328,8 @@ def main():
     for name in ("panel_evidence", "training_gates"):
         rel = SECTIONS[name]["path"]
         full = os.path.join(ROOT, rel)
+        if name == os.environ.get("SARSMITH_PREFLIGHT_PLANT_ABSENT"):
+            full = os.path.join(ROOT, "__planted_absence_for_tests__")   # cannot exist
         if os.path.exists(full):
             manifest["sections"][name] = {
                 **SECTIONS[name], "status": "PRESENT",
