@@ -1640,3 +1640,47 @@ did not ask it, in a week spent asking everyone else for the negative branch.
 
 This belongs with *a structural fix relocates the hole more often than it removes it*, which I wrote
 about someone else's change earlier the same day.
+
+## The sweep applied to my own verifier: a skip cannot tell you the input was required
+
+The baseline owner queued *"which failures become passes under this"* over every existing `gap`,
+`skip`, `n/a` and `unsupported` in their subsystem. I ran it over mine. Fourteen `rep.skip` sites,
+and the answer is not about any one of them:
+
+```
+L162 hashes      if not os.path.exists(man)      -> no hash manifest in the archive
+L221 imports     if not os.path.isdir(src)       -> no src/ tree in the code archive
+L244 imports     if not wanted                   -> nothing to import
+L843 caveats     if not reports                  -> no reports in the evidence archive
+```
+
+Each of these says **"this check could not run"** when the honest verdict may be **"this archive is
+missing something it is required to carry."** A review package with no hash manifest cannot have its
+integrity checked at all, which is the opposite of a neutral result — and my verifier reports it in
+the same voice it uses for an optional input that happens to be absent.
+
+**So the defect is not in any single skip; it is that the skip vocabulary has no way to say
+"required".** `SKIPPED` currently covers both "you did not give me `--evidence`, which is your
+choice" and "the archive omits a file the contract mandates". A reviewer reading either sees the
+same word. That is the defaulted return one level up: not a false answer, but **two different
+findings wearing one label**, which is the shape the baseline owner's third state had and the shape
+their `NOT UNIFORM` verdict had an hour later.
+
+**Not patched here, deliberately.** Deciding which inputs are contractually required is a contract
+question, and inventing the answer inside the verifier would be the same error as a gate asserting a
+comparison its tests never made. Recorded as the next change to this file, ahead of any new check.
+
+## A total cannot stand in for a distribution, demonstrated rather than argued
+
+I told the baseline owner not to infer DrugAssist's coverage from 2,400 attempts over 48 queries at
+k=50, on the grounds that a right total can sit over a wrong distribution. **They proved it instead
+of accepting it:** two planted streams, **40 rows either way** — one uniform at 10 per query, one
+lopsided at 25/5/5/5. *A rows-divided-by-queries check passes the exact stream it exists to catch.*
+All five shipped streams then measured complete at 48 queries x 50 attempts, uniform, as a verifier
+check rather than a script, so it runs on every future build.
+
+**And their qualifier on my calibration note is the correct narrowing.** I wanted "every refusal
+today was right" recorded as a calibration fact. All four guards live in **one subsystem written to
+one standard**, so it is evidence about the prediction contract's authors, not about guards
+generally. The prior that actually updates is narrower: *refusals in the baselines writer have
+earned the benefit of the doubt.* Elsewhere the old prior stands, and it was earned the hard way.
