@@ -253,6 +253,10 @@ class ProductCheck:
     canonical: Optional[str] = None
     reason: Optional[str] = None
     is_parent_copy: bool = False
+    #: WHICH form of the parent was echoed: "whole" or "principal_fragment". Recorded rather than
+    #: collapsed, because echoing a salt parent's body and echoing it verbatim are different
+    #: model behaviours and a reader should be able to tell them apart.
+    parent_copy_form: str = ""
 
 
 #: Chat-template markers that can survive into a decoded completion when the backend did not
@@ -389,6 +393,29 @@ def names_fields_in_other_notation(raw: str, expected: Sequence[str]) -> Optiona
     return {"notation": notation, "fields": sorted(hits)}
 
 
+def _parent_forms(parent_smiles: Optional[str]):
+    """The forms of the parent that all mean "the input back again".
+
+    A disconnected parent is a real input -- the paper reported a salt -- so it is never rewritten.
+    But echoing its principal fragment is still echoing the input, and must not score as novel.
+    """
+    if not parent_smiles:
+        return []
+    forms = [("whole", parent_smiles)]
+    frags = [f for f in parent_smiles.split(".") if f]
+    if len(frags) > 1:
+        try:
+            from rdkit import Chem
+            sized = [(Chem.MolFromSmiles(f, sanitize=False), f) for f in frags]
+            best = max((x for x in sized if x[0] is not None),
+                       key=lambda x: x[0].GetNumAtoms(), default=(None, None))[1]
+        except Exception:                                      # noqa: BLE001
+            best = None
+        if best:
+            forms.append(("principal_fragment", best))
+    return forms
+
+
 def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck:
     """Does this string name a usable molecule, and is it just the input back again?
 
@@ -401,9 +428,27 @@ def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck
     mk = accept_generated(raw or "")
     if not mk.ok:
         return ProductCheck(ok=False, raw=raw or "", reason=mk.reason or "unparseable")
-    parent_key = mol_key(parent_smiles).key if parent_smiles else None
+    # PARENT-COPY DETECTION MUST SURVIVE A SALT PARENT.
+    #
+    # Reproduced on devq_4d7ef6796133 (doc_16427), whose parent is a mesylate:
+    # "CS(=O)(=O)O.C[C@]1(...)OC1". A model echoing the parent's BODY -- the single most likely
+    # degenerate output, and the one the covalent programmes already showed is a real mode --
+    # canonicalises to the body alone, which never equals the disconnected parent's key. So the
+    # echo scored as ok=True, is_parent_copy=False: a valid, novel product. On that one query the
+    # echo-the-input null was invisible, and it inflates valid_fraction and
+    # distinct_non_parent_yield for it.
+    #
+    # The parent's PRINCIPAL FRAGMENT is therefore also a parent copy. This desalts NOTHING: the
+    # prompt still carries the salt exactly as the paper reported it, and the input is untouched.
+    # It only widens what counts as "the input back again" on the scoring side.
+    parent_keys = {}
+    for label, cand in _parent_forms(parent_smiles):
+        k = mol_key(cand).key if cand else None
+        if k:
+            parent_keys[k] = label
     return ProductCheck(ok=True, raw=raw, canonical=mk.key,
-                        is_parent_copy=bool(parent_key and mk.key == parent_key))
+                        is_parent_copy=mk.key in parent_keys,
+                        parent_copy_form=parent_keys.get(mk.key, ""))
 
 
 # ---------------------------------------------------------------------------------------------

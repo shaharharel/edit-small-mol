@@ -1207,3 +1207,135 @@ def test_nothing_to_compare_cannot_impersonate_the_chains_instability_finding():
     assert diff["stable"] is False and diff["comparable"] is True, (
         "a genuine divergence must still report False, not None -- that is the chain finding")
     assert diff["first_divergence_index"] == 0
+
+
+# ---------------------------------------------------------------------------------------------
+# Reference eligibility: the scored denominator
+# ---------------------------------------------------------------------------------------------
+#
+# A reviewer found 3 of 16 development queries had exclusively disconnected references, so no
+# generation could ever match them. They fed three guaranteed misses to every arm's denominator,
+# identically, which is why no arm looked wrong.
+
+_DEV_PANEL = "data/covf_v93_panels/DEV_QUERIES.json"
+
+
+def test_eligibility_is_keyed_on_the_query_not_the_paper():
+    """The failure shape this is built to prevent: a paper with two queries.
+
+    On the 16-query panel paper_id and query_id are 1:1, so keying on either passes every test
+    writable against that panel. A paper carrying one scoreable and one impossible query is where
+    they diverge -- paper_id would exclude both, discarding a query that can be scored.
+    """
+    from covalentformer_model.writer_bridge import reference_eligibility
+    qs = [
+        {"query_id": "q_ok", "paper_id": "doc_same", "reference_products": ["CCO"]},
+        {"query_id": "q_bad", "paper_id": "doc_same", "reference_products": ["CCO.Cl"]},
+    ]
+    r = reference_eligibility(qs)
+    assert r["excluded_query_ids"] == ["q_bad"], (
+        "only the impossible query is excluded; its paper-mate is still scoreable")
+    assert r["n_eligible"] == 1
+    assert r["per_query"]["q_ok"]["eligible"] is True
+    assert r["per_query"]["q_bad"]["eligible"] is False
+    assert r["keyed_on"] == "query_id"
+
+
+def test_both_salt_counts_are_reported_even_when_one_is_zero():
+    """A category whose complement is never printed is how a real extraction defect becomes a salt."""
+    from covalentformer_model.writer_bridge import reference_eligibility
+    r = reference_eligibility([
+        {"query_id": "q1", "paper_id": "p", "reference_products": ["CCO.Cl", "CCN.[I-]"]},
+    ])
+    assert r["excluded_references_counterion_only"] == 2
+    assert r["excluded_references_not_counterion_only"] == 0, "the empty side must still appear"
+    assert "NOTHING WAS DESALTED" in r["salt_note"]
+    assert "would also be incorrect" in r["salt_note"], (
+        "'out of scope' and 'would be wrong' are different grounds; record the stronger one")
+
+
+def test_an_unrecognised_fragment_is_not_called_an_extraction_defect():
+    """The classifier cannot tell a bad extraction from a real multi-component species."""
+    from covalentformer_model.writer_bridge import classify_disconnected
+    salt = classify_disconnected("CCOc1ccccc1.Cl")
+    assert salt["counterion_only"] is True
+
+    other = classify_disconnected("CCOc1ccccc1.c1ccccc1C(=O)NCCN")
+    assert other["counterion_only"] is False
+    assert other["unrecognised_fragments"] == ["CCOc1ccccc1"], (
+        "the LARGER fragment is the species; the smaller unrecognised one is what is reported")
+    assert "NOT a positive finding of an extraction defect" in other["note"], (
+        "absence of a salt explanation is not evidence of a defect")
+
+
+def test_a_list_copied_between_artifacts_stops_the_run():
+    """Exclusions are a function applied per artifact, never a list copied between them."""
+    from covalentformer_model.writer_bridge import BridgeError, assert_exclusions_match
+    with pytest.raises(BridgeError, match="never a list copied between them"):
+        assert_exclusions_match(["q_from_panel_A"], ["q_from_panel_B"], source="panel A (copied)")
+    # The same artifact against itself agrees, or this is a guard nothing can pass.
+    ok = assert_exclusions_match(["q1", "q2"], ["q2", "q1"], source="panel A")
+    assert ok["agrees"] is True and ok["n_excluded"] == 2
+
+
+@pytest.mark.skipif(not os.path.exists(_DEV_PANEL),
+                    reason=f"{_DEV_PANEL} is not in this checkout (data/ is gitignored); the "
+                           "measurement against the real panel did not run. Substitutes are "
+                           "explicitly forbidden -- a synthetic panel proves nothing about it.")
+def test_my_eligibility_agrees_with_the_published_panel_per_query():
+    """One list as the source of membership, the chemistry as the check -- on the real artifact.
+
+    This test first asserted 13 of 16, which was the panel's state when the reviewer found it.
+    The data owner has since published replacements, so the panel is now 16 of 16 and the
+    excluded papers live in its own report rather than in the query list. Asserting the historical
+    numbers would have been asserting a state the artifact no longer has -- so what it checks now
+    is the durable property: MY independent computation and THEIR published count agree for every
+    query, which is the consistency check the exclusion design rests on.
+    """
+    from covalentformer_eval.molkey import accept_generated
+    d = json.load(open(_DEV_PANEL))
+    qs = d["queries"]
+    assert len(qs) == 16, f"the development panel is 16 queries, found {len(qs)}"
+
+    disagreements = []
+    for q in qs:
+        refs = [x for x in (q.get("reference_products") or []) if x]
+        mine = sum(1 for x in refs if accept_generated(x).ok)
+        if mine != q.get("n_recoverable_references"):
+            disagreements.append((q["query_id"], mine, q.get("n_recoverable_references")))
+    assert not disagreements, (
+        f"published n_recoverable_references disagrees with accept_generated: {disagreements}. "
+        "One of them is stale and neither answer may be scored.")
+
+    # Every shipped query must be scoreable at all, which is the point of the replacements.
+    assert all(q["n_recoverable_references"] > 0 for q in qs), (
+        "a query with no recoverable reference cannot be hit by any generation and would feed a "
+        "guaranteed miss to every arm's denominator identically")
+
+    # Both sides of the salt split are published, and on the SELECTION POOL the complement is
+    # NOT empty -- which is exactly why printing it was required.
+    rep = d["report"]
+    assert rep["excluded_references_salt_or_counterion"] > 0
+    assert rep["excluded_references_multiple_substantive_fragments"] > 0, (
+        "if this is ever zero, check that it is measured and not merely absent")
+    assert "NOT performed" in rep["desalting"]
+
+
+def test_the_largest_fragment_is_measured_in_atoms_not_characters():
+    """Regression for a bug my own test caught minutes after I wrote the classifier.
+
+    `max(frags, key=len)` picks `[I-]` -- four characters, ONE atom -- over `CCN`, three
+    characters and three atoms. The counterion becomes the "largest fragment" and the real
+    molecule is reported as the salt. It gave the right answer on the development panel only
+    because those molecules are 44-60 characters against a 2-4 character counterion: correct on
+    the data at hand and wrong in general.
+    """
+    from covalentformer_model.writer_bridge import _heavy_atoms, classify_disconnected
+    assert _heavy_atoms("[I-]") == 1 and _heavy_atoms("CCN") == 3, (
+        "string length would rank these the other way round")
+    small = classify_disconnected("CCN.[I-]")
+    assert small["largest_fragment"] == "CCN", "the species, not the counterion"
+    assert small["counterion_only"] is True
+    # The real panel's shape must still classify the same way it did before the fix.
+    big = classify_disconnected("CCCCCCCCCCCCCCC1(O)C(C)=C(C)C2=[N+](C)CCCN21.[I-]")
+    assert big["counterion_only"] is True and big["other_fragments"] == ["[I-]"]

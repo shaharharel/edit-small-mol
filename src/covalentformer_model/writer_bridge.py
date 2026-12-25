@@ -1090,3 +1090,168 @@ def _reports_agree(shipped_path: str, replayed_path: str) -> dict:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# ---------------------------------------------------------------------------------------------
+# Reference eligibility -- the scored denominator
+# ---------------------------------------------------------------------------------------------
+#
+# 3 of the 16 development queries had EXCLUSIVELY disconnected reference products: every
+# reference failed accept_generated, so no generation could ever match them. They contributed
+# three guaranteed misses to every arm's denominator, identically -- which is why no arm looked
+# wrong and why it took a reviewer to find.
+#
+# Same rule as the zero-denominator work, in a new costume. That one was a denominator of zero;
+# this is a denominator of three that cannot be hit. Both yield an arithmetically correct rate
+# that means something other than its label.
+#
+# EXCLUSIONS ARE A FUNCTION, NOT A LIST. One implementation applied separately to each artifact,
+# because the answer is a property of the artifact and not of the corpus. Measured: DEV_QUERIES
+# excludes {doc_120830, doc_15926, doc_37284}; matched_core_dev_v1 excludes five, overlapping in
+# two. Both are correct for their own panel, and a list copied between them is wrong for whichever
+# did not produce it. "The three impossible papers" was never a fact about the corpus.
+
+ELIGIBILITY_RULE = ("a reference is recoverable iff covalentformer_eval.molkey.accept_generated "
+                    "passes it; a query is eligible iff at least one of its references is "
+                    "recoverable. Applied per artifact, never copied between artifacts.")
+
+#: Fragments that are counterions rather than the species of interest. Used ONLY to classify an
+#: exclusion for reporting -- never to strip anything. Desalting is out of scope, and for a
+#: quaternary ammonium it would also be WRONG: removing the iodide changes the charge state
+#: rather than removing a spectator. Those are different grounds and the weaker one is "out of
+#: scope"; record both.
+_COUNTERIONS = frozenset("""
+Cl Br I F [Cl-] [Br-] [I-] [F-] [Na+] [K+] [Li+] [NH4+] [OH-] O
+[O-]S(=O)(=O)O OS(=O)(=O)O OC(=O)C(F)(F)F O=C(O)C(F)(F)F OC(=O)C O=C(O)C
+OC(=O)/C=C\\C(=O)O OC(=O)CC(O)(CC(=O)O)C(=O)O [Ca+2] [Mg+2] [Zn+2] [Br-].[Br-]
+""".split())
+
+
+def _heavy_atoms(frag: str) -> int:
+    """Heavy-atom count, because STRING LENGTH IS NOT MOLECULAR SIZE.
+
+    Caught by my own test minutes after writing this: `max(frags, key=len)` picks `[I-]` (four
+    characters, ONE atom) over `CCN` (three characters, three atoms), so the counterion becomes
+    the "largest fragment" and the real molecule gets reported as the salt. It happened to give
+    the right answer on the development panel only because those molecules are 44-60 characters
+    against a 2-4 character counterion -- correct on the data at hand and wrong in general, which
+    is the same class of defect as everything else this week.
+    """
+    try:
+        from rdkit import Chem
+        m = Chem.MolFromSmiles(frag, sanitize=False)
+        if m is not None:
+            return m.GetNumAtoms()
+    except Exception:                                          # noqa: BLE001
+        pass
+    # No silent fallback to the broken measure: an uncountable fragment sorts last rather than
+    # being compared on a scale that does not mean what the name says.
+    return -1
+
+
+def classify_disconnected(smiles: str) -> dict:
+    """Why a disconnected reference is disconnected, for the exclusion report.
+
+    Returns ``counterion_only`` when every fragment but the largest is a recognised counterion.
+    The complement is deliberately named ``not_counterion_only`` rather than "extraction defect":
+    this function cannot tell a bad extraction from an unusual-but-real multi-component species,
+    and claiming the stronger label would be an assertion it has no evidence for.
+    """
+    frags = [f for f in (smiles or "").split(".") if f]
+    if len(frags) < 2:
+        return {"n_fragments": len(frags), "counterion_only": False,
+                "note": "not disconnected; this classifier does not apply"}
+    largest = max(frags, key=_heavy_atoms)
+    rest = list(frags)
+    rest.remove(largest)
+    unknown = sorted(f for f in rest if f not in _COUNTERIONS)
+    return {
+        "n_fragments": len(frags),
+        "largest_fragment": largest,
+        "other_fragments": rest,
+        "counterion_only": not unknown,
+        "unrecognised_fragments": unknown,
+        "note": ("every fragment but the largest is a recognised counterion" if not unknown else
+                 "carries a fragment this classifier does not recognise as a counterion; that is "
+                 "NOT a positive finding of an extraction defect, only the absence of a salt "
+                 "explanation"),
+    }
+
+
+def reference_eligibility(queries: Sequence[dict], *, ref_field: str = "reference_products",
+                          id_field: str = "query_id") -> dict:
+    """Which queries can be scored at all, keyed on ``query_id``.
+
+    KEYED ON query_id, NOT paper_id. Eligibility is a property of a query's reference set. On the
+    16-query development panel the two are 1:1, which is the reason to key on the query rather
+    than a reason it does not matter -- paper_id passes every test writable today and breaks
+    silently on the first paper carrying two queries.
+    """
+    from covalentformer_eval.molkey import accept_generated
+
+    per_query, excluded, n_salt, n_other = {}, [], 0, 0
+    for q in queries:
+        qid = q.get(id_field)
+        if not qid:
+            raise BridgeError(f"a query carries no {id_field}; eligibility is keyed on it")
+        refs = [s for s in (q.get(ref_field) or []) if s]
+        bad = []
+        for s in refs:
+            mk = accept_generated(s)
+            if not mk.ok:
+                cls = classify_disconnected(s)
+                bad.append({"smiles": s, "reason": mk.reason, **cls})
+                if cls.get("counterion_only"):
+                    n_salt += 1
+                else:
+                    n_other += 1
+        n_ok = len(refs) - len(bad)
+        per_query[qid] = {
+            "paper_id": q.get("paper_id"),
+            "n_references": len(refs),
+            "n_recoverable": n_ok,
+            "eligible": bool(n_ok),
+            "excluded_references": bad,
+        }
+        if not n_ok and refs:
+            excluded.append(qid)
+    return {
+        "rule": ELIGIBILITY_RULE,
+        "keyed_on": id_field,
+        "n_queries": len(queries),
+        "n_eligible": sum(1 for v in per_query.values() if v["eligible"]),
+        "excluded_query_ids": sorted(excluded),
+        "excluded_paper_ids": sorted(per_query[q]["paper_id"] for q in excluded
+                                     if per_query[q].get("paper_id")),
+        # BOTH SIDES, even when one is empty. A category whose complement is never printed is how
+        # the next panel's first genuine extraction defect gets filed as a salt.
+        "excluded_references_counterion_only": n_salt,
+        "excluded_references_not_counterion_only": n_other,
+        "salt_note": (f"{n_salt} of {n_salt + n_other} excluded references are counterion-only. "
+                      "NOTHING WAS DESALTED: desalting is out of scope, and for a quaternary "
+                      "ammonium it would also be incorrect, since removing the counterion changes "
+                      "the charge state rather than removing a spectator. Those are two different "
+                      "grounds and the weaker one is 'out of scope'."),
+        "per_query": per_query,
+    }
+
+
+def assert_exclusions_match(published: Sequence[str], computed: Sequence[str], *,
+                            source: str) -> dict:
+    """The published list is the source of membership; the chemistry is the check. Raise, never
+    reconcile.
+
+    If the published list says exclude and ``accept_generated`` says recoverable, or the reverse,
+    we do not know which is wrong -- and scoring a denominator neither side chose is the defect
+    being fixed. So this stops the run rather than taking either side.
+    """
+    pub, comp = set(published), set(computed)
+    if pub != comp:
+        raise BridgeError(
+            f"exclusion list from {source} disagrees with what accept_generated says about the "
+            f"references actually being scored. Published-only: {sorted(pub - comp)}; "
+            f"computed-only: {sorted(comp - pub)}. One list is the source of membership and the "
+            "chemistry is the check; a disagreement means one of them is stale, and neither "
+            "answer may be used. Regenerate the published list FOR THIS ARTIFACT -- exclusions "
+            "are a function applied per artifact, never a list copied between them.")
+    return {"source": source, "n_excluded": len(pub), "excluded": sorted(pub), "agrees": True}

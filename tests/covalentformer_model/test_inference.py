@@ -1156,3 +1156,36 @@ def test_no_plans_supplied_is_not_the_same_as_plans_that_did_not_disclose():
     assert empties["rate_any_disclosure"] == 0.0 and empties["vacuous"] is True, (
         "the rate is over every supplied plan, but a set with nothing examinable must still say "
         "the diagnostic was not exercised")
+
+
+def test_echoing_a_salt_parents_body_is_a_parent_copy_not_a_novel_product():
+    """Reproduced on devq_4d7ef6796133 (doc_16427), whose parent is a mesylate.
+
+    A model echoing the parent's BODY canonicalises to the body alone, which never equals the
+    disconnected parent's key -- so the echo scored ok=True, is_parent_copy=False: a valid, NOVEL
+    product. Echoing the input is the degenerate mode the covalent programmes already measured
+    ("mol1's top proposal is the input itself"), so on that one query the echo-the-input null was
+    invisible, inflating valid_fraction and distinct_non_parent_yield for it.
+
+    Nothing is desalted: the prompt still carries the salt exactly as the paper reported it. This
+    only widens what counts as "the input back again" on the SCORING side.
+    """
+    from covalentformer_model.decode import check_product
+    parent = ("CS(=O)(=O)O.C[C@]1(C(=O)N2CCOCC2)CO[C@H](c2nc(-c3ccc(F)cc3)"
+              "c(-c3ccncc3)[nH]2)OC1")
+    body = "C[C@]1(C(=O)N2CCOCC2)CO[C@H](c2nc(-c3ccc(F)cc3)c(-c3ccncc3)[nH]2)OC1"
+
+    echo = check_product(body, parent)
+    assert echo.ok is True, "the body IS a usable molecule; that was never the problem"
+    assert echo.is_parent_copy is True, "echoing the input must not score as a novel product"
+    assert echo.parent_copy_form == "principal_fragment", (
+        "which form was echoed is recorded, because echoing a salt parent's body and echoing it "
+        "verbatim are different model behaviours")
+
+    # A real analogue of the same parent is still novel -- or this is a gate nothing can pass.
+    analogue = check_product(body.replace("c3ccc(F)cc3", "c3ccc(Cl)cc3"), parent)
+    assert analogue.ok is True and analogue.is_parent_copy is False
+
+    # And a CONNECTED parent behaves exactly as before, with the form named.
+    assert check_product("CCO", "CCO").parent_copy_form == "whole"
+    assert check_product("CCN", "CCO").is_parent_copy is False
