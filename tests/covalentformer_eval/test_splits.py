@@ -190,3 +190,24 @@ def test_component_report_shape():
     assert rep["largest_component"] >= 2
     assert "shared_parent" in rep["edge_reason_totals"] or \
            "shared_product" in rep["edge_reason_totals"]
+
+
+def test_a_nan_key_is_refused_rather_than_forming_a_clique():
+    """nan is truthy, so ``if par:`` admitted it and every unresolved row joined one
+    group. Measured on D5K before the caller was fixed: largest component 1,181
+    publications, 25.0% of the corpus, split dragged to 0.677/0.028/0.295."""
+    import math
+    import pytest
+    from covalentformer_eval.splits.groups import build_group_graph
+    rows = [row("p1", "A", "X"), row("p2", "B", "Y"), row("p3", "C", "Z")]
+    for r in rows[1:]:
+        r["parent_key"] = math.nan
+    with pytest.raises(TypeError, match="canonical string key"):
+        build_group_graph(rows)
+    # None is the correct way to say "unresolved", and it must NOT group anything.
+    for r in rows[1:]:
+        r["parent_key"] = None
+    g = build_group_graph(rows)
+    assert all("shared_parent" not in reasons for reasons in g.edges.values()), \
+        "None must mean unresolved, never a key that groups papers together"
+    assert len(g.components()) == 3, "three papers sharing nothing must stay separate"

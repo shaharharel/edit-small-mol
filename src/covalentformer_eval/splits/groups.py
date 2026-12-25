@@ -89,6 +89,35 @@ class GroupGraph:
         return dict(counts)
 
 
+def _usable_key(row, name):
+    """Return a usable canonical key, or None -- and REFUSE a float NaN loudly.
+
+    ``Series.map(dict)`` yields ``np.nan`` for an unmatched key, and **nan is truthy**.
+    A caller that maps structures through a lookup and passes the result here therefore
+    sends every unresolved row in under one shared key, and ``by_parent[nan]`` becomes a
+    clique joining all of them. Measured on D5K before the caller was fixed: 161,573
+    shared_parent edges, a largest component of 1,181 publications -- 25.0% of the
+    corpus in one group -- which dragged the split to 0.677 / 0.028 / 0.295.
+
+    The docstring already said keys must be canonical, and ``if par:`` is a correct
+    guard against None and the empty string. It is not a guard against nan, and the
+    failure is silent: a wrong split that looks like a split. So a non-string key
+    raises here rather than being skipped, because skipping it silently would drop the
+    row and this project has lost rows that way before. An unresolved structure should
+    arrive as None.
+    """
+    v = row.get(name)
+    if v is None or v == "":
+        return None
+    if not isinstance(v, str):
+        raise TypeError(
+            "%s is %r (%s), not a canonical string key. A float NaN here is almost "
+            "always Series.map(dict) on an unmatched structure; nan is truthy, so it "
+            "would group every unresolved row into one clique. Pass None for an "
+            "unresolved structure." % (name, v, type(v).__name__))
+    return v
+
+
 def build_group_graph(
     pair_rows: Iterable[dict],
     duplicate_pairs: Iterable[Tuple[str, str]] = (),
@@ -114,7 +143,7 @@ def build_group_graph(
         if not paper:
             continue
         g.add_node(paper)
-        par, pro = r.get("parent_key"), r.get("product_key")
+        par, pro = _usable_key(r, "parent_key"), _usable_key(r, "product_key")
         if par:
             by_parent[par].add(paper)
         if pro:
