@@ -674,36 +674,66 @@ def op_onetomany(a):
 
 
 def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: int,
-                        products_per_plan: int) -> dict:
-    """Our run-cost setting, reported as an INSTRUCTION when it fired.
+                        n_prod_trunc_bad: int, products_per_plan: int,
+                        n_plans_total: int, n_attempts_total: int,
+                        tail_rate: float = 0.01) -> dict:
+    """Our run-cost setting, reported as an INSTRUCTION when it fired -- at a RATE.
 
-    `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save
-    run time. A completion stopped at that cap instead of at EOS loses its closing tag
-    and parses as malformed, so our own budget appears as the model failing. On a PLAN the
-    cost is multiplied by products-per-plan, because an invalid plan spends its slots and
-    is never backfilled -- two truncated plans on a 2x10 shape cost twenty attempts.
+    `chemdfm_base` caps `max_new_tokens` at 192, cut from the model card's 1024 to save run
+    time; `inference.decoding_for_method` raises it per TASK (M1/M3-M 192, M3-R 256, M2 and
+    M0-HSY 384). A completion stopped at the cap instead of at EOS loses its closing tag and
+    parses as malformed, so our own budget appears as the model failing. On a PLAN the cost
+    is multiplied by products-per-plan, because an invalid plan spends its slots and is
+    never backfilled -- two truncated plans on a 2x10 shape cost twenty attempts.
+
+    **The rerun signal is a RATE, not a nonzero count.** Gold corpus lengths run to 527
+    tokens for M1/M3-M and 607 for M2, far above their p99s, so even at the raised budgets a
+    handful of long rows truncate at the tail. That is expected and is what the counter is
+    for. Anything at or under `tail_rate` (default 1%) is the known tail and NOT a reason to
+    rerun; above it, the budget is shaping the result and the run must not be read.
 
     `verdict` is machine-readable on purpose: the gate driver aborts on
-    RAISE_MAX_NEW_TOKENS_AND_RERUN rather than letting a full run proceed and be read as a
-    result about the planner.
+    RAISE_MAX_NEW_TOKENS_AND_RERUN and proceeds on KNOWN_TAIL, so neither decision needs a
+    human to notice a warning.
     """
+    plan_rate = (n_plan_trunc_bad / n_plans_total) if n_plans_total else 0.0
+    prod_rate = (n_prod_trunc_bad / n_attempts_total) if n_attempts_total else 0.0
+    worst = max(plan_rate, prod_rate)
+    if worst > tail_rate:
+        verdict = 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    elif n_plan_trunc_bad or n_prod_trunc_bad:
+        verdict = 'KNOWN_TAIL'
+    else:
+        verdict = 'OK'
     out = {
         'plans_truncated': int(n_plan_trunc),
         'plans_truncated_and_unparseable': int(n_plan_trunc_bad),
+        'plans_total': int(n_plans_total),
+        'plan_truncation_rate': round(plan_rate, 5),
         'slots_spent_by_truncated_plans': int(n_plan_trunc_bad) * int(products_per_plan),
         'products_truncated': int(n_prod_trunc),
-        'verdict': ('RAISE_MAX_NEW_TOKENS_AND_RERUN' if n_plan_trunc_bad
-                    else ('PRODUCTS_TRUNCATED_INSPECT' if n_prod_trunc else 'OK')),
-        'note': ('stopped at OUR max_new_tokens, not at EOS; a truncated completion '
-                 'parses as malformed, so this is a run-cost setting appearing as the '
-                 'model failing, multiplied by products-per-plan for a plan'),
+        'products_truncated_and_unparseable': int(n_prod_trunc_bad),
+        'attempts_total': int(n_attempts_total),
+        'product_truncation_rate': round(prod_rate, 5),
+        'tail_rate_threshold': tail_rate,
+        'verdict': verdict,
+        'note': ('stopped at OUR max_new_tokens, not at EOS; a truncated completion parses '
+                 'as malformed, so this is a run-cost setting appearing as the model '
+                 'failing, multiplied by products-per-plan for a plan. The rerun signal is '
+                 'a rate: gold lengths have a long tail (corpus max 527/607 tokens), so a '
+                 'small nonzero count at the raised budgets is expected.'),
     }
-    if n_plan_trunc_bad:
+    if verdict == 'RAISE_MAX_NEW_TOKENS_AND_RERUN':
         out['action'] = (
-            '%d plan(s) were cut by max_new_tokens and spent %d product slots. RAISE '
-            'max_new_tokens AND RERUN before reading any number from this run: the '
-            'planner was not given room to finish.'
-            % (n_plan_trunc_bad, n_plan_trunc_bad * products_per_plan))
+            'truncation rate %.2f%% exceeds the %.2f%% known tail (%d plan(s) cut, spending '
+            '%d product slots; %d product attempt(s) cut). RAISE max_new_tokens AND RERUN '
+            'before reading any number from this run: the budget is shaping the result.'
+            % (100 * worst, 100 * tail_rate, n_plan_trunc_bad,
+               n_plan_trunc_bad * products_per_plan, n_prod_trunc_bad))
+    elif verdict == 'KNOWN_TAIL':
+        out['action'] = (
+            'truncation rate %.2f%% is at or under the %.2f%% known tail of gold lengths. '
+            'Expected, recorded, NOT a reason to rerun.' % (100 * worst, 100 * tail_rate))
     return out
 
 
@@ -755,7 +785,12 @@ def op_infer(a):
         adapter_checkpoints=ckpt_ids,
         device=('cuda' if str(a.device_map).startswith('cuda') else 'cpu'))
     renderer = _inf.PromptRenderer(tok, pocket_mode=a.pocket_mode)
-    decoding = _inf.resolve_decoding(a.decoding)
+    # The raw profile carries ONE max_new_tokens for every method. The per-TASK budget
+    # lives on the MethodSpec and must be resolved here: calling decode_direct or
+    # decode_chain straight past `run_method` would silently decode every arm at the
+    # profile's 192, which for M2 (and for M0-HSY, the same task) truncates ~8% of gold
+    # rows. Keyed on the task, so a control and its arm share a fingerprint by design.
+    base_decoding = _inf.resolve_decoding(a.decoding)
 
     def _query(i, r):
         return _inf.Query(query_id=(r.pair_uid or 'row%d' % i), parent_smiles=r.parent_smiles,
@@ -768,8 +803,12 @@ def op_infer(a):
         if a.n_plans * a.n_products != a.budget_k:
             raise SystemExit('chain shape %d x %d != budget %d; the shape IS the budget'
                              % (a.n_plans, a.n_products, a.budget_k))
+        # decode_chain resolves the PLANNER's budget itself; the product calls use what
+        # we pass, so this must be the generator task's budget, not the raw profile's.
+        decoding = _inf.decoding_for_method(base_decoding, _inf.METHODS['M3'])
         rows, n_failed, n_attempts = [], 0, 0
-        n_plan_trunc = n_plan_trunc_bad = n_prod_trunc = 0
+        n_plans_total = 0
+        n_plan_trunc = n_plan_trunc_bad = n_prod_trunc = n_prod_trunc_bad = 0
         for i, r in enumerate(recs):
             q = _query(i, r)
             attempts, plans, m_inputs = _inf.decode_chain(
@@ -783,10 +822,12 @@ def op_infer(a):
             # and parses as malformed. On a PLAN the cost is multiplied by
             # products-per-plan, because the slots are spent and never backfilled.
             pt = [pl for pl in plans if getattr(pl, 'hit_token_limit', False)]
+            n_plans_total += len(plans)
             n_plan_trunc += len(pt)
             n_plan_trunc_bad += sum(1 for pl in pt if not pl.ok)
-            n_prod_trunc += sum(1 for at in attempts
-                                if getattr(at, 'hit_token_limit', False))
+            at_trunc = [at for at in attempts if getattr(at, 'hit_token_limit', False)]
+            n_prod_trunc += len(at_trunc)
+            n_prod_trunc_bad += sum(1 for at in at_trunc if at.status != _inf.ST_OK)
             rows.append({
                 'query_id': q.query_id, 'pair_uid': r.pair_uid, 'paper_id': r.paper_id,
                 'n_plans': a.n_plans, 'n_products_per_plan': a.n_products,
@@ -819,21 +860,28 @@ def op_infer(a):
                'adapter_checkpoint_ids': ckpt_ids,
                'n_attempts_total': n_attempts, 'n_failed_plan_slots': n_failed,
                'max_new_tokens': decoding.max_new_tokens,
+               'planner_max_new_tokens':
+                   _inf.decoding_for_method(base_decoding,
+                                            _inf.METHODS['M3-R']).max_new_tokens,
                'truncated_by_our_token_budget': _truncation_verdict(
-                   n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, a.n_products),
+                   n_plan_trunc, n_plan_trunc_bad, n_prod_trunc, n_prod_trunc_bad,
+                   a.n_products, n_plans_total, n_attempts),
                'rows': rows}
     else:
         task = tasks[0]
         spec = _inf.METHODS[task]
+        decoding = _inf.decoding_for_method(base_decoding, spec)
         rows = []
-        n_trunc = 0
+        n_trunc = n_trunc_bad = n_att = 0
         for i, r in enumerate(recs):
             q = _query(i, r)
             attempts = _inf.decode_direct(backend, q, spec, renderer=renderer,
                                           decoding=decoding, budget=a.k,
                                           root_seed=a.root_seed, condition_id='gate')
-            n_trunc += sum(1 for at in attempts
-                           if getattr(at, 'hit_token_limit', False))
+            n_att += len(attempts)
+            tr = [at for at in attempts if getattr(at, 'hit_token_limit', False)]
+            n_trunc += len(tr)
+            n_trunc_bad += sum(1 for at in tr if at.status != _inf.ST_OK)
             rows.append({'query_id': q.query_id, 'pair_uid': r.pair_uid,
                          'attempts': [{'attempt_index': at.attempt_index,
                                        'status': at.status,
@@ -844,14 +892,17 @@ def op_infer(a):
                                        'parse_reason': at.parse_reason,
                                        'raw_text': at.raw_text} for at in attempts]})
         # M3-R run alone is the PREFLIGHT: it is read before any 5x10 is spent.
-        plan_trunc_bad = sum(
-            1 for row in rows for at_ in row['attempts']
-            if at_.get('hit_token_limit') and at_['status'] != _inf.ST_OK)
+        # Run alone, M3-R IS the planner preflight: its truncations are counted as plans,
+        # because in the chain each one would spend n_products slots.
+        planner = task == 'M3-R'
         out = {'mode': task, 'decoder': 'inference.decode_direct', 'n_queries': len(recs),
                'max_new_tokens': decoding.max_new_tokens,
+               'max_new_tokens_reason': spec.max_new_tokens_reason,
                'truncated_by_our_token_budget': _truncation_verdict(
-                   n_trunc, plan_trunc_bad, 0,
-                   a.n_products if task == 'M3-R' else 0),
+                   n_trunc if planner else 0, n_trunc_bad if planner else 0,
+                   0 if planner else n_trunc, 0 if planner else n_trunc_bad,
+                   a.n_products if planner else 0,
+                   n_att if planner else 0, 0 if planner else n_att),
                'budget_k': a.k, 'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}

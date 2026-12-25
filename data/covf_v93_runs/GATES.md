@@ -265,3 +265,54 @@ attempts hit the 192-token cap and the block came out as
 That is the machinery proven, not a measurement of ChemDFM. On real weights the count
 should be 0 — gold M3-R on this panel maxes at 71 tokens against a 192 cap — and r16b is
 what confirms it rather than assumes it.
+
+---
+
+## Two corrections to the budget work (2026-12-25, from the inference owner)
+
+**1. My direct `decode_*` calls were bypassing the budget resolver.** The per-task budget
+lives on `MethodSpec` and is applied by `inference.run_method`; `op_infer` calls
+`decode_direct` / `decode_chain` straight, so it would have decoded **every arm at the
+profile's single 192** — including M2, which truncates ~8% of gold rows there. Fixed:
+`op_infer` resolves `decoding_for_method(base_decoding, spec)` per task, and for the chain
+passes the **generator's** budget while `decode_chain` resolves the planner's 256 itself.
+`--max-new-tokens` is deliberately NOT passed to any infer run: the number lives beside its
+recorded reason and a driver flag could only disagree with it.
+
+Verified on CPU — the planner decoded at **256**, not 192, with
+`max_new_tokens_reason` carried into the artifact.
+
+**2. The budget is keyed on the TASK, not the method — and that is what protects the
+control.** `M0-HSY` is the frozen control for M2 and runs the **M2 task**. My table gave M2
+384 and left M0-HSY at 192, which would have truncated the *control* while the arm it is
+compared against ran with room — the same defect I had just found, pointed backwards.
+
+Resolved budgets and fingerprints across all eight methods:
+
+| Method | Task | Budget | Decoding fingerprint |
+|---|---|---|---|
+| M1 | M1 | 192 | `8159bd8735c141df` |
+| M0-Y | M1 | 192 | `8159bd8735c141df` |
+| M3 | M3-M | 192 | `8159bd8735c141df` |
+| M3-M | M3-M | 192 | `8159bd8735c141df` |
+| M3-M-supplied | M3-M | 192 | `8159bd8735c141df` |
+| **M2** | **M2** | **384** | **`162583979838de08`** |
+| **M0-HSY** | **M2** | **384** | **`162583979838de08`** |
+| M3-R | M3-R | 256 | `f3be88bbc45783a2` |
+
+**A control and its arm share a fingerprint by design** — matched arms must differ by their
+*prompt*, not by how they were decoded. Three distinct fingerprints across eight methods,
+one per task. A control and its arm differing there is a defect upstream of both of us.
+
+**3. The rerun signal is a RATE, not a nonzero count.** Gold corpus lengths run to 527
+tokens (M1/M3-M) and 607 (M2), far above their p99s, so even at the raised budgets a few
+long rows truncate at the tail. My driver aborted on any unparseable truncation, which
+would have refused every real run. `_truncation_verdict` now reports
+`plan_truncation_rate` / `product_truncation_rate` against a 1% `tail_rate_threshold` and
+emits three verdicts — `OK`, `KNOWN_TAIL` (recorded, expected, proceed) and
+`RAISE_MAX_NEW_TOKENS_AND_RERUN` (the budget is shaping the result) — and the driver
+proceeds on the first two.
+
+A truncation that still **parsed** is counted but does not trigger: the completion
+survived, so our budget did not cost us the attempt. Tested in both directions, plus an
+assertion that every method on a task shares that task's budget so the list cannot drift.

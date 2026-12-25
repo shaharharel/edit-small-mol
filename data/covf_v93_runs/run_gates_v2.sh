@@ -61,9 +61,13 @@ $PY -u -m covalentformer_model.cli onetomany --records "$O" --run-dir $R/r16_one
 # PREFLIGHT, minutes of GPU against a 5x10 whose plan failures are mostly our budget:
 # chemdfm_base caps max_new_tokens at 192 (cut from the card's 1024 for run cost), and a
 # truncated PLAN loses its closing tag, parses as malformed, and spends all ten of its
-# product slots with no backfill. Gold M3-R on this panel maxes at 71 tokens, so 192
-# should be ample -- but gold is a floor, not a ceiling, for what a model emits. Read
-# plans_truncated before spending the full budget.
+# product slots with no backfill. inference.decoding_for_method raises it per TASK --
+# the planner gets 256, M2 and its M0-HSY control both get 384 -- and op_infer resolves
+# that rather than decoding every arm at the profile's 192. Gold M3-R on this panel maxes
+# at 71 tokens, so 256 is ample; but gold is a floor, not a ceiling, for what a model
+# emits, so read the RATE before spending the full budget.
+# NOTE: --max-new-tokens is deliberately NOT passed to any infer run. The budget lives on
+# the MethodSpec beside its recorded reason, and a driver flag could only disagree with it.
 echo "=== r16b planner truncation preflight: M3-R alone at K=5 ==="
 $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r16b_plan_preflight \
   --tasks M3-R --k 5 --rank 32 --alpha 64 --decoding chemdfm_base \
@@ -74,6 +78,9 @@ $PY -u -m covalentformer_model.cli infer --records $P --run-dir $R/r16b_plan_pre
 V=$($PY -c "import json,sys; print(json.load(open(sys.argv[1]))['truncated_by_our_token_budget']['verdict'])" \
       $R/r16b_plan_preflight/infer_M3-R.json)
 echo "--- preflight verdict: $V ---"
+# OK = nothing truncated. KNOWN_TAIL = truncation at or under 1%, which is the expected
+# tail of gold lengths (corpus max 527/607 tokens, far above their p99s) and NOT a reason
+# to rerun. Only a RATE above the tail means the budget is shaping the result.
 if [ "$V" = "RAISE_MAX_NEW_TOKENS_AND_RERUN" ]; then
   $PY -c "import json,sys; b=json.load(open(sys.argv[1]))['truncated_by_our_token_budget']; print(b.get('action',''))" \
       $R/r16b_plan_preflight/infer_M3-R.json

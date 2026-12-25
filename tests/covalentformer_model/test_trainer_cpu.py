@@ -682,3 +682,81 @@ def test_generation_without_explicit_eos_is_visible_not_silent(real_tok, tiny_mo
     assert 'eos_token_id' not in captured, \
         'generate_greedy invented an EOS when none was given; it must stay absent so a ' \
         'caller that forgot is visible rather than silently using a stale config value'
+
+
+# ---------------------------------------------------------------------------------
+# The truncation verdict is a RATE, and the budget comes from the task
+# ---------------------------------------------------------------------------------
+
+def test_truncation_verdict_is_a_rate_not_a_nonzero_count():
+    """Gold corpus lengths run to 527 (M1/M3-M) and 607 (M2) tokens, far above their
+    p99s, so even at the raised budgets a few long rows truncate at the tail. A driver
+    that aborts on any nonzero count would refuse every real run; one that ignores the
+    rate would read a budget-shaped result as a model result. Both directions asserted."""
+    from covalentformer_model.cli import _truncation_verdict
+
+    clean = _truncation_verdict(0, 0, 0, 0, 10, 100, 1000)
+    assert clean['verdict'] == 'OK'
+    assert 'action' not in clean
+
+    # 1 unparseable plan in 200 = 0.5%, under the 1% tail.
+    tail = _truncation_verdict(1, 1, 0, 0, 10, 200, 2000)
+    assert tail['verdict'] == 'KNOWN_TAIL'
+    assert 'NOT a reason to rerun' in tail['action']
+    assert tail['slots_spent_by_truncated_plans'] == 10
+
+    # 5 in 200 = 2.5%, over the tail: the budget is shaping the result.
+    bad = _truncation_verdict(5, 5, 0, 0, 10, 200, 2000)
+    assert bad['verdict'] == 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    assert bad['slots_spent_by_truncated_plans'] == 50
+    assert 'RAISE max_new_tokens AND RERUN' in bad['action']
+
+    # A truncated PRODUCT costs one attempt, so the product axis has its own rate.
+    prods = _truncation_verdict(0, 0, 60, 60, 10, 200, 2000)
+    assert prods['verdict'] == 'RAISE_MAX_NEW_TOKENS_AND_RERUN'
+    assert prods['product_truncation_rate'] == 0.03
+    # A truncation that still PARSED is counted but does not trigger: the completion
+    # survived, so our budget did not cost us the attempt.
+    survived = _truncation_verdict(0, 0, 60, 0, 10, 200, 2000)
+    assert survived['verdict'] == 'OK' and survived['products_truncated'] == 60
+
+
+def test_generation_budget_is_keyed_on_the_task_so_a_control_matches_its_arm():
+    """M0-HSY is the frozen control for M2 and runs the SAME task, so it must decode with
+    the same budget AND the same fingerprint. A control truncated at 192 while its arm ran
+    at 384 is the bias this whole budget mechanism exists to prevent, pointed backwards."""
+    from covalentformer_model import inference as inf
+
+    base = inf.resolve_decoding('chemdfm_base')
+    assert base.max_new_tokens == 192
+
+    def resolved(m):
+        return inf.decoding_for_method(base, inf.METHODS[m])
+
+    assert resolved('M2').max_new_tokens == resolved('M0-HSY').max_new_tokens == 384
+    assert resolved('M1').max_new_tokens == resolved('M0-Y').max_new_tokens == 192
+    assert resolved('M3-R').max_new_tokens == 256
+    # Matched arms differ by their PROMPT, never by how they were decoded.
+    assert resolved('M2').fingerprint() == resolved('M0-HSY').fingerprint()
+    assert resolved('M1').fingerprint() == resolved('M0-Y').fingerprint()
+    assert resolved('M2').fingerprint() != resolved('M1').fingerprint()
+    # Every method on a task shares that task's budget, so the list cannot drift.
+    by_task = {}
+    for name, spec in inf.METHODS.items():
+        by_task.setdefault(spec.task, set()).add(resolved(name).max_new_tokens)
+    assert all(len(v) == 1 for v in by_task.values()), by_task
+
+
+def test_op_infer_resolves_the_per_task_budget_rather_than_the_raw_profile():
+    """`decode_direct`/`decode_chain` take whatever decoding they are handed. Calling them
+    past `run_method` without resolving would decode every arm at the profile's single
+    192 -- which truncates ~8% of gold M2 rows. Asserted on the source because the
+    alternative is a 14B load."""
+    from covalentformer_model import cli
+    import inspect
+
+    src = inspect.getsource(cli.op_infer)
+    assert 'decoding_for_method' in src
+    assert 'base_decoding = _inf.resolve_decoding' in src
+    # And the chain must give the planner its own, larger budget.
+    assert "_inf.METHODS['M3-R']" in src
