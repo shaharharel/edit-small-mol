@@ -17,6 +17,7 @@ finding" into "make the number land", which is the opposite of the instruction.
 from __future__ import annotations
 
 import json
+import re
 import os
 import sys
 
@@ -1243,3 +1244,39 @@ def test_the_manifest_says_it_is_not_the_input_file():
             load_queries(p)
     finally:
         os.unlink(p)
+
+
+def test_no_paper_id_reaches_a_prompt_rendered_from_the_SHIPPED_inputs():
+    """A third, PRODUCER-side pin on a guarantee that flattening made behavioural.
+
+    The nested manifest kept join keys structurally out of the renderer's reach. The flat
+    JSONL the consumer requires puts `paper_id` beside the inputs, so the guarantee now
+    holds because `render_prompt_body` NAMES the fields it renders rather than iterating
+    the record. Two consumers pin that already -- one with a regression test that fails if
+    the renderer ever enumerates, one by rendering all 16 prompts and grepping.
+
+    This is the producer's own pin, on the bytes that actually ship. Three independent
+    pins, because the field whose absence they protect is the highest-value memorisation
+    handle in this corpus: our own R-arm work measured 85.4% of an apparent specificity
+    gap as paper identification.
+    """
+    from covalentformer_model.inference import load_queries
+    from covalentformer_model.tasks import TASK_SPECS, render_prompt_body
+    path = os.path.join(PANEL_DIR, 'dev_query_inputs_v1.jsonl')
+    queries = load_queries(path)
+    assert queries, path
+
+    pat = re.compile(r'doc_[0-9]+')
+    rendered = 0
+    for q in queries:
+        assert q.paper_id, 'the canary is vacuous if no query carries a paper_id'
+        rec = q.record()
+        for task in TASK_SPECS:
+            try:
+                body = render_prompt_body(rec, task)
+            except Exception:
+                continue
+            rendered += 1
+            assert q.paper_id not in body, '%s leaked into %s' % (q.paper_id, task)
+            assert not pat.search(body), '%s: %s' % (task, pat.search(body).group(0))
+    assert rendered >= len(queries), 'nothing rendered; the canary proved nothing'
