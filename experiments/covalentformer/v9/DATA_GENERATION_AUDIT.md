@@ -7262,3 +7262,50 @@ keep their original SMILES. 3 rows on one paper, already excluded under the prod
 **Artifacts:** `DEV_QUERY_INPUTS.json`; `panels.py` (`COUNTERION_CRITERION`,
 `REASON_VOCABULARY_MIGRATION`, `CORPUS_DERIVED_SPECIES`, `dev_query_inputs`,
 `RENDERABLE_QUERY_FIELDS`, `QUERY_JOIN_KEYS`). Commit `0cc86f1`. 1,450 tests pass.
+
+### 2026-12-25 (same day, addendum) — the first projection could not be loaded by its consumer
+
+**Correction to the projection entry above, within the hour.** `DEV_QUERY_INPUTS.json` shipped as
+a single JSON object whose queries were nested `{join_keys: {...}, inputs: {...}}`. That
+expresses the required structural separation of `paper_id` from the renderable fields exactly —
+and **the only consumer cannot read it.** `load_queries` reads one flat JSON object per line and
+refuses any field that is not a declared `Query` field.
+
+**Every test passed, because every test checked the projection against the schema written minutes
+earlier in the same file.** The consumer was never in the loop, so "verified" meant nothing. This
+is the measure-the-mechanism-conclude-about-the-world error in its most domestic form: not a
+synthetic probe standing in for the corpus, but a producer's own schema standing in for a
+consumer's.
+
+**Fix (structural, not a corrected file):** `write_query_inputs_jsonl` writes the file and then
+**loads it back with the consumer's own `load_queries`**, raising at build time in this pipeline
+rather than in someone else's run; a second test does the same against the bytes that ship. A
+full rebuild reproduces both the JSONL and its manifest byte-identically, so the artifact is a
+pipeline product rather than a hand-written file that clears a gate.
+
+**Shipped:** `dev_query_inputs_v1.jsonl`, 16 flat rows carrying `query_id`, `parent_smiles`,
+`objective`, `paper_id` — every one a declared `Query` field, so the loader's whitelist accepts
+them by construction rather than by this side remembering to match it. All ten gold/meta field
+names absent, asserted against the shipped bytes.
+
+**Amendments adopted:** `parent_is_disconnected` is excluded not as redundant but because **it
+encodes a judgement two independent implementations got wrong today** — a precomputed verdict as
+an input freezes whichever version of the rule was live when the projection was built, which is
+the stale-artifact defect in a *field* rather than in a file. `source` excluded alongside
+`engine`: provenance about a record is not input to the problem.
+
+### 2026-12-25 (same day, addendum) — this classifier's failure direction is the safe one
+
+**Observed by the team lead about this panel's design, and recorded because it was a property
+rather than luck.** When a vocabulary entry is missed, this classifier reads the record as *two
+unrecognised fragments* and labels it an error — it fails toward **false positive in a category
+whose fragments are published**, never toward picking the wrong molecule.
+
+That is why the charge-state trap (31 of 336 minor fragments written charged, so a species
+written two ways is two vocabulary keys) was **live in the evaluator's cascade and merely latent
+here**: the same miss costs the cascade a molecule choice and costs this panel only an auditable
+false positive. Measured on the panels: **139 multi-fragment occurrences, 16 carrying a formal
+charge, 0 where identity disagrees with size.** The trap is armed and not firing; it is a
+property worth pinning, not a fire. A superseded claim that it was a live defect here was
+withdrawn by its author, who had measured synthetic probes built against a deliberately tiny drug
+and concluded about the corpus.
