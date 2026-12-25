@@ -172,17 +172,18 @@ def check_imports(rep, code_root):
     # Front of the path, and the live checkout deliberately NOT added: if a module
     # resolves outside the staged tree the package is not self-contained.
     #
-    # BOTH the archive root and its src/ go on the path, because this repo carries two
-    # import spellings -- `from src.models...` alongside `from .predictors...` -- and a
-    # package whose own conftest inserts both is self-contained even though src/ alone
-    # cannot resolve it. Adding the archive root cannot make anything resolve OUTSIDE
-    # the staged tree, which is the property this check exists to protect, and that
-    # assertion below is unchanged.
-    for entry in (src, code_root):
-        if entry not in sys.path:
-            sys.path.insert(0, entry)
-    inside = os.path.realpath(code_root)
+    # src/ ALONE is the strict condition, and it stays the failing one. This repo
+    # carries two import spellings -- `from src.models...` alongside `from
+    # .predictors...` -- and a package relying on the repo-root spelling cannot import
+    # its own module from src/. Widening the path to accept that was the wrong fix: it
+    # removed the detection that found a real defect, and "our conftest inserts both"
+    # is a claim about the producer's harness, not about the archive a reviewer
+    # unpacks. So the archive root is tried only to TELL THE TWO APART -- a module that
+    # needs it is reported by name as needing it, rather than as simply broken.
+    if src not in sys.path:
+        sys.path.insert(0, src)
     resolved, outside, failed = {}, [], {}
+    inside = os.path.realpath(code_root)
     present = set()
     for name in sorted(os.listdir(src)):
         if os.path.isfile(os.path.join(src, name, '__init__.py')):
@@ -191,6 +192,7 @@ def check_imports(rep, code_root):
     wanted += sorted(present - {m.split('.')[0] for m in wanted})
     if not wanted:
         return rep.skip('imports', 'no importable package under %s' % src)
+    needs_root = {}
     for mod in wanted:
         try:
             m = __import__(mod, fromlist=['_'])
@@ -200,11 +202,39 @@ def check_imports(rep, code_root):
                 outside.append('%s -> %s' % (mod, f))
         except Exception as exc:                                   # noqa: BLE001
             failed[mod] = '%s: %s' % (type(exc).__name__, exc)
+    if failed:
+        # Second pass, purely diagnostic: does the archive root rescue it?
+        sys.path.insert(0, code_root)
+        for mod in sorted(failed):
+            # Drop the module AND any cached top-level parent such as `src`: a stale
+            # `src` resolved from somewhere else shadows the staged one, and the
+            # second pass would then report the archive as broken when the only thing
+            # broken is this process's import cache.
+            for name in [k for k in sys.modules
+                         if k == mod or k.startswith(mod + '.')
+                         or k == 'src' or k.startswith('src.')]:
+                sys.modules.pop(name, None)
+            try:
+                m = __import__(mod, fromlist=['_'])
+                f = os.path.realpath(getattr(m, '__file__', '') or '')
+                if f.startswith(inside):
+                    needs_root[mod] = '%s (imports only with the archive ROOT on the '
+                    needs_root[mod] = (needs_root[mod] + 'path, i.e. the `from src.x` '
+                                       'spelling; resolves to %s)') % (failed[mod], f)
+            except Exception:                                      # noqa: BLE001
+                pass
+        if code_root in sys.path:
+            sys.path.remove(code_root)
+        for mod, detail in needs_root.items():
+            failed[mod] = detail
     for mod, f in resolved.items():
         print('           resolved %s -> %s' % (mod, f))
     if failed or outside:
-        return rep.fail('imports', '%d failed, %d resolved outside the staged tree'
-                        % (len(failed), len(outside)), failed=failed, outside=outside)
+        return rep.fail('imports', '%d failed to import from src/ (%d of those only '
+                        'with the archive root on the path), %d resolved outside the '
+                        'staged tree' % (len(failed), len(needs_root), len(outside)),
+                        failed=failed, outside=outside,
+                        needs_archive_root=sorted(needs_root))
     rep.ok('imports', '%d module(s) import from the staged tree: %s'
            % (len(resolved), ', '.join(sorted(resolved))), resolved=resolved)
 

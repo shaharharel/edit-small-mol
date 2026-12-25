@@ -141,3 +141,72 @@ def test_the_join_honours_merge_reference_papers(tmp_path, monkeypatch):
     _write_report(str(run), {1: 0.0})
     c = _run(str(ev))
     assert c['status'] == 'SKIPPED', c
+
+
+@pytest.fixture(autouse=True)
+def _isolate_import_state():
+    """sys.path and sys.modules persist across tests in one process.
+
+    Without this, a package imported by one case stays importable in the next and the
+    verdicts silently become about the previous fixture -- the same class of defect
+    these tests exist to catch.
+    """
+    path, mods = list(sys.path), set(sys.modules)
+    yield
+    sys.path[:] = path
+    for name in set(sys.modules) - mods:
+        sys.modules.pop(name, None)
+
+
+def _pkg(tmp_path, spelling):
+    """A minimal archive whose one package uses the given import spelling."""
+    root = tmp_path / 'pkg'
+    (root / 'src' / 'thing').mkdir(parents=True)
+    (root / 'src' / 'dep').mkdir(parents=True)
+    (root / 'src' / '__init__.py').write_text('', encoding='utf-8')
+    (root / 'src' / 'dep' / '__init__.py').write_text('VALUE = 1\n', encoding='utf-8')
+    body = ('from src.dep import VALUE\n' if spelling == 'repo_root'
+            else 'from dep import VALUE\n')
+    (root / 'src' / 'thing' / '__init__.py').write_text(body, encoding='utf-8')
+    return str(root)
+
+
+def _imports_verdict(code_root):
+    rep = vp.Report()
+    vp.check_imports(rep, code_root)
+    for c in rep.checks:
+        if c['name'] == 'imports':
+            return c
+    raise AssertionError('no imports verdict')
+
+
+def test_a_package_needing_the_repo_root_spelling_fails_and_is_named_as_such(tmp_path):
+    """The strict condition is src/ alone, and it must stay the failing one.
+
+    Widening the path to accept the repo-root spelling removes the detection that
+    found a real defect: an archive that cannot import its own package. "Our conftest
+    inserts both paths" is a claim about the producer's harness, not about the archive
+    a reviewer unpacks.
+    """
+    c = _imports_verdict(_pkg(tmp_path, 'repo_root'))
+    assert c['status'] == 'FAIL', c
+    assert c['needs_archive_root'] == ['thing'], c
+    assert 'archive ROOT' in c['failed']['thing']
+
+
+def test_the_relative_spelling_passes_under_src_alone(tmp_path):
+    c = _imports_verdict(_pkg(tmp_path, 'relative'))
+    assert c['status'] == 'OK', c
+
+
+def test_a_module_resolving_outside_the_staged_tree_still_fails(tmp_path):
+    """The property the check exists to protect, pinned separately."""
+    outside = tmp_path / 'outside' / 'sneaky'
+    outside.mkdir(parents=True)
+    (outside / '__init__.py').write_text('VALUE = 1\n', encoding='utf-8')
+    root = tmp_path / 'pkg'
+    (root / 'src').mkdir(parents=True)
+    os.symlink(str(outside), str(root / 'src' / 'sneaky'))
+    c = _imports_verdict(str(root))
+    assert c['status'] == 'FAIL', c
+    assert c['outside'], c
