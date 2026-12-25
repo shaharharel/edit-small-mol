@@ -1364,6 +1364,35 @@ def op_infer(a):
     # preflight validated the panel with `load_queries` while this ran `load_records`, so it
     # proved the panel was good for a loader the run does not use. **A preflight that
     # exercises a different code path than the run is not a preflight.**
+    # ---- BUDGET FLAG DISCIPLINE -------------------------------------------------------------
+    # `--budget-k` governs ONLY the M3 chain (n_plans x n_products). The direct arms read
+    # `--k`. Passing --budget-k 50 to a direct arm was accepted without complaint, applied to
+    # nothing, and the evidence then recorded `budget_k: 8` -- the default -- which reads back
+    # as a budget somebody chose. M0-Y ran 46x8=368 slots against a contracted 2,300 and every
+    # other field in that run was correct.
+    #
+    # An unrecognised or INAPPLICABLE flag must fail at parse time, not be absorbed. A flag that
+    # names the exact quantity you mean and governs nothing is worse than no flag, because it
+    # reads back as confirmation.
+    import sys as _sys
+    _argv = set(_sys.argv)
+    _tasks_now = list(getattr(a, 'tasks', None) or [])
+    if '--budget-k' in _argv and _tasks_now != ['M3']:
+        raise ConfigError(
+            '--budget-k governs only the M3 chain and does NOT apply to tasks %r. The direct '
+            'arms take --k (default %d). Passing it here would be silently ignored and the '
+            'evidence would record the DEFAULT as though it were your budget. Pass --k instead.'
+            % (_tasks_now, getattr(a, 'k', 8)))
+    # Record what was PASSED beside what was RESOLVED: "the flag never arrived" and "the budget
+    # is 8" must not look alike. Unobserved is not zero, and a default is not a declaration.
+    a._budget_declared = {
+        'k_passed_on_command_line': '--k' in _argv,
+        'k_value': getattr(a, 'k', None),
+        'budget_k_passed_on_command_line': '--budget-k' in _argv,
+        'note': ('a value with k_passed_on_command_line=false is this parser\'s DEFAULT, not a '
+                 'budget anyone chose for this run'),
+    }
+
     if getattr(a, 'queries', None):
         if a.records:
             raise ConfigError('pass --queries or --records, not both: they are different '
@@ -1570,7 +1599,9 @@ def op_infer(a):
                    n_att if planner else 0, 0 if planner else n_att,
                    n_queries=len(recs), parse_policy=_inf.POLICY_STRICT,
                    n_scheduled=n_att, has_planning_stage=planner),
-               'budget_k': a.k, 'decoding_profile': a.decoding,
+               'budget_k': a.k,
+               'budget_declaration': getattr(a, '_budget_declared', None),
+               'decoding_profile': a.decoding,
                'decoding_fingerprint': decoding.fingerprint(),
                'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}
     out['backbone_evidence'] = {k: ev[k] for k in ('target_modules', 'trainable',

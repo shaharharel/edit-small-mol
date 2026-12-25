@@ -606,3 +606,49 @@ def test_scoring_refuses_attempts_from_a_different_population():
         bad = _run(qids + ["q_deadbeefdeadbeef"], td, "foreign")
         assert bad.returncode != 0, "a foreign query_id was scored instead of refused"
         assert "not the same population" in (bad.stdout + bad.stderr), bad.stdout[-800:]
+
+
+def test_budget_k_is_a_hard_error_on_a_direct_arm_and_a_default_is_labelled_as_one():
+    """Ruling: an inapplicable flag must fail at parse time, not be absorbed.
+
+    `--budget-k` governs only the M3 chain; the direct arms read `--k`. Passing `--budget-k 50`
+    to M0-Y was accepted without complaint, governed nothing, and the evidence recorded
+    `budget_k: 8` -- the parser default -- which reads back as a budget someone chose. The run
+    produced 46x8 = 368 slots against a contracted 2,300, and EVERY OTHER FIELD WAS CORRECT:
+    frozen backbone, no adapters, 0 trainable tensors, 192 tokens, truncation 0.27% under its
+    tail. The stated invariant 46 x 50 = 2,300 is the only thing that fired.
+
+    A flag that names the exact quantity you mean and governs nothing is worse than no flag at
+    all, because it reads back as confirmation.
+    """
+    import os
+    import subprocess
+    import sys
+
+    repo, _runner = _repo_root_and_runner()
+    env = dict(os.environ, PYTHONPATH=os.path.join(repo, "src"))
+    panel = os.path.join(repo, "data", "e1dev_panel", "as_delivered", "E1Dev_inputs.json")
+    if not os.path.isfile(panel):
+        import pytest
+        pytest.skip("E1Dev panel not present in this tree")
+
+    def run(*extra):
+        return subprocess.run(
+            [sys.executable, "-m", "sarsmith_model.cli", "infer", "--frozen",
+             "--method", "M0-Y", "--tasks", "M1", "--run-dir", "/tmp/_gate_probe",
+             "--queries", panel, "--model", "/nonexistent-on-purpose", *extra],
+            capture_output=True, text=True, env=env, cwd=repo, timeout=600)
+
+    # 1. The inapplicable flag REFUSES, and says what to pass instead.
+    bad = run("--budget-k", "50")
+    assert "--budget-k governs only the M3 chain" in bad.stderr, bad.stderr[-800:]
+    assert "Pass --k instead" in bad.stderr
+    assert bad.returncode != 0
+
+    # 2. The applicable flag is NOT caught by it -- a guard that blocks the correct invocation
+    #    too would simply be traded for a different outage. It proceeds to load the model and
+    #    fails there, on the deliberately bogus path.
+    good = run("--k", "50")
+    assert "--budget-k governs only" not in good.stderr
+    assert "nonexistent-on-purpose" in good.stderr or "Incorrect path" in good.stderr, \
+        good.stderr[-500:]

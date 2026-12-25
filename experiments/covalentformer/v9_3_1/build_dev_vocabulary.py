@@ -68,6 +68,12 @@ def main() -> int:
     ap.add_argument("--out", default="data/baselines/vocab_dev.json")
     ap.add_argument("--min-papers", type=int, default=1,
                     help="Minimum DISTINCT supporting papers for a transform to enter the vocabulary.")
+    ap.add_argument("--from-jsonl", default=None,
+                    help="mine from a matched-core JSONL (parent_smiles/product/paper_id) "
+                         "instead of the reference pairs table. REQUIRED for a benchmark "
+                         "vocabulary: the controls must see exactly the rows the arms train "
+                         "on, and the reference pairs table is a different, much larger "
+                         "population whose counts would all still reconcile.")
     ap.add_argument("--split-assignment", default=None,
                     help="SPLIT_ASSIGNMENT.json. With --only-split, every paper NOT explicitly "
                          "assigned to that split is excluded from mining.")
@@ -108,12 +114,34 @@ def main() -> int:
 
     rows = ({"parent_smiles": r[c_par], "product_smiles": r[c_pro], "paper_id": r[c_pid]}
             for _, r in sub[[c_par, c_pro, c_pid]].dropna().iterrows())
+    source_note = "V93Reference().pairs (reference pairs table, structural view)"
+
+    if a.from_jsonl:
+        import hashlib
+
+        raw = open(a.from_jsonl, "rb").read()
+        src_sha = hashlib.sha256(raw).hexdigest()
+        jrows = [json.loads(ln) for ln in raw.decode().splitlines() if ln.strip()]
+        parts = sorted({str(r.get("partition")) for r in jrows})
+        jpapers = sorted({str(r.get("paper_id")) for r in jrows})
+        rows = [{"parent_smiles": r["parent_smiles"], "product_smiles": r["product"],
+                 "paper_id": r["paper_id"]}
+                for r in jrows if r.get("parent_smiles") and r.get("product")]
+        source_note = ("%s (%d rows, sha256 %s, partitions %s, %d papers)"
+                       % (a.from_jsonl, len(jrows), src_sha[:16], parts, len(jpapers)))
+        print("mining from " + source_note, flush=True)
+        # `sub` was the reference table; the paper universe for any split restriction is now
+        # this file's, not that one's.
+        present_override = set(jpapers)
+    else:
+        present_override = None
 
     excluded = set(_held_out_papers(ref))
     split_note = "no split restriction: mined over every paper in the structural view"
     if a.only_split:
         assign = json.load(open(a.split_assignment))["assignment"]
-        present = {str(r) for r in sub[c_pid].dropna().unique()}
+        present = (present_override if present_override is not None
+                   else {str(r) for r in sub[c_pid].dropna().unique()})
         # EXCLUDE WHAT IS NOT EXPLICITLY THE CHOSEN SPLIT, rather than excluding the splits we
         # happen to know about. A paper missing from the assignment table is not evidence that
         # it is training data, and treating "unlabelled" as "safe to mine" is the same
@@ -155,6 +183,7 @@ def main() -> int:
         "excluded_papers_held_out": sorted(_held_out_papers(ref)),
         "n_excluded_total": len(excluded),
         "split_restriction": split_note,
+        "source_table": source_note,
         "only_split": a.only_split,
         "exclusion_method": "connected_component_via_exclusions.fgfr4_exclusion"
                             + ("; plus every paper not explicitly in the chosen split"
