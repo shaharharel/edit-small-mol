@@ -8257,3 +8257,55 @@ effect, and a real effect of this size would need roughly an order of magnitude 
 **null median rather than an error** and would have read as "no signal" from an empty join. The
 script now refuses to emit an analysis at zero recovery and prints the recovery count first — 295
 across 46 queries, matching the panel's 295 exactly — before any statistic is computed.
+
+### Finding 10 — The two parse conditions separate on M0-HSY, which is why the GPU budget went there
+
+**Decision recorded.** After Finding 8 showed M0-Y's behaviour identical under both contract
+versions, a 2,300-attempt M0-Y rerun would have reproduced an existing 2,300-attempt run: same
+model, same effective instruction, same output. It was **not** re-run. The existing M0-Y stream
+stands as the Y-arm frozen reference, labelled with its contract version, with the v2 smoke as the
+evidence that the contract does not change it. The budget went to M0-HSY instead.
+
+**Pre-flight, before spending the time rather than after.** The concern was that
+`tier3_sole_candidate` accepts a *bare* molecule while M0-HSY emits tagged prose, so both declared
+conditions would collapse to zero and the run would buy nothing. Measured on 50 precondition
+attempts:
+
+| reading | recovered |
+|---|---|
+| `contract_strict` (primary) | **0 / 50** — `sole_candidate_rejected_strict_mode` |
+| `tier3_sole_candidate` | **50 / 50** — valid SMILES, `status=ok` |
+| `<product>` opening tag present | 50 / 50 |
+
+**The concern was wrong in the useful direction:** tier 3 extracts the candidate from inside the
+prose and accepts it as the sole one. Return objects were inspected directly rather than trusting
+a round number. **So the two conditions separate cleanly on this arm** — a strict zero attributable
+to format, and a tier-3 number that measures whether the molecules are any good. M0-Y could not
+give that contrast; its molecules were recoverable but it had only one usable reading.
+
+**A distinction that could mislead if collapsed.** The **model-side** parse policy (in
+`inference.py`, now uniformly strict) governs what the generator records as parsed; the
+**eval-side** parser governs scoring. On the same 50 attempts these read 2/50 and 50/50
+respectively. Both are correct. **No scoring number depends on the model-side policy** — a
+uniformly strict model-side policy is precisely what preserves the raw text for the evaluator to
+read under both declared conditions.
+
+**Opening-tag rate established at scale, not assumed.** Before committing the run, `<product>`
+opening was checked at 5× the earlier sample: **50/50 (100%)**, against 10/10 before. Closing
+remains unreliable (`</product>` 12%, `</hypothesis>` 18%, `</strategy>` 72%). Nothing truncated.
+
+**A frozen diversity baseline that is per-task, not per-model.** M0-Y (bare SMILES) produces ~26
+distinct of 50; M0-HSY (structured) produces **25 distinct of 25, 100%**. Reporting one number for
+"the frozen model" would hand the trained arms the wrong yardstick for collapse detection: the
+figure depends on output shape, not weights. Both are carried.
+
+**Reasoning characterisation is machine-readable only** (`src/sarsmith_eval/baselines/reasoning_report.py`),
+with no model adjudication, so that decision can be made on evidence rather than in place of it.
+Its load-bearing metric is **verbatim cross-query hypothesis reuse**: a model emitting the same
+hypothesis for unrelated queries is not reasoning about the query. Because **a metric that never
+fires is indistinguishable from a clean result**, the test suite constructs the firing case
+explicitly and pins the boundary that repetition *within* one query is low diversity rather than
+query-independence. Its extraction is tolerant and lives in a separate file from scoring, because
+nothing it extracts is ever scored; tuning a parser after seeing its effect on a score is
+forbidden, describing text no score reads is a different act, and the separation is structural so
+the two cannot be confused.
