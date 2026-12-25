@@ -108,10 +108,38 @@ def collect_arm(run_dir):
         arm["anchor_not_minimum"] = es.get(
             "best_value_is_the_anchor_not_the_minimum", NOT_MEASURED)
         arm["status"] = "early-stopped"
+        # THE DENOMINATOR. nested_monitor_loss returns its group counts deliberately,
+        # "because the value alone cannot tell a reader whether a level collapsed" -- and
+        # across these arms it has not collapsed, it has DIVERGED. dedupe_plans=True drops
+        # duplicate plan_texts, so the planner arm's monitor is a mean over 39 products where
+        # the others average 240. Each is right for its own arm. Putting the two numbers in
+        # one column without their denominators would be the pooled-R2 mistake in a new
+        # costume: an average whose base changed between the rows being compared.
+        hist = es.get("history") or []
+        det = (hist[0].get("detail") or {}) if hist else {}
+        if det:
+            arm["den"] = {
+                "rows_scored": det.get("monitor_rows_scored"),
+                "papers": det.get("n_papers"),
+                "prompts": det.get("n_prompts"),
+                "products": det.get("n_products_after_dedupe"),
+                "dropped": det.get("n_duplicate_plans_dropped"),
+                "dedupe_plans": det.get("dedupe_plans"),
+                "excluded": det.get("monitor_rows_excluded"),
+                "nesting_delta": det.get("nesting_changes_value_by"),
+            }
+            arm["den_absent_because"] = None
+        else:
+            arm["den"] = None
+            arm["den_absent_because"] = (
+                "early_stopping.json carries no history[0].detail; the denominator is "
+                "UNKNOWN, which is not the same as equal to another arm's")
     else:
         arm["best_value"] = arm["best_epoch"] = NOT_MEASURED
         arm["anchor_agrees"] = arm["anchor_not_minimum"] = NOT_MEASURED
         arm["status"] = "training (no early_stopping.json yet)"
+        arm["den"] = None
+        arm["den_absent_because"] = ("still training; early_stopping.json is written at stop, so the\n            denominator is not yet measurable")
 
     # The monitor trajectory, which is the only cross-step comparison that is valid.
     traj = []
@@ -175,6 +203,24 @@ def render_html(arms, gens, baselines, meta):
                 f'<tr class="excl"><td>{html.escape(a["id"])}</td>'
                 f'<td colspan="7">EXCLUDED: {html.escape(a["excluded"])}</td></tr>')
             continue
+        # The denominator belongs BESIDE the value, not in a footnote: m3r's 1.6140 is a mean
+        # over 39 products where m1's 0.2370 is a mean over 240, and a reader comparing the two
+        # numbers across a row cannot see that unless the row itself says so.
+        d = a.get("den")
+        if d:
+            den = "%s prod / %s prompts / %s papers" % (d["products"], d["prompts"], d["papers"])
+            if d.get("dropped"):
+                den += ('<br><span class="na">dedupe_plans=True dropped %s of %s rows &mdash; '
+                        'NOT comparable to an arm scoring all %s</span>'
+                        % (d["dropped"], d["rows_scored"], d["rows_scored"]))
+            else:
+                den += '<br><span class="na">dedupe_plans=False, all rows scored</span>'
+            if d.get("excluded"):
+                den += ('<br><span class="na">%s rows EXCLUDED from the panel</span>'
+                        % d["excluded"])
+        else:
+            den = '<span class="na">%s</span>' % html.escape(
+                str(a.get("den_absent_because") or NOT_MEASURED))
         traj = a.get("monitor_trajectory")
         if isinstance(traj, list) and traj:
             tj = " &rarr; ".join(
@@ -208,6 +254,7 @@ def render_html(arms, gens, baselines, meta):
             f'<td>{_fmt(a.get("steps"))}</td>'
             f'<td>{_fmt(a.get("loss_first"))} &rarr; {_fmt(a.get("loss_last"))}</td>'
             f'<td class="mon">{tj}</td>'
+            f'<td class="sc">{den}</td>'
             f'<td>{_fmt(a.get("best_epoch"))}</td>'
             f'<td>{_fmt(a.get("status"))}</td>'
             "</tr>")
@@ -261,7 +308,7 @@ fields each one scores.</div>
 
 <h2>Training</h2>
 <table><thead><tr><th>Arm</th><th>Task</th><th>Monitor scale</th><th>Steps</th>
-<th>Train loss</th><th>Monitor trajectory (* = new min)</th><th>Best epoch</th><th>Status</th>
+<th>Train loss</th><th>Monitor trajectory (* = new min)</th><th>Monitor denominator</th><th>Best epoch</th><th>Status</th>
 </tr></thead><tbody>{''.join(rows)}</tbody></table>
 
 <h2>Generation</h2>
