@@ -252,3 +252,39 @@ confident wrong answer:
   then broken 25 minutes later, and the running job survived only by luck.
 - **`pgrep -c` prints `0` AND exits 1.** `n=$(pgrep -c -x python || echo 0)` yields `"0\n0"`,
   which fails an integer test and can take an accept-path down with it. Capture stdout only.
+
+### A green test count can carry an unstated selection (2026-12-25)
+
+After the repository loss the suite looked healthy and was 84 tests worse:
+
+    before the loss   1,621 passed,  1 skipped
+    after the restore 1,537 passed, 87 skipped, 1 failed   (42 skips = missing data/ paths)
+
+`data/` came back empty, so tests moved from passing to SKIPPING and the pass count fell
+while the run still read green. **A pass count without its skip count is a rate without its
+denominator.** Report passed/skipped/failed together, with the skip reason, always.
+
+Two further traps in the same area:
+
+- **An unqualified `pytest tests/` on this tree reports "1 error" and runs NOTHING.**
+  `tests/test_hbond_geometry.py` dies at import on a missing `data/pdb_mirror/ccd_atoms.json`,
+  which interrupts collection for the whole suite. "1 error in 2.45s" is not a test result.
+- **Two people's suite numbers are not comparable unless the selection is stated.** A local
+  run of `tests/` with one ignore gave 2,430 passed / 156 failed where a teammate's gave
+  1,537 passed / 1 failed — different scopes, both honestly reported, neither wrong. State
+  the invocation with the count.
+- **The suite is not evidence the tree is sound.** `git fsck` clean, a clean working tree,
+  671 commits and 21,979 tracked files were all true while `packaging/` and `tests/` content
+  was missing, because the comparison covered `src/` only. Guards came back without the
+  cases that prove they fire.
+
+### Mining your own transcript finds your own search (2026-12-25)
+
+Recovering lost code from a session transcript: searching for `NOTHING was examined` returned
+the **verification command containing that string as a grep pattern**; tightening to the write
+site returned the **extraction command containing the write site as a filter**. The transcript
+is append-only, so **every pattern you search for, you have just written** — the instrument
+keeps finding your claim about the content where you were looking for the content. Exclude
+self-references by transcript path. Also: a transcript preserves heredoc appends but NOT later
+in-place edits, so what you recover is the state at write time, not the state at the deletion —
+a bug fixed after the write comes back unfixed.
