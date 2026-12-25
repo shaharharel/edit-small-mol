@@ -1642,3 +1642,37 @@ The task-keyed budgets resolve correctly and differ, which is the thing the CLI 
 instruct and the artifact therefore has to assert. **Launcher corrected from `--records` to
 `--queries`** — as written it would have failed on its first invocation after the preflight
 printed a clean bill of health.
+
+## Post-migration: gates 1, 2 and 4 all PASS
+
+Run with identical parameters through the launchers' own entry point, now
+`python -m sarsmith_model.cli infer`:
+
+```
+GATE 1  M0-Y    budget 192 -> 192   e1_661ce4... 7a0372ae...  MATCH
+                                    e1_f3cb0a... 0b6725b7...  MATCH
+        M0-HSY  budget 384 -> 384   e1_661ce4... 75f620eb...  MATCH
+                                    e1_f3cb0a... eb3879b6...  MATCH
+GATE 2  grouped epoch_order MATCH | row_uniform_order MATCH   (12 records, seed 20261225)
+GATE 4  M0-Y 16 -> 16 | M0-HSY 16 -> 16, statuses identical
+PIN     chemdfm-official-v1 | chat_template 44d5f08f | rendered_probe 73051183
+```
+
+**The rename did not change what the model reads.** Four prompt hashes byte-identical, both
+task-keyed budgets still resolving, sampler sequence identical as emitted, attempt
+accounting identical, tokenizer and template pins unmoved.
+
+Checked for the coordinator's coarse line-skip defect in my own files — a line carrying both
+a preserved `covf_v93_*` literal and a renameable module name: **zero**. All eight launcher
+invocations now name `sarsmith_model.cli`; `RUN_CONFIG.md` carries no stale module
+reference; all four launchers parse and still resolve `lib_gate.sh`; the launcher path
+literal `experiments/covalentformer/v9_3_launch` exists. **548 passed, 1 skipped** under
+`tests/sarsmith_model`, unchanged from the pre-migration count.
+
+**My first check for that defect was wrong and said so confidently.** I grepped for lines
+containing both tokens, and `grep -rn` prints the FILE PATH — which here is
+`experiments/covalentformer/...`, so every hit matched on the path rather than the content.
+I printed nine hits and annotated them "none above = clean" in the same breath. Stripping
+the path with `grep -rh` gives the real answer, **0**. Same family as the self-matching
+`pgrep` and the self-matching `PYEOF'` audit: **the search found itself**, and this time the
+corpus was the filename.
