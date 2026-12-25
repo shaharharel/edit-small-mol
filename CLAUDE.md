@@ -315,3 +315,28 @@ poor".
 the instrument audits itself.** Every repeated failure of the night -- a 239-day file age from
 an empty glob, a conclusion after a grep that had errored, a "no table in this checkout" four
 lines under a `find` that listed two -- was caught only by proximity, and most by accident.
+
+### A fixture whose default path is gitignored skips on every fresh clone (2026-12-25)
+
+`tests/sarsmith_model/conftest.py` defaults `TOKENIZER_DIR` to
+`data/covf_v93_runs/_tokenizer/ChemDFM-v2.0-14B`. `data/` is gitignored, so the path exists
+only where somebody ran the copy by hand: **five resume tests skip by default on every fresh
+clone and report as a green run.** One of them is
+`test_a_partial_adapter_restore_is_refused`, which guards a partial restore being a silently
+different model.
+
+This is NOT the environmental skip of a missing dataset. The skip is in the DEFAULT, so the
+guard is invisible everywhere until someone opts in -- the same unstated selection as a pass
+count without its denominator, sitting in the fixture. **A test that skips everywhere is a
+test nobody has.**
+
+The fix needed no fetch: a host holding the backbone already carries `tokenizer_config.json`,
+`special_tokens_map.json` and `added_tokens.json`, so one variable replaces a seven-file copy:
+
+    SARSMITH_CHEMDFM_TOKENIZER=<backbone dir> CUDA_VISIBLE_DEVICES="" \
+      PYTHONPATH=src python -m pytest tests/sarsmith_model/test_checkpoint_resume.py -q
+    # 5 passed in 19.34s   (CUDA_VISIBLE_DEVICES="" so a CPU test cannot claim a training GPU)
+
+**When a test reports SKIPPED, check whether the default makes it skip for everyone before
+reporting the path as unexercised.** Stating the limit correctly is not the same as drawing
+the right conclusion from it: checking your own run tells you about your run, not the test.
