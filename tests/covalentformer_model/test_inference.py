@@ -1269,3 +1269,73 @@ def test_a_counterion_is_identified_not_inferred_from_size():
     assert rac["counterion_only"] is False and rac["n_substantive_fragments"] == 2
     appended = classify_disconnected("c1ccc(C(=N)N)cc1.CCOc1ccc(C(=O)NCCN)cc1")
     assert appended["counterion_only"] is False and appended["n_substantive_fragments"] == 2
+
+
+def test_the_scoring_artifact_is_refused_as_an_input_file(tmp_path):
+    """MEASURED DEFECT: the blocklist named reference_product; the artifact says products.
+
+    The guard enumerated gold field names. DEV_QUERIES.json -- the artifact team-lead made
+    authoritative for the primary dev comparison -- carries `reference_products` (plural) and
+    `reference_plans`, neither of which was on the list, so feeding it one record was ACCEPTED.
+    Gold never reached a prompt, but only because the constructor drops unknown fields: an
+    incidental whitelist was doing the work the docstring credited to the check.
+    """
+    import json
+    from covalentformer_model.inference import InferenceError, load_queries
+
+    real = json.load(open("data/covf_v93_panels/DEV_QUERIES.json"))["queries"][0]
+    assert "reference_products" in real, (
+        "if the artifact stops carrying gold this test has stopped testing anything")
+
+    p = tmp_path / "scoring_artifact.jsonl"
+    p.write_text(json.dumps(real) + "\n")
+    try:
+        load_queries(str(p))
+        raise AssertionError("the scoring artifact was accepted as an input file")
+    except InferenceError as e:
+        msg = str(e)
+    assert "reference_products" in msg, "the refusal must name the offending field"
+    assert "SCORING artifact" in msg, "and must say which file this is, since it is the obvious one"
+
+    # The whitelist is the point: a gold field nobody thought to ban is still refused.
+    novel = {"query_id": "q1", "parent_smiles": "CCO", "objective": "x",
+             "the_answer_we_expect": "CCOC"}
+    p2 = tmp_path / "novel_gold.jsonl"
+    p2.write_text(json.dumps(novel) + "\n")
+    try:
+        load_queries(str(p2))
+        raise AssertionError("an unenumerated gold field was accepted")
+    except InferenceError:
+        pass
+
+    # A legitimate inputs-only record still loads, benign metadata included.
+    ok = {"query_id": "q1", "parent_smiles": "CCO", "objective": "x", "paper_id": "doc_1",
+          "engine": "e", "pair_uids": ["p"]}
+    p3 = tmp_path / "inputs_only.jsonl"
+    p3.write_text(json.dumps(ok) + "\n")
+    assert len(load_queries(str(p3))) == 1
+
+
+def test_there_is_no_silent_default_query_filename(tmp_path):
+    """The default was "dev_queries.jsonl", a file that has never existed in this repo."""
+    import json
+    import subprocess
+    from covalentformer_model.inference import InferenceError, load_covf_config
+
+    cfg = json.load(open("configs/covf_dev_smoke.json"))
+    assert not (cfg.get("inference") or {}).get("queries"), (
+        "the smoke config relies on the default, which is why the default must not be a guess")
+    out = subprocess.run(["git", "log", "--oneline", "-1", "--",
+                          "data/covf_v93_panels/dev_queries.jsonl"],
+                         capture_output=True, text=True)
+    assert not out.stdout.strip(), "the old default names a file that was never published"
+
+    p = tmp_path / "c.json"
+    p.write_text(json.dumps(cfg))
+    try:
+        load_covf_config(str(p))
+        raise AssertionError("a config with no queries path should not reach the backend")
+    except InferenceError as e:
+        assert "inference.queries" in str(e) and "SCORING artifact" in str(e)
+    except Exception as e:                                             # noqa: BLE001
+        raise AssertionError(f"failed on something other than the missing path: {e!r}")

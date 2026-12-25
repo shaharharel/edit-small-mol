@@ -1570,8 +1570,18 @@ def load_covf_config(path: str) -> RunConfig:
                    "rank": lora.get("r", 32), "alpha": lora.get("alpha", 64)}
         if bb.get("load_in_4bit"):
             backend["quantization"] = "nf4"
-    queries = inf.get("queries") or os.path.join(
-        data.get("panel_dir", "data/covf_v93_panels"), "dev_queries.jsonl")
+    # NO SILENT DEFAULT FILENAME. This defaulted to "dev_queries.jsonl", which has never existed
+    # in this repo -- so a config without an explicit `queries` died on a bare FileNotFoundError
+    # naming a file nobody published. The authoritative artifact is DEV_QUERIES.json, but that is
+    # the SCORING artifact and carries reference_products, so it must not be handed to the model.
+    # The inputs-only projection is the data owner's to publish; until it exists this says so.
+    queries = inf.get("queries")
+    if not queries:
+        raise InferenceError(
+            f"{path} sets no inference.queries, and there is no safe default. "
+            "DEV_QUERIES.json is the SCORING artifact (it carries reference_products and "
+            "reference_plans by design) and must never be used as the model's input. Point "
+            "`inference.queries` at an inputs-only query file.")
     out_dir = inf.get("out_dir") or os.path.join(
         cfg.get("run_dir") or "runs", str(cfg.get("run_id") or "run"), "infer")
 
@@ -1658,10 +1668,32 @@ def load_config(path: str) -> RunConfig:
     return RunConfig.load(path)
 
 
+#: Non-input fields a panel file may legitimately carry. Anything NOT here and not a Query field
+#: is refused -- see load_queries for why this is a whitelist and not a list of banned names.
+INPUT_BENIGN_FIELDS = frozenset({"engine", "episode_uids", "pair_uids", "notes", "source"})
+
+
 def load_queries(path: str) -> List[Query]:
-    """Queries are INPUTS ONLY. A reference field in this file is refused, not ignored."""
-    forbidden = {"product", "product_smiles", "reference_product", "hypothesis", "strategy",
-                 "value_before", "value_after", "doi", "title", "paper_text", "change_quote"}
+    """Queries are INPUTS ONLY. A field that is not a known input is REFUSED, not ignored.
+
+    THIS GUARD WAS A BLOCKLIST AND IT DID NOT HOLD. It enumerated gold field names --
+    ``reference_product`` among them -- and the authoritative artifact DEV_QUERIES.json carries
+    ``reference_products``, plural, plus ``reference_plans``. Fed one of its records, this
+    function ACCEPTED it: measured, not supposed. Nothing reached the prompt only because the
+    constructor below keeps known fields and silently drops the rest, so an incidental whitelist
+    was doing the work the docstring credited to the check. The moment a field of that name is
+    added to Query, the drop stops happening and the blocklist still misses it.
+
+    So the test is inverted: a field is allowed because it is a KNOWN INPUT, not refused because
+    someone thought of its name. An enumerated list of bad names fails on the name nobody thought
+    of, which is the same error as building a counterion vocabulary from the fragments you
+    happened to see.
+    """
+    known = {f for f in Query.__dataclass_fields__}
+    allowed = known | INPUT_BENIGN_FIELDS
+    #: Kept only to say something sharper when the unknown field is recognisably gold.
+    gold_markers = ("reference", "product", "gold", "answer", "hypothesis", "strategy",
+                    "value_", "doi", "title", "paper_text", "quote", "rationale")
     out: List[Query] = []
     with open(path) as fh:
         for n, line in enumerate(fh, start=1):
@@ -1669,13 +1701,20 @@ def load_queries(path: str) -> List[Query]:
             if not line:
                 continue
             d = json_loads_strict(line)
-            bad = sorted(set(d) & forbidden)
-            if bad:
+            unknown = sorted(set(d) - allowed)
+            if unknown:
+                gold = [f for f in unknown
+                        if any(m in f.lower() for m in gold_markers)
+                        and f not in ("product_smiles_is_input",)]
+                detail = (f"carries {gold}, which read as references or evidence"
+                          if gold else f"carries unknown fields {unknown}")
                 raise InferenceError(
-                    f"{path}:{n} carries {bad}. The query file is the model's INPUT; references "
-                    "and evidence live in the scoring manifest. A gold field in an input file is "
-                    "one careless line away from a prompt.")
-            known = {f for f in Query.__dataclass_fields__}
+                    f"{path}:{n} {detail}. The query file is the model's INPUT; references and "
+                    "evidence live in the scoring manifest. A gold field in an input file is one "
+                    "careless line away from a prompt, so an unknown field is refused rather "
+                    "than dropped -- add it to Query or to INPUT_BENIGN_FIELDS deliberately.\n"
+                    "  If this is DEV_QUERIES.json: that is the SCORING artifact and carries "
+                    "reference_products by design. It is not an input file.")
             out.append(Query(**{k: v for k, v in d.items() if k in known}))
     if not out:
         raise InferenceError(f"{path} holds no queries")
