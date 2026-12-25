@@ -180,10 +180,22 @@ def _largest_fragment(mol: Chem.Mol) -> Optional[Chem.Mol]:
 #: from its chemistry. Canonical copy: covalentformer_model.writer_bridge imports it FROM HERE so
 #: there is one list, not two that drift.
 #:
-#: THE CRITERION: a disconnected record is a formulation artifact if every fragment but one is of
-#: this kind, and an extraction or encoding error if two or more fragments are substantive. A pure
-#: charge test cannot decide it -- HCl and formic acid are written NEUTRAL, so only [Na+]/[O-] and
-#: [I-]/[N+] register as ion pairs, and papers write salts neutrally.
+#: THE CRITERION, settled with the data owner: a minor fragment is a counterion or solvate IFF it
+#: is a species that occurs as a pharmaceutical counterion or crystallisation solvent --
+#: VOCABULARY MEMBERSHIP, checkable against an external reference, never computed from the record.
+#: To dispute the rule, dispute the vocabulary's external reference, not a membership decision.
+#:
+#: WHAT IT DOES NOT DECIDE, recorded rather than resolved by assertion. I argued the boundary is
+#: salt-versus-co-former, which turns on the partner's charge state. That axis is real and this
+#: vocabulary does not settle it -- but it is NOT the axis the category asks about. The category
+#: separates "present because of how the compound was isolated" from "present because the
+#: extraction is wrong", and formate is isolation under EITHER chemical reading. So the label
+#: agrees while the chemistry stays contested, which is the honest state and is published as such.
+#:
+#: Charge as recorded carries no information here, measured across both matched-core panels rather
+#: than assumed: of 359 minor fragments only 31 are written as ions ([I-] 24, [Na+] 4). All 190
+#: hydrochlorides are written neutral ".Cl", and formate ".O=CO" by the same convention, so a
+#: charge test would put HCl and formate in one class and call both neutral.
 FORMULATION_FRAGMENTS = frozenset("""
 Cl Br I F [Cl-] [Br-] [I-] [F-] [Na+] [K+] [Li+] [NH4+] [OH-] O
 [O-]S(=O)(=O)O OS(=O)(=O)O CS(=O)(=O)O [O-]S(=O)(=O)C

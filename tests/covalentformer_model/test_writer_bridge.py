@@ -1336,6 +1336,12 @@ def test_my_eligibility_agrees_with_the_published_panel_per_query():
     # is the property I actually wanted.
     pc = rep["multi_fragment_detector_positive_control"]
     assert pc["detector_verified"] is True, pc.get("probes")
+    # LIMITATION, stated where it is relied on: this control fires on PROBES, not on data. The
+    # training owner's 28 real multi-fragment defects were retracted -- their cutoff was
+    # "second-largest fragment <= 6 heavy atoms", so a 7-atom counterion beside a 43-atom drug
+    # read as a defect; corrected to 114 salt / 1 defect. So nothing currently demonstrates the
+    # detector firing on a real defect at scale, and a zero complement must not be read as
+    # "no defects exist in the corpus".
 
 
 def test_the_largest_fragment_is_measured_in_atoms_not_characters():
