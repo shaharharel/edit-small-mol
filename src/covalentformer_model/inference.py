@@ -1670,7 +1670,12 @@ def load_config(path: str) -> RunConfig:
 
 #: Non-input fields a panel file may legitimately carry. Anything NOT here and not a Query field
 #: is refused -- see load_queries for why this is a whitelist and not a list of banned names.
-INPUT_BENIGN_FIELDS = frozenset({"engine", "episode_uids", "pair_uids", "notes", "source"})
+#:
+#: `engine` and `source` were here and are NOT benign: they label which records were hand-written,
+#: which is provenance about the record rather than input to the problem. Same category as
+#: paper_id -- not gold, but a handle. Removed on the coordinator's ruling that the projection
+#: excludes them, so a file carrying one is now refused rather than quietly accepted.
+INPUT_BENIGN_FIELDS = frozenset({"episode_uids", "pair_uids", "notes"})
 
 
 def load_queries(path: str) -> List[Query]:

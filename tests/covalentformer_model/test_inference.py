@@ -1308,9 +1308,11 @@ def test_the_scoring_artifact_is_refused_as_an_input_file(tmp_path):
     except InferenceError:
         pass
 
-    # A legitimate inputs-only record still loads, benign metadata included.
+    # A legitimate inputs-only record still loads, benign metadata included. `engine` is NOT
+    # benign and was dropped from this record when it was ruled out of the projection: it labels
+    # which records were hand-written, which is a handle on the record rather than an input.
     ok = {"query_id": "q1", "parent_smiles": "CCO", "objective": "x", "paper_id": "doc_1",
-          "engine": "e", "pair_uids": ["p"]}
+          "pair_uids": ["p"]}
     p3 = tmp_path / "inputs_only.jsonl"
     p3.write_text(json.dumps(ok) + "\n")
     assert len(load_queries(str(p3))) == 1
@@ -1339,3 +1341,58 @@ def test_there_is_no_silent_default_query_filename(tmp_path):
         assert "inference.queries" in str(e) and "SCORING artifact" in str(e)
     except Exception as e:                                             # noqa: BLE001
         raise AssertionError(f"failed on something other than the missing path: {e!r}")
+
+
+def test_no_identifier_reaches_a_rendered_prompt():
+    """paper_id is the highest-value MEMORISATION handle in this corpus, not merely non-gold.
+
+    The R-arm work measured that longer training buys paper identification rather than
+    specificity, and that 85.4% of an apparent specificity gap was paper identification. So a
+    paper_id reaching a prompt is worse than an ordinary metadata leak, and "input-safe because
+    it is not gold" is the wrong test.
+
+    This passes today because render_prompt_body NAMES the fields it renders instead of iterating
+    the record -- a whitelist by purpose, which is the same medicine as load_queries. The test
+    exists for the realistic regression: someone making the renderer enumerate fields, at which
+    point every identifier on the Record becomes prompt text and nothing else would notice.
+    """
+    from covalentformer_model.tasks import TASK_SPECS, Record, render_prompt_body
+
+    canaries = {"paper_id": "PAPERIDCANARY999", "query_id": "QUERYIDCANARY888",
+                "episode_uid": "EPISODECANARY777", "pair_uid": "PAIRCANARY666",
+                "target_id": "TARGETCANARY555", "split": "SPLITCANARY444"}
+    fields = set(Record.__dataclass_fields__)
+    kw = {"parent_smiles": "CCO", "objective": "improve potency",
+          "hypothesis": "h", "strategy": "s"}
+    kw.update({k: v for k, v in canaries.items() if k in fields})
+
+    checked = 0
+    for task in TASK_SPECS:
+        rec = Record(**{k: v for k, v in kw.items() if k in fields})
+        try:
+            body = render_prompt_body(rec, task)
+        except Exception:                                              # noqa: BLE001
+            continue
+        checked += 1
+        leaked = sorted(k for k, v in canaries.items() if v in body)
+        assert not leaked, f"{task} rendered identifier(s) {leaked} into the prompt"
+    assert checked >= 4, f"only {checked} tasks rendered; the canary covered almost nothing"
+
+
+def test_provenance_labels_are_not_treated_as_benign_inputs():
+    """`engine` says which records were hand-written -- a handle, like paper_id, not an input."""
+    import json
+
+    from covalentformer_model.inference import INPUT_BENIGN_FIELDS, InferenceError, load_queries
+    assert "engine" not in INPUT_BENIGN_FIELDS and "source" not in INPUT_BENIGN_FIELDS
+
+    import tempfile
+    p = f"{tempfile.mkdtemp()}/q.jsonl"
+    with open(p, "w") as fh:
+        fh.write(json.dumps({"query_id": "q1", "parent_smiles": "CCO", "objective": "x",
+                             "engine": "gpt"}) + "\n")
+    try:
+        load_queries(p)
+        raise AssertionError("a provenance label was accepted as an input field")
+    except InferenceError as e:
+        assert "engine" in str(e)
