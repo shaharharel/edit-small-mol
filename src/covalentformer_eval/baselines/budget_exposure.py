@@ -122,3 +122,72 @@ def hits_excluding(per_query_hits: Mapping[str, bool], exclude: Sequence[str]) -
         "never": ("The secondary does not replace the primary. If they disagree, the "
                   "disagreement is the finding and belongs in the text, not a footnote."),
     }
+
+
+#: What ships for each relation, PRE-REGISTERED before the data existed (coordinator's ruling,
+#: recorded 2026-12-25 while the ChemDFM stream was still at 33/48).
+#:
+#: This is code rather than a note because the risk it guards against is choosing the exclusion
+#: that makes a comparison legible AFTER seeing which arm it favours -- the same move as tuning a
+#: parser after seeing its effect on a score, performed on the analysis instead of the code. A
+#: pre-registration enforced by memory is not enforced.
+RELATION_POLICY = {
+    "identical": {
+        "ship_secondary": False,
+        "statement": ("Every arm truncates on the same queries, so a decoding-budget difference "
+                      "cannot be carrying any gap between them. The excluded-subset secondary is "
+                      "NOT shipped: it cannot differ from the primary for any reason a reader "
+                      "cares about, and an uninformative secondary beside a headline reads as a "
+                      "hedge."),
+    },
+    "nested": {
+        "ship_secondary": True,
+        "statement": ("One arm's exposed subset contains the other's. The set difference IS the "
+                      "exposure attributable to the budget and is named by id. This is the case "
+                      "the secondary was designed for and the one where it does real work."),
+    },
+    "crossing": {
+        "ship_secondary": False,
+        "statement": ("The subsets overlap partially, so THERE IS NO EXCLUSION THAT MAKES THE "
+                      "ARMS COMPARABLE. Excluding the union drops queries where only one arm was "
+                      "exposed and over-corrects against the arm with the smaller subset; "
+                      "excluding the intersection leaves each arm's private exposure in place and "
+                      "under-corrects. What ships is the primary, both subsets by id, and the "
+                      "statement that the budget confound is NOT SEPARABLE on this population -- "
+                      "a weaker claim than either exclusion would license, and the true one."),
+    },
+    "disjoint": {
+        "ship_secondary": False,
+        "statement": ("Each arm's exposure is entirely its own, so the comparison is confounded "
+                      "end to end and no exclusion repairs it. The strongest form of `crossing`, "
+                      "and it is said plainly rather than corrected."),
+    },
+}
+
+
+def report_for_relation(relation: str, exposure: dict, per_query_hits=None) -> dict:
+    """Assemble what ships, enforcing the pre-registered policy for this relation.
+
+    Refuses to compute the excluded-subset secondary for any relation that does not license it,
+    rather than computing it and leaving the decision to whoever reads the output. The secondary
+    is the figure with a shrunken denominator; making it unavailable is stronger than making it
+    discouraged.
+    """
+    if relation not in RELATION_POLICY:
+        raise ValueError("unknown relation %r; expected one of %s"
+                         % (relation, sorted(RELATION_POLICY)))
+    policy = RELATION_POLICY[relation]
+    out = {
+        "relation": relation,
+        "statement": policy["statement"],
+        "affected_by_arm": exposure.get("affected_by_arm", {}),
+        "secondary_shipped": policy["ship_secondary"],
+    }
+    if not policy["ship_secondary"]:
+        out["secondary_withheld_because"] = policy["statement"]
+        return out
+    if per_query_hits is None:
+        raise ValueError("relation %r ships the secondary, so per_query_hits is required"
+                         % relation)
+    out["hits"] = hits_excluding(per_query_hits, exposure.get("any_arm_affected", []))
+    return out

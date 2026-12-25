@@ -394,3 +394,41 @@ def test_the_excluded_hit_rate_never_ships_without_its_primary():
     # An id not in the set does not silently inflate the exclusion list.
     assert hits_excluding(hits, ["nope"])["secondary_excluding_budget_affected"][
         "excluded_ids"] == []
+
+
+def test_the_pre_registered_policy_refuses_the_secondary_where_it_does_not_apply():
+    """Pre-registration enforced by memory is not enforced.
+
+    Three of the four relations do not license the excluded-subset secondary, and the risk is
+    computing it anyway and deciding afterwards -- which is choosing the exclusion that makes the
+    comparison legible after seeing which arm it favours. So the figure is made UNAVAILABLE for
+    those relations rather than discouraged.
+    """
+    import pytest
+    from covalentformer_eval.baselines.budget_exposure import (RELATION_POLICY,
+                                                               report_for_relation)
+    exposure = {"affected_by_arm": {"m1": ["q1"], "m2": ["q2"]},
+                "any_arm_affected": ["q1", "q2"]}
+    hits = {"q1": True, "q2": False, "q3": True}
+
+    for rel in ("identical", "crossing", "disjoint"):
+        out = report_for_relation(rel, exposure, hits)
+        assert out["secondary_shipped"] is False, rel
+        assert "hits" not in out, "the secondary was computed for %s anyway" % rel
+        assert out["secondary_withheld_because"], rel
+
+    nested = report_for_relation("nested", exposure, hits)
+    assert nested["secondary_shipped"] is True
+    assert nested["hits"]["primary"]["n"] == 3, nested["hits"]
+    assert nested["hits"]["secondary_excluding_budget_affected"]["n"] == 1, nested["hits"]
+
+    # `nested` without the hits cannot silently ship an empty secondary.
+    with pytest.raises(ValueError):
+        report_for_relation("nested", exposure, None)
+    # An unrecognised relation is not quietly treated as the safe case.
+    with pytest.raises(ValueError):
+        report_for_relation("mostly_identical", exposure, hits)
+
+    assert set(RELATION_POLICY) == {"identical", "nested", "crossing", "disjoint"}
+    assert sum(p["ship_secondary"] for p in RELATION_POLICY.values()) == 1, \
+        "exactly one relation licenses the secondary"
