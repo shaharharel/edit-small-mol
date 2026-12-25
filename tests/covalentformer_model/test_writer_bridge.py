@@ -93,6 +93,14 @@ def test_the_evaluator_import_locations_are_what_we_think_from_a_fresh_process()
     assert lines[4] == "True", "assert_one_checkpoint_per_method is not where we import it from"
     assert lines[5] == "True"
 
+    # The revision check needs a repository. An extracted review archive has no .git, and the
+    # acceptance criteria require this suite to run from a clean extraction, so there it SKIPS
+    # with a named reason rather than failing. Everything above runs in both places and is the
+    # substance of the test; only provenance of the pinned revision is unavailable in a package.
+    if not os.path.isdir(os.path.join(root, ".git")):
+        pytest.skip("no git repository in an extracted archive; the pinned evaluator revision "
+                    "cannot be checked here, only in the checkout. The import-location "
+                    "assertions above this point ran normally.")
     rev = subprocess.run(["git", "cat-file", "-t",
                           "bfdbd1ad7b0c57d67d31192625be0e3e84027a84"],
                          cwd=root, capture_output=True, text=True)
