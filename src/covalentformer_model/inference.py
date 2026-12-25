@@ -51,7 +51,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .decode import (POLICY_STRICT, PARSE_POLICIES, ParsedCompletion, R_UNTAGGED,
-                     check_product, untagged_valid_molecule,
+                     check_product, recoverable_despite_format, untagged_valid_molecule,
                      disclosure_report, escape_field_text, parse_completion)
 from .sampling import TEMPLATE_VERSION
 from .tasks import POCKET_MODES, TASK_SPECS, Record, render_prompt_body
@@ -366,6 +366,12 @@ class Attempt:
     #: report can state how much real chemistry the frozen control produced in the wrong format.
     #: NEVER promoted to product_smiles_raw -- the attempt failed and recovers nothing.
     untagged_canonical: str = ""
+    #: Set when the completion NAMED the expected field and gave a valid molecule in a non-contract
+    #: spelling (`<PRODUCT>`, `Product:`). DIAGNOSTIC ONLY -- the attempt still failed and nothing
+    #: is recovered. Without it, "spelled the field differently" is pooled with "produced nothing
+    #: usable", which is the error the baselines owner measured at 94 of 100 on their own marker.
+    near_miss_notation: str = ""
+    near_miss_canonical: str = ""
     extra_fields: Tuple[str, ...] = ()
     tokens: Optional[int] = None
     runtime: Optional[float] = None
@@ -753,6 +759,13 @@ def _attempt_from_parse(parsed: ParsedCompletion, *, query, spec, checkpoint, co
             return a
         a.status = ST_UNPARSEABLE_OUTPUT
         a.parse_reason = parsed.reason
+        # Diagnostic, computed for EVERY method so it cannot tilt a comparison: did the model
+        # name the field and give a real molecule, just not in the contract's spelling? The
+        # attempt is unchanged -- still unparseable_output, still nothing recovered.
+        near = recoverable_despite_format(parsed.raw_text or "", spec.expected_fields)
+        if near:
+            a.near_miss_notation = near["notation"]
+            a.near_miss_canonical = near["canonical"]
         return a
     # A joint method also emits its own plan; a chain attempt's plan came from the planner and is
     # NOT overwritten by anything the generator happened to say.
@@ -954,8 +967,27 @@ def _untagged_but_valid_block(run: GenerationRun, scheduled: int) -> dict:
     untagged = [a for a in run.attempts if a.status == ST_UNTAGGED_VALID_SMILES]
     n = len(untagged)
     distinct = len({a.untagged_canonical for a in untagged if a.untagged_canonical})
+    # The SECOND way real chemistry hides inside a format failure: the model named the field and
+    # gave a valid molecule in a spelling the contract does not use. Counted here rather than as
+    # its own status, because a reader asking "is this score about chemistry or format?" needs
+    # ONE place to look, and both answers belong in it.
+    near = [a for a in run.attempts if a.near_miss_notation]
+    by_notation: Dict[str, int] = {}
+    for a in near:
+        by_notation[a.near_miss_notation] = by_notation.get(a.near_miss_notation, 0) + 1
     block = {
         "n": n,
+        "near_miss_notation": {
+            "n": len(near),
+            "n_distinct_molecules": len({a.near_miss_canonical for a in near
+                                         if a.near_miss_canonical}),
+            "by_notation": dict(sorted(by_notation.items())),
+            "note": ("The model NAMED the expected field and gave a valid molecule in a "
+                     "non-contract spelling (<PRODUCT>, 'Product:'). Still a failed attempt and "
+                     "still nothing recovered; counted so that 'spelled the field differently' "
+                     "is not read as 'produced nothing usable'. Computed for every method."),
+        },
+        "n_format_not_chemistry": n + len(near),
         "rate_of_scheduled": round(n / scheduled, 6) if scheduled else None,
         "n_distinct_molecules": distinct,
         "recovered_as_products": 0,
@@ -965,11 +997,13 @@ def _untagged_but_valid_block(run: GenerationRun, scheduled: int) -> dict:
             "in the wrong format' and 'produced nothing usable' support opposite conclusions "
             "about the model, and the contract's single word 'invalid' cannot tell them apart."),
     }
-    if n:
+    total = n + len(near)
+    if total:
         block["interpretation"] = (
-            f"This method emitted {n} valid molecule(s) ({distinct} distinct) in a format the "
-            "contract does not accept. Its score therefore reflects FORMAT COMPLIANCE as well as "
-            "chemistry, and this count is the quantity that separates the two. For a frozen "
+            f"This method returned {total} valid molecule(s) that the contract did not accept: "
+            f"{n} with no tag at all ({distinct} distinct) and {len(near)} naming the field in a "
+            "non-contract spelling. Its score therefore reflects FORMAT COMPLIANCE as well as "
+            "chemistry, and this total is the quantity that separates the two. For a frozen "
             "control that was never trained on the tag contract, a low score is substantially a "
             "statement about the prompt, not about the backbone's chemistry.")
     return block

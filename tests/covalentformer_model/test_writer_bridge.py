@@ -968,3 +968,97 @@ def test_every_shipped_artifact_is_legal_json(written):
         for line in open(res[key]):
             if line.strip():
                 json.loads(line, parse_constant=lambda t: pytest.fail(f"non-finite {t}"))
+
+
+# ---------------------------------------------------------------------------------------------
+# Named the field, wrong spelling: the second way chemistry hides inside a format failure
+# ---------------------------------------------------------------------------------------------
+#
+# The baselines owner measured this on their own marker: of 100 apparent format failures, 94
+# carried the product field and differed only in CASE, so a headline 26.5% non-compliance was
+# really 1.6%. Our own strictness, reported as the method's failure. I had the same blind spot --
+# `<PRODUCT>` and `Product:` both landed in `unparseable_output`, pooled back into the bucket the
+# untagged status had just been built to separate.
+#
+# The fix is NOT to accept them. It is to count them, uniformly, for every method.
+
+#: A bare molecule, our tag in the wrong case, the field as a prose marker, and genuine junk.
+#: These are PLAUSIBLE untrained-model outputs chosen to exercise the accounting -- this fixture
+#: measures the bookkeeping, NOT ChemDFM. The real proportions are unknown until M0 runs.
+_NOTATION_POOL = [
+    "CCOc1ccc(C(=O)Nc2ccccc2)cc1C<|im_end|>",
+    "<PRODUCT>CCOc1ccc(C(=O)Nc2ccccc2)cc1C</PRODUCT>",
+    'Product: "CCOc1ccc(C(=O)Nc2ccccc2)cc1C"',
+    "rambling prose with no field and no molecule",
+]
+
+
+@pytest.fixture(scope="module")
+def _notation_run(tmp_path_factory):
+    out = tmp_path_factory.mktemp("notation")
+    cfg = RunConfig(run_id="m0-notation", methods=["M0-Y"], queries_path=QUERIES,
+                    out_dir=str(out / "infer"),
+                    backend={"kind": "seed_scripted", "by_task": {"M1": _NOTATION_POOL}},
+                    decoding="stand_in", budget=20, n_plans=1, n_products=20,
+                    root_seed=20261222, condition_id="p0_none", pocket_mode="none",
+                    parse_policy={"_default": "strict_tags"}, k_values=[1, 10, 20],
+                    source="fixture")
+    return infer(cfg), out
+
+
+def test_a_wrong_spelling_of_the_field_is_counted_not_pooled_with_junk(_notation_run):
+    """The number that would otherwise read as 'produced nothing usable'."""
+    res, _ = _notation_run
+    acct = json.load(open(res["accounting_path"]))["M0-Y"]
+    ub = acct["untagged_but_valid"]
+    nm = ub["near_miss_notation"]
+    assert nm["n"] > 0, "no near miss was detected; the diagnostic is not wired in"
+    assert set(nm["by_notation"]) == {"field_marker", "tag_case_variant"}, nm["by_notation"]
+    # Every near miss sits INSIDE unparseable_output -- the status is unchanged by design.
+    assert nm["n"] < acct["by_native_status"]["unparseable_output"], (
+        "near misses must be a subset of unparseable_output, not a separate status")
+    # And the two diagnostics together are the format total.
+    assert ub["n_format_not_chemistry"] == ub["n"] + nm["n"]
+
+
+def test_a_near_miss_recovers_nothing(_notation_run):
+    """Counted, never accepted. Accepting would hand credit for the trained-on format away."""
+    res, _ = _notation_run
+    acct = json.load(open(res["accounting_path"]))["M0-Y"]
+    assert acct["untagged_but_valid"]["recovered_as_products"] == 0
+    for r in (json.loads(l) for l in open(res["predictions_path"])):
+        if r["status"] != "ok":
+            assert not r.get("product_smiles_raw")
+    # The molecule is retained for auditing, in the trace only.
+    traces = [json.loads(l) for l in open(res["traces_path"])]
+    near = [t for t in traces if t.get("near_miss_notation")]
+    assert near and all(t.get("near_miss_canonical") for t in near)
+
+
+def test_the_caveat_separates_the_two_kinds_of_format_failure(_notation_run, tmp_path):
+    """A reader must be able to tell 'no tag' from 'wrong spelling' without opening accounting."""
+    res, _ = _notation_run
+    sc = score(res["predictions_path"], REFERENCE_MANIFEST, str(tmp_path / "s"),
+               k_values=[1, 10, 20])
+    cav = (sc.get("format_compliance_caveats") or {})["M0-Y"]
+    assert cav["n_format_not_chemistry"] == (cav["n_untagged_but_valid"]
+                                             + cav["n_named_the_field_wrong_spelling"])
+    assert cav["n_named_the_field_wrong_spelling"] > 0
+    assert cav["recovered_as_products"] == 0
+    assert "non-contract spelling" in cav["statement"]
+
+
+def test_the_correctly_spelled_format_is_never_a_near_miss():
+    """The negative control: the diagnostic must not fire on compliant output.
+
+    If it did, every method would carry a near-miss count and the number would stop meaning
+    anything -- the same way a check that passes on everything stops being a check.
+    """
+    from covalentformer_model.decode import recoverable_despite_format
+    S = "CCOc1ccc(cc1)C(=O)Nc1ccc(F)cc1"
+    assert recoverable_despite_format(f"<product>{S}</product>", ("product",)) is None
+    assert recoverable_despite_format(S, ("product",)) is None, (
+        "a bare molecule belongs to untagged_valid_smiles, not here; counting it twice would "
+        "double the format total")
+    assert recoverable_despite_format("Product: not-a-molecule(((", ("product",)) is None, (
+        "naming the field is not enough -- the value must be a real molecule")

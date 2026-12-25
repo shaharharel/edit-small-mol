@@ -781,20 +781,25 @@ def score(predictions_path: str, manifest_path: str, out_dir: str,
     caveats = {}
     for m, a in accts.items():
         ub = a.get("untagged_but_valid") or {}
-        if ub.get("n"):
+        nm = ub.get("near_miss_notation") or {}
+        total = ub.get("n_format_not_chemistry") or 0
+        if total:
             caveats[m] = {
-                "n_untagged_but_valid": ub["n"],
-                "n_distinct_molecules": ub.get("n_distinct_molecules"),
+                "n_format_not_chemistry": total,
+                "n_untagged_but_valid": ub.get("n", 0),
+                "n_named_the_field_wrong_spelling": nm.get("n", 0),
+                "by_notation": nm.get("by_notation") or {},
                 "rate_of_scheduled": ub.get("rate_of_scheduled"),
                 "recovered_as_products": 0,
                 "statement": (
-                    f"{m}'s score reflects FORMAT COMPLIANCE as well as chemistry. It emitted "
-                    f"{ub['n']} valid molecule(s) ({ub.get('n_distinct_molecules')} distinct) "
-                    "carrying no contract tag, each scored as a failed attempt. That count is "
-                    "the quantity separating 'cannot do the chemistry' from 'did the chemistry "
-                    "in a format the contract does not accept'. For a FROZEN control never "
-                    "trained on the tag contract, a low score here is substantially a statement "
-                    "about the prompt rather than about the backbone."),
+                    f"{m}'s score reflects FORMAT COMPLIANCE as well as chemistry. It returned "
+                    f"{total} valid molecule(s) the contract did not accept: {ub.get('n', 0)} "
+                    f"with no tag at all and {nm.get('n', 0)} naming the field in a non-contract "
+                    "spelling. Each was scored as a failed attempt and none was recovered. That "
+                    "total is the quantity separating 'cannot do the chemistry' from 'did the "
+                    "chemistry in a format the contract does not accept'. For a FROZEN control "
+                    "never trained on the tag contract, a low score here is substantially a "
+                    "statement about the prompt rather than about the backbone."),
             }
     if caveats:
         res["format_compliance_caveats"] = caveats

@@ -299,6 +299,55 @@ def untagged_valid_molecule(raw: str) -> Optional[str]:
     return chk.canonical if chk.ok else None
 
 
+#: Notations a model reaches for when it means our tag but was never taught the spelling. The
+#: baselines owner measured the analogous case on DrugAssist: of 100 apparent format failures, 94
+#: carried the product field and differed only in CASE, so the headline 26.5% non-compliance was
+#: 1.6% once their own marker was matched case-insensitively. Our own strictness, reported as the
+#: method's failure.
+NOTATION_TAG_CASE = "tag_case_variant"        # <PRODUCT>...</PRODUCT>
+NOTATION_MARKER = "field_marker"              # PRODUCT: ... / Product: "..."
+
+
+def recoverable_despite_format(raw: str, expected: Sequence[str]) -> Optional[dict]:
+    """Did the completion NAME the expected field and give a valid molecule, in the wrong spelling?
+
+    Returns ``{"notation", "field", "canonical"}`` or None. A DIAGNOSTIC ONLY -- it changes no
+    attempt's outcome, nothing is recovered, and it is computed for every method rather than for
+    the control, so it cannot tilt a comparison. Its whole job is to stop a reader concluding
+    "produced nothing usable" from a count that mostly means "spelled the field differently".
+
+    Deliberately NOT a parse tier: accepting these would hand a model credit for the format the
+    learned arms were trained to produce, and would make the untagged-vs-malformed split, which
+    this project has already paid to get right, meaningless.
+    """
+    text = strip_template_markers(raw)
+    if not text or "product" not in [f.lower() for f in expected] + ["product"]:
+        pass
+    for field in expected:
+        open_t, close_t = TAGS.get(field, ("", ""))
+        if not open_t:
+            continue
+        # 1. Our own tag in another case. The exact-case form is handled by the real parser;
+        #    reaching here means it did not match, so a case-insensitive hit is a case variant.
+        m = re.search(re.escape(open_t) + r"(.*?)" + re.escape(close_t),
+                      text, re.IGNORECASE | re.DOTALL)
+        if m and open_t not in text:
+            chk = check_product(m.group(1).strip().strip('"\''))
+            if chk.ok:
+                return {"notation": NOTATION_TAG_CASE, "field": field,
+                        "canonical": chk.canonical}
+        # 2. The field named as a prose marker, any case, value optionally quoted.
+        m = re.search(r"\b" + re.escape(field) + r"\s*[:=]\s*[\"\']?([^\"\'\n]+)",
+                      text, re.IGNORECASE)
+        if m:
+            chk = check_product(m.group(1).strip().strip('"\'').split()[0]
+                                if m.group(1).strip() else "")
+            if chk.ok:
+                return {"notation": NOTATION_MARKER, "field": field,
+                        "canonical": chk.canonical}
+    return None
+
+
 def check_product(raw: str, parent_smiles: Optional[str] = None) -> ProductCheck:
     """Does this string name a usable molecule, and is it just the input back again?
 
