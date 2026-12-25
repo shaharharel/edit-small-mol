@@ -110,6 +110,24 @@ class GroupedSampler:
                 self.groups.setdefault(gk, OrderedDict()).setdefault(paper, OrderedDict()) \
                     .setdefault(plan_key(rec), OrderedDict()) \
                     .setdefault(completion_key(rec, task), []).append(i)
+        # A TASK-INDEPENDENT identity for each group, used to seed every draw below.
+        #
+        # The order requires M1 and M2 to consume matched underlying examples: "share the
+        # underlying row-ID schedule before rendering task-specific inputs". The draws used to
+        # be seeded on group_key[1], which IS prompt_group_key(rec, task, ...) -- a hash of the
+        # task and of the task-RENDERED prompt body. So the schedule was derived from the
+        # rendered input, the one thing that cannot be shared, and M1 and M2 drew a different
+        # row on 315 of 890 matched steps.
+        #
+        # Measured: the two arms' GROUPINGS are already identical -- 890 of 890 groups have
+        # identical membership and all 3,889 rows are reachable by both. Only the seed differed.
+        # So the fix is a shared identity, not a reorganisation: the sorted member row ids,
+        # which by that measurement are the same for an arm's group and its counterpart.
+        self.shared_group_id: Dict[Tuple[str, str], str] = {}
+        for gk, g in self.groups.items():
+            ids = sorted(i for p in g for pl in g[p] for ck in g[p][pl] for i in g[p][pl][ck])
+            self.shared_group_id[gk] = hashlib.sha256(
+                (','.join(map(str, ids))).encode('utf-8')).hexdigest()[:32]
         self._cursor: Dict[str, int] = {}
         self.epoch = 0
         self.seen_groups: set = set()
@@ -157,20 +175,20 @@ class GroupedSampler:
         """
         task = group_key[0]
         g = self.groups[group_key]
+        sid = self.shared_group_id[group_key]        # task-independent; see __init__
         papers = list(g.keys())
-        paper = self._rotate(self._bucket(['paper', task, group_key[1]]), papers)
+        paper = self._rotate(self._bucket(['paper', sid]), papers)
         plans = list(g[paper].keys())
-        plan = self._rotate(self._bucket(['plan', task, group_key[1], paper]), plans)
+        plan = self._rotate(self._bucket(['plan', sid, paper]), plans)
         comps = g[paper][plan]
         _, outputs = TASK_SPECS[task]
         if 'product' not in outputs:
             idx = next(iter(comps.values()))[0]      # plan-level: one unit per plan
         else:
-            ck = self._rotate(self._bucket(['comp', task, group_key[1], paper, plan]),
-                              list(comps.keys()))
+            ck = self._rotate(self._bucket(['comp', sid, paper, plan]), list(comps.keys()))
             rows = comps[ck]
             idx = rows[0] if len(rows) == 1 else self._rotate(
-                self._bucket(['raw', task, group_key[1], paper, plan, ck]), rows)
+                self._bucket(['raw', sid, paper, plan, str(sorted(rows))]), rows)
         self.seen_groups.add(group_key)
         return idx, plan
 
