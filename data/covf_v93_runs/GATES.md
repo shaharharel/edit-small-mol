@@ -1514,3 +1514,49 @@ only here.
 
 Verified while there: all four CLI subcommands `run_01` calls are registered, and all five
 `lib_gate.sh` helpers it uses are defined.
+
+### `hit_token_limit` per arm — and reconciling it exposed two rates, not one
+
+Added per the coordinator's reporting instruction: `hit_token_limit` now rides in every
+truncation block with its count, its invalid count, the budget that was hit, and the
+attribution rule.
+
+**Reconciling against the baseline owner's figure looked like a disagreement and was not.**
+They measured 10 of 550 rows at the 192 ceiling = **1.82%**; this function reported
+**1.45%** on identical inputs. Cause:
+
+```
+exposure_rate  (n_plan_trunc + n_prod_trunc) / attempts  = 10/550 = 1.82%  <- theirs
+cost_rate      n_*_trunc_BAD / attempts                  =  8/550 = 1.45%  <- drives the verdict
+```
+
+`worst` counts truncations that **cost an attempt**; theirs counts rows that **hit the
+ceiling**. **Neither is wrong — quoting one as the other is.** Both are now emitted and
+labelled, because they drive different decisions: equating them would abort runs over rows
+that truncated and still parsed, while reporting cost as exposure understates how many
+completions the budget touched — which is the number that says whether two arms at
+different budgets had the same chance of emitting a parseable product.
+
+My first version of the column had `'rate': worst`, i.e. **it shipped the conflation**. The
+test now pins both, including the case where 10 rows truncate and none fail: `cost_rate` 0,
+`exposure_rate` still 10/550, so a budget that touched ten completions cannot report clean.
+
+### Attribution order, recorded as a rule
+
+A row that is **both** truncated and `rdkit_unparseable` is charged to **truncation**: a
+SMILES cut in half is unparseable *because* it was cut, and the remedy is the budget.
+Classifying on `parse_reason` first would charge all 8 of those rows to ChemDFM's chemistry
+and **hide the confound inside the method's own column.** **Classification order decides
+attribution, and only one order is causal.**
+
+Also recorded, and deliberately not acted on: **do not raise an arm's budget to equalise
+exposure.** The per-task budgets came from task-specific reasoning; changing them after
+seeing a truncation figure is tuning a parameter until the comparison looks clean. M1 and
+M3-M at 192 have live exposure, M2 at 384 and M3-R at 256 have headroom — **that is a
+finding to report with both numbers.**
+
+Their full split on the partial stream: **8 ours (decoding policy), 99 the method's, 0
+backend errors — 92.5% of invalid attempts are ChemDFM's own output.** So the 16.4% I
+flagged is mostly real and mostly not ours, which cuts against my worry rather than for it.
+The honest line is *"7.5% of the invalid rate is our configuration, and here is which
+7.5%"*, not *"the invalid rate is a confound"*.

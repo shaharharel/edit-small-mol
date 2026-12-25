@@ -1565,3 +1565,42 @@ def test_every_data_path_literal_in_my_files_resolves_on_disk():
     assert not missing, (
         'path literal(s) naming a directory that does not exist: %s. A rename of the '
         'literal without a move of the directory, or the reverse.' % missing)
+
+
+def test_truncation_exposure_and_cost_are_two_rates_not_one():
+    """Reconciles against the baseline owner's measured figure and keeps both rates.
+
+    They measured 10 of 550 rows at the 192-token ceiling (1.82%), of which 8 went invalid.
+    This function reported 1.45% on the same inputs, which looked like a disagreement and is
+    not: `worst` counts truncations that COST an attempt (8/550), theirs counts rows that
+    hit the ceiling (10/550). Neither is wrong. Quoting one as the other is.
+
+    Both are kept because they drive different decisions. Equating them would abort runs
+    over rows that truncated and still parsed; reporting the cost as the exposure
+    understates how many completions the budget touched -- which is the number that says
+    whether two arms at different budgets had the same chance of emitting a parseable
+    product.
+    """
+    from covalentformer_model.cli import _truncation_verdict
+
+    r = _truncation_verdict(0, 0, 10, 8, 10, 0, 550, n_queries=48,
+                            has_planning_stage=False)
+    h = r['hit_token_limit']
+    assert h['n'] == 10 and h['n_invalid'] == 8
+    assert abs(h['exposure_rate'] - 10 / 550) < 1e-9, h['exposure_rate']
+    assert abs(h['cost_rate'] - 8 / 550) < 1e-9, h['cost_rate']
+    assert h['exposure_rate'] > h['cost_rate'], (
+        'exposure must be at least cost: every costly truncation is also an exposure')
+
+    # A truncation that still parsed costs nothing and must not move the verdict's rate.
+    clean = _truncation_verdict(0, 0, 10, 0, 10, 0, 550, n_queries=48,
+                                has_planning_stage=False)['hit_token_limit']
+    assert clean['cost_rate'] == 0.0, clean['cost_rate']
+    assert clean['exposure_rate'] == 10 / 550, (
+        'exposure went to zero because nothing failed -- that hides a budget that touched '
+        '10 completions')
+
+    # Attribution order: a row both truncated and unparseable is charged to the budget.
+    assert 'decoding_policy' in h['charged_to']
+    assert 'parse_reason' in h['precedence'], (
+        'the precedence rule must name the classification that would hide the confound')

@@ -834,6 +834,43 @@ def _truncation_verdict(n_plan_trunc: int, n_plan_trunc_bad: int, n_prod_trunc: 
             'parses, so a nonzero count here is surprising and worth a look -- and this '
             'whole bucket stops being free if the parser is ever relaxed to recover '
             'unclosed output, because a truncated SMILES would then score as the answer.'),
+        # The reportable column, per arm, beside Hit@k and the invalid rate. A rate alone
+        # under-reports: the baseline owner's 1.82% carried 8 invalids out of 10 truncated
+        # rows, so truncation caused 7.5% of that stream's invalid rate rather than none of
+        # it. The budget that was hit is recorded with the count, because two arms differing
+        # only in token budget do not have the same chance of emitting a parseable product
+        # and the comparison has to show that rather than absorb it.
+        'hit_token_limit': {
+            'n': int(n_plan_trunc + n_prod_trunc),
+            'n_invalid': int(n_plan_trunc_bad + n_prod_trunc_bad),
+            # TWO rates, because they answer different questions and reconciling them
+            # against the baseline owner's figure showed they are not interchangeable.
+            # On their 550-row stream: exposure 10/550 = 1.82%, cost 8/550 = 1.45%.
+            # Neither is wrong; quoting one as the other is.
+            'exposure_rate': ((n_plan_trunc + n_prod_trunc) / n_attempts_total
+                              if n_attempts_total else None),
+            'cost_rate': worst,
+            'rate_note': (
+                'exposure_rate counts every completion that stopped at the cap; cost_rate '
+                'counts only those that then failed to parse, and is what drives the '
+                'verdict. A truncated row that still parsed cost nothing, so equating the '
+                'two would abort runs over rows that were fine -- and reporting cost_rate '
+                'as the exposure understates how many completions the budget touched.'),
+            'budget_hit': None,              # filled by the caller, which knows the task
+            'charged_to': 'decoding_policy (ours), NOT the method',
+            'precedence': (
+                'a row that is BOTH truncated and rdkit_unparseable is charged HERE, not '
+                'to the method. A SMILES cut in half is unparseable BECAUSE it was cut, '
+                'and the remedy is the budget. Classifying on parse_reason first would '
+                'charge every such row to the model\'s chemistry and hide the confound '
+                'inside the method\'s own column -- classification ORDER decides '
+                'attribution, and only one order is causal.'),
+            'do_not_equalise': (
+                'do NOT raise an arm\'s budget to match another\'s exposure. The per-task '
+                'budgets were set from task-specific reasoning; changing them after seeing '
+                'a truncation figure is tuning a parameter until the comparison looks '
+                'clean. If one arm truncates materially more, report both numbers.'),
+        },
         'verdict': verdict,
         'note': ('stopped at OUR max_new_tokens, not at EOS; a truncated completion parses '
                  'as malformed, so this is a run-cost setting appearing as the model '
