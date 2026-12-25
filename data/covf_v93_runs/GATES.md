@@ -49,3 +49,84 @@ Needs `gcloud auth login` first (the token expired at ~03:40 local on 2026-12-25
 Each `adapter_final/` also holds `meta.json` (step, adapter name, template ID, data
 fingerprint, sampler state, consumed example IDs, config), `trainer_state.pt`
 (optimizer / scheduler / RNG) and `MANIFEST.json` with a SHA256 per file.
+
+---
+
+## Update 2026-12-25 — interface contract, real panels, one chain
+
+### What changed in the code
+
+| Change | Why | Evidence |
+|---|---|---|
+| `cli.py` takes `--config`; `train` subcommand with `--resume`; resolved config echoed and written to `<run_dir>/resolved_config.json` | `bin/covf` dispatches every operation through one config file | verified on CPU against the real 4,026-row train panel: `bin/covf train` steps 0-3, checkpoint at 2 and 4; `bin/covf resume ... ck_step_000002` reproduced the control **bit-identically** (11.7307 / gnorm 0.577, then 11.6601 / 0.465) |
+| `op_infer --tasks M3` delegates to `inference.decode_chain` | two chain implementations disagreed on the budget — ours drew 1 greedy plan where the scored profile draws `n_plans` and allocates K round-robin | CPU smoke, 12 real records at 2x2: slot map `(0,0) (1,0) (0,1) (1,1)`, 48/48 slots spent as `plan_malformed` with no backfill, adapter ids stamped `step3` |
+| Adapter checkpoint ids stamped with the **training step**, not a content hash | a scored row then names a training step; step 400 cannot be averaged with step 1200 | `adapter_checkpoint_ids` in `infer_M3.json` |
+| `load_records` accepts a comma-separated list and the group-structured `ONETOMANY_PANEL.json` | run the real one-to-many groups together with the labelled synthetic imbalance | combined load: 43 rows, 20 prompt groups, max_fanout 4, engines `{claude: 18, gpt: 4, handwritten: 21}` |
+| One-to-many report marks every group `corpus` or `synthetic_handwritten`, with `raw_rows_per_reference` and `max_rows_on_one_reference` | the corpus supplied no real imbalance >=3; the sub-gate is neither dropped nor promoted | `repeated_label_imbalance` block in `onetomany_gate.json` |
+| `run_gates_v2.sh` runs `python -u` | v1's `gates.log` went 10 minutes without a line while the run was healthy; a reader concludes the job died | ledger #10 |
+
+### Tests
+
+`tests/covalentformer_model/` — **432 passed**. My three files alone: **67 passed** (36
+tokenizer + 26 trainer CPU + 5 resume). New this round:
+
+- `MergingStubTokenizer` — a tokenizer-free analogue of the BPE straddle, so the CPU
+  suite catches the span defect with no staged assets. `>` merges with the following
+  character and a non-space character merges with a following `<`, reproducing `>C` and
+  `O<` where Qwen2 produces `>[` and `]</`. The non-space condition is what keeps it
+  faithful: Qwen2 does not merge the prompt's trailing newline with the first tag.
+- `test_offset_spans_are_right_where_prefix_counting_is_wrong` — asserts BOTH halves:
+  prefix counting starts one token late AND loses the value's first character, offset
+  mapping covers the whole value. Fails on either implementation being wrong.
+- `test_generation_passes_the_trained_eos_not_the_config_value` — spies on
+  `model.generate` with `config.eos_token_id` deliberately set to the checkpoint's wrong
+  151643, and asserts `eos_token_id == [151645]` and `pad_token_id == 151643` reach it.
+- `test_generation_without_explicit_eos_is_visible_not_silent` — the helper must not
+  invent an EOS when none was given, so a caller that forgot is detectable rather than
+  silently using the stale config value.
+- `test_a_malformed_plan_is_a_failed_slot_not_a_fallback` — rewritten. It used to read
+  `cli.op_infer`'s source for a string; it now drives `decode_chain` with a scripted
+  backend and asserts all 6 slots of a 2x3 are accounted, plan 0's 3 slots are spent with
+  **no** generation call, no product is recovered from a failed slot, and the plan that
+  entered M is the decoded one.
+
+### Gate status after this round
+
+| Gate | Panel | Status |
+|---|---|---|
+| Real tokenizer / template | n/a | PASS — `r02_probe/probe_backbone.json` |
+| Four independent adapters | n/a | PASS — `r03_adapters/adapters_gate.json`, ALL_PASS |
+| Overfit M1 / M3-M / M2 | hand-written | PASS 16/16 — **memorisation of records we wrote**, not a learning claim |
+| Overfit M1 / M3-M / M2 / M3-R | **real `overfit_v1.jsonl`** | NOT RUN — r11..r14 in `run_gates_v2.sh`, blocked on gcloud auth |
+| Resume vs uninterrupted control | CPU + hand-written | PASS on CPU (bit-identical steps 3,4,5); r08 on B RAN, NOT COLLECTED; r15 on the real panel NOT RUN |
+| One-to-many stress | hand-written | r09 RAN, NOT COLLECTED; r16 on real + labelled synthetic NOT RUN |
+| M3 autonomous chain | hand-written | command path verified on CPU through `decode_chain`; r10 RAN, NOT COLLECTED; r17 at the scored 5x10 NOT RUN |
+
+### To run everything owed, once `gcloud auth login` is done
+
+```bash
+# 1. collect the four stranded v1 runs
+gcloud compute ssh ai-gpu-a100-b --zone us-central1-b --project braided-course-312015 \
+  --command 'cd /mnt/bescratch/covf_v93_runs && find . -maxdepth 2 \
+    \( -name "*.json" -o -name "*.jsonl" -o -name "*.txt" \) \
+    -not -path "*/adapter_final/adapter/*" | tar czf /tmp/covf_evidence.tgz -T -'
+gcloud compute scp --zone us-central1-b --project braided-course-312015 \
+  ai-gpu-a100-b:/tmp/covf_evidence.tgz /tmp/
+tar xzf /tmp/covf_evidence.tgz -C data/covf_v93_runs/
+PYTHONPATH=src python -m covalentformer_model.cli resume-compare \
+  --run-dir data/covf_v93_runs/r08_resume
+
+# 2. push the code and the REAL panels up, then run the v2 gates
+gcloud compute scp --recurse --zone us-central1-b --project braided-course-312015 \
+  src/covalentformer_model data/covf_v93_panels data/covf_v93_runs/run_gates_v2.sh \
+  ai-gpu-a100-b:/tmp/cfm_upload/
+gcloud compute ssh ai-gpu-a100-b --zone us-central1-b --project braided-course-312015 \
+  --command 'cp -r /tmp/cfm_upload/covalentformer_model ~/edit-small-mol/src/ && \
+             cp -r /tmp/cfm_upload/covf_v93_panels /mnt/bescratch/ && \
+             cp /tmp/cfm_upload/run_gates_v2.sh /mnt/bescratch/covf_v93_runs/ && \
+             cd /mnt/bescratch/covf_v93_runs && \
+             nohup bash run_gates_v2.sh > gates_v2.log 2>&1 &'
+```
+
+At the measured 10.8 s/step the four real-panel overfit arms are ~11 min each, so
+r11..r17 is roughly 1.5 h end to end. `train_log.jsonl` per run is the live signal.

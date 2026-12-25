@@ -348,18 +348,68 @@ def test_m3m_input_is_identical_when_only_hidden_gold_changes(real_tok):
 
 
 def test_a_malformed_plan_is_a_failed_slot_not_a_fallback():
-    """M3-R failures are failed downstream slots. parse_fields must not invent a plan,
-    and nothing in the module turns a missing plan into a direct-model call."""
-    from covalentformer_model import cli
+    """M3-R failures are failed downstream SLOTS, and the slot stays spent.
+
+    This used to read ``cli.op_infer``'s source for the string ``failed_slot``, which was
+    a test of a second chain implementation that no longer exists: ``op_infer --tasks M3``
+    now calls ``inference.decode_chain``, so the behaviour is asserted where it lives.
+    Two chains is how an arm silently gets the wrong budget -- the old one drew ONE plan
+    per record where the scored profile draws ``n_plans`` and allocates K slots
+    round-robin across them.
+
+    Driven with a scripted backend so the plan is malformed by construction, rather than
+    by hoping an untrained model emits something broken.
+    """
+    from covalentformer_model import cli, inference as inf
     import inspect
+
     p = parse_fields('<hypothesis>only the hypothesis</hypothesis> and then nothing')
     assert p['hypothesis'] == 'only the hypothesis'
     assert p['strategy'] is None
+
     src = inspect.getsource(cli.op_infer)
-    assert "failed_slot" in src
-    # The failed branch must not fall back to another task.
-    failed = src[src.index("failed_slot"):src.index("# The DECODED plan")]
-    assert "'M1'" not in failed and 'generate_greedy' not in failed
+    assert 'decode_chain' in src, 'op_infer must delegate, not re-implement the chain'
+    assert 'generate_greedy' not in src, 'the second chain implementation is back'
+
+    class ScriptedBackend:
+        """Plan 0 is malformed, plan 1 is well formed. Records every prompt it is given."""
+
+        is_stand_in = True
+        prompts = []
+
+        def checkpoint_for(self, adapter):
+            return 'stub+%s' % adapter
+
+        def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
+            from covalentformer_eval.baselines.lm.backends import GenerationResult
+            self.prompts.append((adapter, prompt))
+            if adapter == 'M3-R':
+                n = sum(1 for a, _ in self.prompts if a == 'M3-R')
+                text = ('<hypothesis>half a plan</hypothesis>' if n == 1 else
+                        '<hypothesis>H2</hypothesis><strategy>S2</strategy>')
+            else:
+                text = '<product>CCO</product>'
+            return GenerationResult(text=text, n_prompt_tokens=1, n_new_tokens=1,
+                                    runtime_s=0.0)
+
+    be = ScriptedBackend()
+    q = inf.Query(query_id='q1', parent_smiles='CCO', objective='improve potency')
+    attempts, plans, _m = inf.decode_chain(
+        be, q, renderer=inf.PromptRenderer(None), decoding=inf.resolve_decoding('stand_in'),
+        n_plans=2, n_products=3, root_seed=1, condition_id='t')
+
+    assert len(attempts) == 6, 'the budget is n_plans x n_products, every slot accounted'
+    bad = [a for a in attempts if a.plan_index == 0]
+    good = [a for a in attempts if a.plan_index == 1]
+    assert len(bad) == 3 and len(good) == 3, 'slots were reallocated away from plan 0'
+    assert all(a.status == inf.ST_PLAN_MALFORMED for a in bad)
+    assert all(a.product_smiles_raw is None for a in bad), 'a failed slot recovered a product'
+    assert all(a.status == inf.ST_OK for a in good)
+    # Plan 0 spent its three slots with NO generation call: 2 planner calls, 3 product calls.
+    assert sum(1 for a, _ in be.prompts if a == 'M3-R') == 2
+    assert sum(1 for a, _ in be.prompts if a == 'M3-M') == 3
+    # And the plan that DID enter M is the decoded one, not the gold.
+    assert 'H2' in be.prompts[-1][1] and 'S2' in be.prompts[-1][1]
 
 
 # ---------------------------------------------------------------------------------
@@ -440,3 +490,195 @@ def test_realized_exposures_shows_references_were_presented(real_tok, tiny_model
     comp_buckets = {k: v for k, v in exposures.items() if k.startswith('comp|')}
     assert comp_buckets, 'no completion-level rotation happened at all'
     assert sum(comp_buckets.values()) >= 8, comp_buckets
+
+
+# ---------------------------------------------------------------------------------
+# Tokenizer-free analogue of the span defect, so the CPU suite catches it with no assets
+# ---------------------------------------------------------------------------------
+
+class MergingStubTokenizer:
+    """A deliberately MERGING tokenizer, to reproduce the straddle without 5 MB of vocab.
+
+    `test_tokenizer_real.py` proves the defect on the real ChemDFM vocabulary, but that
+    test needs the staged tokenizer files. This stub reproduces the same hazard with the
+    smallest rule that causes it: `>` merges with the character AFTER it, and any
+    character merges with a `<` that FOLLOWS it. So `<product>CCO</product>` tokenizes
+    with `>C` and `O<` straddling the tag/value boundaries exactly as Qwen2 BPE does with
+    `>[` and `]</`. The non-space condition is what keeps it faithful: Qwen2 does not
+    merge the prompt's trailing newline with the first tag's `<`, and a stub that did
+    would exercise a boundary the real tokenizer never produces.
+
+    It is NOT a model tokenizer and never stands in for one in a reported result; it
+    exists so the span logic has a regression test that runs anywhere.
+    """
+
+    is_fast = True
+    chat_template = 'stub'
+    eos_token = '<|im_end|>'
+    pad_token = '<|pad|>'
+    bos_token = None
+    bos_token_id = None
+
+    SPECIALS = ('<|im_start|>', '<|im_end|>', '<|pad|>')
+
+    def __init__(self):
+        self._vocab = {}
+        for t in self.SPECIALS:
+            self._id(t)
+
+    def _id(self, text):
+        return self._vocab.setdefault(text, len(self._vocab))
+
+    @property
+    def eos_token_id(self):
+        return self._vocab['<|im_end|>']
+
+    @property
+    def pad_token_id(self):
+        return self._vocab['<|pad|>']
+
+    def _pieces(self, text):
+        out, i, n = [], 0, len(text)
+        while i < n:
+            hit = next((s for s in self.SPECIALS if text.startswith(s, i)), None)
+            if hit:
+                out.append((hit, i, i + len(hit)))
+                i += len(hit)
+                continue
+            if text[i] == '>' and i + 1 < n and text[i + 1] != '<':
+                out.append((text[i:i + 2], i, i + 2)); i += 2
+            elif (i + 1 < n and text[i + 1] == '<' and not text[i].isspace()
+                  and not any(text.startswith(s, i + 1) for s in self.SPECIALS)):
+                out.append((text[i:i + 2], i, i + 2)); i += 2
+            else:
+                out.append((text[i], i, i + 1)); i += 1
+        return out
+
+    def __call__(self, text, add_special_tokens=False, return_offsets_mapping=False,
+                 **kw):
+        pieces = self._pieces(text)
+        out = {'input_ids': [self._id(t) for t, _s, _e in pieces]}
+        if return_offsets_mapping:
+            out['offset_mapping'] = [(s, e) for _t, s, e in pieces]
+        return out
+
+    def decode(self, ids, skip_special_tokens=False):
+        inv = {v: k for k, v in self._vocab.items()}
+        toks = [inv[int(i)] for i in ids]
+        if skip_special_tokens:
+            toks = [t for t in toks if t not in self.SPECIALS]
+        return ''.join(toks)
+
+    def convert_ids_to_tokens(self, ids):
+        inv = {v: k for k, v in self._vocab.items()}
+        return [inv[int(i)] for i in ids]
+
+    def convert_tokens_to_ids(self, t):
+        return self._vocab.get(t)
+
+    def apply_chat_template(self, messages, tokenize=False, add_generation_prompt=False):
+        s = ''.join('<|im_start|>%s\n%s<|im_end|>\n' % (m['role'], m['content'])
+                    for m in messages)
+        return s + ('<|im_start|>assistant\n' if add_generation_prompt else '')
+
+
+def test_stub_reproduces_the_straddle_without_the_real_vocabulary():
+    """The stub is only useful if it actually merges across the boundary."""
+    tok = MergingStubTokenizer()
+    toks = tok.convert_ids_to_tokens(tok('<product>CCO</product>')['input_ids'])
+    assert '>C' in toks, toks
+    assert 'O<' in toks, toks
+
+
+def test_offset_spans_are_right_where_prefix_counting_is_wrong():
+    """THE REGRESSION TEST. Prefix counting puts the product span one token late, which
+    drops the token holding the value's first character out of the field loss. Offset
+    mapping includes it. Asserts both halves, so it fails on either implementation
+    being wrong rather than merely differing."""
+    from covalentformer_model.tasks import render_completion
+
+    tok = MergingStubTokenizer()
+    rec = make_record(product='CCO')
+    ex = encode_example_offsets(tok, rec, 'M1')
+    completion, char_spans = render_completion(rec, 'M1')
+
+    prefix = []
+    for name, c0, c1 in char_spans:
+        pre = len(tok(ex['prompt_text'] + completion[:c0])['input_ids'])
+        post = len(tok(ex['prompt_text'] + completion[:c1])['input_ids'])
+        prefix.append((name, pre, post))
+    offsets = [s for s in ex['field_spans'] if s[0] == 'product']
+
+    assert prefix != offsets, 'the stub stopped merging; it no longer tests anything'
+    assert prefix[0][1] == offsets[0][1] + 1, (prefix, offsets)
+    # Offset mapping's span really does contain the whole value.
+    _n, t0, t1 = offsets[0]
+    assert 'CCO' in tok.decode(ex['input_ids'][t0:t1])
+    # Prefix counting's span really does lose the first character.
+    assert 'CCO' not in tok.decode(ex['input_ids'][prefix[0][1]:prefix[0][2]])
+
+
+def test_structure_and_fields_tile_the_completion_on_the_stub():
+    tok = MergingStubTokenizer()
+    ex = encode_example_offsets(tok, make_record(product='CCO'), 'M2')
+    covered = [i for _n, a, b in ex['field_spans'] for i in range(a, b)]
+    supervised = [i for i, l in enumerate(ex['labels']) if l != IGNORE_INDEX]
+    assert len(covered) == len(set(covered))
+    assert sorted(covered) == supervised
+    assert ex['input_ids'][-1] == tok.eos_token_id
+
+
+def test_a_slow_tokenizer_is_refused_rather_than_silently_prefix_counted():
+    tok = MergingStubTokenizer()
+    tok.is_fast = False
+    try:
+        with pytest.raises(ValueError, match='offset mapping requires a fast tokenizer'):
+            encode_example_offsets(tok, make_record(), 'M1')
+    finally:
+        tok.is_fast = True
+
+
+# ---------------------------------------------------------------------------------
+# EOS: the checkpoint disagrees with itself and generation must not take its word
+# ---------------------------------------------------------------------------------
+
+def test_generation_passes_the_trained_eos_not_the_config_value(real_tok, tiny_model):
+    """ChemDFM's tokenizer says <|im_end|> (151645); its config.json and
+    generation_config.json say 151643 (<|endoftext|>, which is also pad). ChatML training
+    appends 151645, so generation must be GIVEN it. A path that falls back to the config
+    value produces a model that never stops -- a failure that looks like a bad model
+    rather than a bad flag."""
+    assert backbone.generation_eos_ids(real_tok) == [151645]
+
+    m = backbone.add_fresh_adapter(tiny_model, 'M1', _targets(tiny_model), rank=8, alpha=16)
+    m.config.eos_token_id = 151643          # the checkpoint's own, wrong, value
+    captured = {}
+    real_generate = m.generate
+
+    def spy(*args, **kw):
+        captured.update(kw)
+        return real_generate(*args, **kw)
+
+    m.generate = spy
+    generate_greedy(m, real_tok, [make_record()], 'M1', max_new_tokens=4,
+                    eos_ids=backbone.generation_eos_ids(real_tok))
+    assert captured.get('eos_token_id') == [151645], captured.get('eos_token_id')
+    assert captured.get('pad_token_id') == 151643
+
+
+def test_generation_without_explicit_eos_is_visible_not_silent(real_tok, tiny_model):
+    """If a caller omits eos_ids, generate() falls through to the model config -- so the
+    helper must not pass a wrong value of its own, and the omission must be detectable."""
+    m = backbone.add_fresh_adapter(tiny_model, 'M1', _targets(tiny_model), rank=8, alpha=16)
+    captured = {}
+    real_generate = m.generate
+
+    def spy(*args, **kw):
+        captured.update(kw)
+        return real_generate(*args, **kw)
+
+    m.generate = spy
+    generate_greedy(m, real_tok, [make_record()], 'M1', max_new_tokens=4, eos_ids=None)
+    assert 'eos_token_id' not in captured, \
+        'generate_greedy invented an EOS when none was given; it must stay absent so a ' \
+        'caller that forgot is visible rather than silently using a stale config value'

@@ -176,3 +176,66 @@ Or point the tests elsewhere with `CF_CHEMDFM_TOKENIZER=/path/to/tokenizer`.
         --run-dir $R/r07_onetomany --tasks M3-M --steps 20 --accum 8 --k 8
     python -m covalentformer_model.cli infer    --records $P --run-dir $R/r08_m3 --tasks M3 \
         --adapter-path M3-R=$R/r04_overfit_M3-R/adapter_final M3-M=$R/r04_overfit_M3-M/adapter_final
+
+---
+
+## The single configuration path (appended 2026-12-25, training owner)
+
+Every operation now takes ONE config file and is dispatched through `bin/covf`, so a run
+is reproducible from the config plus the commit. `cli.py` echoes the resolved
+configuration at the start of every run and writes it to
+`<run_dir>/resolved_config.json`, so a log says what actually ran rather than what the
+default was at the time.
+
+```
+bin/covf overfit configs/covf_dev_smoke.json
+bin/covf train   configs/covf_dev_smoke.json
+bin/covf resume  configs/covf_dev_smoke.json <CKPT_DIR>
+bin/covf test
+```
+
+An explicitly given flag always overrides the config value, so a one-off override never
+requires editing the shared config file. `cli.main` records which flags were actually
+typed and only fills the rest from the config.
+
+### The three deliberate nulls, and what enforces each
+
+| Config key | Null means | Enforced by |
+|---|---|---|
+| `lora.target_modules` | inspect `named_modules()` at load, fail loudly rather than guess | `backbone.discover_linear_targets` enumerates real `nn.Linear` leaves under `.layers.`, skips `lora_*`/`base_layer`, excludes `lm_head`; the discovered list goes into every run's evidence file. Measured on the pinned checkpoint: `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj`, 48 of each. |
+| `train.max_seq_len` | measure first; never truncate a target or cut a SMILES | `cli lengths` measures; once a number is set an over-length example is EXCLUDED and written to `excluded_examples.jsonl` with its length. Measured on the dev panel: p50 129, p90 151, p99 158, max 168 tokens — nothing is near 2048. |
+| `backbone.allow_alpaca_fallback` | there is no path that can flip it true | `load_config` refuses a config that sets it true; `test_tokenizer_real.py::test_template_is_the_models_own_and_there_is_no_alpaca_path` greps every `.py` in the package for `### instruction` / `### response`. |
+
+`load_config` also refuses a `backbone.template_version` that is not the one this package
+renders, and refuses `train.microbatch != 1` (this trainer is microbatch 1 with gradient
+accumulation and never packs examples).
+
+### Decoding goes through the inference owner's path
+
+`cli infer` no longer has a decoder of its own. It loads the arm — `backbone.build_arm`
+plus `checkpoint.load_trainer_state`, which is the loading policy of record for precision,
+quantization, target modules and activation checkpointing — then hands the already-loaded
+model to `inference.PeftAdapterBackend.from_arm`, which only decodes, and calls
+`inference.decode_chain` / `decode_direct`. One loading policy and one slot/seed/parse
+implementation, so a scored run and the adapter gate run the same model under one name.
+
+Adapter checkpoint ids are stamped with the **training step** (`step1200`), read from the
+checkpoint's own `meta.json`, not a content hash of the adapter directory. A scored row
+therefore names a training step, and step 400 cannot be averaged with step 1200 of the
+same arm.
+
+The chain raises unless `n_plans * n_products == budget_k`: the shape IS the budget, and
+prefix(50) of a 10x10 run is not the 5x10 run.
+
+### Panels
+
+| Purpose | File | Note |
+|---|---|---|
+| Overfit gate | `data/covf_v93_panels/overfit_v1.jsonl` | 12 real records, one distinct product per plan group |
+| Training | `matched_core_train_v1.jsonl` | 4,026 rows / 512 episodes / 448 papers |
+| Dev | `matched_core_dev_v1.jsonl` | 584 rows, publications disjoint from train |
+| One-to-many | `ONETOMANY_PANEL.json` **plus** `handwritten_onetomany_v1.jsonl` | `load_records` accepts a comma-separated list; the corpus supplied no real repeated-label imbalance of >=3 rows, so the synthetic group is kept and every group in the report is marked `corpus` or `synthetic_handwritten` |
+
+`load_records` reads the group-structured `.json` panel by expanding each reference to as
+many rows as the corpus carried (`raw_rows_per_reference`). Expanding it to one row each
+would silently delete the imbalance the gate exists to measure.

@@ -38,18 +38,62 @@ RECORD_KEYS = ('parent_smiles', 'objective', 'hypothesis', 'strategy', 'product'
                'pair_uid', 'plan_id', 'engine', 'meta')
 
 
-def load_records(path: str) -> List[Record]:
-    recs = []
+def _records_from_group_panel(path: str) -> List[Record]:
+    """Expand the data owner's ``ONETOMANY_PANEL.json`` into rows.
+
+    The panel is stored by GROUP -- one prompt, its distinct references, and
+    ``raw_rows_per_reference`` -- because that is what the one-to-many question is about.
+    The trainer consumes rows, so each reference is emitted as many times as the corpus
+    actually carried it. That count is the whole point: row-uniform sampling weights a
+    reference by its row count, and expanding it to one row each would silently delete
+    the imbalance the gate is meant to measure.
+    """
     with open(path) as fh:
-        for line in fh:
-            line = line.strip()
-            if not line:
-                continue
-            d = json.loads(line)
-            kw = {k: d.get(k) for k in RECORD_KEYS if k in d}
-            if isinstance(kw.get('pocket_residues'), list):
-                kw['pocket_residues'] = [tuple(x) for x in kw['pocket_residues']]
-            recs.append(Record(**kw))
+        panel = json.load(fh)
+    out: List[Record] = []
+    for g in panel.get('groups', []):
+        per_ref = g.get('raw_rows_per_reference') or {p: 1 for p in g['distinct_products']}
+        uids = list(g.get('pair_uids') or [])
+        papers = list(g.get('paper_ids') or [])
+        for prod, n_rows in per_ref.items():
+            for j in range(int(n_rows)):
+                out.append(Record(
+                    parent_smiles=g['parent_smiles'], objective=g['objective'],
+                    hypothesis=g.get('hypothesis'), strategy=g.get('strategy'),
+                    product=prod,
+                    paper_id=(papers[0] if papers else g.get('group_id')),
+                    episode_uid=g.get('group_id'),
+                    pair_uid=(uids.pop(0) if uids else '%s_r%d' % (g['group_id'], j)),
+                    engine=(g.get('engines') or ['unknown'])[0]))
+    return out
+
+
+def load_records(path: str) -> List[Record]:
+    """Records from one or more panels; ``path`` may be a comma-separated list.
+
+    ``.jsonl`` is one record per line. ``.json`` is the group-structured one-to-many
+    panel. Several paths are concatenated so the REAL panel and the hand-written
+    synthetic-imbalance group can be run together -- the corpus supplied no group with a
+    repeated-label imbalance of 3 or more rows at this size, so that sub-gate rests on a
+    synthetic group and must say so. Provenance survives the concatenation in each
+    record's ``engine`` field (``handwritten`` for ours, ``gpt``/``claude`` for the
+    corpus), which is what the gate report splits on; it is never rendered into a prompt.
+    """
+    recs: List[Record] = []
+    for one in [x for x in str(path).split(',') if x]:
+        if one.endswith('.json'):
+            recs.extend(_records_from_group_panel(one))
+            continue
+        with open(one) as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                d = json.loads(line)
+                kw = {k: d.get(k) for k in RECORD_KEYS if k in d}
+                if isinstance(kw.get('pocket_residues'), list):
+                    kw['pocket_residues'] = [tuple(x) for x in kw['pocket_residues']]
+                recs.append(Record(**kw))
     return recs
 
 
@@ -155,7 +199,8 @@ def op_adapters(a):
     model, tok, ev = backbone.build_arm(a.model, adapters=tuple(arms), rank=a.rank,
                                         alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
                                         device_map=a.device_map,
-                                        quantization=a.quantization)
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
     recs = load_records(a.records)
     pad = tok.pad_token_id
     device = next(model.parameters()).device
@@ -250,7 +295,8 @@ def op_overfit(a):
     model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
                                         alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
                                         device_map=a.device_map,
-                                        quantization=a.quantization)
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
     _freeze_to(model, task)
     recs = [r for r in load_records(a.records)
             if all(r.get_field(f) is not None
@@ -353,7 +399,8 @@ def op_resume(a):
     model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
                                         alpha=a.alpha, dropout=0.0, dtype=a.dtype,
                                         device_map=a.device_map,
-                                        quantization=a.quantization)
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
     _freeze_to(model, task)
     sampler = GroupedSampler(recs, [task], a.pocket_mode, a.seed, TEMPLATE_VERSION)
     eos = backbone.generation_eos_ids(tok)
@@ -536,10 +583,12 @@ def op_onetomany(a):
         by_prompt: Dict[str, List[str]] = {}
         rep_rec: Dict[str, Record] = {}
         from .sampling import prompt_group_key
+        engines: Dict[str, set] = {}
         for r in recs:
             k = prompt_group_key(r, task, a.pocket_mode, TEMPLATE_VERSION)
             by_prompt.setdefault(k, []).append(r.product)
             rep_rec.setdefault(k, r)
+            engines.setdefault(k, set()).add(getattr(r, 'engine', None) or 'unknown')
         keys = sorted(by_prompt)
         qrecs = [rep_rec[k] for k in keys]
         refs = [by_prompt[k] for k in keys]
@@ -558,7 +607,21 @@ def op_onetomany(a):
             uniq = sorted(set(prods))
             top_share = (max(prods.count(u) for u in uniq) / len(prods)) if prods else None
             ref_can = {canonical_product(x) for x in by_prompt[k]}
+            rows_per_ref = {}
+            for prod in by_prompt[k]:
+                cp = canonical_product(prod) or prod
+                rows_per_ref[cp] = rows_per_ref.get(cp, 0) + 1
             per_q.append({'group': k, 'n_references': len(set(by_prompt[k])),
+                          # SYNTHETIC vs REAL, carried onto every row of the report: the
+                          # corpus supplied no real repeated-label imbalance >= 3 rows at
+                          # this panel size, so that sub-gate rests on a hand-written
+                          # group and may not sit unlabelled next to the real ones.
+                          'provenance': ('synthetic_handwritten'
+                                         if 'handwritten' in engines[k] else 'corpus'),
+                          'engines': sorted(engines[k]),
+                          'raw_rows_per_reference': rows_per_ref,
+                          'max_rows_on_one_reference': (max(rows_per_ref.values())
+                                                        if rows_per_ref else 0),
                           'n_sampled': len(chunk), 'n_parsed': len(prods),
                           'n_distinct': len(uniq),
                           'top_output_share': top_share,
@@ -568,14 +631,29 @@ def op_onetomany(a):
                           'sampled_products': prods})
         multi = [q for q in per_q if q['n_references'] > 1]
         single = [q for q in per_q if q['n_references'] == 1]
+        imbalanced = [q for q in multi if q['max_rows_on_one_reference'] >= 3]
         results[mode] = {
             'train_history': res['history'],
             'sampler_exposures': (s.realized_exposures() if s else None),
             'n_distinct_rotation_buckets': (len(s.realized_exposures()) if s else None),
             'greedy': product_recovery(greedy, refs),
             'per_query_sampled': per_q,
+            'repeated_label_imbalance': {
+                'n_groups': len(imbalanced),
+                'provenance': sorted({q['provenance'] for q in imbalanced}),
+                'note': ('the corpus supplied no group with a real repeated-label '
+                         'imbalance of >=3 rows at this panel size; a group marked '
+                         'synthetic_handwritten is ours, not the literature\'s'),
+                'groups': [{'group': q['group'], 'provenance': q['provenance'],
+                            'raw_rows_per_reference': q['raw_rows_per_reference'],
+                            'reference_recall': q['reference_recall'],
+                            'top_output_share': q['top_output_share']}
+                           for q in imbalanced]},
             'multi_reference': {
                 'n': len(multi),
+                'n_corpus': sum(1 for q in multi if q['provenance'] == 'corpus'),
+                'n_synthetic': sum(1 for q in multi
+                                   if q['provenance'] == 'synthetic_handwritten'),
                 'mean_reference_recall': (sum(q['reference_recall'] for q in multi)
                                           / len(multi)) if multi else None,
                 'mean_top_output_share': (sum(q['top_output_share'] or 0 for q in multi)
@@ -596,66 +674,345 @@ def op_onetomany(a):
 
 
 def op_infer(a):
-    """Decode. --tasks M3 runs the autonomous chain: R generates the plan, the DECODED
-    plan string is what enters M, and a malformed plan is a failed slot, not a resample."""
+    """Decode through the INFERENCE OWNER's path, not a second implementation of it.
+
+    ``--tasks M3`` runs the autonomous chain via ``inference.decode_chain``. There used
+    to be a chain here too -- one plan per record, greedy, parsed with ``parse_fields``
+    -- and two chains is how an arm silently gets the wrong budget: this one drew 1 plan
+    where the scored profile draws ``n_plans`` and allocates K slots round-robin across
+    them. So the slot map, the seed streams and the parse policy now all come from
+    ``inference``, and this op only loads the arm and writes the gate's evidence file.
+
+    The loading policy stays HERE: ``build_arm`` + ``load_trainer_state`` decide
+    precision, quantization, target modules and activation checkpointing, and
+    ``PeftAdapterBackend.from_arm`` wraps that already-loaded arm and only decodes. A
+    scored run and the training gates therefore run the same model under one name.
+    """
     from .checkpoint import load_trainer_state
-    import copy
     tasks = a.tasks or ['M1']
     recs = load_records(a.records)
     adapters = tuple(sorted({'M3-R', 'M3-M'} if tasks == ['M3'] else set(tasks)))
     model, tok, ev = backbone.build_arm(a.model, adapters=adapters, rank=a.rank,
                                         alpha=a.alpha, dropout=0.0, dtype=a.dtype,
                                         device_map=a.device_map,
-                                        quantization=a.quantization)
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
+    # Dropout off for deterministic evaluation, enforced on the live modules rather than
+    # trusted from the config: build_arm was given dropout=0.0 above, and this is the
+    # assertion that it took.
+    import torch.nn as _nn
+    for mod in model.modules():
+        if isinstance(mod, _nn.Dropout):
+            mod.p = 0.0
+
+    ckpt_ids = {}
     for spec in (a.adapter_path or []):
         name, path = spec.split('=', 1)
-        load_trainer_state(path, model, name, expect_template_id=None)
-        print('[infer] loaded adapter %s from %s' % (name, path), flush=True)
-    eos = backbone.generation_eos_ids(tok)
+        info = load_trainer_state(path, model, name, expect_template_id=None)
+        # The STEP, not a hash of bytes: a scored row then names a training step.
+        ckpt_ids[name] = 'step%d' % info['step']
+        print('[infer] loaded adapter %s from %s at step %d'
+              % (name, path, info['step']), flush=True)
+
+    from . import inference as _inf
+    backend = _inf.PeftAdapterBackend.from_arm(
+        model, tok, backbone_id='%s@%s' % (os.path.basename(a.model.rstrip('/')),
+                                           a.backbone_revision or 'UNSTATED'),
+        adapter_checkpoints=ckpt_ids,
+        device=('cuda' if str(a.device_map).startswith('cuda') else 'cpu'))
+    renderer = _inf.PromptRenderer(tok, pocket_mode=a.pocket_mode)
+    decoding = _inf.resolve_decoding(a.decoding)
+
+    def _query(i, r):
+        return _inf.Query(query_id=(r.pair_uid or 'row%d' % i), parent_smiles=r.parent_smiles,
+                          objective=r.objective, paper_id=r.paper_id,
+                          episode_uid=r.episode_uid, pair_uid=r.pair_uid,
+                          pocket_residues=r.pocket_residues,
+                          pocket_contacts=r.pocket_contacts)
 
     if tasks == ['M3']:
-        model.set_adapter('M3-R')
-        plans = generate_greedy(model, tok, recs, 'M3-R', a.pocket_mode,
-                                max_new_tokens=a.max_new_tokens, eos_ids=eos)
-        model.set_adapter('M3-M')
-        rows, failed = [], 0
-        for r, g in zip(recs, plans):
-            p = parse_fields(g['raw'])
-            if p['hypothesis'] is None or p['strategy'] is None:
-                failed += 1
-                rows.append({'pair_uid': r.pair_uid, 'plan_raw': g['raw'],
-                             'plan_parsed': p, 'failed_slot': True, 'product': None,
-                             'm_input_prompt': None})
-                continue
-            # The DECODED plan string is what enters M. Not the gold plan.
-            r2 = copy.copy(r)
-            r2.hypothesis, r2.strategy = p['hypothesis'], p['strategy']
-            gm = generate_greedy(model, tok, [r2], 'M3-M', a.pocket_mode,
-                                 max_new_tokens=a.max_new_tokens, eos_ids=eos)[0]
-            rows.append({'pair_uid': r.pair_uid, 'plan_raw': g['raw'],
-                         'plan_parsed': {k: v for k, v in p.items()},
-                         'failed_slot': False,
-                         'm_input_prompt': gm['prompt_text'],
-                         'product_raw': gm['raw'],
-                         'product': parse_fields(gm['raw'])['product']})
-        out = {'mode': 'M3_autonomous', 'n': len(recs), 'n_failed_plan_slots': failed,
+        if a.n_plans * a.n_products != a.budget_k:
+            raise SystemExit('chain shape %d x %d != budget %d; the shape IS the budget'
+                             % (a.n_plans, a.n_products, a.budget_k))
+        rows, n_failed, n_attempts = [], 0, 0
+        for i, r in enumerate(recs):
+            q = _query(i, r)
+            attempts, plans, m_inputs = _inf.decode_chain(
+                backend, q, renderer=renderer, decoding=decoding, n_plans=a.n_plans,
+                n_products=a.n_products, root_seed=a.root_seed,
+                condition_id='gate', keep_m_inputs=True)
+            n_attempts += len(attempts)
+            failed = [at for at in attempts if at.status == _inf.ST_PLAN_MALFORMED]
+            n_failed += len(failed)
+            rows.append({
+                'query_id': q.query_id, 'pair_uid': r.pair_uid, 'paper_id': r.paper_id,
+                'n_plans': a.n_plans, 'n_products_per_plan': a.n_products,
+                'n_attempts': len(attempts), 'n_failed_plan_slots': len(failed),
+                'plans': [{'plan_index': pl.plan_index, 'plan_id': pl.plan_id,
+                           'ok': pl.ok, 'rng_seed': pl.rng_seed,
+                           'hypothesis': pl.hypothesis, 'strategy': pl.strategy,
+                           'parse_reason': pl.parse_reason,
+                           'disclosed_product': pl.disclosed_product,
+                           'decoded_raw': pl.raw_text} for pl in plans],
+                # The decoded plan and the EXACT serialized M input, stored separately.
+                'm_inputs': m_inputs,
+                'attempts': [{'attempt_index': at.attempt_index, 'status': at.status,
+                              'plan_index': at.plan_index,
+                              'product_slot_in_plan': at.product_slot_in_plan,
+                              'plan_rng_seed': at.plan_rng_seed,
+                              'product_rng_seed': at.product_rng_seed,
+                              'product_raw': at.product_smiles_raw,
+                              'product_canonical': at.product_canonical,
+                              'parse_reason': at.parse_reason,
+                              'raw_text': at.raw_text} for at in attempts],
+            })
+        out = {'mode': 'M3_autonomous', 'decoder': 'inference.decode_chain',
+               'n_queries': len(recs), 'shape': [a.n_plans, a.n_products],
+               'budget_k': a.budget_k, 'allocation': 'round_robin_across_plans',
+               'backfill_failed_plans': False,
+               'decoding_profile': a.decoding,
+               'decoding_fingerprint': decoding.fingerprint(),
+               'parse_policy': _inf.POLICY_STRICT,
+               'adapter_checkpoint_ids': ckpt_ids,
+               'n_attempts_total': n_attempts, 'n_failed_plan_slots': n_failed,
                'rows': rows}
     else:
         task = tasks[0]
-        model.set_adapter(task)
-        gens = generate_greedy(model, tok, recs, task, a.pocket_mode,
-                               max_new_tokens=a.max_new_tokens, eos_ids=eos,
-                               do_sample=a.k > 1, temperature=a.temperature,
-                               top_p=a.top_p, seed=a.seed)
-        out = {'mode': task, 'n': len(recs),
-               'rows': [{'pair_uid': g['pair_uid'], 'raw': g['raw'],
-                         'parsed': parse_fields(g['raw'])} for g in gens]}
+        spec = _inf.METHODS[task]
+        rows = []
+        for i, r in enumerate(recs):
+            q = _query(i, r)
+            attempts = _inf.decode_direct(backend, q, spec, renderer=renderer,
+                                          decoding=decoding, budget=a.k,
+                                          root_seed=a.root_seed, condition_id='gate')
+            rows.append({'query_id': q.query_id, 'pair_uid': r.pair_uid,
+                         'attempts': [{'attempt_index': at.attempt_index,
+                                       'status': at.status,
+                                       'product_raw': at.product_smiles_raw,
+                                       'product_canonical': at.product_canonical,
+                                       'parse_reason': at.parse_reason,
+                                       'raw_text': at.raw_text} for at in attempts]})
+        out = {'mode': task, 'decoder': 'inference.decode_direct', 'n_queries': len(recs),
+               'budget_k': a.k, 'decoding_profile': a.decoding,
+               'decoding_fingerprint': decoding.fingerprint(),
+               'adapter_checkpoint_ids': ckpt_ids, 'rows': rows}
+    out['backbone_evidence'] = {k: ev[k] for k in ('target_modules', 'trainable',
+                                                   'activation_checkpointing')
+                                if k in ev}
     return dump(out, os.path.join(a.run_dir, 'infer_%s.json' % '_'.join(tasks)))
 
 
+# ---------------------------------------------------------------------------------
+# The single configuration path (configs/covf_dev_smoke.json, dispatched by bin/covf)
+# ---------------------------------------------------------------------------------
+
+def op_train(a):
+    """LoRA training with checkpointing, resumable in a fresh process.
+
+    ``--resume CKPT`` restores the adapter, the AdamW moments, the scheduler, the RNG
+    states, the sampler cursor AND the position in the epoch stream, then continues with
+    ``cfg.max_steps`` unchanged so the LR schedule is identical to an uninterrupted run.
+    That last part is what makes the resume gate honest; see FAILURE_LEDGER #3.
+    """
+    import torch
+    from .checkpoint import load_trainer_state, save_trainer_state
+    from .trainer import build_optimizer
+
+    task = (a.tasks or ['M1'])[0]
+    recs = load_records(a.records)
+    eligible = [r for r in recs
+                if all(r.get_field(f) is not None
+                       for f in TASK_SPECS[task][0] + TASK_SPECS[task][1])]
+    print('[train] %d records, %d eligible for %s' % (len(recs), len(eligible), task))
+    model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
+                                        alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
+                                        device_map=a.device_map,
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
+    _freeze_to(model, task)
+    sampler = GroupedSampler(eligible, [task], a.pocket_mode, a.seed, TEMPLATE_VERSION) \
+        if a.sampler == 'grouped' else None
+
+    steps = a.steps
+    if a.epochs and a.steps <= 0:
+        per_epoch = (len(sampler.groups) if sampler is not None
+                     else len(row_uniform_order(eligible, [task], a.seed)))
+        steps = max(1, (per_epoch * a.epochs) // a.accum)
+        print('[train] %d steps = %d units x %d epochs / accum %d'
+              % (steps, per_epoch, a.epochs, a.accum))
+    cfg = TrainConfig(task=task, adapter_name=task, pocket_mode=a.pocket_mode,
+                      rank=a.rank, alpha=a.alpha, dropout=a.dropout, lr=a.lr,
+                      warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
+                      max_steps=steps, max_len=a.max_len, seed=a.seed,
+                      sampler=a.sampler, save_every=a.save_every or 0)
+
+    start_step, consumed, extra = 0, [], {}
+    opt = sched = None
+    if a.resume_from:
+        opt, sched = build_optimizer(model, cfg)
+        info = load_trainer_state(a.resume_from, model, task, optimizer=opt,
+                                  scheduler=sched, sampler=sampler,
+                                  expect_template_id=TEMPLATE_VERSION)
+        start_step, consumed = info['step'], info['consumed_example_ids']
+        extra = info['meta'].get('extra') or {}
+        print('[train] resumed from %s at step %d (%d examples consumed, sampler %s)'
+              % (a.resume_from, start_step, len(consumed), info['sampler_restored']))
+
+    saved = []
+
+    def save_fn(step, m, o, sc, samp, cons, stream_state):
+        d = os.path.join(a.run_dir, 'ck_step_%06d' % step)
+        man = save_trainer_state(d, m, o, sc, step, task, cons,
+                                 samp.state_dict() if samp is not None else None,
+                                 samp.dataset_fingerprint if samp is not None else 'row_uniform',
+                                 TEMPLATE_VERSION, cfg.__dict__.copy(), extra=stream_state)
+        saved.append({'dir': d, 'step': step, 'manifest': man})
+        print('[train] checkpoint at step %d -> %s' % (step, d), flush=True)
+        m.train()
+
+    res = train(model, tok, eligible, cfg, a.run_dir, sampler=sampler,
+                start_step=start_step, consumed=consumed, save_fn=save_fn,
+                start_epoch=int(extra.get('epoch', 0)),
+                start_stream_pos=int(extra.get('stream_pos', 0)),
+                optimizer=opt, scheduler=sched)
+    if not saved or saved[-1]['step'] != cfg.max_steps:
+        save_fn(cfg.max_steps, model, res['optimizer'], res['scheduler'], sampler,
+                res['consumed_example_ids'],
+                {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
+    ev.update({'task': task, 'config': res['config'], 'history': res['history'],
+               'checkpoints': saved, 'wall_seconds': res['wall_seconds'],
+               'tokens_seen': res['tokens_seen'], 'memory': _mem(),
+               'n_records': len(recs), 'n_eligible': len(eligible),
+               'resumed_from': a.resume_from})
+    return dump(ev, os.path.join(a.run_dir, 'train_%s.json' % task))
+
+
+CONFIG_VERSION = 'covf/1'
+
+#: population -> (training records, overfit records) under data.panel_dir.
+POPULATION_FILES = {
+    'matched_core': ('matched_core_train_v1.jsonl', 'overfit_v1.jsonl'),
+    'handwritten': ('handwritten_overfit_v1.jsonl', 'handwritten_overfit_v1.jsonl'),
+}
+
+
+class ConfigError(ValueError):
+    """The config said something that cannot be honoured, rather than something missing."""
+
+
+def load_config(path: str, op: str) -> dict:
+    """Read the run config and resolve it into this module's flags.
+
+    Three nulls in the schema are INSTRUCTIONS, not omissions, and each is enforced here
+    rather than silently defaulted:
+
+    * ``lora.target_modules: null`` -- inspect ``named_modules()`` at load and fail
+      loudly rather than guess. ``backbone.discover_linear_targets`` does exactly that,
+      and the discovered list is written into every run's evidence file. A non-null value
+      is passed through unchanged, and ``build_arm`` refuses a name the checkpoint does
+      not actually have.
+    * ``train.max_seq_len: null`` -- measure first. Resolved to None, which makes
+      ``encode_example_offsets`` accept any length; the ``lengths`` op is what measures
+      it, and once a number is set an over-length example is EXCLUDED and logged, never
+      truncated.
+    * ``backbone.allow_alpaca_fallback: false`` -- there is no code path that can flip it
+      true. This function refuses a config that sets it true, and
+      ``test_tokenizer_real.py`` greps the package for an Alpaca template.
+    """
+    with open(path) as fh:
+        cfg = json.load(fh)
+    if cfg.get('config_version') != CONFIG_VERSION:
+        raise ConfigError('config_version is %r, expected %r'
+                          % (cfg.get('config_version'), CONFIG_VERSION))
+    bb, lora = cfg.get('backbone', {}), cfg.get('lora', {})
+    tr, data = cfg.get('train', {}), cfg.get('data', {})
+    hw = cfg.get('hardware', {})
+
+    if bb.get('allow_alpaca_fallback'):
+        raise ConfigError(
+            'backbone.allow_alpaca_fallback is true. There is no Alpaca path in this '
+            'package and there must not be one: the pinned ChemDFM chat template is the '
+            'only serialization, and a fallback would make two runs incomparable while '
+            'both claimed the same template_version.')
+    if bb.get('template_version') not in (None, TEMPLATE_VERSION):
+        raise ConfigError('backbone.template_version is %r but this package renders %r'
+                          % (bb.get('template_version'), TEMPLATE_VERSION))
+    for feat, blk in (cfg.get('optional_features') or {}).items():
+        if isinstance(blk, dict) and blk.get('enabled'):
+            print('[config] WARNING: optional feature %r is ENABLED. This run is a '
+                  'separate ablation, not part of the matched comparison.' % feat)
+
+    pop = data.get('population', 'matched_core')
+    if pop not in POPULATION_FILES:
+        raise ConfigError('data.population %r unknown; known: %r'
+                          % (pop, sorted(POPULATION_FILES)))
+    train_file, overfit_file = POPULATION_FILES[pop]
+    panel_dir = data.get('panel_dir', 'data/covf_v93_panels')
+    records = data.get('records') or os.path.join(
+        panel_dir, overfit_file if op == 'overfit' else train_file)
+
+    scratch = hw.get('scratch') or 'data/covf_v93_runs'
+    run_dir = cfg.get('run_dir') or os.path.join(scratch, cfg.get('run_id', 'run'), op)
+
+    resolved = {
+        'model': bb.get('path', backbone.DEFAULT_MODEL_PATH),
+        'dtype': bb.get('dtype', 'bfloat16'),
+        'quantization': 'nf4' if bb.get('load_in_4bit') else None,
+        'rank': int(lora.get('r', 32)),
+        'alpha': int(lora.get('alpha', 64)),
+        'dropout': float(lora.get('dropout', 0.05)),
+        'target_modules': lora.get('target_modules'),
+        'records': records,
+        'run_dir': run_dir,
+        'pocket_mode': data.get('pocket_mode', 'none'),
+        'tasks': list(tr.get('tasks') or COMPLETE_TASKS),
+        'lr': float(tr.get('lr', 1e-4)),
+        'warmup_frac': float(tr.get('warmup_frac', 0.03)),
+        'clip': float(tr.get('max_grad_norm', 1.0)),
+        'microbatch': int(tr.get('microbatch', 1)),
+        'accum': int(tr.get('grad_accum', 16)),
+        'epochs': int(tr.get('epochs', 1)),
+        'max_len': tr.get('max_seq_len'),
+        'sampler': tr.get('sampler', 'grouped'),
+        'seed': int(data.get('split_seed', 20261222)),
+        'eval_at_fractions': list(tr.get('eval_at_fractions') or []),
+        'save_every_fraction': tr.get('save_every_fraction'),
+        'budget_k': int((cfg.get('infer') or {}).get('budget_k', 50)),
+        'n_plans': int((cfg.get('infer') or {}).get('plans', 5)),
+        'n_products': int((cfg.get('infer') or {}).get('products_per_plan', 10)),
+        'root_seed': int((cfg.get('infer') or {}).get('seed_root', 20261222)),
+        'adapters': cfg.get('adapters') or {},
+        '_raw': cfg,
+        '_config_path': os.path.abspath(path),
+    }
+    if resolved['microbatch'] != 1:
+        raise ConfigError('train.microbatch is %d; this trainer is microbatch 1 with '
+                          'gradient accumulation and does not pack examples'
+                          % resolved['microbatch'])
+    return resolved
+
+
+def echo_config(a, resolved: Optional[dict] = None) -> dict:
+    """Print what ACTUALLY ran, not what the default was. Returns the echoed dict so the
+    same values land in the run's evidence file."""
+    keys = ('op', 'model', 'records', 'run_dir', 'tasks', 'pocket_mode', 'rank', 'alpha',
+            'dropout', 'lr', 'accum', 'steps', 'max_len', 'seed', 'dtype', 'device_map',
+            'quantization', 'sampler', 'threshold', 'resume_from')
+    out = {k: getattr(a, k, None) for k in keys}
+    out['config_path'] = getattr(a, 'config', None)
+    out['template_version'] = TEMPLATE_VERSION
+    if resolved is not None:
+        out['config_resolved'] = {k: v for k, v in resolved.items() if not k.startswith('_')}
+    print('[config] resolved run configuration:')
+    for k in sorted(out):
+        if k != 'config_resolved':
+            print('    %-16s %s' % (k, out[k]))
+    return out
+
+
 OPS = {'lengths': op_lengths, 'probe': op_probe, 'adapters': op_adapters,
-       'overfit': op_overfit, 'resume': op_resume, 'resume-compare': op_resume_compare,
-       'onetomany': op_onetomany, 'infer': op_infer}
+       'overfit': op_overfit, 'train': op_train, 'resume': op_resume,
+       'resume-compare': op_resume_compare, 'onetomany': op_onetomany, 'infer': op_infer}
 
 
 def main(argv=None):
@@ -663,7 +1020,7 @@ def main(argv=None):
     p.add_argument('op', choices=sorted(OPS))
     p.add_argument('--model', default=backbone.DEFAULT_MODEL_PATH)
     p.add_argument('--records', default=None)
-    p.add_argument('--run-dir', required=True)
+    p.add_argument('--run-dir', default=None)
     p.add_argument('--tasks', nargs='*', default=None)
     p.add_argument('--adapter', default='M1')
     p.add_argument('--adapter-path', nargs='*', default=None,
@@ -688,15 +1045,56 @@ def main(argv=None):
     p.add_argument('--device-map', default='cuda:0')
     p.add_argument('--quantization', default=None)
     p.add_argument('--resume-from', default=None)
+    p.add_argument('--resume', dest='resume_from',
+                   help='alias of --resume-from, the spelling bin/covf uses')
+    p.add_argument('--config', default=None,
+                   help='the single configuration path (configs/covf_dev_smoke.json). '
+                        'Any flag given explicitly overrides the config value.')
+    p.add_argument('--target-modules', nargs='*', default=None,
+                   help='omit to DISCOVER them from named_modules() at load')
+    p.add_argument('--warmup-frac', type=float, default=0.03)
+    p.add_argument('--clip', type=float, default=1.0)
+    p.add_argument('--epochs', type=int, default=0,
+                   help='with --steps 0, derive the step count from the panel size')
+    p.add_argument('--save-every', type=int, default=0)
+    p.add_argument('--sampler', default='grouped', choices=('grouped', 'row_uniform'))
+    p.add_argument('--decoding', default='chemdfm_base',
+                   help='decoding profile name resolved by inference.resolve_decoding')
+    p.add_argument('--budget-k', type=int, default=50)
+    p.add_argument('--n-plans', type=int, default=5)
+    p.add_argument('--n-products', type=int, default=10)
+    p.add_argument('--root-seed', type=int, default=20261222)
+    p.add_argument('--backbone-revision', default=None)
     p.add_argument('--tolerance', type=float, default=1e-3,
                    help='resume-compare: allowed absolute logit/loss deviation')
     p.add_argument('--save-adapter', action='store_true')
     p.add_argument('--hand-written', action='store_true',
                    help='mark the evidence file: these records are hand-written, not '
                         'from the data owner panel')
+    given = set()
+    for tokarg in (argv if argv is not None else sys.argv[1:]):
+        if tokarg.startswith('--'):
+            given.add(tokarg[2:].split('=', 1)[0].replace('-', '_'))
     a = p.parse_args(argv)
+
+    resolved = None
+    if a.config:
+        resolved = load_config(a.config, a.op)
+        # An explicitly given flag always wins over the config, so a one-off override
+        # never requires editing the shared config file.
+        for key, val in resolved.items():
+            if key.startswith('_') or key not in vars(a):
+                continue
+            if key in given or (key == 'resume_from' and 'resume' in given):
+                continue
+            setattr(a, key, val)
+        if 'steps' not in given and a.epochs:
+            a.steps = 0                      # derived from the panel size in op_train
+
+    if not a.run_dir:
+        p.error('--run-dir is required (or set hardware.scratch and run_id in --config)')
     if a.op != 'resume-compare' and not a.records:
-        p.error('--records is required for op %r' % a.op)
+        p.error('--records is required for op %r (or set data.panel_dir in --config)' % a.op)
     # Seed BEFORE anything builds a model: LoRA A is kaiming-initialized at attach time,
     # so seeding later leaves the adapter's starting point process-dependent and two
     # "identical" runs diverge from step 1 even with dropout off. (Found by the CPU
@@ -711,6 +1109,7 @@ def main(argv=None):
     import random as _random
     _random.seed(a.seed)
     os.makedirs(a.run_dir, exist_ok=True)
+    dump(echo_config(a, resolved), os.path.join(a.run_dir, 'resolved_config.json'))
     with open(os.path.join(a.run_dir, 'command.txt'), 'a') as fh:
         fh.write('%s  %s\n' % (time.strftime('%Y-%m-%dT%H:%M:%S'),
                                ' '.join(sys.argv if argv is None else [a.op] + list(argv))))
