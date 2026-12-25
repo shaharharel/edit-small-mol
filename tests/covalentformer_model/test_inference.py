@@ -137,6 +137,21 @@ def test_product_seeds_are_keyed_to_plan_and_product_not_to_the_global_slot():
     assert s != derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", "plan3", "prod2")
 
 
+def test_matched_root_seeds_give_the_same_draws_across_conditions():
+    """The condition is NOT in the seed derivation, so matched arms differ only by their prompt.
+
+    Mixing the condition into the hash reseeds every arm, and an observed control-minus-
+    intervention difference is then the sum of the intervention and a fresh set of draws -- the
+    intervention is not identified. The same choice ``baselines.lm.backends.attempt_seed`` makes,
+    for the same reason.
+    """
+    control = [derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", f"attempt{i}") for i in range(5)]
+    assert control == [derive_seed(SEED_STREAM_PRODUCT, 7, "Q1", f"attempt{i}") for i in range(5)]
+    # Queries and attempts stay independent; only the condition is excluded.
+    assert len(set(control)) == 5
+    assert control != [derive_seed(SEED_STREAM_PRODUCT, 7, "Q2", f"attempt{i}") for i in range(5)]
+
+
 def test_round_robin_puts_every_plan_in_an_early_prefix():
     slots = roundrobin_slots(5, 10)
     assert len(slots) == 50
