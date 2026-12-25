@@ -2078,3 +2078,47 @@ import ...` raises `ModuleNotFoundError: No module named 'packaging.archive_cont
 naming our module, caused by a library we did not write.** The message points at the file that
 exists rather than at the collision. Loaded by path instead; the four-line loader is in the test.
 **50 packaging tests pass.**
+
+## 2026-12-25 — I verified the tree I was standing in and committed a different one
+
+**The migration commit was incomplete for four hours and I reported it as complete and gated.**
+69 files' content rewrites were in the working tree and never in HEAD. Measured at HEAD, after the
+commit called done:
+
+```
+covalentformer_model            20 files
+covalentformer_eval             54 files
+from/import covalentformer      45 runtime import statements
+working tree, same test          1 file each (the shims)
+```
+
+The committed tree therefore ran **only through the compatibility shims** — which is what they are
+for, and is exactly not the single canonical namespace the order requires. **A clone of HEAD was a
+half-migrated tree**, the hazard the training owner and I had each written a warning about hours
+earlier, and which the absence of a `.git` in B's snapshot was praised for preventing.
+
+**Everything I verified was the uncommitted state.** The four gates ran against the working tree.
+The 1,517 passing tests were the working tree. The clean-extraction archive was built from the
+working tree. None of that was wrong; none of it was about the commit.
+
+**Found by accident**, while checking whether an interrupted teammate session had left a
+half-applied edit in the shared tree. It had not. **The half-applied change was mine.**
+
+**And my first check said HEAD was clean.** `git grep -E` has no `\b` — POSIX ERE has no
+word-boundary escape — so `\bcovalentformer_(model|eval)\b` matched nothing and reported 0 files at
+HEAD. **Same artifact as the `\s` failure two hours earlier, in the same tool, after recording that
+one in this ledger.** The honest counts use fixed strings.
+
+### Verify the commit, not the checkout
+
+Checked from a fresh `git worktree` of HEAD rather than from the tree I was standing in:
+
+```
+main working tree   1517 passed, 1 skipped
+fresh HEAD checkout 1386 passed, 87 skipped, 3 failed
+```
+
+The 3 are files under `data/` that are untracked, and the declaration-keyed construction **correctly
+declines to excuse them**: a bare checkout carries no `PROVENANCE.json`, so state 3b fires and they
+FAIL rather than skip. A skip has to be earned by an archive that declares the exclusion. **That is
+the construction behaving as specified, measured in the one place that could show it.**
