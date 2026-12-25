@@ -24,7 +24,7 @@ the gate must be rerun on the data owner's panel.
 | Resume gate, real weights | **RAN, NOT COLLECTED** | `r08_resume/` on B | passed on CPU bit-identically (below) |
 | Resume gate, CPU | **PASS** | `tests/covalentformer_model/test_checkpoint_resume.py` (5 tests) | fresh-process resume matches the uninterrupted control **step for step**: identical sample IDs, loss within 1e-6, grad norm within 1e-6, LR within 1e-12, greedy output identical after reload; refuses a changed template or dataset fingerprint; a partial adapter restore is refused |
 | One-to-many stress | **RAN, NOT COLLECTED** | `r09_onetomany/` on B | CPU mechanics verified; grouped vs row-uniform, `realized_exposures()` recorded, sampled (not only greedy) decoding |
-| M3 autonomous chain | **RAN, NOT COLLECTED** | `r10_m3_chain/` on B | handoff properties asserted on CPU: perturbing the decoded plan moves M3-M's input tokens; changing hidden gold product/outcome/provenance leaves them byte-identical; a malformed plan is a failed slot with no fallback |
+| M3 autonomous chain | **RAN, NOT COLLECTED** (command path verified on CPU) | `r10_m3_chain/` on B | handoff properties asserted on CPU: perturbing the decoded plan moves M3-M's input tokens; changing hidden gold product/outcome/provenance leaves them byte-identical; a malformed plan is a failed slot with no fallback. The exact `infer --tasks M3 --adapter-path M3-R=… M3-M=…` command was then run end-to-end on CPU against two saved tiny adapters: both loaded by name, R decoded, all 16 malformed plans accounted as failed slots with no resample and no fallback, `m_input_prompt` recorded per row. So the B command path is sound; only its numbers are uncollected. |
 
 ## Collecting the uncollected runs
 
