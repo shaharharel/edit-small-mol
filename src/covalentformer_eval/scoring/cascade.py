@@ -259,14 +259,22 @@ def _is_formulation_fragment(frag: Chem.Mol) -> bool:
     L- and D-tartaric acid are both tartaric acid for this purpose, so the key is built without
     stereochemistry and a counterion matches however the record happens to write it.
     """
-    try:
-        if (Chem.MolToSmiles(frag, isomericSmiles=False) in _FORMULATION_KEYS
-                or Chem.MolToSmiles(frag) in _FORMULATION_KEYS):
-            return True
-    except Exception:                                          # noqa: BLE001
-        return False
-    key = _normalised_key(frag)
-    return bool(key) and key in _NORMALISED_KEYS
+    # A FAILURE IN THE FIRST ATTEMPT MUST NOT PREEMPT THE SECOND. The except here used to
+    # `return False`, so an exception in the flat canonicalisation skipped the normalised lookup
+    # ENTIRELY -- the path that exists precisely to catch what the flat one misses -- and returned
+    # a confident "not formulation". The baselines owner read it off the diff; I could not
+    # demonstrate it firing on any probe, and fixed the structure anyway, because "I could not
+    # reach it" is not "it cannot happen", and the whole lesson of this vocabulary is that a
+    # lookup which falls back on a miss cannot tell you it missed.
+    for attempt in (lambda: Chem.MolToSmiles(frag, isomericSmiles=False) in _FORMULATION_KEYS,
+                    lambda: Chem.MolToSmiles(frag) in _FORMULATION_KEYS,
+                    lambda: (_normalised_key(frag) or None) in _NORMALISED_KEYS):
+        try:
+            if attempt():
+                return True
+        except Exception:                                      # noqa: BLE001
+            continue
+    return False
 
 
 def _canon_or_none(smi: str) -> Optional[str]:

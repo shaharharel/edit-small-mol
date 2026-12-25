@@ -1688,3 +1688,57 @@ def test_the_input_panel_wins_over_the_join():
     blk = _queries_block([q], _ns(identity_manifest=p))
     assert blk["q1"]["paper_id"] == "doc_FROM_INPUT"
     assert blk["q1"]["paper_id_source"] == "input_panel"
+
+
+def test_a_failed_canonicalisation_does_not_preempt_the_normalised_lookup():
+    """The trap I warned the baselines owner about, in the function I warned them from.
+
+    The except around the flat canonicalisation used to `return False`, skipping the normalised
+    lookup entirely -- the path that exists precisely to catch what the flat one misses -- and
+    returning a confident "not formulation". I could not demonstrate it firing on any probe and
+    fixed the structure anyway: "I could not reach it" is not "it cannot happen", and a lookup
+    that falls back on a miss cannot report that it missed.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring import cascade
+
+    calls = []
+    real = cascade.Chem.MolToSmiles
+
+    def exploding(mol, *a, **kw):
+        calls.append(1)
+        if len(calls) <= 2:                      # both flat attempts blow up
+            raise RuntimeError("planted canonicalisation failure")
+        return real(mol, *a, **kw)
+
+    frag = Chem.MolFromSmiles("Cc1ccc(S(=O)(=O)[O-])cc1")   # a tosylate anion: in the vocabulary
+    cascade.Chem.MolToSmiles = exploding
+    try:
+        verdict = cascade._is_formulation_fragment(frag)
+    finally:
+        cascade.Chem.MolToSmiles = real
+    assert verdict is True, (
+        "with both flat attempts raising, the normalised lookup must still run and recognise the "
+        "species; returning False there is a confident wrong answer")
+    assert len(calls) >= 3, f"the normalised path was never attempted: {len(calls)} calls"
+
+
+def test_a_lone_counterion_parent_is_never_classified_away():
+    """The baselines owner's measured asymmetry: acetate IS in the vocabulary, correctly.
+
+    So a caller applying the lookup without first asking whether the fragment is the WHOLE record
+    would delete a legitimate lone-acetate parent and leave nothing. The single-fragment early
+    return in _principal_fragment is the only thing between that and a silently empty record, so
+    it is pinned here rather than trusted.
+    """
+    from rdkit import Chem
+    from covalentformer_eval.scoring.cascade import (_is_formulation_fragment,
+                                                     _principal_fragment)
+    acetate = Chem.MolFromSmiles("CC(=O)O")
+    assert _is_formulation_fragment(acetate) is True, "acetate is a counterion, correctly"
+
+    frag, basis = _principal_fragment(acetate)
+    assert basis == "sole_fragment", basis
+    assert Chem.MolToSmiles(frag) == "CC(=O)O", (
+        "a record that IS acetate must come back as itself; the vocabulary applies to choosing "
+        "among fragments, never to deleting the only one")
