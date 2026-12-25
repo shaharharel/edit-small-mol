@@ -181,7 +181,7 @@ SECTIONS = {
                 "selected minimum-loss adapter including its PEFT subdirectory. Proof: stop 6 at "
                 "3, last=3, best=1, load in a FRESH process through the real inference path with "
                 "digest and deterministic prediction, and resume with patience partly consumed.",
-        "path": "data/covf_v93_runs/CHECKPOINT_CORRECTNESS.json",
+        "path": "data/covf_v93_runs/CHECKPOINT_CORRECTNESS_PROOF.json",
     },
     "tiny_end_to_end": {
         "bullet": "review-3 blocker 3",
@@ -195,7 +195,20 @@ SECTIONS = {
                 "Prove the dispatcher cannot duplicate work, decode an incomplete arm, or count a "
                 "failed launch as success. Retired scripts are fixed only if production can still "
                 "reach them -- otherwise disabled so nobody runs them.",
-        "path": "data/covf_v93_runs/TINY_END_TO_END.json",
+        "path": "data/covf_v93_runs/TINY_E2E_PRODUCTION_PROOF.json",
+    },
+    "dispatcher_proofs": {
+        "bullet": "review-3 blocker 3, second half",
+        "owner": "train-owner",
+        "asks": "Proof that the two-host dispatcher cannot duplicate work, decode an incomplete "
+                "arm, or count a failed launch as success. Includes the reviewer's `set -e` "
+                "defect: `wait $pid1; rc1=$?` exits on the first worker's failure, bypassing "
+                "sibling reconciliation and worker release; capture with `rc1=0; wait \"$pid1\" "
+                "|| rc1=$?`. Claims must reconcile after failure, interrupted dispatch and "
+                "second-worker acquisition failure, and must never be released while the remote "
+                "job still runs. NOT required for Gate A: a verified direct per-host launch is "
+                "authorized for the first M1/M2 runs.",
+        "path": "data/covf_v93_runs/DISPATCHER_PROOFS.json",
     },
     "status_table": {
         "bullet": 4,
