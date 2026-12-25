@@ -259,3 +259,43 @@ def test_left_padding_shifts_spans_so_they_still_index_the_tensor(real_tok):
             assert n0 == n1 and a1 == a0 + pad and b1 == b0 + pad
         name, t0, t1 = [s for s in b['field_spans'][i] if s[0] == 'product'][0]
         assert recs[i].product in real_tok.decode(b['input_ids'][i, t0:t1])
+
+
+def test_the_tokenizer_and_template_hash_is_a_recorded_pin(real_tok):
+    """The tokenizer/template identity, pinned to measured values rather than relied upon.
+
+    Every gate in this repo has assumed the pinned tokenizer copy is faithful to the real
+    14B checkpoint's, and until today none tested it. It got checked only because a
+    cross-machine prompt-hash comparison happened to cover it -- luck, not a method.
+
+    These values were measured identically HERE (transformers 4.46.3, the pinned copy) and
+    on A100-B (5.9.0, the real checkpoint's own tokenizer), via a 32-prompt aggregate of
+    60ec2074...fa4a1124. A tokenizer or template substitution moves chat_template_sha256 or
+    rendered_probe_sha256 even when the version string does not, which is the point of
+    hashing the render and not just naming the template.
+    """
+    from covalentformer_model import backbone
+
+    ev = backbone.tokenizer_evidence(real_tok)
+    assert ev['template_id'] == 'chemdfm-official-v1', ev['template_id']
+    assert ev['chat_template_sha256'] == (
+        '44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5'), (
+            'chat template changed: %s' % ev['chat_template_sha256'])
+    assert ev['rendered_probe_sha256'] == (
+        '7305118314e0c1cf7251f9b79cc6b9222e9d2d4a5ff501a082e74634385061fa'), (
+            'the RENDER changed, which is what reaches the model: %s'
+            % ev['rendered_probe_sha256'])
+    assert ev['tokenizer_class'] == 'Qwen2TokenizerFast'
+    assert ev['is_fast'] is True, (
+        'a slow tokenizer has no offsets, so spans would fall back to prefix counting, '
+        'which this repo measured wrong on 46 of 76 adversarial values')
+
+    # The EOS disagreement must stay visible: tokenizer says <|im_end|>, the shipped config
+    # says <|endoftext|>, and generation passes the trained one explicitly.
+    assert ev['im_end_id'] == backbone.IM_END_ID == 151645
+    assert ev['endoftext_id'] == backbone.ENDOFTEXT_ID == 151643
+    assert ev['im_end_id'] != ev['endoftext_id']
+
+    # No Alpaca path, asserted on the live template rather than on the absence of code.
+    assert 'Alpaca' not in (real_tok.chat_template or '')
+    assert '### Instruction' not in (real_tok.chat_template or '')

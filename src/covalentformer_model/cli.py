@@ -1364,13 +1364,29 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
     # today, which is what a reimplemented hash is for.
     try:
         from .data import panels as _panels
+        _v = _panels.verify_source_stamp(src, proj)
+        # Take THEIR verdict, not a comparison of my own over their numbers. Re-deriving
+        # the comparison is the same mistake one level up from re-deriving the hash: the
+        # key name I guessed first ('expected') does not exist, and only the three-state
+        # design stopped that from reading as a mismatch instead of as uncheckable.
+        got = _v['expected_source_sha256']
+        stamp_fresh = _v['fresh']
+        convention = _v['convention']
+        _producer_verdict = _v
+    except AttributeError:
+        # Older panels without the consumer entry point: fall back to the producer's
+        # builder, which uses the same single implementation. Still never our own hash.
         got = _panels.dev_query_inputs(src)['source_sha256']
-        convention = 'producer: panels.dev_query_inputs'
+        stamp_fresh = (got == proj.get('source_sha256'))
+        convention = 'producer: panels.dev_query_inputs (verify_source_stamp absent)'
+        _producer_verdict = None
     except Exception as exc:                       # noqa: BLE001 - reported, never silent
         got = None
+        stamp_fresh = None
         convention = 'UNAVAILABLE: %s' % exc
+        _producer_verdict = None
     # A bare failure here must not read as a mismatch: unknown is not unequal.
-    stamp_ok = None if got is None else (got == proj.get('source_sha256'))
+    stamp_ok = stamp_fresh
     usable = not mismatch and not missing
     return {
         'projection': projection_path, 'source': source_path,
@@ -1380,6 +1396,7 @@ def verify_projection(projection_path: str, source_path: str) -> dict:
         'source_sha256_stamped': proj.get('source_sha256'),
         'source_sha256_rederived': got,
         'stamp_convention': convention,
+        'producer_verdict': _producer_verdict,
         'renderable_inputs_identical': usable,
         'renderable_mismatches': mismatch, 'query_ids_absent_from_source': missing,
         'USABLE': usable,

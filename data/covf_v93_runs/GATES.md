@@ -1129,3 +1129,60 @@ It holds today and is now **asserted rather than assumed**: the launcher renders
 prompts and fails if any contains a `doc_[0-9]+` token. Measured: 16 load, **zero leaks**.
 Checked by rendering and searching the output, not by reading the renderer and concluding
 it would not — the same reason the tokenizer check was worth running on the box.
+
+### Calling their verdict, not comparing their numbers
+
+The data owner shipped `panels.verify_source_stamp(dev, artifact)` and `source_stamp(dev)`
+as the single implementation, with the convention carried **in the result** so a mismatch
+is diagnosable without reading their source. Switched to it.
+
+**One more instance on the way, and the three-state design caught it.** My first call took
+`_v['expected']` — a key that does not exist; theirs is `expected_source_sha256`. That made
+`got` come back `None`, and the verdict read **`USABLE_STAMP_UNCHECKABLE`** rather than a
+false `USABLE_PROVENANCE_STALE`. **A wrong key name in my own code produced "I could not
+check" instead of "their artifact is stale"** — which is exactly what the fourth state was
+added for, one message earlier, for a different reason.
+
+The fix went further than the key: the consumer now takes **their `fresh` verdict** rather
+than re-deriving the comparison over their numbers. Re-deriving the *comparison* is the
+same mistake one level up from re-deriving the *hash*. Current verdict: **`OK`**, stamp
+fresh, 16/16.
+
+The test was changed with it. It had asserted `'producer' in stamp_convention` — a
+substring of a message I do not own and they may reword. It now asserts **their verdict
+object came back** (`producer_verdict['fresh'] is True`), which is the thing that proves
+their function was called rather than a string that happens to describe it.
+
+### Two files, one loadable, and the manifest says so
+
+| file | role |
+|---|---|
+| `dev_query_inputs_v1.jsonl` | **the input** — flat rows, what `load_queries` reads |
+| `DEV_QUERY_INPUTS.json` | **the manifest** — provenance, field contract, stamp. Deliberately NOT loadable |
+
+The manifest keeps `{join_keys, inputs}` nested precisely so join keys stay structurally
+out of the renderer's reach, which is why it cannot be fed to `load_queries`. A launcher
+resolving the JSON fails in a way that looks like a loader bug rather than a path mistake —
+so it now carries `THIS_FILE_IS_NOT_AN_INPUT`, with a test that actually feeds it to the
+loader and asserts refusal. **The claim is verified, not written.** My launcher resolves
+the JSONL for queries and the JSON for provenance, which is the intended split.
+
+### The tokenizer pin, promoted from luck to a test
+
+The order requires the tokenizer/template hash as a recorded pin. The fields already
+existed in `tokenizer_evidence`; what was missing was a test that fails when they move.
+Pinned to values measured identically on this machine (4.46.3, pinned copy) and on A100-B
+(5.9.0, the real checkpoint's own):
+
+```
+template_id            chemdfm-official-v1
+chat_template_sha256   44d5f08f3f72b837eaad09f13a54c1f9f4eb58d75240334548b7fd52a5437fa5
+rendered_probe_sha256  7305118314e0c1cf7251f9b79cc6b9222e9d2d4a5ff501a082e74634385061fa
+tokenizer_class        Qwen2TokenizerFast   is_fast True
+```
+
+`rendered_probe_sha256` is the load-bearing one: **a tokenizer or template substitution
+moves the render even when the version string does not**, which is why hashing the render
+beats naming the template. `is_fast` is asserted too — a slow tokenizer has no offsets, so
+spans would fall back to the prefix counting this repo measured wrong on 46 of 76
+adversarial values.
