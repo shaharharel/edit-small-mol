@@ -548,8 +548,16 @@ for an axis that was actually rated.
 
 | Case | verdict | prod rate | threshold | abort |
 |---|---|---|---|---|
-| nothing examinable | `NOT_EXAMINABLE` | `None` | `None` | `False` |
+| chain, plans drawn, no product examinable | `NOT_EXAMINABLE` | `None` | `0.01` | `False` |
+| nothing rated on either axis | `NOT_EXAMINABLE` | `None` | `None` | `False` |
 | genuine clean run | `OK` | `0.0` | `0.01` | `False` |
+
+**Correction to my own first draft of this table**, made within the minute and left visible
+rather than rewritten: I wrote `threshold: None` for the first row. It is `0.01`, because
+in that case five plans *were* drawn and the plan axis *was* rated — the threshold really
+did apply to something. The threshold goes `None` only when neither axis was rated. I
+asserted a value I had not re-read, in a table about numbers that mislead, which is the
+fourth instance today and the only one I committed before catching.
 
 **`abort` stays `False` in both.** Nothing to examine is *unknown*, not a failure, and
 conflating those makes a gate nothing can pass — the same mistake as this morning's
