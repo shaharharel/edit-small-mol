@@ -39,6 +39,12 @@ import sys
 from collections import defaultdict
 
 HELD_OUT_PROGRAMS = ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554')
+# Modules a package must be able to import, BY ARCHIVE. An archive is not required to
+# contain the others' code: deliverable C ships the baselines and the evaluator and has
+# no model package, so demanding covalentformer_model of it reports a defect that is a
+# property of this list rather than of the package. Only the entries whose top-level
+# package is actually present are required; whatever else the archive ships is imported
+# too, so a package is never checked against an empty expectation.
 REQUIRED_MODULES = ('covalentformer_model.tasks', 'covalentformer_model.masking',
                     'covalentformer_model.sampling')
 # Two schemas exist on purpose. The frozen evaluator contract REFUSES raw output and
@@ -167,7 +173,15 @@ def check_imports(rep, code_root):
     # resolves outside the staged tree the package is not self-contained.
     sys.path.insert(0, src)
     resolved, outside, failed = {}, [], {}
-    for mod in REQUIRED_MODULES:
+    present = set()
+    for name in sorted(os.listdir(src)):
+        if os.path.isfile(os.path.join(src, name, '__init__.py')):
+            present.add(name)
+    wanted = [m for m in REQUIRED_MODULES if m.split('.')[0] in present]
+    wanted += sorted(present - {m.split('.')[0] for m in wanted})
+    if not wanted:
+        return rep.skip('imports', 'no importable package under %s' % src)
+    for mod in wanted:
         try:
             m = __import__(mod, fromlist=['_'])
             f = os.path.realpath(getattr(m, '__file__', '') or '')
@@ -181,8 +195,8 @@ def check_imports(rep, code_root):
     if failed or outside:
         return rep.fail('imports', '%d failed, %d resolved outside the staged tree'
                         % (len(failed), len(outside)), failed=failed, outside=outside)
-    rep.ok('imports', '%d modules import from the staged tree' % len(resolved),
-           resolved=resolved)
+    rep.ok('imports', '%d module(s) import from the staged tree: %s'
+           % (len(resolved), ', '.join(sorted(resolved))), resolved=resolved)
 
 
 def _iter_jsonl(path):
@@ -386,7 +400,75 @@ def _shipped_hit_counts(obj):
     return found
 
 
-def check_replay(rep, ev_root, streams):
+def _staged_mol_key(code_root):
+    """The package's OWN canonicaliser, or None.
+
+    Re-implementing it here would make this verifier disagree with the evaluator for
+    reasons that are ours, and a false mismatch teaches a reviewer to ignore the check.
+    If the package does not ship one, the comparison is skipped rather than run on raw
+    SMILES against canonical keys -- which would recompute a lower Hit@k every time.
+    """
+    src = os.path.join(code_root, 'src') if code_root else None
+    if not src or not os.path.isdir(src):
+        return None, 'no src/ in the code root, so no shipped canonicaliser'
+    if src not in sys.path:
+        sys.path.insert(0, src)
+    try:
+        from covalentformer_eval.molkey import mol_key           # noqa: PLC0415
+    except Exception as exc:                                     # noqa: BLE001
+        return None, 'the package ships no importable mol_key (%s)' % exc
+
+    def key(x):
+        try:
+            k = mol_key(str(x))
+        except Exception:                                        # noqa: BLE001
+            return None
+        return getattr(k, 'key', None) or None
+    return key, None
+
+
+def _manifest_references(stream_path):
+    """query_id -> set of reference product keys, read from the sibling manifest.
+
+    The frozen evaluator contract forbids evidence on a scored row, so a compliant
+    stream carries NO reference and nothing can be recomputed from it alone. The
+    references are in the run's manifest instead. Grouping honours the manifest's own
+    reference_paper_key / reference_episode_key / merge_reference_papers rather than
+    assuming episode identity, because assuming it would silently widen every
+    reference set and turn misses into hits.
+    """
+    mp = os.path.join(os.path.dirname(stream_path), 'manifest.json')
+    if not os.path.isfile(mp):
+        return {}, 'no manifest.json beside the stream'
+    try:
+        man = json.load(open(mp, encoding='utf-8'))
+    except Exception as exc:                                     # noqa: BLE001
+        return {}, 'manifest.json unreadable: %s' % exc
+    rows = man.get('pair_rows') or []
+    queries = man.get('queries') or {}
+    if not rows or not queries:
+        return {}, 'manifest has no pair_rows/queries to join on'
+    pkey = man.get('reference_paper_key') or 'paper_id'
+    ekey = man.get('reference_episode_key') or 'episode_uid'
+    merge = bool(man.get('merge_reference_papers'))
+    bucket = defaultdict(set)
+    for r in rows:
+        prod = r.get('product_key')
+        if not prod:
+            continue
+        gid = (r.get(ekey),) if merge else (r.get(pkey), r.get(ekey))
+        bucket[gid].add(str(prod))
+    out = {}
+    for qid, q in queries.items():
+        gid = (q.get(ekey),) if merge else (q.get(pkey), q.get(ekey))
+        if bucket.get(gid):
+            out[str(qid)] = bucket[gid]
+    if not out:
+        return {}, 'no query joined to a reference group in manifest.json'
+    return out, None
+
+
+def check_replay(rep, ev_root, streams, code_root=None):
     """Re-derive Hit@k from the stored stream and compare with the shipped report.
 
     Comparison is on CANONICAL molecule keys. Raw SMILES would make two spellings of
@@ -402,20 +484,35 @@ def check_replay(rep, ev_root, streams):
     if not streams or not reports:
         return rep.skip('replay', 'need both a predictions stream and a shipped report')
 
+    canon, why_no_canon = _staged_mol_key(code_root)
     recomputed, unscorable = {}, []
     for s in streams:
         rel = os.path.relpath(s, ev_root)
+        from_manifest, why_no_manifest = _manifest_references(s)
         hits, scored, methods_seen = defaultdict(set), 0, set()
+        joined_via_manifest = False
         for _ln, row in _iter_jsonl(s):
             refs = [str(x) for x in (row.get('reference_set') or []) if x]
             for k in ('reference_smiles', 'gold_product', 'reference_molkey'):
                 if row.get(k):
                     refs.append(str(row[k]))
+            if not refs and from_manifest:
+                refs = sorted(from_manifest.get(str(field(row, 'query_id')) or '', ()))
+                joined_via_manifest = bool(refs)
             # Prefer a canonical key on both sides; fall back to the raw product only
             # when no canonical form was shipped, and say so in the report.
             got = row.get('molkey') or row.get('product_molkey') or field(row, 'smiles')
             if not refs or got is None:
                 continue
+            if joined_via_manifest:
+                # Manifest references are canonical keys. Comparing a raw product
+                # against them would miss every alternate spelling, so without the
+                # package's own canonicaliser this stream is left unscored.
+                if canon is None:
+                    break
+                got = canon(got)
+                if got is None:
+                    continue
             scored += 1
             meth = str(field(row, 'method'))
             methods_seen.add(meth)
@@ -424,7 +521,9 @@ def check_replay(rep, ev_root, streams):
                 if ai < k and str(got) in refs:
                     hits[(meth, k)].add(field(row, 'query_id'))
         if not scored:
-            unscorable.append('%s: 0 rows carried both a product and a reference' % rel)
+            why = why_no_manifest or (why_no_canon if from_manifest else None)
+            unscorable.append('%s: 0 rows carried both a product and a reference%s'
+                              % (rel, ' (%s)' % why if why else ''))
             continue
         # Enumerate every (method, k) the stream could score, so a method with ZERO
         # hits produces an explicit 0 rather than no entry at all. Without this, a
@@ -434,6 +533,8 @@ def check_replay(rep, ev_root, streams):
                for k in (1, 10, 50)}
         recomputed[rel] = {'%s|k=%d' % mk: n for mk, n in sorted(per.items())}
         recomputed[rel]['_rows_scored'] = scored
+        recomputed[rel]['_references'] = ('manifest join' if joined_via_manifest
+                                          else 'carried on the row')
         recomputed.setdefault('_raw', {})[rel] = per
 
     if not [k for k in recomputed if k != '_raw']:
@@ -501,7 +602,8 @@ def main():
     streams = check_streams(rep, ev) if ev else (
         [rep.skip(n, 'no --evidence given') for n in ('ids', 'slots', 'methods', 'leakage')]
         and [])
-    check_replay(rep, ev, streams) if ev else rep.skip('replay', 'no --evidence given')
+    (check_replay(rep, ev, streams, code_root=code) if ev
+     else rep.skip('replay', 'no --evidence given'))
 
     counts = rep.counts
     json.dump({'code': code, 'evidence': ev, 'counts': counts, 'checks': rep.checks},
