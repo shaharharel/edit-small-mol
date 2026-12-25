@@ -41,7 +41,30 @@ from collections import defaultdict
 HELD_OUT_PROGRAMS = ('FGFR4', 'ZAP70', 'fisogatinib', 'BLU-554', 'BLU554')
 REQUIRED_MODULES = ('covalentformer_model.tasks', 'covalentformer_model.masking',
                     'covalentformer_model.sampling')
+# Two schemas exist on purpose. The frozen evaluator contract REFUSES raw output and
+# evidence on a scored row (FORBIDDEN_FIELDS), so a scored stream carries method_id /
+# checkpoint / product_smiles_raw and no prompt; the model-side stream carries the
+# review field names and the prompt, precisely so the leakage check has something to
+# scan. A verifier that knows only one of the two reports OK on the other while
+# examining nothing, which is how this file first shipped.
+FIELD_ALIASES = {
+    'query_id':    ('query_id',),
+    'method':      ('method', 'method_id'),
+    'checkpoint_id': ('checkpoint_id', 'checkpoint'),
+    'attempt_index': ('attempt_index',),
+    'smiles':      ('smiles', 'product_smiles_raw', 'product_smiles'),
+    'prompt':      ('prompt', 'input', 'serialized_input'),
+}
 PREDICTION_ID_FIELDS = ('query_id', 'method', 'checkpoint_id', 'attempt_index')
+
+
+def field(row, name):
+    """Read a logical field under any of its known spellings."""
+    for k in FIELD_ALIASES.get(name, (name,)):
+        v = row.get(k)
+        if v not in (None, ''):
+            return v
+    return None
 
 
 class Report:
@@ -153,29 +176,39 @@ def check_streams(rep, ev_root):
         return []
     missing_ids, ckpt_by_method, leaks = defaultdict(list), defaultdict(set), []
     sched, returned, failed_slots = defaultdict(int), defaultdict(int), defaultdict(int)
+    n_rows = n_prompts = 0
     for s in streams:
         rel = os.path.relpath(s, ev_root)
         for ln, row in _iter_jsonl(s):
+            n_rows += 1
             for f in PREDICTION_ID_FIELDS:
-                if row.get(f) in (None, ''):
+                if field(row, f) is None:
                     missing_ids[rel].append('line %d: %s' % (ln, f))
-            meth = row.get('method')
-            if meth and row.get('checkpoint_id'):
-                ckpt_by_method[meth].add(row['checkpoint_id'])
+            meth = field(row, 'method')
+            ck = field(row, 'checkpoint_id')
+            if meth and ck:
+                ckpt_by_method[meth].add(ck)
             if row.get('stage') in ('M3', 'M3-R', 'M3-M') or row.get('plan_id') is not None:
                 if row.get('plan_id') in (None, '') and row.get('status') != 'failed_plan':
                     missing_ids[rel].append('line %d: plan_id' % ln)
             # Reconcile PER QUERY: attempts_scheduled is a per-query budget, so summing
             # it across a query's own rows would compare a budget with a multiple of
             # itself and fail on a correct stream.
-            key = (rel, meth, row.get('query_id'))
+            key = (rel, meth, field(row, 'query_id'))
             sched[key] = max(sched[key], int(row.get('attempts_scheduled') or 0))
-            if row.get('status') == 'failed' or row.get('smiles') in (None, ''):
+            if row.get('status') == 'failed' or field(row, 'smiles') is None:
                 failed_slots[key] += 1
             else:
                 returned[key] += 1
-            prompt = ' '.join(str(row.get(k) or '') for k in ('prompt', 'input', 'serialized_input'))
+            # Join only the parts that are actually present. ' '.join over three empty
+            # strings is '  ' -- truthy -- so the earlier form counted every row as a
+            # scanned prompt while scanning nothing. That is the same vacuity this
+            # check exists to avoid, one layer down.
+            parts = [str(row[k]) for k in FIELD_ALIASES['prompt']
+                     if row.get(k) not in (None, '')]
+            prompt = ' '.join(parts)
             if prompt:
+                n_prompts += 1
                 for prog in HELD_OUT_PROGRAMS:
                     if prog.lower() in prompt.lower():
                         leaks.append('%s line %d mentions %s' % (rel, ln, prog))
@@ -211,27 +244,70 @@ def check_streams(rep, ev_root):
         rep.ok('slots', 'scheduled == returned + failed for all %d method/query slots'
                % len(sched))
 
+    if not ckpt_by_method:
+        rep.skip('methods', 'no row carried both a method and a checkpoint under any '
+                            'known spelling (%d rows read); the one-checkpoint-per-method '
+                            'rule examined NOTHING' % n_rows)
+    else:
+        _check_methods(rep, ckpt_by_method, ev_root)
+
+    if not n_prompts:
+        rep.skip('leakage', 'no row carried a prompt under any known spelling (%d rows '
+                            'read); nothing was scanned for held-out programmes or '
+                            'product bytes' % n_rows)
+    elif leaks:
+        rep.fail('leakage', '%d prompt(s) of %d contain a held-out program or product '
+                 'bytes' % (len(leaks), n_prompts), examples=leaks[:20])
+    else:
+        rep.ok('leakage', '%d prompts scanned, no held-out program identifier or product '
+               'bytes' % n_prompts)
+    return streams
+
+
+def _check_methods(rep, ckpt_by_method, ev_root):
+    """One checkpoint per method, and sharing between methods only when DECLARED.
+
+    Two methods on one asset is the negative control for a learned arm scored with
+    another arm's weights. It is also NORMAL for rule baselines: random_edit and
+    frequent_edit legitimately draw on one development vocabulary, and the vocabulary
+    is what their checkpoint field names. Failing that would train a reviewer to
+    ignore the check, which is worse than not having it.
+
+    So sharing is a FAIL unless the package declares it, in SHARED_ASSETS.json at the
+    evidence root: {"<asset>": "<why these methods share it>"}. A reviewer then reads
+    the reason instead of a silent pass, and an UNdeclared share still fails.
+    """
     shared = {m: sorted(c) for m, c in ckpt_by_method.items() if len(c) > 1}
     if shared:
-        rep.fail('methods', 'a method uses more than one checkpoint', methods=shared)
-    else:
-        inv = defaultdict(list)
-        for m, c in ckpt_by_method.items():
-            for ck in c:
-                inv[ck].append(m)
-        dupes = {k: v for k, v in inv.items() if len(v) > 1}
-        if dupes:
-            rep.fail('methods', 'two methods share a checkpoint (negative control)',
-                     shared_checkpoints=dupes)
-        else:
-            rep.ok('methods', '%d methods, one checkpoint each' % len(ckpt_by_method))
+        return rep.fail('methods', 'a method uses more than one checkpoint', methods=shared)
 
-    if leaks:
-        rep.fail('leakage', '%d prompt(s) contain a held-out program or product bytes'
-                 % len(leaks), examples=leaks[:20])
-    else:
-        rep.ok('leakage', 'no held-out program identifier or product bytes in any prompt')
-    return streams
+    inv = defaultdict(list)
+    for m, c in ckpt_by_method.items():
+        for ck in c:
+            inv[ck].append(m)
+    dupes = {k: sorted(v) for k, v in inv.items() if len(v) > 1}
+    if not dupes:
+        return rep.ok('methods', '%d methods, one checkpoint each' % len(ckpt_by_method))
+
+    decl_path = os.path.join(ev_root, 'SHARED_ASSETS.json')
+    declared = {}
+    if os.path.exists(decl_path):
+        try:
+            declared = json.load(open(decl_path, encoding='utf-8'))
+        except Exception as exc:                                   # noqa: BLE001
+            return rep.fail('methods', 'SHARED_ASSETS.json is unreadable: %s' % exc)
+    undeclared = {k: v for k, v in dupes.items() if not declared.get(k)}
+    if undeclared:
+        return rep.fail('methods', '%d asset(s) shared by two or more methods with no '
+                        'declaration in SHARED_ASSETS.json' % len(undeclared),
+                        shared_checkpoints=undeclared,
+                        hint='declare intentional sharing (e.g. two rule baselines on one '
+                             'development vocabulary) with a reason, or this is an arm '
+                             'scored with another arm\'s weights')
+    rep.ok('methods', '%d methods, one checkpoint each; %d shared asset(s), all declared'
+           % (len(ckpt_by_method), len(dupes)),
+           declared_sharing={k: declared[k] for k in dupes})
+
 
 
 def check_replay(rep, ev_root, streams):
@@ -242,18 +318,29 @@ def check_replay(rep, ev_root, streams):
                 reports.append(os.path.join(dirpath, f))
     if not streams or not reports:
         return rep.skip('replay', 'need both a predictions stream and a shipped report')
-    recomputed, mismatches = {}, []
+    recomputed, mismatches, unscorable = {}, [], []
     for s in streams:
         hits = defaultdict(set)
+        scored = 0
         for _ln, row in _iter_jsonl(s):
             gold = row.get('reference_smiles') or row.get('gold_product')
-            refs = row.get('reference_set') or ([gold] if gold else [])
-            if not refs or row.get('smiles') in (None, ''):
+            refs = list(row.get('reference_set') or ([gold] if gold else []))
+            smi = field(row, 'smiles')
+            if not refs or smi is None:
                 continue
+            scored += 1
             for k in (1, 10, 50):
-                if int(row.get('attempt_index') or 0) < k and row['smiles'] in refs:
-                    hits[k].add(row['query_id'])
-        recomputed[os.path.relpath(s, ev_root)] = {('hit@%d' % k): len(v) for k, v in hits.items()}
+                if int(row.get('attempt_index') or 0) < k and smi in refs:
+                    hits[k].add(field(row, 'query_id'))
+        if not scored:
+            # A stream whose references live only in a separate manifest cannot be
+            # rescored from the stream alone. Saying so is the honest answer; reporting
+            # agreement on an empty recomputation is how this check first shipped.
+            unscorable.append('%s: 0 rows carried both a product and a reference'
+                              % os.path.relpath(s, ev_root))
+            continue
+        recomputed[os.path.relpath(s, ev_root)] = {('hit@%d' % k): len(v)
+                                                   for k, v in hits.items()}
     for rp in reports:
         try:
             shipped = json.load(open(rp, encoding='utf-8'))
@@ -266,12 +353,19 @@ def check_replay(rep, ev_root, streams):
                 if label in txt and ('"%s": %d' % (label, n)) not in txt:
                     mismatches.append('%s: recomputed %s=%d not found in %s'
                                       % (stream, label, n, os.path.relpath(rp, ev_root)))
+    if not recomputed:
+        return rep.skip('replay', 'nothing could be recomputed from the stream(s) alone: '
+                                  '%s' % '; '.join(unscorable) if unscorable else
+                                  'no scorable stream')
     if mismatches:
         rep.fail('replay', '%d recomputed value(s) disagree with a shipped report'
                  % len(mismatches), examples=mismatches[:20], recomputed=recomputed)
     else:
-        rep.ok('replay', 'recomputed Hit@k agrees with the shipped reports',
-               recomputed=recomputed)
+        rep.ok('replay', 'recomputed Hit@k agrees with the shipped reports for %d '
+               'stream(s)%s' % (len(recomputed),
+                                '; %d not rescorable from the stream alone'
+                                % len(unscorable) if unscorable else ''),
+               recomputed=recomputed, unscorable=unscorable)
 
 
 def main():
