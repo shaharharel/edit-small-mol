@@ -110,6 +110,38 @@ SECTIONS = {
                 "dependencies, relevant tests, early stopping implementation and tests, and "
                 "the real resolved training configurations. Evidence summaries are not enough.",
     },
+    "fit_monitor_manifests": {
+        "bullet": "review-2 blocker 1",
+        "owner": "data-owner",
+        "asks": "Explicit fit-only and monitor-only artifacts materialized from the approved v3 "
+                "population and monitor IDs, each hashable and pinnable. Fit must reconcile to "
+                "3,647 rows / 408 papers / 465 episodes / 849 X/G prompts; monitor to 240 rows / "
+                "24 papers. Not a read-time filter: the run must be answerable from the artifact.",
+        "path": "data/covf_v93_panels/FIT_MONITOR_MANIFESTS.json",
+    },
+    "launcher_selection_proof": {
+        "bullet": "review-2 blocker 1",
+        "owner": "train-owner",
+        "asks": "The EXACT production launcher's dry-run selection, not the partition builder: "
+                "v1 default removed so an unspecified panel fails, zero monitor-paper overlap "
+                "asserted against the ACTUALLY CONSUMED training examples, and a positive control "
+                "in which one injected monitor record causes refusal before optimization starts.",
+        "path": "data/covf_v93_runs/LAUNCHER_SELECTION_PROOF.json",
+    },
+    "early_stopping_integration": {
+        "bullet": "review-2 blocker 2",
+        "owner": "train-owner",
+        "asks": "early_stopping wired into the real production entry point -- monitoring, nested "
+                "loss aggregation, patience 2, eval at step zero and every half epoch, 0.5% "
+                "relative improvement, 1.5-3 epochs, best-checkpoint save/restore and resume, "
+                "patience anchor kept distinct from lowest-loss checkpoint. End-to-end tiny-model "
+                "test AT THE PRODUCTION ENTRY POINT with its actual outputs: forced plateau stops "
+                "early, restoration correct, post-resume equivalent, an improving run CONTINUES "
+                "(the negative control), nonfinite loss interrupts BEFORE optimizer updates. Also: "
+                "partial final accumulation batches handled, and REALIZED optimizer steps and "
+                "exposures reported rather than planned ones.",
+        "path": "data/covf_v93_runs/EARLY_STOPPING_INTEGRATION.json",
+    },
     "status_table": {
         "bullet": 4,
         "owner": "team-lead",
@@ -328,7 +360,11 @@ def main():
     for rel in run_files:
         payload.append(("run_results/" + os.path.relpath(rel, RUN_RESULT_ROOT),
                         os.path.join(ROOT, rel)))
-    for name in ("panel_evidence", "training_gates"):
+    # Every section whose evidence is a declared file resolves here. Adding a section to
+    # SECTIONS without adding it to this tuple made the build REFUSE rather than ship a
+    # blank -- which is the roster guard doing its job, and the reason the tuple is derived
+    # below instead of hand-listed, so the next section cannot be half-registered.
+    for name in tuple(k for k, v in SECTIONS.items() if "path" in v):
         rel = SECTIONS[name]["path"]
         full = os.path.join(ROOT, rel)
         if name == os.environ.get("SARSMITH_PREFLIGHT_PLANT_ABSENT"):
@@ -375,7 +411,11 @@ def readme(m):
              "Built %s. Evidence for independent review before full E1 training." % m["built_utc"],
              "", "## Sections", ""]
     for k, v in m["sections"].items():
-        lines.append("- **%s** (REPORTING.md bullet %d, %s) — %s"
+        # The bullet is a REPORTING.md number for the original sections and a free-text
+        # provenance for ones a later review added ("review-2 blocker 1"). %d accepted only
+        # the first kind and crashed on the second, which is the right failure: a section
+        # that cannot be described is not one to ship quietly.
+        lines.append("- **%s** (REPORTING.md bullet %s, %s) — %s"
                      % (k, v["bullet"], v["owner"], v["status"]))
         if v["status"] == "ABSENT":
             lines.append("    - not here because: %s" % v["reason"])
