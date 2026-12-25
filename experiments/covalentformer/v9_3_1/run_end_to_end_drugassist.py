@@ -294,23 +294,30 @@ def op_score(a) -> int:
     # ---- parse-tier accounting, because `ok` is not self-explanatory ---------------------
     #
     # adapters.attempt_summary() already computes this and its docstring says it is "reported
-    # beside every result"; this runner was not reporting it, so the tier distribution reached
-    # neither the manifest nor the package.
+    # beside every result"; this runner was not reporting it.
     #
-    # It matters here specifically. The parser has a fallback tier, `tier3_sole_candidate`,
-    # which accepts a lone SMILES from a generation that did NOT emit the required marker.
-    # Measured on the first 500 real DrugAssist attempts: 100 of the 378 accepted rows, 26.5%,
-    # were admitted by that fallback rather than by the model following the output format. A
-    # stricter parser that demanded the marker would report a materially lower validity for the
-    # same generations, so the acceptance rule is part of the result and travels with it.
+    # CORRECTED 2026-12-25. An earlier version of this block said the tier-3 fallback rate
+    # measured the model failing the asked-for format. That interpretation was WRONG and the
+    # measurement is why: of the 100 tier-3 accepts in the first 500 real attempts, 94 carried
+    # the product field and differed from `PRODUCT:` only in CASE (`Product:` x92, `product:`
+    # x2). Our marker regex was case-sensitive; the prompt never said case was load-bearing. So
+    # the 26.5% was reporting our regex, not the model. Real format non-compliance among
+    # accepted rows is 6 of 378, i.e. 1.6%. parsing.py now matches the marker case-insensitively
+    # and the same 500 attempts re-parse to tier1 489 / tier3 6 / none 5, with `ok` rising from
+    # 378 to 398 -- twenty valid products the old path discarded outright.
+    #
+    # The split is still reported, for the reason it was added: a fallback accept is a real
+    # product but a weaker claim than a marked one, and a reader must be able to see how many
+    # there were. It is no longer presented as an instruction-following score.
     tiers = ad.attempt_summary([_as_attempt(d) for d in atts])
     manifest["parse_accounting"] = tiers
     manifest["parse_accounting_note"] = (
-        "`ok` counts generations the PARSER accepted, which is not the same as generations that "
-        "obeyed the format. tiers.tier3_sole_candidate is a fallback that accepts a lone SMILES "
-        "from a generation carrying no marker; those rows are real products but they are not "
-        "evidence of instruction-following, and a stricter parser would move them to `invalid`. "
-        "Quote validity only alongside this split.")
+        "`ok` counts generations the PARSER accepted. tiers.tier3_sole_candidate is a fallback "
+        "that takes a lone parseable candidate from a generation whose product marker was not "
+        "matched. Do NOT read that count as format non-compliance without checking the marker "
+        "case first: measured on this model, 94 of 100 such rows DID carry the field and "
+        "differed only in case, which was our regex's defect and is now fixed. Quote validity "
+        "alongside this split, and quote the split alongside what caused it.")
     print("parse tiers: " + json.dumps(tiers.get("tiers", {}), sort_keys=True))
 
     man_path = os.path.join(a.out, "manifest.json")

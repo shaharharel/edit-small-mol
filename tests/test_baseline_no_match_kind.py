@@ -173,3 +173,43 @@ def test_the_docstring_claim_and_the_schema_cannot_drift_apart_again():
         assert "no_match_kind" in writers._RAW_FIELDS, (
             "rules.py documents no_match_kind as recorded on the attempt, so the writer must "
             "declare it. This exact pair is what came apart before.")
+
+
+# -------------------------------------------------------------------------------------------
+# The asked-for marker is matched without regard to case.
+# -------------------------------------------------------------------------------------------
+
+def test_the_product_marker_is_matched_without_regard_to_case():
+    """Measured defect, 2026-12-25, on 500 real DrugAssist attempts.
+
+    The prompt asks for `PRODUCT: <SMILES>` and the marker was matched case-SENSITIVELY. Of the
+    100 accepted rows that fell through to the tier-3 fallback, 94 carried the field and
+    differed only in case (`Product:` x92, `product:` x2); only 6 genuinely had no marker. The
+    fallback rate was therefore reporting our regex rather than the model's instruction-
+    following -- and worse, 20 further rows were rejected outright, because tier 3 demands a
+    sole candidate and the prose around a missed marker offers more than one.
+    """
+    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+
+    for spelling in ("PRODUCT:", "Product:", "product:", "PrOdUcT:"):
+        p = parse_generation("STRATEGY: swap a halogen.\n%s CCOc1ccccc1" % spelling)
+        assert p.tier == TIER_MARKER, (
+            "%r must reach tier 1: the prompt never said the case was load-bearing, and a "
+            "case-sensitive match reports our regex as the model's failure" % spelling)
+        assert p.status == "ok", spelling
+        assert p.smiles, spelling
+
+
+def test_a_quoted_marked_product_is_still_tier_one():
+    """The real model writes `Product: "CCO"`. Quotes must not demote a compliant answer."""
+    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    p = parse_generation('Strategy: substitute.\n\nProduct: "CCOc1ccccc1"')
+    assert p.tier == TIER_MARKER and p.status == "ok", (p.tier, p.status, p.reason)
+
+
+def test_a_generation_with_no_marker_at_all_is_still_not_tier_one():
+    """The fix must not turn the fallback into a universal accept -- 6 of the 100 really had
+    no marker, and those must stay out of tier 1."""
+    from covalentformer_eval.baselines.lm.parsing import parse_generation, TIER_MARKER
+    p = parse_generation('START: "CCOc1ccccc1"')
+    assert p.tier != TIER_MARKER, "nothing here is a product marker"

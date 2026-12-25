@@ -804,7 +804,16 @@ def _status_md(stage: str, methods: Dict[str, dict]) -> str:
           "molecules in these streams falls inside any arm of the FGFR4 or ZAP70 held-out "
           "closures, at molecule and scaffold level (`evidence/CLOSURE_INTERSECTION.json`). That "
           "is content-side leakage, not prompt-side, and the two are not substitutes.", "",
-          "### 4. Query ids do not join across the two packages", "",
+          "### 4. Per-query slot reconciliation is not run here either", "",
+          "`verify_package.py`'s `slots` check reports SKIPPED: the rows carry no "
+          "`attempts_scheduled` field, because the budget lives in the manifest rather than on "
+          "each row. **This cannot be closed without regenerating the streams, and regenerating "
+          "them would destroy the byte-identical replay** that is the whole point of the "
+          "archive. It is a decision, not an oversight.", "",
+          "The property itself IS verified, by `verify_baseline_runs.py` from inside this "
+          "archive: 2,400 scheduled equals 2,400 emitted for every method, 0 missing, and "
+          "`attempt_index` contiguous 0..49 for every query.", "",
+          "### 5. Query ids do not join across the two packages", "",
           "`e2e_mol2mol_v7` names queries POSITIONALLY (`q0000`..`q0047`); `e2e_rules` names the "
           "same problems by content (`q_<16hex>`). **A join on `query_id` across the two "
           "packages returns ZERO rows until `MOL2MOL_QUERY_ID_MAP.json` is applied.** The stored "

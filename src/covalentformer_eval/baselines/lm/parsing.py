@@ -177,12 +177,37 @@ def parse_generation(text: Optional[str], *, allow_tier3: bool = True) -> Parsed
                                 reason="generation was entirely an unterminated think block")
 
     strategy = None
-    m = re.search(rf"{re.escape(STRATEGY_MARKER)}\s*(.+)", body)
+    m = re.search(rf"{re.escape(STRATEGY_MARKER)}\s*(.+)", body, flags=re.IGNORECASE)
     if m:
         strategy = m.group(1).strip().split("\n")[0][:600] or None
 
     # ---- tier 1: the marker we asked for.
-    marker_hits = re.findall(rf"{re.escape(ANSWER_MARKER)}\s*(.*)", body)
+    #
+    # CASE-INSENSITIVE, corrected 2026-12-25, and the measurement is the argument. The prompt
+    # asks for `PRODUCT: <SMILES>`; the marker was matched case-SENSITIVELY. Measured on 500
+    # real DrugAssist attempts: of the 100 accepted rows that fell through to the tier-3
+    # fallback, NINETY-FOUR carried the field and differed from the asked-for spelling only in
+    # case -- `Product:` 92 times and `product:` twice. Only SIX genuinely had no product
+    # marker at all.
+    #
+    # So the fallback rate was reporting our own regex, not the model's instruction-following:
+    # 26.5% of accepted rows "needed the fallback", while real format non-compliance among
+    # accepted rows is 6 of 378, i.e. 1.6%. The prompt never said the case was load-bearing,
+    # and nothing downstream depends on it.
+    #
+    # This CANNOT perturb either scored stream: every row of e2e_rules (4,800) and
+    # e2e_mol2mol_v7 (2,400) carries `parse_tier: None` and was never marker-parsed, so the
+    # replayed 10 / 8 / 4 is untouched.
+    #
+    # It DOES change acceptance on a marker-bearing stream, and by more than relabelling. On the
+    # same 500 attempts: tier1 356 -> 489, tier3 100 -> 6, none 44 -> 5, and `ok` 378 -> 398.
+    # The twenty extra accepts are rows the case-sensitive path rejected OUTRIGHT: the marker
+    # was missed, and tier 3 then refused them because it requires a SOLE candidate and the
+    # surrounding prose offered more than one. So the old behaviour was not merely mislabelling
+    # compliant answers, it was discarding twenty valid products and understating validity.
+    # (An earlier draft of this comment claimed acceptance was unchanged. It was wrong, and the
+    # measurement above is why the claim is stated with numbers now.)
+    marker_hits = re.findall(rf"{re.escape(ANSWER_MARKER)}\s*(.*)", body, flags=re.IGNORECASE)
     if marker_hits:
         if len({h.strip() for h in marker_hits if h.strip()}) > 1:
             # Several differing PRODUCT: lines. Choosing one would be selection.
