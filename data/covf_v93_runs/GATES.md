@@ -1676,3 +1676,35 @@ I printed nine hits and annotated them "none above = clean" in the same breath. 
 the path with `grep -rh` gives the real answer, **0**. Same family as the self-matching
 `pgrep` and the self-matching `PYEOF'` audit: **the search found itself**, and this time the
 corpus was the filename.
+
+### B's snapshot is stale by eight commits — and stage 1 is still correct to run
+
+M0 reached 44/48 with the chain still armed, so I checked whether B's snapshot had drifted
+from local before letting it fire. It has:
+
+```
+run_01_gates.sh   B: a8181450…   local: 8e786c30…   (17 lines differ)
+```
+
+The whole diff is **my 7-line `--max-new-tokens` scope comment plus the module rename**
+`covalentformer_model.cli` → `sarsmith_model.cli`. **B's snapshot is self-consistent**: it
+holds `src/covalentformer_model` and its launcher calls that name, imports verified under
+transformers 5.9.0 on the box. So it is a complete pre-migration tree, not a half-renamed
+one — which is the failure the snapshot's lack of a `.git` protects against.
+
+**Decision: let stage 1 run.** Its gate verdicts — overfit exact recovery, resume logit
+deltas, one-to-many plan parsing — are produced by code paths none of the eight intervening
+commits touch. What stage 2 and 3 gate on is `resume_comparison.json: PASS` and the four
+overfit verdicts, and those are unaffected.
+
+**What the stale tree does cost**, stated rather than discovered later: its artifacts will
+lack `hit_token_limit` and the three-denominator block I added at `fe8e1d2`/`682796b`, which
+the coordinator asked for as a per-arm reporting column. Stage 1's gates do not read it, so
+this is missing enrichment, not a wrong number.
+
+**Re-sync goes before stage 2, not before stage 1.** The chain runs `run_01_gates.sh` and
+nothing after it — verified on the box — so stage 2 is a separate launch and the window to
+sync is after stage 1 lands. That is also where my fixes actually matter: stage 2's report
+block was the orphaned old version, and its artifacts are the ones that carry the truncation
+columns. **Syncing an untested renamed tree to B minutes before a run, to gain a column
+stage 1 does not read, would be trading a real risk for a cosmetic gain.**
