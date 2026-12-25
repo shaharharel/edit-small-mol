@@ -6952,3 +6952,178 @@ Why this is recorded as a correction to my own entry rather than an improvement:
 was accurate and was being read to mean the opposite of what the data supports, which is the same
 defect class as the rest of this day's findings — a number that is correct about something other
 than what a reader will take it for.
+
+---
+
+## 2026-12-25 — Connectivity eligibility: a short salt list calls ordinary chemistry a defect
+
+**Motivation.** An independent reviewer found that three of the sixteen shipped development
+queries (`doc_37284`, `doc_15926`, `doc_120830`) have *exclusively disconnected* reference
+products, so every reference fails `accept_generated` and the query cannot be hit by any
+generation. Three of sixteen scored queries were impossible.
+
+**Confirmed, with a positive control.** Exactly those three return zero recoverable references;
+the other thirteen pass on every reference (81 recoverable). The zero is a measurement, not a
+broken join — the dominant failure mode in this pipeline is a broken match reading as a
+legitimate empty result, so the complement was checked before the finding was accepted.
+
+### Result 1 — it is six papers, not three (measured)
+
+Replacing only the three named papers pulls in the next candidates in the deterministic rank
+order, and **three of those are themselves unscorable**: `doc_104700`, `doc_129183`, `doc_53111`,
+each with every reference a TFA or HCl salt. A fix addressing only the reported three would have
+**reintroduced the identical defect under new document ids, with the original report looking
+satisfied.** Eligibility is now evaluated *before* a candidate is selected, so replacement is the
+next paper in the existing seed order rather than a re-draw.
+
+Final panel: **16 of 16 scorable, 99 references, 99 recoverable.** Excluded: 6 papers / 26
+references, **every one a salt**, published as a list with per-reference reasons, not a count.
+
+### Result 2 — my own classifier reported 8 correct extractions as likely defects (corrected)
+
+The first version of `classify_disconnection` used RDKit's default `SaltRemover`, which ships
+**15 salt definitions and does not include formic acid**. Every `.O=CO` formate solvate was
+therefore classified `multiple_substantive_fragments` — i.e. reported as a likely extraction
+defect. **All 8 multi-fragment exclusions in the dev pool were formate solvates.** Had that
+shipped, it would have commissioned an audit of eight records that are correct extractions of
+correctly-reported formate salts.
+
+Corrected by enumerating every minor fragment actually present in the matched core rather than
+guessing at a list (evidence over intuition): Cl 190, TFA 26, `[I-]` 24, Br 20, **formic 13**,
+tartaric 11, mesylate 10, water 7, oxalic 6, acetic 6, Na+ 4, fumaric 3, and others. **The
+genuine defect surface is 4 records, not 22.**
+
+**Limitation accepted:** the vocabulary is only as complete as the corpus it was built from. A
+species absent from these 287 disconnected records will be misclassified the same way formate
+was. This is why every excluded record now publishes its fragments: the category is only as good
+as the list behind it, and **a short list does not fail loudly — it calls ordinary chemistry a
+defect.**
+
+### Result 3 — size is not the property that makes something a counterion (measured, 3 routes)
+
+Three implementations reached one finding independently:
+
+| route | the error | direction |
+|---|---|---|
+| this entry | 15-entry salt list | salts called defects |
+| training owner | second-largest fragment ≤ 6 heavy atoms | counterions called defects (retracted) |
+| inference owner | largest fragment is "the molecule" | drug called the counterion |
+
+The inference owner's case is the sharpest: in a genuine tartrate salt, **tartaric acid (10 heavy
+atoms) is larger than ethoxybenzene (8)**, so any size rule names the drug as the spectator.
+
+**This was live in this pipeline too.** `_minor_fragments` returned "every fragment except the
+largest", so (a) tartrate-shaped records reported the drug as the minor fragment — the label
+survived only because a fallback happened to rescue it — and (b) `doc_46215`'s two 10-atom
+enantiomers made `max()` break the tie **by position**, naming an arbitrary one of the two. The
+field had been added expressly to make the label auditable, and a field that names the drug as
+the spectator is worse than no field.
+
+Rewritten on identity: fragments are partitioned per fragment by vocabulary lookup into
+`counterion_fragments` and `unrecognised_fragments`, and **a record is a salt iff exactly one
+fragment is unrecognised.** Size appears nowhere. **The labels did not move** (147/1 product,
+136/3 parent, corpus-wide): the defect was in the auditable field, not the classification.
+
+### Result 4 — the salt/co-crystal boundary is NOT recoverable from this corpus (measured)
+
+The inference owner's independent classifier reads formic acid as *substantive*, so the two
+implementations disagree about the same molecule. They correctly identified that salt versus
+co-crystal turns on the **charge state of the partner**, which neither classifier inspects.
+Measured over all 336 minor fragments in the matched core:
+
+| spelling | n | examples |
+|---|---|---|
+| written as an ION | 31 | `[I-]` 24, `[Na+]` 4 |
+| written NEUTRAL | **305** | `Cl` 190, TFA 26, `Br` 20, `O=CO` 13, mesylic 10 |
+
+**All 190 hydrochlorides are written `.Cl` — neutral.** Formic acid is written `.O=CO` by the
+same convention. A charge-based criterion would therefore place HCl and formate in the same
+class, and that class would be "neutral". **Charge state as recorded carries no information about
+this boundary.**
+
+**Interpretation:** the contested axis is orthogonal to the axis the category decides. The
+category separates "this fragment is here because of how the compound was isolated" from "this
+fragment is here because the extraction is wrong". Formate is a pharmaceutical counterion *or* a
+crystallisation co-former; **under either reading its presence is explained by isolation, not by
+an extraction error**, so both readings yield the same label. The two implementations can
+continue to disagree about the chemistry without disagreeing about the classification.
+
+**Recorded as an open boundary, not resolved.** `what_the_criterion_does_not_decide` and
+`contested` are published in the artifact, including the fact that the zero multi-fragment count
+on the dev pool is **partly a consequence of the contested call** — which a reader cannot infer
+from the number alone.
+
+### Result 5 — a zero category count cannot be distinguished from a detector that never ran
+
+The dev pool legitimately contains no two-piece record, so the count is `0`. A consumer cannot
+tell that from a detector that silently failed. This is the zero-denominator rule (a rate whose
+denominator is zero is `None`, never `0.0`) **escalated from rates to categories**, and it is
+strictly weaker there: a rate at least carries its denominator, while a category count carries
+nothing at all.
+
+The artifact therefore publishes `multi_fragment_detector_positive_control` — five probes with
+known answers (two genuine two-piece records including the `doc_46215` enantiomer pair, a
+hydrochloride, a formate, a connected molecule), reporting `detector_verified` only if the
+classifier separates them. A zero is meaningful only beside it.
+
+**This proves the detector RUNS. It does not prove it FIRES on real data** — a separate claim,
+established by the corpus itself (`doc_46215` ×3, `doc_17142` ×1) and cross-referenced in the
+artifact. Neither claim establishes the other.
+
+**A superseded proxy, preserved.** The inference owner's cross-check asserted
+`multiple_substantive_fragments > 0` as a stand-in for "the detector works". **All eight of those
+exclusions were misfiled formate solvates, so the proxy was measuring this pipeline's bug.** A
+test that pins a number pins whatever produced it, defect included — and a test that demands a
+category be non-empty forbids the clean case.
+
+### Result 6 — the two sides of a pair are not symmetric (decision, with the number)
+
+`accept_generated` is a **generation-side** rule: its own docstring states that silently
+repairing a model's output would credit it for a molecule it did not emit. Applying it to an
+*input* over-extends it.
+
+| side | policy | connected | salt | two pieces |
+|---|---|---|---|---|
+| product (supervision target) | **excluded** | 4,462 | 147 | 1 |
+| parent (an input the model is handed) | **flagged, kept** | 4,471 | 136 | 3 |
+
+The case that settles it: **`doc_16427` has a salt parent and ten clean references** and is
+perfectly scorable; a naive "disconnected → exclude" rule would have dropped a good query for an
+input property. Excluding on both sides costs ~287 of 4,610 rows (6.2%) to buy nothing. Both
+lists are published per row so the training owner could decide with the number in front of them
+rather than inherit this judgement silently; they adopted it and retained their membership
+cross-check, which agrees 148/148 per panel.
+
+**The exclusion is pair-level, not episode-level**, which matters because M3-R carries one
+rationale per episode: the training owner measured M3-R losing 17 of 512 distinct targets (3.3%)
+against 2.9% for the other arms, with identical row loss. The general form survives and is worth
+carrying forward: **any episode-level operation costs M3-R roughly 7× more per unit than the
+other arms.**
+
+### Limitations
+
+- The counterion vocabulary is corpus-derived and will misclassify an unseen species exactly as
+  formate was misclassified. Mitigated by publishing fragments per record, not by completeness.
+- The salt/co-crystal boundary is unresolved and unresolvable from these records (Result 4).
+- `classify_disconnection` consults RDKit's list as a secondary check, so it inherits whatever
+  that list contains; the primary rule is the published vocabulary.
+
+### Decisions
+
+1. **No desalting, no repair, no regeneration.** Out of scope and a contract change. Every
+   excluded record retains its original SMILES.
+2. Exclusion is a **function applied per artifact**, never a list copied between panels — the dev
+   panel yields 3 impossible papers and the matched-core panel 5, with different membership, and
+   both are correct for their own artifact.
+3. Exclusions key on `query_id`, which is 1:1 with `paper_id` on this panel — the reason to key on
+   it rather than a reason it does not matter.
+4. The panel stays at **16 = 13 retained + 3 replacements**; the 50-attempt budget is unchanged.
+
+### Artifacts
+
+- `data/covf_v93_panels/CONNECTIVITY.json` — both sides, per row, with fragments named by identity
+- `data/covf_v93_panels/DEV_QUERIES.json` — `unscorable_papers_excluded`, per-query
+  `reference_eligibility`, the positive control, `criterion`, `contested`
+- `src/covalentformer_model/data/panels.py` — `COUNTERION_CRITERION`, `split_fragments`,
+  `classify_disconnection`, `reference_eligibility`, `connectivity_report`
+- Commits `e2d2ecb`, `23ca3e1`, `fbcc3d7`
