@@ -9988,3 +9988,54 @@ pairs over 432 papers against 97,588 mineable pairs over 3,490 training papers. 
 not coverage-complete.** The full rebuild would only enlarge it (528 transforms, likely to several
 thousand) and stays on the record as owed with its measured price. Nothing in the current run
 requires a "not a benchmark" disclaimer, because that disclaimer existed only to cover the leak.
+
+### Finding 38 — The rules baseline is not a null, and 0/46 never said it was
+
+**Date**: 2026-12-26 · both rule controls on all 381 E2Dev queries, 19,050 scheduled attempts
+each, against the **verified train-only** vocabulary. Policies in the header, as published.
+
+```
+fingerprint: Morgan r=2, 2048 bits, chirality ON   scaffold: Bemis-Murcko, stereo PRESERVED
+
+arm              K     exact      scaffold    parMaxTan  parentNull  U_K  divers  align
+rules_frequent  K=1    3/381       73/381      0.7377     0.7170      1     -      N/A
+rules_frequent  K=5    6/381      140/381      0.8113     0.7170      4    0.316   N/A
+rules_frequent  K=10  12/381      151/381      0.8305     0.7170      8    0.310   N/A
+rules_frequent  K=25  17/381      164/381      0.8462     0.7170     13    0.311   N/A
+rules_frequent  K=50  20/381      167/381      0.8500     0.7170     17    0.308   N/A
+rules_random    K=50  18/381      168/381      0.8475     0.7170     17    0.316   N/A
+
+stream integrity: 50 attempts x 381 queries exactly, both arms
+  frequent  ok 17,137 (90.0%) | no_match 843 | invalid 1,070
+  random    ok 17,104 (89.8%) | no_match 805 | invalid 1,141
+```
+
+`align` is **N/A because the rule controls have no reasoning channel** — structurally incapable,
+not incoherent. A 0.0 there would be the M1/M0-Y silence error.
+
+#### The finding: E1Dev's 0/46 was an OVER-READ, not a conflicting measurement
+
+**Rules has been treated in this project as the arm that recovers nothing.** On 381 queries it
+recovers **20 of 381 = 5.2% exact** and **167 of 381 = 43.8% scaffold**. The two panels do not
+disagree:
+
+```
+E2Dev rules_frequent Hit@50        20/381 = 0.052
+E1Dev rules          Hit@50         0/46  = 0.000
+P(0 hits in 46 draws at p=0.052)         = 0.084     <- an ordinary outcome
+what 0/46 actually bounded:  rate <= 0.077 at 95% one-sided
+                             the measured 0.052 sits INSIDE that bound
+```
+
+**So there was never a contradiction — only a zero read as an identity.** "An arm that recovers
+nothing" and "an arm whose rate is too low to appear in 46 draws" are different claims, and only
+the second was ever supported. This is the project's absent-vs-zero rule turned around: not an
+absence presented as a measurement, but **a small-sample zero presented as a property**.
+
+**It is also the first scientific payoff of building E2Dev.** A 46-query panel could not
+distinguish a 0% arm from a 5% arm; 381 queries can. The same arithmetic bounds how much any
+E1Dev contrast could ever have resolved, and that bound applies to the trained arms too.
+
+**Scaffold recovery at 43.8% with `parMaxTan` 0.85 against a parent null of 0.717** says the rule
+controls stay very close to the parent — which is what a local-edit vocabulary does, and why the
+parent null is printed in the same row rather than in a footnote.
