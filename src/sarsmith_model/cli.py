@@ -1571,6 +1571,10 @@ def op_infer(a):
         decoding = _inf.decoding_for_method(base_decoding, spec)
         rows = []
         n_trunc = n_trunc_bad = n_att = 0
+        # Opened before the loop so a failure to open is raised BEFORE a GPU-hour is spent,
+        # not at the first query's end.
+        _flush_path = os.path.join(a.run_dir, 'queries_partial.jsonl')
+        _flush_fh = open(_flush_path, 'w')
         for i, r in enumerate(recs):
             q = _query(i, r)
             attempts = _inf.decode_direct(backend, q, spec, renderer=renderer,
@@ -1610,11 +1614,44 @@ def op_infer(a):
                                        'product_canonical': at.product_canonical,
                                        'parse_reason': at.parse_reason,
                                        'raw_text': at.raw_text} for at in attempts]})
+            # FLUSH THIS QUERY NOW. The final artifact is written only after the whole
+            # shard, so a preemption mid-shard loses every completed attempt: 35 minutes
+            # and 0 rows on B, because nothing existed on disk until the end. This bounds
+            # the loss at ONE QUERY.
+            #
+            # A WRITE-TIME change only: when bytes reach disk, never what was generated.
+            # The row written here is the SAME dict appended to `rows`, so the partial file
+            # cannot disagree with the artifact about content -- a second serialisation
+            # would be a second source of truth.
+            #
+            # COMPLETION IS NOT FILE EXISTENCE. This file is present and short for the whole
+            # shard; `infer_<TASK>.json` is written last and is the only completion marker.
+            # A resume keyed on this file existing would read 19 flushed queries as a
+            # finished 32 -- which is tonight's --out defect again, with the file present
+            # rather than absent.
+            if _flush_fh is not None:
+                _flush_fh.write(json.dumps(rows[-1], sort_keys=True) + '\n')
+                _flush_fh.flush()
+                os.fsync(_flush_fh.fileno())   # flush() alone leaves it in the page cache,
+                                               # which a preemption discards with the host
+        if _flush_fh is not None:
+            _flush_fh.close()
         # M3-R run alone is the PREFLIGHT: it is read before any 5x10 is spent.
         # Run alone, M3-R IS the planner preflight: its truncations are counted as plans,
         # because in the chain each one would spend n_products slots.
         planner = task == 'M3-R'
         out = {'mode': task, 'decoder': 'inference.decode_direct', 'n_queries': len(recs),
+               # Shards generated before and after this change differ in WHEN bytes reached
+               # disk. Not a scientific difference, but an artifact that cannot say how it was
+               # written invites the wrong reconstruction later -- the M0-Y prompt-version
+               # lesson, where provenance had to be recovered from file timestamps.
+               'partial_flush': {'granularity': 'per_query',
+                                 'path': os.path.basename(_flush_path),
+                                 'completion_marker': 'this artifact file, written last',
+                                 'note': 'queries_partial.jsonl is PRESENT AND SHORT for the '
+                                         'whole shard; its existence is not completeness. '
+                                         'Resume on outstanding query_ids, never on the file '
+                                         'being there.'},
                'max_new_tokens': decoding.max_new_tokens,
                'max_new_tokens_reason': spec.max_new_tokens_reason,
                'truncated_by_our_token_budget': _truncation_verdict(
