@@ -154,6 +154,62 @@ mineable pairs at the miner's own recorded 9.4 s/pair is 10.6 days single-proces
 (`origina_data_source`). That is the model attesting its own training source — better provenance
 than the paper attesting it, and still a **claim rather than a membership record**.
 
+## Results: CPU baselines, all 381 queries
+
+```
+fingerprint: Morgan r=2, 2048 bits, chirality ON   scaffold: Bemis-Murcko, stereo PRESERVED
+series recovery: UNOBTAINABLE      reasoning-design alignment: N/A for every arm below
+
+arm              K=50   exact         scaffold       parMaxTan  parentNull  U_K  divers
+mol2mol                 69/381 18.1%  180/381 47.2%   0.8154     0.7170      22   0.353
+rules_frequent          20/381  5.2%  167/381 43.8%   0.8500     0.7170      17   0.308
+rules_random            18/381  4.7%  168/381 44.1%   0.8475     0.7170      17   0.316
+parent null (floor)          -              -         0.7170        -         -     -
+
+streams exact at 50 attempts x 381 queries for all three arms
+```
+
+`align` is **N/A for all three because none has a reasoning channel** — structurally incapable,
+not incoherent. **No trained arm has yet been run on this panel**, so E2Dev currently has a strong
+reference arm and a floor and cannot yet say anything about the models the project evaluates.
+
+### The power is the PANEL, not the method
+
+**mol2mol beats both rule controls family-wise at every K from 5 upward, to p = 5.19e-9, with 8 of
+15 paired McNemar tests surviving Bonferroni (alpha 3.33e-03).** The same contrast on 46 queries
+could not have reached those thresholds. **This justifies the panel independently of any arm's
+score.**
+
+### A reproduced pattern: K=1 is where significance evaporates
+
+```
+E2Dev  mol2mol vs rules     K=1   p = 0.092 / 0.039   survives no correction
+E1Dev  M1 vs matched frozen K=1   p = 0.0436          survives no correction
+```
+
+**Two panels, two budgets, the same place where significance disappears.** Recorded as a
+reproduced pattern rather than a per-panel caveat.
+
+### The rule priors are indistinguishable — a result about our own instrument
+
+```
+rules_frequent vs rules_random   K=1..50   1-3 discordant pairs   p = 0.50 .. 1.00
+```
+
+The transform prior — paper-support weighting against uniform sampling — is the **only** thing
+that differs between these arms, so this is a direct test of the weighting and **it returns
+nothing**. **Both arms are reported, and neither is quietly dropped**: "indistinguishable" is more
+informative than a single arm with no comparison. Whether to retire one is a decision, not a
+cleanup.
+
+### The parent null, demonstrated rather than cited
+
+**mol2mol's `parMaxTan` at K=1 is 0.6829 — BELOW the 0.7170 parent null — while both rule controls
+sit at 0.85, well above it, and mol2mol recovers 3.5x more.** The rule vocabulary applies single
+local substitutions, so its products stay nearer the parent than the references do. **Printed
+without the null in the same row, 0.85 would rank the arms backwards.** This is the clearest
+instance this project has produced of why the null travels in the cell.
+
 ## Files
 
 | file | contents |
