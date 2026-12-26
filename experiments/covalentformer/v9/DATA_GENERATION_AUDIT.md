@@ -8651,11 +8651,70 @@ alone would credit both arms with the same denominator while they explored chemi
 new tokens; M0-Y is task M1 at 192. The 11-vs-6 gap carries task and token budget together with
 the arm, and nothing here separates them.
 
-**contract_strict is not a chemistry number.** The frozen arm emits the product tag **once in
-2,300 attempts**, so 0/46 measures whether training installs an unstated output contract. The
-M1/M2 prompts are identical for frozen and trained arms and neither mentions the tag, so the
-frozen-vs-trained gap is attributable to training. It is a real finding and it must never appear
-in a table that reads as design ability. **M2 − M1 is unaffected: both arms are trained.**
+**contract_strict is not a chemistry number, and it measures CLOSURE rather than production.**
+*(Corrected 2026-12-26; the superseded figure is in Appendix B.)* The frozen arm **does** emit the
+contract's tags -- a product tag is present in **98.4% of attempts** (2,263 of 2,300; team-lead
+measured 2,271 with a slightly wider pattern, same conclusion). What fails is termination:
+
+```
+unclosed_tag:hypothesis   1597   69.4%
+unclosed_tag:product       546   23.7%
+None (parsed)              145    6.3%
+unparseable                  7    0.3%
+missing_tag:strategy         3    0.1%     <- missing tags are 0.1%, not the story
+unclosed_tag:strategy        2    0.1%
+```
+
+**93.3% of attempts fail on an UNCLOSED tag and 0.1% on a missing one.** So the frozen model has
+the contract's vocabulary and lacks its syntax: it opens the full M2-shaped structure and
+abandons it. `contract_strict` therefore measures whether training installs **tag closure**, not
+whether it installs the output contract. These are different statements about what training
+buys, and only the second is supported: *the frozen model knows the format and cannot terminate
+it.*
+
+**Our own decoding budget is ruled out as the cause, measured rather than assumed.** The
+artifact's `truncated_but_parsed_note` predicts exactly this shape if the budget cut completions
+before their closing tag, and the precedence rule would then charge these rows to our decoding
+policy rather than to the method:
+
+```
+resolved_max_new_tokens 384
+unclosed_tag attempts 2145, of which hit_token_limit TRUE: 9  (0.4%)
+-> stopped on its own with tags open: 2,136
+```
+
+**Nine.** The condition the precedence rule turns on was tested and does not apply, so these rows
+are correctly charged to the method. The M1/M2 prompts are identical for frozen and trained arms
+and neither mentions the tag, so the frozen-vs-trained gap is attributable to training. It is a
+real finding and it must never appear in a table that reads as design ability. **M2 − M1 is
+unaffected: both arms are trained.**
 
 Merged stream sha256 `b02b8188…`; shard sizes [8,8,8,8,8,6]; the partition is by QUERY, so an
 incomplete run is missing whole queries rather than partial attempt sets.
+
+
+---
+
+## Appendix B — corrected numbers, preserved
+
+**"The frozen arm emits the product tag once in 2,300 attempts"** (Finding 17, as first written
+2026-12-26). **Wrong by roughly 2,263x.** The tag is present in 98.4% of attempts; what fails is
+closure, not production. Corrected the same night by team-lead, who measured tag presence
+directly from `raw_text`; confirmed independently here before the correction was written.
+
+**Where the wrong number came from, because the mechanism matters more than the number.** The
+`contract_strict` scoring run printed `tiers={'none': 2299, 'tier1_marker': 1}` and I read
+`tier1_marker: 1` as "the marker appeared once". It is the count of attempts **PARSED AT** tier 1,
+not the count of attempts **CONTAINING** a marker. A tag can be present and still fail to parse --
+which is precisely what 2,145 unclosed tags are.
+
+**The general form, and it is the fourth instance tonight:** *a count of what the instrument
+ACCEPTED is not a count of what is PRESENT.* Compare the metadata-key count read as a query count,
+the `status` field read from the file that does not carry it, and the backend gate reporting
+"NOT ONE produced generated text" for a stream in which all 2,300 did. **In every case the wrong
+reading was a well-formed number that needed no error to produce.**
+
+**Why the correction strengthens the claim rather than weakening it.** "The frozen model does not
+know the format" and "the frozen model knows the format and cannot terminate it" are different
+statements about what training buys. The first is a vaguer and less interesting claim, and it is
+the one the wrong number supported.

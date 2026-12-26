@@ -1,6 +1,7 @@
 {
  "_arm": "M0-HSY (frozen, task M2, 384 new tokens)",
  "_incompleteness_reads_as_whole_queries": "the partition is by QUERY, so an incomplete run is missing whole queries rather than partial attempt sets, and the 2300 invariant refuses a short merge",
+ "_maxtan_reporting_rule": "Do NOT print the MaxTan column winner without the do-nothing null in the same cell. An MMP parent is by construction similar to its product, so 0.717 is what an arm earns for returning its input and every median falls in 0.589-0.750 around it. \"M0-HSY has the highest MaxTan median\" is a true sentence that means nothing, and it is the sentence a reader takes away.",
  "_merge_invariant": "46 queries x 50 budget_k = 2300 attempts, checked by run_frozen_sharded.py before the merge was accepted",
  "_merged_sha256": "b02b81889567e49cbbc16f7d0f711ff7fc7a9468edd8a1b4c6b36e3b75d141d7",
  "_molecules_are_real_not_parse_artifacts": {
@@ -9,12 +10,21 @@
   "rdkit_parseable": 2159,
   "tier3_ok_rows": 2159
  },
- "_not_a_chemistry_finding": "contract_strict scores 0/46 with 1 parseable attempt of 2300. The frozen arm does not emit the product tag. That measures whether training installs an unstated output contract, NOT design ability, and must never appear in a table that reads as chemistry.",
+ "_not_a_chemistry_finding": "contract_strict scores 0/46. The frozen arm DOES emit the tags: a product tag is present in 98.4% of attempts (2,263 of 2,300). 93.3% fail on an UNCLOSED tag and 0.1% on a missing one, so this measures tag CLOSURE, not tag production -- the frozen model has the contract vocabulary and lacks its syntax. Our 384-token budget is ruled out as the cause: of 2,145 unclosed attempts only 9 (0.4%) hit the token limit, so the rows are correctly charged to the method and not to our decoding policy. Never in a table that reads as design ability. CORRECTED 2026-12-26: an earlier version of this field said the tag was emitted once in 2,300 attempts, wrong by ~2263x, from reading a parse-TIER histogram as a tag-PRESENCE histogram.",
  "_panel_scope_verdict": {
   "abort": false,
   "note": "Four of six shards publish abort=True with RAISE_MAX_NEW_TOKENS_AND_RERUN. That is shard SIZE, not generation: GATE_PANEL_MAX_QUERIES is 16 and the regime is picked from the n_queries in each artifact, so an 8-query shard of a 46-query panel is classified gate_panel with zero truncation tolerance. At panel scope the rate is 0.39% against a 1% threshold and there is no abort. Per-shard verdicts are preserved, not discarded.",
   "regime": "corpus_scale (abort above 1%)",
   "truncation_rate": 0.00391
+ },
+ "_parse_reason_distribution": {
+  "missing_tag:strategy": 3,
+  "of": 2300,
+  "parsed": 145,
+  "unclosed_tag:hypothesis": 1597,
+  "unclosed_tag:product": 546,
+  "unclosed_tag:strategy": 2,
+  "unparseable": 7
  },
  "_per_shard_completion": "shards landed 21:43, 22:26, 23:10, 00:00, 00:47, 01:29 UTC; the last shard held 6 queries and took 41.9 min",
  "_shard_partition": {
