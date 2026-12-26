@@ -842,6 +842,14 @@ are a design choice and an untested extrapolation respectively, not a demonstrat
 presenting data scale as the answer before a fresh-data learning curve exists would be arguing
 past our own matched evidence.
 
+### PARTLY WITHDRAWN: the test below ran under the PERMISSIVE policy (2026-12-26)
+
+The frozen arm's p=0.027 rests on the same 1,833 molecules recovered from UNCLOSED tags, so it is
+policy-dependent and is **not a property of the model**. It was presented as one. What survives
+unchanged is the methodological half -- the marginal medians ranked M1 above M0-HSY while the
+paired difference was exactly 0.0000 -- and that half stands on its own. See the resolution at the
+end of this file.
+
 ### The only arm significantly above the do-nothing baseline is the FROZEN one (2026-12-26)
 
 Paired per-query Wilcoxon signed-rank at K=50, which is the test the MaxTan column cannot
@@ -1000,3 +1008,43 @@ no empty query at any level. Episode adds +1 for M1 and 0 for M0-HSY.
 manufactured.** "S is unavailable because the field does not exist" is a reportable result and
 must never become a zero -- the absent-versus-present-with-None distinction, one level up, in a
 metric rather than a field.
+
+### Resolved: the frozen arm's lead WAS the parse policy (2026-12-26)
+
+Predicted from the 2x2 before measuring, and confirmed in both directions. Hit@50 direct, same 46
+queries, both policies:
+
+                                  contract   permissive
+    M1 step27   trained              7/46       7/46
+    M0-Y        frozen MATCHED       0/46       6/46
+    M2 step54   trained              3/32       3/32
+    M0-HSY      frozen               1/46      11/46
+
+**The trained arms are IDENTICAL under both policies -- to the last query, at every K of
+1/5/10/25/50** -- because they close their tags (99.5% / 99.8%), so permissive recovery gains them
+nothing. **The frozen arms collapse under closure:** M0-HSY 11 -> 1, M0-Y 6 -> 0; recall
+0.1544 -> 0.0217 and 0.0628 -> 0.0000.
+
+**The frozen arm led only under a policy that forgives the exact failure it exhibits**: 14.9%
+closure, 1,833 of 2,159 acceptances recovered from completions that never closed a product block.
+
+**The matched pair is the result, and it is modest and real:**
+
+    MATCHED, both the M1 prompt at 192 tokens    contract   permissive
+      M1 step27  trained                           7/46       7/46
+      M0-Y       frozen control                    0/46       6/46
+
+**Training's measurable benefit on this panel is that it produces a parseable contract at all.**
+Under recovery the two are nearly tied, 7 against 6; under the contract the frozen control scores
+nothing.
+
+**A metric inherits its parser, and every comparison must state which one it ran under.** The
+MaxTan paired test was run under the permissive policy, so the frozen arm's significance against
+the null carries the same dependence -- flagged by its author against their own headline rather
+than found later. The honest form of any arm comparison here names the policy in the same
+sentence as the number, the way a pass count carries its skips and a presence count carries its
+pattern.
+
+**What this costs the project's favourite caveat.** "MaxTan cannot rank arms, only the paired test
+can" was right about the medians and wrong to treat the paired test as policy-free. The paired
+test is a better instrument AND it reads whatever the parser hands it.
