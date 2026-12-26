@@ -1,0 +1,49 @@
+EVIDENCE -- scripts/ops/verify_modeB_template_pinning.py
+Recorded 2026-12-26T22:39:48Z by base-owner-2. Reproduce with the commands shown.
+
+================================================================
+$ python3 scripts/ops/verify_modeB_template_pinning.py
+================================================================
+attempts: data/baselines/e1dev_drugassist/attempts.jsonl
+sha256:   51e57830eeb2316a1494f39c5105b03161b0a2c3762e619b23c388b7ee574ed8
+queries: 46  with one constant prompt across their attempts: 46
+
+REAL COMPARISON
+  [real] compared=46 missing=[] extra=[] mismatched=0
+  [real] -> ALL MATCH
+
+NEGATIVE CONTROLS (the comparator must catch each of these)
+  [corrupted e1_064d98b0f6465dc8] compared=46 missing=[] extra=[] mismatched=1
+      e1_064d98b0f6465dc8: manifest 0d26b926cb0c47a0/588c  stream 0000000000000000/588c
+  [corrupted e1_064d98b0f6465dc8] -> MISMATCH
+  [dropped e1_07d599b25b9732aa] compared=45 missing=['e1_07d599b25b9732aa'] extra=[] mismatched=0
+  [dropped e1_07d599b25b9732aa] -> MISMATCH
+
+INSTRUMENT IS LIVE: True
+RESULT TRUSTWORTHY: True
+
+NOTE: proves the prompts match the manifest AS IT WAS READ pre-wipe. NOT a cryptographic proof against the destroyed commit ae10266.
+exit=0
+
+================================================================
+REACHABILITY OF THE REFUSAL PATHS
+A guard that has never been observed to fire is not a guard. Each
+refusing branch was made to fire, against the real 2,300-attempt stream.
+================================================================
+
+--- exit 2: attempts stream absent ---
+$ python3 scripts/ops/verify_modeB_template_pinning.py --attempts /nonexistent.jsonl
+REFUSED: attempts stream not found: /nonexistent.jsonl
+exit=2
+
+--- exit 3: comparator sabotaged so the controls CANNOT be caught ---
+# `ok = not (missing or extra or mismatched)` replaced by `ok = True` in a scratch copy,
+# then run against the real stream. The script must refuse its own ALL MATCH.
+      e1_064d98b0f6465dc8: manifest 0d26b926cb0c47a0/588c  stream 0000000000000000/588c
+  [corrupted e1_064d98b0f6465dc8] -> ALL MATCH
+  [dropped e1_07d599b25b9732aa] compared=45 missing=['e1_07d599b25b9732aa'] extra=[] mismatched=0
+  [dropped e1_07d599b25b9732aa] -> ALL MATCH
+
+INSTRUMENT IS LIVE: False
+REFUSED: a control did not fire, so the 'ALL MATCH' above is not evidence. Treat the comparator as broken until this is explained.
+exit=3 (measured unpiped)
