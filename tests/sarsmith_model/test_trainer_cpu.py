@@ -3033,3 +3033,58 @@ def test_the_fix_factor_is_exactly_one_when_no_correction_is_active():
     from sarsmith_model.trainer import repetition_weights
     w = repetition_weights(REF_W, 'none', n_prior=9, multiplicity=64)
     assert sum(w.values()) / sum(REF_W.values()) == 1.0
+
+
+# ---------------------------------------------------------------------------
+# MATCHED PRESENTATIONS across weighting comparisons.
+#
+# Without identical ordered presentations, a weighting comparison confounds
+# reasoning repetition with a different data order -- and reasoning repetition is
+# the whole intervention. Rather than assert this in a plan, it is proven here:
+# the stream is built before any weight is consulted, so no weighting knob can
+# reach it.
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize('sampler', ['grouped', 'product_coverage', 'row_uniform'])
+def test_weighting_knobs_cannot_change_the_PRESENTATION_ORDER(sampler):
+    """Every weighting configuration must produce the IDENTICAL ordered stream."""
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    from sarsmith_model.sampling import GroupedSampler
+    recs = _cov_records()
+
+    def stream(**kw):
+        cfg = TrainConfig(task='M2', sampler=sampler, seed=20261222, **kw)
+        samp = (GroupedSampler(recs, ['M2'], pocket_mode='none', seed=20261222)
+                if sampler == 'grouped' else None)
+        return [epoch_stream(recs, cfg, e, samp) for e in range(3)]
+
+    ref = stream()
+    for kw in ({'structure_weight': 0.1},
+               {'field_weight_overrides': {'hypothesis': 0.5, 'strategy': 0.5}},
+               {'reasoning_multiplicity_alpha': 1.0},
+               {'reasoning_repetition_mode': 'exposure_decay'},
+               {'reasoning_repetition_mode': 'first_only'},
+               {'normalization': 'variable'}):
+        assert stream(**kw) == ref, \
+            'sampler %s: %r changed the presentation order' % (sampler, kw)
+
+
+def test_product_exposure_is_identical_across_weighting_configurations():
+    """The stronger statement the comparison actually needs: not merely the same order,
+    but the same PRODUCTS in the same positions, which is what 'matched product exposure'
+    means when the arms are compared."""
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    from sarsmith_model.sampling import canonical_product
+    recs = _cov_records()
+
+    def products(**kw):
+        cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222, **kw)
+        return [canonical_product(recs[i].get_field('product'))
+                for e in range(4) for i, _ in epoch_stream(recs, cfg, e)]
+
+    ref = products()
+    assert len(ref) > 0
+    for kw in ({'reasoning_repetition_mode': 'first_only'},
+               {'reasoning_multiplicity_alpha': 0.5},
+               {'structure_weight': 0.1}):
+        assert products(**kw) == ref, '%r changed which products were presented' % kw

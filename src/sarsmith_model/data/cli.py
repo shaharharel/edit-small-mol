@@ -54,6 +54,25 @@ def main(argv=None) -> int:
     ap.add_argument('--fast', action='store_true',
                     help='skip the fanout report and token percentiles')
     ap.add_argument('--out', default=OUT_DIR)
+    # THE CAP IS NOW REACHABLE FROM THE COMMAND LINE.
+    #
+    # CONFIG_CONTRACT['max_train_episodes'] = 512 existed while this function called
+    # matched_core(...) with NO n_episodes, so the function default did the work and the
+    # contract key could not change the build -- a claim with no mechanism. Verified by
+    # mechanism rather than by reading the key: the parameter binds (n_episodes 50 gives
+    # 50 episodes and 150 rows, 10 gives 10 and 30) and no call site passed it (checked
+    # with ast, not grep, because a grep that finds nothing proves only that the string is
+    # absent from the files searched).
+    #
+    # 0 means UNCAPPED and is passed as a number larger than any possible episode count,
+    # because matched_core slices `order[:k]` and None would raise. The built figure is
+    # echoed next to the requested one, so "uncapped" is a measured outcome in the report
+    # rather than an assertion in a flag.
+    ap.add_argument('--max-train-episodes', type=int,
+                    default=panels.CONFIG_CONTRACT['max_train_episodes'],
+                    help='cap TRAIN episodes in the matched core; 0 = uncapped. The '
+                         'default is the config contract value, which until now could not '
+                         'reach the build at all.')
     args = ap.parse_args(argv)
     out = args.out
     os.makedirs(out, exist_ok=True)
@@ -134,7 +153,16 @@ def main(argv=None) -> int:
     print('wrote data/covf_v93_panels/SPLIT_ASSIGNMENT.json')
 
     print('\n=== matched core / overfit records / dev queries ===')
-    core = panels.matched_core(ann, pops.proxy_filtered, sp['assignment'])
+    _cap = args.max_train_episodes if args.max_train_episodes > 0 else 10 ** 9
+    core = panels.matched_core(ann, pops.proxy_filtered, sp['assignment'],
+                               n_episodes=_cap)
+    core['report']['max_train_episodes_requested'] = args.max_train_episodes
+    core['report']['max_train_episodes_uncapped'] = args.max_train_episodes <= 0
+    # REQUESTED vs BUILT, side by side: a cap larger than the supply is not a cap, and the
+    # only way to tell is to print the built count next to the asked-for one.
+    core['report']['cap_bound'] = (args.max_train_episodes > 0
+                                   and core['report']['train_episodes']
+                                   >= args.max_train_episodes)
     ofit = panels.overfit_records(ann, pops.proxy_filtered, sp['assignment'])
     dq = panels.dev_queries(ann, pops.proxy_filtered, sp['assignment'])
     print('   matched core: %s' % {k: v for k, v in core['report'].items()
