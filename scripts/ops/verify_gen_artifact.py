@@ -128,6 +128,33 @@ def main():
             return 4
 
     ids = _checkpoint_ids(obj)
+    # A FROZEN CONTROL has no adapter by design, so an empty checkpoint map is its correct
+    # state, not a missing one. Without this branch M0-HSY and M0-Y -- correct artifacts --
+    # read CANNOT DECIDE, which invites somebody to "fix" the artifact rather than the
+    # checker. The positive evidence for a control is the backbone, not an absence: the run
+    # records frozen_backbone, an EMPTY adapters_attached, and a realized dtype census.
+    # Note the asymmetry that keeps this from becoming a loophole -- all three must agree,
+    # and a run claiming frozen while carrying attached adapters is a contradiction and is
+    # refused rather than passed either way.
+    if not ids:
+        be = obj.get("backbone_evidence")
+        attached = obj.get("adapters_attached")
+        frozen = obj.get("frozen_backbone")
+        counts = (be or {}).get("dtype_realized_counts") or {}
+        n_tensors = sum(v for v in counts.values() if isinstance(v, int))
+        if frozen is True and attached == [] and n_tensors > 0:
+            print("VERIFIED AS A FROZEN CONTROL: no adapter by design.")
+            print(f"  frozen_backbone=True, adapters_attached=[], {n_tensors} realized tensors")
+            print(f"  dtype census: {counts}")
+            print("  This is NOT the trained-adapter check passing -- that check does not apply")
+            print("  to a control. Do not compare this artifact against a trained arm without")
+            print("  carrying the task and token budget with it.")
+            return 0
+        if frozen is True and attached:
+            print(f"CONTRADICTION: frozen_backbone=True but adapters_attached={attached}.")
+            print("Refusing to decide: the artifact disagrees with itself about what ran.")
+            return 4
+
     if not ids:
         # No id at all is not a pass. It means this check could not run, which is exactly
         # the state that must never be reported as success.
