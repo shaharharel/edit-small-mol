@@ -9488,3 +9488,73 @@ with one level is not a stratum.
 **Schema was enumerated per arm before any classification** (the mechanical remedy from the M3
 near-miss): each arm's attempt keys are printed and an arm missing a required field is REFUSED
 rather than silently yielding a clean zero in a stratum.
+
+### Finding 32 — The 0.914 was an undeclared FINGERPRINT, and fixing it reverses Finding 31
+
+**Date**: 2026-12-26 · **Supersedes Finding 31's conclusion**, one hour old. Same data, same code,
+one declared policy.
+
+**0.914 is reproduced, not unreproducible. It differs by FINGERPRINT, not aggregation or
+chirality:**
+
+| policy | all 295 refs | per-query closest |
+|---|---|---|
+| **RDKFingerprint (topological) — what my script used** | 0.8412 | **0.9093** |
+| Morgan r2/2048 chirality **ON** (scoring standard) | 0.6538 | **0.7169** |
+| Morgan r2/2048 chirality **OFF** | 0.6610 | **0.7256** |
+
+Every reviewer figure now lands: 0.661 = Morgan/OFF/all, 0.7256 = Morgan/OFF/closest, 0.7169 =
+Morgan/ON/closest, and mine = **RDKFingerprint/closest**. (I printed 0.914 against 0.9093 here; the
+third-decimal gap is a canonicalisation detail in the original, not a different quantity.)
+
+**Every similarity number is a (fingerprint, aggregation, chirality) TRIPLE and is meaningless
+without all three.** `stratified_recovery.py` now pins Morgan r2/2048/chirality-ON — matching
+`scoring/metrics._fp`, so the table is on the same scale as Hit, MaxTan and U_K — and prints both
+policies in its header. **The scaffold policy is stated separately and differs: `MolToSmiles`
+PRESERVES stereochemistry.** That mismatch — stereo-preserving scaffolds against a chirality-blind
+fingerprint — is exactly the 102-vs-97 scaffold discrepancy, and one script applying two chirality
+policies to two quantities without declaring either is how both arose.
+
+**Corrected reference geometry** (was: 0.914 / 45.7% / 43.5%):
+
+```
+Tanimoto(ref,parent)   min 0.294  p25 0.625  MED 0.722  p75 0.816  max 1.000
+|d heavy atoms|        min 0      p25 1      MED 2      p75 5      max 11
+shares the parent scaffold                     19 of 46   41.3%
+MMP-LIKE (Tan>=0.6 AND |dH|<=5 AND same scaffold)  18 of 46   39.1%
+```
+
+**The withdrawn MMP claim stays withdrawn and gets weaker: 39.1%, not 43.5%.**
+
+#### Finding 31's conclusion is REVERSED: the advantage is CONCENTRATED, not spread
+
+**mol2mol leads 9 strata, ties 1, and LOSES 4 of 14 comparable strata.** Finding 31 said "leads 6
+of 9, spread, no single stratum carrying the result" — that rested on similarity bins computed
+with the wrong fingerprint, which put 29 queries in `sim>=0.8` where Morgan puts **13**.
+
+```
+                   n_q   mol2mol    M3      M1      M2
+sim>=0.8            13     3/13    5/13    4/13    4/13     <- mol2mol LOSES to M3
+sim_0.6-0.8         26     9/26    4/26    3/26    3/26     <- its lead lives HERE
+sim_0.4-0.6          6     0/6     0/6     0/6     0/6
+dHeavy_0             8     1/8     3/8     2/8     2/8      <- LOSES
+dHeavy_1-2          20     7/20    5/20    5/20    5/20
+dHeavy_3-5          10     4/10    0/10    0/10    0/10     <- SWEEPS: every trained arm 0
+dHeavy_6+            8     0/8     1/8     0/8     0/8      <- LOSES
+refs_1              14     2/14    3/14    2/14    3/14     <- LOSES
+refs_4-8             9     5/9     3/9     2/9     2/9
+```
+
+**mol2mol's advantage is concentrated in the MIDDLE and it loses at both extremes.** It sweeps
+`dHeavy_3-5` (4/10 against 0/10 for all three trained arms) and leads `sim_0.6-0.8` 9/26 vs 4/26,
+while M3 beats it at high similarity, at zero heavy-atom change, at the largest transformations,
+and on single-reference queries.
+
+**So the concentrated-versus-spread question — the one the stratification was built to answer —
+has the opposite answer from the one I sent, and the cause was a fingerprint I did not declare.**
+That is the third time today an undeclared policy changed a conclusion rather than a decimal.
+
+**Query-level composition and reference-level recovery are separate quantities** and both ship:
+composition is 11 all-preserving / 12 mixed / 23 all-changing against the reviewer's 12/12/22, the
+one-query gap being a Murcko edge case where a ring-free parent yields an empty scaffold. **A
+closest-reference rule cannot recover composition**, so neither substitutes for the other.

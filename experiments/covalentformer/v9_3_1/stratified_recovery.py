@@ -36,6 +36,7 @@ import statistics
 import sys
 
 from rdkit import Chem, DataStructs, RDLogger
+from rdkit.Chem import AllChem
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
 RDLogger.DisableLog("rdApp.*")
@@ -70,11 +71,34 @@ def heavy(s):
     return m.GetNumHeavyAtoms() if m else None
 
 
+#: FINGERPRINT POLICY, stated because an unstated one produced a wrong number.
+#: Morgan radius 2 / 2048 bits / chirality ON -- the same generator `scoring/metrics._fp` uses,
+#: so this table's similarities are on the same scale as Hit, MaxTan and U_K.
+#:
+#: An earlier version of this file used `Chem.RDKFingerprint` (topological) and reported a
+#: per-query-closest median of 0.909, which could not be reconciled with the reviewer's 0.7169.
+#: The figures differ by FINGERPRINT, not by aggregation or chirality:
+#:
+#:     policy                         all 295 refs   per-query closest
+#:     RDKFingerprint (topological)         0.8412              0.9093
+#:     Morgan r2/2048 chirality ON          0.6538              0.7169
+#:     Morgan r2/2048 chirality OFF         0.6610              0.7256
+#:
+#: Every similarity figure is a (fingerprint, aggregation, chirality) TRIPLE and is meaningless
+#: without all three. Scaffolds below use MolToSmiles, which PRESERVES stereochemistry -- a
+#: different policy from a chirality-blind fingerprint, and the mismatch between those two is
+#: exactly the 102-vs-97 scaffold discrepancy. Both are now stated.
+FP_POLICY = "Morgan radius 2 / 2048 bits / chirality ON (matches scoring/metrics._fp)"
+SCAFFOLD_POLICY = "Bemis-Murcko via MolToSmiles, stereochemistry PRESERVED"
+_MORGAN_GEN = AllChem.GetMorganGenerator(radius=2, fpSize=2048, includeChirality=True)
+
+
 def tan(a, b):
     ma, mb = Chem.MolFromSmiles(a), Chem.MolFromSmiles(b)
     if ma is None or mb is None:
         return None
-    return DataStructs.TanimotoSimilarity(Chem.RDKFingerprint(ma), Chem.RDKFingerprint(mb))
+    return DataStructs.TanimotoSimilarity(_MORGAN_GEN.GetFingerprint(ma),
+                                          _MORGAN_GEN.GetFingerprint(mb))
 
 
 def sim_bin(t):
@@ -254,6 +278,8 @@ def main():
     ts = sorted(v["tanimoto"] for v in g)
     ds = sorted(v["d_heavy"] for v in g)
     print("=== reference geometry over %d queries (closest reference per query) ===" % len(g))
+    print("   fingerprint: %s" % FP_POLICY)
+    print("   scaffold   : %s" % SCAFFOLD_POLICY)
     print("   Tanimoto(ref,parent): min %.3f p25 %.3f MED %.3f p75 %.3f max %.3f"
           % (ts[0], ts[len(ts) // 4], ts[len(ts) // 2], ts[3 * len(ts) // 4], ts[-1]))
     print("   |d heavy atoms|     : min %d p25 %d MED %d p75 %d max %d"
@@ -279,6 +305,7 @@ def main():
                                      "p75": ds[3 * len(ds) // 4], "max": ds[-1]},
                "share_same_scaffold": 100.0 * sum(1 for v in g if v["same_scaffold"]) / len(g),
                "mmp_like_definition": "tanimoto>=0.6 AND |d_heavy|<=5 AND same Murcko scaffold",
+               "fingerprint_policy": FP_POLICY, "scaffold_policy": SCAFFOLD_POLICY,
                "mmp_like_count": len(mmp_like), "mmp_like_pct": 100.0 * len(mmp_like) / len(g)},
            "strata": {}}
 
