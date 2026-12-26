@@ -9752,8 +9752,10 @@ recovered compounds whose EARLIEST ChEMBL appearance is 2022+:  4 of 5
 ```
 
 **Four compounds mol2mol recovered first appear in ChEMBL in 2023–2024. ChEMBL 28 was released
-2021-03, so they cannot have been in it, hence cannot have been in its training pairs. Those four
-recoveries are positive evidence of generation, not retrieval.**
+2021-03. ~~so they cannot have been in it, hence cannot have been in its training pairs. Those
+four recoveries are positive evidence of generation, not retrieval.~~ **THAT STRENGTH IS WITHDRAWN
+-- see the correction at the end of this finding. Earliest-associated-document year is a TEMPORAL
+PROXY and cannot establish corpus membership or training-pair inclusion.**
 
 **And the fifth is why the per-compound check was necessary:** a compound from a **2024** paper whose
 earliest ChEMBL document is **2011** — present long before ChEMBL 28. **The paper-year proxy would
@@ -9764,8 +9766,9 @@ first report.
 
 **Substantially weakened, by a route I had declared impossible.** Combined with the three refuted
 benign explanations, the picture is now: mol2mol's recoveries are *not* explained by reference
-count, tightness or congeneric structure, *and* at least four of them provably post-date its
-corpus, *and* its advantage does not decay on the uncontaminable subset.
+count, tightness or congeneric structure, *and* four of them have an earliest associated document
+in 2023-2024 (a temporal proxy, not a membership record), *and* its advantage does not decay on the
+later-published subset.
 
 **What remains unexplained is the `dHeavy_3-5` sweep (4/10 against 0/10 for every trained arm)** —
 which, with contamination weakened, is now a **chemistry** question about that transformation-size
@@ -9774,3 +9777,32 @@ band rather than a provenance one.
 **Caveats that travel with this:** n=10 post-2022 queries is thin; earliest-ChEMBL-document is a
 proxy for corpus inclusion, not a membership record; and a compound absent from ChEMBL 28 could
 still have been reachable through another training source.
+
+#### CORRECTION (same day) — three links, collapsed into one
+
+The chain has **three distinct links** and the headline above collapsed them:
+
+```
+earliest ChEMBL document year   ->  a PROXY for when the compound entered ChEMBL
+historical ChEMBL 28 membership ->  would establish AVAILABILITY in the corpus
+actual mmpdb training pair      ->  NOT establishable even from membership
+```
+
+**Only a historical ChEMBL 28 membership record can establish historical availability, and even
+that cannot establish actual training-pair inclusion.** What the measurement supports is that four
+recovered compounds have an **earliest associated document** in 2023-2024 — evidence about the
+*document*, not about any corpus.
+
+**The failure mode is specific and it is mine: I wrote "proxy" in the caveats and "provably" in the
+headline.** A caveat that contradicts the sentence it qualifies is not a caveat. **Restate at the
+strength the instrument supports, in the headline, not only the footnote.**
+
+**What survives untouched is the stratified table, which is the half that does the work:** no arm
+shows the pre-2022 advantage corpus exposure would produce, and mol2mol is slightly better on the
+post-2022 subset (n=10, thin). **That is a statement about recovery RATES, not about membership**,
+so the correction does not reach it.
+
+**And the pattern, second time today on this one question: "membership is unanswerable" was read as
+closing it, then a temporal proxy was read as reopening it decisively. Both readings ran ahead of
+the instrument, in opposite directions.** The position that has been stable throughout is the one
+we keep returning to — **the `dHeavy_3-5` sweep is unexplained and is a chemistry question.**
