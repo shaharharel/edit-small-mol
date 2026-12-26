@@ -1449,3 +1449,46 @@ opposite tail is degenerate too: 0.110 is the model emitting a FRAGMENT rather t
 representative case is the MEDIAN, 0.771** -- "add a group through the free amide nitrogen", and a
 group is added through the free amide nitrogen. Second sort-order error of the session; both
 selected a tail and called it typical.
+
+### Three of five asterisks were chance, and the two survivors sit in the confounded contrast (2026-12-26)
+
+Correcting ONE flagged row and recomputing the grid are different acts, and I did the first while
+the whole table was already printed in front of me:
+
+    nominal p<0.05                5        expected by chance at .05   0.75
+    Bonferroni alpha              0.0033
+
+    contract    M1 vs M0-HSY  K=50  p=0.0000  n=35   SURVIVES
+    contract    M1 vs M0-HSY  K=25  p=0.0002  n=26   SURVIVES
+    contract    M1 vs M0-HSY  K=10  p=0.0084  n=17   FAILS
+    contract    M1 vs M0-HSY  K=5   p=0.0134  n=14   FAILS
+    permissive  M1 vs M0-Y    K=1   p=0.0436  n=43   FAILS
+
+**I checked the row I was asked about and left the other fourteen as reported**, including two that
+fail the same correction I had just computed. Applying a correction to the flagged case is not
+applying it to the family.
+
+**What the survivors have in common is the whole point: both are the SAME contrast under the SAME
+policy -- M1 against M0-HSY under contract -- and that is the confounded control**, the frozen model
+under the M2 prompt at 384 tokens against M1's 192, scored by a policy that penalises the exact
+failure it exhibits (14.9% closure). Their populations are still short by 20 and 11 queries of 46.
+And they are nested, K=25 inside K=50 on one ordered stream, so they are **one measurement at two
+budgets, not two findings**.
+
+**Against the MATCHED control, nothing survives at any K under either policy.** That is the
+statement for the packet: the only family-wise-significant results in a 15-test grid live in the
+contrast we already knew was confounded.
+
+**The fix belongs in the instrument, which is where it went.** `widened_k_table.py` no longer prints
+a bare `p<0.05` asterisk; significance is marked against a family-wise threshold computed from the
+tests actually performed, with the expected-hits figure beside the count. **A bare asterisk over a
+K-grid marks chance by construction** -- the script was manufacturing the error, so a correction in
+the prose would have left it loaded for the next person to run it. Same shape as the monitor that
+read the training weights: fix the ruler, not the reading.
+
+**On who caught what, stated by the person with the least interest in saying it:** the K=1 row was
+flagged because it contradicted its author's own headline, which is the easy case -- an inconvenient
+number asks to be checked. The four pointing at a bigger result did not announce themselves and
+three were caught by a control or by someone else. **So the direction-of-error asymmetry is real but
+the mechanism that caught it was the controls, not the disposition** -- which is this file's
+standing argument for mechanical rules, arriving from the one direction that can actually test it.
