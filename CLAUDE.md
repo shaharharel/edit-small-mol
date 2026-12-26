@@ -3718,3 +3718,84 @@ Under the corrected contract_v2 prompt it emitted a bare untagged SMILES that is
 behaviour the contract was supposed to change. Recorded now so it cannot surface later as a surprise.
 `parse_policy` is `strict_tags` for M0 as well, so an untagged valid molecule is COUNTED as
 `untagged_valid_smiles` and not accepted: **no looser rule for the frozen control.**
+
+### Accepted and then disregarded: three blockers in one night, none raising a parse error (2026-12-27)
+
+    MISSING PANEL   E2Dev was on neither host; a GPU claim would have died at argparse
+    IGNORED --out   cli.py:1639 dumps to run_dir/infer_<TASKS>.json; --out governs NOTHING
+    WRONG PYTHON    /usr/bin/python3 carries jinja2 3.0.3; apply_chat_template needs >= 3.1.0
+
+**`--out` is the dangerous one.** The generation runner keyed its completeness check on `--out`, so
+**every shard would have read as absent and the loop would have regenerated shard 0 forever -- burning
+GPU-hours, advancing zero queries, and looking busy throughout.** Health checks that read
+`nvidia-smi` and output-record counts all PASS against a process that pins the GPU while rewriting one
+file. Found only because the probe's artifact was not where it had been told to go. Same class as
+`--budget-k`, which a direct arm accepts and ignores.
+
+**The fix for the interpreter was NOT to upgrade anything.** The queue runner uses the `quris` env
+that training actually ran under (jinja2 3.1.6, torch 2.9.1+cu128, peft 0.21.0). **Upgrading system
+jinja2 would have created a second environment alongside the one every trained checkpoint came from**
+-- the same defect as a second loading policy.
+
+**First measured generation throughput, with its limit stated: 30 attempts in 337 s INCLUDING one
+model load, load unseparated.** Per-attempt `runtime` and `tokens` are **not serialized** -- the
+attempt dict carries only `attempt_index, status, hit_token_limit, parse_reason, product_raw,
+product_canonical, raw_text` -- so **tokens/s is not derivable from the artifact and is reported as
+underivable rather than estimated.** Each shard pays its own model load, so shard count is a real cost
+knob.
+
+### The frozen model emits ZERO product tags WITH the contract in its prompt (2026-12-27)
+
+From the BIU calibration on the real scored path, **n=20 over 2 queries, a smoke, NOT a result**:
+
+    native_status   invalid 20/20
+    parse_reason    untagged_valid_smiles 11/20 | missing_tag:product 9/20
+    raw_text contains '<product>'    0/20
+    raw_text == the query's own parent_smiles   5/20
+    distinct raw_text values   11/20
+
+The prompt verbatim contained `Reply in exactly this format, with no text outside the tags:
+<product>SMILES</product>`.
+
+**This revises the project's own diagnosis of M0-Y's 0/46.** The record correctly establishes that the
+arm ran 47 minutes before the contract existed -- that provenance stands. **But the zero was taken to
+be EXPLAINED by the missing prompt line, and a contract-bearing prompt gives 0/20 tags too.** So the
+missing line cannot be the whole explanation, and **"training installs the output contract" comes out
+STRONGER rather than weaker: the frozen model does not adopt the contract even when instructed.**
+
+**Not to be quoted: 20 attempts, 2 queries, `smoke: true`, M0-Y only** (M0-HSY requests three fields
+and may differ), every one `invalid` under `strict_tags`. The 3,810-attempt run measures it with a
+denominator. Recorded now because it predicts M0-Y will again score ~0 under contract policy, and
+**this time that zero would be a fact about the model rather than about our pipeline.**
+
+**The only reason the question is answerable is that the real path STORES THE PROMPT TEXT**, verified
+20/20 non-empty with `attempt_uid`, against the gate path's hash alone. Both routes render the same
+prompt -- `fb27e74abcb46f9f`, 487 chars -- so the gate's hash is a valid fingerprint of a prompt the
+real path writes out in full. **A hash fingerprints; only the text answers what was asked.**
+
+### A headline that MATCHED while being wrong, and survived two commits (2026-12-27)
+
+    data/baselines/e1dev_rules/predictions.jsonl
+      4,600 rows over 46 queries = 100 attempts/query
+      method_id: frequent_edit 2,300 AND random_edit 2,300, CONCATENATED
+      attempt_index 0..49 repeated once per arm
+
+A loader keyed only on `query_id` and appended, so `[:K]` sliced across the arm boundary: **the E1Dev
+`rules` row was a stream that is NEITHER arm, reported under one arm's name.**
+
+                P@50 blended   rules_frequent   rules_random
+                    7/46           7/46             8/46
+
+**The blend coincides with `frequent_edit` at K=50 and not at other K.** So the exact agreement with
+the reviewer that both of us read as the control was, for that arm, **luck** -- and it survived two
+commits precisely BECAUSE it matched. **A headline that reproduces is not evidence the construction is
+right.** The claim now names an arm: `rules_frequent` 7/46 == reviewer 7/46. mol2mol 24/46 unaffected;
+both scaffold conclusions stand. Both scripts now REFUSE a multi-arm file, requiring `path#method_id`.
+
+**The 95.7% positional-mispairing figure reproduced on a DIFFERENT file pair than it was first measured
+on**: `predictions.jsonl` and `attempts.jsonl` agree on 2,300 of 2,300 rows keyed on
+`(query_id, attempt_index)` while their row order aligns at only **100 of 2,300** positions.
+
+**And the probe printed "so even a positional join between THESE two would have been safe here" on the
+line directly below the count that refutes it** -- the pre-written-verdict failure again, in a new
+instrument, caught only because the evidence printed beside the conclusion.
