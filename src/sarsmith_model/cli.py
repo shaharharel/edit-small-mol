@@ -2343,6 +2343,12 @@ def op_train(a):
         # collapsing repeated plans there would delete the distinct product supervision
         # the arm exists to learn.
         es_cfg.dedupe_plans = (task == 'M3-R')
+        # Cadence-invariant patience, when asked for. Left unset the stopper keeps counting
+        # EVALUATIONS, so every completed run's stopping behaviour is unchanged and remains a
+        # usable reference; setting it is what makes --eval-every safe.
+        if getattr(a, 'patience_epochs', None):
+            es_cfg.patience_epochs = float(a.patience_epochs)
+        es_cfg.validate()
         stopper = EarlyStopper(es_cfg)
         if extra.get('early_stop'):
             stopper.load_state_dict(extra['early_stop'])
@@ -3259,8 +3265,15 @@ def main(argv=None):
                         'stop verdict (the verdict is still written to the report)')
     p.add_argument('--eval-every', type=int, default=0,
                    help='evaluate every N optimizer steps instead of at epoch fractions; '
-                        'requires --no-early-stop because patience is counted in '
-                        'evaluations, so a denser cadence would shorten training')
+                        'needs --patience-epochs (cadence-invariant patience) or '
+                        '--no-early-stop, because patience counted in EVALUATIONS makes a '
+                        'denser cadence silently shorten training')
+    p.add_argument('--patience-epochs', type=float, default=None,
+                   help='patience in EPOCHS instead of evaluations: stop when this much '
+                        'training has passed with no improvement, however many evaluations '
+                        'occurred. Decouples the stopping budget from --eval-every. Default '
+                        'unset, so evaluation-counted patience and every completed run\'s '
+                        'behaviour are unchanged')
     p.add_argument('--data-seed', type=int, default=None,
                    help='seed for DATA ORDER only, leaving weight init on --seed; '
                         'defaults to --seed so existing runs are unchanged')
@@ -3390,11 +3403,16 @@ def main(argv=None):
             and not (a.op == 'infer' and getattr(a, 'queries', None))):
         p.error('--records is required for op %r (or --queries for infer, or set '
                 'data.panel_dir in --config)' % a.op)
-    if getattr(a, 'eval_every', 0) and not getattr(a, 'no_early_stop', False):
-        p.error('--eval-every requires --no-early-stop: patience is counted in '
-                'EVALUATIONS, not in optimizer steps, so a denser evaluation cadence '
-                'silently shortens training. Refusing rather than quietly changing the '
-                'stopping budget.')
+    if (getattr(a, 'eval_every', 0) and not getattr(a, 'no_early_stop', False)
+            and not getattr(a, 'patience_epochs', None)):
+        # The refusal is CORRECT while patience is counted in EVALUATIONS: a denser cadence
+        # then silently shortens training, so the knob would appear to improve the curve while
+        # cutting the run. It is lifted by --patience-epochs, which expresses patience in a
+        # unit that does NOT move with the cadence, and not by --no-early-stop alone.
+        p.error('--eval-every needs either --patience-epochs (patience in a unit that does '
+                'not change with the cadence) or --no-early-stop. Patience counted in '
+                'EVALUATIONS makes a denser cadence silently shorten training; refusing '
+                'rather than quietly changing the stopping budget.')
     if a.op == 'monitor-score':
         if not a.monitor:
             p.error('--monitor is required for op \'monitor-score\': it is the panel the '

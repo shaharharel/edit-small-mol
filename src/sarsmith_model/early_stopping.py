@@ -54,11 +54,50 @@ class EarlyStopConfig:
     """The order's parameters, named so a reader can check them against it."""
 
     min_rel_improvement: float = 0.005     # >= 0.5% relative, else "no improvement"
-    patience: int = 2                      # consecutive non-improving checkpoints
+    patience: int = 2                      # consecutive non-improving EVALUATIONS
+    # Patience in EPOCHS: a unit that does not move when the evaluation cadence does.
+    # Counting evaluations means a denser cadence silently SHORTENS training, which is why
+    # --eval-every is refused while patience is counted that way: the knob would appear to
+    # improve the curve while cutting the run. When this is set it supersedes `patience`,
+    # and --eval-every becomes safe because the budget no longer depends on the cadence.
+    # DEFAULT None: evaluation-counted patience remains the default so that every completed
+    # run's behaviour is unchanged and remains a usable reference.
+    patience_epochs: Optional[float] = None
+    patience_explicit: bool = False        # set True to assert both units were given on purpose
+    # Provenance of the bar. 'literal_default' is the picked 0.5%; 'calibrated' means it was
+    # DERIVED from measured paired noise. A threshold with no provenance cannot be told from a
+    # picked one, which is how 0.5% survived against a median paired SE of 1.299%.
+    min_rel_improvement_source: str = 'literal_default'
+    calibration: Optional[dict] = None
     max_epochs: float = 3.0
     min_epochs_before_stop: float = 1.5    # earliest ORDINARY stop
     eval_points_per_epoch: int = 2         # half epoch and epoch end
     dedupe_plans: bool = True              # planner collapse guard
+
+    def validate(self) -> 'EarlyStopConfig':
+        """Refuse an ambiguous patience specification rather than letting one unit win."""
+        if self.patience_epochs is not None and self.patience_explicit:
+            raise ValueError(
+                'both patience units were given (patience=%r evaluations AND '
+                'patience_epochs=%r): they are different budgets and one would silently '
+                'take precedence. Set exactly one.' % (self.patience, self.patience_epochs))
+        if self.patience_epochs is not None and self.patience_epochs <= 0:
+            raise ValueError('patience_epochs must be > 0; got %r' % self.patience_epochs)
+        return self
+
+    @classmethod
+    def from_calibration(cls, cal: dict, **kw) -> 'EarlyStopConfig':
+        """A config whose bar came from `calibrate_min_rel_improvement`, with its derivation.
+
+        This does NOT change the class default: a calibration computed for one panel must not
+        silently become the bar for every future run.
+        """
+        for k in ('threshold', 'median_paired_rel_se', 'multiple_of_se', 'n_pairs'):
+            if k not in cal:
+                raise ValueError('calibration is missing %r; refusing to set a bar whose '
+                                 'derivation cannot be printed beside it' % k)
+        return cls(min_rel_improvement=float(cal['threshold']),
+                   min_rel_improvement_source='calibrated', calibration=dict(cal), **kw)
 
     def eval_epoch_fractions(self) -> List[float]:
         """Epoch fractions at which to evaluate, step 0 handled separately."""
@@ -252,6 +291,19 @@ class EarlyStopper:
     def _stop_decision(self, epoch: float) -> Tuple[bool, Optional[str]]:
         if epoch >= self.cfg.max_epochs - 1e-9:
             return True, 'max_epochs_reached'
+        if self.cfg.patience_epochs is not None:
+            # Cadence-invariant: stop once this much TRAINING has passed since the last
+            # improvement, however many evaluations happened in between.
+            if self.best_epoch is None:
+                return False, None
+            since = epoch - float(self.best_epoch)
+            if since + 1e-9 >= self.cfg.patience_epochs:
+                if epoch + 1e-9 < self.cfg.min_epochs_before_stop:
+                    return False, None
+                return True, ('plateau_%.3f_epochs_without_%.1f%%_improvement'
+                              % (self.cfg.patience_epochs,
+                                 100 * self.cfg.min_rel_improvement))
+            return False, None
         if self.num_bad >= self.cfg.patience:
             if epoch + 1e-9 < self.cfg.min_epochs_before_stop:
                 # Patience is exhausted but the floor is not reached. Do NOT reset the
@@ -291,6 +343,19 @@ class EarlyStopper:
         self.baseline_set = bool(self.baseline_set)
         self.history = list(d.get('history') or [])
         return self
+
+    @property
+    def min_observed_value(self) -> Optional[float]:
+        """The LOWEST value ever observed on a trained checkpoint.
+
+        Exposed beside `best_value` (the patience ANCHOR, which moves only on a
+        >=min_rel_improvement gain) because they are DIFFERENT QUANTITIES and conflating them
+        is how a minimum gets discarded. Measured divergence in production: the structure-only
+        arm's anchor is step 39 at 1.342606 while its minimum is step 52 at 1.336066, a 0.487%
+        gain that fell just under the 0.5% bar.
+        """
+        vals = [h['value'] for h in self.history if h.get('is_trained')]
+        return min(vals) if vals else None
 
     def restore_target(self) -> Optional[str]:
         """The checkpoint to restore: LOWEST monitor value, earliest on tie.
@@ -352,3 +417,87 @@ def write_early_stop_report(run_dir: str, stopper: EarlyStopper) -> str:
     with open(path, 'w') as fh:
         json.dump(doc, fh, indent=2, sort_keys=True)
     return path
+
+
+def calibrate_min_rel_improvement(paper_values: Sequence[dict], *, n_boot: int = 20000,
+                                  seed: int = 20261227, multiple_of_se: float = 2.0,
+                                  min_publications: int = 5) -> dict:
+    """Derive the minimum-improvement bar from MEASURED noise instead of picking it.
+
+    `paper_values` is one {publication_id: value} mapping per checkpoint, in training order --
+    exactly the `paper_values` already written by the monitor re-score, so this is arithmetic
+    over numbers on disk rather than a new measurement.
+
+    WHICH NOISE. Early stopping tests whether checkpoint N improved on the best so far: a
+    PAIRED difference over the SAME publications. So the bar must clear the uncertainty of THAT
+    quantity, not the marginal spread of either checkpoint's value, and never max-to-min
+    trajectory wobble, which mixes the systematic post-minimum rise with measurement noise and
+    is not an uncertainty estimate at all.
+
+    THE RESAMPLE UNIT IS THE PUBLICATION. Monitor rows within a publication are not independent;
+    resampling rows would understate the SE and hand back a bar that is too low -- the exact
+    failure being corrected.
+
+    MEASURED on the four production arms (15 consecutive trained pairs): median paired SE is
+    1.299% of the monitor value, against a production bar of 0.500% -- below one SE.
+
+    RAISING THE BAR MAKES STOPPING MORE AGGRESSIVE, so this returns a PROPOSAL with its
+    derivation attached and changes no default. The consequence has to be recomputed offline
+    over completed runs before it is adopted.
+    """
+    import random as _random
+    import statistics as _st
+
+    if len(paper_values) < 2:
+        raise ValueError('need at least 2 checkpoints to form a paired difference; got %d'
+                         % len(paper_values))
+    rng = _random.Random(seed)
+    pairs = []
+    for i in range(1, len(paper_values)):
+        a, b = paper_values[i - 1], paper_values[i]
+        common = sorted(set(a) & set(b))
+        if not common:
+            raise ValueError('checkpoints %d and %d share no common publications; an '
+                             'UNPAIRED comparison inflates the SE and silently raises the bar'
+                             % (i - 1, i))
+        if len(common) < min_publications:
+            raise ValueError('only %d common publication(s) between checkpoints %d and %d; '
+                             'need at least %d to estimate noise rather than invent it'
+                             % (len(common), i - 1, i, min_publications))
+        diffs = [b[k] - a[k] for k in common]
+        base = sum(a[k] for k in common) / float(len(common))
+        n = len(diffs)
+        means = []
+        for _ in range(n_boot):
+            means.append(sum(diffs[rng.randrange(n)] for _ in range(n)) / n)
+        se = _st.pstdev(means)
+        rel = (se / abs(base)) if base else float('inf')
+        pairs.append({'from_index': i - 1, 'to_index': i, 'n_publications': n,
+                      'mean_paired_diff': sum(diffs) / n, 'paired_se': se,
+                      'base_value': base, 'paired_rel_se': rel})
+    med = _st.median([p['paired_rel_se'] for p in pairs])
+    if med <= 0.0:
+        # Every publication moved by the SAME amount, so the paired difference has no
+        # variance. That is a real measurement, not an error -- but a bar of 0.0 accepts ANY
+        # improvement, including numerical noise, so patience would never run out. Refusing is
+        # the opposite failure to the one being corrected and must not be returned silently.
+        raise ValueError(
+            'calibration is degenerate: the median paired relative SE is %r, so the derived '
+            'bar would be 0.0 and would accept any improvement at all. This happens when every '
+            'publication moves by an identical amount; supply checkpoints whose per-publication '
+            'differences actually vary.' % med)
+    return {
+        'threshold': multiple_of_se * med,
+        'median_paired_rel_se': med,
+        'multiple_of_se': multiple_of_se,
+        'n_pairs': len(pairs),
+        'n_boot': n_boot,
+        'seed': seed,
+        'resample_unit': 'publication',
+        'pairs': pairs,
+        'derivation': ('threshold = %.3f x median paired paper-clustered relative SE (%.5f) '
+                       '= %.5f. The paired difference over the SAME publications is the '
+                       'quantity early stopping tests. RAISING THE BAR STOPS RUNS SOONER, so '
+                       'this is a proposal: recompute each completed run offline before '
+                       'adopting it.' % (multiple_of_se, med, multiple_of_se * med)),
+    }
