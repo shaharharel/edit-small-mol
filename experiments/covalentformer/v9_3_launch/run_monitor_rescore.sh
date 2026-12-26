@@ -37,15 +37,22 @@ done
 free_gb=$(df -BG --output=avail /mnt/bescratch | tail -1 | tr -dc '0-9')
 [ "${free_gb:-0}" -ge 5 ] || { echo "REFUSING: only ${free_gb}G free on /mnt/bescratch" >&2; exit 72; }
 
-# The op must exist in the deployed checkout. A launcher that discovers this at the
-# model-loading step has already spent several minutes of GPU on an argparse error.
-"$PY" -m sarsmith_model.cli monitor-score --help >/dev/null 2>&1 || {
-  echo "REFUSING: the deployed cli has no 'monitor-score' op -- deploy the code first" >&2
-  exit 73; }
-
 mkdir -p "$OUT"
 cd "$CODE"
 export PYTHONPATH=src
+
+# The op must exist in the deployed checkout. A launcher that discovers this at the
+# model-loading step has already spent several minutes of GPU on an argparse error.
+#
+# This MUST run after the `cd` and the PYTHONPATH export above. It previously sat before
+# them, so `-m sarsmith_model.cli` was unresolvable no matter what the checkout contained
+# and the guard refused a correctly deployed tree -- `monitor-score` was present in
+# cli.py and the same command succeeded by hand. A preflight that runs in a different
+# environment than the run it gates is not a preflight: it answers a question about its
+# own environment and reports it as a fact about the code.
+"$PY" -m sarsmith_model.cli monitor-score --help >/dev/null 2>&1 || {
+  echo "REFUSING: the deployed cli has no 'monitor-score' op -- deploy the code first" >&2
+  exit 73; }
 
 # arm | task | checkpoints | recorded values ('none' = never an evaluation point)
 run_arm () {
