@@ -2799,3 +2799,66 @@ def test_the_three_samplers_have_three_different_epoch_lengths():
     n_prod = len(epoch_stream(recs, TrainConfig(task='M2', sampler='product_coverage'), 0))
     assert (n_prompt, n_row, n_prod) == (3, 8, 7), \
         'epoch lengths changed: %r' % ((n_prompt, n_row, n_prod),)
+
+
+# ---------------------------------------------------------------------------
+# Does a reweighting change the OPTIMIZATION, or only the printed number?
+#
+# The sibling test asserts the MONITOR does not follow the training weights.
+# This asserts the inverse, and it is the one that catches the trap: a test that
+# compares only the reported loss cannot distinguish a working knob from the
+# no-op, because `field_losses` divides the weighted mean by sum(weights) and a
+# UNIFORM rescale therefore cancels exactly. The only way to tell them apart is
+# to look at the GRADIENT.
+# ---------------------------------------------------------------------------
+
+def _grad_vector(model, tok, rec, task, weights):
+    """Flat gradient of the weighted mean under `weights`, as a list of floats."""
+    model.zero_grad(set_to_none=True)
+    ex = encode_example_offsets(tok, rec, task)
+    b = collate_batch([ex], tok.pad_token_id, 'right')
+    lg = model(input_ids=b['input_ids'], attention_mask=b['attention_mask']).logits
+    fl = field_losses(lg.float(), b['labels'], b['field_spans'], weights=weights)
+    fl['_weighted_mean'].backward()
+    g = [float(p.grad.detach().abs().sum()) for p in model.parameters()
+         if p.grad is not None]
+    model.zero_grad(set_to_none=True)
+    return float(fl['_metrics']['_weighted_mean']), g
+
+
+def test_a_uniform_rescale_changes_NEITHER_the_loss_NOR_the_gradient(real_tok, tiny_model):
+    """The trap's signature, asserted at the gradient so it cannot be faked."""
+    rec = make_record()
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    l0, g0 = _grad_vector(tiny_model, real_tok, rec, 'M2', base)
+    l1, g1 = _grad_vector(tiny_model, real_tok, rec, 'M2',
+                          {k: v * 7.0 for k, v in base.items()})
+    assert l0 == pytest.approx(l1), 'a uniform rescale changed the reported loss'
+    assert g0 == pytest.approx(g1, rel=1e-6), \
+        'a uniform rescale changed the GRADIENT; the normalisation premise has changed'
+
+
+def test_a_NON_uniform_reweighting_changes_the_GRADIENT(real_tok, tiny_model):
+    """What the ablations actually need to be true. Down-weighting the reasoning
+    fields must alter the update, not merely the number printed in the log."""
+    rec = make_record()
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    bal = {'hypothesis': 0.5, 'strategy': 0.5, 'product': 1.0, '_structure': 0.1}
+    l0, g0 = _grad_vector(tiny_model, real_tok, rec, 'M2', base)
+    l1, g1 = _grad_vector(tiny_model, real_tok, rec, 'M2', bal)
+    assert g0 != pytest.approx(g1, rel=1e-9), \
+        'the balanced configuration produced an IDENTICAL gradient: the knob does nothing'
+    # NON-VACUITY both ways: the gradients must be nonzero, or "different" is noise.
+    assert sum(g0) > 0 and sum(g1) > 0, 'no gradient at all; the comparison is empty'
+
+
+def test_structure_weight_alone_changes_the_gradient(real_tok, tiny_model):
+    """Arm A's configuration specifically -- the one that was going to run without a
+    passthrough and produce a healthy log of the wrong experiment."""
+    rec = make_record()
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    only = dict(base, _structure=0.1)
+    _l0, g0 = _grad_vector(tiny_model, real_tok, rec, 'M2', base)
+    _l1, g1 = _grad_vector(tiny_model, real_tok, rec, 'M2', only)
+    assert g0 != pytest.approx(g1, rel=1e-9), \
+        'structure_weight=0.1 produced an identical gradient to the reference'

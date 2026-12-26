@@ -16,18 +16,59 @@ import os
 
 import pytest
 
-TOKENIZER_DIR = os.environ.get(
-    'SARSMITH_CHEMDFM_TOKENIZER',
-    os.path.join(os.path.dirname(__file__), '..', '..',
-                 'data', 'covf_v93_runs', '_tokenizer', 'ChemDFM-v2.0-14B'))
+_REPO = os.path.join(os.path.dirname(__file__), '..', '..')
+
+# THE DEFAULT PATH IS GITIGNORED, SO THIS FIXTURE SKIPPED ON EVERY FRESH CLONE.
+# Measured on this tree: staging the tokenizer moved 64 TESTS FROM SKIPPED TO PASSING,
+# including test_a_partial_adapter_restore_is_refused -- the guard against a partial
+# restore being a silently different model. A test that skips everywhere is a test nobody
+# has, and the skip was in the DEFAULT, so it was invisible rather than merely absent.
+#
+# Several candidates are searched now, because on a GPU host the backbone directory
+# already carries every tokenizer file and no copy is needed at all. The env var is tried
+# FIRST but does not veto: if it names a directory that is not populated, discovery falls
+# through to the others rather than skipping. (An earlier version of this comment said the
+# env var "wins", which is only true when it is populated -- stating a mechanism I had not
+# re-read is the documentation-of-the-mechanism trap in miniature.)
+# Named explicitly, NOT by list index: the index shifts depending on whether the env var
+# is set, so a message built from CANDIDATES[1] tells a laptop user to stage files into
+# /mnt/covfout. Caught by reading the rendered message rather than the code.
+STAGED_TOKENIZER_DIR = os.path.abspath(
+    os.path.join(_REPO, 'data', 'covf_v93_runs', '_tokenizer', 'ChemDFM-v2.0-14B'))
+
+TOKENIZER_CANDIDATES = tuple(
+    c for c in (
+        os.environ.get('SARSMITH_CHEMDFM_TOKENIZER'),
+        STAGED_TOKENIZER_DIR,
+        '/mnt/covfout/sarsmith_e1/ckpt/OpenDFM__ChemDFM-v2.0-14B',
+        '/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B',
+        '/mnt/bescratch/_lm_checkpoints_baselines/ChemDFM-v2.0-14B',
+    ) if c)
+
+TOKENIZER_DIR = TOKENIZER_CANDIDATES[0]
+
+
+def _staged_tokenizer():
+    for c in TOKENIZER_CANDIDATES:
+        if os.path.isfile(os.path.join(c, 'tokenizer_config.json')):
+            return os.path.abspath(c)
+    return None
 
 
 @pytest.fixture(scope='session')
 def tokenizer_dir():
-    d = os.path.abspath(TOKENIZER_DIR)
-    if not os.path.isfile(os.path.join(d, 'tokenizer_config.json')):
-        pytest.skip('pinned ChemDFM tokenizer not staged at %s; see RUN_CONFIG.md '
-                    '"Fetching the tokenizer"' % d)
+    d = _staged_tokenizer()
+    if d is None:
+        # THE SKIP NAMES ITS OWN REMEDY. A skip that only says "not staged" is how 64
+        # tests stayed invisible: the reader cannot tell an environmental absence from a
+        # test nobody intended to run.
+        pytest.skip(
+            'pinned ChemDFM tokenizer not found in any of: %s\n'
+            'Fix without a download if a host has the backbone:\n'
+            '  SARSMITH_CHEMDFM_TOKENIZER=<backbone dir> pytest ...\n'
+            'or stage 5 small files (added_tokens.json, merges.txt, '
+            'special_tokens_map.json, tokenizer_config.json, vocab.json) into %s'
+            % (', '.join(TOKENIZER_CANDIDATES), STAGED_TOKENIZER_DIR))
     return d
 
 
