@@ -1,8 +1,23 @@
-import json, hashlib, collections, sys, copy
+import json, hashlib, collections, sys, copy, os
 
-man = json.load(open('manifest_hashes.json'))
+_HERE = os.path.dirname(os.path.abspath(__file__))
+_MAN = os.environ.get('TPV_MANIFEST') or os.path.join(_HERE, 'manifest_hashes.json')
+_DAT = os.environ.get('TPV_ATTEMPTS') or (sys.argv[1] if len(sys.argv) > 1 else None)
+if not _DAT:
+    sys.exit(
+        "USAGE: compare_hashes.py <attempts.jsonl>   (or set TPV_ATTEMPTS)\n"
+        "The attempts stream is NOT in version control -- it is a large generation\n"
+        "artifact. Last known location:\n"
+        "  edit-small-mol_RESCUE_20261225_modeB/out/drugassist_modeB.jsonl\n"
+        "This script REFUSES to run rather than reporting 0 compared from an absent\n"
+        "input: an empty read would print a clean zero and look like agreement.")
+for _p, _what in ((_MAN, 'manifest'), (_DAT, 'attempts stream')):
+    if not os.path.exists(_p):
+        sys.exit("ABSENT %s: %s -- refusing (an absent input is not a passing check)" % (_what, _p))
+
+man = json.load(open(_MAN))
 by = collections.defaultdict(set)
-for l in open('drugassist_modeB.jsonl'):
+for l in open(_DAT):
     if l.strip():
         r = json.loads(l)
         by[r["query_id"]].add(r["prompt"])

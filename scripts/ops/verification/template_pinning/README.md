@@ -45,3 +45,18 @@ INSTRUMENT IS LIVE: True; RESULT TRUSTWORTHY: True; exit 0.
     sha256 51e57830eeb2316a1494f39c5105b03161b0a2c3762e619b23c388b7ee574ed8
     2,300 rows / 46 queries / exactly 50 each / ok 1,958 / invalid 342
     independently corroborated byte-identical by base-owner
+
+## Running it from version control (added when absorbed into the repo)
+
+    python3 -I compare_hashes.py <path-to-attempts.jsonl>
+    # or: TPV_ATTEMPTS=<path> python3 -I compare_hashes.py
+
+The attempts stream is NOT in version control -- it is a large generation artifact.
+Last known location: `edit-small-mol_RESCUE_20261225_modeB/out/drugassist_modeB.jsonl`.
+
+Both input paths were originally RELATIVE, so the script ran only from a directory
+where both happened to resolve; the committed copy raised `FileNotFoundError` on its
+first run from here. It now resolves the manifest beside itself and **REFUSES with a
+usage message when the attempts path is absent, rather than reading nothing and
+reporting `compared=0` -- an absent input must never produce a clean zero that reads
+as agreement.**
