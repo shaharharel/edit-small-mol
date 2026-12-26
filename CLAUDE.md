@@ -1085,3 +1085,54 @@ Suite with its invocation: `CUDA_VISIBLE_DEVICES="" PYTHONPATH=src python -m pyt
 tests/sarsmith_model/ -q` -> **637 passed, 73 skipped, 0 failed**. The `test_panels` failure
 cleared because the panel was restored from machine B, not because of any code change -- correctly
 attributed to the data by its reporter rather than claimed as a fix.
+
+### The E1 scientific result, and a 46/0 that is silence rather than chemistry (2026-12-26)
+
+Paired Wilcoxon against the parent null, policy named in the cell:
+
+    arm                   policy       n   med arm  med null    W/L/T        p
+    M1 step27 trained     contract    46    0.7595   0.7169    24/18/4    0.0833
+    M1 step27 trained     permissive  46    0.7595   0.7169    24/18/4    0.0833
+    M0-Y frozen MATCHED   contract    46    0.0000   0.7169     0/46/0   <0.0001
+    M0-Y frozen MATCHED   permissive  46    0.7025   0.7169    20/23/3    0.7627
+    M0-HSY frozen         contract    46    0.5193   0.7169     8/37/1   <0.0001
+    M0-HSY frozen         permissive  46    0.7501   0.7169    27/17/2    0.0266
+
+**M1's statistic is identical under both policies to four decimals** -- 0.7595, 24/18/4, p=0.0833 --
+while M0-Y moves from p=0.7627 to p<0.0001. **An arm whose statistic does not move when the parser
+changes is reporting a property of the MODEL; one that moves that far is reporting a property of
+the PARSER.** The identity is the control, not a redundancy.
+
+**But the molecule counts change what the contract-policy row means:**
+
+                           queries with >=1 molecule   with NONE   molecules
+    M1 step27 trained               46/46                 0/46        2132
+    M0-Y frozen MATCHED              0/46                46/46           0
+    M0-HSY frozen                   35/46                11/46         145
+
+**M0-Y produced ZERO molecules on all 46 queries.** Its median 0.0000 and its 0/46 record are
+**46 queries of silence, not poor chemistry**, because `max_tan_at_k` returns 0.0 rather than None
+for an empty stream. That is the `contract_strict 0.000` object for the THIRD time in this
+project: a number that cannot separate "the molecules were poor" from "nothing was scored" -- and
+this time it reached a significance test, where p<0.0001 lends it authority it has not earned.
+
+So **"M1 beats M0-Y 46/0 under the contract" must be read as "M1 produces a scorable output and
+M0-Y does not."** Printed without the molecule counts it reads as a crushing chemistry win. We
+misread a contract metric as a chemistry metric this morning; **the identical error is fully
+available in the opposite direction here**, and only the denominator prevents it.
+
+**The only contrast with real molecules on both sides is M1 vs M0-HSY under contract** -- 38/6/2,
+p<0.0001, median gain +0.1462 -- and even there M0-HSY contributes 145 molecules against M1's
+2,132, so it is thin.
+
+**The defensible E1 reading, stated plainly.** Training installs the output contract: 99.5% tag
+closure against the frozen model's 14.9%, 2,132 scorable molecules against 0 on the matched
+control, and a trained arm whose score is parser-invariant. **On chemistry, wherever both sides
+actually produce molecules, the trained arm is not distinguishable from frozen** -- M1 vs M0-HSY
+permissive is a paired difference of exactly 0.0000 at p=0.2870, and M1 against the do-nothing
+parent null is p=0.0833 under BOTH policies. That is a negative result on the scientific question
+and a positive one on the engineering question, and it should be written as both.
+
+**Action: `max_tan_at_k` must return None for an empty stream, not 0.0.** Returning a number for a
+measurement that did not happen is the absent-presenting-as-a-measurement pattern in the scoring
+layer, and three hits is no longer a coincidence.
