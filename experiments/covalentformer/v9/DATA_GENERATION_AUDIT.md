@@ -10286,3 +10286,70 @@ on E2Dev it converts a 4x gap into apparent parity.
 panel lacks `parent_smiles` (E1Dev keeps parents in its inputs file, E2Dev in scoring), and the
 builder **refuses** rather than defaulting. Every stratum here is defined relative to the parent,
 so a guessed parent silently produces a different stratum wearing the same name.
+
+### Finding 43 — The DrugAssist E2Dev package, and a prompt contract proved before any GPU time
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/prepare_e2dev_drugassist.py`,
+`data/baselines/e2dev_drugassist/QUERIES_E2Dev.json`.
+
+**The committed E1Dev generator cannot produce this stream.** `run_end_to_end_drugassist.py`'s
+`op_generate` hardcodes `Mode.A` with no objective, while the E1Dev DrugAssist stream is **Mode B
+on 2,300 of 2,300 attempts**. Its recorded `generator` sha256 matches the on-disk file, so that
+field records the script that wrote the MANIFEST (the score step), **not the one that generated
+the attempts** — the Mode B generator predates the repository wipe, and the pinning evidence says
+so outright ("NOT a cryptographic proof against the destroyed commit ae10266").
+
+**But the template survived, because the stream stores its prompts.** This is the one arm in the
+project that does, and it converts a provenance gap into a measurement:
+
+```
+rebuild all 46 E1Dev Mode B prompts from the CURRENT tree
+   byte-identical: 46 of 46
+   checkpoint    : blazerye/DrugAssist-7B@83337f83d30c
+   decoding      : do_sample, max_new_tokens 192, temperature 0.7, top_p 0.9, top_k 40
+```
+
+So the Mode B template in this tree **is** the one that produced the reference, demonstrated
+rather than assumed. The check runs on CPU in seconds against a `StubBackend` carrying only the
+declared checkpoint id — **prompt construction is tested without weights**, so the control cannot
+be skipped for being expensive, and a template drift refuses before hours of generation that
+would have silently answered a different question.
+
+**`preflight` gates both `export` and `generate`.** All three refusals were made to fire:
+
+```
+exit 2  reference stream absent      -> "the prompt contract cannot be checked"   (absent != pass)
+exit 4  a goal-less query in the panel -> "a goal-conditioned arm must not silently drop" (380 of 381)
+exit 5  a Mode A queries file         -> "this path is Mode B only"
+```
+
+#### Measured cost, two routes agreeing to 2 seconds
+
+```
+wall_seconds_at_last_query   7,725 s
+sum of per-attempt runtime   7,723 s        <- independent of the first
+per attempt                  mean 3.36 s, median 3.08, p90 5.07, max 13.84
+reference condition          batch_size 1, fp16, Tesla V100-SXM2-16GB, load 331 s
+
+E2Dev  381 queries x 50 = 19,050 attempts  ->  ~17.8 h generation + 331 s load
+```
+
+**The budget is not to be fitted quietly.** Batching changes the RNG draw, so a batched run is a
+DIFFERENT CONDITION and will not be bit-identical to the reference; reducing K is a separately
+declared experiment, because exact prefix continuation needs the RNG state at attempt k and this
+path does not checkpoint it. Either is legitimate **declared**; neither is legitimate as a fit to
+the clock.
+
+#### The blocker, stated as a blocker
+
+**The weights cannot be verified from here.** They were staged on the V100, whose host is
+TERMINATED (disk preserved), and no `weights_dir` field survives in the reference artifacts. The
+laptop's HF cache for `blazerye/DrugAssist-7B` is **504 KB — metadata only, not the ~13 GB of
+weights**, and is precisely the artifact that could be mistaken for having them.
+
+So the package is **executable pending one check that needs the host up**: that the staged weights
+are present and load. Everything that can be settled without a GPU has been.
+
+**Carried forward: the reproduction gap on this arm is the largest of the six** (reviewer 3/46
+against 19/46 here, Finding 41), and it is unresolved. Whichever stream is authoritative should be
+settled before the E2Dev run, or E2Dev inherits the same ambiguity on a 381-query denominator.
