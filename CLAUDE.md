@@ -3405,3 +3405,52 @@ shortens training), and a mechanism that sets the threshold FROM A CALIBRATION i
 per-paper re-score and the train-only vocabulary. The cheap check keeps being the same one: **look in
 the tree and in the production artifacts before scheduling the build.** Two of the three were my
 instructions.
+
+### Two arms reproduce EXACTLY and four do not, which localises the gap to the STREAMS (2026-12-27)
+
+Paper-level recovery (metric P) against the reviewer's independent E1 reconstruction:
+
+    arm          reviewer P@50   measured   verdict
+    mol2mol         24/46         24/46     EXACT
+    rules            7/46          7/46     EXACT
+    M3              17/46         22/46     +5
+    M1              15/46         23/46     +8
+    M2              15/46         24/46     +9
+    DrugAssist       3/46         19/46     +16
+
+**Two hypotheses tested and both refuted, measured rather than argued.** Parse policy is not the
+cause: permissive and contract admit IDENTICAL molecules for all four LM arms (M1 2132/2132, M3
+2146/2146, M2 2157/2157, DrugAssist 1958/1958) -- policy-invariance again. A wider reference set is
+not the cause either: **if the paper sets were wider than the reviewer's, mol2mol and rules would be
+high too, and they are exact to the unit on a shared corpus.**
+
+**That pattern is itself the instrument. An exact agreement on two arms and a one-sided excess on four
+says the METRIC agrees and the INPUTS differ** -- the two that reproduce are exactly the two whose
+streams live in `data/baselines/e1dev_*`, while the four that differ come from the overnight panel
+artifacts and the DrugAssist two-file schema. A discrepancy spread evenly over all six would have
+implicated the metric; this one cannot. What closes it is the reviewer's stream paths, not an
+eligibility change.
+
+**The exclusion that could NOT be applied is reported UNAPPLIED rather than approximated.**
+"Explicitly supplied support compounds" has no corresponding field. Three candidates exist --
+`relationship_type=sar_comparison` (34,320), `parent_basis=sar_comparator` (32,339),
+`pair_basis=stated_series` (69,949) -- and **any of them would narrow the gap, which is precisely why
+none was chosen.** Picking the one that improves agreement is tuning eligibility until the numbers
+match.
+
+**P is a far wider target than D and the two must never be read as comparable columns.** Median
+eligible paper references per query is **28 (E1Dev) / 30 (E2Dev) against 3 / 1 direct**, over 150,656
+pairs and 4,785 papers at mean 23.5 refs. So P@50 rising is the denominator, not the arms:
+
+    E2Dev n=381     D direct   E episode   S series       P paper   P-only beyond D,E
+    mol2mol  K=50   69/381     92/381      UNOBTAINABLE   152/381   60
+    rules_freq      20/381     29/381      UNOBTAINABLE    58/381   29
+    rules_rand      18/381     29/381      UNOBTAINABLE    54/381   25
+
+**S stays UNOBTAINABLE on both panels and is never rendered as a zero**, and paper-level recovery is
+never called verified series membership.
+
+**`quarantined_pair_uids` bit a second person: keyed by ENGINE, so `len()` is 2 against 23 actual
+uids.** Reporting "2 quarantined pairs" makes the exclusion look trivial enough to wave through. The
+`len()`-of-the-wrong-container trap, now with two independent victims, which argues for counting the
+contents rather than for being more careful.
