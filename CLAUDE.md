@@ -3548,3 +3548,51 @@ ring-free one become the same cell, the absent-versus-zero distinction inside a 
 inputs, E2Dev in scoring). Every stratum is defined relative to the parent, so a guessed parent
 silently yields a different stratum under the same name. The guard fired on its author first, raising
 `KeyError: parent_smiles` rather than scoring something wrong.
+
+### A CPU node reports NO architectures, and the same binary reports seven on a GPU (2026-12-27)
+
+Blackwell support was carried as PENDING because `torch.cuda.get_arch_list()` returned `[]` during the
+BIU environment install. Measured on `dice1`:
+
+    GPU          NVIDIA RTX PRO 6000 Blackwell Server Edition, 97,887 MiB, driver 615.71.10
+    capability   (12, 0) = sm_120
+    arch_list    ['sm_70','sm_75','sm_80','sm_86','sm_90','sm_100','sm_120']
+    bf16 matmul  ran on device, checksum finite
+
+**The `[]` was a property of the CPU NODE, not of the build** -- the identical torch 2.9.1+cu128
+reports seven architectures once a GPU is present. Recording it as PENDING rather than as "sm_120
+unsupported" is what kept it cheap to settle: **an absent capability report and a negative capability
+report are different facts**, and only the first can be resolved by running somewhere else.
+
+**Weights verified against the publisher rather than against themselves.** All six shards match HF's
+`lfs.oid`; total 29,545,253,132 bytes, equal to upstream to the byte. HF publishes no `lfs.oid` for
+the ten non-LFS files, so those could only be size-checked upstream -- a weaker guarantee, closed from
+the other direction by hashing the local tokenizer copy: **5 of 5 available files match byte-for-byte,
+and `config.json` and `generation_config.json` are reported ABSENT from that directory rather than
+counted as passes.** The manifest records their sha256 as COMPUTED-not-upstream instead of implying a
+verification it did not perform.
+
+**`rendered_prompt_sample` came back empty, and the distinction between two prompt fields is what
+decides whether the run is auditable.** The run-level sample renders from `records` while a query
+panel passes `--queries`, so it is empty BY CONSTRUCTION for every panel run; per-attempt prompts live
+in `Attempt.prompt`, written to `raw_log.jsonl` keyed by `attempt_uid`. The artifact states
+`"an absent prompt and an unrecorded one are different facts"` rather than omitting the field. The
+smoke test therefore checks the actual attempt rows and **exits non-zero if `prompt`, `parse_policy`,
+`attempt_uid`, `raw_text` or `status` is unpopulated -- failing on the data rather than passing on a
+schema someone read.**
+
+**`flag_provenance` is the mechanism that retires a specific past defect.** `budget_k: 50` appears in a
+direct arm's resolved config and reads back as a chosen budget -- the default that previously put M0-Y
+on 46x8=368 slots against a contracted 2,300. It is now marked `parser_default_not_passed` with a note
+that it governs nothing for a direct arm, so **the artifact cannot be misread the old way**, which is
+a stronger fix than remembering not to misread it.
+
+**Concurrency enforced by the scheduler, not by bookkeeping:** both arms go in as job arrays at `%1`,
+six shards each, so "at most two concurrent GPU jobs" is a SLURM property. Each task refuses unverified
+weights (75), an absent or zero-query panel (77/78, so a missing shard cannot become a successful run
+over nothing), and an existing output file rather than overwriting it.
+
+**And a self-correction worth keeping: the owner's first tick printed an ESTIMATED time, 01:02 IST,
+while the host clock read 00:46 -- in the same message that was reporting host clocks.** Reading the
+clock is one command; estimating it in a report about clock discipline is the failure the discipline
+exists to prevent.
