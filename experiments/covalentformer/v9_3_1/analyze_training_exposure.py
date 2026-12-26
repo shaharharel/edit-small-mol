@@ -32,9 +32,19 @@ That is the epoch-remainder flush working as intended in production: the remaind
 own step rather than being rolled into the next epoch. Anyone checking exposure with a
 flat step x accum product will conclude examples are missing when none are.
 
-`example_id` is `task|paper_id|pair_uid|plan_id|rowN`; `rowN` indexes the panel passed to
-the trainer, which is the post-exclusion eligible list, so the join is by position into
-that same list and the script asserts the index is in range rather than trusting it.
+THE JOIN IS INTO THE ELIGIBLE LIST, WHICH IS NOT THE FILE ORDER
+--------------------------------------------------------------
+`example_id` is `task|paper_id|pair_uid|plan_id|rowN`, and `rowN` indexes the records
+handed to the trainer: panel -> connectivity exclusion -> shared_episodes. The LAST step
+REORDERS the rows. Joining against the panel in file order instead produces a join that
+is wrong on essentially every row -- measured at 1,280 of 1,281 -- while still being
+in range, so a bounds assertion does not catch it and every downstream count looks
+plausible.
+
+The script therefore rebuilds the eligible list with the production selection path and
+ASSERTS the join against the id's own paper_id, pair_uid and plan_id. Those three fields
+are carried in the id precisely so the join can be checked rather than trusted, and the
+check is not optional: an unverified positional join silently reassigns every record.
 """
 from __future__ import annotations
 
@@ -69,6 +79,17 @@ def exposure(ids: List[str], panel: List[dict], task: str) -> dict:
             raise IndexError("row %d out of range for a %d-row panel; the log and the "
                              "panel are not the same population" % (p["row"], len(panel)))
     recs = [panel[p["row"]] for p in parsed]
+    # ASSERT the join rather than trust it. The id carries paper_id, pair_uid and plan_id
+    # so this is checkable; joining against the wrong row order is in-range and silent.
+    bad = sum(1 for p, r in zip(parsed, recs)
+              if r.get("paper_id") != p["paper_id"] or r.get("pair_uid") != p["pair_uid"]
+              or r.get("plan_id") != p["plan_id"])
+    if bad:
+        raise AssertionError(
+            "%d of %d ids do not match the row they joined to. The row order is wrong: "
+            "rowN indexes the eligible list (panel -> exclusion -> shared_episodes), and "
+            "shared_episodes REORDERS. Every per-record count would be fiction."
+            % (bad, len(parsed)))
 
     # The prompt group is the task's INPUT identity. For M1/M2/M3-R that is
     # (parent, objective); for M3-M the prompt also carries the plan, so the plan is part
@@ -136,7 +157,23 @@ def main() -> int:
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
 
-    panel = _rows(a.panel)
+    # The EXACT eligible list the run used, not the panel in file order.
+    import argparse as _ap
+    from sarsmith_model import cli as _cli
+    _ns = _ap.Namespace(records=a.panel, monitor=None, tasks=['M1'],
+                        arms=['M1', 'M2', 'M3-R', 'M3-M'], max_episodes=0,
+                        exclude_disconnected=True, pocket_mode='none',
+                        connectivity_json=None, seed=20261222, sampler='grouped',
+                        n_records=0, hand_written=False)
+    _recs, _eligible, _conn, _arms = _cli.resolve_training_selection(_ns)
+    panel = [{'parent_smiles': r.get_field('parent_smiles'),
+              'objective': r.get_field('objective'),
+              'product': r.get_field('product'),
+              'hypothesis': r.get_field('hypothesis'),
+              'strategy': r.get_field('strategy'),
+              'plan_id': r.get_field('plan_id'),
+              'pair_uid': r.get_field('pair_uid'),
+              'paper_id': r.paper_id} for r in _eligible]
     task_of = {"m1": "M1", "m2": "M2", "m3r": "M3-R", "m3m": "M3-M"}
     report: Dict[str, dict] = {"panel_rows": len(panel), "arms": {}}
 
@@ -161,8 +198,20 @@ def main() -> int:
 
         by_step = {r["step"]: r.get("example_ids", []) for r in rows}
         last_step = max(by_step) if by_step else 0
-        # Steps are 0-indexed in the log; a checkpoint at step N has consumed steps 0..N.
-        upto_sel = [i for s in sorted(by_step) if sel_step is None or s <= sel_step
+        # THE BOUNDARY IS EXCLUSIVE, established from the console event order, not from
+        # reading the loop. m1/console.log shows:
+        #
+        #     [step 26] loss=0.2422 ...
+        #     [train] checkpoint at step 27 -> snapshot_best_step_000027
+        #     [earlystop] step 27 epoch 0.50 monitor 0.2370 NEW MIN
+        #     [step 27] loss=0.1354 ...
+        #
+        # `[step N]` is printed AFTER step N's update, so the snapshot named step 27 was
+        # written before step 27's update and holds weights from steps 0..26 -- 27
+        # updates, 432 examples. Step 27's own 16 ids were drawn afterwards and were
+        # never seen by the selected weights. An inclusive slice overstates every arm by
+        # one accumulation batch.
+        upto_sel = [i for s in sorted(by_step) if sel_step is None or s < sel_step
                     for i in by_step[s]]
         upto_end = [i for s in sorted(by_step) for i in by_step[s]]
 
