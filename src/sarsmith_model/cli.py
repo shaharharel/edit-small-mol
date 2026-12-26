@@ -2278,6 +2278,9 @@ def op_train(a):
                           getattr(a, 'reasoning_multiplicity_alpha', 0.0) or 0.0),
                       reasoning_repetition_mode=str(
                           getattr(a, 'reasoning_repetition_mode', 'none') or 'none'),
+                      normalization=str(
+                          getattr(a, 'normalization', 'fixed_reference')
+                          or 'fixed_reference'),
                       data_seed=getattr(a, 'data_seed', None))
 
     start_step, consumed, extra = 0, [], {}
@@ -3120,7 +3123,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
             'method', 'frozen', 'decoding', 'structure_weight',
             'no_early_stop', 'eval_every', 'data_seed',
-            'reasoning_multiplicity_alpha', 'reasoning_repetition_mode')
+            'reasoning_multiplicity_alpha', 'reasoning_repetition_mode',
+            'normalization')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -3273,6 +3277,14 @@ def main(argv=None):
                         'An unknown field name is a hard error, never ignored. The '
                         'MONITOR is unaffected: it is pinned at the reference weights, '
                         'so a reweighted run is still measured on the same ruler.')
+    p.add_argument('--normalization', default='fixed_reference',
+                   choices=('fixed_reference', 'variable'),
+                   help='fixed_reference (default, REQUIRED for the weighting '
+                        'comparisons) keeps each field\'s effective coefficient on a '
+                        'fixed denominator, so reducing reasoning does not implicitly '
+                        'raise product. variable reproduces the naive behaviour, which '
+                        'inflates product share 1.47x-1.92x, and exists only so the '
+                        'difference can be measured.')
     p.add_argument('--reasoning-repetition-mode', default='none',
                    choices=('none', 'inv_sqrt', 'exposure_decay', 'first_only'),
                    help='repetition-aware reasoning supervision. THREE INDEPENDENT '
@@ -3318,7 +3330,8 @@ def main(argv=None):
                    help='with --steps 0, derive the step count from the panel size')
     p.add_argument('--save-every', type=int, default=0)
     p.add_argument('--sampler', default='grouped',
-                   choices=('grouped', 'row_uniform', 'product_coverage'))
+                   choices=('grouped', 'row_uniform', 'product_coverage',
+                            'global_product_dedup'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
     p.add_argument('--exclude-disconnected', action='store_true',

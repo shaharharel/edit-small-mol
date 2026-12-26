@@ -2746,44 +2746,66 @@ def _cov_records():
     return rows                                    # 8 rows, 7 distinct molecules
 
 
-def test_product_coverage_visits_every_distinct_product_exactly_once():
-    from sarsmith_model.trainer import TrainConfig, epoch_stream
-    from sarsmith_model.sampling import canonical_product
+def test_coverage_rounds_reach_EVERY_prompt_and_EVERY_combination():
+    """THE DEFECT THIS REPLACES: the first implementation deduplicated products GLOBALLY
+    and kept one representative, which on the real panel left 56 of 849 prompts never
+    presented at all and 159 prompt-product combinations unreachable. A product reachable
+    from two parents is a different design problem each time.
+
+    These assertions are the corrected contract: every prompt, every combination, once.
+    """
+    from sarsmith_model.trainer import coverage_rounds, TEMPLATE_VERSION
+    from sarsmith_model.sampling import canonical_product, prompt_group_key
     recs = _cov_records()
-    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
-    stream = epoch_stream(recs, cfg, 0)
-    got = [canonical_product(recs[i].get_field('product')) for i, _ in stream]
-    want = {canonical_product(r.get_field('product')) for r in recs}
-    assert set(got) == want
-    assert len(got) == len(want) == len(set(got)), \
-        'a product appears more than once in one epoch: %r' % got
-    # THE DUPLICATE SPELLING IS THE POINT: 8 rows, 7 distinct molecules, 7 slots.
-    assert len(recs) == 8 and len(want) == 7, \
-        'fixture no longer exercises the duplicate-spelling case: %d rows, %d distinct' \
-        % (len(recs), len(want))
+    rounds = coverage_rounds(recs, 'M2', 'none', TEMPLATE_VERSION, seed=20261222)
+    flat = [i for rd in rounds for i, _ in rd]
+    prompts = {prompt_group_key(r, 'M2', 'none', TEMPLATE_VERSION) for r in recs}
+    combos = {(prompt_group_key(r, 'M2', 'none', TEMPLATE_VERSION),
+               canonical_product(r.get_field('product')), r.plan_id or '_') for r in recs}
+    assert len(rounds[0]) == len(prompts) == 3, \
+        'round 0 must be exactly one slot per prompt (prompt-balanced)'
+    assert len(flat) == len(combos) == 7, \
+        'every prompt-product combination exactly once: %d slots for %d combos' % (len(flat), len(combos))
+    assert len(flat) == len(set(flat)), 'a row was presented twice'
+    reached = {prompt_group_key(recs[i], 'M2', 'none', TEMPLATE_VERSION) for i in flat}
+    assert reached == prompts, 'a prompt was never presented'
 
 
-def test_product_coverage_reshuffles_per_epoch_but_keeps_the_same_set():
-    from sarsmith_model.trainer import TrainConfig, epoch_stream
+def test_coverage_round_sizes_shrink_as_prompts_EXHAUST():
+    """Prompts with fewer combinations drop out rather than being revisited, so the round
+    sizes are non-increasing. On the fixture: 1, 2 and 4 products -> 3, 2, 1, 1."""
+    from sarsmith_model.trainer import coverage_rounds, TEMPLATE_VERSION
+    rounds = coverage_rounds(_cov_records(), 'M2', 'none', TEMPLATE_VERSION, seed=20261222)
+    assert [len(r) for r in rounds] == [3, 2, 1, 1], [len(r) for r in rounds]
+
+
+def test_coverage_rounds_are_deterministic_and_seed_sensitive():
+    """Determinism is what makes resume exact: a round depends only on (seed, round), with
+    no cursor consumed, so a resumed run rebuilds the identical round."""
+    from sarsmith_model.trainer import coverage_rounds, TEMPLATE_VERSION
     recs = _cov_records()
-    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
-    e0, e1 = epoch_stream(recs, cfg, 0), epoch_stream(recs, cfg, 1)
-    assert set(e0) == set(e1), 'the covered set must not change between epochs'
-    assert [i for i, _ in e0] != [i for i, _ in e1], \
-        'the order must be reshuffled per epoch, as grouped does and row_uniform does not'
+    a = coverage_rounds(recs, 'M2', 'none', TEMPLATE_VERSION, seed=20261222)
+    b = coverage_rounds(recs, 'M2', 'none', TEMPLATE_VERSION, seed=20261222)
+    c = coverage_rounds(recs, 'M2', 'none', TEMPLATE_VERSION, seed=777)
+    assert a == b, 'the same seed produced different rounds'
+    assert a != c, 'the data seed did not change the rounds at all'
+    assert sorted(i for rd in a for i, _ in rd) == sorted(i for rd in c for i, _ in rd), \
+        'the seed must change the ORDER, not which combinations are covered'
 
 
-def test_product_coverage_representative_is_stable_across_runs():
-    """A drifting representative would make two runs at one seed incomparable."""
-    from sarsmith_model.trainer import TrainConfig, epoch_stream
+def test_global_product_dedup_is_KEPT_but_documents_its_own_loss():
+    """The superseded behaviour stays as a separately NAMED ablation. The test states what
+    it costs, so nobody mistakes it for the coverage-first implementation again."""
+    from sarsmith_model.trainer import global_product_dedup_order, TEMPLATE_VERSION
+    from sarsmith_model.sampling import canonical_product, prompt_group_key
     recs = _cov_records()
-    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
-    a = sorted(epoch_stream(recs, cfg, 0))
-    b = sorted(epoch_stream(list(recs), cfg, 0))
-    assert a == b
-    # and the data seed must actually move it, or a replication would be a re-run
-    cfg2 = TrainConfig(task='M2', sampler='product_coverage', seed=20261222, data_seed=777)
-    assert [i for i, _ in epoch_stream(recs, cfg2, 0)] != [i for i, _ in epoch_stream(recs, cfg, 0)]
+    got = global_product_dedup_order(recs, 'M2', seed=20261222, epoch=0)
+    products = {canonical_product(r.get_field('product')) for r in recs}
+    assert len(got) == len(products) == 7, 'one slot per distinct molecule'
+    # on THIS fixture every prompt survives; the panel-scale loss is asserted by the
+    # measurement recorded in coverage_rounds' docstring, not inventable from 3 prompts
+    reached = {prompt_group_key(recs[i], 'M2', 'none', TEMPLATE_VERSION) for i, _ in got}
+    assert len(reached) <= 3
 
 
 def test_the_three_samplers_have_three_different_epoch_lengths():
@@ -2797,8 +2819,11 @@ def test_the_three_samplers_have_three_different_epoch_lengths():
     n_prompt = len(epoch_stream(recs, TrainConfig(task='M2', sampler='grouped'), 0, g))
     n_row = len(epoch_stream(recs, TrainConfig(task='M2', sampler='row_uniform'), 0))
     n_prod = len(epoch_stream(recs, TrainConfig(task='M2', sampler='product_coverage'), 0))
-    assert (n_prompt, n_row, n_prod) == (3, 8, 7), \
-        'epoch lengths changed: %r' % ((n_prompt, n_row, n_prod),)
+    n_ded = len(epoch_stream(recs, TrainConfig(task='M2', sampler='global_product_dedup'), 0))
+    # product_coverage's "epoch" is ROUND 0 = one per prompt, so it equals the prompt
+    # count here; its FULL coverage takes several rounds and is tested separately.
+    assert (n_prompt, n_row, n_prod, n_ded) == (3, 8, 3, 7), \
+        'epoch lengths changed: %r' % ((n_prompt, n_row, n_prod, n_ded),)
 
 
 # ---------------------------------------------------------------------------

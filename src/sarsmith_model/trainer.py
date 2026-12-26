@@ -77,6 +77,12 @@ class TrainConfig:
     #   'exposure_decay'  1.0 / 0.5 / 0.25 / 0.1 by presentation count of a prompt-plan
     #   'first_only'      direct reasoning supervision on the FIRST presentation only
     reasoning_repetition_mode: str = 'none'
+    # FIXED-REFERENCE normalization is the default and is REQUIRED for the comparisons:
+    # with variable normalization, reducing reasoning coefficients implicitly RAISES
+    # product's share (measured x1.47 to x1.92 across the three modes). The variable
+    # variant is retained as a named alternative so the difference can be measured rather
+    # than argued about.
+    normalization: str = 'fixed_reference'
     sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
     log_every: int = 1
     save_every: int = 0               # 0 = only at the end
@@ -167,30 +173,94 @@ def repetition_weights(base: Dict[str, float], mode: str, *, n_prior: int,
     return out
 
 
-def product_coverage_order(records: Sequence[Record], task: str, *,
-                           seed: int = 20261222, epoch: int = 0) -> List[Tuple[int, str]]:
-    """One row per DISTINCT CANONICAL PRODUCT per epoch -- coverage-first.
-
-    Grouped sampling balances PROMPTS: one product per prompt per epoch, so on this panel
-    it reaches 100% prompt coverage and 23% distinct-product coverage, because a prompt
-    carries ~4.3 products and three epochs present three of them. Row-uniform balances
-    ROWS, so a product spelled across several rows is over-presented relative to one that
-    is not.
-
-    This balances PRODUCTS: the epoch is as long as the number of distinct canonical
-    products and each appears exactly once. One epoch therefore reaches 100% product
-    coverage by construction rather than by luck.
-
-    AN EPOCH IS A DIFFERENT QUANTITY UNDER EVERY SAMPLER -- 849 prompts, 3,647 rows, or
-    the distinct-product count here -- which is why a step budget must be set explicitly
-    and never derived from --epochs when comparing samplers. That trap is already a guard
-    in the launcher and it applies to this mode too.
-
-    Which ROW represents a product is chosen deterministically by a stable hash, so the
-    representative does not drift between runs; the ORDER is reshuffled per epoch, which
-    grouped also does and row_uniform does not.
-    """
+def _stable_hash(key: str, seed: int) -> str:
     import hashlib
+    return hashlib.sha256(('%s|%d' % (key, seed)).encode()).hexdigest()
+
+
+def coverage_rounds(records: Sequence[Record], task: str, pocket_mode: str,
+                    template_version: str, *, seed: int = 20261222
+                    ) -> List[List[Tuple[int, str]]]:
+    """Prompt-balanced rounds over PROMPT-PRODUCT COMBINATIONS.
+
+    CORRECTS A REAL DEFECT. The first version deduplicated products GLOBALLY and kept one
+    representative row each, which permanently excluded legitimate design contexts --
+    measured on fit_only_v3 at 3,647 eligible rows:
+
+        distinct prompts                   849
+        distinct (prompt, product)       3,626
+        global dedup reached     793 prompts, 3,467 combinations   seed 20261222
+        global dedup reached     786 prompts, 3,467 combinations   seed 777
+        PROMPTS NEVER PRESENTED AT ALL    56
+
+    A product reachable from two different parents is A DIFFERENT DESIGN PROBLEM each
+    time, and keeping one representative throws the other away for the whole run.
+
+    Round r presents the r-th uncovered combination of every prompt that still has one, so
+    round 0 is one per prompt (prompt-balanced), and prompts EXHAUST and drop out rather
+    than being revisited. Summed over rounds, every prompt-product combination appears
+    exactly once.
+
+    DETERMINISTIC RESUME: round index comes from the epoch counter the trainer already
+    checkpoints, and the per-round contents depend only on (seed, round). Nothing is
+    consumed from a cursor, so a resumed run rebuilds the identical round.
+
+    On this panel (prompt, product) and (prompt, product, plan) are BOTH 3,626, so
+    covering the former preserves every reasoning-plan alternative here. The key keeps the
+    plan anyway, because that equality is a property of today's panel and not a guarantee.
+    """
+    ins, outs = TASK_SPECS[task]
+    from .sampling import prompt_group_key
+    per_prompt: Dict[str, Dict[Tuple[str, str], int]] = {}
+    for i, rec in enumerate(records):
+        if not all(rec.get_field(f) is not None for f in ins + outs):
+            continue
+        cp = canonical_product(rec.get_field('product'))
+        if cp is None:
+            continue
+        gk = prompt_group_key(rec, task, pocket_mode, template_version)
+        combos = per_prompt.setdefault(gk, {})
+        combo_key = (cp, rec.plan_id or '_')
+        if combo_key not in combos:
+            combos[combo_key] = i                      # first row wins, deterministically
+    if not per_prompt:
+        return []
+    width = max(len(v) for v in per_prompt.values())
+    rounds: List[List[Tuple[int, str]]] = []
+    for r in range(width):
+        slots = []
+        for gk in sorted(per_prompt):
+            combos = per_prompt[gk]
+            ordered = sorted(combos, key=lambda ck: _stable_hash('%s|%s|%s' % (gk, ck[0], ck[1]), seed))
+            if r < len(ordered):
+                slots.append((combos[ordered[r]], task))
+        slots.sort(key=lambda it: _stable_hash('%s|%d' % (records[it[0]].pair_uid or it[0], r), seed))
+        rounds.append(slots)
+    return rounds
+
+
+def product_coverage_order(records: Sequence[Record], task: str, *,
+                           pocket_mode: str = 'none',
+                           template_version: str = TEMPLATE_VERSION,
+                           seed: int = 20261222, epoch: int = 0) -> List[Tuple[int, str]]:
+    """One prompt-balanced coverage ROUND, selected by epoch. See coverage_rounds."""
+    rounds = coverage_rounds(records, task, pocket_mode, template_version, seed=seed)
+    if not rounds:
+        return []
+    return rounds[epoch % len(rounds)]
+
+
+def global_product_dedup_order(records: Sequence[Record], task: str, *,
+                               seed: int = 20261222, epoch: int = 0
+                               ) -> List[Tuple[int, str]]:
+    """THE SUPERSEDED BEHAVIOUR, kept as a separately NAMED ablation.
+
+    One representative row per distinct canonical product, globally. Retained because it
+    is a legitimate thing to measure -- "does presenting each molecule once suffice?" -- but
+    it must never again be the coverage-first implementation: it drops 56 prompts and 159
+    prompt-product combinations on this panel, and the loss is permanent rather than
+    deferred to a later round.
+    """
     ins, outs = TASK_SPECS[task]
     by_product: Dict[str, List[int]] = {}
     for i, rec in enumerate(records):
@@ -200,22 +270,23 @@ def product_coverage_order(records: Sequence[Record], task: str, *,
         if cp is None:
             continue
         by_product.setdefault(cp, []).append(i)
-
-    def _rank(key: str) -> str:
-        return hashlib.sha256(('%s|%d' % (key, seed)).encode()).hexdigest()
-
     out = []
     for cp, idxs in by_product.items():
-        # the representative row: stable across runs, independent of record order
-        rep = min(idxs, key=lambda i: _rank('%s|%s' % (cp, records[i].pair_uid or i)))
+        rep = min(idxs, key=lambda i: _stable_hash('%s|%s' % (cp, records[i].pair_uid or i), seed))
         out.append((rep, task))
-    out.sort(key=lambda it: _rank('%s|%d' % (records[it[0]].pair_uid or it[0], epoch)))
+    out.sort(key=lambda it: _stable_hash('%s|%d' % (records[it[0]].pair_uid or it[0], epoch), seed))
     return out
 
 
 def product_multiplicity(records: Sequence[Record], task: str, pocket_mode: str,
                          template_version: str) -> Dict[str, int]:
-    """Distinct products per PROMPT GROUP -- the m in the 1/m**alpha correction.
+    """Distinct products per PROMPT-PLAN -- the m in the 1/m**alpha correction.
+
+    KEYED AT THE PROMPT-PLAN LEVEL, not the prompt level. The reasoning being repeated is
+    a (hypothesis, strategy) pair, which is what plan_id identifies; a prompt carrying two
+    DIFFERENT plans repeats neither of them as often as a prompt-level count implies, so
+    prompt-level keying over-corrects it. This is the same key the repetition counters
+    use, so multiplicity and exposure describe one partition rather than two.
 
     Keyed on the same prompt_group_key the sampler groups by, so "one epoch presents one
     product per prompt" and "this prompt has m products" are statements about the same
@@ -226,14 +297,13 @@ def product_multiplicity(records: Sequence[Record], task: str, pocket_mode: str,
     the reasoning twice in any sense that matters, and counting rows would over-correct
     exactly the prompts with duplicate products.
     """
-    from .sampling import prompt_group_key
-    seen: Dict[str, set] = {}
+    seen: Dict[Tuple[str, str], set] = {}
     for rec in records:
         prod = canonical_product(rec.get_field('product'))
         if prod is None:
             continue
-        gk = prompt_group_key(rec, task, pocket_mode, template_version)
-        seen.setdefault(gk, set()).add(prod)
+        seen.setdefault(repetition_key(rec, task, pocket_mode, template_version),
+                        set()).add(prod)
     return {k: len(v) for k, v in seen.items()}
 
 
@@ -299,11 +369,13 @@ def epoch_stream(records: Sequence[Record], cfg: TrainConfig, epoch: int,
     only at the moment it is consumed, which makes the resumed sample order identical to
     the uninterrupted one.
     """
+    _ds = cfg.data_seed if cfg.data_seed is not None else cfg.seed
     if cfg.sampler == 'product_coverage':
         return list(product_coverage_order(
-            records, cfg.task,
-            seed=(cfg.data_seed if cfg.data_seed is not None else cfg.seed),
-            epoch=epoch))
+            records, cfg.task, pocket_mode=cfg.pocket_mode,
+            template_version=TEMPLATE_VERSION, seed=_ds, epoch=epoch))
+    if cfg.sampler == 'global_product_dedup':
+        return list(global_product_dedup_order(records, cfg.task, seed=_ds, epoch=epoch))
     if cfg.sampler == 'row_uniform':
         # THE DATA SEED MUST REACH THIS PATH TOO. It previously read cfg.seed, so
         # --data-seed re-ordered the GROUPED stream and silently did nothing for
@@ -396,7 +468,8 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 raise RuntimeError('no eligible examples for task %r' % cfg.task)
         item = stream[stream_pos]
         stream_pos += 1
-        if cfg.sampler in ('row_uniform', 'product_coverage'):
+        if cfg.sampler in ('row_uniform', 'product_coverage',
+                           'global_product_dedup'):
             return item[0], item[1]
         row, _plan = sampler.sample(item)        # drawn only when consumed
         return row, cfg.task
@@ -491,9 +564,8 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
         nonlocal _eff_n
         w = weights
         if cfg.reasoning_multiplicity_alpha > 0 or _repetition_on:
-            from .sampling import prompt_group_key
-            gk = prompt_group_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION)
-            m = _multiplicity.get(gk, 1)
+            m = _multiplicity.get(
+                repetition_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION), 1)
             if cfg.reasoning_multiplicity_alpha > 0:
                 w = multiplicity_weights(w, m, cfg.reasoning_multiplicity_alpha)
             if _repetition_on:
@@ -523,7 +595,8 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
         # division and is not mine to change, so the compensation is applied here, which
         # is exactly equivalent.
         _tot = sum(w.values()) or 1.0
-        _fix = _tot / _ref_tot if _ref_tot else 1.0
+        _fix = (_tot / _ref_tot if (_ref_tot and cfg.normalization == 'fixed_reference')
+                else 1.0)
         for _k, _v in w.items():
             _eff_sum[_k] = _eff_sum.get(_k, 0.0) + (_v / _tot) * _fix
         _eff_n += 1
