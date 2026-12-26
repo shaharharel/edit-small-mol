@@ -3799,3 +3799,66 @@ on**: `predictions.jsonl` and `attempts.jsonl` agree on 2,300 of 2,300 rows keye
 **And the probe printed "so even a positional join between THESE two would have been safe here" on the
 line directly below the count that refutes it** -- the pre-written-verdict failure again, in a new
 instrument, caught only because the evidence printed beside the conclusion.
+
+### A reconstruction with a hash beats a re-run, and the loader is why (2026-12-27)
+
+The GCP generation runs on `op_infer`, which stores `prompt_sha256` and not the prompt text. I
+instructed a re-run on the scored path to obtain the field. **That instruction was reversed, and the
+decisive argument is not cost:**
+
+    scored path  inference infer --config  -> PeftAdapterBackend's own LAZY loader
+    gate path    op_infer                  -> build_arm + load_adapter_weights = the TRAINING policy
+
+**Switching entry points mid-campaign changes which loader produced the scored model**, which is
+precisely what `from_arm`'s docstring exists to prevent. The instruction would have traded a
+verifiable field for an unverifiable loading difference.
+
+**And reconstruction is BETTER EVIDENCE than a re-run, not a cheaper substitute.** The hashed string is
+`renderer.render(record, task)`, deterministic in (record, task, chat template, pocket_mode), so every
+prompt re-renders offline from the panel and is checked against the stored hash -- **tokenizer only, no
+GPU, no weights, nothing to stop:**
+
+    [prompts] rows=3  verified=3  mismatched=0  unresolved=0
+    prompt_chars  stored 487  recomputed 487
+
+**A re-run's prompts correspond to the generations only if the two runs were identical; a sha256 match
+is byte-for-byte the string the model received.** It refuses with exit 4 on mismatch rather than
+shipping a plausible prompt beside a real generation -- **a wrong prompt that looks right is the
+artifact nobody rechecks**, which is worse than no prompt.
+
+**The two gaps are accepted explicitly rather than reported as closed.** Reconstruction supplies no
+`attempt_uid` and no `raw_log.jsonl`; generations are in the artifact as `raw_text`, so no content is
+lost. Per-query IS the right granularity --
+`assert_prompt_stable_across_attempts` enforces one prompt per (query, condition), so a per-attempt
+prompt would be the same string ten times. **The two clusters therefore satisfy the audit differently
+and the registry must say so in one line rather than reporting both as meeting one standard:** GCP
+carries hash-verified reconstructed prompts per query; BIU carries stored prompts per attempt with
+`attempt_uid`. Both answer what was asked; only one is a stored field. Not stating it would be the
+unstated-selection failure.
+
+### K=10 was MY confound, and the prefix asymmetry decides the budget (2026-12-27)
+
+The E2Dev panel's own arms all ran at **K=50** (mol2mol 69/381, rules_frequent 20/381, rules_random
+18/381). I specified K=10 for the BIU frozen controls by **propagating a GCP SPOT-preemption
+constraint onto a cluster that has no preemption**, without checking what budget the panel's existing
+arms used. That is the attempt-budget version of the 384-vs-192 token mismatch that already made one
+frozen contrast uninterpretable.
+
+**The asymmetry that settles it: a K=50 stream CONTAINS K=10 and K=1 as prefixes, so K=50 buys both
+comparisons and K=10 buys only one.**
+
+    K=50 frozen -> comparable to mol2mol/rules at K=50, AND truncatable to K=10 for the trained arms
+    K=10 frozen -> trained-arm comparison only; the mol2mol/rules comparison is foreclosed PERMANENTLY
+
+**Prefix truncation 50 -> 10 is free; prefix EXTENSION 10 -> 50 needs the RNG state the path does not
+checkpoint.** So K=50 dominates rather than trading. Corrected before launch: 12 shards at ~1.9 h
+each, since 6 shards would put a task at ~3.7 h against a hard 4-hour wall and **a job must not be
+sized that close to a limit.**
+
+**The stratified-subset fallback was rejected only because it was unnecessary, and that is recorded:
+a smaller panel at the right budget is the correct choice over a full panel at the wrong one.**
+
+**`is_smoke` resolves itself at K=50.** `inference.py:1627` defines a smoke as
+`budget != 50 or k_values != [1,10,50]`, so `smoke: false` at `budget: 10` would have contradicted the
+file that defines it. **Noting the contradiction rather than overriding the flag was right** -- a flag
+quietly disagreeing with its own definition is what later reads as provenance.
