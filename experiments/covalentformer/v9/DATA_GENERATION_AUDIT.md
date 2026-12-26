@@ -8718,3 +8718,47 @@ reading was a well-formed number that needed no error to produce.**
 know the format" and "the frozen model knows the format and cannot terminate it" are different
 statements about what training buys. The first is a vaguer and less interesting claim, and it is
 the one the wrong number supported.
+
+### Finding 18 — M1's MaxTan is NOT above the null, and M2 describes edits it does not make
+
+**Date**: 2026-12-26 · Two questions answered as tests rather than tabulated.
+
+**Q1: is M1's median MaxTan of 0.7595 a meaningful improvement?** **No.** Paired per-query,
+Wilcoxon signed-rank, K=50:
+
+| contrast | n | median paired diff | wins / losses / ties | p |
+|---|---|---|---|---|
+| M1 step27 vs parent null | 46 | **+0.0065** | 24 / 18 / 4 | **0.083 — not significant** |
+| M1 step27 vs M0-HSY frozen | 46 | **+0.0000** | **16 / 19** / 11 | 0.287 — not significant |
+| M0-HSY frozen vs parent null | 46 | +0.0159 | 27 / 17 / 2 | **0.027 — significant** |
+
+**The marginal medians say M1 (0.7595) beats the frozen arm (0.7501); the paired difference is
+exactly 0.0000 and M1 LOSES on more queries than it wins.** That is the clearest demonstration
+this project has of why an unpaired column cannot rank arms. **M1's 0.04 gap over the null is not
+a meaningful improvement**, and the only arm significantly above the do-nothing baseline is the
+**frozen** one.
+
+**Q2: why does parent copying rise from 4.3% to 9.3% in M2?** The diagnostic case is real:
+
+```
+                         parseable   parent copies   ... whose reasoning DESCRIBES AN EDIT
+M1 step27 (46 queries)      2132      72  (3.4%)      0   (0.0% of copies)
+M2 step54 (32 queries)      1505     149  (9.9%)     44  (29.5% of copies)
+```
+
+**29.5% of M2's parent copies carry a rationale that explicitly describes an edit while the
+emitted product is the unchanged parent.** Verbatim: *"Replace the aniline ring with a
+bioisosteric ring nitrogen"* — product returned: the parent. **The rationale and the molecule are
+decoupled**, which matters more than the copy rate, and is independent confirmation in the v9.3
+arms of the earlier `rationale_molecule_independent` result.
+
+**The confound, which must travel with the 0:** **M1 emits no reasoning at all** — its completions
+are `<product>…</product>` and nothing else — so it is structurally incapable of this failure.
+**M1's 0 is not coherence, it is silence.** Only the M2 figure is a measurement of rationale /
+molecule agreement.
+
+**Episode repair is BLOCKED** (see Finding 18b): `matched_core_dev_v1.jsonl` is absent from this
+checkout and **only 1 of 295 E1Dev `pair_uids` resolves** in any panel file present. `pair_uid`
+formats match (16-hex) and E1Dev's 46 papers have **zero** overlap with `matched_core_train_v3`,
+which is correct for a held-out panel and confirms the probe rather than the absence being an
+artifact of a bad join.
