@@ -1,0 +1,64 @@
+{
+  "THE_PREMISE_IS_WRONG": {
+    "actual": "trainer.py:218 budget = min(cfg.accum, remaining_in_epoch()) and :242 loss = weighted_mean / budget, so a 1-example step divides by 1, NOT by 16. It is a FULL-WEIGHT gradient estimated from ONE example, not a shrunken gradient. Deliberate: the code comment at 215-216 states it.",
+    "claim": "a 1/16-sized gradient at full LR and full Adam state",
+    "why_it_matters": "the concern is variance, not magnitude: the update is not small, it is noisy"
+  },
+  "full_updates": {
+    "clipped_at_1.0": 3,
+    "clipped_rate": 0.0189,
+    "grad_norm_max": 12.5069,
+    "grad_norm_mean": 0.5269,
+    "grad_norm_median": 0.3214,
+    "n": 159,
+    "supervised_tokens_median": 784
+  },
+  "impact_bound": {
+    "note": "the third partial update is step 161 where the cosine schedule has annealed to lr=0.000e+00, so despite grad_norm 4.63 it applies nothing",
+    "partial_of_total": "3 of 162",
+    "with_nonzero_lr": 2
+  },
+  "measured_from": "train_log.jsonl already on disk; NO GPU job was needed",
+  "parameter_update_norms": "NOT LOGGED -- unavailable, which is different from zero. Would need instrumentation; not added, per measure-do-not-fix.",
+  "partial_steps": [
+    {
+      "accum_budget": 1,
+      "grad_norm": 0.4202,
+      "lr": 7.783048312255653e-05,
+      "n_microbatches": 1,
+      "step": 53,
+      "supervised_tokens": 140
+    },
+    {
+      "accum_budget": 1,
+      "grad_norm": 0.9316,
+      "lr": 2.6457741783420886e-05,
+      "n_microbatches": 1,
+      "step": 107,
+      "supervised_tokens": 35
+    },
+    {
+      "accum_budget": 1,
+      "grad_norm": 4.6304,
+      "lr": 0.0,
+      "n_microbatches": 1,
+      "step": 161,
+      "supervised_tokens": 36
+    }
+  ],
+  "partial_updates": {
+    "clipped_at_1.0": 1,
+    "clipped_rate": 0.3333,
+    "grad_norm_max": 4.6304,
+    "grad_norm_mean": 1.9941,
+    "grad_norm_median": 0.9316,
+    "n": 3,
+    "supervised_tokens_median": 36
+  },
+  "source": {
+    "arm": "M1",
+    "lr": "1e-4",
+    "run": "/mnt/bescratch/covf_v93_carry162/M1_dataseed_20261222",
+    "steps": 162
+  }
+}

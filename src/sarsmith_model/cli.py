@@ -2927,12 +2927,26 @@ def _source_fingerprint(a) -> dict:
     try:
         rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=here,
                              capture_output=True, text=True, timeout=20)
-        out['git_commit'] = rev.stdout.strip() or None
-        st = subprocess.run(['git', 'status', '--porcelain'], cwd=here,
-                            capture_output=True, text=True, timeout=20)
-        dirty = [l for l in st.stdout.splitlines() if l.strip()]
-        out['git_dirty'] = bool(dirty)
-        out['git_dirty_paths'] = dirty[:20]
+        if rev.returncode != 0 or not rev.stdout.strip():
+            # A DEPLOYED TREE IS NOT A GIT CHECKOUT, and the first version of this
+            # reported that as `git_commit: None, git_dirty: False` -- which reads as a
+            # CLEAN TREE AT NO COMMIT, a state that does not exist. Observed on host A,
+            # where the code arrives as a tarball. The content hash still identifies the
+            # source exactly, so provenance is not lost; what was lost was the ability to
+            # tell "deployed copy" from "clean checkout".
+            out['git_commit'] = None
+            out['git_dirty'] = None
+            out['git_note'] = ('not a git checkout (deployed copy); identify this source '
+                               'by code_sha256, which is computed from file contents')
+            if rev.stderr.strip():
+                out['git_stderr'] = rev.stderr.strip()[:200]
+        else:
+            out['git_commit'] = rev.stdout.strip()
+            st = subprocess.run(['git', 'status', '--porcelain'], cwd=here,
+                                capture_output=True, text=True, timeout=20)
+            dirty = [l for l in st.stdout.splitlines() if l.strip()]
+            out['git_dirty'] = bool(dirty)
+            out['git_dirty_paths'] = dirty[:20]
     except Exception as err:                                   # noqa: BLE001
         # An absence with a reason, never a silent None: "not a git checkout" and
         # "git failed" are different facts and a reader must be able to tell.
