@@ -3454,3 +3454,45 @@ never called verified series membership.
 uids.** Reporting "2 quarantined pairs" makes the exclusion look trivial enough to wave through. The
 `len()`-of-the-wrong-container trap, now with two independent victims, which argues for counting the
 contents rather than for being more careful.
+
+### The overlap gate passes, and the clean zero was one field away from being manufactured (2026-12-27)
+
+E2Dev against what each arm's `train_log.jsonl` ACTUALLY logged on B, not against any declared split:
+
+    E2Dev           381 queries   1,379 pair_uids   124 papers
+    m1   consumed   1,057 pair_uids / 408 papers    overlap  0 / 0
+    m2               1,267         / 408            overlap  0 / 0
+    m3r                861         / 408            overlap  0 / 0
+    m3m              1,274         / 408            overlap  0 / 0
+    0 malformed example_ids across 5,399 logged
+
+**The zero is worth something only because the join was proven able to match, and the wrong join was
+reachable.** `example_ids` are `ARM|doc_id|<16 hex>|<32 hex>|rowN` and E2Dev's `pair_uids` are
+**sixteen** hex characters, so the pair_uid is the **THIRD** field and not the longer fourth one.
+**Joining on the 32-hex field returns zero for all four arms and reads as a clean pass.** Caught by
+checking the formats BEFORE the join rather than after -- the same discipline that settled the
+`attempt_uid` mispairing, where the first instrument reported 100% because it compared its own key
+format against the data's.
+
+**The positive control is what converts the zero into a finding: E1Dev -> E2Dev resolves 285 of 295
+pair_uids and 46 of 46 papers.** Without it the gate returns `NOT_EXAMINABLE` and exit 4 rather than
+clean -- an absent measurement never renders as a pass. E2Dev essentially contains E1Dev, so any
+E1Dev contamination would have carried; there is none.
+
+**Two warnings recorded before the benchmark rather than after it:**
+
+- **Batching changes sampling.** Independent per-attempt sampling at batch 1 and at batch 8 are not
+  the same RNG draw, so **a correct batched run will NOT be bit-identical to the reference.**
+  Separating that from a real protocol change requires fixing the seed and comparing
+  **per-query, per-attempt-index** outputs. **An equal Hit@10 across batch sizes proves nothing: two
+  runs can agree on the metric and disagree on every row.**
+- **Exact prefix continuation is not free.** `infer` samples per attempt from a root seed, and
+  resuming at attempt 10 requires the RNG state at attempt 10, which the current path does not
+  checkpoint. **K=10 as a separately declared experiment is the honest option**; splicing separate
+  runs or generating independent per-K lists is not.
+
+**And the scope refusal belongs here with the technical result.** The owner's standing dispatch was
+CPU-only; the brief asked for two GPU runs. It raised the conflict instead of inferring authorization
+from the brief's urgency, noting that **"both hosts idle waiting on you" is exactly the pressure under
+which people skip the step that asks whether they should.** The hosts being idle is a cost; it is not
+a permission.
