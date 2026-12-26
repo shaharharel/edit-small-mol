@@ -1623,9 +1623,9 @@ re-measurement -- which is why it was worth building that way.
 
 Flagged by the user as a diagnostic to measure before touching anything: 849 examples at accumulation
 16 gives **53 full updates then a single-example update**, and `849 = 53x16 + 1` is already in this
-file as the cause of a miscounted exposure claim. The open question is whether those partial updates
-disproportionately affect training -- a 1/16-sized gradient taken at full learning rate and full
-Adam state.
+file as the cause of a miscounted exposure claim. **The 1/16 premise is WRONG -- see the correction below; the loss divides by the actual budget, so a
+1-example step is a mean over 1.** The original framing read: "a 1/16-sized gradient taken at full
+learning rate and full Adam state."
 
 Measure gradient norms, clipping rate, LR and, where available, actual parameter-update norms around
 epoch boundaries, and compare full against partial updates. **No implementation change until it is
@@ -1736,3 +1736,50 @@ Re-pulled with distinct names and verified **files == distinct hashes (7 == 7)**
 that catches the collapse RECURRING rather than one that trusts the retry. Same family as the
 AppleDouble inflation and the empty glob: the instrument reported on its own success, not on the
 contents.
+
+### The partial update is not small, it is NOISY -- and the code said so three lines up (2026-12-26)
+
+I relayed the epoch-boundary concern as "a 1/16-sized gradient at full LR and full Adam state".
+**Wrong, and the file documents it at the line above the one in question:**
+
+    trainer.py:215-217  "...the loss is divided by that budget rather than by cfg.accum,
+                         so a 1-example step is a mean over 1 and not a sixteenth of one."
+    trainer.py:218      budget = min(cfg.accum, remaining_in_epoch())
+    trainer.py:242      loss = fl['_weighted_mean'] / budget
+
+**So the concern is variance, not magnitude: the update is full-weight and estimated from one
+example.** Measured from `train_log.jsonl`, which already carried `grad_norm`, `lr`,
+`n_microbatches`, `accum_budget` and an `is_partial_final_batch` flag -- no GPU job needed:
+
+                     n    grad_norm med   mean     max    clipped@1.0   sup.tokens med
+    full updates   159        0.321      0.527  12.507    3  = 1.9%         784
+    partial          3        0.932      1.994   4.630    1  = 33.3%    140/35/36
+    partial steps: 53, 107, 161
+
+**2.9x the median gradient norm and 33.3% clipping against 1.9%**, with step 107 reading 0.932
+between neighbours at 0.356 and 0.321.
+
+**But the impact is bounded well below what the spike suggests: 3 of 162 steps, and only TWO with a
+non-zero learning rate** -- at step 161 the cosine has annealed to 0.000e+00, so a `grad_norm` of
+4.630 applies nothing. **Parameter-update norms are NOT logged: unavailable, not zero**, and
+instrumenting them is an implementation change, which this item excluded. No change made.
+
+**This is the fourth time today the record existed and nobody read it** -- after
+`max_tan_at_k`'s docstring, `tasks.py`'s prompt-contract comment, and the intentionally-red
+eligibility tests. The pattern is not carelessness about code; it is that a plausible mechanism
+story is cheaper to construct than a file is to open, and the story arrives already feeling checked.
+
+### A clean tree at no commit is a state that does not exist (2026-12-26)
+
+The source fingerprint reported `git_commit: None, git_dirty: False` on a tarball deployment, which
+reads as a clean tree at no commit -- **two fields that cannot both be true, presented as fact.**
+`git_dirty` now returns `None` with a note to identify the source by `code_sha256`. Provenance was
+never actually lost: A's running job reports `code_sha256 5c9b6a03209595b1`, identical to local at
+`3644e1ce7425`. **An absent value reported as a determinate one is the same defect as a zero for an
+absence** -- this time inside the instrument built to prevent exactly that.
+
+Also: the disk-space preflight was hardcoded to `/mnt/bescratch`, **which does not exist on A** (it
+has `/mnt/covfout`). A check whose subject is not the filesystem the run will use is the same class
+as a preflight in the wrong environment, found twice in one day. `SCRATCH` now derives from the run
+directory and refuses if absent, and the run directory carries the LR so two diagnostics cannot
+collide.
