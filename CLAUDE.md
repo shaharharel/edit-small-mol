@@ -1827,3 +1827,52 @@ easiest and the one the current trajectory makes likely, is not sufficient.**
 plateau is genuine. If this arm holds, that conclusion becomes LR-SPECIFIC rather than
 data-specific, and the archive gets reissued with the correction rather than being left to stand on
 a result it predates.
+
+### The LR arm met 1 of 3 pre-registered criteria, and the minimum's LOCATION is noise (2026-12-26)
+
+All three carry-to-162 diagnostics complete. Judged against the criterion fixed BEFORE the numbers
+landed, which is the only reason this reads as a negative rather than a win:
+
+    step   1e-4 sd1   1e-4 sd777   3e-5 sd1
+      13     0.2519       0.2524     0.2753
+      26     0.2375       0.2467     0.2478
+      52     0.2437       0.2402     0.2395
+      65     0.2383       0.2415     0.2358
+      91     0.2450       0.2444     0.2348
+     104     0.2409       0.2469     0.2344   <- 3e-5 minimum
+     130     0.2523       0.2489     0.2356
+     162     0.2538       0.2524     0.2357
+
+    1e-4 seed1     min 0.2375 at step 26    final 0.2538
+    1e-4 seed777   min 0.2402 at step 52    final 0.2524
+    3e-5 seed1     min 0.2344 at step 104   final 0.2357
+
+    (a) minimum after step 91                 YES, step 104
+    (b) final below the 1e-4 best by more
+        than its OWN wobble                   NO -- 0.8% margin against 1.3% wobble
+    (c) reproduces on a second seed           NO -- only one 3e-5 seed was run
+
+**One of three. The pre-registration says explicitly that (a) alone -- the easiest, and the one the
+step-91 trajectory made likely -- is not sufficient.** So the lr arm does NOT separate "this data
+holds no more signal" from "this step size is wrong", and the 0.2348 that looked like a win at the
+previous tick is 0.2357 at the end, inside its own noise band.
+
+**`FINDINGS.md` therefore needs NO correction and the archive stands.** A 3.3x lower learning rate
+buys 0.8%, inside its own wobble, and plateaus anyway. That was checked rather than assumed in either
+direction -- the correction was pre-committed and is simply not owed.
+
+**The genuinely new finding is in the second seed, and it is about checkpoint selection:**
+
+    minimum LOCATION   step 26 (seed 20261222)  vs  step 52 (seed 777)
+    minimum VALUE      0.2375                   vs  0.2402             = 1.1% apart
+
+**The minimum's location is not reproducible across data orders.** Production selected step 27 on one
+seed; a different order puts the best checkpoint twice as far in at a 1.1% worse value. So the
+selected checkpoint is partly an artifact of data order, and the winner's-curse concern recorded
+earlier is now measured rather than asserted.
+
+**One real qualitative difference, which is about stability and not about reaching a lower loss:**
+both 1e-4 seeds rise monotonically after their minimum (0.2375 -> 0.2538 and 0.2402 -> 0.2524), while
+3e-5 stays flat from step 65 to 162 in a band of 0.2344-0.2374 and does not degrade. **Lower LR buys
+stability, not depth.** Reporting it as depth would be the error the pre-registration existed to
+prevent.
