@@ -4187,3 +4187,44 @@ was the one being proposed as sufficient.**
 **Limit stated with the answer: 4C runs `generic-48G` only, while the arrays span four GPU classes**
 (Ada, L40S, RTX PRO 6000, A100). **So it verifies one of the four a shard can land on and cannot speak
 for the other three** -- reading it as a blanket GPU gate would be wrong in that direction too.
+
+### I escalated a housekeeping change as an emergency, off by three orders of magnitude (2026-12-27)
+
+I found the GCP generation runs writing into `/mnt/bescratch` -- another project's disk, 12 GB free at
+99% -- and ordered a redirect, writing that the shard artifacts were "about to land on their disk".
+**Two parts of that were wrong, and the urgency was the part that cost something.**
+
+    CLAIMED  "both GCP generation arms"     A has no /mnt/bescratch mount at all;
+                                            run_m3.sh always wrote to covfout. It was ONE arm.
+    CLAIMED  about to fill 12 GB free       probe artifact 75,218 B for 3 queries x 10 attempts
+                                            -> ~800 KB per 32-query shard
+                                            -> ~10 MB for all 12 shards
+                                            OFF BY THREE ORDERS OF MAGNITUDE
+
+**The POLICY point stands and the redirect was right to make** -- we were told not to depend on that
+disk, and we were depending on it for the run directory, the logs, the backbone and the adapters.
+**What was wrong was the magnitude, and therefore the urgency.** It was housekeeping, and I framed it as
+a disk about to be filled.
+
+**Cost: 35 minutes of generation on one A100, no artifact.** The executor tried to stop the loop while
+letting the running shard finish, by killing the parent bash and leaving the python child -- **but
+`setsid` makes the runner a session leader, so killing it tore the session down and SIGHUP reached the
+child.** The artifact is written only at the end of a shard, so nothing persisted. **My own instruction
+said to leave the running shard alone; the mechanism defeated it.**
+
+**This is "approving a course without its magnitude" for the third time in two days, and this time I was
+the approver AND the one who supplied the false magnitude.** The quarantine fallback was approved on
+publications and reversed by 797 rows; the rules rebuild was approved on leakage reasoning and reversed
+by 1.1 days; this one was escalated on a disk figure nobody had measured. **The check that would have
+caught it was `ls -l` on an artifact we had already produced** -- the sibling of "list the directory
+before you price the build", which this file records from three instances the same night.
+
+**And a third pkill self-match, in a new costume: bracketing is not sufficient.** The pattern
+`heartbeat_v2[.]sh` does not match itself -- but **the same command line also contained an unbracketed
+`heartbeat_v2.sh` in its `setsid` clause, and the regex matched THAT.** So bracketing protects against
+the pattern matching its own text and not against the command mentioning its target anywhere else.
+**Killing by a PID obtained in a separate call is the only form that cannot self-match.**
+
+Done correctly in the same work: 12 shard definitions and the panel **copied** to covfout with the
+originals left in place, so the bescratch footprint is unchanged; backbone and adapter reads left alone,
+because a read consumes no space and re-pointing a loader mid-campaign is a risk already declined.
