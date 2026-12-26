@@ -10538,3 +10538,42 @@ group by. The brief asked for it "where attribution permits"; it does not permit
 six level-contrast combinations, and the arms were not pre-registered against one another. **No
 trajectory wobble or marginal spread is used as an uncertainty estimate anywhere** — this interval
 is computed as its own quantity, which is the correction that produced that rule.
+
+### Finding 48 — A ragged-grid detector that read UNKNOWN as UNIFORM, caught by its own probe
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/report_tables.py`.
+
+Implementing the ratified K rule — lead with K=10, mark K=25/50 as mol2mol-and-rules-only — produced
+two defects of mine in one pass, and the second was found only by trying to prove the first was
+non-vacuous.
+
+**First: the rule was applied to E1Dev, where every arm ran the full K=50.** "Restricted-budget
+row" was printed over complete data — **the inverse of the error the rule exists to prevent.** The
+rule is panel-specific, and the first version was not.
+
+**Second, and worse: the fix read an UNKNOWN budget as a UNIFORM one.** Arms whose JSONs predated
+the `generated_budget` field carried `None`, so the known set was `{10}`, `min == max`, and the
+detector announced **"ALL ARMS RAN THE SAME BUDGET (K=10)"** for a panel holding a synthetic K=10 arm
+beside seven real K=50 arms. **An absent value collapsing into agreement, asserting uniformity over a
+possibly ragged grid — hiding exactly what the rule exists to surface.**
+
+**It was caught by the non-vacuity probe, not by the table.** The table looked right; the probe built
+to prove the restriction language *could* fire reported the opposite. **A guard's non-vacuity check
+is the thing that tests the guard's detector, and here it found the detector inverted.**
+
+Now three states, each demonstrated:
+
+```
+uniform  "ALL ARMS RAN THE SAME BUDGET (K=50), recorded for every arm"
+mixed    the K rule + "measured budgets: ... mol2mol K=50, synthetic_K10 K=10"
+unknown  "BUDGET NOT RECORDED for 1 of 7 arms (M1) -- ragged-grid status UNKNOWN,
+          so the restricted-budget rule is applied CONSERVATIVELY rather than assumed away"
+```
+
+Both panels' recovery JSONs were regenerated so **every arm records its own budget**, making the
+uniform branch an assertion backed by recorded values rather than by an empty set.
+
+**The framing that the rule now carries, and it is the part that decides how K=10 is read:** a K=50
+stream truncates to K=10 for free, but **a K=10 stream cannot be extended to K=50** — that needs the
+RNG state at attempt 10, which the inference path does not checkpoint. **So K=10 is THE COMPARISON,
+not a placeholder**, and "pending K=50" would present a real measurement as incomplete.

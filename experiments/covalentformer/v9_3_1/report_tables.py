@@ -25,6 +25,17 @@ P_CAVEAT = ("P is built from the FULL eligible publication corpus, not the panel
             "direct. It is a strictly WIDER target, so Hit@K rises mechanically. NOT comparable "
             "to D or E, and never 'verified series membership'.")
 SERIES = "UNOBTAINABLE: no series field exists in any table; never rendered as 0"
+PRIMARY_K = 10
+K_RULE = (
+    "PRIMARY COMPARISON IS K=%d -- the budget every arm actually generated.\n"
+    "   K=25 and K=50 rows are mol2mol-and-rules-ONLY. The blanks there are a question never\n"
+    "   asked of the other arms: NOT failures, NOT zeros, a DIFFERENT BUDGET. Reading 184/381\n"
+    "   beside a blank as dominance is the same error as a MaxTan median without its null.\n"
+    "   THE ASYMMETRY IS ONE-DIRECTIONAL: a K=50 stream truncates to K=10 for free, but a K=10\n"
+    "   stream cannot be extended to K=50 -- that needs the RNG state at attempt 10, which the\n"
+    "   inference path does not checkpoint. So K=%d is THE COMPARISON, not a placeholder, and\n"
+    "   'pending K=50' would wrongly present a real measurement as incomplete."
+) % (PRIMARY_K, PRIMARY_K)
 
 
 def jload(p):
@@ -58,6 +69,31 @@ def section_levels(doc, name):
     print("   %s" % P_CAVEAT)
     print("   S: %s" % SERIES)
     print("=" * 96)
+    budgets = {lab: arm.get("generated_budget") for lab, arm in doc["arms"].items()
+               if arm.get("cell_status") != "INCOMPLETE"}
+    known = {b for b in budgets.values() if b is not None}
+    unknown = [k for k, v in budgets.items() if v is None]
+    # THREE states, not two. An arm whose budget was never recorded is UNKNOWN, and unknown
+    # must not collapse into "the same as the others": that is the absent-presenting-as-a-value
+    # trap, and here it would assert uniformity over a possibly ragged grid -- the wrong
+    # direction, since it hides exactly what the rule exists to surface. Found by a
+    # non-vacuity probe that reported "ALL ARMS RAN THE SAME BUDGET (K=10)" for a panel
+    # holding a synthetic K=10 arm beside real K=50 arms.
+    mixed = bool(unknown) or (bool(known) and min(known) < max(known))
+    if unknown:
+        print("   BUDGET NOT RECORDED for %d of %d arms (%s) -- ragged-grid status UNKNOWN, so"
+              % (len(unknown), len(budgets), ", ".join(sorted(unknown)[:4])))
+        print("   the restricted-budget rule is applied CONSERVATIVELY rather than assumed away.")
+        print("   %s" % K_RULE)
+    elif min(known) < max(known):
+        print("   %s" % K_RULE)
+        print("   measured budgets: %s" % ", ".join("%s K=%s" % (k, v)
+                                                    for k, v in sorted(budgets.items())))
+    else:
+        print("   ALL ARMS RAN THE SAME BUDGET (K=%d), recorded for every arm -- no ragged K"
+              % max(known))
+        print("   grid, every row is comparable.")
+    print("-" * 96)
     print("   %-16s %-5s %-10s %-10s %-11s %-10s %s"
           % ("arm", "K", "D direct", "E episode", "S series", "P paper", "P-only beyond D,E"))
     for label, arm in doc["arms"].items():
@@ -69,9 +105,14 @@ def section_levels(doc, name):
             k = kget(arm, K)
             po = "--" if (k is None or k.get("cell_status") == "UNAVAILABLE") \
                 else k.get("P_only_beyond_D_E", "--")
-            print("   %-16s %-5s %-10s %-10s %-11s %-10s %s"
+            mark = ""
+            if mixed and K == PRIMARY_K:
+                mark = "   <- PRIMARY"
+            elif mixed and K > PRIMARY_K and cell(k, "D") != "UNAVAIL":
+                mark = "   (restricted-budget row)"
+            print("   %-16s %-5s %-10s %-10s %-11s %-10s %-4s%s"
                   % (label, "K=%d" % K, cell(k, "D"), cell(k, "E"), cell(k, "S"),
-                     cell(k, "P"), po))
+                     cell(k, "P"), po, mark))
         if bud is not None:
             print("   %-16s generated budget K=%d%s"
                   % ("", bud, "  (higher K is UNAVAILABLE, not repeated)" if bud < 50 else ""))
