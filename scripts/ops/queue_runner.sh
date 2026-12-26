@@ -88,17 +88,26 @@ while read -r id kind task extra; do
       GES="$HOME/bin/gen_e1_shard.sh"
       [ -x "$GES" ] || { log "SKIP gen $id: $GES not deployed"; continue; }
       case "$task" in
-        M1) ;;
-        *) log "REFUSED gen $id: gen_e1_shard.sh is M1-only; $task needs its task and snapshot parameterised first. Refusing rather than generating from the wrong adapter."; continue ;;
+        M1|M2|M3) ;;
+        # The script validates the task itself; this list exists so an unknown task is
+        # refused BEFORE the GPU is claimed and names what was asked for. It said "M1-only"
+        # until the script was parameterised, and a stale guard here refuses real work
+        # silently every five minutes -- which is what it would have done to the five M2
+        # shards queued behind it.
+        *) log "REFUSED gen $id: task '$task' is not M1, M2 or M3"; continue ;;
       esac
       case "$extra" in
         0|1|2|3|4|5) ;;
         *) log "REFUSED gen $id: shard index '$extra' is not 0..5"; continue ;;
       esac
       SS=$(printf "%02d" "$extra")
-      [ -s "$RUNS/gen_m1/run_shard${SS}/infer_M1.json" ] && continue
+      TL=$(echo "$task" | tr A-Z a-z)
+      # Per TASK, not hardcoded to m1. The CLI writes <run-dir>/infer_<TASK>.json, so an
+      # M1-shaped check against an M2 run is always false and would relaunch a finished
+      # shard on every tick, overwriting a produced artifact.
+      [ -s "$RUNS/gen_${TL}/run_shard${SS}/infer_${task}.json" ] && continue
       log "LAUNCHING gen $task shard $extra as $id"
-      nohup bash "$GES" "$extra" >> "$RUNS/gen_${id}.log" 2>&1 &
+      nohup bash "$GES" "$extra" "$task" >> "$RUNS/gen_${id}.log" 2>&1 &
       log "launched pid $!"
       exit 0 ;;
     *) log "REFUSED: unknown kind '$kind' for $id"; continue ;;
