@@ -1146,6 +1146,100 @@ reporting only the strict number would hide that the molecules were there.
 """
 
 
+
+# --- training-side arms -------------------------------------------------------------------
+# The collector (experiments/covalentformer/v9_3_1/collect_training_arms.py, team-lead) returns
+# PATHS, never contents. Staging happens here so the training arms go through the same hashing
+# and manifesting as the baseline streams, instead of a second ad-hoc path into the archive.
+
+E1_ARMS = ("m1", "m2", "m3r", "m3m")
+
+
+def _training_arms(run_root: str, stage: str) -> Tuple[str, str]:
+    """Stage the training arms' metadata and assert each checkpoint's declaration.
+
+    Two refusals, both of which exist because a checkpoint directory cannot be inspected from
+    the archive:
+
+    1. NO CHECKPOINT BYTES SHIP. The adapter alone is 526 MB and the four E1 arms total 3.6 GB;
+       the archive ships location, sha256 and kind so a reader can fetch and verify the exact
+       bytes, which is what a reviewer needs and is 5 orders of magnitude smaller.
+    2. A DECLARATION IS ASSERTED AGAINST THE CONTENTS. The collector deliberately does not
+       'correct' CHECKPOINT_KIND.json from what it finds on disk, because that would destroy
+       the disagreement this check exists to find. A checkpoint declaring resumable=true with
+       no trainer_state.pt is a claim discovered only on a failed resume, months later.
+
+    An undeclared checkpoint is RECORDED as UNDECLARED, not dropped and not guessed: 11 such
+    directories predate the declaration, and "absent" and "declared non-resumable" are different
+    states that a missing field would silently merge.
+    """
+    sys.path.insert(0, os.path.join(REPO, "experiments", "covalentformer", "v9_3_1"))
+    try:
+        from collect_training_arms import collect_training_arms
+    except ImportError as exc:
+        raise PackagingError(
+            "cannot import collect_training_arms (%s). The archive would otherwise ship the "
+            "baseline arms with the training arms silently absent, which reads as 'no training "
+            "arms ran'." % exc) from None
+
+    res = collect_training_arms(run_root)
+    contradictions, undeclared = [], []
+    for arm, rec in res["arms"].items():
+        for ck in rec["checkpoints"]:
+            if ck["kind_json"] is None:
+                undeclared.append("%s/%s" % (arm, os.path.basename(ck["path"])))
+                ck["kind"] = "UNDECLARED"
+                continue
+            if ck.get("resumable") is True and ck.get("trainer_state_pt_bytes") is None:
+                contradictions.append(
+                    "%s/%s declares resumable=true but carries no trainer_state.pt"
+                    % (arm, os.path.basename(ck["path"])))
+            if ck.get("resumable") is False and ck.get("trainer_state_pt_bytes"):
+                contradictions.append(
+                    "%s/%s declares resumable=false but carries a %d-byte trainer_state.pt"
+                    % (arm, os.path.basename(ck["path"]), ck["trainer_state_pt_bytes"]))
+    if contradictions:
+        raise PackagingError(
+            "REFUSING to ship checkpoints whose declaration contradicts their contents:\n  "
+            + "\n  ".join(contradictions)
+            + "\nThe declaration is the only thing in the artifact separating a generation "
+              "source from a resume source. A wrong one is found on a failed resume, not here.")
+
+    res["_e1_arms_selected"] = list(E1_ARMS)
+    res["_arms_present"] = sorted(res["arms"])
+    res["_undeclared_checkpoints"] = undeclared
+    res["_checkpoint_bytes_shipped"] = False
+    res["_checkpoint_bytes_basis"] = (
+        "location + sha256 + kind only. The adapter alone is 526 MB and the four E1 arms total "
+        "3.6 GB; a reader fetches and verifies the exact bytes from the recorded path.")
+    jpath = _write_json(stage, "TRAINING_ARMS.json", res)
+
+    lines = ["# Training arms", "",
+             "Collected from `%s` at %s." % (res["run_root"], res["collected_at"]), "",
+             "Paths only: **no checkpoint bytes ship.** %s" % res["_checkpoint_bytes_basis"], "",
+             "The four E1 arms are **%s**, selected from %d directories present."
+             % (", ".join(E1_ARMS), res["n_arms"]), "",
+             "| arm | steps | early stopping | checkpoints | undeclared |",
+             "|---|---|---|---|---|"]
+    for arm in sorted(res["arms"]):
+        r = res["arms"][arm]
+        n_und = sum(1 for c in r["checkpoints"] if c["kind"] == "UNDECLARED")
+        lines.append("| %s | %s | %s | %d | %d |" % (
+            arm,
+            r["n_steps"] if r["n_steps"] is not None else "ABSENT (%s)" % r["n_steps_absent_because"],
+            "yes" if r["early_stopping"] else "ABSENT (%s)" % r["early_stopping_absent_because"],
+            len(r["checkpoints"]), n_und))
+    if undeclared:
+        lines += ["", "## Undeclared checkpoints", "",
+                  "These carry no `CHECKPOINT_KIND.json` and are recorded as `UNDECLARED` rather "
+                  "than guessed. They predate the declaration. **`UNDECLARED` is not "
+                  "`resumable: false`** -- the first says nobody wrote it down, the second is a "
+                  "statement about the checkpoint, and a missing field would merge them.", ""]
+        lines += ["- `%s`" % u for u in undeclared]
+    mpath = _write(stage, "TRAINING_ARMS.md", "\n".join(lines) + "\n")
+    return jpath, mpath
+
+
 def _blockers_md() -> str:
     """Every open blocker, grouped by where it clears. Generated from readiness.py."""
     try:
@@ -1327,7 +1421,8 @@ def _blockers_md() -> str:
 
 
 def build(out_zip: str, *, extra_streams: Sequence[str] = (),
-          stage_dir: Optional[str] = None) -> dict:
+          stage_dir: Optional[str] = None,
+          training_run_root: Optional[str] = None) -> dict:
     # The staging tree goes to a scratch directory, NOT next to the archive. Writing it beside
     # the deliverable leaves a `_covf_C_stage/` folder in the delivery directory that is a stale
     # superseded copy of the archive's contents the moment the archive is rebuilt -- exactly the
@@ -1506,6 +1601,8 @@ def build(out_zip: str, *, extra_streams: Sequence[str] = (),
     staged.append(_write(stage, "STATUS.md", _status_md(stage, methods)))
     staged.append(_write(stage, "BLOCKERS.md", _blockers_md()))
     staged.append(_write(stage, "PARSER_POLICY.md", _parser_policy_md()))
+    if training_run_root:
+        staged.extend(_training_arms(training_run_root, stage))
     staged.append(_write(stage, "RETRACTIONS.md", RETRACTIONS_MD))
 
     # ---- 5. the harness a reviewer runs ---------------------------------------------------

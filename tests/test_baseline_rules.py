@@ -778,3 +778,74 @@ def test_mode_is_checked_against_the_prompts_not_asserted():
     # a partially-goal-conditioned stream is not quietly accepted as B
     with pytest.raises(SystemExit):
         mod._mode_checked_against_prompts("B", goal[:5] + bare[:5])
+
+
+def _stage_arm(run_root, arm="m1", ck="ck_step_000010", kind=None, trainer_state=False):
+    import os, json
+    d = os.path.join(run_root, arm)
+    c = os.path.join(d, ck)
+    os.makedirs(c, exist_ok=True)
+    with open(os.path.join(d, "resolved_config.json"), "w") as fh:
+        fh.write("{}")
+    if kind is not None:
+        with open(os.path.join(c, "CHECKPOINT_KIND.json"), "w") as fh:
+            json.dump(kind, fh)
+    if trainer_state:
+        with open(os.path.join(c, "trainer_state.pt"), "wb") as fh:
+            fh.write(b"x" * 64)
+    return c
+
+
+def test_training_arms_refuses_a_declaration_its_contents_contradict(tmp_path):
+    """The collector deliberately does not 'correct' CHECKPOINT_KIND.json from the disk.
+
+    That is the right call -- correcting it would destroy the disagreement -- which makes
+    asserting the declaration against the contents the CALLER's job. A checkpoint declaring
+    resumable=true with no trainer_state.pt is a claim that is discovered on a failed resume
+    months later, which is the most expensive moment to discover it.
+    """
+    import pytest
+    from sarsmith_eval.baselines.package_runs import _training_arms, PackagingError
+
+    rr = str(tmp_path / "runs"); stage = str(tmp_path / "stage")
+    import os; os.makedirs(stage, exist_ok=True)
+
+    _stage_arm(rr, kind={"kind": "resume", "resumable": True}, trainer_state=False)
+    with pytest.raises(PackagingError) as e:
+        _training_arms(rr, stage)
+    assert "no trainer_state.pt" in str(e.value)
+
+    # and the opposite direction: declared non-resumable while carrying resume state
+    rr2 = str(tmp_path / "runs2")
+    _stage_arm(rr2, kind={"kind": "generation", "resumable": False}, trainer_state=True)
+    with pytest.raises(PackagingError) as e:
+        _training_arms(rr2, stage)
+    assert "declares resumable=false" in str(e.value)
+
+
+def test_training_arms_records_undeclared_instead_of_guessing(tmp_path):
+    """UNDECLARED is not resumable=false. The first says nobody wrote it down; the second is a
+    statement about the checkpoint. 11 directories predate the declaration, so dropping them
+    would hide them and defaulting them would assert something nobody checked."""
+    import os, json
+    from sarsmith_eval.baselines.package_runs import _training_arms
+
+    rr = str(tmp_path / "runs"); stage = str(tmp_path / "stage")
+    os.makedirs(stage, exist_ok=True)
+    _stage_arm(rr, kind=None)
+
+    j, md = _training_arms(rr, stage)
+    rec = json.load(open(os.path.join(stage, j)))
+    assert rec["_undeclared_checkpoints"] == ["m1/ck_step_000010"]
+    assert rec["arms"]["m1"]["checkpoints"][0]["kind"] == "UNDECLARED"
+    assert rec["_checkpoint_bytes_shipped"] is False
+    assert "UNDECLARED" in open(os.path.join(stage, md)).read()
+
+
+def test_training_arms_refuses_a_run_root_that_does_not_exist(tmp_path):
+    """Collecting from a missing path returns no arms, which reads as 'no training arms ran'."""
+    import pytest
+    from sarsmith_eval.baselines.package_runs import _training_arms, PackagingError
+    with pytest.raises((PackagingError, ValueError)) as e:
+        _training_arms(str(tmp_path / "nope"), str(tmp_path))
+    assert "not a directory" in str(e.value) or "cannot import" in str(e.value)
