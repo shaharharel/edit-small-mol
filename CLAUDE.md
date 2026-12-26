@@ -3133,3 +3133,84 @@ compute-node local disk is UNMEASURABLE from the login node -- stated as requiri
 **The layout tension is measured, not a preference:** the group share designated as primary storage has
 **619 GB free and is shared with the whole lab at 94% full**, while home is 200 GiB, private, and 424 KB
 used. Anything written DURING a job is safer in home, which no one else can fill.
+
+### BIU compute: no preemption, and the first GPU job landed in 2 seconds (2026-12-26, Tests 2-3)
+
+    association   harelsh2 | ug_chechik | | normal     QOS `normal` sets NO limits at all
+    every general partition  AllowedAccounts = ALL     all caps are PER-PARTITION
+    PreemptMode = OFF, PreemptType = (null)            on every partition
+
+**No preemption anywhere, which is strictly better than our GCP SPOT hosts: a job that starts,
+finishes.** The only interruption is hitting MaxTime (4h most, 8h B200, 12h H200/L4, 24-48h CPU), so
+resumable checkpointing is mandatory for a different reason than on GCP.
+
+**Physical GPUs counted ONCE, because one node is reachable through several partitions:**
+
+    B200          dgx-b200-01,-02   16   16/16 alloc   B200-4h, B200-8h, p_b200_chechik
+    RTX PRO 6000  dice1,2 mm-lab02  24   22/24         RTX6000-4h          max 6/user
+    H200          hpc8h200-01        8    8/8          H200-4h, H200-12h   max 3/user
+    A100          3 nodes            8    8/8          A100-4h             max 4/user
+    GTX 1080 Ti   dsicsgpu02-08     25    1/25         generic, test       11 GB: too small
+
+`dgx-b200-01`'s 8 GPUs are reachable by us three ways -- **8 physical, not 24.** `test` is a subset of
+`generic`, both GTX 1080 Ti. **VRAM is documented/typical, never measured: Slurm exposes no VRAM field
+and host `RealMemory` is not GPU memory.** A100 40-vs-80 GB stays UNKNOWN and decides whether A100-4h
+can host ChemDFM at all.
+
+**`p_b200_chechik` is WORSE for us than the public B200 partitions**: `MaxGPUPerGroup = 1` -- one B200
+for the whole group -- against 2 per user publicly. Its value is priority, not capacity.
+
+**No charging or allocation budget exists** (`sshare`: RawUsage 0, fair-share only) -- and **absent
+charging information does not establish free usage**, which is the user's correction and the same
+shape as a zero from an unmeasured thing.
+
+**Smoke test, job 41793033, the single authorized GPU job:**
+
+    submit 23:02:04 -> start 23:02:06 -> end 23:02:06 IST    queue wait 2 s
+    dsicsgpu02   GTX 1080 Ti   CUDA_VISIBLE_DEVICES=0   COMPLETED 0:0   stderr 0 bytes
+    cpu=1,mem=2G,gres/gpu=1   exactly as authorized   footprint 144 KB   0 jobs left active
+
+**What justified `test` was three IDLE nodes, not an empty queue** -- `squeue` pending counts say
+nothing about placement, and the 2-second wait confirmed it afterwards rather than predicting it.
+
+Three things the test did NOT establish, stated rather than assumed:
+
+- **No NVIDIA driver version was exposed.** `nvidia-smi -L` lists devices only; zero occurrences of
+  "driver" in stdout. The version is UNKNOWN, not unreported.
+- **The skill's submission-tag reconciliation does not work on this cluster.** The driver sets
+  `--comment=biu-...`, and both `sacct Comment` and `AdminComment` return EMPTY. **The documented
+  mechanism for reconciling an uncertain submission is unavailable**; reconcile through
+  `squeue -u harelsh2` plus `sacct -j`.
+- `SMOKE_OK` under `set -euo pipefail` after `test -d` on both paths **does** prove home and group
+  storage are mounted on the COMPUTE node, not only on the login node.
+
+**BIU reports local Israel time; `date` matches the laptop.** The opposite of the GCP hosts, which are
+UTC and have produced +2h ETA errors. Convert GCP timestamps, never BIU ones.
+
+**And the shared share is being consumed by others while we watch: 619 GB free fell to 535 GB in
+thirty minutes, none of it ours**, at 95% full. Recheck capacity immediately before every transfer;
+an earlier reading is not a current one.
+
+### The per-split tables cannot price the quarantine decision (2026-12-26)
+
+Both modes' counts, requested to inform the 23-vs-797 choice:
+
+    mode=pair_level         train  913/1261/9659/2417/1239/1256/9035/9626   dev 54/64/447/116/.../443
+    mode=publication_level  train  913/1261/9659/2417/1239/1256/9035/9626   dev 54/64/428/117/.../424
+
+**TRAIN IS IDENTICAL. The entire measurable difference is 19 dev records** -- because of the 14
+implicated publications, **0 are in the built train panel, 1 is in dev, and 11 are TEST (sealed)**,
+with 1 absent from the assignment and 2 assigned train but not surviving into the built panel. **This
+entry point builds train and dev only, so 11 of 14 are invisible to these tables.**
+
+So a reader comparing the two tables concludes the modes barely differ, **when the cost falls almost
+entirely on the split the tables exclude.** Population level shows it: quarantine exclusions 13 vs
+428, BROAD 116,750 vs 116,421.
+
+**I asked for these counts to inform the decision and they cannot.** A comparison tool's scope is part
+of its result -- recorded in this file months ago -- and here the scope silently omits the only split
+the decision is about. The teammate put that at the TOP of the file in bold rather than in a footnote,
+which is the correct placement for a figure that is absent rather than small.
+
+Also: **XGY equals XGHSY at 9,626**, so on this panel hypothesis and strategy add no distinction
+beyond the product -- a reader will expect XGHSY to be the smaller number.
