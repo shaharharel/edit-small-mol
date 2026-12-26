@@ -2133,3 +2133,68 @@ working knob from the no-op, and a uniform rescale must be shown to BE a no-op.
 **"Prepared" meant prepared in someone's plan, not present in the deployed tree.** Checking the flag
 before the launch cost one grep; discovering it afterwards would have cost two GPU-hours and produced
 a clean number answering nothing.
+
+### The deterioration is REASONING-ONLY, and repetition is the mechanism (2026-12-26)
+
+Independent reviewer, over the original manifests, all four training histories and the per-paper
+validation reconstructions. **This supersedes my formatting-share account of the plateau.**
+
+M2 epoch 1 presents 849 examples carrying **463 of 465** reasoning text combinations and 805 distinct
+products. Epoch 2 then adds **2** new hypothesis-strategy combinations and **12** new prompt-plan
+combinations -- against **390** new distinct products and 415 new prompt-product pairs. Training
+reasoning loss halves across epochs (hypothesis 2.318 -> 1.352, strategy 2.065 -> 1.004). Held-out
+loss between steps 54 and 108 moves the OTHER way, and only in reasoning:
+
+    hypothesis  2.54018 -> 2.69112   +0.15094  95% CI [+0.08122, +0.22632]
+    strategy    2.24035 -> 2.33434   +0.09399  95% CI [+0.03981, +0.14843]
+    product     0.43006 -> 0.43016   +0.00010  95% CI [-0.01178, +0.01190]
+
+Paired paper bootstrap, 24 monitoring publications, 100,000 resamples, exploratory, selection bias
+applies. **Both reasoning intervals exclude zero; product's spans it.** Reasoning is re-presented
+almost unchanged while products keep arriving, training reasoning loss halves, and held-out reasoning
+gets worse: **memorization of repeated reasoning, which is a MECHANISM for premature stopping rather
+than a correlation.** My formatting-share story only ever explained why the stop rule fired, never why
+held-out reasoning deteriorated.
+
+**The trap waiting in the remedy: `field_losses` divides by the weight sum, so down-weighting
+reasoning RAISES product's share of the mean by construction.** Any repetition-aware correction is
+therefore partly a product up-weighting unless the effective cumulative per-field weights are
+measured and reported rather than the configured ones. Exposure counters must also survive checkpoint
+restore, or a resume silently reverts to uncorrected supervision mid-run.
+
+### A chain arm's reasoning lives in another field, and the zero was in the cell under test (2026-12-26)
+
+The reasoning-consistency table's first run reported **M3 at 100% `no_reasoning_emitted` over 2,146
+parseable attempts.** M3 is a two-stage chain: its reasoning sits in `rows[].plans[]`, joined through
+each attempt's `plan_index` -- **230 plans, every one carrying a non-empty hypothesis and strategy.**
+The field was present throughout, in a different place.
+
+**An absent field scored as a zero, in the exact cell the table exists to measure. Fifth instance in
+this project.** It was caught only because "a chain arm emits no reasoning" is extraordinary enough to
+prompt a check of the attempt keys -- a reflex, not a method. **The mechanical version is to enumerate
+each arm's schema before classifying anything**, since an arm whose schema differs will otherwise be
+scored against a field it does not have.
+
+Five classes, share of parseable attempts:
+
+                                           M1          M2         M3     M0-HSY
+    1 unchanged despite proposal            0   61 (2.8%)  18 (0.8%)         0
+    2+3 changed, edit described             0  905(42.0%) 797(37.1%) 113(77.9%)
+    4 generic / unsupported                 0  482(22.3%) 542(25.3%)  24(16.6%)
+    5 design without adequate reasoning      0  642(29.8%) 712(33.2%)   8 (5.5%)
+    no reasoning emitted           2132(100%)          0          0         0
+    of proposals, % IMPLEMENTED             -       93.7%      97.8%      100%
+
+**M1's 100% is silence, not coherence** -- a product-only task at 192 tokens, structurally incapable of
+any reasoning class; printed with its counts so no virtue is read into the zero.
+
+**Classes 2 and 3 are deliberately ONE bucket.** Whether the implemented edit is THE PROPOSED edit
+needs a chemist reading the sentence against the transformation; a deterministic split would be
+inventing a measurement. A seeded review sample is stored for it.
+
+**93.7% (M2) and 97.8% (M3) of edit-proposing attempts changed the molecule** -- the 29.5%-of-copies
+figure read alone inverts this.
+
+**Class 5 is the dominant reasoning failure on this panel, 29.8% and 33.2%: a chemically plausible
+edit whose rationale states a GOAL but no OPERATION.** Not incoherence -- and it implies a different
+remedy from the one the parent-copy finding suggests.
