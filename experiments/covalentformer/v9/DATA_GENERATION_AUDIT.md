@@ -9699,3 +9699,78 @@ established nor excluded, the three benign structural explanations remain refute
 
 **Presence counts in this table are an upper bound on exposure and must never be quoted as
 evidence of training inclusion.** 295 of 295 is what the panel's own construction requires.
+
+### Finding 35 — The "structurally empty" cell was not empty, and it largely exonerates mol2mol
+
+**Date**: 2026-12-26 · **Corrects Finding 34's central conclusion**, which was mine and was wrong
+in the direction that kept the contamination question open.
+
+**Finding 34 said the informative cell — a recovered product ABSENT from the training corpus — is
+"structurally empty for this panel".** That is true of ChEMBL **36** and false of ChEMBL **28**,
+which is the corpus that matters. **Absence from ChEMBL 28 is measurable without having ChEMBL
+28**, via each compound's earliest ChEMBL document year, and the cell has members.
+
+#### The exposure review that produced the instrument
+
+| arm | base | documented corpus | cutoff | could cover E1Dev |
+|---|---|---|---|---|
+| mol2mol MMP prior | transformer | **ChEMBL 28** + mmpdb-generated pairs | ChEMBL 28, rel. 2021-03 | compound-level |
+| **M1/M2/M3 (ChemDFM-v2.0-14B)** | Qwen2.5-14B | domain pretraining over web-scale molecules + reactions; sister corpus ChemFG = 12M literature (79B tok), **30M molecules from PubChem/PubChemQC** (22B tok), 7M reactions (USPTO-FULL) | **NOT DOCUMENTED**; released 2025-10-26 | molecule AND literature |
+| ChemDFM v1 (context) | LLaMA-13B | 34B tokens / 3.9M chemical papers + 1.4k books | papers before **Jan 2022** | literature |
+| DrugAssist-7B | Llama2-7B-Chat | MolOpt-Instructions (LoRA); molecule provenance **not documented** in available sources | not documented | unknown |
+| rules | — | none | — | no |
+
+**The asymmetry, which is the point of asking symmetrically: our own backbone has the LEAST bounded
+exposure.** mol2mol's is pinned to one release; ChemDFM-v2.0's has no published cutoff and spans
+both molecules and literature. **If ChEMBL-28 exposure disqualifies mol2mol, ChemDFM's documented
+exposure is broader and less bounded — and it is ours.**
+
+#### Paper year varies, so it discriminates where membership could not
+
+All 46 papers resolve in ChEMBL 36 `docs`: **years 1994–2024, median 2013, 36 of 46 (78%) before
+2022.** Recovery by year, Hit@50 permissive:
+
+```
+stratum            n_q   mol2mol    M3        M1        M2        M0-HSY
+pre_2022 (<=2021)   36   9/36 25%   7/36 19%  6/36 17%  6/36 17%  1/36  3%
+2022_or_later       10   3/10 30%   2/10 20%  1/10 10%  1/10 10%  0/10  0%
+```
+
+**No arm shows the pre-2022 advantage that corpus exposure would produce. mol2mol is slightly
+BETTER on the post-2022 subset (30% vs 25%)** — the opposite direction to contamination.
+
+#### The decisive cell, per compound rather than per paper
+
+```
+paper 2024  earliest ChEMBL doc 2024  POST-ChEMBL-28   O=C1c2cccc3c(Br)ccc(c23)C(=O)N1CCc1ccccc1
+paper 2024  earliest ChEMBL doc 2011  could be in 28   O=C1c2cccc3c(Br)ccc(c23)C(=O)N1Cc1ccccc1
+paper 2023  earliest ChEMBL doc 2023  POST-ChEMBL-28   N#Cc1cccc(CC(=O)Nc2nnc(N[C@@H]3CCN(...)C3)s2)c1
+paper 2023  earliest ChEMBL doc 2023  POST-ChEMBL-28   O=C(Cc1cccc(C(F)(F)F)c1)Nc1nnc(N[C@@H]2CCN(...)C2)s1
+paper 2024  earliest ChEMBL doc 2024  POST-ChEMBL-28   Nc1nc(-c2ccccn2)nn1C(=O)c1ccc(NC(=O)c2cccc3ccccc23)cc1
+
+recovered compounds whose EARLIEST ChEMBL appearance is 2022+:  4 of 5
+```
+
+**Four compounds mol2mol recovered first appear in ChEMBL in 2023–2024. ChEMBL 28 was released
+2021-03, so they cannot have been in it, hence cannot have been in its training pairs. Those four
+recoveries are positive evidence of generation, not retrieval.**
+
+**And the fifth is why the per-compound check was necessary:** a compound from a **2024** paper whose
+earliest ChEMBL document is **2011** — present long before ChEMBL 28. **The paper-year proxy would
+have misattributed 1 of 5.** The panel's `paper_id` is the extraction document, not the compound's
+first report.
+
+#### Standing of the contamination hypothesis, revised
+
+**Substantially weakened, by a route I had declared impossible.** Combined with the three refuted
+benign explanations, the picture is now: mol2mol's recoveries are *not* explained by reference
+count, tightness or congeneric structure, *and* at least four of them provably post-date its
+corpus, *and* its advantage does not decay on the uncontaminable subset.
+
+**What remains unexplained is the `dHeavy_3-5` sweep (4/10 against 0/10 for every trained arm)** —
+which, with contamination weakened, is now a **chemistry** question about that transformation-size
+band rather than a provenance one.
+
+**Caveats that travel with this:** n=10 post-2022 queries is thin; earliest-ChEMBL-document is a
+proxy for corpus inclusion, not a membership record; and a compound absent from ChEMBL 28 could
+still have been reachable through another training source.
