@@ -1,0 +1,101 @@
+{
+ "panel": "E2Dev",
+ "partition": "validation",
+ "held_out_test": "SEALED -- not read by this builder",
+ "e1dev": "unchanged; E2Dev is additive",
+ "require_reasoning": true,
+ "n_queries": 381,
+ "n_references": 1379,
+ "n_publications": 124,
+ "n_episodes": 169,
+ "validation_publications_available": 470,
+ "fingerprint_policy": "Morgan radius 2, 2048 bits, chirality ON (matches scoring/metrics._fp)",
+ "scaffold_policy": "Bemis-Murcko via MolToSmiles, stereochemistry PRESERVED",
+ "policy_note": "These two policies deliberately disagree on stereo: MolToSmiles preserves it while the fingerprint is explicit about it. That mismatch is the 102-vs-97 scaffold discrepancy and is recorded, not reconciled.",
+ "series_level": {
+  "status": "UNOBTAINABLE",
+  "reason": "no series or congeneric field exists in any D5K table",
+  "tables_checked": [
+   "pairs",
+   "episodes",
+   "papers",
+   "hypotheses"
+  ],
+  "note": "Report as unobtainable. A manufactured series level would be an invented measurement."
+ },
+ "waterfall": [
+  {
+   "stage": "all pairs, both cohorts",
+   "pairs": 157468,
+   "papers": 4833,
+   "episodes": 25902
+  },
+  {
+   "stage": "paper assigned to VALIDATION",
+   "pairs": 14010,
+   "papers": 470,
+   "episodes": 2379
+  },
+  {
+   "stage": "parent_smiles present",
+   "pairs": 13404,
+   "papers": 466,
+   "episodes": 2310
+  },
+  {
+   "stage": "product_smiles present",
+   "pairs": 13335,
+   "papers": 465,
+   "episodes": 2299
+  },
+  {
+   "stage": "structures_resolved == \"1\"",
+   "pairs": 13335,
+   "papers": 465,
+   "episodes": 2299
+  },
+  {
+   "stage": "null_edit == \"0\"",
+   "pairs": 13271,
+   "papers": 464,
+   "episodes": 2284
+  },
+  {
+   "stage": "use_structural == \"1\" (proxy filter)",
+   "pairs": 13001,
+   "papers": 464,
+   "episodes": 2217
+  },
+  {
+   "stage": "duplicate_status == \"first\"",
+   "pairs": 12620,
+   "papers": 464,
+   "episodes": 2191
+  },
+  {
+   "stage": "objective present",
+   "pairs": 10202,
+   "papers": 425,
+   "episodes": 1574
+  },
+  {
+   "stage": "both RDKit-parseable",
+   "pairs": 10202,
+   "papers": 425,
+   "episodes": 1574
+  },
+  {
+   "stage": "canonical parent != product",
+   "pairs": 10202,
+   "papers": 425,
+   "episodes": 1574
+  },
+  {
+   "stage": "hypothesis AND strategy present",
+   "pairs": 1379,
+   "papers": 124,
+   "episodes": 169
+  }
+ ],
+ "generation_constraint": "parent_smiles and objective only; reference reasoning is NOT exposed"
+}

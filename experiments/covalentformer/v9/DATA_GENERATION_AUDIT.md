@@ -9806,3 +9806,81 @@ so the correction does not reach it.
 closing it, then a temporal proxy was read as reopening it decisively. Both readings ran ahead of
 the instrument, in opposite directions.** The position that has been stable throughout is the one
 we keep returning to — **the `dHeavy_3-5` sweep is unexplained and is a chemistry question.**
+
+### Finding 36 — E2Dev: 381 queries, and the ceiling was reported before the target was met
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/build_e2dev.py`, `data/e2dev_panel/`.
+**E1Dev's 46 queries are UNCHANGED.** Validation publications only; the held-out test split is
+never read by the builder.
+
+#### The exclusion waterfall, published with the panel
+
+```
+all pairs, both cohorts                      157,468   papers 4,833  episodes 25,902
+paper assigned to VALIDATION                  14,010   papers   470  episodes  2,379
+parent_smiles present                         13,404   papers   466
+product_smiles present                        13,335   papers   465
+structures_resolved == "1"                    13,335
+null_edit == "0"                              13,271
+use_structural == "1" (proxy filter)          13,001   papers   464  episodes  2,217
+duplicate_status == "first"                   12,620
+objective present                             10,202   papers   425  episodes  1,574
+both RDKit-parseable / canonical parent!=prod 10,202
+hypothesis AND strategy present  <- BINDING    1,379   papers   124  episodes    169
+
+E2Dev: 381 queries | 1,379 references | 124 publications | 169 episodes
+```
+
+**`strategy` is the binding field by an order of magnitude** — 10,202 pairs to 1,379 — exactly as
+the manifest waterfall predicted when it identified strategy as the scarcest reasoning field.
+
+**Two populations, and the choice is forced by the metric set:**
+
+```
+GOAL-ONLY         (objective; reasoning optional)   2,973 queries over 425 publications
+REASONING-COMPLETE (objective+hypothesis+strategy)    381 queries over 124 publications
+```
+
+**E2Dev uses the reasoning-complete population, because reasoning-design alignment is a required
+metric and cannot be computed without reasoning.** 381 lands inside the 250–500 target **without
+relaxing eligibility** — which was the condition, not the target.
+
+#### Continuity and composition
+
+**45 of E1Dev's 46 queries reappear in E2Dev, so it is very nearly a superset**, plus 336 new
+queries. E1Dev is still reported as its own panel; the overlap is stated rather than merged away.
+
+```
+scaffold policy: Bemis-Murcko via MolToSmiles, stereochemistry PRESERVED
+query-level composition   125 all-preserving | 60 MIXED | 196 all-changing | 0 undefined
+reference-level same-scaffold share   465 of 1,379 = 33.7%   (E1Dev: 32.9%)
+references per query      median 1, p90 9, max 54; 185 queries carry >=2
+```
+
+**Query-level composition and reference-level recovery stay separate quantities.** 60 mixed queries
+is precisely the population a closest-reference rule silently converts into whichever kind its
+nearest reference happens to be.
+
+#### What is refused rather than supplied
+
+- **Series recovery is UNOBTAINABLE, not zero.** No series or congeneric field exists in `pairs`,
+  `episodes`, `papers` or `hypotheses`. Manufacturing one would be inventing a measurement.
+- **The inputs carry `parent_smiles` and `objective` and nothing else**, enforced by a structural
+  assertion on the key sets.
+
+#### Two instrument failures caught while building it
+
+**1. The pair flags are STRING `"1"`/`"0"`, not booleans.** `structures_resolved == True` took
+13,335 rows to **0** with no error, and the whole waterfall below it read zero. Every stage now
+compares to the string and **refuses rather than publishing an empty panel**. This is the
+project's signature defect — a clean, well-formed zero from a type mismatch — and the only reason
+it was caught is the standing rule to print `value_counts` before trusting a filter that returns
+zero.
+
+**2. The non-leakage guard fired on its own author, and was the wrong instrument.** It scanned the
+serialized inputs for the words `hypothesis`, `strategy`, `direct`, `product` — and failed on
+**"direct" inside an objective's own prose**. The objectives are English sentences about
+chemistry, so a substring scan over free text cannot tell a leaked FIELD from a vocabulary word.
+Replaced with a structural check on the key sets, which answers the question actually asked.
+**A guard that cannot distinguish its target from ordinary English is not a weak guard, it is a
+different guard.**
