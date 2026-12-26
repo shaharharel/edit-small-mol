@@ -3308,3 +3308,53 @@ minimum, which this same consolidation shows is a property of data order. **`mat
 as an eval profile flag; no training- or generation-side mechanism exists**, so the intervention that
 would test M3's plan-conditioned clustering -- the strongest preliminary reasoning result -- is PARTIAL
 rather than ready.
+
+### Only M3-M takes the plan as an INPUT, so three arms cannot be plan-intervened at all (2026-12-27)
+
+Read out of `TASK_SPECS` while building the matched-seed intervention: **only M3-M carries hypothesis
+and strategy in its prompt.** M1, M2 and M3-R carry the SMILES and the objective only. **A plan swap on
+those three is vacuous BY CONSTRUCTION -- it runs, costs GPU hours, and returns exactly the clean null
+that would read as "reasoning does nothing".** The intervention now REFUSES a task that does not take
+the plan as an input, and `cross_parent` refuses when all records share one parent rather than quietly
+falling back to the identity.
+
+This bounds the experiment rather than enabling it: **the plan-intervention arm is M3-M alone**, which
+is also the arm that carries the plan-conditioned clustering result (+0.0301, 41/46) and the lowest
+product loss of any arm (0.4255). The three results are about the same arm for the same reason.
+
+The non-vacuity guard is STRUCTURAL: the test renders the real prompt body and asserts the substituted
+hypothesis and strategy are in the model's input with the originals gone. **A config assertion would
+prove only that the config was written.** Its own control is that `real` mode renders byte-identical to
+the unintervened prompt, so it cannot pass vacuously. The null is a DERANGEMENT, not a resample --
+fixed points would leave records holding their own plan while being reported as the null, diluting it
+toward the real condition.
+
+### The smoothed checkpoint differs from the argmin in 9 of 10 runs, and that is NOT selection instability (2026-12-27)
+
+    window 1 -> reproduces the argmin exactly, on the same curve window 3 moves
+    window 3 -> differs from argmin in 9 of 10 runs
+    p4_grouped_s1 selection by window:  1->4  3->3  5->2  7->1
+
+**Two facts ship in the same table as the 9-of-10, because without them it is a free parameter wearing
+a result:** the choice is WINDOW-DEPENDENT, marching monotonically as the window widens; and **the
+production arms carry only 3-4 trained evaluations, so window 3 already averages 75-100% of the curve.**
+Windows 5 and 7 are now REFUSED rather than clipped -- the guard caught a real artefact where m3m
+returned index 4 at window 5.
+
+**And it does not establish the smoothed checkpoint is BETTER. The smoothed choice has a higher raw
+monitor value by construction, so the monitor cannot decide it** -- that needs held-out generation per
+checkpoint. Recorded as open, not as a win.
+
+**The test's first draft asserted the wrong index**: a centred window clipped at the edges averages
+fewer points there and manufactures an artificial minimum at the last index. Caught by computing the
+curve BEFORE implementing against it -- the same discipline as printing the evidence beside the
+conclusion, applied to a test's expected value.
+
+Three further refusals: the untrained frozen reference never enters a window or the choice (M2's 1.7712
+beside a trained 1.3140 would inflate the first trained point), even windows are refused, and a window
+wider than the curve is refused.
+
+Suite with its invocation and condition: `SARSMITH_CHEMDFM_TOKENIZER=<staged copy> CUDA_VISIBLE_DEVICES=""
+PYTHONPATH=src python -m pytest tests/sarsmith_model/ -q` -> **782 passed, 9 skipped, 0 failed**, up from
+755 by exactly the 27 new tests. Where the tokenizer resolves at NONE of the three candidate paths, 68
+guards skip and the count reads ~713/77/0.
