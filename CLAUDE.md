@@ -1125,6 +1125,9 @@ available in the opposite direction here**, and only the denominator prevents it
 p<0.0001, median gain +0.1462 -- and even there M0-HSY contributes 145 molecules against M1's
 2,132, so it is thin.
 
+**SUPERSEDED for M0-Y -- see the prompt-version finding at the end of this file: M0-Y ran 47
+minutes BEFORE the output contract existed, so its 0/46 is a prompt artifact, not a model result.
+The reading below holds only for M0-HSY, which was prompted with a contract.** The original read:
 **The defensible E1 reading, stated plainly.** Training installs the output contract: 99.5% tag
 closure against the frozen model's 14.9%, 2,132 scorable molecules against 0 on the matched
 control, and a trained arm whose score is parser-invariant. **On chemistry, wherever both sides
@@ -1628,3 +1631,58 @@ Measure gradient norms, clipping rate, LR and, where available, actual parameter
 epoch boundaries, and compare full against partial updates. **No implementation change until it is
 measured** -- changing the accumulation or dropping the remainder before knowing the effect would be
 tuning a parameter to a suspicion.
+
+### The matched control was never prompted for the contract it was scored against (2026-12-26)
+
+The single largest correction of the project, and `tasks.py` had already written it down.
+
+**Three independent instruments, no shared input:**
+
+    m0y/infer_M1.json mtime        2026-12-25 19:39:40 UTC   sha fd20750206266892
+    contract commit 007ba08        2026-12-25 20:16:37 UTC   "Versioned output contracts"
+    tasks.py mtime on A            2026-12-25 20:26:26 UTC   sha 9293fcf2e7add21e
+    attempts containing <product>  0 of 2,300
+
+**M0-Y ran 37 minutes before the contract existed in version control and 47 before it reached the
+host.** The git date is the tighter instrument: the contract was not merely undeployed, it was
+unwritten.
+
+**And the artifact labels its own output.** Measured from the backed-up file:
+
+    first whitespace token is a VALID molecule   2219 of 2300   96.5%
+    status: untagged_valid_smiles                2187           95.1%
+    status: unparseable_output                    113
+
+**The run's own `status` field says `untagged_valid_smiles` on 2,187 attempts.** It knew at write
+time exactly what it was producing. The two counts differ only by rule -- first-token versus
+whole-completion parse -- and 2,187 + 113 = 2,300 exactly, so the artifact's classification is
+binary and complete.
+
+**So M0-Y's 0/46 under contract is not a model that cannot produce the format. It is a model that
+was never told the format, obeyed the instruction it was given, and was failed by a parser expecting
+a tag the prompt never requested.** It produced valid chemistry in 96.5% of attempts.
+
+**What it costs, precisely.** The contract finding SURVIVES for M0-HSY, which ran with a
+contract-bearing prompt, and COLLAPSES for M0-Y, which did not. **The matched pair was not matched
+on the prompt -- the one axis it existed to hold fixed** -- so M1 vs M0-Y measures a prompt
+difference plus a training difference, and these artifacts cannot separate them. The PERMISSIVE rows
+stay interpretable, because recovery reads the bare SMILES, and there the whole K-curve was already
+non-significant.
+
+**`tasks.py` documents this defect and states the consequence outright**: the comparison "measured
+whether training installs an unstated output contract, which is a fact about our pipeline and not
+about chemistry." **We re-derived the 0/46 today, traced it through parser policy and silence-vs-
+chemistry, and attributed it to training. The code attributed it to a missing prompt line, and the
+code was right.** This is the claim-versus-decision rule for the third time in one day: the record
+existed and nobody read it.
+
+**No arm stores a prompt.** 0 of 2,300 attempts carry a `prompt` field in any of the four artifacts,
+and there is no `prompt_version`, `template` or source fingerprint in them. **A comparison whose
+controlled axis is the prompt, where no artifact records the prompt, is not auditable from its own
+outputs** -- this had to be reconstructed from file times and code trees. Every future run records
+the rendered prompt and its contract version.
+
+**The evidence was recoverable only from A100-A, which is a SPOT instance.** Backed up off-host
+before analysis: artifact `fd20750206266892` (792,939 B), `tasks.py` `9293fcf2e7add21e`, and the file
+times, under `~/Documents/SARsmith_overnight_artifacts_20261226/prompt_version_evidence/`. **Reading
+provenance off a preemptible disk is borrowing against an instance that cannot be restarted.**
