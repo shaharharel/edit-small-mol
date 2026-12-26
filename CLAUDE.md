@@ -1303,3 +1303,46 @@ would prove, beside the outcome.**
 Cleanup removed only the two paths created, by exact name, and `rmdir` was allowed to fail on the
 parent rather than forcing it -- the directory kept its 3 pre-existing entries. Never `rm -rf` a
 `data/` path to tidy up after a probe.
+
+### Charging silence as maximal dissimilarity INFLATES the effect size (2026-12-26)
+
+Restating the paired tests through a population-aware comparison changed more than the row it was
+aimed at:
+
+    policy      contrast                n_pair  excl_b_none  med diff      p
+    contract    M1 vs M0-Y MATCHED           0           46        --  NO POPULATION
+    contract    M1 vs M0-HSY                35           11   +0.0784   <0.0001
+    permissive  M1 vs M0-Y MATCHED          46            0   +0.0061    0.0928
+    permissive  M1 vs M0-HSY                46            0   +0.0000    0.2870
+
+**The matched contract row has NO POPULATION and its p<0.0001 is withdrawn entirely, not carried
+with a caveat. A statistic over 46 absences is not a weak result, it is not a result.**
+
+**The unanticipated part: the surviving contrast nearly halved.** M1 vs M0-HSY under contract was
+n=46 at +0.1462; over the 35 queries where BOTH arms produced molecules it is +0.0784. The 11
+produced-nothing queries had scored the frozen arm 0.0 for silence and credited M1 the entire
+distance.
+
+So a failure scored as maximal dissimilarity does not merely add noise -- **it inflates the effect
+size of whichever arm did produce something**, and the inflation scales with how often the other
+arm was silent. Both of us expected only the no-population row to change, and the +0.1462 would
+have shipped.
+
+**Every error in this chain pointed the same way: toward a bigger result.** The permissive policy
+flattered the frozen arm; the marginal medians ranked M1 above it; silence-as-zero inflated M1's
+contract-policy win; and the first 2x2 produced a 0 in the one cell that mattered. **A chain of
+independent mistakes that all point toward a stronger claim is itself evidence of a systematic
+pull**, not a run of bad luck, and the direction is the thing to check when the next number looks
+good.
+
+What survives: significant on the 35 queries where both produced molecules, and still thin at
+**145 molecules against 2,132** -- now stated in the cell rather than implied.
+
+### How the claim-versus-decision rule gets broken by someone who knows it (2026-12-26)
+
+The specific mechanism, worth pairing with the rule itself: having correctly identified
+`contract_strict`'s 0.000 as a MECHANISM to distrust, the same SHAPE in another module read as the
+same bug -- and that one was a DECISION with the rejected alternative written two lines above it.
+**A lesson about instruments becomes an instrument of its own, and then it misfires.** Pattern
+recognition trained on one artifact is not evidence about another artifact that resembles it, and
+the better you know the pattern the more confidently you will apply it to the case it does not fit.
