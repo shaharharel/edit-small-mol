@@ -8610,3 +8610,52 @@ between the two is what caught it** -- not either reading alone.
 
 **Actual state**: shard_05 started 00:47:11 UTC, 35 min elapsed at the check against 43-47 min
 for each prior shard. On schedule, nothing wrong, no action taken.
+
+### Finding 17 — M0-HSY completes the E1Dev panel, and the binding constraint is not the same for every arm
+
+**Date**: 2026-12-26 · Generation 21:43–01:29 UTC in 6 query shards, merged under the
+`46 x 50 = 2300` invariant, which refuses a short merge rather than reporting a clean small number.
+
+**The panel, with the do-nothing null beside every arm.** The null is the parent itself: an MMP
+parent is by construction similar to its product, so **0.717 is what an arm earns for returning
+its input**, and MaxTan cannot rank arms at this scale -- every median falls in 0.589–0.750
+around that null. Hit@K is the discriminating column.
+
+| arm | Hit@50 | MaxTan med | parent med | beats parent | U_K med |
+|---|---|---|---|---|---|
+| mol2mol + goal_blind | **12/46** | 0.737 | 0.717 | 25/46 | — |
+| **M0-HSY tier3 (frozen, M2/384)** | **11/46** | **0.750** | 0.717 | **27/46** | **33/50** |
+| M0-Y tier3 (frozen, M1/192) | 6/46 | 0.703 | 0.717 | 20/46 | — |
+| DrugAssist Mode B | 0/46 | 0.589 | 0.717 | 2/46 | 12/50 |
+| frequent_edit | 0/46 | 0.630 | 0.717 | 5/46 | — |
+| random_edit | 0/46 | 0.618 | 0.717 | 4/46 | — |
+| M0-HSY / M0-Y contract_strict | 0/46 | 0.000 | 0.717 | 0/46 | 0/50 |
+
+**A frozen arm lands within one hit of mol2mol, and beats the null on MORE queries than mol2mol
+does** (27/46 against 25/46). No training; the backbone alone.
+
+**The arms are not failing for the same reason, which the Hit column alone hides.**
+
+```
+                        parseable/query        U_K (unique, non-parent)      parent copies
+M0-HSY tier3            med 47 of 50           med 33 of 50   <20 on  3/46   med 3
+DrugAssist Mode B       med 45 of 50           med 12 of 50   <20 on 42/46   med 7
+```
+
+Both parse at ~46 of 50. **DrugAssist's failure is COLLAPSE -- it converts a full budget into 12
+distinct non-parent molecules; M0-HSY converts a comparable budget into 33.** Reporting Hit@50
+alone would credit both arms with the same denominator while they explored chemistry 2.75x apart.
+**Hit@50 is reported with U_K beside it, always.**
+
+**M0-HSY vs M0-Y is CONFOUNDED and must not be read as arm quality.** M0-HSY is task M2 at 384
+new tokens; M0-Y is task M1 at 192. The 11-vs-6 gap carries task and token budget together with
+the arm, and nothing here separates them.
+
+**contract_strict is not a chemistry number.** The frozen arm emits the product tag **once in
+2,300 attempts**, so 0/46 measures whether training installs an unstated output contract. The
+M1/M2 prompts are identical for frozen and trained arms and neither mentions the tag, so the
+frozen-vs-trained gap is attributable to training. It is a real finding and it must never appear
+in a table that reads as design ability. **M2 − M1 is unaffected: both arms are trained.**
+
+Merged stream sha256 `b02b8188…`; shard sizes [8,8,8,8,8,6]; the partition is by QUERY, so an
+incomplete run is missing whole queries rather than partial attempt sets.
