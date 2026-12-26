@@ -2239,3 +2239,63 @@ other can settle it.** Same family as a directory rollup hash being unfit across
 experiment AND per host, since the two hosts' trees are independent. `/mnt/bescratch` belongs to
 another project: **nothing there is to be deleted, moved or modified**, including the 577 GB
 `phase4_out`. Running jobs finish where they are.
+
+### MEASURED: the references are NOT MMP products, and mol2mol's lead is SPREAD (2026-12-26)
+
+The user challenged the claim; two routes sharing no inputs now refute it.
+
+**Panel side, all 584 rows, 0 unparseable (coordinator):**
+
+    parent->reference Tanimoto   min 0.195  p10 0.361  MED 0.649  p90 0.814  max 1.000
+    heavy-atom delta |dHA|       MED 4      p90 11     MAX 52
+    MCS coverage (n=523)         MED 0.795  p10 0.448   (61 TIMED OUT at 5s, not folded in)
+    Tanimoto>=0.6 AND |dHA|<=8    291 of 584 = 49.8%
+    Tanimoto<0.4 (NOT MMP-like)    81 of 584 = 13.9%
+
+**Reference side, each query's CLOSEST reference (base-owner):**
+
+    Tanimoto(ref,parent)  MED 0.914   |dHA| MED 2, MAX 14
+    shares parent Murcko scaffold                     21 of 46  45.7%
+    MMP-LIKE (Tan>=0.6, |dHA|<=5, same scaffold)      20 of 46  43.5%
+
+**Fewer than half are MMP-like and over half change the scaffold.** The references are highly
+SIMILAR -- median Tanimoto 0.914 against the closest -- but they are not single-point matched pairs.
+One differs from its parent by 52 heavy atoms.
+
+**The grep read the BUILDER; the measurement read the REFERENCES. Two routes, no shared inputs, same
+conclusion** -- the cross-check this file's own rule asks for, rather than one number restated three
+ways. The claim originated in Finding 29 and was propagated by the coordinator; **struck in place with
+a pointer, not deleted.**
+
+**Stratified recovery, which is what the claim was standing in for:**
+
+                          n_q   mol2mol     M3         M1         M2
+    same_scaffold          21   8/21 38%   5/21 24%   6/21 29%   5/21 24%
+    diff_scaffold          25   4/25 16%   4/25 16%   1/25  4%   2/25  8%
+    sim>=0.8               29  10/29 34%   8/29 28%   7/29 24%   6/29 21%
+    dHeavy_0                6   0/6   0%   2/6  33%   1/6  17%   1/6  17%
+    dHeavy_1-2             21   8/21 38%   5/21 24%   5/21 24%   5/21 24%
+    dHeavy_3-5             11   3/11 27%   2/11 18%   1/11  9%   1/11  9%
+    dHeavy_6+               8   1/8  12%   0/8   0%   0/8   0%   0/8   0%
+    refs_4-8                9   5/9  56%   3/9  33%   2/9  22%   2/9  22%
+    sim_0.4-0.6             4   0/4 THIN -- counts only, no rate
+    reasoning_available    46   SINGLE CELL -- a stratum with one level is not a stratum
+
+**mol2mol's advantage is SPREAD, not concentrated**: it leads 6 of the 9 comparable strata by 6-23
+points with no stratum carrying the result. Three complications, all against the simple story:
+
+- **It LOSES `dHeavy_0`, 0 of 6 against M3's 2 of 6.** Where the reference keeps the parent's
+  heavy-atom count, the conservative arm scores nothing and the chain arm scores most. n=6, thin.
+- **It TIES M3 on `diff_scaffold`, 4/25 each**, with M1 and M2 trailing both. **mol2mol's lead over M3
+  lives entirely inside the same-scaffold stratum.**
+- **Its largest edge is `refs_4-8`, 56% vs 33% -- a reference-MULTIPLICITY effect, not a chemistry
+  one.** Reference multiplicity is severely skewed: 154 distinct (paper,parent), median 1 reference,
+  **max 54**. A per-query Hit@K treats a parent with 1 reference and one with 54 as equally hard.
+
+**The defensible replacement, and it is weaker than what was claimed: recovery falls monotonically
+with transformation size for EVERY arm** (mol2mol 38->27->12%, M3 24->18->0%, M1/M2 24->9->0%). The
+panel favours small edits as a gradient affecting all arms -- which is neither an MMP-only reference
+set nor an explanation of mol2mol's lead.
+
+**61 of 584 MCS computations timed out and are reported as timed out rather than folded into the
+median**, because a timeout is an absent measurement.
