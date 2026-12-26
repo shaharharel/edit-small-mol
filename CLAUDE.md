@@ -2382,3 +2382,76 @@ plan than from different plans:
 semantic correctness.** It shows the plan text changes which molecules appear, not that it changes them
 correctly -- the matched-seed plan intervention is what tests the latter. Exploratory, with the
 permutation control preserved.
+
+### A reachability probe reports on the NETWORK IT RAN FROM, not on the service (2026-12-26)
+
+The mol2mol contamination analysis was declared blocked on an unreachable ChEMBL:
+
+    laptop           10.75.225.7:5432   closed/timeout
+    ai-gpu-a100      10.75.225.7:5432   OPEN
+    ai-gpu-a100-b    10.75.225.7:5432   OPEN
+
+**`10.75.x.x` is RFC1918 -- a VPC-internal address that cannot route from a laptop and never could.**
+The database was up the whole time. The `ETIMEDOUT` was true about where it ran and silent about the
+service.
+
+**This is the clock error again from a new direction**: told an ETA was two hours off, I checked the
+timezone on the laptop, found it already IST and concluded the clocks agreed -- the laptop was never
+the problem. **State the host with a connectivity verdict**, the way a comparison carries its scope
+and a grep carries its files. Membership is measurable; `psql` and `psycopg2` are absent from the
+`quris` env on the hosts and must be installed into the env first.
+
+### The 0.914 was an undeclared FINGERPRINT, and fixing it reversed the conclusion (2026-12-26)
+
+    policy                                 all 295 refs   per-query closest
+    RDKFingerprint (topological)                 0.8412              0.9093
+    Morgan r2/2048 chirality ON                  0.6538              0.7169
+    Morgan r2/2048 chirality OFF                 0.6610              0.7256
+
+**Every figure is a (fingerprint, aggregation, chirality) triple.** 0.9093 against a printed 0.914 is a
+canonicalisation decimal. The outlier differed on the FINGERPRINT, not the aggregation -- which is
+better than "withdrawn unreproduced", because an unexplained number stays a liability.
+
+**And the correction reversed a conclusion one hour old rather than moving a decimal.** The stratum
+bins came from the wrong fingerprint: `sim>=0.8` held 29 queries under RDKFingerprint and **13** under
+Morgan.
+
+                    n_q   mol2mol    M3      M1      M2
+    sim>=0.8         13     3/13    5/13    4/13    4/13   <- LOSES to M3
+    sim_0.6-0.8      26     9/26    4/26    3/26    3/26   <- its lead lives HERE
+    dHeavy_0          8     1/8     3/8     2/8     2/8    <- LOSES
+    dHeavy_3-5       10     4/10    0/10    0/10    0/10   <- SWEEPS every trained arm
+    dHeavy_6+         8     0/8     1/8     0/8     0/8    <- LOSES
+    refs_1           14     2/14    3/14    2/14    3/14   <- LOSES
+
+**mol2mol leads 9, ties 1 and LOSES 4 of 14 strata: concentrated in the middle, losing at both
+extremes** -- the opposite of the "spread, no stratum carrying it" reported an hour earlier. **Third
+time in one day that an undeclared policy changed a CONCLUSION rather than a decimal.** Fingerprint and
+scaffold policies now print in the table header, and their deliberate mismatch -- `MolToSmiles`
+preserves stereo while the fingerprint is explicit -- is exactly the 102-vs-97 scaffold discrepancy.
+
+### Contamination: neither established nor excluded, with the easy outs refuted (2026-12-26)
+
+    prior sha 840dcd7c3ecf2dff999a9331, 80,191,445 bytes
+    contents: metadata, model_type, network_parameter, network_state, version, vocabulary(127)
+    -> NO training-pair list, NO corpus.  REINVENT4 Table 4: ChEMBL 28, pairs via mmpdb.
+
+    e1_26cf55d801b8d75f    5 refs   5/5 recovered  100%   (ester variants)
+    e1_8909afef21193dbe   12 refs   7/12            58%   (N-acylated lactams)
+    panel mean, 32 multi-reference queries          12.7%
+
+**Three benign explanations were tested and all three failed:** congeneric reference set refuted
+(and the instrument self-confounded -- a benzyl ester CHANGES the Murcko scaffold while being
+one-position variation, so the test cannot detect the series it was built for, stated rather than
+worked around); reference count r=0.051; reference-set tightness r=0.076, with the hotspots'
+0.685/0.719 unremarkable among 26 of 32 queries.
+
+**Refuting the explanations that would have made contamination unnecessary RAISES its standing without
+confirming it**, and that distinction is the whole result. 12 of 26 recoveries on two queries is the
+shape contamination takes **and** the shape a model enumerating the right position takes. **Only
+membership separates them.** The `dHeavy_3-5` sweep -- 4/10 against 0/10 for every trained arm -- is
+the sharpest pointer, since a clean sweep of one transformation-size band is what enumerating
+memorised pairs would look like.
+
+**The exposure question must be asked of ChemDFM and every comparison model too.** Asking it only of
+the baseline that beat us would be partisan.
