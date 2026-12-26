@@ -3214,3 +3214,41 @@ which is the correct placement for a figure that is absent rather than small.
 
 Also: **XGY equals XGHSY at 9,626**, so on this panel hypothesis and strategy add no distinction
 beyond the product -- a reader will expect XGHSY to be the smaller number.
+
+### E2Dev's first payoff is the POWER, and it produced two negatives nobody asked for (2026-12-26)
+
+    fingerprint Morgan r=2 2048 chirality ON | scaffold Bemis-Murcko stereo PRESERVED
+    arm              K=50 exact        scaffold       parMaxTan  parentNull  U_K
+    mol2mol              69/381 18.1%  180/381 47.2%   0.8154     0.7170      22
+    rules_frequent       20/381  5.2%  167/381 43.8%   0.8500     0.7170      17
+    rules_random         18/381  4.7%  168/381 44.1%   0.8475     0.7170      17
+
+    paired McNemar, 15 tests, Bonferroni alpha 3.33e-03, expected nominal hits 0.75
+    mol2mol vs either rule arm, K=5..50   8 SURVIVE, to p = 5.19e-09
+    mol2mol vs either, K=1                p 0.092 / 0.039 -- survives NEITHER correction
+    rules_frequent vs rules_random        p 0.50-1.00 at every K, 0-3 discordant pairs
+
+**The best-powered comparison in the project, and the power is the PANEL, not the method** -- the same
+contrast on 46 queries could not have reached these thresholds. That justifies E2Dev independently of
+any arm's score.
+
+**K=1 survives neither correction, and E1Dev's one nominally significant row was ALSO K=1 and also
+failed.** Two panels, two budgets, significance evaporating in the same place: a reproduced pattern
+rather than a per-panel caveat.
+
+**Negative 1, about our own instrument: the two rule priors are INDISTINGUISHABLE.** The prior is the
+only difference between the arms, so this directly tests paper-support weighting against uniform
+sampling and **returns nothing.** Two controls have been carried on a distinction that does not
+measure. Both still ship -- "indistinguishable" is more informative than one arm with no comparison.
+
+**Negative 2, and it is the standing MaxTan rule demonstrated rather than cited: mol2mol's `parMaxTan`
+at K=1 is 0.6829, BELOW the 0.7170 parent null, while both rule arms sit at 0.85 above it** -- local
+substitutions stay near the parent, mol2mol moves further and recovers 3.5x more. **Printed without
+the null in the same row, 0.85 reads as the better number and ranks the arms backwards.**
+
+**And rules was never the null this project quoted.** It recovers 5.2%, and E1Dev's 0/46 bounded the
+rate at <= 7.7% one-sided, inside which 0.052 sits. **There was never a contradiction, only a
+small-sample zero read as a property** -- the absent-vs-zero rule running backwards: not an absence
+presented as a measurement, but a zero presented as an identity. 46 queries cannot separate a 0% arm
+from a 5% arm; 381 can, **and the same arithmetic bounds what any E1Dev contrast could ever have
+resolved, M1 at 7/46 and M3 at 9/46 included.**
