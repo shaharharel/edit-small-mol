@@ -529,3 +529,49 @@ reasoning would be an invention.
 that is generous to the control and strict with the trained arms is a flattering comparison, not
 a fair one -- which is why it lives in `src/sarsmith_eval/scoring/attribution.py` rather than in
 the frozen arm's own scorer.
+
+### What the selected checkpoints actually saw, and the skew that shapes it (2026-12-26)
+
+Reconstructed from the `example_ids` logged in `train_log.jsonl` -- what entered the optimizer,
+not what a replay predicts -- and the denominators verified against `fit_only_v3.jsonl`
+(3,647 records, 408 papers, partition entirely `train`):
+
+    arm   selected   rows at selection          rows by stop
+    m1    step 27    448 = 12.3% of 3,647       1,057 = 29.0%
+    m2    step 54    857 = 23.5%                1,267 = 34.7%
+    m3r   step 54    850 = 23.3%                  861 = 23.6%
+    m3m   step 54    871 = 23.9%                1,274 = 34.9%
+
+**The cutoff point is part of the claim**: counting to the end of the run overstates M1 by a
+third. And products are seen about ONCE (mean repetition 1.01-1.03) while publications are seen
+2.6-3.8 times, so this is a thin near-single-exposure slice, not a small set seen repeatedly.
+
+**The prompt-group denominator is 849**, and it is the distinct `(parent_smiles, objective)`
+pairs -- M1's actual prompt. No other grouping in the panel gives that number (`plan_id`,
+`episode_uid` and `(hypothesis,strategy)` are all 465; `(paper,parent)` is 824), so a reader
+checking it against the obvious fields will not find it. M1 visited 230 of those 849 and never
+visited 619.
+
+**The skew is the part that matters for the sampler ablations: 4.30 products per prompt on
+average, MEDIAN 1, MAX 64.** Under grouped sampling a single 64-product prompt contributes 64
+rows while the median prompt contributes one, so "row-uniform versus grouped" is not a cosmetic
+reweighting -- it changes which prompts the arm ever sees. Quoting the mean alone hides this
+completely.
+
+**A hypothesis, explicitly not established**: formatting is 50% of M1's weight and saturates near
+0.01 by step 10, after which the monitored mean can only improve through the product field, so
+relative improvements fall under the 0.5% plateau threshold, early stopping fires, and exposure
+is capped as a CONSEQUENCE. All four arms stopped on
+`plateau_2_checkpoints_without_0.5%_improvement`. The `structure_weight=0.1` ablation falsifies
+it: if exposure stays at 12-24% under reweighting, the cap has another cause.
+
+Two corrections that belong with these numbers, both on claims made from the same data:
+
+- **"Formatting determines checkpoint selection" was withdrawn.** 91.7% is of the TRAINING loss
+  reduction; selection runs on the VALIDATION monitor, whose per-field values were never
+  recorded. The inference does not follow and the validation decomposition is still open.
+- **A per-field drop between two logged steps is NOT a matched measurement.** Step 0 and step 27
+  are different minibatches, so the difference conflates batch variation with learning. The
+  product field's 0.41->0.26 (37%) and 0.39->0.28 (29%) are substantial reductions, and calling
+  them "barely moves" understated them. Matched comparison requires re-evaluating FIXED examples
+  across checkpoints.
