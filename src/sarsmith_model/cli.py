@@ -1511,7 +1511,15 @@ def op_infer(a):
             # plan failed never generated and would dilute the rate.
             n_examinable += sum(1 for at in attempts
                                 if at.status != _inf.ST_PLAN_MALFORMED)
+            # The chain recorded NO prompt of any kind, not even a hash. Its planner prompt is
+            # what a reader needs to tell a planner failure from a generator one.
+            _rtxt = renderer.render(r, 'M3-R')
             rows.append({
+                'prompt': _rtxt,
+                'prompt_sha256': hashlib.sha256(_rtxt.encode('utf-8')).hexdigest(),
+                'prompt_chars': len(_rtxt),
+                'prompt_stage': 'M3-R planner prompt; per-product M-stage prompts depend on the '
+                                'generated plan and are in m_inputs',
                 'query_id': q.query_id, 'pair_uid': r.pair_uid, 'paper_id': r.paper_id,
                 'n_plans': a.n_plans, 'n_products_per_plan': a.n_products,
                 'n_attempts': len(attempts), 'n_failed_plan_slots': len(failed),
@@ -1581,6 +1589,16 @@ def op_infer(a):
             # deterministic.
             _ptxt = renderer.render(r, spec.task)
             rows.append({'query_id': q.query_id, 'pair_uid': r.pair_uid,
+                         # THE PROMPT TEXT, not only its hash. A hash proves two runs saw the
+                         # same prompt and cannot say WHAT was asked -- and M0-Y's 0/46 was
+                         # diagnosed from file timestamps for exactly that reason. BIU then
+                         # measured the frozen model emitting 0 product tags in 20/20 attempts
+                         # from a prompt that DOES carry the contract, which revises the
+                         # missing-contract-line explanation; that question is only answerable
+                         # because the scored path stored the text. Per QUERY, not per attempt:
+                         # assert_prompt_stable_across_attempts enforces one prompt per
+                         # (query, condition), so per-attempt would be the same string repeated.
+                         'prompt': _ptxt,
                          'prompt_sha256': hashlib.sha256(
                              _ptxt.encode('utf-8')).hexdigest(),
                          'prompt_chars': len(_ptxt),
