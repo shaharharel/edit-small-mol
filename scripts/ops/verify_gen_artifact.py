@@ -38,7 +38,12 @@ import re
 import sys
 
 UNSTATED = "@UNSTATED"
-STEP_RE = re.compile(r"@step(\d+)\b")
+# "step27" as op_infer actually writes it, beside the "@step27" form this was
+# built for. fullmatch, not a substring: "step27_SUPERSEDED" must not read clean.
+_BARE_STEP = re.compile(r"step0*\d+")
+STEP_RE = re.compile(r"@?step0*(\d+)")   # op_infer writes "step27"; the
+# frozen-control path writes "+M1@UNSTATED", so BOTH forms must be recognised or a
+# good artifact reads as undecidable and a reader concludes nothing ran.
 LOADED_RE = re.compile(r"\[infer\] loaded adapter (\S+) from (\S+) at step (\d+)")
 
 
@@ -49,18 +54,31 @@ def _checkpoint_ids(obj):
     def walk(o, path="$"):
         if isinstance(o, dict):
             for k, v in o.items():
-                if k in ("checkpoint", "checkpoint_id", "ckpt", "adapter_checkpoints") \
-                        and isinstance(v, str):
-                    found.append((f"{path}.{k}", v))
+                # The real artifact writes adapter_checkpoint_ids as a DICT of
+                # {adapter: "step27"}, with NO "@" prefix. This tuple was written against a
+                # guessed shape and matched neither the key nor the value form, so the check
+                # returned CANNOT DECIDE on a perfectly good artifact. It refused rather than
+                # passed, which is the only reason this is a fix and not a retraction.
+                if k in ("checkpoint", "checkpoint_id", "ckpt", "adapter_checkpoints",
+                         "adapter_checkpoint_ids"):
+                    if isinstance(v, str):
+                        found.append((f"{path}.{k}", v))
+                    elif isinstance(v, dict):
+                        for ak, av in v.items():
+                            if isinstance(av, str):
+                                found.append((f"{path}.{k}.{ak}", av))
                 walk(v, f"{path}.{k}")
         elif isinstance(o, list):
             for i, v in enumerate(o[:200]):
                 walk(v, f"{path}[{i}]")
-        elif isinstance(o, str) and ("@step" in o or UNSTATED in o):
+        elif isinstance(o, str) and ("@step" in o or UNSTATED in o or _BARE_STEP.fullmatch(o)):
             found.append((path, o))
 
     walk(obj)
-    return found
+    # The key match and the string walk both see the same value, so an artifact
+    # with one id reported "checkpoint ids found: 2". Dedupe on (path, value):
+    # a count that double-reports cannot be read as a count.
+    return sorted(set(found))
 
 
 def main():

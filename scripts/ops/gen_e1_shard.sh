@@ -46,7 +46,13 @@ PY=$HOME/miniconda3/envs/quris/bin/python
 [ -f "$AD/meta.json" ] || { echo "REFUSED: no meta.json at $AD"; exit 4; }
 [ -f "$AD/adapter/M1/adapter_config.json" ] || { echo "REFUSED: no adapter/M1/adapter_config.json under $AD"; exit 4; }
 [ -f "$IN" ] || { echo "REFUSED: shard input absent: $IN"; exit 4; }
-[ -e "$OUT" ] && { echo "REFUSED: $OUT already exists; refusing to overwrite a produced artifact"; exit 4; }
+# The CLI writes <run-dir>/infer_<TASK>.json, NOT --out. Shard 0 proved it: --out was
+# never created and a check against it reported a successful 400-attempt run as
+# "artifact NOT written". Guard the path that is actually produced, or the guard is
+# vacuous and would happily overwrite a verified artifact.
+RUNDIR=$(dirname "$OUT")/run_shard${SS}
+ART=$RUNDIR/infer_M1.json
+[ -e "$ART" ] && { echo "REFUSED: $ART already exists; refusing to overwrite a produced artifact"; exit 4; }
 [ -d "$CKPT" ] || { echo "REFUSED: backbone absent: $CKPT"; exit 4; }
 # `pgrep -c` PRINTS 0 and EXITS 1 when nothing matches. Under `set -e` the assignment
 # inherits that status and the script DIES SILENTLY before any refusal prints -- which is
@@ -61,13 +67,13 @@ $PY $HOME/bin/check_adapter_trained.py "$AD/adapter/M1" || { echo "REFUSED: adap
 
 mkdir -p "$(dirname "$OUT")"
 rm -f "$OUT"            # a partial file from a previous attempt is NOT a resume point
-echo "launching M1 shard $SH -> $OUT"
+echo "launching M1 shard $SH -> $ART"
 cd "$CODE"
 PYTHONPATH=src "$PY" -u -m sarsmith_model.cli infer \
   --model "$CKPT" --tasks M1 --adapter M1 --adapter-path "M1=$AD" \
   --queries "$IN" --scoring-only "$CODE/data/e1dev_panel/supplied/E1Dev_scoring_only.json" \
   --method M1 --k 50 --dtype bfloat16 --device-map cuda:0 \
-  --run-dir "$(dirname "$OUT")/run_shard${SS}" \
+  --run-dir "$RUNDIR" \
   --out "$OUT" 2>&1 | tee "$LOG"
 rc=${PIPESTATUS[0]}      # PIPESTATUS, not $? -- the pipe into tee makes $? tee's status,
                          # which is 0 even when generation aborted.
