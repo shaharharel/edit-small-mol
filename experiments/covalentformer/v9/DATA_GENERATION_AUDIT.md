@@ -9884,3 +9884,69 @@ chemistry, so a substring scan over free text cannot tell a leaked FIELD from a 
 Replaced with a structural check on the key sets, which answers the question actually asked.
 **A guard that cannot distinguish its target from ordinary English is not a weak guard, it is a
 different guard.**
+
+### Finding 37 — A stream of refusals is a complete, well-formed baseline of nothing
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/run_e2dev_baselines.py`,
+`score_e2dev.py`, `tests/test_e2dev_panel.py`.
+
+**The near-miss, caught before the real run.** With `REINVENT4_ROOT` unset the mol2mol adapter is
+merely *not applicable*, so the run does not fail — it **completes**:
+
+```
+2 queries x 4 attempts, elapsed 0s, exit 0
+statuses {'refused': 8}   reason "not applicable: REINVENT4_ROOT (environment variable is unset)"
+a well-formed JSONL that a scorer reads as a legitimate 0.0
+```
+
+**A stream of refusals is not a baseline**, and nothing in the artifact says so: the file is
+valid, the row count is exactly the schedule, and the arm scores zero for reasons that have
+nothing to do with chemistry. This is the project's absent-presenting-as-a-measurement pattern
+reaching the *generation* layer, having previously appeared in scoring, in joins and in metrics.
+The runner now **refuses up front** when the prior is unverified, proven in both directions
+before launch. The prior was on disk the whole time; only the variable was unset.
+
+**Incidental corroboration for the exposure review**: the prior's own metadata carries
+`origina_data_source: "ChEMBL 28"`, so the checkpoint confirms its own corpus rather than the
+claim resting on the REINVENT4 paper alone.
+
+#### The rules vocabulary is correct and unaffordable, measured rather than extrapolated
+
+```
+training publications                      3,529
+pairs on training papers                 110,071
+mineable after structural filters         97,588   (3,490 papers)
+miner's own recorded MCS cost               9.4 s/pair
+single process                             10.6 days
+n_jobs 8 / 10                           1.3 / 1.1 days
+```
+
+`mine_transforms.py`'s own header requires the benchmark vocabulary to come from the **frozen
+training partition**, so scoring a validation panel against a development-built vocabulary is a
+leak and the provisional build is a labelled compromise, not a substitute. **1.1-1.3 days of CPU
+for a control that scored 0/46 on E1Dev is a poor exchange**, so the cost is reported and the
+build is NOT started. A sampled vocabulary is explicitly rejected: it would be a third object,
+comparable neither to E1Dev nor to the benchmark, carrying its own caveat permanently.
+
+#### The scorer refuses three measurements rather than returning zero for them
+
+- **Series recovery** — `UNOBTAINABLE`, with the four tables checked named.
+- **Reasoning-design alignment for a goal-blind arm** — mol2mol has no goal channel and emits no
+  reasoning, so it is *structurally incapable* of the measurement. A 0.0 would read as
+  incoherence where it is silence: the M1 `no_reasoning_emitted` error and the M0-Y 46/0 error in
+  a single cell.
+- **Parent-relative similarity** is never printed without the parent null in the **same row**, and
+  is not used to rank arms.
+
+A failure is **scored** (0.0, in the macro mean) and excluded only from a paired population.
+
+#### Two guards that now fire on the cases that broke them
+
+The non-leakage guard originally scanned the serialized inputs for `hypothesis`, `strategy`,
+`direct`, `product` and **failed on "direct" inside an objective's own prose**. The objectives are
+English sentences about chemistry, so a substring scan cannot separate a leaked FIELD from a
+vocabulary word. It is now a structural key-set check, and
+`test_the_non_leakage_guard_is_not_vacuous` plants each reference field in turn and requires
+rejection — **a replacement guard is worthless until it is shown to still fire.** The rule lives
+in one function used by both the builder and its test, so they cannot drift by being written
+twice. `tests/test_e2dev_panel.py`: **7 passed, 0 skipped, 0 failed.**
