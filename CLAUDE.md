@@ -461,3 +461,35 @@ metric is uninterpretable without `U_K` beside it. And `MaxTan` cannot rank arms
 because an MMP parent is by construction similar to its product -- **0.717 is what an arm earns
 for returning its input**, every median sits in 0.589-0.750 around it, so the column's winner
 must never be printed without the null in the same cell.
+
+### A count of what the instrument ACCEPTED is not a count of what is PRESENT (2026-12-26)
+
+Five instances in one night, across two people, and **not one of them raised an error**. Every
+wrong reading was a well-formed number.
+
+    tiers={'none': 2299, 'tier1_marker': 1}   read as "the marker appeared once"
+                                              IS "one attempt PARSED AT tier 1"
+                                              the tag is present in ~98.5% of attempts
+    len(d.get("results", d)) on a dict        read as "20 queries"
+                                              IS the number of metadata keys
+    d.get("results") or []                    read as "0 queries" on a valid 236 KB artifact
+                                              the key is `rows`; there is no `results`
+    d.get("candidates")                       read as "0 of 0 = 0.0% EMPTY"
+                                              the schema has no `candidates` key
+    a backend gate on parsed output           read as "2,300 attempts and NOT ONE produced
+                                              generated text", where all 2,300 did
+
+The shape is one thing: **a parse/accept count and a presence count are different measurements,
+and the accepting instrument reports only its own verdict.** A tag can be present and still fail
+to parse -- which is exactly what 2,145 unclosed tags are. Asking a JSON row for a key it lacks
+is not an error, and `len()` of the wrong container is not an error either.
+
+The control that separates them is cheap and was skipped every time: **count the thing in the
+RAW text next to the instrument's count, and print both.** Where that was done the error died in
+one command; where it was not, a confident number shipped. Two people reached the same wrong
+conclusion about the same stream from two different fields, which argues for the control rather
+than for more care.
+
+Also: two independent counts of the same presence gave **2,263 (98.4%)** and **2,271 (98.7%)** --
+different regex widths, same conclusion. **State the pattern with a presence count**, the same
+way a parse count carries its policy and a pass count carries its skips.
