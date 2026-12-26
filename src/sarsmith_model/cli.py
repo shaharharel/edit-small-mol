@@ -2347,116 +2347,13 @@ def op_train(a):
               % (len(monitor_rows), steps_per_epoch, pts, es_cfg.dedupe_plans))
 
         def _monitor_value(m):
-            """Nested monitor loss: products -> prompts -> papers -> arm.
-
-            No gradients, dropout OFF, and training mode restored afterwards -- a
-            monitor pass that left the model in eval mode would silently disable dropout
-            for the rest of training, and the loss curve would look better for it.
-            """
-            import torch
-            was_training = m.training
-            m.eval()
-            rows, excluded = [], []
-            try:
-                with torch.no_grad():
-                    for i, rec in enumerate(monitor_rows):
-                        try:
-                            ex = encode_example_offsets(tok, rec, task, a.pocket_mode,
-                                                        cfg.max_len)
-                        except ValueError as err:
-                            # "skip and count" -- and nothing counted. A monitor record
-                            # dropped silently shrinks the denominator of the objective
-                            # the stopping rule is defined against, and no artifact said
-                            # so. Excluded records are now recorded with their reason.
-                            excluded.append({'pair_uid': getattr(rec, 'pair_uid', None),
-                                             'paper_id': rec.paper_id,
-                                             'reason': str(err)[:200]})
-                            continue
-                        b = collate_batch([ex], tok.pad_token_id or 0, 'right',
-                                          device=next(m.parameters()).device)
-                        o = m(input_ids=b['input_ids'],
-                              attention_mask=b['attention_mask'], use_cache=False)
-                        # THE MONITOR'S WEIGHTS ARE PINNED AT THE REFERENCE
-                        # CONFIGURATION, NOT THE RUN'S.
-                        #
-                        # This line used to pass cfg.field_weights(), so a run with
-                        # --structure-weight 0.1 did not merely change what the optimizer
-                        # pursued, it changed what the monitor MEASURED and therefore what
-                        # early stopping SELECTED. A lower monitored value would then be
-                        # unreadable: better model, or the same model under a differently
-                        # weighted average? That is a knob that moves the ruler it is
-                        # measured with, and it would have produced a clean number that
-                        # answers nothing.
-                        #
-                        # Pinning to TrainConfig(task).field_weights() -- the defaults,
-                        # i.e. structure_weight 1.0 -- keeps every future run's monitored
-                        # value comparable with the four production arms, whatever the
-                        # training weight is. The reference is built from the dataclass
-                        # default rather than a literal dict so it cannot drift from
-                        # whatever field_weights() means later.
-                        fl = field_losses(o.logits.float(), b['labels'],
-                                          b['field_spans'],
-                                          weights=_monitor_reference_weights(task))
-                        # GROUP ON THE RENDERED PROMPT, not on a row identifier.
-                        # This was `prompt_id = pair_uid` and `plan_text = plan_id`, both
-                        # unique per row, so within-prompt averaging collapsed to a
-                        # per-row mean and the planner dedup removed nothing. On the
-                        # monitor panel that is 240 "prompts" where there are 39 -- the
-                        # nested objective reduced to a flat row mean, which is a
-                        # different quantity wearing the same name.
-                        # PER-FIELD VALIDATION LOSSES ARE RECORDED, so that the whole
-                        # family of selection criteria -- equal-field, content-only,
-                        # product-only, balanced -- is an OFFLINE recomputation over one
-                        # set of measurements instead of one training run each. The
-                        # production arms logged only the aggregate, which is why their
-                        # validation decomposition cannot be reconstructed at all.
-                        # Exclude the AGGREGATE only. A startswith('_') filter looks
-                        # right and silently drops _structure -- the field this whole
-                        # decoupling exists to measure -- because the structure field's
-                        # own name begins with an underscore.
-                        _per_field = {k: float(v) for k, v in fl['_metrics'].items()
-                                      if k != '_weighted_mean'}
-                        rows.append({'paper_id': rec.paper_id,
-                                     'prompt_id': prompt_group_key(rec, task,
-                                                                   a.pocket_mode,
-                                                                   TEMPLATE_VERSION),
-                                     'plan_text': plan_key(rec),
-                                     'loss': float(fl['_metrics']['_weighted_mean']),
-                                     'field_losses': _per_field})
-            finally:
-                if was_training:
-                    m.train()
-            mv = nested_monitor_loss(rows, dedupe_plans=es_cfg.dedupe_plans)
-
-            # Per-field validation values come back from the SAME call -- see
-            # nested_monitor_loss. A second call per field would duplicate the nesting
-            # and change the call count, which the scripted-monitor tests count on.
-            mv['monitor_field_values'] = mv.get('field_values') or {}
-            mv.setdefault('offline_reweighting_is_exact', False)
-            mv['monitor_rows_with_a_deviating_field_set'] = sum(
-                1 for r in rows
-                if tuple(sorted(r.get('field_losses') or {})) != tuple(sorted(
-                    rows[0].get('field_losses') or {}))) if rows else 0
-            # The two weightings, side by side, so no reader has to infer which was used.
-            mv['monitor_weights'] = _monitor_reference_weights(task)
-            mv['training_field_weights'] = cfg.field_weights()
-            mv['monitor_weights_follow_training_weights'] = False
-            # REALIZED monitor counts, per arm, beside the panel size. "240 rows" is the
-            # panel; what the objective was actually computed over is this.
-            mv['monitor_rows_in_panel'] = len(monitor_rows)
-            mv['monitor_rows_scored'] = len(rows)
-            mv['monitor_rows_excluded'] = len(excluded)
-            mv['monitor_exclusions'] = excluded[:20]
-            mv['distinct_prompts_scored'] = len({r['prompt_id'] for r in rows})
-            mv['distinct_papers_scored'] = len({r['paper_id'] for r in rows})
-            mv['dedupe_plans'] = es_cfg.dedupe_plans
-            if not rows:
-                raise TrainingFault(
-                    'monitor_empty',
-                    'every one of the %d monitor records was excluded, so the monitor '
-                    'loss would be computed over nothing. An empty objective cannot be '
-                    'reported as a value.' % len(monitor_rows))
-            return mv
+            """Thin wrapper: the implementation is module-level `monitor_value`, so
+            that an offline re-score of a checkpoint runs byte-identical code."""
+            return monitor_value(
+                m, tok=tok, monitor_rows=monitor_rows, task=task,
+                pocket_mode=a.pocket_mode, max_len=cfg.max_len,
+                dedupe_plans=es_cfg.dedupe_plans,
+                training_field_weights=cfg.field_weights())
 
         def eval_fn(step, m):
             epoch = step / float(steps_per_epoch)
@@ -2679,6 +2576,253 @@ def load_config(path: str, op: str) -> dict:
     return resolved
 
 
+def monitor_value(m, *, tok, monitor_rows, task, pocket_mode, max_len,
+                  dedupe_plans, training_field_weights):
+        """Nested monitor loss: products -> prompts -> papers -> arm.
+
+    MODULE-LEVEL SO THAT RE-SCORING A CHECKPOINT RUNS THE SAME CODE AS TRAINING DID.
+    This was a closure inside op_train, which meant an offline re-score had to
+    reimplement it -- and a control that exercises a different code path than the thing
+    it is controlling is not a control. The per-field decomposition of the existing
+    checkpoints is only comparable to the values that SELECTED them if it comes out of
+    this function, so there is exactly one of it.
+
+        No gradients, dropout OFF, and training mode restored afterwards -- a
+        monitor pass that left the model in eval mode would silently disable dropout
+        for the rest of training, and the loss curve would look better for it.
+        """
+        import torch
+
+        from .early_stopping import TrainingFault, nested_monitor_loss
+
+        was_training = m.training
+        m.eval()
+        rows, excluded = [], []
+        try:
+            with torch.no_grad():
+                for i, rec in enumerate(monitor_rows):
+                    try:
+                        ex = encode_example_offsets(tok, rec, task, pocket_mode,
+                                                    max_len)
+                    except ValueError as err:
+                        # "skip and count" -- and nothing counted. A monitor record
+                        # dropped silently shrinks the denominator of the objective
+                        # the stopping rule is defined against, and no artifact said
+                        # so. Excluded records are now recorded with their reason.
+                        excluded.append({'pair_uid': getattr(rec, 'pair_uid', None),
+                                         'paper_id': rec.paper_id,
+                                         'reason': str(err)[:200]})
+                        continue
+                    b = collate_batch([ex], tok.pad_token_id or 0, 'right',
+                                      device=next(m.parameters()).device)
+                    o = m(input_ids=b['input_ids'],
+                          attention_mask=b['attention_mask'], use_cache=False)
+                    # THE MONITOR'S WEIGHTS ARE PINNED AT THE REFERENCE
+                    # CONFIGURATION, NOT THE RUN'S.
+                    #
+                    # This line used to pass training_field_weights, so a run with
+                    # --structure-weight 0.1 did not merely change what the optimizer
+                    # pursued, it changed what the monitor MEASURED and therefore what
+                    # early stopping SELECTED. A lower monitored value would then be
+                    # unreadable: better model, or the same model under a differently
+                    # weighted average? That is a knob that moves the ruler it is
+                    # measured with, and it would have produced a clean number that
+                    # answers nothing.
+                    #
+                    # Pinning to TrainConfig(task).field_weights() -- the defaults,
+                    # i.e. structure_weight 1.0 -- keeps every future run's monitored
+                    # value comparable with the four production arms, whatever the
+                    # training weight is. The reference is built from the dataclass
+                    # default rather than a literal dict so it cannot drift from
+                    # whatever field_weights() means later.
+                    fl = field_losses(o.logits.float(), b['labels'],
+                                      b['field_spans'],
+                                      weights=_monitor_reference_weights(task))
+                    # GROUP ON THE RENDERED PROMPT, not on a row identifier.
+                    # This was `prompt_id = pair_uid` and `plan_text = plan_id`, both
+                    # unique per row, so within-prompt averaging collapsed to a
+                    # per-row mean and the planner dedup removed nothing. On the
+                    # monitor panel that is 240 "prompts" where there are 39 -- the
+                    # nested objective reduced to a flat row mean, which is a
+                    # different quantity wearing the same name.
+                    # PER-FIELD VALIDATION LOSSES ARE RECORDED, so that the whole
+                    # family of selection criteria -- equal-field, content-only,
+                    # product-only, balanced -- is an OFFLINE recomputation over one
+                    # set of measurements instead of one training run each. The
+                    # production arms logged only the aggregate, which is why their
+                    # validation decomposition cannot be reconstructed at all.
+                    # Exclude the AGGREGATE only. A startswith('_') filter looks
+                    # right and silently drops _structure -- the field this whole
+                    # decoupling exists to measure -- because the structure field's
+                    # own name begins with an underscore.
+                    _per_field = {k: float(v) for k, v in fl['_metrics'].items()
+                                  if k != '_weighted_mean'}
+                    rows.append({'paper_id': rec.paper_id,
+                                 'prompt_id': prompt_group_key(rec, task,
+                                                               pocket_mode,
+                                                               TEMPLATE_VERSION),
+                                 'plan_text': plan_key(rec),
+                                 'loss': float(fl['_metrics']['_weighted_mean']),
+                                 'field_losses': _per_field})
+        finally:
+            if was_training:
+                m.train()
+        mv = nested_monitor_loss(rows, dedupe_plans=dedupe_plans)
+
+        # Per-field validation values come back from the SAME call -- see
+        # nested_monitor_loss. A second call per field would duplicate the nesting
+        # and change the call count, which the scripted-monitor tests count on.
+        mv['monitor_field_values'] = mv.get('field_values') or {}
+        mv.setdefault('offline_reweighting_is_exact', False)
+        mv['monitor_rows_with_a_deviating_field_set'] = sum(
+            1 for r in rows
+            if tuple(sorted(r.get('field_losses') or {})) != tuple(sorted(
+                rows[0].get('field_losses') or {}))) if rows else 0
+        # The two weightings, side by side, so no reader has to infer which was used.
+        mv['monitor_weights'] = _monitor_reference_weights(task)
+        mv['training_field_weights'] = training_field_weights
+        mv['monitor_weights_follow_training_weights'] = False
+        # REALIZED monitor counts, per arm, beside the panel size. "240 rows" is the
+        # panel; what the objective was actually computed over is this.
+        mv['monitor_rows_in_panel'] = len(monitor_rows)
+        mv['monitor_rows_scored'] = len(rows)
+        mv['monitor_rows_excluded'] = len(excluded)
+        mv['monitor_exclusions'] = excluded[:20]
+        mv['distinct_prompts_scored'] = len({r['prompt_id'] for r in rows})
+        mv['distinct_papers_scored'] = len({r['paper_id'] for r in rows})
+        mv['dedupe_plans'] = dedupe_plans
+        if not rows:
+            raise TrainingFault(
+                'monitor_empty',
+                'every one of the %d monitor records was excluded, so the monitor '
+                'loss would be computed over nothing. An empty objective cannot be '
+                'reported as a value.' % len(monitor_rows))
+        return mv
+
+
+def op_monitor_score(a):
+    """Re-score existing checkpoints on the monitor panel, per field. EVAL ONLY.
+
+    No optimizer, no update, no checkpoint written. This exists so the per-field
+    decomposition of the ALREADY-SELECTED checkpoints comes out of the same
+    `monitor_value` the training runs used -- a decomposition produced by a
+    reimplementation would not be comparable to the values that did the selecting.
+
+    THE CORRECTNESS CONTROL IS THE POINT, not a formality. `--expect` takes the
+    originally-recorded aggregate for each checkpoint; if the re-score does not
+    reproduce it, the per-field numbers describe something other than the objective that
+    chose these checkpoints, and the run says so instead of publishing a decomposition
+    that looks fine. A surprising decomposition is not evidence; a failed control is.
+
+    Step 0 is scored with a FRESHLY INITIALISED adapter, which has B = 0 and is therefore
+    mathematically the identity -- the frozen backbone, reached through identical code
+    rather than measured separately.
+    """
+    import json as _json
+
+    from .checkpoint import load_adapter_weights
+
+    task = a.tasks[0]
+    monitor_rows = load_records(a.monitor)
+    model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
+                                        alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
+                                        device_map=a.device_map,
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
+    # The monitor's own dedupe setting, replicated from training rather than defaulted:
+    # op_train sets it per arm and M3-R is the only one that dedupes plans.
+    dedupe = (task == 'M3-R')
+    weights = _monitor_reference_weights(task)
+
+    expect = list(a.expect or [])
+    if expect and len(expect) != len(a.checkpoints):
+        raise ConfigError(
+            '--expect takes one value per checkpoint (%d checkpoints, %d expected '
+            'values). A control with a different length than the thing it controls '
+            'would silently check the wrong pairs.' % (len(a.checkpoints), len(expect)))
+
+    out = {'task': task, 'monitor': a.monitor, 'monitor_rows': len(monitor_rows),
+           'dedupe_plans': dedupe, 'monitor_weights': weights,
+           'template_version': TEMPLATE_VERSION, 'pocket_mode': a.pocket_mode,
+           'model': a.model, 'checkpoints': []}
+
+    for i, ck in enumerate(a.checkpoints):
+        if ck in ('frozen', 'step0', '0'):
+            label, loaded = 'step_0_frozen', {'note': 'fresh adapter, B=0, identity'}
+        else:
+            label = os.path.basename(ck.rstrip('/'))
+            loaded = load_adapter_weights(ck, model, task, strict=True) \
+                if 'strict' in _adapter_loader_kwargs() else \
+                load_adapter_weights(ck, model, task)
+        mv = monitor_value(model, tok=tok, monitor_rows=monitor_rows, task=task,
+                           pocket_mode=a.pocket_mode, max_len=a.max_len,
+                           dedupe_plans=dedupe, training_field_weights=weights)
+        rec = {'checkpoint': ck, 'label': label, 'value': mv['value'],
+               'field_values': mv.get('field_values') or {},
+               'paper_values': mv.get('paper_values') or {},
+               'field_paper_values': mv.get('field_paper_values') or {},
+               'n_papers': mv.get('n_papers'), 'n_prompts': mv.get('n_prompts'),
+               'rows_scored': mv.get('monitor_rows_scored'),
+               'rows_excluded': mv.get('monitor_rows_excluded'),
+               'offline_reweighting_is_exact': mv.get('offline_reweighting_is_exact'),
+               'adapter_load': loaded if isinstance(loaded, dict) else str(loaded)}
+        _raw = expect[i] if expect else None
+        if expect and str(_raw).lower() in ('none', '-', 'na', ''):
+            # NO RECORDED VALUE EXISTS for this checkpoint -- the save-every checkpoints
+            # (40, 80) were never evaluation points, so the monitor never scored them.
+            # Stated explicitly rather than omitted: a checkpoint with no control must
+            # not be indistinguishable from one that passed.
+            rec['expected_value'] = None
+            rec['control_reproduces_recorded_value'] = None
+            rec['control_note'] = ('no recorded monitor value: this checkpoint was a '
+                                   'save-every checkpoint, not an evaluation point')
+            print('   %-28s value %.6f  (no recorded value -- NO CONTROL)'
+                  % (label, mv['value']))
+        elif expect:
+            exp = float(_raw)
+            rec['expected_value'] = exp
+            rec['abs_error_vs_recorded'] = abs(mv['value'] - exp)
+            rec['control_reproduces_recorded_value'] = bool(
+                abs(mv['value'] - exp) <= max(1e-3, 5e-3 * abs(exp)))
+            print('   %-28s value %.6f  recorded %.6f  delta %.2e  %s'
+                  % (label, mv['value'], exp, abs(mv['value'] - exp),
+                     'OK' if rec['control_reproduces_recorded_value'] else 'DISAGREES'))
+        else:
+            print('   %-28s value %.6f' % (label, mv['value']))
+        print('       per field: %s' % {k: round(v, 5)
+                                        for k, v in (mv.get('field_values') or {}).items()})
+        out['checkpoints'].append(rec)
+
+    if expect:
+        # False only; None means "no control exists", which is not a failure.
+        bad = [c['label'] for c in out['checkpoints']
+               if c.get('control_reproduces_recorded_value') is False]
+        out['checkpoints_without_a_control'] = [
+            c['label'] for c in out['checkpoints']
+            if c.get('control_reproduces_recorded_value') is None]
+        out['control_failed_for'] = bad
+        out['control_passed'] = not bad
+        if bad:
+            print('\n   CONTROL FAILED for %s -- the per-field decomposition below is '
+                  'NOT comparable to the values that selected these checkpoints' % bad)
+
+    if a.run_dir:
+        os.makedirs(a.run_dir, exist_ok=True)
+        dest = os.path.join(a.run_dir, 'MONITOR_RESCORE_%s.json' % task.replace('-', ''))
+        with open(dest, 'w') as fh:
+            _json.dump(out, fh, indent=2, sort_keys=True)
+        print('\n   wrote %s' % dest)
+    return 0
+
+
+def _adapter_loader_kwargs():
+    """Which keyword arguments load_adapter_weights accepts in this checkout."""
+    import inspect
+
+    from .checkpoint import load_adapter_weights
+    return set(inspect.signature(load_adapter_weights).parameters)
+
+
 def _monitor_reference_weights(task: str) -> dict:
     """The monitor's field weights, PINNED at the reference configuration.
 
@@ -2762,7 +2906,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
 OPS = {'lengths': op_lengths, 'probe': op_probe, 'adapters': op_adapters,
        'overfit': op_overfit, 'train': op_train, 'resume': op_resume,
        'resume-compare': op_resume_compare, 'onetomany': op_onetomany,
-       'infer': op_infer, 'select-dryrun': op_select_dryrun}
+       'infer': op_infer, 'select-dryrun': op_select_dryrun,
+       'monitor-score': op_monitor_score}
 
 
 def main(argv=None):
@@ -2819,6 +2964,12 @@ def main(argv=None):
     # make later content gains fall under the 0.5% improvement threshold. Lowering this
     # tests that mechanism directly. It does NOT change the monitor's aggregation, which
     # stays the unweighted mean -- only the TRAINING weight moves.
+    p.add_argument('--checkpoints', nargs='+', default=[],
+                   help="checkpoint dirs to re-score; the literal 'frozen' scores step 0 "
+                        'through the identical path (fresh adapter, B=0, identity)')
+    p.add_argument('--expect', nargs='+', default=[],
+                   help='originally-recorded aggregate monitor value per checkpoint, in '
+                        'the same order: the correctness control')
     p.add_argument('--structure-weight', type=float, default=1.0,
                    help='training loss weight for the _structure field (default 1.0, the '
                         'effective value of every v9.3 production run)')
@@ -2899,10 +3050,21 @@ def main(argv=None):
 
     if not a.run_dir:
         p.error('--run-dir is required (or set hardware.scratch and run_id in --config)')
-    if (a.op not in ('resume-compare',) and not a.records
+    # monitor-score reads ONLY the monitor panel: it re-scores existing checkpoints and
+    # never touches the fit records, so requiring --records would force a caller to pass
+    # a training panel the op does not read -- an argument that must be supplied but has
+    # no effect is worse than absent, because it looks like it was used.
+    if (a.op not in ('resume-compare', 'monitor-score') and not a.records
             and not (a.op == 'infer' and getattr(a, 'queries', None))):
         p.error('--records is required for op %r (or --queries for infer, or set '
                 'data.panel_dir in --config)' % a.op)
+    if a.op == 'monitor-score':
+        if not a.monitor:
+            p.error('--monitor is required for op \'monitor-score\': it is the panel the '
+                    'checkpoints are re-scored on')
+        if not a.checkpoints:
+            p.error('--checkpoints is required for op \'monitor-score\': scoring nothing '
+                    'would write an empty report that reads like a completed run')
     # Seed BEFORE anything builds a model: LoRA A is kaiming-initialized at attach time,
     # so seeding later leaves the adapter's starting point process-dependent and two
     # "identical" runs diverge from step 1 even with dropout off. (Found by the CPU

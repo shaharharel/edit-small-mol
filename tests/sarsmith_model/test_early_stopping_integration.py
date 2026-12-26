@@ -511,3 +511,83 @@ def test_rows_with_differing_field_sets_refuse_to_claim_exact_reweighting():
     assert out['field_values'] == {}, out['field_values']
     # the aggregate is still produced -- only the per-field decomposition is withheld
     assert out['value'] == 1.5
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_monitor_score_reproduces_the_value_that_training_recorded(tmp_path, monkeypatch):
+    """The re-score op, exercised end to end on the path it will run on B.
+
+    This is the preflight for the checkpoint re-score. It trains a tiny arm, takes the
+    value training itself recorded for a checkpoint, and asks `monitor-score` to
+    reproduce it with --expect. If the op could not reproduce training's own number
+    there would be no point running it on the real checkpoints -- and finding that out
+    here costs seconds instead of a GPU hour.
+    """
+    import glob
+    import json
+
+    from sarsmith_model import cli
+
+    mon = _unequal_monitor_panel(str(tmp_path))
+    fit, _ = _panels(str(tmp_path))
+    run_dir = os.path.join(str(tmp_path), 'run_rescore')
+    cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+              '--run-dir', run_dir, '--tasks', 'M1', '--arms', 'M1',
+              '--sampler', 'grouped', '--accum', '2', '--epochs', '1', '--steps', '0',
+              '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
+              '--device-map', 'cpu', '--seed', '20261222'])
+
+    rep = _report(run_dir)
+    hist = [h for h in rep['history'] if h.get('detail')]
+    assert hist, 'training recorded no monitor evaluation'
+    recorded = hist[0]['value']
+
+    snaps = sorted(glob.glob(os.path.join(run_dir, 'snapshot_best_step_*')))
+    assert snaps, 'no snapshot to re-score'
+
+    score_dir = os.path.join(str(tmp_path), 'rescore_out')
+    cli.main(['monitor-score', '--model', TINY, '--monitor', mon,
+              '--run-dir', score_dir, '--tasks', 'M1', '--arms', 'M1',
+              '--pocket-mode', 'none', '--rank', '4', '--alpha', '8',
+              '--dtype', 'float32', '--device-map', 'cpu',
+              '--checkpoints', 'frozen', snaps[0],
+              '--expect', str(recorded), str(recorded)])
+
+    out = json.load(open(os.path.join(score_dir, 'MONITOR_RESCORE_M1.json')))
+    by = {c['label']: c for c in out['checkpoints']}
+    assert 'step_0_frozen' in by, list(by)
+
+    ck = next(c for lab, c in by.items() if lab.startswith('snapshot_best'))
+    # The checkpoint must reproduce the value training recorded for it.
+    assert ck['control_reproduces_recorded_value'] is True, (
+        'the re-score got %r where training recorded %r' % (ck['value'], recorded))
+    # Per-field decomposition is present and sums back to the aggregate.
+    fv = ck['field_values']
+    assert fv, 'no per-field values'
+    assert abs(ck['value'] - sum(fv.values()) / len(fv)) < 1e-6
+    # Per-paper values are present and the arm value is their mean, which is what makes
+    # leave-one-paper-out exact arithmetic rather than a re-measurement.
+    pv = ck['paper_values']
+    assert len(pv) == ck['n_papers'] == 2, (pv, ck['n_papers'])
+    assert abs(ck['value'] - sum(pv.values()) / len(pv)) < 1e-9
+
+    # The frozen step-0 score must DIFFER from the trained one, or the op is loading
+    # nothing and every column would be the same number.
+    assert abs(by['step_0_frozen']['value'] - ck['value']) > 1e-6, (
+        'frozen and trained scored identically: the adapter was not loaded')
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_monitor_score_refuses_a_mismatched_control_length(tmp_path):
+    """A control whose length differs from the thing it controls checks the wrong pairs
+    silently. It must refuse rather than zip them together."""
+    from sarsmith_model import cli
+    from sarsmith_model.cli import ConfigError
+
+    mon = _unequal_monitor_panel(str(tmp_path))
+    with pytest.raises(ConfigError, match='one value per checkpoint'):
+        cli.main(['monitor-score', '--model', TINY, '--monitor', mon,
+                  '--run-dir', os.path.join(str(tmp_path), 'bad'),
+                  '--tasks', 'M1', '--arms', 'M1', '--dtype', 'float32',
+                  '--device-map', 'cpu', '--rank', '4', '--alpha', '8',
+                  '--checkpoints', 'frozen', 'frozen', '--expect', '0.5'])

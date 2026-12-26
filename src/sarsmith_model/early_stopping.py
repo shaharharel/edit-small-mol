@@ -109,6 +109,7 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
     _fields = sorted(rows[0].get('field_losses') or {}) if len(_fieldsets) == 1 else []
 
     n_dropped = 0
+    paper_ids: List[str] = []
     paper_means: List[float] = []
     field_paper_means: Dict[str, List[float]] = {f: [] for f in _fields}
     n_prompts_total = 0
@@ -135,6 +136,7 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
                 field_prompt_means[f].append(
                     sum(float(r['field_losses'][f]) for r in group) / len(group))
         n_prompts_total += len(prompt_means)
+        paper_ids.append(paper)
         paper_means.append(sum(prompt_means) / len(prompt_means))
         for f in _fields:
             field_paper_means[f].append(
@@ -160,6 +162,13 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
         # which case a weighted sum of these would NOT equal the nested value under
         # those weights, and the flag says so rather than the number being quietly wrong.
         'field_values': {f: sum(v) / len(v) for f, v in field_paper_means.items()},
+        # PER-PAPER means, so that paper-clustered intervals and leave-one-paper-out
+        # sensitivity are exact arithmetic over the same aggregation rather than a
+        # re-measurement. The arm value IS the mean of these, so dropping a paper is
+        # the mean of the rest -- no approximation and no second pass over the model.
+        'paper_values': dict(zip(paper_ids, paper_means)),
+        'field_paper_values': {f: dict(zip(paper_ids, v))
+                               for f, v in field_paper_means.items()},
         'field_sets_are_uniform': len(_fieldsets) == 1,
         'offline_reweighting_is_exact': bool(_fields) and len(_fieldsets) == 1,
     }

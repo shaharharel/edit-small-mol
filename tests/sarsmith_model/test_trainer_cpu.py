@@ -2450,7 +2450,10 @@ def test_every_launcher_invocation_actually_parses():
     bad = []
     for sh in glob.glob('experiments/covalentformer/v9_3_launch/*.sh'):
         src = open(sh).read()
-        for op in ('train', 'select-dryrun'):
+        # monitor-score included: the re-score launcher is the newest caller and the
+        # defect this test was written for -- a REQUIRED argument omitted, invisible to
+        # a flag-name scan -- applies to it exactly as it did to run_03's --run-dir.
+        for op in ('train', 'select-dryrun', 'monitor-score'):
             for m in re.finditer(r'cli %s\b((?:[^\n]*\\\n)*[^\n]*)' % re.escape(op), src):
                 call = m.group(1).replace('\\\n', ' ')
                 # substitute every shell variable with a placeholder path; we are
