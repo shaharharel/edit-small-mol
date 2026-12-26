@@ -1271,3 +1271,35 @@ Two further notes from the same stretch, both self-reported:
 - `test_v9_3_1_confirmation.py` raises a custom `Skip` that **pytest reports as a FAILURE**, on a
   missing `data/v9_3_1_confirm/REFERENCE_BASELINE.json`. The inverse of a skip hiding a missing
   guard: here an absence masquerades as a defect.
+
+### An absence can masquerade as a defect in three different costumes (2026-12-26)
+
+`tests/test_v9_3_1_confirmation.py` reported failures that were all ABSENCES of gitignored
+`data/` inputs lost in the deletion, reaching pytest three different ways:
+
+1. **A custom `Skip(Exception)`** -- raised deliberately for "input absent", but a bare exception
+   is a FAILURE to pytest. Fixed by subclassing `unittest.SkipTest`, which keeps the message, so
+   the skip carries its reason: `the built cohort is absent (data/v9_3_1_confirm/COHORT_...)`.
+2. **A production fail-closed guard firing correctly.** `load_audit_rows()` reaches a SECOND
+   gitignored input that the test's first `_need` did not cover, so `prepare_confirmation`'s own
+   `must_read` raised `PrepError` -- **a correctly-working guard looking like a broken test.**
+3. **`assert n == 60` -> `AssertionError: 0`, counted from an EMPTY GLOB.** The signature defect
+   of this project, now inside a test's own assertion: a 0 from `glob.glob` on a missing directory
+   is indistinguishable from 60 things failing. Guarded the INPUT before counting from it.
+
+Result: **7 passed, 12 skipped, 0 failed**, each skip naming its missing file.
+
+**The guard was then proved non-vacuous, because a blanket skip would have been the worse fix.**
+With one task planted in the real path the assertion RUNS and fails on the true value --
+`AssertionError: 1`, not a skip -- so coverage stays armed wherever the data exists and only a
+genuine absence skips.
+
+**And the first attempt at that proof silently failed.** It passed `V931_CONFIRM_OUT`, which the
+test ignores (`OUT` is a module constant), so the probe skipped and would have been read as
+"the guard works" -- a non-vacuity check that was itself vacuous. It was caught only because the
+probe printed, next to its own result, what a skip would mean. **Print what the negative outcome
+would prove, beside the outcome.**
+
+Cleanup removed only the two paths created, by exact name, and `rmdir` was allowed to fail on the
+parent rather than forcing it -- the directory kept its 3 pre-existing entries. Never `rm -rf` a
+`data/` path to tidy up after a probe.

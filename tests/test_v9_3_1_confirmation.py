@@ -46,6 +46,7 @@ import json
 import os
 import sqlite3
 import sys
+import unittest
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -64,8 +65,21 @@ def _load(name, path):
 PC = _load('prepare_confirmation', os.path.join(V931, 'prepare_confirmation.py'))
 
 
-class Skip(Exception):
-    pass
+class Skip(unittest.SkipTest):
+    """Raised when a gitignored input this suite needs is absent.
+
+    Subclasses ``unittest.SkipTest`` deliberately. As a bare ``Exception`` this reported as a test
+    FAILURE, so a missing `data/` path -- an ABSENCE -- masqueraded as a defect in the code under
+    test: the exact inverse of a skip hiding a missing guard. The message still names the file, so
+    the skip carries its reason and the skip count stays readable as a count of absences rather
+    than an unexplained subtraction from the pass count.
+
+    This does NOT weaken the suite. Every guarded defect still runs wherever the inputs exist, and
+    a skip here means the inputs are gone, never that an assertion was relaxed. The inputs live
+    under `data/v9_3_1_confirm/`, which is gitignored and was lost in the 2026-12-25 deletion; it
+    is NOT present on either A100 nor in any recovery archive, unlike the two panels that were
+    recovered from machine B the same day.
+    """
 
 
 def _need(path, what):
@@ -242,6 +256,10 @@ def test_period_two_aliasing_is_reproduced_then_asserted_away():
 def test_ledger_overclaim_is_a_build_error():
     """The verifier is only worth having if it fires. Make it fire."""
     _need(os.path.join(ROOT, PC.AUDIT_CSV), 'the 200-pair audit table')
+    # load_audit_rows() reaches a SECOND gitignored input, and the first guard did not cover it.
+    # Unguarded, prepare_confirmation's own fail-closed `must_read` raises PrepError and this test
+    # reports as a FAILURE -- so a correctly-firing production guard looked like a broken test.
+    _need(os.path.join(ROOT, PC.RUN_EXPORT), 'the v9.3 run export')
     rows = PC.load_audit_rows()
 
     # the real ledger must pass
@@ -375,6 +393,11 @@ def test_assignment_leaks_no_source_path_and_no_cohort_label():
     """
     forbidden = ('v9_3_packets_repaired', 'tasks_fresh', 'v9_repr', 'affected', 'duplicate',
                  'kind', 'doi', 'cohort', 'fault')
+    # Guard the INPUT before counting from it. Without this the glob returns nothing when the
+    # gitignored build output is absent, `n` stays 0, and the final `assert n == 60` fails with
+    # `AssertionError: 0` -- an absence wearing the appearance of a coverage defect. The guard
+    # does not weaken the assertion: wherever the workspaces exist it still runs unchanged.
+    _need(os.path.join(OUT, 'workspaces'), 'the built workspaces')
     n = 0
     for f in sorted(glob.glob(os.path.join(OUT, 'workspaces', '*', 'ASSIGNMENT.json'))):
         blob = open(f).read()
