@@ -1686,3 +1686,53 @@ the rendered prompt and its contract version.
 before analysis: artifact `fd20750206266892` (792,939 B), `tasks.py` `9293fcf2e7add21e`, and the file
 times, under `~/Documents/SARsmith_overnight_artifacts_20261226/prompt_version_evidence/`. **Reading
 provenance off a preemptible disk is borrowing against an instance that cannot be restarted.**
+
+### Carried to 162 with the stop rule disabled: nothing ever beats step 26 (2026-12-26)
+
+The diagnostic that settles "converged or merely stopped". Seed 20261222, early stopping evaluated
+and recorded but never acted on, cosine schedule allowed to complete:
+
+    step 0    1.3102  (frozen)
+    step 13   0.2519  NEW MIN
+    step 26   0.2375  NEW MIN   <- global minimum, never beaten
+    step 39   0.2408      step 91  0.2450 STOP
+    step 52   0.2437      step 104 0.2409 STOP
+    step 65   0.2383      step 117 0.2457 STOP
+    step 78   0.2511      step 130 0.2523 STOP
+                          step 143 0.2531 STOP
+
+**Step 26 reaches 0.2375 against the production best of 0.2370 at step 27 -- a 0.0005 difference on
+an INDEPENDENT data order -- and 117 further optimizer steps never improve on it.** The curve drifts
+to 0.2531.
+
+**This refutes the undertraining hypothesis on this data, and refutes my own position with it.** I
+argued repeatedly that "converged" was unsupported and only "the stop rule fired" was demonstrated,
+with the unannealed LR as the strongest evidence. **The schedule completed here and nothing
+happened.** The early stop at 27 did not cut off improvement; there was no improvement to cut off.
+The distinction I was defending is real in general and empty for this configuration.
+
+The spread over steps 26-143 is 0.2375-0.2531, about 6%, matching the 1.7-9.7% checkpoint-to-
+checkpoint noise measured earlier -- so the 0.5% threshold was indeed asking the run to clear a bar
+inside its own noise, and the plateau is genuine rather than threshold-induced. **Both things are
+true at once: the threshold was badly calibrated AND the plateau is real.** Being right about the
+instrument did not make the conclusion drawn from it wrong.
+
+**What it does not establish**, and the LR arm is the only one of the three diagnostics that can
+separate these: a flat curve at lr 1e-4 is equally consistent with "this data holds no more signal"
+and "this step size is wrong". The second seed now tests whether step 26-27 is reproducibly the
+minimum or whether the minimum's LOCATION is noise -- a more interesting question than its value.
+
+Generation is complete for all three trained arms: M3 concatenated at panel scope, 46 rows over 46
+queries, missing 0 / extra 0 / duplicated 0, abort=False at rate 0.00826 against the 1% corpus-scale
+threshold.
+
+### A backup that reports success is not a backup whose contents you have counted (2026-12-26)
+
+Pulling the five completed M3 shard artifacts with one remote glob **collapsed 5 files into 1**,
+because every shard names its output `infer_M3.json` and they overwrote each other at the
+destination. `scp` exited 0 and the directory listing showed a file of plausible size.
+
+Re-pulled with distinct names and verified **files == distinct hashes (7 == 7)**, which is a check
+that catches the collapse RECURRING rather than one that trusts the retry. Same family as the
+AppleDouble inflation and the empty glob: the instrument reported on its own success, not on the
+contents.
