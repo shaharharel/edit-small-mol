@@ -575,3 +575,61 @@ Two corrections that belong with these numbers, both on claims made from the sam
   product field's 0.41->0.26 (37%) and 0.39->0.28 (29%) are substantial reductions, and calling
   them "barely moves" understated them. Matched comparison requires re-evaluating FIXED examples
   across checkpoints.
+
+### The run and the tree disagree about sampling, and no fingerprint can settle it (2026-12-26)
+
+M1's selected checkpoint consumed 448 rows spread over only **230 of 849** parent-objective
+prompt groups, where the grouped sampler is specified to visit each group once per epoch.
+Simulating the first 448 draws with today's code, the same seed and the same panel gives 448
+rows over **448 groups**. The run's own stream is size-weighted with repetition: the 64-row
+group was drawn 16 times in 28 steps, a different row each time.
+
+**Every declared input checks out identical** -- seed, panel path, `--sampler grouped`, arms,
+`pocket_mode`, template, zero exclusions -- and `sampling.py`/`trainer.py` on the host are
+byte-identical to local with mtimes before the run. The code itself printed
+
+    [train] 162 steps = 3 epochs x ceil(849 units / accum 16) = 54 steps/epoch (final batch 1)
+
+so the tree and the run AGREE on the unit count and the partial batch, and disagree only on
+what a unit resolves to when drawn. That narrows the gap to where a drawn key becomes a row --
+an index advancing per draw against a group's row list, versus a permutation consumed once --
+and rules out `epoch_order()`, which returns each key once.
+
+**This is neither of the two easy verdicts.** The implementation in front of us does the
+intended thing, and the run's behaviour is not what the code specifies. Both exist and they
+disagree. `flag_provenance` records exactly one key, `seed: parser_default_not_passed`, so the
+flag was passed explicitly and is not the gap.
+
+**No source fingerprint was recorded for any of these runs.** `resolved_config.json` carries no
+commit, code sha or source hash, and none appears anywhere in the run dir. The standing rule is
+to record the exact commit and source fingerprint before every experiment; it was not honoured,
+and that is exactly why this cannot be settled now. Seven commits are permanently gone, so
+"what changed" has no instrument behind it: characterise the stream from the 81 steps of logged
+`example_ids`, which measure the semantics directly, and state the reference run's exposure as
+MEASURED rather than regenerated. A grouped reference that today's code reproduces is a NEW
+run, not a reconstruction of this one.
+
+**It blocks the sampler ablations specifically**: comparing grouped against row-uniform assumes
+we know what grouped did.
+
+### A best-snapshot refuses RESUME and still EVALUATES fine (2026-12-26)
+
+I told the training owner that best-snapshots are adapter-only and refuse resume -- true -- and
+let it imply they cannot be used at all. They evaluate perfectly: adapter plus frozen backbone
+is exactly what inference loads, and M3 generation ran off `snapshot_best_step_000054` while I
+was saying otherwise. The SELECTED checkpoints are therefore measurable, which is the whole
+point, since without them nothing can be said about the step that was chosen.
+
+    m1    complete [40, 80, 81]    best_snapshot [27]
+    m2    complete [40, 80, 108]   best_snapshot [27, 54]
+    m3r   complete [40, 80, 108]   best_snapshot [27, 54]
+    m3m   complete [40, 80, 108]   best_snapshot [27, 54]
+
+Against the eval points [27, 54, 81, 108]: 27 and 54 come from snapshots, 108 from a complete
+checkpoint, and **step 81 exists only for M1**. The step-81 deterioration seen in M2, M3-R and
+M3-M has NO checkpoint at all; step 80 is one update away but it is not step 81, so a curve
+drawn through it is a proxy and must say so. Any counterfactual re-ranking of checkpoint
+selection therefore covers 27/54/108 for three arms and 27/81 for M1.
+
+**Report which checkpoints EXIST before estimating what a validation curve can cover** -- the
+coverage is a property of the artifacts, not of the analysis plan.
