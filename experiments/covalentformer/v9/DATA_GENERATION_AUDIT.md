@@ -9258,3 +9258,84 @@ honest reading.
 artifact.** Neither the arm nor the panel records it; this was recoverable only because one host
 still held the tree and the file times, and A100-A is a SPOT instance that cannot be restarted
 once lost.
+
+### Finding 29 — Consolidated E1: mol2mol beats every trained arm, and nothing separates from it
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/consolidated_e1_table.py`,
+`data/baselines/E1_CONSOLIDATED.json`. **CPU only.** Eight arms, 46 common queries, 2,300 attempts
+each, both parse policies, three reference levels.
+
+**Hit@K, direct level, contract policy (identical under permissive for M1/M2/M3):**
+
+| arm | H@1 | H@5 | H@10 | H@25 | **H@50** | recall | valid | par.copy | divers | scaf.ret | U_K |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| **mol2mol** | 2 | 5 | 7 | 10 | **12/46** | 0.1315 | 0.891 | 0.007 | 0.219 | 0.520 | 21 |
+| **M3** | 2 | 2 | 6 | 6 | **9/46** | 0.0950 | 0.933 | 0.049 | 0.414 | 0.230 | 40 |
+| M1 | 0 | 1 | 2 | 6 | 7/46 | 0.0767 | 0.927 | 0.031 | 0.428 | 0.264 | 38 |
+| M2 | 1 | 3 | 3 | 5 | 7/46 | 0.0965 | 0.938 | 0.077 | 0.365 | 0.238 | 39 |
+| M0-HSY | 0 | 0 | 0 | 0 | 1/46 | 0.0217 | 0.063 | 0.000 | 0.318 | 0.489 | 2 |
+| M0-Y | 0 | 0 | 0 | 0 | **0/46 SILENT** | — | 0.000 | — | n/a | n/a | 0 |
+| drugassist | 0 | 0 | 0 | 0 | 0/46 | 0.0000 | 0.850 | 0.190 | 0.347 | 0.350 | 12 |
+| rules | 0 | 0 | 0 | 0 | 0/46 | 0.0000 | 0.896 | 0.000 | 0.233 | 0.388 | 17 |
+
+Under **permissive**, M0-HSY rises to 11/46 and M0-Y to 6/46; **M1, M2 and M3 are byte-identical
+across policies at every K** — the parser-invariance that marks a trained arm, now confirmed on
+all three.
+
+**Episode level** (available; 428 refs): M3 **11/46**, mol2mol **13/46**, M1 8, M2 8.
+**Paper level** (456 refs): same ordering. **Series: UNAVAILABLE** — the authoritative panel
+carries no series field, so a series column would be manufactured. Stated as unavailable with the
+field and file named, never as 0.
+
+**Multiplicity: 244 tests performed, Bonferroni alpha 0.000205, expected 12.2 nominal hits at
+0.05, 59 rows surviving.** The survivors are overwhelmingly "X vs drugassist" and "X vs rules".
+
+**The scientific question, answered: only FIVE trained-vs-control rows survive, and every one is
+the contract policy against M0-HSY.**
+
+```
+SURVIVES  contract  M1 vs M0-HSY  K=50  p=3.02e-05  n=35
+SURVIVES  contract  M2 vs M0-HSY  K=25  p=5.16e-05  n=26
+SURVIVES  contract  M2 vs M0-HSY  K=50  p=1.04e-05  n=35
+SURVIVES  contract  M3 vs M0-HSY  K=25  p=3.19e-05  n=26
+SURVIVES  contract  M3 vs M0-HSY  K=50  p=1.92e-06  n=35
+```
+
+**Under the permissive policy NOT ONE trained-vs-control row survives** — the best are M3 vs M0-Y
+at p=0.0100 and M2 vs M0-Y at p=0.0117, both two orders of magnitude above the threshold. So the
+only surviving separations are exactly the output-format effect, under the policy that penalises
+an un-contracted prompt.
+
+**Against mol2mol the median paired difference is EXACTLY +0.0000 for all three trained arms**
+(p=0.79, 0.77, 0.68 at K=50, n=45). **The trained arms are indistinguishable from a
+non-LM baseline that scores higher than all of them.**
+
+**Paper-clustered bootstrap of MaxTan@50 (direct, permissive), 46 papers — a SEPARATE quantity
+from any trajectory wobble, which is not used as an uncertainty estimate anywhere here:**
+
+```
+M0-HSY      0.7679  [0.7205, 0.8152]
+M3          0.7614  [0.7147, 0.8057]
+M1          0.7441  [0.6993, 0.7879]
+mol2mol     0.7430  [0.6870, 0.7960]
+M2          0.7414  [0.6974, 0.7886]
+M0-Y        0.7171  [0.6699, 0.7628]     <- the parent null is 0.7169
+rules       0.6349  [0.5938, 0.6739]
+drugassist  0.6021  [0.5653, 0.6393]
+```
+
+**Every interval from M0-Y to M0-HSY overlaps.** Only drugassist and rules separate downward.
+**M0-Y's point estimate (0.7171) is the parent null (0.7169) to three decimals** — under recovery
+it is scored almost entirely on handing back molecules indistinguishable from the input.
+
+**mol2mol wins while making the most conservative edits**: scaffold retention 0.520, the highest,
+and internal diversity 0.219 and U_K 21, both the lowest. **M3 explores hardest (U_K 40, diversity
+0.414, retention 0.230) and still scores below it.** On this panel, conservative edits recover
+published compounds better than broad exploration — which is a statement about the metric's
+reference set as much as about the arms, since the references are MMP products of the parent.
+
+**The defensible E1 conclusion.** Training installs the output contract and nothing that survives
+multiplicity beyond it. M3 is the best trained arm and the ordering M3 > M2 ≈ M1 is consistent
+across direct, episode and paper levels, but no trained arm separates from mol2mol, from M0-HSY
+under permissive, or from the parent null at the corrected threshold. **Negative on the scientific
+question, positive on the engineering one.**
