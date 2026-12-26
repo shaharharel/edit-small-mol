@@ -9140,3 +9140,59 @@ correction.
 **The behaviour is not changed, on purpose.** Altering a parser after seeing its effect on the
 arms' scores is tuning a parser to a result, which this project forbids. The fix is to stop using
 it for tag-contract arms and to say why, not to make it more permissive.
+
+### Finding 27 — The widened-K grid is a FAMILY, and three of my five asterisks were chance
+
+**Date**: 2026-12-26 · Supersedes the significance marks in Finding 25. Flagged by team-lead on
+the K=1 row; **recomputing it found two more.**
+
+```
+rows printed                 20
+rows with NO population       5
+tests actually performed     15
+Bonferroni, all tests        alpha = 0.0033
+Bonferroni, one 5-K family   alpha = 0.0100
+expected nominal hits at .05  0.75
+nominally significant at .05  5
+```
+
+| policy | contrast | K | p | n | verdict |
+|---|---|---|---|---|---|
+| contract | M1 vs M0-HSY | 5 | 0.0134 | 14 | **FAILS Bonferroni** |
+| contract | M1 vs M0-HSY | 10 | 0.0084 | 17 | **FAILS Bonferroni** |
+| contract | M1 vs M0-HSY | 25 | 0.0002 | 26 | SURVIVES |
+| contract | M1 vs M0-HSY | 50 | 0.0000 | 35 | SURVIVES |
+| permissive | M1 vs M0-Y matched | 1 | 0.0436 | 43 | **FAILS Bonferroni** |
+
+**Three of the five asterisks I printed were chance hits, not one.** team-lead caught the K=1 row;
+the contract K=5 and K=10 rows fail the same correction and I had reported both as significant.
+**With 15 tests the expectation is 0.75 nominal hits at alpha 0.05, and the K=1 row is 0.75 hits.**
+
+**The fix is in the instrument, not the prose.** `widened_k_table.py` no longer prints a bare
+`p<0.05` asterisk: significance is marked only after the grid, against a family-wise threshold
+computed from the tests actually performed, with the expected-hits figure printed beside the
+count. **A bare asterisk over a K-grid marks chance by construction** — the script was manufacturing
+the error, and a note in the write-up would have left it there for the next person.
+
+**What survives on the K=1 row is the DIRECTION, because two independent controls agree:**
+
+```
+K=1  M1 vs M0-Y MATCHED   -0.0633  p=0.0436  n=43
+K=1  M1 vs M0-HSY         -0.0758  p=0.2580  n=37
+```
+
+Same sign, neither significant. **A trend, stated as one.**
+
+**The honest summary is the whole column, and it is stronger than either overclaim:**
+−0.0633, −0.0201, −0.0066, +0.0000, +0.0061 across K=1…50, **significant at none of them.**
+**M1 never significantly beats its matched frozen control at any budget, and the K=50 win was
+never significant either.** The finding is *indistinguishability across the curve*.
+
+**"The trained arm loses at K=1" is the same overclaim as our earlier ones with the sign flipped**,
+and must not ship. Quoting one K without the curve selects on the outcome whether or not anyone
+chose it for that reason: **report the curve.**
+
+**Direction of error, for the record.** This is the first error of the day whose uncorrected
+direction pointed at a *smaller* result rather than a larger one. Four toward a bigger claim and
+one toward a smaller, all self-caught, which makes the systematic pull recorded earlier **a pull
+in the ANALYSIS rather than a property of the data.**

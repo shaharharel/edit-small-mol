@@ -227,13 +227,52 @@ def main():
                                wins=sum(1 for v in d if v > 0),
                                losses=sum(1 for v in d if v < 0),
                                ties=sum(1 for v in d if v == 0))
+                    # Significance is NOT marked here: a bare p<0.05 asterisk over a widened-K
+                    # grid marks chance hits. Marking happens after the grid, against a
+                    # family-wise threshold computed from the tests actually performed.
                     print("%-11s %-26s %3d %7d %7d %11d %+9.4f %9s" % (
                         policy, "%s vs %s" % (x, y), K, pm["n_paired"],
                         pm["excluded_a_produced_nothing"],
                         pm["excluded_b_produced_nothing"], statistics.median(d),
-                        ("%.4f" % p) + ("*" if p < 0.05 else "") if p is not None else "n/a"))
+                        ("%.4f" % p) if p is not None else "n/a"))
                 out["paired"].append(row)
             print()
+
+    # ---- multiple comparisons: the grid IS a family -----------------------------------
+    tested = [r for r in out["paired"] if r.get("p") is not None]
+    n_tests = len(tested)
+    alpha_all = 0.05 / n_tests if n_tests else None
+    alpha_fam = 0.05 / len(KS)
+    print("=== multiple comparisons (a widened-K grid is a FAMILY of tests) ===")
+    print("   rows printed                 %d" % len(out["paired"]))
+    print("   rows with NO population      %d" % sum(1 for r in out["paired"]
+                                                     if r["n_paired"] == 0))
+    print("   tests actually performed     %d" % n_tests)
+    print("   Bonferroni, all tests        alpha = %.4f" % alpha_all)
+    print("   Bonferroni, one 5-K family   alpha = %.4f" % alpha_fam)
+    print("   expected nominal hits at .05 %.2f   <- compare to the count below" %
+          (0.05 * n_tests))
+    print()
+    nominal = [r for r in tested if r["p"] < 0.05]
+    print("   nominally significant at .05: %d" % len(nominal))
+    for r in nominal:
+        verdict = ("SURVIVES Bonferroni" if r["p"] < alpha_all
+                   else "FAILS Bonferroni -- do not mark")
+        r["survives_bonferroni_all_tests"] = bool(r["p"] < alpha_all)
+        print("      %-11s %-30s K=%-3d p=%.4f n=%-3d %s" % (
+            r["policy"], r["contrast"], r["k"], r["p"], r["n_paired"], verdict))
+    for r in tested:
+        r.setdefault("survives_bonferroni_all_tests", bool(r["p"] < alpha_all))
+    out["multiple_comparisons"] = {
+        "n_tests_performed": n_tests, "alpha_bonferroni_all": alpha_all,
+        "alpha_bonferroni_one_k_family": alpha_fam,
+        "expected_nominal_hits_at_0.05": 0.05 * n_tests,
+        "n_nominally_significant": len(nominal),
+        "note": ("A bare p<0.05 asterisk over this grid marks chance hits: with %d tests the "
+                 "expectation is %.2f nominal hits. Significance is marked only against the "
+                 "family-wise threshold." % (n_tests, 0.05 * n_tests)),
+    }
+    print()
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     json.dump(out, open(a.out, "w"), indent=2, sort_keys=True)
