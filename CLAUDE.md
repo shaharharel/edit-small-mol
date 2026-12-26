@@ -2986,3 +2986,41 @@ recorded beside the scores, the way the fingerprint and parse policies now trave
 `origina_data_source: "ChEMBL 28"`.** That is the checkpoint attesting its corpus rather than the
 paper attesting it -- one step better, and still a self-declared claim rather than a membership
 record.
+
+### Twice in one evening I approved a course without its magnitude (2026-12-26)
+
+The rules vocabulary rebuild, approved as "the cheap-and-wrong option has no advantage left" -- an
+assertion that the rebuild was cheap, with nothing measured:
+
+    training publications in SPLIT_ASSIGNMENT      3,529
+    pairs on training papers                     110,071
+    mineable after the same structural filters    97,588   (3,490 papers)
+    miner's own recorded MCS cost                   9.4 s/pair
+    single process / n_jobs=8 / n_jobs=10     10.6 days / 1.3 days / 1.1 days
+
+**1.1 days of laptop CPU for a control that scored 0/46 on E1Dev.** The measurement was one command
+away and the approval did not ask for it.
+
+**Both times tonight the structure of the argument was right and no quantity was attached to it:**
+
+    quarantine fallback   approved on publications and splits; 797 ROWS reversed it
+    rules rebuild         approved on leakage reasoning; 1.1 DAYS reversed it
+
+The leakage argument still stands -- a development-built vocabulary scored on a validation panel IS a
+leak. What changed is that the correct fix is not worth a day of this session for a null that returns
+zero. **A sound methodological argument does not by itself establish that acting on it is worth
+doing**, and the missing step both times was the cost of the remedy rather than the validity of the
+objection.
+
+**Resolution: carry E1Dev's provisional vocabulary forward WITH its "NOT A BENCHMARK RESULT"
+disclosure in the same cell**, which keeps the two panels comparable to each other while neither
+claims benchmark status, and keep the frozen-partition rebuild on the record as owed **with its
+measured cost**, so the next person sees a priced task rather than an open question.
+
+**A sampled vocabulary was refused**: it would be a third object, neither comparable to E1Dev nor the
+benchmark, carrying its own caveat forever. **Declining to create a number that needs permanent
+explanation** is the same reason the mmpdb reconstruction was refused.
+
+**And an absent baseline must read as a DECISION, not an omission.** The E2Dev README states the
+panel's floor (the parent null), its reference arm (mol2mol) and that rules is absent by decision
+with its cost -- the same discipline as series reported UNOBTAINABLE rather than zero.
