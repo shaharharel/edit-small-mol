@@ -3862,3 +3862,43 @@ a smaller panel at the right budget is the correct choice over a full panel at t
 `budget != 50 or k_values != [1,10,50]`, so `smoke: false` at `budget: 10` would have contradicted the
 file that defines it. **Noting the contradiction rather than overriding the flag was right** -- a flag
 quietly disagreeing with its own definition is what later reads as provenance.
+
+### A check that the marker is absent is not a check that the substitution worked (2026-12-27)
+
+Templating the method through a shell loop, the heredoc consumed the variable and the job script was
+written with a literal `METHOD=$M`. **The "no placeholders remain" grep for `__` returned 0 and
+PASSED -- because there genuinely were no `__` placeholders, only a wrong value.** The check was TRUE
+and USELESS.
+
+**It validated the absence of the marker its author happened to choose, not the presence of the
+intended substitution.** The sibling of a grep whose scope is wrong and of a pass count carrying an
+unstated selection: a true predicate about the wrong property. Caught because the actual `METHOD=` and
+`--job-name` lines were read afterwards, and `bash -n` run on both scripts.
+
+**The blast radius was bounded by something unrelated to the check: `set -u` would have aborted the
+job at launch rather than running the wrong arm**, so the cost was a failed job, not a bad number.
+Worth noting that the thing which would have saved it was not the verification step.
+
+### Budget provenance written into the artifact rather than into the report (2026-12-27)
+
+The corrected K=50 job scripts each carry a comment recording that **K=10 was specified and corrected
+before launch**, the panel's own K=50 arms with their figures, the prefix asymmetry, and that the K=10
+reason was GCP SPOT preemption which does not exist on this cluster. **An artifact that explains its
+own budget cannot later read as a silent change** -- where the same explanation living only in a
+status report is lost the moment the report scrolls.
+
+**A new refusal, exit 80: the job re-reads `budget` from its config and aborts unless it is exactly
+50.** Added for the reason that matters -- **a script that assumes its config rather than checking it
+is what produced the confound in the first place.** Full refusal set kept: unverified weights 75,
+absent config or panel 77, zero-query panel 78, partial directory reported-and-left-alone 79, existing
+`predictions.jsonl` skipped without overwriting. Nothing deleted on any path.
+
+**Verified before cancelling and again after**: 12 remote panels totalling 381 queries with a 381-id
+union (32x9, 31x3), and all 24 configs checked against `RunConfig`'s **own field set extracted from
+the source** -- 0 unknown keys, with `budget==50`, `k_values==[1,10,50]`, `adapters=={}`,
+`backend.kind=="peft"`, `parse_policy=={"_default":"strict_tags"}` and `smoke==False` asserted on
+every one. The cancelled K=10 arrays never started and consumed no GPU.
+
+**And the watch is armed on ANY terminal state for the dependency, not only success**, because
+`afterok` would otherwise kill both arrays silently: **the campaign would read as "queued" while being
+dead, and no status probe distinguishes that from waiting.**
