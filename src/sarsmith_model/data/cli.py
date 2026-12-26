@@ -68,6 +68,12 @@ def main(argv=None) -> int:
     # because matched_core slices `order[:k]` and None would raise. The built figure is
     # echoed next to the requested one, so "uncapped" is a measured outcome in the report
     # rather than an assertion in a flag.
+    ap.add_argument('--quarantine-fallback', default=None,
+                    help='path to a quarantine fallback built by '
+                         'scripts/ops/quarantine_fallback.py. Use ONLY when '
+                         'data/v93_d5k/PROPOSED_CORRECTIONS.jsonl is absent. The report '
+                         'records it as a named substitution; it is never a silent '
+                         'reconstruction of the missing input.')
     ap.add_argument('--max-train-episodes', type=int,
                     default=panels.CONFIG_CONTRACT['max_train_episodes'],
                     help='cap TRAIN episodes in the matched core; 0 = uncapped. The '
@@ -114,8 +120,36 @@ def main(argv=None) -> int:
     })
 
     print('\n=== QUARANTINE ===')
-    q = panels.load_quarantine(corpus)
-    print('   %d corrections, %d identity/structural; pairs quarantined gpt=%d claude=%d; '
+    if args.quarantine_fallback:
+        # THE NAMED SUBSTITUTION. PROPOSED_CORRECTIONS.jsonl is absent and cannot be
+        # reconstructed: the surviving QUARANTINE.json is the RESOLVED artifact, it no
+        # longer carries the `applied` field load_quarantine's guard checks, and feeding
+        # its resolved_pairs back would hand the stage its own prior answer.
+        #
+        # So this does not call load_quarantine at all. It loads a fallback built by
+        # scripts/ops/quarantine_fallback.py and says so in the report, rather than
+        # synthesising an input and letting the normal path believe it recomputed one.
+        # The downstream contract is two keys (panels.py:598-604): per-engine pair_uids,
+        # and papers quarantined in both engines.
+        _fb = json.load(open(args.quarantine_fallback))
+        q = {'quarantined_pair_uids': {e: list(v) for e, v in
+                                       (_fb.get('excluded_pair_uids') or {}).items()},
+             'quarantined_papers_both_engines': list(_fb.get('excluded_publications') or []),
+             'records': _fb.get('structural_records'),
+             'IS_A_NAMED_SUBSTITUTION': True,
+             'fallback_mode': _fb.get('mode'),
+             'fallback_source': args.quarantine_fallback,
+             'fallback_controls': _fb.get('controls')}
+        for _e in ('gpt', 'claude'):
+            q['quarantined_pair_uids'].setdefault(_e, [])
+        print('   QUARANTINE FALLBACK (%s): pairs gpt=%d claude=%d; publications=%d'
+              % (q['fallback_mode'], len(q['quarantined_pair_uids']['gpt']),
+                 len(q['quarantined_pair_uids']['claude']),
+                 len(q['quarantined_papers_both_engines'])))
+    else:
+        q = panels.load_quarantine(corpus)
+    if not args.quarantine_fallback:
+        print('   %d corrections, %d identity/structural; pairs quarantined gpt=%d claude=%d; '
           'papers=%d' % (q['n_records'], q['n_identity_or_structural'],
                          len(q['quarantined_pair_uids']['gpt']),
                          len(q['quarantined_pair_uids']['claude']),
