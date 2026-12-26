@@ -734,3 +734,47 @@ def test_queries_provenance_handles_both_shapes_instead_of_crashing_after_genera
     for payload in ([], {}, [{"a": 1}], {"source_manifest": None}):
         got = mod._queries_provenance(payload)
         assert "queries_source_basis" in got
+
+
+def test_mode_is_checked_against_the_prompts_not_asserted():
+    """goal_blind and mode were hardcoded True/"A" and not conditioned on anything.
+
+    For a mode-B run both are factually wrong, and the consequence is not cosmetic:
+    sequence_based.py gates on `goal_blind and mode in (Mode.B, Mode.C)` and composes the
+    scored id as `<method>+goal_blind`, filing a model that was handed the objective verbatim
+    as a goal-BLIND baseline. That turns "a model that received the objective still scored
+    0/46, below the echo-the-input null" into "a goal-blind baseline scored 0/46" -- a weaker
+    claim, and the one nobody re-examines.
+
+    The attempt rows carry NO mode field, so the declaration is checked against the evidence
+    that is in them: whether the rendered prompts carry the goal line.
+    """
+    import importlib.util, os, pytest
+    repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    path = os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
+                        "run_end_to_end_drugassist.py")
+    spec = importlib.util.spec_from_file_location("_da_mode", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+
+    goal = [{"prompt": "Design goal: do the thing\nPropose one."} for _ in range(10)]
+    bare = [{"prompt": "Propose one."} for _ in range(10)]
+
+    out = mod._mode_checked_against_prompts("B", goal)
+    assert out["mode"] == "B" and out["goal_blind"] is False
+    assert "10 of 10" in out["mode_basis"]
+
+    out = mod._mode_checked_against_prompts("A", bare)
+    assert out["mode"] == "A" and out["goal_blind"] is True
+
+    # both contradictions must REFUSE, not be recorded
+    with pytest.raises(SystemExit) as e:
+        mod._mode_checked_against_prompts("A", goal)
+    assert "must not contain the objective" in str(e.value)
+    with pytest.raises(SystemExit) as e:
+        mod._mode_checked_against_prompts("B", bare)
+    assert "unsupportable" in str(e.value)
+
+    # a partially-goal-conditioned stream is not quietly accepted as B
+    with pytest.raises(SystemExit):
+        mod._mode_checked_against_prompts("B", goal[:5] + bare[:5])

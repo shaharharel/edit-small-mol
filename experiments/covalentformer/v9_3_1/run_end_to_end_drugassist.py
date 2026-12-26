@@ -277,6 +277,43 @@ def _as_attempt(d: dict):
     return LMAttempt(**{k: v for k, v in d.items() if k in known})
 
 
+
+GOAL_LINE = "Design goal:"
+
+
+def _mode_checked_against_prompts(declared: str, atts) -> dict:
+    """Reconcile the DECLARED mode with what the stored prompts actually contain.
+
+    goal_blind was hardcoded True and mode hardcoded "A", neither conditioned on anything, so
+    op_score asserted both for whatever it scored. For a mode-B run that is factually wrong and
+    the consequence is not cosmetic: sequence_based.py gates on
+    `self.goal_blind and mode in (Mode.B, Mode.C)` and composes the scored id as
+    `<method>+goal_blind`, which files a model that was handed the objective verbatim as a
+    goal-BLIND baseline -- turning "a model that received the objective still scored 0/46,
+    below the echo-the-input null" into "a goal-blind baseline scored 0/46", which is a far
+    weaker claim and the one nobody re-examines.
+
+    The attempt rows carry NO mode field, so the declaration cannot be read off them. It is
+    therefore checked against the evidence that IS in them: whether the rendered prompts carry
+    the goal line. A declaration the prompts contradict is refused rather than recorded.
+    """
+    prompts = [a.get("prompt") or "" for a in atts]
+    n_goal = sum(1 for t in prompts if GOAL_LINE in t)
+    n = len(prompts)
+    if declared == "B" and n_goal != n:
+        raise SystemExit(
+            "REFUSED: --mode B but only %d of %d stored prompts carry a %r line. Either the "
+            "run was not goal-conditioned or the prompts were not stored; both make a mode-B "
+            "claim unsupportable." % (n_goal, n, GOAL_LINE))
+    if declared == "A" and n_goal:
+        raise SystemExit(
+            "REFUSED: --mode A but %d of %d stored prompts carry a %r line. A mode-A stream "
+            "must not contain the objective." % (n_goal, n, GOAL_LINE))
+    return {"mode": declared,
+            "goal_blind": declared == "A",
+            "mode_basis": "declared on the command line and CHECKED against the stored prompts: "
+                          "%d of %d carry a %r line" % (n_goal, n, GOAL_LINE)}
+
 def op_score(a) -> int:
     from sarsmith_eval import cli
     from sarsmith_eval.baselines import writers
@@ -284,6 +321,7 @@ def op_score(a) -> int:
 
     man_src = json.load(open(a.queries_from))
     atts = [json.loads(l) for l in open(a.attempts) if l.strip()]
+    _mode = _mode_checked_against_prompts(a.mode, atts)
     rec_path = a.attempts + ".run_record.json"
     rec = json.load(open(rec_path)) if os.path.exists(rec_path) else {}
     print(f"attempts: {len(atts)}  run record: {'present' if rec else 'MISSING'}")
@@ -385,7 +423,9 @@ def op_score(a) -> int:
         method_specs={METHOD_ID: {
             "family": "instruction-tuned chemical language model (Llama-2 derivative)",
             "checkpoint": ck, "device": rec.get("device", "cuda"),
-            "dtype": rec.get("dtype", "float16"), "goal_blind": True,
+            "dtype": rec.get("dtype", "float16"),
+            "goal_blind": _mode["goal_blind"], "mode": _mode["mode"],
+            "mode_basis": _mode["mode_basis"],
             "decoding_confound": DECODING_CONFOUND}})
     # The reference-resolution keys the evaluator reads. Copied from the source manifest rather
     # than defaulted, so this stream resolves references exactly as the streams it is compared to.
@@ -438,7 +478,7 @@ def op_score(a) -> int:
 
     summary = {"checkpoint": ck, "run_record": rec, "report_dir": report_dir,
                "predictions": preds, "decoding_confound": DECODING_CONFOUND,
-               "mode": "A", "result": {k: v for k, v in result.items() if k != "rows"}}
+               "mode": _mode["mode"], "mode_basis": _mode["mode_basis"], "result": {k: v for k, v in result.items() if k != "rows"}}
     with open(os.path.join(a.out, "E2E_SUMMARY.json"), "w") as f:
         json.dump(summary, f, indent=1, sort_keys=True, default=str)
     return 0
@@ -471,6 +511,10 @@ def main() -> int:
     # populations. The join gate refuses that, but a default that can only ever be wrong
     # for current work is a trap, not a convenience. Mode A and Mode B are never pooled.
     s.add_argument("--queries-from", required=True)
+    # No default: a mode that defaults cannot distinguish "not set" from "set to A",
+    # and the attempt rows carry no mode field to fall back on. Checked against the
+    # stored prompts, so a wrong declaration is refused rather than recorded.
+    s.add_argument("--mode", required=True, choices=("A", "B"))
     s.add_argument("--out", required=True)
     s.add_argument("--method", default=DEFAULT_METHOD_ID)
     s.add_argument("--no-reparse", action="store_true",

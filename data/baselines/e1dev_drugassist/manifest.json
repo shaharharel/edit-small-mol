@@ -1,6 +1,6 @@
 {
  "budget": 50,
- "evaluator_commit": "4a72eb0c10accb2e63a9da1ac83df3337b60bd17",
+ "evaluator_commit": "e976e03bd38d1c8da3f6187b85f72d707d7992d4",
  "generation_record": {
   "method_specs": {
    "drugassist": {
@@ -9,7 +9,9 @@
     "device": "cuda",
     "dtype": "float16",
     "family": "instruction-tuned chemical language model (Llama-2 derivative)",
-    "goal_blind": true
+    "goal_blind": false,
+    "mode": "B",
+    "mode_basis": "declared on the command line and CHECKED against the stored prompts: 2300 of 2300 carry a 'Design goal:' line"
    }
   },
   "policy_disclosures": {
@@ -48,7 +50,7 @@
  },
  "generator": {
   "path": "experiments/covalentformer/v9_3_1/run_end_to_end_drugassist.py",
-  "sha256": "0a83ffee30d9581cbec6358f5ec12024a1d349fb0416666b50319aab42de6b39",
+  "sha256": "ade490ae0057ffcf09c4e0b1323cb98f64dcd73b645032a4210d53c138480cd3",
   "tracked_in_git_at_generation_time": true,
   "why_recorded": "Links this artifact to the code that produced it. Recorded by the producer because an archive cannot measure trackedness from inside itself, and a generator no manifest names is invisible to any sweep."
  },
@@ -2150,7 +2152,7 @@
  },
  "parse_accounting_note": "`ok` counts generations the PARSER accepted. tiers.tier3_sole_candidate is a fallback that takes a lone parseable candidate from a generation whose product marker was not matched. Do NOT read that count as format non-compliance without checking the marker case first: measured on this model, 94 of 100 such rows DID carry the field and differed only in case, which was our regex's defect and is now fixed. Quote validity alongside this split, and quote the split alongside what caused it.",
  "parse_rederived": {
-  "parser_commit": "4a72eb0c10accb2e63a9da1ac83df3337b60bd17",
+  "parser_commit": "e976e03bd38d1c8da3f6187b85f72d707d7992d4",
   "rows_whose_parse_changed": 0,
   "status_after": {
    "invalid": 342,
@@ -2771,7 +2773,7 @@
     "state": "changed"
    }
   },
-  "scored_at": "4a72eb0c10accb2e63a9da1ac83df3337b60bd17",
+  "scored_at": "e976e03bd38d1c8da3f6187b85f72d707d7992d4",
   "what_this_means": "THE SCORING PATH MOVED in code this stream may execute (src/sarsmith_eval/cli.py, src/sarsmith_eval/generation/__init__.py, src/sarsmith_eval/generation/interface.py, src/sarsmith_eval/io/predictions.py, src/sarsmith_eval/molkey.py, src/sarsmith_eval/references/__init__.py, src/sarsmith_eval/references/build.py, src/sarsmith_eval/report/__init__.py, src/sarsmith_eval/report/tables.py, src/sarsmith_eval/scoring/__init__.py, src/sarsmith_eval/scoring/cascade.py, src/sarsmith_eval/scoring/maxtan.py, src/sarsmith_eval/scoring/metrics.py). These figures are NOT directly comparable with the streams scored at the commit of record."
  },
  "series_members": {},
