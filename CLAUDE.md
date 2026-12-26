@@ -3987,3 +3987,43 @@ source.** Better than either plan, at the cost of a few minutes of one shard.
 **Registry line, stated as a difference rather than as both clusters meeting one standard:** GCP arms
 carry stored per-query prompt text plus hash-verified reconstruction; BIU arms carry stored per-attempt
 prompts with `attempt_uid`. Both answer what was asked; the granularity and the field differ.
+
+### CORRECTION: the Mode B generator was never lost, and neither file is a superset (2026-12-27)
+
+Recorded earlier tonight that the Mode B DrugAssist generator "was lost in the 2026-12-25 wipe". **It
+was never lost.** It was at `~/sarsmith_da/code/run_end_to_end_drugassist.py` on the V100's preserved
+disk, found two minutes after the host came up:
+
+    recovered  sha256 fbf9735edeec456fdd31510635d9d511a8704b45   contains `if a.mode == "B"`
+    committed  sha256 ade490ae0057ffcf09c4e0b1323cb98f64...      Mode.A hardcoded
+
+**The committed file is a LATER edit that gained a provenance fix and LOST the Mode B branch**, and its
+own docstring records what that fix was for: `.get()` on a bare list "raised AttributeError AFTER a full
+2,300-attempt generation had succeeded, destroying the run record for work that was already done."
+**So neither file is a superset of the other, and "the newer commit has everything" would have been
+wrong in both directions.** The recovered one is now committed, because an important executable script
+must never live only on a GPU host.
+
+**It also closes the stream-identity question by hash rather than by inference:** the on-host
+`drugassist_modeB.jsonl` is `51e57830eeb2316a1494f39c...`, **the same sha256 the pinning evidence
+records for the local `attempts.jsonl`.** The local copy is byte-identical to what the V100 wrote, so
+**the reproduction gap on this arm cannot be a corrupted local copy** -- it is a different file or a
+different rule on the reviewer's side.
+
+**Fourth instance in one night of pricing the absence of something we had**, after the ChEMBL SQLite,
+the per-paper re-score and the train-only vocabulary. **"List the directory before you price the build"
+extends to HOSTS: a preserved disk is a directory, and a stopped instance is not a deleted one.**
+
+**DrugAssist K=10 measured on the V100, against a prediction made before the run:**
+
+    predicted from E1Dev   3.36 s/attempt
+    measured on E2Dev      3.11 s/attempt   [8/381] at 248 s, GPU 13,840 of 16,384 MiB, 71% util
+    rows 80 = 8 queries x K=10, ok 60 / invalid 20, batch_size 1, no batching
+
+**Parse rate 75% ok (60 of 80) against E1Dev's 85% (1,958 of 2,300) is NOT yet a finding** -- 80
+attempts is well inside noise and E2Dev is a different panel with different parents. If it holds near
+75% at completion it is a panel difference and ships with both denominators.
+
+**`--help` and `generate --help` were verified in the DEPLOYED tree before the 13 GB load**, so the job
+could not die at argparse after loading the model -- the same pre-flight discipline that caught the
+absent panel on GCP.
