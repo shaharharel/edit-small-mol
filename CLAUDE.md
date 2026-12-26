@@ -2299,3 +2299,86 @@ set nor an explanation of mol2mol's lead.
 
 **61 of 584 MCS computations timed out and are reported as timed out rather than folded into the
 median**, because a timeout is an absent measurement.
+
+### RECONCILED: 0.649, 0.661, 0.726 and 0.914 -- three are one dataset, one is unexplained (2026-12-26)
+
+Four medians for parent-reference Tanimoto were in circulation. Measured with the definition stated
+in full -- **Morgan r=2, 2048 BIT vector (not counts), default invariants, no chirality; canonicalized
+MolFromSmiles -> MolToSmiles; the 295 `direct` references of `E1Dev_scoring_only.json` over 46
+queries, parent joined from `matched_core_dev_v1.jsonl` via `pair_uids`, 0 unresolved, 0
+unparseable:**
+
+    median over ALL 295 references        0.6610     <- the reviewer's 0.661, EXACT
+    median of PER-QUERY CLOSEST (max)     0.7256     <- the reviewer's 0.726, EXACT
+    mean of per-query MEDIAN              0.6607
+    median over all 584 PANEL rows        0.6489     <- the coordinator's 0.649, EXACT
+
+**0.661 and 0.726 are the SAME 295 references under two aggregations** -- a median over references
+against a median of per-query maxima. 0.649 is a different POPULATION, the 584-row panel rather than
+the 295 scored references. **0.914 is reproduced by no combination of membership and aggregation
+tried here and remains unexplained by its author's stated method.**
+
+**A disagreement between numbers is a disagreement between definitions until proven otherwise.** Three
+of four reconciled to the fourth decimal once membership and aggregation were written down; none of
+the four was wrong arithmetic.
+
+**A closest-reference rule cannot see a mixed query, and most queries are mixed or changing:**
+
+    all scaffold-PRESERVING references    11 of 46
+    MIXED                                 12 of 46
+    all scaffold-CHANGING                 23 of 46
+    reference-level same-scaffold share   97 of 295 = 32.9%
+
+(The reviewer reports 12/12/22; the one-query difference in two cells is a Murcko edge case -- a
+parent with no ring system yields an empty scaffold -- and does not change the conclusion.)
+
+**Taking each query's closest reference silently converts a mixed query into whichever kind its
+nearest reference happens to be**, which is why the scaffold share looks like 45.7% from the closest
+reference and 32.9% across references. **Query-level composition and reference-level recovery are
+different quantities and both must be reported.**
+
+### An archive shipped an empty directory, and I reported it as full (2026-12-26)
+
+`SARsmith_E1_results_review_v1/v2.zip` contained a **0-byte `reference/` directory entry** and M3
+generations only, while my own status report stated it held "complete M1/M2/M3 generation outputs".
+The directory was created by `mkdir -p` during staging and never filled.
+
+**A zip's directory entry is not evidence of contents** -- the same object as an empty glob's 0, now
+inside a deliverable, and asserted as fact in the report about it. The staging step now walks every
+directory and refuses to claim success while any is empty, with the per-directory file counts printed
+beside the verdict.
+
+v3 adds the 295-reference records, the as-delivered panel with its builder and `SHA256SUMS`, raw
+generations for **M1, M2, mol2mol, rules and DrugAssist** beside M3 and M0-HSY, per-query results,
+evaluation configurations and the scoring source. **139 entries, 0 empty directories, verified by
+walking them rather than by trusting the zip listing.**
+
+### Molecular recovery is not strategy implementation (2026-12-26)
+
+The 93.7% (M2) and 97.8% (M3) figures establish only that **a** molecular change accompanied an edit
+proposal -- not that the PROPOSED edit was the one implemented. Exact recoveries carrying incorrect
+reasoning:
+
+    e1_a3fccee54506b1cf   proposed nitrogen relocation    actual methyl introduction
+    e1_e1c1c17f65b0f3ce   proposed aromatic replacement   actual phenyl -> cyclohexyl
+    e1_07d599b25b9732aa   phosphorus stereochemistry      (correct)
+    e1_63a96edfe10780dc   thiophene replacement           (correct)
+
+**A query can score a HIT while its stated strategy was not carried out.** This is the evidence that
+keeping classes 2 and 3 as one deterministic bucket was right, and that splitting them needs a chemist
+rather than a rule.
+
+### Plan-conditioned clustering: the plan changes the chemistry, not necessarily correctly (2026-12-26)
+
+Within the same parent and objective, M3 products are more similar to products from the SAME reasoning
+plan than from different plans:
+
+    positive within-plan advantage        41 of 46 queries
+    mean Tanimoto advantage               +0.0301   bootstrap 95% CI [+0.0219, +0.0390]
+    excluding identical-molecule pairs    39 of 46, mean +0.0226, CI [+0.0154, +0.0306]
+    shuffled plan-assignment null         centred on zero
+
+**This is the first positive signal that the reasoning does something, and it is NOT evidence of
+semantic correctness.** It shows the plan text changes which molecules appear, not that it changes them
+correctly -- the matched-seed plan intervention is what tests the latter. Exploratory, with the
+permutation control preserved.
