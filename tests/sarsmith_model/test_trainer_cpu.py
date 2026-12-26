@@ -2862,3 +2862,149 @@ def test_structure_weight_alone_changes_the_gradient(real_tok, tiny_model):
     _l1, g1 = _grad_vector(tiny_model, real_tok, rec, 'M2', only)
     assert g0 != pytest.approx(g1, rel=1e-9), \
         'structure_weight=0.1 produced an identical gradient to the reference'
+
+
+# ---------------------------------------------------------------------------
+# Repetition-aware reasoning supervision.
+#
+# The observation it answers: validation reasoning loss gets WORSE from step 54
+# to 108 (hypothesis +0.151 CI [+0.081,+0.226], strategy +0.094 CI
+# [+0.040,+0.148]) while product is flat (+0.0001 CI [-0.012,+0.012]), and epoch 2
+# re-presents 463 of 465 reasoning combinations while adding 390 new products.
+# ---------------------------------------------------------------------------
+
+REF_W = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+
+
+@pytest.mark.parametrize('mode', ['inv_sqrt', 'exposure_decay', 'first_only'])
+def test_product_weight_is_never_touched_by_any_repetition_mode(mode):
+    """A REQUIRED PROPERTY, asserted rather than left to inspection."""
+    from sarsmith_model.trainer import repetition_weights
+    for n_prior in (0, 1, 3, 9):
+        for m in (1, 4, 64):
+            w = repetition_weights(REF_W, mode, n_prior=n_prior, multiplicity=m)
+            assert w['product'] == REF_W['product'], (mode, n_prior, m)
+            assert w['_structure'] == REF_W['_structure'], (mode, n_prior, m)
+
+
+def test_mode_none_is_the_untouched_reference():
+    from sarsmith_model.trainer import repetition_weights
+    assert repetition_weights(REF_W, 'none', n_prior=5, multiplicity=64) == REF_W
+
+
+def test_exposure_decay_follows_the_stated_schedule_and_then_flattens():
+    from sarsmith_model.trainer import repetition_weights, EXPOSURE_DECAY_SCHEDULE
+    got = [repetition_weights(REF_W, 'exposure_decay', n_prior=n, multiplicity=1)['hypothesis']
+           for n in range(6)]
+    assert got[:4] == list(EXPOSURE_DECAY_SCHEDULE) == [1.0, 0.5, 0.25, 0.1]
+    assert got[4] == got[5] == 0.1, 'the 4th and later presentations share one weight'
+
+
+def test_first_only_removes_direct_supervision_only_on_REPEATS():
+    from sarsmith_model.trainer import repetition_weights
+    first = repetition_weights(REF_W, 'first_only', n_prior=0, multiplicity=7)
+    repeat = repetition_weights(REF_W, 'first_only', n_prior=1, multiplicity=7)
+    assert first == REF_W, 'the FIRST presentation must be supervised normally'
+    assert repeat['hypothesis'] == 0.0 and repeat['strategy'] == 0.0
+    assert repeat['product'] == 1.0, \
+        'product supervision must be FULL on a repeat; only reasoning is dropped'
+
+
+def test_inv_sqrt_is_the_alpha_half_multiplicity_correction():
+    from sarsmith_model.trainer import repetition_weights, multiplicity_weights
+    for m in (1, 4, 64):
+        a = repetition_weights(REF_W, 'inv_sqrt', n_prior=0, multiplicity=m)
+        b = multiplicity_weights(REF_W, m, 0.5)
+        assert a == b, 'inv_sqrt must BE the alpha 0.5 correction, not a near neighbour'
+
+
+# ---- the two keying cases, which break a naive key in OPPOSITE directions ----
+
+def _rec(parent, obj, plan, prod, uid):
+    from sarsmith_model.tasks import Record
+    return Record(paper_id='p', pair_uid=uid, plan_id=plan, parent_smiles=parent,
+                  objective=obj, hypothesis='h', strategy='s', product=prod)
+
+
+def test_multiple_products_sharing_one_plan_are_ONE_repetition_counter():
+    """Several products under one prompt-plan ARE repeated presentations of the same
+    reasoning -- the thing being corrected -- so they must share a counter."""
+    from sarsmith_model.trainer import repetition_key
+    recs = [_rec('CCO', 'a', 'plan1', p, 'u%d' % i)
+            for i, p in enumerate(('CCOC', 'CCOCC', 'c1ccccc1'))]
+    keys = {repetition_key(r, 'M2', 'none', 'chemdfm-official-v1') for r in recs}
+    assert len(keys) == 1, 'three products of one prompt-plan got %d counters' % len(keys)
+
+
+def test_one_plan_shared_across_DIFFERENT_parents_gets_SEPARATE_counters():
+    """The opposite failure: keying on plan_id alone would merge two parents'
+    presentations into one counter and under-count both. The panel contains plans shared
+    across parents, so this is a real case and not a hypothetical."""
+    from sarsmith_model.trainer import repetition_key
+    a = _rec('CCO', 'obj', 'shared_plan', 'CCOC', 'u1')
+    b = _rec('CCCCN', 'obj', 'shared_plan', 'CCOC', 'u2')
+    ka = repetition_key(a, 'M2', 'none', 'chemdfm-official-v1')
+    kb = repetition_key(b, 'M2', 'none', 'chemdfm-official-v1')
+    assert ka != kb, 'two different parents sharing a plan collapsed into one counter'
+    assert ka[1] == kb[1] == 'shared_plan', 'the plan half of the key should match'
+    assert ka[0] != kb[0], 'the prompt-group half should differ'
+
+
+# ---------------------------------------------------------------------------
+# CONFIGURED weights are not EFFECTIVE weights, and the gap had a direction.
+#
+# field_losses returns sum(w*means)/sum(w). Down-weighting reasoning shrinks that
+# denominator, so product's SHARE of the mean rises even though its configured
+# weight never moved -- measured at x1.47 / x1.70 / x1.92 across the three modes
+# on the real panel. "Product weights remain fixed" was true of the configuration
+# and FALSE of the optimization, and an improvement could have been attributed to
+# less reasoning memorization when it was really more product weight.
+# ---------------------------------------------------------------------------
+
+def _effective_shares(mode, n_prior_seq=(0, 1, 2, 3, 4), m=4, fixed_denominator=True):
+    """Mean effective share per field over a sequence of presentations."""
+    from sarsmith_model.trainer import repetition_weights
+    ref_tot = sum(REF_W.values())
+    acc, n = {}, 0
+    for n_prior in n_prior_seq:
+        w = repetition_weights(REF_W, mode, n_prior=n_prior, multiplicity=m)
+        tot = sum(w.values()) or 1.0
+        fix = (tot / ref_tot) if fixed_denominator else 1.0
+        for k, v in w.items():
+            acc[k] = acc.get(k, 0.0) + (v / tot) * fix
+        n += 1
+    return {k: v / n for k, v in acc.items()}
+
+
+@pytest.mark.parametrize('mode', ['inv_sqrt', 'exposure_decay', 'first_only'])
+def test_the_fixed_denominator_holds_product_share_EXACTLY_constant(mode):
+    """The property the reviewer required: normalization must not cancel the correction
+    NOR silently inflate product weighting."""
+    ref = _effective_shares('none')
+    got = _effective_shares(mode)
+    assert got['product'] == pytest.approx(ref['product']), \
+        '%s moved product share %.4f -> %.4f' % (mode, ref['product'], got['product'])
+    assert got['_structure'] == pytest.approx(ref['_structure'])
+    assert got['hypothesis'] < ref['hypothesis'], \
+        '%s did not reduce reasoning share at all -- the correction is a no-op' % mode
+
+
+@pytest.mark.parametrize('mode', ['inv_sqrt', 'exposure_decay', 'first_only'])
+def test_WITHOUT_the_fix_product_share_inflates(mode):
+    """The positive control. Without it the test above could pass against an
+    implementation that does nothing at all, since doing nothing also leaves product
+    share unchanged. This asserts the defect is real and that the fix is what removes it."""
+    ref = _effective_shares('none')
+    naive = _effective_shares(mode, fixed_denominator=False)
+    assert naive['product'] > ref['product'] * 1.05, (
+        '%s should inflate product share WITHOUT the fixed denominator, got %.4f vs %.4f '
+        '-- if this fails, the fix is not what is holding the share constant above'
+        % (mode, naive['product'], ref['product']))
+
+
+def test_the_fix_factor_is_exactly_one_when_no_correction_is_active():
+    """A reference run must be byte-identical, not merely equivalent: the rescale has to
+    be exactly 1.0, never 0.9999999."""
+    from sarsmith_model.trainer import repetition_weights
+    w = repetition_weights(REF_W, 'none', n_prior=9, multiplicity=64)
+    assert sum(w.values()) / sum(REF_W.values()) == 1.0

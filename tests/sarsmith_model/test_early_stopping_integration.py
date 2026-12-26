@@ -14,6 +14,7 @@ independent acceptance oracle (`e1_window.py`) with its own expected stop points
 import json
 import math
 import json
+import glob
 import os
 import shutil
 import sys
@@ -893,3 +894,48 @@ def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, mon
     for k, d in (('distinct_canonical_products', 'canonical_products'),
                  ('distinct_plans', 'plans'), ('distinct_papers', 'papers')):
         assert last[k] <= tot[d], '%s (%d) exceeds its total (%d)' % (k, last[k], tot[d])
+
+
+# ---------------------------------------------------------------------------
+# Repetition counters must SURVIVE a checkpoint restore.
+#
+# A counter reset on resume silently reverts to uncorrected supervision mid-run:
+# every prompt-plan looks like a first presentation again, so exposure_decay goes
+# back to weight 1.0 and first_only re-supervises everything. The run would
+# finish, log healthily, and have trained under two different objectives.
+#
+# The counters are DERIVED FROM `consumed`, which the checkpoint already stores,
+# so survival is a property of the construction rather than of remembering to
+# serialise a new field -- there is no second copy to fall out of step.
+# ---------------------------------------------------------------------------
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.parametrize('mode', ['exposure_decay', 'first_only'])
+def test_repetition_counters_survive_a_restore(tmp_path, monkeypatch, mode, capsys):
+    series = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
+    run_dir, _ = _run(str(tmp_path), series, 'rep_' + mode, monkeypatch,
+                      extra=('--reasoning-repetition-mode', mode, '--save-every', '1'))
+    rows = [json.loads(l) for l in open(os.path.join(run_dir, 'train_log.jsonl')) if l.strip()]
+    assert rows, 'no steps logged'
+    assert all(r.get('repetition_mode') == mode for r in rows), \
+        'the mode is not recorded on every step'
+    seen_end = rows[-1]['distinct_prompt_plan_seen']
+    assert seen_end > 0, 'no prompt-plan combinations were counted at all'
+
+    cks = sorted(glob.glob(os.path.join(run_dir, 'ck_step_*')))
+    if not cks:
+        pytest.skip('no checkpoint was written, so a restore cannot be exercised')
+    resumed, _ = _run(str(tmp_path), series, 'rep_%s_resumed' % mode, monkeypatch,
+                      resume_from=cks[-1],
+                      extra=('--reasoning-repetition-mode', mode, '--save-every', '1'))
+    out = capsys.readouterr().out
+    assert '[repetition] mode=%s, replayed' % mode in out, \
+        'the resumed run did not report replaying consumed ids into the counters'
+    # THE POINT: the resumed run must START from a non-empty counter, not from zero.
+    rrows = [json.loads(l) for l in open(os.path.join(resumed, 'train_log.jsonl'))
+             if l.strip()]
+    assert rrows, 'the resumed run logged no steps'
+    assert rrows[0]['distinct_prompt_plan_seen'] > 1, (
+        'the resumed run began with %d counted combinations -- the counter reset, so the '
+        'second half of the run trained under uncorrected supervision'
+        % rrows[0]['distinct_prompt_plan_seen'])

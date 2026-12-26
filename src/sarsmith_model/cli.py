@@ -2276,6 +2276,8 @@ def op_train(a):
                       field_weight_overrides=_parse_field_weights(a),
                       reasoning_multiplicity_alpha=float(
                           getattr(a, 'reasoning_multiplicity_alpha', 0.0) or 0.0),
+                      reasoning_repetition_mode=str(
+                          getattr(a, 'reasoning_repetition_mode', 'none') or 'none'),
                       data_seed=getattr(a, 'data_seed', None))
 
     start_step, consumed, extra = 0, [], {}
@@ -3118,7 +3120,7 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
             'method', 'frozen', 'decoding', 'structure_weight',
             'no_early_stop', 'eval_every', 'data_seed',
-            'reasoning_multiplicity_alpha')
+            'reasoning_multiplicity_alpha', 'reasoning_repetition_mode')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -3271,6 +3273,15 @@ def main(argv=None):
                         'An unknown field name is a hard error, never ignored. The '
                         'MONITOR is unaffected: it is pinned at the reference weights, '
                         'so a reweighted run is still measured on the same ruler.')
+    p.add_argument('--reasoning-repetition-mode', default='none',
+                   choices=('none', 'inv_sqrt', 'exposure_decay', 'first_only'),
+                   help='repetition-aware reasoning supervision. THREE INDEPENDENT '
+                        'configurations, never combined: inv_sqrt = 1/sqrt(m) frequency '
+                        'correction; exposure_decay = 1.0/0.5/0.25/0.1 by presentation '
+                        'count of a prompt-plan combination; first_only = direct '
+                        'reasoning supervision on the first presentation only. Product '
+                        'weights are never touched, and the output contract is unchanged '
+                        '-- reasoning stays a compulsory generated output at inference.')
     p.add_argument('--reasoning-multiplicity-alpha', type=float, default=0.0,
                    help='correct reasoning over-representation: a prompt carrying m '
                         'products presents its hypothesis and strategy m times per epoch, '

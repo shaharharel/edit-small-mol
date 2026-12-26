@@ -66,6 +66,17 @@ class TrainConfig:
     # The reasoning fields of such an example are scaled by 1/m**alpha: alpha 1 makes
     # every prompt's TOTAL reasoning contribution equal, alpha 0.5 corrects halfway.
     reasoning_multiplicity_alpha: float = 0.0
+    # REPETITION-AWARE REASONING SUPERVISION. Three INDEPENDENT configurations, never
+    # combined, because each is a different hypothesis about the same observation:
+    # validation reasoning loss gets WORSE from step 54 to 108 (hypothesis +0.151 CI
+    # [+0.081,+0.226], strategy +0.094 CI [+0.040,+0.148]) while product is flat (+0.0001
+    # CI [-0.012,+0.012]) -- and epoch 2 re-presents 463 of 465 reasoning combinations
+    # while adding 390 new products. Repeated reasoning is being memorized.
+    #   'none'            the reference
+    #   'inv_sqrt'        1/sqrt(m) frequency correction (alpha 0.5 on multiplicity)
+    #   'exposure_decay'  1.0 / 0.5 / 0.25 / 0.1 by presentation count of a prompt-plan
+    #   'first_only'      direct reasoning supervision on the FIRST presentation only
+    reasoning_repetition_mode: str = 'none'
     sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
     log_every: int = 1
     save_every: int = 0               # 0 = only at the end
@@ -88,6 +99,72 @@ class TrainConfig:
 
 
 REASONING_FIELDS = ('hypothesis', 'strategy')
+
+# 1st, 2nd, 3rd, 4th-and-later presentation of one prompt-plan combination.
+EXPOSURE_DECAY_SCHEDULE = (1.0, 0.5, 0.25, 0.1)
+
+REPETITION_MODES = ('none', 'inv_sqrt', 'exposure_decay', 'first_only')
+
+
+def repetition_key(rec: Record, task: str, pocket_mode: str,
+                   template_version: str) -> Tuple[str, str]:
+    """The (prompt_group, plan) pair whose REPETITION is being corrected.
+
+    Both halves are load-bearing and the panel breaks a naive key in BOTH directions:
+
+      * MULTIPLE PRODUCTS SHARE ONE PLAN. Keying on plan_id alone would count a prompt's
+        4.3 products as 4.3 presentations of the same reasoning -- which is exactly the
+        thing to correct, so the plan must be IN the key.
+      * PLANS ARE SHARED ACROSS DIFFERENT PARENTS. Keying on plan_id alone would also
+        merge two different parents' presentations into one counter and under-count both,
+        so the prompt group must be in the key too.
+
+    Keyed on prompt_group_key, the sampler's own grouping, so "presented once per epoch"
+    and "presented n times" describe the same partition.
+    """
+    from .sampling import prompt_group_key
+    return (prompt_group_key(rec, task, pocket_mode, template_version),
+            rec.plan_id or '_')
+
+
+def exposure_decay_weight(n_prior: int) -> float:
+    """Weight for a prompt-plan seen ``n_prior`` times before this one."""
+    idx = min(int(n_prior), len(EXPOSURE_DECAY_SCHEDULE) - 1)
+    return EXPOSURE_DECAY_SCHEDULE[idx]
+
+
+def repetition_weights(base: Dict[str, float], mode: str, *, n_prior: int,
+                       multiplicity: int) -> Dict[str, float]:
+    """`base` with the REASONING fields scaled per the repetition mode. Never mutates.
+
+    PRODUCT WEIGHTS ARE NEVER TOUCHED by any mode -- a required property, and asserted in
+    the tests rather than left to inspection.
+
+    'first_only' returns 0.0 for the reasoning fields on a repeat presentation. That
+    removes direct reasoning SUPERVISION while the reasoning text remains in the sequence
+    as context and the output contract is unchanged: reasoning stays a compulsory
+    generated output at inference.
+    """
+    if mode == 'none' or mode not in REPETITION_MODES:
+        return dict(base)
+    out = dict(base)
+    if mode == 'inv_sqrt':
+        if multiplicity > 1:
+            scale = 1.0 / (float(multiplicity) ** 0.5)
+            for f in REASONING_FIELDS:
+                if f in out:
+                    out[f] = out[f] * scale
+    elif mode == 'exposure_decay':
+        scale = exposure_decay_weight(n_prior)
+        for f in REASONING_FIELDS:
+            if f in out:
+                out[f] = out[f] * scale
+    elif mode == 'first_only':
+        if n_prior > 0:
+            for f in REASONING_FIELDS:
+                if f in out:
+                    out[f] = 0.0
+    return out
 
 
 def product_coverage_order(records: Sequence[Record], task: str, *,
@@ -266,9 +343,13 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     device = next(model.parameters()).device
     pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     weights = cfg.field_weights()
+    _needs_multiplicity = (cfg.reasoning_multiplicity_alpha > 0
+                           or cfg.reasoning_repetition_mode in ('inv_sqrt',))
+    # TRAINING DATA ONLY: `records` is the fit panel. The monitor panel is never consulted
+    # for a correction, so no held-out information can reach the objective.
     _multiplicity = (product_multiplicity(records, cfg.task, cfg.pocket_mode,
                                           TEMPLATE_VERSION)
-                     if cfg.reasoning_multiplicity_alpha > 0 else {})
+                     if _needs_multiplicity else {})
     consumed = list(consumed or [])
 
     if sampler is None and cfg.sampler == 'grouped':
@@ -359,18 +440,94 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     }
     seen_products, seen_plans, seen_papers, seen_pairs = set(), set(), set(), set()
 
-    def _example_weights(rec):
-        """Field weights for ONE example, corrected for its prompt's product count.
+    # ---- repetition-aware supervision state -------------------------------------
+    # THE COUNTERS ARE DERIVED FROM `consumed`, WHICH IS ALREADY CHECKPOINTED.
+    # A counter reset on resume would silently revert to uncorrected supervision mid-run,
+    # so the requirement is that it survive a restore. Deriving it from the consumed list
+    # makes that true BY CONSTRUCTION rather than by remembering to serialise a new field:
+    # there is no second copy of the state to fall out of step with the first.
+    _by_pair = {r.pair_uid: r for r in records if r.pair_uid}
+    _exposure: Dict[Tuple[str, str], int] = {}
 
-        With alpha 0 this returns the shared reference dict unchanged, so a reference run
-        is byte-identical to before rather than merely equivalent.
+    def _bump(rec) -> int:
+        """Record one presentation; return how many came BEFORE it."""
+        k = repetition_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION)
+        n_prior = _exposure.get(k, 0)
+        _exposure[k] = n_prior + 1
+        return n_prior
+
+    _repetition_on = cfg.reasoning_repetition_mode != 'none'
+    _replayed = 0
+    if _repetition_on and consumed:
+        # Replay the consumed ids through the SAME _bump path a live step uses, so a
+        # resumed run cannot take a different code route to its counter than a fresh one.
+        for _eid in consumed:
+            _parts = _eid.split('|')
+            if len(_parts) != 5:
+                continue
+            _rec = _by_pair.get(_parts[2])
+            if _rec is not None:
+                _bump(_rec)
+                _replayed += 1
+        print('[repetition] mode=%s, replayed %d of %d consumed ids into the exposure '
+              'counters (%d distinct prompt-plan combinations)'
+              % (cfg.reasoning_repetition_mode, _replayed, len(consumed), len(_exposure)),
+              flush=True)
+
+    # CUMULATIVE EFFECTIVE WEIGHTS, which are NOT the configured ones.
+    # field_losses divides by sum(weights), so down-weighting reasoning RAISES product's
+    # share of the mean by construction -- the no-op trap wearing its opposite face. The
+    # configured weight says what was asked for; this says what each field actually got.
+    _eff_sum: Dict[str, float] = {}
+    _eff_n = 0
+    _ref_tot = sum(weights.values())
+
+    def _example_weights(rec):
+        """Field weights for ONE example: multiplicity and/or repetition corrected.
+
+        With both corrections off this returns the shared reference dict unchanged, so a
+        reference run is byte-identical to before rather than merely equivalent.
         """
-        if cfg.reasoning_multiplicity_alpha <= 0:
-            return weights
-        from .sampling import prompt_group_key
-        gk = prompt_group_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION)
-        return multiplicity_weights(weights, _multiplicity.get(gk, 1),
-                                    cfg.reasoning_multiplicity_alpha)
+        nonlocal _eff_n
+        w = weights
+        if cfg.reasoning_multiplicity_alpha > 0 or _repetition_on:
+            from .sampling import prompt_group_key
+            gk = prompt_group_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION)
+            m = _multiplicity.get(gk, 1)
+            if cfg.reasoning_multiplicity_alpha > 0:
+                w = multiplicity_weights(w, m, cfg.reasoning_multiplicity_alpha)
+            if _repetition_on:
+                w = repetition_weights(w, cfg.reasoning_repetition_mode,
+                                       n_prior=_bump(rec), multiplicity=m)
+        # THE FIXED-DENOMINATOR CORRECTION, and it is not cosmetic.
+        #
+        # field_losses returns sum(w*means)/sum(w). Down-weighting reasoning shrinks that
+        # denominator, so PRODUCT'S SHARE OF THE MEAN RISES even though its configured
+        # weight never moved. Measured on this panel over 3 passes:
+        #
+        #     mode             hypothesis  product   product inflation
+        #     none                 0.2500   0.2500   --
+        #     inv_sqrt             0.1321   0.3679   x1.47
+        #     exposure_decay       0.0754   0.4246   x1.70
+        #     first_only           0.0197   0.4803   x1.92
+        #
+        # So each mode was ALSO a 1.5-1.9x product up-weighting, and an improvement could
+        # be attributed to less reasoning memorization when it was really more product
+        # weight. "Product weights remain fixed" was true of the configuration and false
+        # of the optimization.
+        #
+        # Rescaling by sum(w)/sum(w_reference) converts the mean back to a FIXED
+        # denominator: the loss becomes sum(w*means)/sum(w_ref), so removing reasoning
+        # weight REMOVES that contribution instead of redistributing it, and product's
+        # effective share stays exactly at its reference value. masking.py owns the
+        # division and is not mine to change, so the compensation is applied here, which
+        # is exactly equivalent.
+        _tot = sum(w.values()) or 1.0
+        _fix = _tot / _ref_tot if _ref_tot else 1.0
+        for _k, _v in w.items():
+            _eff_sum[_k] = _eff_sum.get(_k, 0.0) + (_v / _tot) * _fix
+        _eff_n += 1
+        return w, _fix
     history: List[dict] = []
     logf = open(log_path, 'a')
     exclf = open(excl_path, 'a')
@@ -416,12 +573,19 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                     exclf.flush()
                     continue
                 batch = collate_batch([ex], pad_id, 'right', device=device)
+                # Weights are resolved AFTER the example survived encoding: _example_weights
+                # advances the repetition counter, and an example excluded for being
+                # unencodable was never presented to the model, so counting it would
+                # down-weight the next genuine presentation of that prompt-plan.
+                _ex_w, _ex_fix = _example_weights(rec)
                 out = model(input_ids=batch['input_ids'],
                             attention_mask=batch['attention_mask'], use_cache=False)
                 fl = field_losses(out.logits.float(), batch['labels'],
                                   batch['field_spans'],
-                                  weights=_example_weights(rec))
-                loss = fl['_weighted_mean'] / budget
+                                  weights=_ex_w)
+                # _ex_fix restores the FIXED reference denominator; it is exactly 1.0
+                # whenever no correction is active, so a reference run is unchanged.
+                loss = fl['_weighted_mean'] * _ex_fix / budget
                 loss.backward()
                 for k, v in fl['_metrics'].items():
                     step_losses.setdefault(k, []).append(v)
@@ -510,7 +674,12 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                                              / exposure_totals['canonical_products']
                                              if exposure_totals['canonical_products'] else None),
                            'frac_plans': (len(seen_plans) / exposure_totals['plans']
-                                          if exposure_totals['plans'] else None)}}
+                                          if exposure_totals['plans'] else None)},
+                       'effective_field_weights': (
+                           {k: v / _eff_n for k, v in _eff_sum.items()} if _eff_n else {}),
+                       'effective_weight_examples': _eff_n,
+                       'repetition_mode': cfg.reasoning_repetition_mode,
+                       'distinct_prompt_plan_seen': len(_exposure)}
             history.append(rec_log)
             if step % max(1, cfg.log_every) == 0:
                 logf.write(json.dumps(rec_log) + '\n')
