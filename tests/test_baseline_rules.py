@@ -849,3 +849,39 @@ def test_training_arms_refuses_a_run_root_that_does_not_exist(tmp_path):
     with pytest.raises((PackagingError, ValueError)) as e:
         _training_arms(str(tmp_path / "nope"), str(tmp_path))
     assert "not a directory" in str(e.value) or "cannot import" in str(e.value)
+
+
+def test_attribution_separates_the_product_from_the_reasoning():
+    """A permissive tier can credit a molecule the model named while reasoning.
+
+    tier3 refuses `ambiguous_multiple_candidates`, so it never CHOOSES between a product and an
+    incidental mention. The case that survives that guard is truncation: when a completion ends
+    before its product block, the only parseable molecule can be one named in the hypothesis
+    prose, and tier3 accepts it as the sole candidate with nothing wrong from its point of view.
+    Measured on M0-HSY, that is 1 of 11 reference hits.
+    """
+    from sarsmith_eval.scoring.attribution import locate, attribute, hits_by_attribution
+
+    prod = "<hypothesis>we considered CC(=O)O</hypothesis><product>CCO</product>"
+    assert locate(prod, "CCO") == "product"
+    assert locate(prod, "CC(=O)O") == "hypothesis"
+
+    # truncated before the product block: the only molecule is from the reasoning
+    trunc = "<hypothesis>a close analogue is CCO and it should"
+    assert locate(trunc, "CCO") == "hypothesis"
+
+    # a closing tag closes it: text between blocks belongs to neither
+    between = "<hypothesis>x</hypothesis> CCO <product>CC</product>"
+    assert locate(between, "CCO") == "before_any_tag"
+
+    # unlocatable is None, never defaulted to an answer or to reasoning
+    assert locate("no molecule here", "CCO") is None
+    assert attribute([("no molecule here", "CCO")])["unlocatable"] == 1
+
+    # the per-query split reports BOTH numbers so the correction's size stays visible
+    recs = [{"query_id": "q1", "raw_text": prod, "smiles_raw": "CCO"},
+            {"query_id": "q2", "raw_text": trunc, "smiles_raw": "CCO"}]
+    out = hits_by_attribution(recs, {"q1": {"CCO"}, "q2": {"CCO"}})
+    assert out["hit_queries_any_block"] == 2
+    assert out["hit_queries_product_block"] == 1
+    assert out["hit_queries_only_from_reasoning"] == ["q2"]
