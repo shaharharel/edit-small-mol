@@ -2937,3 +2937,52 @@ Caught by **running the bare invocation rather than asserting what it would prin
 instrument that has caught most of tonight's errors, and the only one that separates a claim about a
 command from the command. The README now ships a probe so a reader can determine which condition
 their own tree is in, rather than being told which condition to expect.
+
+### A verdict written before the output exists reads as checked (2026-12-26)
+
+Diagnosing which E1Dev query fails to carry into E2Dev, a script **PRINTED** "absent because its
+episode carries no strategy text" on the line directly below its own evidence that strategy was
+present **1 of 1**. The conclusion had been composed into the code before any output existed, so the
+run did not test it -- it displayed it.
+
+**That is a fourth way to produce a confident wrong negative that raises nothing:**
+
+    TRUNCATION       find | head -6        the match fell past the cut
+    SCOPE            grep of one tree      the conclusion covered the deployment
+    SEARCH TERM      grep claude2k         the cohort is CF-v93-Claude-2K
+    PRE-WRITTEN VERDICT                    the print statement predates the evidence
+
+The first three are instruments answering a narrower question than the one asked. The fourth is not
+an instrument failure at all -- **the code never consulted the data for that sentence** -- which is
+why only printing the evidence beside the conclusion catches it.
+
+The real cause: `e1_573ea9bf6ff32dfc` is excluded by `duplicate_status == "first"`, with hypothesis
+AND strategy both present. **Dropped for deduplication, not for reasoning and not for its result**,
+and the parent and publication remain in E2Dev through the `first` row of the same pair. **A
+45-of-46 continuity claim needs its one exception named**, or the omission invites the wrong
+suspicion.
+
+### A baseline runner that COMPLETES while refusing every attempt (2026-12-26)
+
+With `REINVENT4_ROOT` unset, the mol2mol adapter reports "not applicable" rather than failing, so the
+run **completes**: 2 queries x 4 attempts in **0 seconds**, every row `refused`, emitting a
+well-formed JSONL that a scorer reads as a legitimate 0.0. **A stream of refusals is not a
+baseline.** The runner now refuses up front, proven in both directions before launch -- **caught
+pre-emptively rather than forensically**, which is the first time tonight this trap was found before
+it produced a number.
+
+Related discipline from the same run: a partial read reports **`n=23`, not the 381 denominator it has
+not earned**, and three metrics report unavailable rather than zero -- series UNOBTAINABLE with its
+tables named, reasoning-design alignment structurally incapable for a goal-blind arm (the M1/M0-Y
+silence error, avoided in advance), and parent-relative similarity never printed without its null and
+never used to rank.
+
+**And the rules vocabulary is rebuilt from the frozen TRAIN partition only.** The existing one is
+development-built, and scoring a validation panel against it is **leakage through the baseline** --
+a "provisional" label in a header does not stop the number being quoted. The build partition is
+recorded beside the scores, the way the fingerprint and parse policies now travel with theirs.
+
+**Provenance upgrade worth noting: the mol2mol prior's own metadata carries
+`origina_data_source: "ChEMBL 28"`.** That is the checkpoint attesting its corpus rather than the
+paper attesting it -- one step better, and still a self-declared claim rather than a membership
+record.
