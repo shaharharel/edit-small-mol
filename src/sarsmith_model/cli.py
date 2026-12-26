@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import socket
 import sys
 import time
 from typing import Dict, List, Optional, Sequence
@@ -2272,6 +2273,7 @@ def op_train(a):
                       max_steps=steps, max_len=a.max_len, seed=a.seed,
                       sampler=a.sampler, save_every=a.save_every or 0,
                       structure_weight=getattr(a, 'structure_weight', 1.0),
+                      field_weight_overrides=_parse_field_weights(a),
                       data_seed=getattr(a, 'data_seed', None))
 
     start_step, consumed, extra = 0, [], {}
@@ -2987,6 +2989,96 @@ def _source_fingerprint(a) -> dict:
     return out
 
 
+def _reserve_run_dir(run_dir: str, *, op: str) -> str:
+    """ATOMICALLY reserve a run directory, before any log or artifact is opened.
+
+    The marker check below catches a SEQUENTIAL collision -- a second run launched into a
+    directory that already holds a completed run. It cannot catch a CONCURRENT one: two
+    processes starting within the same second both see an empty directory, both pass the
+    check, and both proceed. Check-then-act is not mutual exclusion.
+
+    `os.mkdir` is atomic on POSIX: exactly one caller creates the directory and every
+    other gets EEXIST, with no window between testing and taking. That is the whole
+    mechanism. An O_EXCL file would do equally well; a directory is used because the
+    holder's identity can then be written INSIDE it after the race is already won, so the
+    reservation never depends on the contents being readable.
+
+    A STALE LOCK IS NOT BROKEN AUTOMATICALLY. Auto-breaking on age or on a dead pid
+    reintroduces exactly the race this removes -- two processes can both judge a lock
+    stale and both break it. It refuses and names the holder instead, and a human removes
+    the directory. The remedy is one `rmdir` and it is auditable; a silent takeover is
+    neither.
+
+    The lock is released on normal interpreter exit, so a COMPLETED run leaves no lock
+    behind. That is deliberate: the two guards then compose rather than overlap -- this
+    one refuses a concurrent start, the marker check refuses a start into a finished run.
+    A run killed by SIGKILL leaves the lock, which is the safe direction.
+    """
+    os.makedirs(run_dir, exist_ok=True)
+    lock = os.path.join(run_dir, '.sarsmith_run.lock')
+    try:
+        os.mkdir(lock)                      # ATOMIC: the reservation itself
+    except FileExistsError:
+        holder = '(no holder.json; the holder had not written it yet, or was killed)'
+        try:
+            with open(os.path.join(lock, 'holder.json')) as fh:
+                h = json.load(fh)
+            holder = ('pid %s on %s, op %r, started %s'
+                      % (h.get('pid'), h.get('host'), h.get('op'), h.get('started')))
+        except Exception:
+            pass
+        raise ConfigError(
+            'run directory %r is already RESERVED by another process: %s. Refusing to '
+            'start a second concurrent run in it -- two writers append to the same '
+            'train_log.jsonl and overwrite the same checkpoints, and neither raises an '
+            'error. Use a different --run-dir. If you are certain no process is running, '
+            'remove %r by hand; it is not broken automatically, because two processes can '
+            'both decide a lock is stale and both take it.' % (run_dir, holder, lock))
+    try:
+        with open(os.path.join(lock, 'holder.json'), 'w') as fh:
+            json.dump({'pid': os.getpid(), 'host': socket.gethostname(), 'op': op,
+                       'started': time.strftime('%Y-%m-%dT%H:%M:%S'),
+                       'argv': sys.argv[:12]}, fh, indent=2)
+    except Exception:
+        pass                                # identity is diagnostic; the lock is the lock
+    import atexit as _atexit
+
+    def _release():
+        try:
+            os.remove(os.path.join(lock, 'holder.json'))
+        except Exception:
+            pass
+        try:
+            os.rmdir(lock)
+        except Exception:
+            pass
+    _atexit.register(_release)
+    return lock
+
+
+def _parse_field_weights(a) -> dict:
+    """FIELD=VALUE pairs from --field-weight, validated as a pair before the value.
+
+    A malformed pair is REFUSED rather than skipped: `--field-weight hypothesis:0.5`
+    would otherwise be dropped and the run would train at reference weights while its own
+    command line said it did not. Whether the FIELD exists is checked in
+    TrainConfig.field_weights, which is the thing that knows the task's fields.
+    """
+    out = {}
+    for item in (getattr(a, 'field_weight', None) or []):
+        if '=' not in item:
+            raise ConfigError('--field-weight expects FIELD=VALUE, got %r' % item)
+        k, _, v = item.partition('=')
+        k = k.strip()
+        if not k:
+            raise ConfigError('--field-weight has an empty field name: %r' % item)
+        try:
+            out[k] = float(v)
+        except ValueError:
+            raise ConfigError('--field-weight %r has a non-numeric value %r' % (k, v))
+    return out
+
+
 def _monitor_reference_weights(task: str) -> dict:
     """The monitor's field weights, PINNED at the reference configuration.
 
@@ -3032,6 +3124,28 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     # EFFECTIVE value is echoed here, defaulted explicitly rather than left to getattr.
     if out.get('structure_weight') is None:
         out['structure_weight'] = 1.0
+    # THE RESOLVED WEIGHTS, NOT JUST THE FLAG. `--field-weight hypothesis=0.5` records
+    # what was ASKED; what the run optimized is the dict after structure_weight and the
+    # overrides are composed. A reader reconstructing the ablation from the flag alone
+    # would have to re-derive that composition and could get it wrong, so both go in,
+    # alongside the monitor's weights -- which differ on purpose, and whose difference is
+    # the whole reason a reweighted run is still comparable to the reference.
+    out['field_weight_overrides'] = _parse_field_weights(a)
+    try:
+        _tasks = [t for t in (getattr(a, 'tasks', None) or []) if t in TASK_SPECS]
+        out['resolved_field_weights'] = {
+            t: TrainConfig(
+                task=t,
+                structure_weight=out['structure_weight'],
+                field_weight_overrides=out['field_weight_overrides']).field_weights()
+            for t in _tasks}
+        out['monitor_reference_weights'] = {t: _monitor_reference_weights(t)
+                                            for t in _tasks}
+        out['monitor_is_decoupled_from_training_weights'] = (
+            out['resolved_field_weights'] != out['monitor_reference_weights'])
+    except Exception as exc:
+        out['resolved_field_weights'] = None
+        out['resolved_field_weights_error'] = '%s: %s' % (type(exc).__name__, exc)
     out['source_fingerprint'] = _source_fingerprint(a)
     out['rendered_prompt_sample'] = _rendered_prompt_sample(a)
     out['config_path'] = getattr(a, 'config', None)
@@ -3147,6 +3261,13 @@ def main(argv=None):
     p.add_argument('--expect', nargs='+', default=[],
                    help='originally-recorded aggregate monitor value per checkpoint, in '
                         'the same order: the correctness control')
+    p.add_argument('--field-weight', action='append', default=None,
+                   metavar='FIELD=VALUE',
+                   help='per-field loss weight override, repeatable, e.g. '
+                        '--field-weight hypothesis=0.5 --field-weight strategy=0.5. '
+                        'An unknown field name is a hard error, never ignored. The '
+                        'MONITOR is unaffected: it is pinned at the reference weights, '
+                        'so a reweighted run is still measured on the same ruler.')
     p.add_argument('--structure-weight', type=float, default=1.0,
                    help='training loss weight for the _structure field (default 1.0, the '
                         'effective value of every v9.3 production run)')
@@ -3297,6 +3418,10 @@ def main(argv=None):
                 'a backwards jump in the step column. Use a new --run-dir, or '
                 '--resume-from to continue the existing run.'
                 % (a.run_dir, '; '.join(found)))
+    # ATOMIC RESERVATION, before resolved_config.json or command.txt is opened. The
+    # marker check above handles the sequential case; this handles the concurrent one.
+    if a.op in ('train',):
+        _reserve_run_dir(a.run_dir, op=a.op)
     os.makedirs(a.run_dir, exist_ok=True)
     dump(echo_config(a, resolved), os.path.join(a.run_dir, 'resolved_config.json'))
     with open(os.path.join(a.run_dir, 'command.txt'), 'a') as fh:

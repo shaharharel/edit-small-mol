@@ -31,6 +31,12 @@ FIT=${FIT:-$PANELS/fit_only_v3.jsonl}
 MONITOR=${MONITOR:-$PANELS/monitor_only_v3.jsonl}
 LR=${LR:-1e-4}
 SAMPLER=${SAMPLER:-grouped}
+# EXTRA passes run-specific flags through verbatim (the weighting ablations need
+# --structure-weight and repeated --field-weight). Word-split deliberately via an array
+# so each flag arrives as its own argv entry; an unquoted "$EXTRA" in the command would
+# work by accident and break on any value containing a space.
+EXTRA=${EXTRA:-}
+read -r -a EXTRA_ARR <<< "$EXTRA"
 STEPS=${STEPS:-0}            # 0 = derive from --epochs; required for row_uniform
 # THE RUN DIR CARRIES THE LR, so two diagnostics can never land in the same directory.
 # An immutable per-configuration dir is the cheap half of provenance; the fingerprint is
@@ -104,6 +110,7 @@ gpu_pids=$("$PY" -c "pass" 2>/dev/null; nvidia-smi --query-compute-apps=pid \
   nvidia-smi --query-compute-apps=pid,used_memory --format=csv >&2
   exit 74; }
 echo "[preflight] OK  arm=$ARM lr=$LR sampler=$SAMPLER steps=$STEPS eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
+[ -n "$EXTRA" ] && echo "[preflight] extra flags: ${EXTRA_ARR[*]}"
 echo "[preflight] run dir: $OUT"
 
 mkdir -p "$OUT"
@@ -123,7 +130,7 @@ for ds in $SEEDS; do
     --dtype bfloat16 --device-map cuda:0 \
     --seed 20261222 --data-seed "$ds" \
     --no-early-stop --eval-every "$EVAL_EVERY" \
-    --save-every 40 2>&1 | tee -a "$run.log"
+    --save-every 40 "${EXTRA_ARR[@]}" 2>&1 | tee -a "$run.log"
   rc=${PIPESTATUS[0]}
   [ "$rc" -eq 0 ] || { echo "ARM $ARM seed $ds FAILED rc=$rc" >&2; exit 78; }
 done

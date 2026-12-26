@@ -766,3 +766,65 @@ def test_resume_is_exempt_from_the_run_dir_guard(tmp_path, capsys):
         'the guard blocked a RESUME; preempted runs would be unrecoverable'
     assert '[train]' in err.out or '[episodes]' in err.out, \
         'the resume never reached real work, so this proves nothing about the exemption'
+
+
+# ---------------------------------------------------------------------------
+# ATOMIC run-directory reservation.
+#
+# The marker guard above catches a SEQUENTIAL collision. It cannot catch a
+# concurrent one: two processes starting in the same second both see an empty
+# directory, both pass the check and both proceed. Check-then-act is not mutual
+# exclusion, and A SEQUENTIAL TEST CANNOT TELL THE TWO APART -- it passes
+# identically against either implementation. So this test actually races.
+# ---------------------------------------------------------------------------
+
+def _reserve_worker(run_dir, barrier, results, idx):
+    import sys as _sys
+    _sys.path.insert(0, 'src')
+    from sarsmith_model import cli as _cli
+    barrier.wait()                       # every process attempts at the same instant
+    try:
+        _cli._reserve_run_dir(run_dir, op='train')
+        results[idx] = 1                 # won the reservation
+    except Exception:
+        results[idx] = 0                 # refused, which is the correct outcome for all
+    finally:                             # hold the lock until everyone has ATTEMPTED,
+        try:                             # or an early winner's atexit release would let
+            barrier.wait()               # a late starter win too and fake a second grant
+        except Exception:
+            pass
+
+
+def test_the_run_dir_reservation_is_atomic_under_a_real_race(tmp_path):
+    """N processes, one fresh directory, EXACTLY ONE may proceed."""
+    import multiprocessing as mp
+    n = 12
+    rd = str(tmp_path / 'raced')
+    ctx = mp.get_context('spawn')        # spawn: no inherited lock state
+    barrier = ctx.Barrier(n)
+    results = ctx.Array('i', [-1] * n)
+    procs = [ctx.Process(target=_reserve_worker, args=(rd, barrier, results, i))
+             for i in range(n)]
+    for p_ in procs:
+        p_.start()
+    for p_ in procs:
+        p_.join(timeout=60)
+    got = list(results)
+    assert -1 not in got, 'a worker never recorded a result: %r' % got
+    assert sum(got) == 1, (
+        'expected exactly ONE process to reserve %r, got %d of %d. A count above 1 means '
+        'the reservation is check-then-act rather than atomic.' % (rd, sum(got), n))
+
+
+def test_the_reservation_refuses_a_second_holder_and_names_it(tmp_path):
+    from sarsmith_model import cli
+    rd = str(tmp_path / 'held')
+    cli._reserve_run_dir(rd, op='train')
+    with pytest.raises(Exception) as ei:
+        cli._reserve_run_dir(rd, op='train')
+    msg = str(ei.value)
+    assert 'RESERVED' in msg and str(os.getpid()) in msg, \
+        'the refusal must name the holder so a human can judge it: %s' % msg
+    # NON-VACUITY: a DIFFERENT directory must still be reservable, or this guard would
+    # be refusing everything and the test above would pass for the wrong reason.
+    cli._reserve_run_dir(str(tmp_path / 'other'), op='train')

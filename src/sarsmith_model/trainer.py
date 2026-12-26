@@ -57,6 +57,9 @@ class TrainConfig:
     # DATA ORDER IS A SEPARATE SEED FROM WEIGHT INIT. None means "use seed", so every
     # existing run reproduces byte-identically; set, it re-orders the data only.
     data_seed: Optional[int] = None
+    # PER-FIELD WEIGHT OVERRIDES for the weighting ablations. Empty means "reference".
+    # Applied AFTER structure_weight, so an explicit _structure override wins over it.
+    field_weight_overrides: Dict[str, float] = _field(default_factory=dict)
     sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
     log_every: int = 1
     save_every: int = 0               # 0 = only at the end
@@ -66,6 +69,15 @@ class TrainConfig:
         _, outs = TASK_SPECS[self.task]
         w = {k: 1.0 for k in outs}
         w[STRUCTURE_FIELD] = float(self.structure_weight)
+        for k, v in (self.field_weight_overrides or {}).items():
+            if k not in w:
+                # AN OVERRIDE FOR A FIELD THIS TASK DOES NOT HAVE IS A TYPO, AND SILENTLY
+                # IGNORING IT WOULD SHIP A RUN THAT LOOKS REWEIGHTED AND IS NOT -- a clean
+                # number answering nothing, which is this project's signature failure.
+                raise ValueError(
+                    'field weight override %r is not a field of task %s; this task has %s'
+                    % (k, self.task, sorted(w)))
+            w[k] = float(v)
         return w
 
 
