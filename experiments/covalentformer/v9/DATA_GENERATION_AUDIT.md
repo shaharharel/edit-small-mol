@@ -9631,3 +9631,71 @@ membership is blocked.**
 comparison models.** The same question must be asked of our own backbone — asking it only of the
 baseline that beat us would be partisan. This needs a documentation review, not database access,
 and is outstanding.
+
+### Finding 34 — Membership is 100%, and 100% was guaranteed by construction
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/membership_audit.py`,
+`data/baselines/E1_MEMBERSHIP_AUDIT.json`. **Supersedes Finding 33's "membership blocked".**
+
+**The block was my own network, not the service.** `10.75.225.7` is RFC1918 — VPC-internal — so my
+port probe reported on the laptop's routing and said nothing about whether ChEMBL was up. **A
+reachability verdict must state the host it ran from**, the way a comparison carries its scope and
+a grep carries its files.
+
+**And the VPC turned out not to be needed: there is a local ChEMBL 36 SQLite**,
+`~/.data/chembl/36/chembl_36.db`, 28 GB, **2,854,815 `compound_structures` rows** with
+`standard_inchi_key`, already used by six scripts in this repo. I had reported membership as
+unmeasurable while the database sat on the same disk.
+
+#### The result
+
+```
+distinct InChIKeys queried (46 parents + 295 references, deduped)      341
+found in ChEMBL 36                                             341  100.0%
+parents  present 46 / absent 0
+products present 295 / absent 0
+recovered products present 26 of 26, ABSENT 0
+both hotspots: parent present, every recovered product present
+```
+
+Matching is by full **standard InChIKey**, not SMILES text, so a toolkit canonicalisation
+difference cannot silently undercount.
+
+#### Why this does not answer the question
+
+**ChEMBL 36 ⊋ ChEMBL 28, so absence exonerates and presence confirms nothing. There are ZERO
+absences — the one direction this instrument could bound yielded nothing.**
+
+Worse, **the 100% was fixed before any model ran.** E1Dev's references are published compounds
+extracted from the literature and keyed to ChEMBL documents (`paper_id = doc_*`). **Being in
+ChEMBL is a precondition of entering the panel.** So:
+
+```
+observed                                        295 present, 0 absent
+expected if mol2mol trained on these pairs      295 present, 0 absent
+expected if mol2mol never saw them              295 present, 0 absent
+```
+
+**A test whose result is fixed by construction cannot separate the hypotheses.** This is the
+reachability error in a second costume: an instrument reporting a property guaranteed by the setup
+rather than a fact about the subject. The useful cell — `recovered products ABSENT from ChEMBL`,
+which would have been positive evidence of genuine generation — is **structurally empty for this
+panel**, not empty as a finding.
+
+#### What would discriminate, and why none of it is available here
+
+- **The actual mmpdb training pair set from ChEMBL 28** under REINVENT4's exact generation
+  criteria. The prior ships no pair list, no corpus and no manifest, so this must be
+  reconstructed, and a reconstruction is *eligibility*, never *inclusion*.
+- **A differential rate: does mol2mol recover MMP-eligible pairs more than ineligible ones?**
+  This has no discriminating power either — **mol2mol is an MMP model by design**, so it favours
+  single-point transformations whether or not it was trained on these particular ones.
+
+**So the state is unchanged from Finding 33 and the reason is now sharper: membership is measured,
+it is 100%, and it was never capable of answering the question.** Contamination remains neither
+established nor excluded, the three benign structural explanations remain refuted
+(congeneric, r=0.051 reference count, r=0.076 tightness), and **the `dHeavy_3-5` sweep — mol2mol
+4/10 against 0/10 for every trained arm — remains the sharpest unexplained signal.**
+
+**Presence counts in this table are an upper bound on exposure and must never be quoted as
+evidence of training inclusion.** 295 of 295 is what the panel's own construction requires.
