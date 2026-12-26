@@ -3496,3 +3496,55 @@ CPU-only; the brief asked for two GPU runs. It raised the conflict instead of in
 from the brief's urgency, noting that **"both hosts idle waiting on you" is exactly the pressure under
 which people skip the step that asks whether they should.** The hosts being idle is a cost; it is not
 a permission.
+
+### Scaffold Hit@K as a single number converts a 4x gap into apparent parity (2026-12-27)
+
+E2Dev, n=381, K=50. Strata: trivial-pass 185 | changing 196 | novel 256 | ring-free parents 4 |
+unparseable 0.
+
+    arm              ALL        trivial-pass   changing    NOVEL (cannot be earned by conservatism)
+    mol2mol         184/381      158/185        26/196      45/256
+    rules_frequent  170/381      160/185        10/196      11/256
+    rules_random    171/381      160/185        11/196      12/256
+
+**The ALL column reads as near-parity -- 184 against 170 and 171 -- and hides a 4x difference.** On
+NOVEL, mol2mol scores 45/256 against 11 and 12; on trivial-pass the rule controls are slightly AHEAD,
+160 against 158.
+
+**85% of trivial-pass queries are hit by every arm.** That stratum is the scaffold analogue of the
+parent null at 0.717 -- a hit there can be earned by returning the input -- and aggregated into ALL it
+dominates the column and flattens the only comparison that separates the arms.
+
+E1Dev, n=46, same shape, and the trained arms make it starker:
+
+    arm        ALL      trivial-pass   changing   NOVEL
+    mol2mol   24/46        20/23         4/23      6/35
+    rules     19/46        18/23         1/23      1/35
+    M1        25/46        23/23         2/23      5/35
+    M3        27/46        23/23         4/23      8/35
+    M2        26/46        23/23         3/23      5/35
+
+**All three trained arms SATURATE trivial-pass at 23/23**, so their ALL column is largely that
+saturation. They separate only on NOVEL -- M3 8, mol2mol 6, M1/M2 5, rules 1 of 35 -- and **those
+counts are too small for a ranking, so none is claimed.**
+
+**So: Scaffold Hit@K must never be reported as a single number.** Without the split it rewards
+conservatism, and on E2Dev it turns a 4x gap into apparent parity. This is the MaxTan parent-null rule
+arriving in a second metric, and the stratum that exposes it was specified before the numbers existed
+rather than found afterwards.
+
+The policy, which is part of the result:
+
+    scaffold(x) = MolToSmiles(GetScaffoldForMol(MolFromSmiles(x)))
+                  Bemis-Murcko, STEREO PRESERVED; unparseable -> None and COUNTED;
+                  ring-free -> EMPTY STRING, kept distinct from None
+    fingerprint = Morgan r=2, 2048, chirality ON -- similarity ONLY, never scaffolds
+
+**Ring-free parents (4 on E2Dev) yield an empty Murcko string, which is a real answer, and are
+deliberately not collapsed into `None`** -- that conflation is how an unparseable molecule and a
+ring-free one become the same cell, the absent-versus-zero distinction inside a single column.
+
+**The parent source is now REQUIRED and the script refuses without it** (E1Dev keeps parents in
+inputs, E2Dev in scoring). Every stratum is defined relative to the parent, so a guessed parent
+silently yields a different stratum under the same name. The guard fired on its author first, raising
+`KeyError: parent_smiles` rather than scoring something wrong.
