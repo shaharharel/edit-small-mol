@@ -89,6 +89,10 @@ def main():
                          "cheapest independent tripwire and is checked when given")
     ap.add_argument("--expect-step", type=int, default=None,
                     help="require this exact training step (e.g. 27 for M1's best snapshot)")
+    ap.add_argument("--require-adapters", default=None,
+                    help="comma-separated adapter names that must EACH carry the expected "
+                         "step, e.g. M3-R,M3-M. A single-key check passes a run where only "
+                         "one adapter path was supplied and the other attached fresh.")
     ap.add_argument("--quarantine", action="store_true",
                     help="rename a failing artifact to .QUARANTINED so nothing scores it")
     a = ap.parse_args()
@@ -194,6 +198,43 @@ def main():
             os.rename(a.artifact, dst)
             print(f"renamed -> {dst}")
         return 3
+
+    # A one-adapter M3 run is the silent-frozen case that survives every check above.
+    # --tasks M3 attaches M3-R and M3-M together; supply only one --adapter-path and the
+    # other attaches FRESH -- B=0, mathematically the identity -- and checkpoint_for returns
+    # a stamp for the one that loaded rather than raising. `good` is then non-empty, the
+    # expected step IS present, and the artifact is complete and plausible with half the
+    # pipeline running as the frozen backbone. Presence of a step stamp is therefore not
+    # enough: each named adapter must carry it in its OWN key.
+    if a.require_adapters:
+        want = [x.strip() for x in a.require_adapters.split(",") if x.strip()]
+        by_name = {}
+        for pth, v in good:
+            leaf = pth.rsplit(".", 1)[-1]
+            mm = STEP_RE.search(v)
+            if mm:
+                by_name[leaf] = int(mm.group(1))
+        missing = [w for w in want if w not in by_name]
+        wrong = [(w, by_name[w]) for w in want
+                 if w in by_name and a.expect_step is not None
+                 and by_name[w] != a.expect_step]
+        print(f"required adapters: {want}")
+        for w in want:
+            print(f"  {w}: {by_name.get(w, 'ABSENT -- attached FRESH, i.e. frozen')}")
+        if missing or wrong:
+            print("")
+            if missing:
+                print(f"QUARANTINE: {len(missing)} required adapter(s) carry no step of their")
+                print(f"own: {missing}. Half of this pipeline is the frozen backbone, and the")
+                print("artifact looks complete anyway. This is NOT a weak result.")
+            if wrong:
+                print(f"QUARANTINE: adapter(s) at the wrong step: {wrong}, expected "
+                      f"{a.expect_step}.")
+            if a.quarantine:
+                dst = a.artifact + ".QUARANTINED"
+                os.rename(a.artifact, dst)
+                print(f"renamed -> {dst}")
+            return 3
 
     if a.log:
         if not os.path.exists(a.log):
