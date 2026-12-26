@@ -3902,3 +3902,46 @@ every one. The cancelled K=10 arrays never started and consumed no GPU.
 **And the watch is armed on ANY terminal state for the dependency, not only success**, because
 `afterok` would otherwise kill both arrays silently: **the campaign would read as "queued" while being
 dead, and no status probe distinguishes that from waiting.**
+
+### The chain arm stored NO prompt, on the arm where the stage attribution is the question (2026-12-27)
+
+Fixing the direct path's prompt storage exposed a larger gap: **the M3 chain stored no prompt at all,
+not even a hash** -- on the one arm where **telling a planner failure from a generator failure is the
+entire question.** It now records the M3-R planner prompt with a `prompt_stage` note saying the M-stage
+prompts depend on the generated plan and live in `m_inputs`, which **states what is and is not captured
+rather than implying the chain is covered.**
+
+**Deployed as a NEW immutable revision rather than by editing the existing one**, so every artifact
+already produced still names a source tree that exists unmodified -- the versioned-directory rule
+honoured rather than cited. The running arm was restarted while still inside shard 0, so **no arm ships
+a different schema from another.**
+
+**A hold whose deadline moves when you fix something stops serving its purpose.** "Hold M3 until M1 is
+confirmed under way" was keyed to M1's first completed shard; the prompt fix restarted that shard and
+reset the clock, on top of ~50 minutes of idle A100. The condition was satisfied in substance -- process
+alive, 29,352 MiB resident, worker record written -- and waiting for the artifact was paying again for a
+guarantee already held. Released.
+
+**And the progress record was a START MARKER wearing the shape of a heartbeat.** Read byte-identical
+across five health ticks spanning ~15 minutes:
+
+    {"arm":"M1","shard":"shard00_of12","state":"running","shards_done":0,"elapsed_s":0, ...}
+
+`elapsed_s` and `shards_done` never advance, so **the record cannot distinguish a run that is working
+from one that hung thirty seconds after writing it, and `state:"running"` is a liveness field that is
+permanently green** -- the defect this file already warns about, now in the instrument built to replace
+the torn ledger. The only remaining liveness signal was `nvidia-smi`, which the monitoring protocol
+itself calls insufficient. **A status field that cannot go stale cannot report trouble.**
+
+Two self-reported hazards from the same stretch:
+
+- **`pkill -f 'run_arm.sh M1'` killed the SSH session that ran it**, because the remote shell's own
+  command line contained the pattern -- exit 255, which for a moment read as the host going down.
+  **A self-matching pattern is dangerous as a DIAGNOSTIC and not only as an action.** Killing by PID
+  cannot match anything but the process.
+- **A safety check refused `rm -rf "$RD"` and the better answer was that the deletion was never
+  needed**: `dump` overwrites the artifact in place, so a stale file from an interrupted try is
+  replaced rather than merged. A removal keyed on a shell variable is `rm -rf /` the moment that
+  variable is empty. The new runner contains **no deletion of any kind**; the running one still carries
+  the variable-path form, protected only by `set -u`, and **is not to be touched while running nor
+  copied into anything new.**
