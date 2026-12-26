@@ -8989,3 +8989,58 @@ It remains significant on the 35 queries where both produced molecules, and it r
 
 **Both permissive rows are unchanged**, because no attempt fails under sole-candidate recovery —
 which is the same parser-invariance that makes the trained arms' rows identical across policies.
+
+### Finding 24 — M2's rationale usually matches its molecule; the examples needed a median, not a tail
+
+**Date**: 2026-12-26 · Corrects the impression Finding 18's 29.5% leaves on its own.
+
+**Read the other way round, the rate is reassuring:**
+
+```
+M2 attempts whose reasoning describes an edit        661
+  ... and the product DIFFERS from the parent        617   93.3%
+  ... and the product IS the parent                   44    6.7%
+```
+
+So **93.3% of edit-describing attempts actually changed the molecule.** Finding 18's "29.5% of
+parent copies carry an edit-describing rationale" is true and is a different denominator: parent
+copies are the rare event, and most of them are not accompanied by a described edit. **Quoting
+only the 29.5% implies the model never coheres, which these data do not support.**
+
+**Tanimoto(product, parent) over the 617:** min 0.110 / p25 0.604 / **median 0.771** / p75 0.898 /
+max 1.000.
+
+**Both tails are degenerate, in opposite ways, and neither is a usable example:**
+
+- **High tail:** 4 of 617 sit at Tanimoto 1.000 — different canonical SMILES that the RDKit
+  fingerprint cannot distinguish. **My first attempt at "the stated edit was made" sorted
+  DESCENDING and therefore selected exactly those 4 of 617**, presenting fingerprint-identical
+  pairs as the coherent case. Second sort-order error of the session, same shape as the
+  quoted-candidate sample earlier.
+- **Low tail:** at 0.110 the model emitted a *fragment*, not an edit — "explore substitutions at
+  the 3- and 4-positions" returning `Cc1ccc(C2CC2)cc1` from
+  `Cc1ccc(SCC(=O)N2CCOCC2)cc1`. Coherent as text, degenerate as chemistry.
+
+**The representative case is the median**, and it is genuinely coherent:
+
+```
+query e1_0dff5138a39ad4fe   Tanimoto 0.771
+  hypothesis: a bidentate interaction of a ligand with the hydroxyl of Ser212 could raise
+              affinity for the allosteric site
+  strategy  : Add a group through the free amide nitrogen
+  parent    : O=C(NOC[C@H](O)CO)c1oc2ccncc2c1Nc1ccc(I)cc1F
+  product   : O=C(CO[C@H](CO)CNC(=O)c1oc2ccncc2c1Nc1ccc(I)cc1F)Nc1ccc(I)cc1F
+```
+
+**And the incoherent case, for contrast:**
+
+```
+query e1_573ea9bf6ff32dfc
+  hypothesis: reduce the potential for oxidative metabolism at the aniline ring by bioisosterism
+  strategy  : Replace the aniline ring with a bioisosteric ring nitrogen
+  product   : Cn1ccc2cc3c(cc21)CCN3C(=O)Nc1cccnc1    -- identical to the parent
+```
+
+**Lesson for the packet:** an example chosen from a sorted tail is an example chosen for being
+extreme. **Quote the median case and state the distribution beside it**, or the reader calibrates
+on the rarest 0.6% of the data.
