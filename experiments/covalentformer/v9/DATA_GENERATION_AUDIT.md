@@ -8882,3 +8882,55 @@ marginal medians ranked M1 above M0-HSY while the paired difference was exactly 
 **Reporting rule adopted:** M1-vs-M0-Y is the **matched** result and leads; M1-vs-M0-HSY is a
 **cross-task** comparison with both confounds named (task and token budget), and must not lead
 merely because it is more striking.
+
+### Finding 21 — The paired MaxTan test under the contract policy, with the policy in the cell
+
+**Date**: 2026-12-26 · Closes the question Finding 18's permissive-only test left open.
+
+**Paired Wilcoxon vs the do-nothing null, K=50, same 46 queries:**
+
+| arm | policy | n | median arm | median null | W/L/T | p |
+|---|---|---|---|---|---|---|
+| M1 step27 trained | **contract** | 46 | 0.7595 | 0.7169 | 24/18/4 | 0.0833 |
+| M1 step27 trained | **permissive** | 46 | 0.7595 | 0.7169 | 24/18/4 | 0.0833 |
+| M0-Y frozen (matched) | **contract** | 46 | 0.0000 | 0.7169 | 0/46/0 | <0.0001 |
+| M0-Y frozen (matched) | **permissive** | 46 | 0.7025 | 0.7169 | 20/23/3 | 0.7627 |
+| M0-HSY frozen | **contract** | 46 | 0.5193 | 0.7169 | 8/37/1 | <0.0001 |
+| M0-HSY frozen | **permissive** | 46 | 0.7501 | 0.7169 | 27/17/2 | 0.0266 |
+
+**Arm vs arm, queries where both are scored:**
+
+| policy | contrast | n | median diff | W/L/T | p |
+|---|---|---|---|---|---|
+| contract | M1 vs M0-Y | 46 | +0.7595 | **46/0/0** | <0.0001 |
+| contract | M1 vs M0-HSY | 46 | +0.1462 | 38/6/2 | <0.0001 |
+| permissive | M1 vs M0-Y | 46 | +0.0061 | 24/12/10 | 0.0928 |
+| permissive | M1 vs M0-HSY | 46 | +0.0000 | 16/19/11 | 0.2870 |
+
+**M1's comparison against the null is IDENTICAL under both policies** — 0.7595, 24/18/4, p=0.0833,
+to four decimals. **An arm whose statistic does not move when the parser changes is reporting a
+property of the model; an arm whose statistic moves from p=0.76 to p<0.0001 is reporting a
+property of the parser.** The identity is the control, not a redundancy.
+
+**AND THE NUMBER THAT STOPS THIS BEING A CHEMISTRY RESULT.** Under the contract policy:
+
+```
+                       queries with >=1 molecule   queries with NONE   molecules total
+M1 step27 trained               46/46                    0/46               2132
+M0-Y frozen (matched)            0/46                   46/46                  0
+M0-HSY frozen                   35/46                   11/46                145
+```
+
+**M0-Y produced ZERO molecules on all 46 queries.** So its median of 0.0000 and its 0/46 loss
+record against the null are **not poor chemistry — they are 46 queries of silence**, and
+`max_tan_at_k` returning 0.0 rather than None for an empty stream is the same
+`contract_strict 0.000` object this project has now hit three times: **a number that cannot
+separate "the molecules were poor" from "nothing was scored."**
+
+**So "M1 beats M0-Y 46/0 under the contract" must be read as "M1 produces a scorable output and
+M0-Y does not."** It is an OUTPUT-FORMAT result, which is weaker than and different from a
+chemistry result. The earlier error in this project was reading a contract metric as a chemistry
+metric; this is the same error available in the opposite direction, and it must not be taken.
+
+The only contrast here resting on real molecules on both sides is **M1 vs M0-HSY under contract**
+(38/6/2, p<0.0001) — and even there M0-HSY contributes **145 molecules against M1's 2,132**.
