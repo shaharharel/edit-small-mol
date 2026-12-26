@@ -1539,3 +1539,30 @@ moved its own ruler.
 **M1 does not merely stall on product, it REGRESSES**: 0.5631 frozen -> 0.4569 at step 27 ->
 0.4623 at 40 -> 0.4743 at 81. The 18.9% gain to step 27 is real and small, and is then given back.
 The step-81 dip appears in BOTH fields for M1 and M2, so it is not a formatting artifact either.
+
+### A self-matching pgrep guard is NONDETERMINISTIC, not merely wrong (2026-12-26)
+
+`pgrep -fc "sarsmith_model.cli (train|infer)"` as a busy-check self-matches, because `pgrep -f`
+reads command lines and the shell running the check carries the pattern in its own. Already
+recorded. **What is new, and sharper: on an idle host it returned 1 on one invocation and 0 on the
+next.** So the first conclusion -- "it can only ever refuse" -- was also wrong, and measuring twice
+is what caught it.
+
+**A guard that is merely wrong can be reasoned about; one whose answer depends on how the remote
+shell was spawned cannot.** A false 1 refuses a free host and is byte-identical to a correct refusal
+on a genuinely busy one. The fix is to read the thing the guard is actually for --
+`nvidia-smi --query-compute-apps` -- which additionally cannot match the script asking.
+
+Two further traps from the same stretch, both self-reported by their author:
+
+- **`tail`'s exit status is not the script's.** Reading `$?` after a pipe gives the last command's
+  status; this is the `PIPESTATUS` trap already documented in `run_one_arm.sh`, found again.
+- **A launcher test was NARROWED rather than relaxed.** `cli train --help` is a capability probe
+  that trains nothing, so the monitor-panel scan now skips `--help` invocations while what is
+  required of real training calls is unchanged. Narrowing a test's scope and weakening its
+  assertion look identical in a diff and are opposites; state which one it is.
+
+**And the design decision worth copying: `--eval-every` is REFUSED without `--no-early-stop`.**
+Patience is counted in evaluations, so a denser evaluation cadence would silently shorten training
+-- the knob would appear to improve the curve while cutting the run. Making it a parse error puts
+the interaction where it cannot be missed, rather than in a comment.
