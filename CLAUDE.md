@@ -1876,3 +1876,39 @@ both 1e-4 seeds rise monotonically after their minimum (0.2375 -> 0.2538 and 0.2
 3e-5 stays flat from step 65 to 162 in a band of 0.2344-0.2374 and does not degrade. **Lower LR buys
 stability, not depth.** Reporting it as depth would be the error the pre-registration existed to
 prevent.
+
+### The same `--epochs 3` buys a 4.2x larger budget under row-uniform (2026-12-26)
+
+The sampler ablation's central trap, caught before launch and made a guard rather than a note:
+
+    grouped      849 PROMPT GROUPS  ->  --epochs 3 = 162 steps
+    row_uniform  3,647 ROWS         ->  --epochs 3 = 684 steps
+
+**An epoch is a different quantity under each sampler**, so the obvious matched flag silently
+confounds the sampler contrast with a 4.2x budget difference. row_uniform now REFUSES to derive its
+length from `--epochs` and demands an explicit step count (exit 79), proven to discriminate across
+all three cases rather than merely present: `row_uniform+STEPS=0` -> 79,
+`row_uniform+STEPS=162` -> passes, `grouped+STEPS=0` -> passes.
+
+At 162 steps row-uniform consumes 2,592 examples = **71.1% of one epoch, so it never wraps** --
+which also sidesteps `row_uniform_order` shuffling once rather than per epoch. **That stops being
+true at a larger budget**, so it is recorded with the config instead of being left as a property
+someone later assumes holds.
+
+**The comparator had to be built, not reused.** Production M2 stopped at step 108 with half-epoch
+evals, so comparing row-uniform against it would confound the sampler with BOTH budget and
+evaluation density. B therefore runs grouped at the same 162 steps and the same every-13 cadence.
+
+**A control that came free: both arms report step 0 monitor 1.7712 identically** -- same frozen
+backbone, same monitor panel -- so the pair is comparable by construction rather than by assertion.
+
+Two defects found while building it:
+
+- **`--data-seed` never reached row-uniform.** `epoch_stream` passed `cfg.seed` to
+  `row_uniform_order`, so a second seed would have re-ordered the grouped arm and done NOTHING for
+  row-uniform. **Two arms differing in sampler would also have differed in whether their second seed
+  had any effect** -- a confound in the replication, not in the run.
+- **An argument guard sat behind the disk check.** `df -BG` is GNU-only and fails under `pipefail`
+  on BSD with exit 64, taking every later guard down with it -- which is why its author's own first
+  test of the budget guard reported 64 where 79 was expected. **A host-independent argument error
+  must not sit behind a platform-specific check**, and validation now runs first.
