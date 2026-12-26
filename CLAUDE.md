@@ -1783,3 +1783,47 @@ has `/mnt/covfout`). A check whose subject is not the filesystem the run will us
 as a preflight in the wrong environment, found twice in one day. `SCRATCH` now derives from the run
 directory and refuses if absent, and the run directory carries the LR so two diagnostics cannot
 collide.
+
+### The stop rule logged NEW MIN and STOP on the same line (2026-12-26)
+
+From the lr 3e-5 diagnostic, which records the early-stopping verdict without acting on it:
+
+    [earlystop] step 91 epoch 1.69 monitor 0.2348 NEW MIN STOP
+
+**A new global minimum and a stop verdict, simultaneously**, because 0.2358 -> 0.2348 is a 0.4%
+relative improvement against a 0.5% threshold. **The production stop rule would have terminated a run
+at the moment it set its best value.**
+
+This is the threshold-calibration problem demonstrated rather than argued, and it is visible ONLY
+because `--no-early-stop` records the verdict instead of acting on it. Had the flag suppressed the
+verdict as well as the action, the line would read `NEW MIN` and the defect would be invisible in
+exactly the run built to find it. **Recording a disabled rule's output is what made the rule
+auditable.**
+
+### PRE-REGISTERED, before the lr 3e-5 arm finishes (2026-12-26)
+
+Written down now because every error today pointed toward a bigger result, and because the arm is
+mid-flight at a value that is tempting to read as a win.
+
+    step:        13      26      39      52      65      78      91
+    lr 1e-4   0.2519  0.2375  0.2408  0.2437  0.2383  0.2511  0.2450
+    lr 3e-5   0.2753  0.2478  0.2480  0.2395  0.2358  0.2374  0.2348   (71 steps remain)
+
+**What is NOT a result: the value.** 0.2348 against the 1e-4 best of 0.2375 is 1.1% better and sits
+inside the measured 1.7-9.7% checkpoint-to-checkpoint noise. A single-point comparison at that
+margin is not evidence and must not be quoted as one.
+
+**What would be a result:** the SHAPE. The 1e-4 arm set four minima ending at step 26 and rose
+monotonically afterwards, across two independent data orders. The 3e-5 arm has set five, the latest
+at step 91, and is still falling.
+
+**The criterion, fixed now:** the 3e-5 arm counts as separating "this data holds no more signal" from
+"this step size is wrong" only if it (a) sets a minimum after step 91, (b) ends below the 1e-4 best
+by more than the within-arm wobble measured on its OWN curve, and (c) reproduces on the second seed.
+Any two of three is suggestive and gets reported as suggestive. **Meeting (a) alone, which is the
+easiest and the one the current trajectory makes likely, is not sufficient.**
+
+**And a consequence already owed:** `FINDINGS.md` in the training-dynamics archive concludes the
+plateau is genuine. If this arm holds, that conclusion becomes LR-SPECIFIC rather than
+data-specific, and the archive gets reissued with the correction rather than being left to stand on
+a result it predates.
