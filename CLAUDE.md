@@ -1987,3 +1987,50 @@ invocation erases the first's console record; here the result survived only beca
 **The guard's own non-vacuity test asserted the wrong thing.** It expected `SystemExit`, but a fresh
 run gets past the guard and dies later in the model loader with `HFValidationError`. The exception
 TYPE was the wrong instrument; the test now judges by WHERE the run died.
+
+### The sampler moves WHERE the minimum falls, not how low: 11/13 became 7/13 (2026-12-26)
+
+Both P4 arms, both seeds, 162 steps, judged against a criterion fixed before the second seed landed.
+
+    step |  rowuni s1  rowuni s777 |  grouped s1  grouped s777 | d(s1)    d(s777)
+      26 |   1.3553    1.3624      |   1.3374     1.3349       | +0.0179  +0.0275
+      52 |   1.3822    1.3749      |   1.3086     1.3198       | +0.0736  +0.0551
+     104 |   1.4762    1.4709      |   1.3760     1.3814       | +0.1002  +0.0895
+     117 |   1.4624    1.4323      |   1.5009     1.4930       | -0.0385  -0.0607
+     162 |   1.4975    1.4805      |   1.4825     1.4815       | +0.0150  -0.0010
+
+    rowuni  s1   min 1.3553 @ 26 | wobble 10.6% | final 1.4975
+    rowuni  s777 min 1.3624 @ 26 | wobble  8.7% | final 1.4805
+    grouped s1   min 1.3086 @ 52 | wobble 14.7% | final 1.4825
+    grouped s777 min 1.3198 @ 52 | wobble 13.1% | final 1.4815
+
+    CRITERION: grouped's min below rowuni's by more than the larger wobble
+      seed 1    3.4% against 14.7%   FAIL
+      seed 777  3.1% against 13.1%   FAIL
+
+**FAIL in both seeds, and the direction claim did NOT replicate: grouped is lower at 11 of 13
+matched steps in seed 1 and only 7 of 13 in seed 777** -- a coin flip.
+
+**How I got the direction wrong, and it is a sort-order error in time rather than in rank.** At the
+previous tick only steps 26/39/52 existed, grouped led all three, and I reported "grouped is below
+row-uniform at all three matched steps in BOTH seeds" as replication. The early portion of a curve
+is not a sample of the curve: grouped's advantage lives in steps 26-104 and reverses from 117. **An
+in-flight trajectory is selected on its early steps by construction**, which is the same defect as
+choosing an example from a sorted tail, with elapsed time doing the sorting.
+
+**What DOES reproduce, and it is the result:**
+
+    minimum LOCATION   rowuni step 26 in BOTH seeds | grouped step 52 in BOTH seeds
+    minimum VALUE      grouped ~3% lower in both, inside both wobbles
+    final value        1.4975/1.4805 vs 1.4825/1.4815 -- indistinguishable by step 162
+
+**The sampler reproducibly changes WHERE the minimum falls and buys ~3% in HOW LOW it goes, inside
+noise, and nothing at all by step 162.** Not established, and the corrected framing from the
+distinct-row count -- grouped scoring lower on 40% fewer distinct rows -- applies only to the
+steps where it actually led.
+
+**The minimum's location is reproducible PER SAMPLER here (26 and 52 across seeds) where M1's moved
+26 -> 52 across seeds.** So location reproducibility is arm- and sampler-specific, not a general
+property, which sharpens rather than contradicts the earlier finding. Both arms degrade after their
+minimum in both seeds: the fifth and sixth replication of that shape, and row-uniform's turn at step
+26 comes after 0.11 epochs, where undertraining cannot explain it.
