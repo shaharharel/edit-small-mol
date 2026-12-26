@@ -2359,6 +2359,12 @@ def test_no_launcher_trains_without_a_monitor_panel():
         # each `cli train` invocation, through its line continuations
         for m in re.finditer(r'cli train\b((?:[^\n]*\\\n)*[^\n]*)', src):
             call = m.group(1)
+            # A `--help` invocation is a CAPABILITY PROBE, not a training call: the
+            # carry-to-162 launcher uses one to verify the deployed cli has the flags it
+            # is about to pass. Exempting it narrows the scan to calls that actually
+            # train; it does not relax what is required of those.
+            if '--help' in call:
+                continue
             if '--monitor' not in call:
                 bad.append('%s: %s' % (os.path.basename(sh), call.strip()[:90]))
     assert not bad, (

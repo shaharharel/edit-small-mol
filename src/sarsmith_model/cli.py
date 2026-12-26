@@ -2242,8 +2242,15 @@ def op_train(a):
                                         quantization=a.quantization,
                                         target_modules=a.target_modules)
     _freeze_to(model, task)
-    sampler = GroupedSampler(eligible, [task], a.pocket_mode, a.seed, TEMPLATE_VERSION) \
-        if a.sampler == 'grouped' else None
+    # DATA ORDER AND WEIGHT INIT ARE SEPARATE SEEDS. The four production arms share
+    # both, so the step-81 bump seen in all of them is closer to ONE observation than
+    # four. --data-seed re-orders the data while leaving the LoRA initialisation fixed,
+    # which is what separates trajectory from noise; unset, it IS --seed, so every
+    # existing run reproduces unchanged.
+    _data_seed = getattr(a, 'data_seed', None)
+    _data_seed = a.seed if _data_seed is None else int(_data_seed)
+    sampler = GroupedSampler(eligible, [task], a.pocket_mode, _data_seed,
+                             TEMPLATE_VERSION) if a.sampler == 'grouped' else None
 
     steps = a.steps
     if a.epochs and a.steps <= 0:
@@ -2339,9 +2346,18 @@ def op_train(a):
         # context, never the improvement baseline -- which is why it is observed with
         # is_trained=False rather than simply skipped: "untrained" and "not measured"
         # are different facts and the report distinguishes them.
-        pts = sorted({int(round(f * steps_per_epoch))
-                      for f in es_cfg.eval_epoch_fractions()
-                      if 0 < int(round(f * steps_per_epoch)) <= cfg.max_steps})
+        if getattr(a, 'eval_every', 0):
+            # A STEP cadence, not an epoch fraction. Half-epoch evaluation cannot draw
+            # the curve around step 81, which is the shape we most need to see; and
+            # because patience is counted in EVALUATIONS, a denser cadence shortens
+            # training unless stopping is off -- which is why --eval-every is only
+            # accepted together with --no-early-stop (checked in the parser).
+            pts = sorted(set(range(int(a.eval_every), cfg.max_steps + 1,
+                                   int(a.eval_every))) | {cfg.max_steps})
+        else:
+            pts = sorted({int(round(f * steps_per_epoch))
+                          for f in es_cfg.eval_epoch_fractions()
+                          if 0 < int(round(f * steps_per_epoch)) <= cfg.max_steps})
         cfg.eval_at = tuple(pts)
         print('[earlystop] monitor %d rows, %d steps/epoch, eval at %s (dedupe_plans=%s)'
               % (len(monitor_rows), steps_per_epoch, pts, es_cfg.dedupe_plans))
@@ -2394,6 +2410,15 @@ def op_train(a):
                   % (step, epoch, mv['value'],
                      ' NEW MIN' if is_new_min else '',
                      ' STOP' if d['should_stop'] else ''), flush=True)
+            if d['should_stop'] and getattr(a, 'no_early_stop', False):
+                # MEASURE, DO NOT ACT. The carry-to-162 diagnostic needs the monitor
+                # curve for its whole schedule, and the stop rule firing is exactly the
+                # thing under examination -- a run that stops when the rule says so
+                # cannot show what happens after it. The verdict is still RECORDED, so
+                # the report shows where the rule WOULD have stopped.
+                print('        [earlystop] would STOP here; --no-early-stop is set, '
+                      'continuing (the verdict is recorded)', flush=True)
+                return None
             return STOP if d['should_stop'] else None
 
         # The step-zero evaluation, before any optimizer update.
@@ -2823,6 +2848,74 @@ def _adapter_loader_kwargs():
     return set(inspect.signature(load_adapter_weights).parameters)
 
 
+def _source_fingerprint(a) -> dict:
+    """Exactly what the run was, so a later question about it has an instrument.
+
+    THE PRODUCTION RUNS RECORDED NONE OF THIS, and it cost a full day plus a public
+    retraction: when the logged example stream appeared to disagree with the sampler, no
+    commit, code hash or source fingerprint existed anywhere in the run directory, so
+    "what changed" could not be asked at all. The answer turned out to be my own join,
+    but establishing that took a day it should not have.
+
+    Hashes are over CONTENT, per file, never a directory rollup: `find | sort` collates
+    by locale, so the same files hash in a different ORDER on macOS and Linux and the
+    rollup differs while every file is byte-identical. The per-file map is the evidence;
+    `code_sha256` is a digest OF that map, computed from sorted (path, hash) pairs so it
+    is order-independent by construction rather than by luck.
+    """
+    import hashlib
+    import subprocess
+
+    out: dict = {}
+    here = os.path.dirname(os.path.abspath(__file__))
+    try:
+        rev = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=here,
+                             capture_output=True, text=True, timeout=20)
+        out['git_commit'] = rev.stdout.strip() or None
+        st = subprocess.run(['git', 'status', '--porcelain'], cwd=here,
+                            capture_output=True, text=True, timeout=20)
+        dirty = [l for l in st.stdout.splitlines() if l.strip()]
+        out['git_dirty'] = bool(dirty)
+        out['git_dirty_paths'] = dirty[:20]
+    except Exception as err:                                   # noqa: BLE001
+        # An absence with a reason, never a silent None: "not a git checkout" and
+        # "git failed" are different facts and a reader must be able to tell.
+        out['git_commit'] = None
+        out['git_error'] = str(err)[:200]
+
+    files = {}
+    for name in sorted(os.listdir(here)):
+        if not name.endswith('.py'):
+            continue
+        with open(os.path.join(here, name), 'rb') as fh:
+            files[name] = hashlib.sha256(fh.read()).hexdigest()[:16]
+    out['code_files_sha256'] = files
+    out['code_file_count'] = len(files)
+    digest = hashlib.sha256()
+    for k in sorted(files):
+        digest.update(('%s=%s;' % (k, files[k])).encode())
+    out['code_sha256'] = digest.hexdigest()[:16]
+
+    data = {}
+    for attr in ('records', 'monitor', 'queries', 'connectivity_json'):
+        path = getattr(a, attr, None)
+        if not path or not isinstance(path, str):
+            continue
+        if not os.path.exists(path):
+            data[attr] = {'path': path, 'sha256': None,
+                          'note': 'path does not exist at fingerprint time'}
+            continue
+        h = hashlib.sha256()
+        n = 0
+        with open(path, 'rb') as fh:
+            for chunk in iter(lambda: fh.read(1 << 20), b''):
+                h.update(chunk)
+                n += len(chunk)
+        data[attr] = {'path': path, 'sha256': h.hexdigest()[:16], 'bytes': n}
+    out['data_files'] = data
+    return out
+
+
 def _monitor_reference_weights(task: str) -> dict:
     """The monitor's field weights, PINNED at the reference configuration.
 
@@ -2858,7 +2951,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'max_episodes', 'arms', 'exclude_disconnected', 'save_every', 'warmup_frac',
             'clip', 'max_len', 'seed', 'dtype', 'device_map',
             'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
-            'method', 'frozen', 'decoding', 'structure_weight')
+            'method', 'frozen', 'decoding', 'structure_weight',
+            'no_early_stop', 'eval_every', 'data_seed')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -2867,6 +2961,7 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     # EFFECTIVE value is echoed here, defaulted explicitly rather than left to getattr.
     if out.get('structure_weight') is None:
         out['structure_weight'] = 1.0
+    out['source_fingerprint'] = _source_fingerprint(a)
     out['config_path'] = getattr(a, 'config', None)
     out['template_version'] = TEMPLATE_VERSION
     out['early_stopping_enabled'] = bool(getattr(a, 'monitor', None))
@@ -2964,6 +3059,16 @@ def main(argv=None):
     # make later content gains fall under the 0.5% improvement threshold. Lowering this
     # tests that mechanism directly. It does NOT change the monitor's aggregation, which
     # stays the unweighted mean -- only the TRAINING weight moves.
+    p.add_argument('--no-early-stop', action='store_true',
+                   help='keep evaluating and recording the monitor, but never act on the '
+                        'stop verdict (the verdict is still written to the report)')
+    p.add_argument('--eval-every', type=int, default=0,
+                   help='evaluate every N optimizer steps instead of at epoch fractions; '
+                        'requires --no-early-stop because patience is counted in '
+                        'evaluations, so a denser cadence would shorten training')
+    p.add_argument('--data-seed', type=int, default=None,
+                   help='seed for DATA ORDER only, leaving weight init on --seed; '
+                        'defaults to --seed so existing runs are unchanged')
     p.add_argument('--checkpoints', nargs='+', default=[],
                    help="checkpoint dirs to re-score; the literal 'frozen' scores step 0 "
                         'through the identical path (fresh adapter, B=0, identity)')
@@ -3058,6 +3163,11 @@ def main(argv=None):
             and not (a.op == 'infer' and getattr(a, 'queries', None))):
         p.error('--records is required for op %r (or --queries for infer, or set '
                 'data.panel_dir in --config)' % a.op)
+    if getattr(a, 'eval_every', 0) and not getattr(a, 'no_early_stop', False):
+        p.error('--eval-every requires --no-early-stop: patience is counted in '
+                'EVALUATIONS, not in optimizer steps, so a denser evaluation cadence '
+                'silently shortens training. Refusing rather than quietly changing the '
+                'stopping budget.')
     if a.op == 'monitor-score':
         if not a.monitor:
             p.error('--monitor is required for op \'monitor-score\': it is the panel the '

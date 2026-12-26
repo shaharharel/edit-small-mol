@@ -1,0 +1,91 @@
+#!/usr/bin/env bash
+# CARRY-TO-162: the diagnostic run nobody has observed -- a full cosine schedule.
+#
+# WHY, measured rather than argued:
+#   - the LR never annealed in any production run: x0.95 at step 27, x0.78 at step 54,
+#     so every checkpoint we have scored was trained at near-peak LR;
+#   - M1 stopped at the earliest step its rule permits (min_epochs_before_stop 1.5);
+#   - M1's product validation loss REGRESSES after selection: 0.5631 frozen, 0.4569 at
+#     27, 0.4623 at 40, 0.4743 at 81.
+# "Converged" has no evidence behind it. The stop rule firing is all that is demonstrated,
+# and this run is what would distinguish the two.
+#
+# NOT an ablation and NOT the gated production launch: no training hyperparameter moves.
+# Same LR, same accum, same precision, same panels, same arm. Only the STOPPING changes,
+# and the evaluation gets denser.
+#
+# THE ENVIRONMENT IS SET UP BEFORE THE FIRST GUARD, deliberately. The re-score launcher
+# ran its op-exists preflight before `export PYTHONPATH=src`, so the guard was
+# unresolvable whatever the checkout held: it refused a correctly deployed tree and
+# reported that as a fact about the code. A preflight that runs in a different
+# environment than the run it gates answers a question about its own environment.
+set -euo pipefail
+
+CODE=${CODE:-/mnt/bescratch/sarsmith_code_20261226_rescore}
+cd "$CODE"
+export PYTHONPATH=src
+
+MODEL=${MODEL:-/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B}
+PANELS=${PANELS:-/mnt/covfout/sarsmith_e1/panels}
+FIT=${FIT:-$PANELS/fit_only_v3.jsonl}
+MONITOR=${MONITOR:-$PANELS/monitor_only_v3.jsonl}
+OUT=${OUT:-/mnt/bescratch/covf_v93_carry162}
+PY=${PY:-$HOME/miniconda3/envs/quris/bin/python}
+ARM=${ARM:-M1}
+EVAL_EVERY=${EVAL_EVERY:-13}
+SEEDS=${SEEDS:-"20261222 777"}      # data-order seeds; weight init stays on --seed
+MIN_FREE_GB=${MIN_FREE_GB:-20}
+
+# ---- preflight, in the environment the run itself uses ----
+for p in "$MODEL" "$FIT" "$MONITOR" "$CODE/src/sarsmith_model/cli.py"; do
+  [ -e "$p" ] || { echo "REFUSING: missing $p" >&2; exit 71; }
+done
+case "$FIT" in *matched_core_train_v3*|*matched_core_train_v1*)
+  echo "REFUSING: $FIT is the PRE-SPLIT panel; fit_only_v3 is the training side" >&2
+  exit 75 ;;
+esac
+free_gb=$(df -BG --output=avail /mnt/bescratch | tail -1 | tr -dc '0-9')
+[ "${free_gb:-0}" -ge "$MIN_FREE_GB" ] || {
+  echo "REFUSING: only ${free_gb}G free on /mnt/bescratch (need $MIN_FREE_GB)" >&2; exit 72; }
+for flag in --no-early-stop --eval-every --data-seed; do
+  "$PY" -m sarsmith_model.cli train --help 2>&1 | grep -q -- "$flag" || {
+    echo "REFUSING: the deployed cli has no $flag -- deploy the code first" >&2; exit 73; }
+done
+# One heavy job at a time: refuse if a training or inference process is already running.
+busy=$(pgrep -fc "sarsmith_model.cli (train|infer)" 2>/dev/null | head -1)
+[ "${busy:-0}" -eq 0 ] || { echo "REFUSING: $busy sarsmith job(s) already running" >&2; exit 74; }
+echo "[preflight] OK  arm=$ARM eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
+
+mkdir -p "$OUT"
+for ds in $SEEDS; do
+  run="$OUT/${ARM//-/}_dataseed_${ds}"
+  echo "=== carry-to-162: $ARM, data order seed $ds -> $run ==="
+  "$PY" -m sarsmith_model.cli train \
+    --model "$MODEL" --records "$FIT" --monitor "$MONITOR" --run-dir "$run" \
+    --tasks "$ARM" --arms M1 M2 M3-R M3-M --sampler grouped --pocket-mode none \
+    --exclude-disconnected \
+    --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 --accum 16 \
+    --epochs 3 --steps 0 --warmup-frac 0.03 --clip 1.0 \
+    --dtype bfloat16 --device-map cuda:0 \
+    --seed 20261222 --data-seed "$ds" \
+    --no-early-stop --eval-every "$EVAL_EVERY" \
+    --save-every 40 2>&1 | tee "$run.log"
+  rc=${PIPESTATUS[0]}
+  [ "$rc" -eq 0 ] || { echo "ARM $ARM seed $ds FAILED rc=$rc" >&2; exit 78; }
+done
+
+echo
+echo "=== fingerprint check: every run must carry one ==="
+"$PY" - <<'PYEOF'
+import glob, json, os
+root = os.environ.get('OUT', '/mnt/bescratch/covf_v93_carry162')
+for f in sorted(glob.glob(root + '/*/resolved_config.json')):
+    d = json.load(open(f))
+    fp = d.get('source_fingerprint') or {}
+    print('%-34s commit %s  code %s  data %s  eval_every %s  no_early_stop %s'
+          % (os.path.basename(os.path.dirname(f)),
+             (fp.get('git_commit') or 'NONE')[:12], fp.get('code_sha256'),
+             (fp.get('data_files', {}).get('records', {}) or {}).get('sha256'),
+             d.get('eval_every'), d.get('no_early_stop')))
+    assert fp.get('code_sha256'), 'no source fingerprint in %s' % f
+PYEOF

@@ -13,6 +13,7 @@ independent acceptance oracle (`e1_window.py`) with its own expected stop points
 """
 import json
 import math
+import json
 import os
 import shutil
 import sys
@@ -65,7 +66,8 @@ def _panels(tmp, n_fit=4, n_mon=2):
     return fit, mon
 
 
-def _run(tmp, series, name, monkeypatch, resume_from=None, stop_after=None, epochs=3):
+def _run(tmp, series, name, monkeypatch, resume_from=None, stop_after=None, epochs=3,
+         extra=()):
     """Invoke the real CLI entry point with ONLY the monitor metric scripted."""
     from sarsmith_model import cli, early_stopping
 
@@ -90,6 +92,7 @@ def _run(tmp, series, name, monkeypatch, resume_from=None, stop_after=None, epoc
             '--dtype', 'float32', '--device-map', 'cpu', '--seed', '20261222']
     if resume_from:
         argv += ['--resume-from', resume_from]
+    argv += list(extra)
     cli.main(argv)
     return run_dir, calls
 
@@ -591,3 +594,92 @@ def test_monitor_score_refuses_a_mismatched_control_length(tmp_path):
                   '--tasks', 'M1', '--arms', 'M1', '--dtype', 'float32',
                   '--device-map', 'cpu', '--rank', '4', '--alpha', '8',
                   '--checkpoints', 'frozen', 'frozen', '--expect', '0.5'])
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_no_early_stop_records_the_verdict_and_keeps_training(tmp_path, monkeypatch):
+    """The carry-to-162 diagnostic must not stop when the rule fires -- the firing is the
+    thing under examination, and a run that obeys it cannot show what comes after.
+
+    The series forces a plateau that WOULD stop. The run must reach its planned final
+    step anyway, and the stop verdict must still be recorded, because "the rule did not
+    fire" and "the rule fired and was not acted on" are different facts.
+    """
+    series = [1.0, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+    run_dir, calls = _run(str(tmp_path), series, 'nostop', monkeypatch, epochs=2,
+                          extra=['--no-early-stop'])
+    rep = _report(run_dir)
+
+    assert any(h.get('should_stop') for h in rep['history']), (
+        'the fixture never produced a stop verdict, so this test proves nothing')
+    assert rep.get('stopped_early') in (False, None), rep.get('stopped_early')
+
+    # Asserted as BEHAVIOUR rather than through an evidence key: training must have
+    # continued PAST the first stop verdict. (My first version of this check read
+    # PLANNED_optimizer_steps / REALIZED_optimizer_steps from train_M1.json, which does
+    # not carry them -- the probe failed, not the code, for the seventh time today.)
+    verdicts = [bool(h.get('should_stop')) for h in rep['history']]
+    first_stop = verdicts.index(True)
+    assert first_stop < len(verdicts) - 1, (
+        'the stop verdict fired only on the LAST evaluation, so continuing past it was '
+        'never tested: verdicts=%r' % verdicts)
+
+    # Training progressed past that verdict: a LATER evaluation exists, and evaluations
+    # only happen while training runs. Compared on EPOCH, which is the history's own
+    # unit -- my first attempt compared a train_log STEP against a history INDEX, two
+    # different units, and the empty result read as "no step was taken".
+    assert rep['history'][-1]['epoch'] > rep['history'][first_stop]['epoch'], (
+        'no evaluation happened after the first stop verdict: epochs=%r'
+        % [h['epoch'] for h in rep['history']])
+
+
+def test_eval_every_without_no_early_stop_is_refused():
+    """Patience is counted in EVALUATIONS, not steps, so a denser cadence silently
+    shortens training. Refuse rather than quietly change the stopping budget."""
+    from sarsmith_model import cli
+
+    with pytest.raises(SystemExit):
+        cli.main(['train', '--model', TINY, '--records', 'x', '--monitor', 'y',
+                  '--run-dir', 'z', '--tasks', 'M1', '--arms', 'M1',
+                  '--eval-every', '13'])
+
+
+def test_data_seed_defaults_to_seed_and_reorders_when_set():
+    """Data order and weight init must be separable: the four production arms share both,
+    so the step-81 bump across them is closer to ONE observation than four."""
+    from sarsmith_model.cli import load_records
+    from sarsmith_model.sampling import GroupedSampler, TEMPLATE_VERSION
+
+    recs = load_records('data/covf_v93_panels/fit_only_v3.jsonl')
+
+    def order(seed):
+        s = GroupedSampler(recs, ['M1'], 'none', seed, TEMPLATE_VERSION)
+        s.epoch = 0
+        return [g for g in s.epoch_order() if g[0] == 'M1'][:64]
+
+    base = order(20261222)
+    assert order(20261222) == base, 'the same seed must give the same order'
+    assert order(777) != base, 'a different data seed must reorder the stream'
+
+
+def test_the_resolved_config_carries_a_source_fingerprint():
+    """The production runs recorded no commit, code hash or data hash anywhere, which is
+    exactly why a question about their sampling could not be settled from artifacts."""
+    import argparse
+
+    from sarsmith_model.cli import echo_config
+
+    a = argparse.Namespace(op='train',
+                           records='data/covf_v93_panels/fit_only_v3.jsonl',
+                           monitor='data/covf_v93_panels/monitor_only_v3.jsonl')
+    f = echo_config(a)['source_fingerprint']
+
+    assert f['code_file_count'] >= 10, f['code_file_count']
+    assert len(f['code_sha256']) == 16
+    assert 'git_dirty' in f
+    # commit OR a stated reason -- an absence with no note is indistinguishable from an
+    # omission, which is the whole failure this field exists to prevent.
+    assert f.get('git_commit') or f.get('git_error'), f
+    # the panels must hash to their known values, or the run is not on the data we think
+    assert f['data_files']['records']['sha256'] == '7824b830dae6501c', f['data_files']
+    assert f['data_files']['monitor']['sha256'] == 'd3c1750940e8385c', f['data_files']
