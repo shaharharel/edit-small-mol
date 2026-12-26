@@ -562,11 +562,12 @@ pairs -- M1's actual prompt. No other grouping in the panel gives that number (`
 checking it against the obvious fields will not find it. M1 visited 230 of those 849 and never
 visited 619.
 
-**The skew is the part that matters for the sampler ablations: 4.30 products per prompt on
-average, MEDIAN 1, MAX 64.** Under grouped sampling a single 64-product prompt contributes 64
-rows while the median prompt contributes one, so "row-uniform versus grouped" is not a cosmetic
-reweighting -- it changes which prompts the arm ever sees. Quoting the mean alone hides this
-completely.
+**The skew: 4.30 products per prompt on average, MEDIAN 1, MAX 64.** The panel figures are
+correct -- the largest prompt group really does hold 64 products. **But the inference drawn from
+them here was wrong and is corrected at the end of this file**: under grouped sampling a
+64-product prompt contributes ONE row per epoch, not 64, because the sampler presents one product
+per prompt per epoch. The real reasoning inflation is 1.83x with a max of 15, and it is
+structural.
 
 **A hypothesis, explicitly not established**: formatting is 50% of M1's weight and saturates near
 0.01 by step 10, after which the monitored mean can only improve through the product field, so
