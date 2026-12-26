@@ -54,6 +54,9 @@ class TrainConfig:
     seed: int = 20261222
     weight_decay: float = 0.0
     structure_weight: float = 1.0
+    # DATA ORDER IS A SEPARATE SEED FROM WEIGHT INIT. None means "use seed", so every
+    # existing run reproduces byte-identically; set, it re-orders the data only.
+    data_seed: Optional[int] = None
     sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
     log_every: int = 1
     save_every: int = 0               # 0 = only at the end
@@ -105,7 +108,13 @@ def epoch_stream(records: Sequence[Record], cfg: TrainConfig, epoch: int,
     the uninterrupted one.
     """
     if cfg.sampler == 'row_uniform':
-        return list(row_uniform_order(records, [cfg.task], seed=cfg.seed))
+        # THE DATA SEED MUST REACH THIS PATH TOO. It previously read cfg.seed, so
+        # --data-seed re-ordered the GROUPED stream and silently did nothing for
+        # row-uniform -- two arms that differ in sampler would then also differ in
+        # whether their second seed had any effect at all, which is not a comparison.
+        return list(row_uniform_order(records, [cfg.task],
+                                      seed=(cfg.data_seed if cfg.data_seed is not None
+                                            else cfg.seed)))
     sampler.epoch = epoch
     return [gk for gk in sampler.epoch_order() if gk[0] == cfg.task]
 

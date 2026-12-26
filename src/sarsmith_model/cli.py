@@ -2271,7 +2271,8 @@ def op_train(a):
                       warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
                       max_steps=steps, max_len=a.max_len, seed=a.seed,
                       sampler=a.sampler, save_every=a.save_every or 0,
-                      structure_weight=getattr(a, 'structure_weight', 1.0))
+                      structure_weight=getattr(a, 'structure_weight', 1.0),
+                      data_seed=getattr(a, 'data_seed', None))
 
     start_step, consumed, extra = 0, [], {}
     opt = sched = None

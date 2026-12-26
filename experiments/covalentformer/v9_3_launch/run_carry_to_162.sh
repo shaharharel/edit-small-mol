@@ -30,11 +30,13 @@ PANELS=${PANELS:-/mnt/covfout/sarsmith_e1/panels}
 FIT=${FIT:-$PANELS/fit_only_v3.jsonl}
 MONITOR=${MONITOR:-$PANELS/monitor_only_v3.jsonl}
 LR=${LR:-1e-4}
+SAMPLER=${SAMPLER:-grouped}
+STEPS=${STEPS:-0}            # 0 = derive from --epochs; required for row_uniform
 # THE RUN DIR CARRIES THE LR, so two diagnostics can never land in the same directory.
 # An immutable per-configuration dir is the cheap half of provenance; the fingerprint is
 # the other half. Overwriting a previous arm's run dir would make its artifacts
 # unattributable without any error being raised.
-OUT=${OUT:-/mnt/bescratch/covf_v93_carry162_lr${LR}}
+OUT=${OUT:-/mnt/bescratch/covf_v93_carry162_lr${LR}_${SAMPLER}}
 PY=${PY:-$HOME/miniconda3/envs/quris/bin/python}
 ARM=${ARM:-M1}
 EVAL_EVERY=${EVAL_EVERY:-13}
@@ -46,6 +48,23 @@ MIN_FREE_GB=${MIN_FREE_GB:-20}
 SCRATCH=${SCRATCH:-$(dirname "$OUT")}
 
 # ---- preflight, in the environment the run itself uses ----
+# ARGUMENTS FIRST, ENVIRONMENT SECOND. An argument error is host-independent and costs
+# nothing to detect, so it must not sit behind a check that can only run on one platform:
+# the disk check uses `df -BG`, which is GNU-only, and on a BSD df it fails under
+# `pipefail` with exit 64 -- taking every later guard down with it, including this one.
+[ -n "$LR" ] || { echo "REFUSING: LR is empty" >&2; exit 76; }
+# MATCHED OPTIMIZER BUDGET, MADE MECHANICAL.
+# A grouped epoch is 849 PROMPT GROUPS; a row-uniform epoch is 3,647 ROWS. So --epochs 3
+# means 162 steps under grouped and 684 under row-uniform -- a 4.2x larger budget wearing
+# the same flag. Comparing those two would attribute a budget difference to the sampler.
+# row_uniform therefore REFUSES to derive its length from --epochs and demands an explicit
+# step count.
+if [ "$SAMPLER" = "row_uniform" ] && [ "$STEPS" -eq 0 ]; then
+  echo "REFUSING: --sampler row_uniform with STEPS=0 would run 684 steps (3 x 3647/16) " >&2
+  echo "          against grouped's 162. Set STEPS explicitly to match the budget." >&2
+  exit 79
+fi
+
 for p in "$MODEL" "$FIT" "$MONITOR" "$CODE/src/sarsmith_model/cli.py"; do
   [ -e "$p" ] || { echo "REFUSING: missing $p" >&2; exit 71; }
 done
@@ -84,8 +103,7 @@ gpu_pids=$("$PY" -c "pass" 2>/dev/null; nvidia-smi --query-compute-apps=pid \
   echo "REFUSING: $gpu_pids process(es) already hold the GPU" >&2
   nvidia-smi --query-compute-apps=pid,used_memory --format=csv >&2
   exit 74; }
-[ -n "$LR" ] || { echo "REFUSING: LR is empty" >&2; exit 76; }
-echo "[preflight] OK  arm=$ARM lr=$LR eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
+echo "[preflight] OK  arm=$ARM lr=$LR sampler=$SAMPLER steps=$STEPS eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
 echo "[preflight] run dir: $OUT"
 
 mkdir -p "$OUT"
@@ -94,10 +112,10 @@ for ds in $SEEDS; do
   echo "=== carry-to-162: $ARM, data order seed $ds -> $run ==="
   "$PY" -m sarsmith_model.cli train \
     --model "$MODEL" --records "$FIT" --monitor "$MONITOR" --run-dir "$run" \
-    --tasks "$ARM" --arms M1 M2 M3-R M3-M --sampler grouped --pocket-mode none \
+    --tasks "$ARM" --arms M1 M2 M3-R M3-M --sampler "$SAMPLER" --pocket-mode none \
     --exclude-disconnected \
     --rank 32 --alpha 64 --dropout 0.05 --lr "$LR" --accum 16 \
-    --epochs 3 --steps 0 --warmup-frac 0.03 --clip 1.0 \
+    --epochs 3 --steps "$STEPS" --warmup-frac 0.03 --clip 1.0 \
     --dtype bfloat16 --device-map cuda:0 \
     --seed 20261222 --data-seed "$ds" \
     --no-early-stop --eval-every "$EVAL_EVERY" \
