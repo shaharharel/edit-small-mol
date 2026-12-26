@@ -786,3 +786,58 @@ and quoting record coverage alone answers none of the three questions.
 
 m3m draws 861 records covering 849 parent-objective prompts because its group key includes the
 plan, so 12 prompts legitimately contribute two records. That is not a coverage gap.
+
+### The knob that moves the ruler: the monitor uses the TRAINING field weights (2026-12-26)
+
+    cli.py:2380   ... b['field_spans'], weights=cfg.field_weights())
+    cli.py:2393   'loss': float(fl['_metrics']['_weighted_mean'])
+
+**A `structure_weight=0.1` ablation is therefore confounded**: it changes what the optimizer
+pursues AND what the monitor measures, so a lower monitored value could mean a better model or
+just a differently weighted average of the same one. The ablation would produce a clean number
+answering nothing. Decouple the monitor's weights -- fixed at the reference configuration -- and
+log per-field VALIDATION losses first. Once those exist, every selection criterion (equal-field,
+content-only, product-only, balanced) is an offline recomputation over one set of measurements
+rather than one run each: cheaper AND a matched comparison.
+
+This is the sibling of the no-op trap found the same hour. `field_losses` divides by the weight
+sum, so a uniform rescale changes nothing and a reweighting routed through field weights is a
+knob that appears to work while doing nothing. This one is a knob that works while also moving
+the ruler. **Both ship a healthy-looking log.**
+
+**And the mechanism behind the formatting hypothesis is weaker than I claimed.** Product training
+loss is 0.26 / 0.275 / 0.277 across M1, M2 and M3-M -- spanning a 2x range in formatting share
+(50%, 25%, 50%) and a 2x range in exposure -- and M3-M is handed the gold hypothesis and strategy
+in its PROMPT and still lands there. Adam rescales the gradient, so once the formatting gradient
+vanishes near step 10 the product field gets the full update direction whatever its weight. The
+formatting share plausibly explains why the STOP RULE fired; it does not explain why product
+learning stalled, and conflating those was mine.
+
+### "Converged" is not supported; "the stop rule fired" is (2026-12-26)
+
+- **The LR was never annealed.** `trainer.py:86-89` is cosine over `max_steps`; at 162 total the
+  multiplier is ~0.95 at step 27 and ~0.78 at step 54. **Every checkpoint scored so far was
+  trained at near-peak LR**, so no arm has been observed with its schedule completing.
+- **M1 stopped at the earliest step the rule allows.** `min_epochs_before_stop` 1.5 is step 81, so
+  M1's stop says only that two consecutive evaluations failed to beat step 27 by 0.5%. At a
+  monitor of 0.237 that threshold is **0.0012**, against checkpoint-to-checkpoint wobble of
+  1.7-9.7%.
+- **The arms share seed, data order, validation set and recipe**, and M1/M2 are provably identical
+  at step 27, so the step-81 bump appearing in all four is closer to ONE observation than four.
+- **Winner's curse**: selecting the minimum of noisy half-epoch evaluations biases the selected
+  value optimistically, and the generation results run on exactly those minima.
+
+**Validation is unseen-paper loss, verified on the production runs.** The manifest field
+`monitor_papers_consumed: 0` was computed for `g1_overfit_M1` -- an overfit probe with 12 distinct
+examples -- so it said nothing about our arms; the right conclusion rested on the wrong
+instrument. Checked directly: the monitor is 240 rows over 24 papers, and overlap with papers
+consumed is **0 for M1 (272 papers) and 0 for M2 (408 papers)**. This matters because training
+loss on single-exposure batches and validation loss are not measuring the same population.
+
+**The argument against product underexposure, which is the one that bites hardest on a
+"more data" story:** M1's exposure doubled between its selected and next checkpoint -- 432 rows
+to 849, products 419 to 805 -- and validation got WORSE, 0.2370 to 0.2410. Doubling product
+exposure inside a single arm bought nothing. The 512-episode cap and the 12,489-record archive
+are a design choice and an untested extrapolation respectively, not a demonstrated cause, and
+presenting data scale as the answer before a fresh-data learning curve exists would be arguing
+past our own matched evidence.
