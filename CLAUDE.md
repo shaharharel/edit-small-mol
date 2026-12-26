@@ -375,3 +375,48 @@ Related: `reference_paper_key` is ABSENT from the M0-Y manifests, not present-wi
 `.get()` return None, and M0-Y's 6/46 would silently stop being comparable to mol2mol's 12/46.
 **Absent and present-with-None are different states and `.get(default)` tells them apart only
 by accident.**
+
+### Size standing in for identity, and a grep scoped to the wrong file (2026-12-26)
+
+**Three times in this codebase a SIZE has been used as a proxy for an IDENTITY, and each time
+it broke when the thing was split or renamed:** counterions by heavy-atom count, principal
+fragment by size, and now the generation abort regime by query count.
+
+    inference.py:1053   GATE_PANEL_MAX_QUERIES = 16
+    cli.py:1171         small = n_queries is not None and n_queries <= GATE_PANEL_MAX_QUERIES
+    cli.py:1172         tail_rate = 0.0 if small else TRUNCATION_ABORT_RATE   # 0.01
+
+`n_queries <= 16` meant "this is the small curated gate panel". Sharding a 46-query panel into
+six shards of 8 made **every shard** look like the gate panel, so each one applied ZERO
+truncation tolerance and published `abort: True` with
+`verdict: RAISE_MAX_NEW_TOKENS_AND_RERUN`. The real rate was **2 truncated products in 2,400
+attempts = 0.083%**, an order of magnitude under the 1% corpus-scale tail. **The regime changed
+because the panel was split, not because the generation changed.**
+
+The fix is at SCOPE, never at the budget. `shard_gen_panel.py concat` now re-runs the published
+verdict with the panel's own query count, sums the shards' published counts rather than
+recounting (their denominator rule is subtle: slots that CALLED THE BACKEND, not slots
+scheduled), preserves each shard's verdict under `..._per_shard`, and refuses rather than
+inventing a figure -- a missing block makes the panel number `not_examinable` over an unstated
+subset, and shards under different parse policies are never pooled.
+
+**An artifact asking for its own budget to be raised is not evidence that it should be.** The
+artifact's own `do_not_equalise` note says it: changing a budget after seeing a truncation
+figure is tuning a parameter until the comparison looks clean.
+
+Two instrument failures from the same hour, both mine:
+
+- **`verify_gen_artifact.py` passed two artifacts at exit 0 while they declared themselves
+  unreadable**, because it checked checkpoint identity and nothing else. The checkpoint id is a
+  CLAIM, so read the mechanism; the abort verdict is a DECISION the run recorded, and 369-ok-of
+  -400 looks healthy from outside. A checker that validates provenance and ignores the
+  artifact's own verdict is checking the label, not the contents.
+- **"There is no concat operation" was a grep of the wrong file.** `concat` lives in
+  `experiments/covalentformer/v9_3_1/shard_gen_panel.py`, not `cli.py`. A grep that finds
+  nothing proves the string is absent from the files searched and nothing else: **state the
+  files with the verdict, the same way a comparison tool's scope is part of its result.**
+
+Also settled, and it belongs in a methods section rather than a footnote: a row that is both
+truncated and `rdkit_unparseable` is charged to OUR decoding policy, not to the model, because
+a SMILES cut in half is unparseable BECAUSE it was cut. **Classification order decides
+attribution, and only one order is causal.**
