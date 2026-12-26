@@ -586,6 +586,16 @@ Two corrections that belong with these numbers, both on claims made from the sam
   them "barely moves" understated them. Matched comparison requires re-evaluating FIXED examples
   across checkpoints.
 
+### RETRACTED IN FULL: the section below was an accounting defect (2026-12-26)
+
+**Everything in the following section is withdrawn.** There was no reproducibility problem. The
+`rowN` in an `example_id` indexes the ELIGIBLE list (panel -> connectivity -> `shared_episodes`,
+which REORDERS the rows), and the investigation joined against the panel in file order instead.
+The wrong join stayed IN RANGE, so the bounds assertion passed and every count looked plausible:
+1,280 of 1,281 rows mismatched against panel order, 1,281 of 1,281 consistent against eligible
+order. With the join fixed the sampler does exactly what it specifies. See the correction at the
+end of this file. Kept, struck through, because the shape of the error is the lesson.
+
 ### The run and the tree disagree about sampling, and no fingerprint can settle it (2026-12-26)
 
 M1's selected checkpoint consumed 448 rows spread over only **230 of 849** parent-objective
@@ -696,3 +706,49 @@ TIED at 3 of 32. M2 leads recall (0.0750 vs 0.0466) and validity (0.941 vs 0.928
 the parent twice as often (0.093 vs 0.043 at K=50; 0.094 vs 0.000 at K=1)**, so part of that
 validity advantage is returning the input. M2 is step 54 against M1's step 27, so this is not an
 architecture contrast, and M2's MaxTan sits BELOW the parent null.
+
+### Row coverage is not prompt coverage, and three agreeing checks shared one defect (2026-12-26)
+
+**The sampler is correct. Every prompt is visited once per epoch, mean repetition 1.00, no group
+revisited.** Corroborated independently of the broken join, straight from the logged id strings
+with no row mapping involved:
+
+    arm   cutoff        draws   distinct   repeats   within-epoch max repetition
+    m1    < step 27       432        432         0            1
+    m2    < step 54       849        849         0            1
+    m3r   < step 54       849        849         0            1
+    m3m   < step 54       861        861         0            1
+
+Zero repetition inside the first epoch in all four arms. An earlier "mean repetition 1.01-1.03"
+counted across the WHOLE RUN into epoch 2, not within an epoch.
+
+**Prompt coverage, corrected:** m1 432 of 849 groups = 50.9%, which is half an epoch and exactly
+what step-27 selection implies; m2 and m3r 849 of 849 = 100%; m3m 861 of 861 = 100%; plans
+463-465 of 465; publications 408 of 408.
+
+**So "the selected models were trained on 12-24% of the panel" is true of ROWS and misleading as
+a summary.** They saw 100% of prompts (50.9% for M1 at half an epoch) and about 100% of plans.
+The thin slice is PRODUCTS PER PROMPT, not prompts: a prompt carries ~4.3 products and one epoch
+presents one of them. Row coverage and prompt coverage are different questions, and the first was
+reported as though it answered the second. The real exposure claim is one product per prompt --
+1 of 4.3 on average, 1 of 64 at the worst -- which is a sharper finding than a row percentage and
+survives.
+
+**The exposure boundary is 432, not 448 = 11.8%.** Settled from the console ordering rather than
+the loop: `[step 26]` -> `checkpoint at step 27` -> `[earlystop] step 27` -> `[step 27]`, where
+`[step N]` prints AFTER step N's update, so the snapshot holds 27 updates. An inclusive slice
+overstated every arm by one accumulation batch.
+
+**The methodological lesson, and it is the one this file keeps relearning from a new direction:
+three independent confirmations agreed because they SHARED a defect.** Recomputed
+`prompt_group_key`, `(parent,objective)` via `Record`, and raw JSON all returned 230 groups --
+and all three consumed the same wrong row mapping. Their agreement was presented as evidence and
+was none. A bounds check passed throughout because a wrong index is still a valid index. **Count
+the thing a different WAY, not the same way three times**: the check that settled it used only
+the logged id strings and so could not inherit the mapping.
+
+And the hypothesis built on the artifact was elaborate and entirely spurious -- "the 64-row group
+was drawn 16 times in 28 steps" supported a size-weighted-sampling story that never existed.
+**`plan_id` <-> `(hypothesis,strategy)` is a true bijection** (465/465/465, zero multi-mappings),
+and **M3-R's 861 distinct rows at stop versus M3-M's 861 prompt groups is a coincidence** with no
+mechanism joining them.
