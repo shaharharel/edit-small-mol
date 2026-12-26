@@ -3252,3 +3252,59 @@ small-sample zero read as a property** -- the absent-vs-zero rule running backwa
 presented as a measurement, but a zero presented as an identity. 46 queries cannot separate a 0% arm
 from a 5% arm; 381 can, **and the same arithmetic bounds what any E1Dev contrast could ever have
 resolved, M1 at 7/46 and M3 at 9/46 included.**
+
+### Row-uniform reaches FEWER prompts on MORE records, and the ledger cannot date anything (2026-12-27)
+
+Ten completed runs consolidated from artifacts alone, exposure parsed from `example_ids` and joined on
+`pair_uid` to bypass `rowN`. **0 unresolved uids in all ten**, and the reconstruction independently
+reproduces the recorded table -- M1 selected = 432 records / 432 prompts / 289 plans / 419 products /
+272 papers -- by a different route. **Agreement on five quantities across two routes is a cross-check;
+on one it would not have been.**
+
+    total stepping time, 10 runs   4.49 GPU-hours   (EXCLUDES model load -- stated, not smoothed)
+    peak GPU memory                30.58-30.97 GiB  (on a 40 GB A100: ~9 GB headroom)
+    examples/s                     1.249-1.428      (row-uniform lowest)
+    s/step median                  10.9-12.8
+
+**Row-uniform reaches FEWER prompts while consuming MORE records: 2,592 records -> 723 of 849 prompts,
+against grouped's 1,554 records -> 849 of 849.** Uniform row sampling never draws some prompts at all.
+The monitor curves cannot show this, so it strengthens the sampler reading on a dimension outside the
+loss -- and it is the third time row coverage and prompt coverage have answered different questions.
+
+**M3-M has the lowest product loss of any arm, 0.4255 at step 54**, against M2's 0.43006 and M1's
+0.45693. That is the arm handed the gold hypothesis and strategy in its prompt.
+
+### Idle time is `not_reconstructable`, and three ways the artifacts say so (2026-12-27)
+
+    A_ledger/health.jsonl   124 lines, 64 beginning with '{'
+    records recovered         7      unrecoverable fragments 57
+    UTC span   2026-12-25T20:58:20Z .. 21:05:02Z  = 6.7 MINUTES, one host, one run
+    samples with gpu_util == 0   0
+
+**The health ledger is TORN by concurrent appends** -- one record splits mid-value across two lines
+(`"fault_hits":0` then `0,"checkpoints":0`). It covers 6.7 minutes roughly 15 h before the window it
+is being asked about. **A ledger that is the designated liveness instrument, and which cannot date a
+single gap, is worse than no ledger: it reads as an authoritative source.**
+
+Two traps avoided rather than fallen into: **artifact mtimes are the times they were copied off-host**,
+so a gap computed from them measures the BACKUP, not the runs; and the logs carry durations
+(`step_seconds`) but **no absolute start times**, so durations cannot be placed on a clock. 4.49 hours
+of stepping is offered as what IS measurable and explicitly not as a substitute for idle accounting.
+
+**Three artifact defects found while consolidating, each producing a clean wrong table:**
+
+- **`p4_grouped_s1`'s log holds TWO runs** -- 208 rows, step 161 -> 0 at row 162. Summing both reports
+  a 208-step run that never happened and inflates its wall time. Only run 1 used; not edited in place.
+- **`task` is present-and-None in every `resolved_config.json`**, and `arms` is the adapter list,
+  identical in all ten -- so `arms[0]` reports M1 for EVERY run including the M2 and M3 ones. The table
+  showed M1 ten times before anyone checked.
+- **`resolved_config.json` is FLAT.** A first version looked for a nested `config` and reported every
+  field `not_reconstructable`: **a defaulted lookup whose clean, uniform absence looked like missing
+  artifacts rather than a wrong key.**
+
+**Readiness, verified mechanically rather than from a plan: `smooth` appears 0 times in `trainer.py`
+and `cli.py`** -- smoothed checkpoint selection is MISSING, so selection is still the single noisy
+minimum, which this same consolidation shows is a property of data order. **`matched_seeds` exists only
+as an eval profile flag; no training- or generation-side mechanism exists**, so the intervention that
+would test M3's plan-conditioned clustering -- the strongest preliminary reasoning result -- is PARTIAL
+rather than ready.
