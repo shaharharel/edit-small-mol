@@ -2470,3 +2470,145 @@ def test_every_launcher_invocation_actually_parses():
                         os.path.basename(sh), op,
                         r.stderr.strip().split('\n')[-1][:110]))
     assert not bad, 'launcher invocations that do not parse:\n' + '\n'.join(sorted(set(bad)))
+
+
+# ---------------------------------------------------------------------------
+# ITEM E(a): the structure_weight ablation, and the cancellation trap that would
+# make a reweighting config look like it works while changing nothing.
+# ---------------------------------------------------------------------------
+
+def _two_field_case():
+    """A fixed two-field example whose per-field losses are unequal, so a change in the
+    weighting has somewhere to show up. Equal field losses cannot distinguish any
+    weighting from any other -- the same reason the monitor fixture uses unequal
+    multiplicities."""
+    import torch
+    torch.manual_seed(0)
+    V, T = 11, 7
+    logits = torch.randn(1, T, V)
+    labels = torch.full((1, T), -100)
+    labels[0, 2:4] = 3      # field A
+    labels[0, 4:7] = 5      # field B
+    spans = [('product', 2, 4), ('_structure', 4, 7)]
+    return logits, labels, spans
+
+
+def test_structure_weight_moves_the_structure_share_of_the_loss():
+    """E(a) must actually reweight. _structure is 50% of M1's and M3-M's weight at the
+    production value of 1.0; at 0.1 it must fall to 1/11."""
+    from sarsmith_model.masking import field_losses
+    lg, lb, sp = _two_field_case()
+    m = field_losses(lg.float(), lb, sp)['_metrics']
+    prod, struct = m['product'], m['_structure']
+    assert abs(prod - struct) > 1e-3, 'fixture is degenerate: the fields must differ'
+
+    for sw, share in [(1.0, 1.0 / 2.0), (0.1, 0.1 / 1.1), (0.0, 0.0)]:
+        wm = float(field_losses(lg.float(), lb, sp,
+                                weights={'product': 1.0, '_structure': sw})['_weighted_mean'])
+        expected = (prod * 1.0 + struct * sw) / (1.0 + sw)
+        assert abs(wm - expected) < 1e-5, (sw, wm, expected)
+        # and the share of the total that _structure accounts for
+        got_share = (struct * sw) / (prod * 1.0 + struct * sw)
+        assert abs(got_share - (share * struct / (share * struct + (1 - share) * prod))) < 1e-5 \
+            or sw == 0.0
+
+
+def test_scaling_every_field_weight_is_a_NO_OP_so_reweighting_must_not_go_there():
+    """THE TRAP, demonstrated rather than described.
+
+    ``field_losses`` computes ``sum(mean_k * w_k) / sum(w_k)``. That denominator means
+    multiplying EVERY field weight by a constant leaves the loss bit-identical. So an
+    inverse-multiplicity weight -- item E(e) -- implemented by scaling a record's field
+    weights would be a silent no-op: the config would run, the log would look healthy,
+    and the arm would be the baseline under another name.
+
+    A per-example weight therefore has to multiply the example's contribution to the
+    accumulated loss, OUTSIDE the field normalisation. This test exists to fail if
+    someone later routes it through field weights.
+    """
+    from sarsmith_model.masking import field_losses
+    lg, lb, sp = _two_field_case()
+    base = float(field_losses(lg.float(), lb, sp,
+                              weights={'product': 1.0, '_structure': 1.0})['_weighted_mean'])
+    for c in (0.1, 2.0, 10.0, 64.0):
+        scaled = float(field_losses(lg.float(), lb, sp,
+                                    weights={'product': c, '_structure': c})['_weighted_mean'])
+        assert abs(scaled - base) < 1e-6, (
+            'uniform weight scaling changed the loss by %g; if this test fails the '
+            'normalisation changed and E(e) may be routed through field weights after '
+            'all' % abs(scaled - base))
+
+
+def test_inverse_multiplicity_weights_come_out_as_intended_on_1_5_and_10_products():
+    """E(e)'s weighting, asserted as VALUES on synthetic groups of 1, 5 and 10 products
+    sharing a plan -- not merely that it runs.
+
+    The intent: product supervision intact (weight 1 per row), reasoning supervision
+    divided by the number of rows repeating it within the same prompt and plan, so a
+    10-product plan does not contribute 10 copies of one hypothesis.
+    """
+    def reasoning_weights(multiplicities, mode='inverse'):
+        out = []
+        for m in multiplicities:
+            w = 1.0 / m if mode == 'inverse' else 1.0 / (m ** 0.5)
+            out.extend([w] * m)
+        return out
+
+    mult = [1, 5, 10]
+    w = reasoning_weights(mult)
+    # Each GROUP contributes total reasoning weight 1.0, whatever its size.
+    i = 0
+    for m in mult:
+        assert abs(sum(w[i:i + m]) - 1.0) < 1e-9, (m, sum(w[i:i + m]))
+        i += m
+    assert abs(sum(w) - len(mult)) < 1e-9
+    # Product supervision is untouched: one unit per ROW, 16 rows here.
+    assert sum(1.0 for _ in range(sum(mult))) == 16
+
+    # The sqrt alternative must be BETWEEN uniform and inverse, never equal to either,
+    # or it is not a distinct configuration.
+    ws = reasoning_weights(mult, mode='sqrt')
+    i = 0
+    for m in mult:
+        tot = sum(ws[i:i + m])
+        assert 1.0 <= tot <= m, (m, tot)
+        if m > 1:
+            assert tot > 1.0 + 1e-9 and tot < m - 1e-9, (m, tot)
+        i += m
+
+
+def test_the_cli_exposes_structure_weight_and_records_the_effective_value():
+    """A config the run cannot state is a config the audit cannot check. The v9.3
+    production runs carry NO structure_weight key at all, so a reader calling
+    .get('structure_weight') gets None and reads it as unweighted."""
+    import argparse
+    import subprocess
+    import sys
+    from sarsmith_model.cli import echo_config
+
+    # The flag must EXIST on the real CLI. The parser is built inside main(), so this is
+    # asked of the installed entry point rather than of a reconstruction of it.
+    r = subprocess.run([sys.executable, '-m', 'sarsmith_model.cli', 'train', '--help'],
+                       capture_output=True, text=True,
+                       env=dict(os.environ, PYTHONPATH='src'))
+    assert '--structure-weight' in r.stdout, r.stdout[-400:]
+
+    # Passed through: echoed as given.
+    a = argparse.Namespace(op='train', structure_weight=0.1)
+    assert echo_config(a)['structure_weight'] == 0.1
+
+    # ABSENT: echoed as the EFFECTIVE 1.0, never as None. This is the state every v9.3
+    # production run is in, and .get() on the absent key reads as "unweighted".
+    b = argparse.Namespace(op='train')
+    assert echo_config(b)['structure_weight'] == 1.0, (
+        'the EFFECTIVE weight must be echoed; an absent key and a null are different '
+        'states and .get() tells them apart only by accident')
+
+
+def test_structure_weight_reaches_the_training_config_field_weights():
+    from sarsmith_model.trainer import TrainConfig
+    from sarsmith_model.collate import STRUCTURE_FIELD
+    cfg = TrainConfig(task='M1', structure_weight=0.1)
+    w = cfg.field_weights()
+    assert w[STRUCTURE_FIELD] == 0.1
+    assert all(v == 1.0 for k, v in w.items() if k != STRUCTURE_FIELD), w

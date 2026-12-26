@@ -2263,7 +2263,8 @@ def op_train(a):
                       rank=a.rank, alpha=a.alpha, dropout=a.dropout, lr=a.lr,
                       warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
                       max_steps=steps, max_len=a.max_len, seed=a.seed,
-                      sampler=a.sampler, save_every=a.save_every or 0)
+                      sampler=a.sampler, save_every=a.save_every or 0,
+                      structure_weight=getattr(a, 'structure_weight', 1.0))
 
     start_step, consumed, extra = 0, [], {}
     opt = sched = None
@@ -2654,8 +2655,15 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'max_episodes', 'arms', 'exclude_disconnected', 'save_every', 'warmup_frac',
             'clip', 'max_len', 'seed', 'dtype', 'device_map',
             'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
-            'method', 'frozen', 'decoding')
+            'method', 'frozen', 'decoding', 'structure_weight')
     out = {k: getattr(a, k, None) for k in keys}
+    # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
+    # show why: `structure_weight` is not a key in their resolved_config at all, so a
+    # reader doing .get('structure_weight') gets None and concludes the field was
+    # unweighted, when every one of those runs trained at an effective 1.0. The
+    # EFFECTIVE value is echoed here, defaulted explicitly rather than left to getattr.
+    if out.get('structure_weight') is None:
+        out['structure_weight'] = 1.0
     out['config_path'] = getattr(a, 'config', None)
     out['template_version'] = TEMPLATE_VERSION
     out['early_stopping_enabled'] = bool(getattr(a, 'monitor', None))
@@ -2746,6 +2754,15 @@ def main(argv=None):
     p.add_argument('--dropout', type=float, default=0.05)
     p.add_argument('--lr', type=float, default=1e-4)
     p.add_argument('--accum', type=int, default=16)
+    # ITEM E(a): the mechanism test for early stopping. The monitored value is the
+    # UNWEIGHTED mean of the per-field losses, and _structure is 50% of M1's and M3-M's
+    # weight, so a field that saturates near 0.01 by step 10 can hold the mean down and
+    # make later content gains fall under the 0.5% improvement threshold. Lowering this
+    # tests that mechanism directly. It does NOT change the monitor's aggregation, which
+    # stays the unweighted mean -- only the TRAINING weight moves.
+    p.add_argument('--structure-weight', type=float, default=1.0,
+                   help='training loss weight for the _structure field (default 1.0, the '
+                        'effective value of every v9.3 production run)')
     p.add_argument('--steps', type=int, default=20)
     p.add_argument('--max-len', type=int, default=2048)
     p.add_argument('--max-new-tokens', type=int, default=160)
