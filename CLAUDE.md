@@ -1368,3 +1368,84 @@ shards are complete** -- the empty-glob zero again, this time in my own status c
 after committing the entry about it. The authoritative liveness check is
 `nvidia-smi --query-compute-apps`, and the authoritative progress check is the `run_shardNN`
 directories; `ps -eo comm | grep -c '^python'` counts system daemons as readily as the job.
+
+### The K=1 loss is real in DIRECTION and not significant: 15 tests, one p=0.0436 (2026-12-26)
+
+Checked as a second read on a flagged row, and it holds as computed -- M1 is 0.0633 below its
+matched frozen control at K=1 -- but the inference does not:
+
+    tests actually performed            15 of 20 rows (5 have no population)
+    Bonferroni over all tests           alpha = 0.0033
+    Bonferroni over the 5-K family      alpha = 0.0100
+    the row                             p = 0.0436   fails BOTH
+
+**A p of 0.0436 picked from 15 tests is the expected false positive, not a finding.** With 15
+tests at alpha 0.05 the expectation is 0.75 nominal hits by chance, and this is 0.75 hits.
+
+**What survives is the direction, because it is consistent across both frozen contrasts:**
+
+    K=1 permissive   M1 vs M0-Y   -0.0633  p=0.0436  n=43
+    K=1 permissive   M1 vs M0-HSY -0.0758  p=0.2580  n=37
+
+Two independent controls, same sign, neither significant. That is a TREND worth stating and not a
+result, and the honest summary is the column it sits in:
+
+    M1 vs its matched control, permissive, every K:
+      K=1 -0.0633   K=5 -0.0201   K=10 -0.0066   K=25 +0.0000   K=50 +0.0061
+      p:   0.0436        0.1667         0.3325         0.6067         0.0928
+
+**M1 never significantly beats its matched frozen control at ANY budget.** The headline K=50 win
+was never significant either, so the correct statement is indistinguishability across the whole
+curve, and it must not be replaced by "the trained arm LOSES" -- that would be the same overclaim
+with the sign flipped.
+
+**The ranking is budget-dependent and K=50 is where M1 looks best.** Nobody chose it for that -- it
+is the panel budget -- but a summary that quotes one K without the curve is selecting on the
+outcome. Report the curve.
+
+**The contract-policy curve must not be read as having an optimum.** It peaks at +0.1277 at K=25
+and falls to +0.0784 at K=50, while exclusions run 44 -> 32 -> 29 -> 20 -> 11: **the population
+changes at every K**, so the peak is a property of the denominator as much as the effect. Checked
+and NOT claimed: the effect size does not track the exclusion count monotonically, so the
+silence-inflation mechanism does not explain this curve.
+
+**This is the first error of the day whose uncorrected direction pointed at a SMALLER result**, and
+it was flagged by its own author before anyone asked. The systematic pull noted earlier is a pull in
+the ANALYSIS, not a law about the data.
+
+Two denominator corrections, both tightening earlier numbers of mine:
+
+- **Closed product tags: 2,289 of 2,300 (99.5%), not 2,300 of 2,300.** Conclusion unchanged;
+  `eval_strict` still accepts 0 of 2,300 with every attempt in tier `none`, which is what demotes it.
+- **1,688 is unique NON-PARENT molecules; 2,132 is total accepted attempts.** The smaller is the
+  correct denominator for any rate, and I had quoted the larger.
+
+### On the two columns MaxTan cannot supply, the trained arm does MORE chemistry (2026-12-26)
+
+    arm            policy      uniq mols  par.copy  scaf.ret  int.divers  U_K med
+    M1 step27      contract         1688        72     0.264       0.428       38
+    M0-HSY frozen  contract          133         0     0.489       0.318        2
+    M1 step27      permissive       1688        72     0.264       0.428       38
+    M0-Y   frozen  permissive       1039        72     0.346       0.319       24
+    M0-HSY frozen  permissive       1487       237     0.350       0.407       32
+
+**M1 retains the parent scaffold LEAST (0.264 against ~0.35) and is the most internally diverse
+(0.428).** This is the first measurement in E1 where training shows a consistent advantage on
+something other than parseability, and it does not rescue Hit@K -- both can be true.
+
+**Retention is uninterpretable without parent copies in the same cell**, since handing back the
+input retains the scaffold trivially: M0-HSY permissive makes 237 copies against M1's 72. The same
+rule as MaxTan needing its null.
+
+### An example chosen from a sorted tail is an example chosen for being extreme (2026-12-26)
+
+**93.3% of M2's edit-describing attempts DID change the molecule (617 of 661); only 6.7% returned
+the parent.** So the 29.5% figure, read alone, inverts the finding: the rationale usually describes
+an edit that was made.
+
+Selecting the illustrative case by sorting descending on Tanimoto picked from the only **4 of 617**
+at exactly 1.000 -- fingerprint-indistinguishable pairs, presented as the coherent example. The
+opposite tail is degenerate too: 0.110 is the model emitting a FRAGMENT rather than an edit. **The
+representative case is the MEDIAN, 0.771** -- "add a group through the free amide nitrogen", and a
+group is added through the free amide nitrogen. Second sort-order error of the session; both
+selected a tail and called it typical.
