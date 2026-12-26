@@ -3945,3 +3945,45 @@ Two self-reported hazards from the same stretch:
   variable is empty. The new runner contains **no deletion of any kind**; the running one still carries
   the variable-path form, protected only by `set -u`, and **is not to be touched while running nor
   copied into anything new.**
+
+### A declaration and a heartbeat are different objects, and merging them produced the green field (2026-12-27)
+
+The fix for the permanently-green worker record is **two files, not a repaired one**:
+
+    <host>_<ARM>.json        the runner's DECLARATION  (arm, k, allocation, declared)
+    <host>_<ARM>_live.json   ADVANCING counters that GO STALE when work stops
+
+**A declaration that never changes is CORRECT; a liveness field that never changes is a DEFECT.** The
+original record merged them, so the `declared` string -- which must not change -- sat in the same
+object as `state:"running"`, which must. **Two writers on one path race; two files cannot.**
+
+    {"arm":"M1","updated_at":"...","updated_epoch":1798326972,
+     "shards_started":1,"shards_with_artifact":0,"current_shard":"shard00_of12",
+     "current_log_bytes":9468,"current_log_age_s":305,"gpu_mem_mib":29362,
+     "cli_process_alive":true}
+
+Three design points worth copying:
+
+- **`shards_with_artifact` counts FILES ON DISK, not an incremented variable.** A counter inside a dead
+  process keeps its last value and reads as healthy; a file count is re-read every tick and cannot lie
+  about a process that stopped.
+- **`current_log_age_s` catches the case `nvidia-smi` cannot: a shard that has stopped producing output
+  while still holding 29 GB of VRAM.** It read 305 s on a healthy arm, so **quiet periods are normal for
+  this workload and the figure is a trend rather than a threshold** -- stated with the field so nobody
+  later treats a single high reading as a hang.
+- **It runs as a SEPARATE process, deliberately: bash reads a script incrementally, so editing a runner
+  while a job executes it is its own incident** -- a rule this project wrote down and then broke 25
+  minutes later. The running scripts were not touched.
+
+**All three launchers were committed to the repository in the same change**, because a launcher that
+exists only on a preemptible host is the `LAUNCH_M1_M2.sh` failure waiting to happen.
+
+**And the reversal turned out to be moot in a useful way.** The restart added the prompt field while
+staying on `op_infer` -- `build_arm` + `load_adapter_weights`, the training loading policy -- so the
+entry point never changed and the loader concern never applied. **The arm now has stored prompt text AND
+the training loader, which makes reconstruction a CROSS-CHECK against a stored field rather than the only
+source.** Better than either plan, at the cost of a few minutes of one shard.
+
+**Registry line, stated as a difference rather than as both clusters meeting one standard:** GCP arms
+carry stored per-query prompt text plus hash-verified reconstruction; BIU arms carry stored per-attempt
+prompts with `attempt_uid`. Both answer what was asked; the granularity and the field differ.
