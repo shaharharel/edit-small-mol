@@ -2836,3 +2836,82 @@ inputs were on disk, which is the "searching the filesystem is not searching the
 applied to a computation rather than to data: **before reporting a measurement as blocked on compute,
 check whether its inputs are already on disk.** All 8 files are now off-host (8 distinct hashes),
 since irreplaceable values on a SPOT instance are borrowed.
+
+### The publication-level fallback would remove 34.7x the rows for the same 23 defects (2026-12-26)
+
+The recorded artifact answers the policy question the fallback was invented to settle:
+
+    every structural record's resolution   'pair-level quarantine'   17 of 17
+    quarantined_papers_both_engines        []                        EMPTY
+    quarantined_pair_uids                  claude 13 + gpt 10 = 23
+
+`panels.py` escalates to paper level only "where neither resolves", and **all 23 resolve against the
+now-complete two-cohort corpus (14/14 publications, 23/23 pair_uids located)**, so a faithful replay
+of the absent input excludes **zero publications**. The two modes, measured:
+
+    pair_level          23 pair rows      0 publications   benchmark UNCHANGED
+    publication_level  797 pair rows     14 publications   benchmark CHANGED
+                       34.7x the rows to quarantine the same 23 confirmed defects
+
+**My scoping measured the publications and the splits correctly and stopped one level short of the
+cost.** A count of AFFECTED PUBLICATIONS is not a count of REMOVED ROWS, and the second is what makes
+this a benchmark change rather than a hygiene step. **797 is the number that turns the decision, and
+neither of us had it when the policy was approved.**
+
+**The staleness objection was tested rather than inherited**, which is what makes pair_level
+defensible: the recorded list was computed under the old inputs, and every one of its uids still
+locates in the complete corpus. "Probably still fine" and "measured and still valid" are different
+positions, and only the second licenses using it.
+
+Both modes ship with **`--mode` required and NO DEFAULT**, because a choice between 23 and 797 rows,
+and between zero and eleven held-out publications, must not be made by omission -- the
+`GATE_PANEL_MAX_QUERIES` lesson, where a default silently selected a regime.
+
+### E2Dev: 381 queries, and `strategy` is binding by two independent routes (2026-12-26)
+
+    all pairs, both cohorts              157,468   papers 4,833
+    paper assigned to VALIDATION          14,010   papers   470  episodes 2,379
+    parent/product present, resolved      13,335
+    null_edit "0" / use_structural "1"    13,001   papers   464
+    duplicate_status "first"              12,620
+    objective present                     10,202   papers   425  episodes 1,574
+    hypothesis AND strategy present  <-     1,379   papers   124  episodes   169
+
+    E2Dev            381 queries | 1,379 references | 124 publications | 169 episodes
+    GOAL-ONLY ceiling 2,973 queries over 425 publications
+
+**The target was met WITHOUT relaxing eligibility, and the goal-only ceiling is published beside it**,
+so the price of requiring reasoning is on the record rather than implied. **`strategy` binds by an
+order of magnitude, reproducing the manifest-side finding from a different population and a different
+instrument** -- there 6,122 of 31,355 episodes, here 10,202 down to 1,379.
+
+    composition  125 all-preserving | 60 MIXED | 196 all-changing
+    reference-level same-scaffold  465 of 1,379 = 33.7%   (E1Dev 32.9%)
+    45 of E1Dev's 46 queries carry over; E1Dev unchanged as its own panel
+    series recovery  UNOBTAINABLE -- no series field in any table; never a zero
+
+### Truncation, scope and search term: three ways to get the same confident wrong negative (2026-12-26)
+
+`SARsmith_recovery_20261225.zip` was reported absent from a machine that held it: the search piped
+`find` through `head -6` and the match fell past the cut. **An instrument that truncates its own
+output cannot distinguish "not present" from "past the cut".**
+
+Three variants of one failure, all in one evening:
+
+    TRUNCATION    find | head -6          the file was there, past the cut
+    SCOPE         grep of _p4             the conclusion was drawn about the deployment
+    SEARCH TERM   grep for claude2k       the cohort exists as CF-v93-Claude-2K
+
+**Each returns a clean, confident, wrong negative, and none raises anything.** What broke two of the
+three was listing what IS there -- archive cohort directories, `tables/` names -- rather than asking
+whether a name is present.
+
+Two more from the same build, both self-reported:
+
+- **The pair flags are STRING `"1"`/`"0"`, so `structures_resolved == True` took 13,335 rows to 0**
+  with no error and every stage below read zero. Caught by the standing rule to print `value_counts`
+  on a filter returning zero; the builder now REFUSES rather than publishing an empty panel.
+- **A non-leakage guard scanned for the word `direct` and matched it inside an objective's own
+  prose.** The objectives are English sentences about chemistry, so a substring scan cannot separate
+  a leaked field name from a vocabulary word. Replaced with a structural key-set check -- and such a
+  replacement needs its own non-vacuity test, or it is untested in the direction that matters.
