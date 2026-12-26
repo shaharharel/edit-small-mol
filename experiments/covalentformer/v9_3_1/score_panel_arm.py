@@ -62,6 +62,49 @@ def _canon(s):
     return Chem.MolToSmiles(m) if m else None
 
 
+def _references_from_dev_panel(scoring_only, dev_path, inputs):
+    """D / E / P reference levels from the AUTHORITATIVE dev panel, keyed by pair_uid.
+
+    e1dev.py's pair_rows() constructs matched-subset direct references and does not preserve
+    episode membership: `episode_uid` arrives present-and-None on all 295 rows, so an episode
+    level built from it is empty and reads as "no episode identity exists". The identity is
+    dropped in CONSTRUCTION, not missing from the data -- matched_core_dev_v1.jsonl carries 584
+    non-null episode ids over 64 episodes and 57 papers, and all 295 E1Dev pair_uids resolve
+    there.
+
+    S (series) is NOT built. The authoritative panel carries no series field, so a series level
+    here would be manufactured, and an invented reference set is worse than an absent one.
+    """
+    dev = {x["pair_uid"]: x for x in map(json.loads, open(dev_path))}
+    by_ep, by_pa = collections.defaultdict(set), collections.defaultdict(set)
+    for x in dev.values():
+        p = _canon(x.get("product"))
+        if p:
+            by_ep[x["episode_uid"]].add(p)
+            by_pa[x["paper_id"]].add(p)
+    out, unresolved = {}, []
+    for q, meta in scoring_only.items():
+        parent = _canon(inputs.get(q, ""))
+        uids = meta.get("pair_uids") or []
+        missing = [u for u in uids if u not in dev]
+        if missing:
+            unresolved.append((q, len(missing)))
+        eps = {dev[u]["episode_uid"] for u in uids if u in dev}
+        pas = {dev[u]["paper_id"] for u in uids if u in dev}
+        d = {c for s in meta.get("direct", []) if (c := _canon(s))}
+        e = set().union(*[by_ep[x] for x in eps]) if eps else set()
+        pp = set().union(*[by_pa[x] for x in pas]) if pas else set()
+        for ss in (d, e, pp):
+            ss.discard(parent)
+        out[q] = {"D": d, "E": e, "P": pp}
+    if unresolved:
+        raise SystemExit("REFUSED: %d queries have pair_uids absent from the dev panel (%s). "
+                         "Building episode sets from a partial resolution would silently score "
+                         "a narrower level than the name claims." % (len(unresolved),
+                                                                     unresolved[:3]))
+    return out
+
+
 def _references(scoring_only, pair_rows, inputs):
     """direct / episode / paper reference sets per query, parent removed."""
     by_ep = collections.defaultdict(set)
@@ -106,6 +149,8 @@ def main(argv=None):
                          "arm: both arms are scored on exactly this set, so the denominator is "
                          "the common completed set and never the fuller arm's 46.")
     ap.add_argument("--shard-glob", help="score several shard artifacts as one arm")
+    ap.add_argument("--dev-panel", help="matched_core_dev_v1.jsonl; rebuilds D/E/P from the "
+                                        "authoritative panel instead of the episode-less pair_rows")
     ap.add_argument("--out", required=True)
     a = ap.parse_args(argv)
 
@@ -128,7 +173,20 @@ def main(argv=None):
     scoring_only = json.load(open(a.scoring_only))
     man_src = json.load(open(a.pair_rows_from))
     pair_rows = man_src["pair_rows"]
-    refs = _references(scoring_only, pair_rows, inputs)
+    if a.dev_panel:
+        refs = _references_from_dev_panel(scoring_only, a.dev_panel, inputs)
+        # CONTROL: the rebuild must not move the direct baseline.
+        old_refs = _references(scoring_only, pair_rows, inputs)
+        moved = [q for q in refs if refs[q]["D"] != old_refs[q]["D"]]
+        if moved:
+            raise SystemExit("REFUSED: the rebuild changed the DIRECT references on %d queries "
+                             "(%s). Direct is the baseline every earlier number was scored "
+                             "against; a repair that moves it invalidates the comparison it was "
+                             "meant to extend." % (len(moved), moved[:3]))
+        print("[control] direct references UNCHANGED on all %d queries (%d refs)"
+              % (len(refs), sum(len(v["D"]) for v in refs.values())), flush=True)
+    else:
+        refs = _references(scoring_only, pair_rows, inputs)
 
     budget = art.get("budget_k")
     if not budget:

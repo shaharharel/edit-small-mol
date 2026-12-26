@@ -8762,3 +8762,73 @@ checkout and **only 1 of 295 E1Dev `pair_uids` resolves** in any panel file pres
 formats match (16-hex) and E1Dev's 46 papers have **zero** overlap with `matched_core_train_v3`,
 which is correct for a held-out panel and confirms the probe rather than the absence being an
 artifact of a bad join.
+
+### Finding 19 — Episode repair, and closure is not validity
+
+**Date**: 2026-12-26 · `matched_core_dev_v1.jsonl` restored (584 rows, sha `b348436e36c23956`,
+584 non-null episode ids, 64 episodes, 57 papers). **All 295 E1Dev `pair_uids` resolve, 100%.**
+
+**The earlier conclusion is withdrawn.** "The reference table carries no episode identity" was
+wrong; the table *we built* carries none. `e1dev.py`'s `pair_rows()` constructs matched-subset
+direct references and does not preserve episode membership, so `episode_uid` arrives
+**present-and-None on all 295 rows** and an episode level built from it is empty. **The identity
+is dropped in construction, not missing from the data.**
+
+**CONTROL — the repair does not move the baseline:**
+
+```
+queries whose DIRECT set is identical after rebuild   46 of 46
+total direct references, before / after              295 / 295
+```
+
+**Reference-set cardinality** (per query, parent removed): D min 1 / median 3 / max 27, total 295.
+E min 1 / median 6 / max 53, total 426. P min 1 / median 6 / max 53, total 454. **No query is
+empty at any level.** **S (series) is NOT built**: the authoritative panel has no series field, so
+a series level would be manufactured, and an invented reference set is worse than an absent one.
+
+**Incremental recovery, eval_permissive:**
+
+| | M1 step27 | M0-HSY frozen |
+|---|---|---|
+| K=50 direct | 7/46 | **11/46** |
+| K=50 episode | 8/46 | 11/46 |
+| K=50 paper | 8/46 | 11/46 |
+| recall@50 direct | 0.0767 | **0.1544** |
+
+Episode adds **+1** hit for M1 and **0** for M0-HSY. **The frozen arm outscores the trained M1 at
+every K and every level, with 2x the direct recall.** (Confounded: M0-HSY is task M2 at 384 tokens
+against M1's task M1 at 192. And M0-HSY's 11 is the unattributed figure; 10 under product-block
+attribution.)
+
+**Closure is not validity — the 2x2 the marginal rates hid:**
+
+```
+                     valid mol   no valid mol    closure rate
+M1 step27   closed       2137         152           99.5%
+            unclosed        0          11
+M2 step54   closed       1506          90           99.8%
+            unclosed        0           4
+M0-HSY      closed        326          16           14.9%
+            unclosed     1833         125
+```
+
+**M1's "92.7% contract met" was closure AND validity collapsed into one rate; its closure alone is
+99.5%, and 152 closed tags contain no valid molecule.** A closed tag does not imply a valid
+molecule, and the marginals (92.7% / 0.927) could not distinguish that from agreement.
+
+**And the frozen arm's recovery is almost entirely from truncated text: 1,833 of its 2,159
+permissive acceptances carry a valid molecule inside an UNCLOSED tag**, against 0 for both trained
+arms. So M0-HSY's hits rest on molecules read from completions that never closed their product
+block — the same structure that put 1 of its 11 hits in reasoning prose.
+
+**First version of this 2x2 was wrong and is recorded in Appendix B**: validity was read from the
+generation parser, which never extracts from an unclosed tag, making the "unclosed and valid" cell
+**0 by construction**. A structural zero in the exact cell the 2x2 was built to expose.
+
+**Appendix B, second entry — the 2x2 with a structural zero** (Finding 19, first version,
+2026-12-26). Validity was taken from the generation artifact's `product_canonical`, which is
+populated only when the GENERATION parser succeeded, and that parser never extracts from an
+unclosed tag. So the "tag not closed AND valid molecule" cell read **0 for all three arms** --
+by construction, not by measurement -- and that cell is the entire point of the 2x2. Corrected by
+assessing validity from an independent permissive parse, after which the cell reads 1,833 for the
+frozen arm and 0 for both trained arms, which is the actual finding.
