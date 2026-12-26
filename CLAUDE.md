@@ -4385,3 +4385,51 @@ all four fields named and their counts, the same treatment as the series level.
 candidates were named with counts, and none was chosen because ALL THREE narrow the gap toward the
 reviewer's figures.** Choosing the one that improves agreement is tuning eligibility until the numbers
 match.
+
+### The chain arm's shard is 1.5x the direct arm's, and I set ETAs from the wrong unit (2026-12-27)
+
+Reading M3's log directly, rather than inferring from its missing artifact, produced the number that
+should have preceded every ETA I published for it:
+
+    per query   5 planner generations at 256 tokens  +  10 product generations at 192
+                = 15 generations, against the direct arms' 10 attempts
+    per shard   ~480 generations, NOT 320, at a longer planner budget
+
+**So M3's shard 00 is roughly 1.5x M1's work and ~40 minutes without an artifact is on track rather than
+late.** I had been reporting M3's progress against a 32-queries x 10-attempts estimate derived from the
+direct arms -- **the two arms' shards are not comparable units, and I treated them as one.** The log also
+confirmed both adapters loaded at step 54 and the arm generating at 39% utilization; the silence is the
+known silence.
+
+### A flush that does not survive the event it exists for is decoration (2026-12-27)
+
+Per-query flushing, added so a preemption costs one query instead of a whole 32-query shard (the artifact
+is written only at shard end):
+
+    per-query flush    queries_partial.jsonl, one line per completed query, os.fsync'd
+    SAME dict          the row written IS rows[-1] -- a second serialisation would be a
+                       second source of truth that could disagree about content
+    completion marker  infer_<TASK>.json, written LAST, unchanged
+    keyed on           NOTHING reads the partial file; the shard checker still reads the artifact
+    granularity        recorded in the artifact as partial_flush{...}
+
+**`os.fsync`, not `flush()` alone: `flush()` leaves bytes in the page cache, which a preemption discards
+along with the host.**
+
+**The completion-marker hazard was handled by not building the thing that would break:**
+`queries_partial.jsonl` is **present and short for the entire shard**, so any check keyed on its existence
+reads 19 flushed queries as a finished 32. **That is the ignored-`--out` defect with the file present
+rather than absent** -- so no resume logic was added at all, and the partial file is evidence for a human
+or for a future resume keyed on outstanding query IDs.
+
+**And it is NOT active on the running arms, stated rather than left to be discovered.** The running loops
+hold the source revision in a shell variable read at script start, so new shards they launch still use the
+old revision; switching requires restarting the loop, which is the kill that cost 35 minutes. **It lands
+at a shard BOUNDARY -- the one instant when no generation is running and stopping the loop costs
+nothing** -- which is the only way "between shards, never into a running one" is achievable without a
+finish-and-stop flag.
+
+**Explicitly unverified on a real shard, and not claimed otherwise.** Both A100s hold ~29 GB of 40 GB so
+there is no free GPU to exercise it, and **a fake-backend harness would test the plumbing while proving
+nothing about the path that matters** -- a fake generator may never produce a reported result. The commit
+message records that it is verified on the first shard that uses it.
