@@ -106,6 +106,27 @@ def main():
         print(f"CANNOT DECIDE: unreadable ({exc.__class__.__name__}: {exc})")
         return 4
 
+    # The artifact states its own readability, and this tool used to ignore it: shards 0 and 1
+    # both passed the checkpoint check while carrying abort=True and
+    # verdict=RAISE_MAX_NEW_TOKENS_AND_RERUN, whose own action text says "before reading any
+    # number from this run". A checkpoint-identity pass is not a licence to score. When the
+    # state of an artifact is a DECISION, read the record -- the counts cannot tell you.
+    tb = obj.get("truncated_by_our_token_budget")
+    if isinstance(tb, dict):
+        if tb.get("abort") is True:
+            print("ABORT DECLARED BY THE ARTIFACT: %s" % tb.get("verdict"))
+            print("  %s" % str(tb.get("action"))[:300])
+            print("  regime: %s" % str(tb.get("regime"))[:160])
+            print("  n_queries in THIS artifact: %s  (the regime is chosen from this number,"
+                  % tb.get("n_queries"))
+            print("  so a SHARD of a larger panel can trip a zero-tolerance rule that the run")
+            print("  as a whole would not. Check the scope before changing any budget.)")
+            return 3
+        if tb.get("abort") is None:
+            print("CANNOT DECIDE: the artifact's abort field is None -- the decision was not")
+            print("recorded, which is not the same as not aborting.")
+            return 4
+
     ids = _checkpoint_ids(obj)
     if not ids:
         # No id at all is not a pass. It means this check could not run, which is exactly
