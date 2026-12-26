@@ -10494,3 +10494,47 @@ refusing.
 trained arms' declared budget) while the existing baselines ran at K=50. **A table holding both
 must therefore carry UNAVAILABLE cells rather than silently comparing a repeated 10 against a real
 50** — the panels-are-not-interchangeable rule, one level down, inside a single panel's K grid.
+
+### Finding 47 — Clustered paired intervals: mol2mol separates, the two rule priors do not
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/paper_clustered_uncertainty.py`,
+`data/baselines/E2DEV_CLUSTERED_UNCERTAINTY.json`.
+
+**Resample unit is the PUBLICATION.** E2Dev's 381 queries sit on 124 publications, median 2 and up
+to 19 per publication, so a query-level bootstrap would treat 19 queries from one paper as 19
+independent observations and report an interval that is too narrow. 10,000 resamples, seed
+20261227, K=10 (the budget every arm shares tonight).
+
+```
+MARGINAL, clustered on publication          point [95% CI]
+mol2mol         D  0.1102 [0.0594, 0.1662]   P  0.2992 [0.2066, 0.3909]
+rules_frequent  D  0.0315 [0.0057, 0.0650]   P  0.0945 [0.0542, 0.1393]
+rules_random    D  0.0262 [0.0044, 0.0571]   P  0.0735 [0.0374, 0.1165]
+
+PAIRED differences, clustered on publication, 124 papers / 381 queries, 0 excluded
+mol2mol - rules_frequent   D  +0.0787 [+0.0206, +0.1412]   excludes 0
+mol2mol - rules_frequent   P  +0.2047 [+0.1156, +0.2970]   excludes 0
+mol2mol - rules_random     D  +0.0840 [+0.0284, +0.1450]   excludes 0
+mol2mol - rules_random     P  +0.2257 [+0.1395, +0.3161]   excludes 0
+rules_frequent - rules_random  D  +0.0052 [-0.0050, +0.0158]   SPANS 0
+rules_frequent - rules_random  P  +0.0210 [-0.0030, +0.0462]   SPANS 0
+```
+
+**The two rule priors remain indistinguishable** — paper-support weighting against uniform sampling
+returns nothing, now by a **second instrument** (clustered bootstrap) after the paired McNemar
+found the same thing. Two routes, no shared machinery, same negative.
+
+**And the marginals nearly touch where the paired difference is clear:** mol2mol's D interval
+starts at 0.0594 and `rules_frequent`'s ends at 0.0650, so a reader comparing marginal intervals
+would call that contestable, while the paired difference is `+0.0787 [+0.0206, +0.1412]`.
+**Overlapping marginals do not imply no paired difference** — the project's standing rule,
+demonstrated here rather than cited.
+
+**Stated as unobtainable rather than zero: same-target recovery.** `target_chembl_id`, `target`,
+`assay_id` and `uniprot` are each present on **0 of 381** queries, so there is no attribution to
+group by. The brief asked for it "where attribution permits"; it does not permit.
+
+**Exploratory, and labelled so in the script's own output**: no multiplicity correction across the
+six level-contrast combinations, and the arms were not pre-registered against one another. **No
+trajectory wobble or marginal spread is used as an uncertainty estimate anywhere** — this interval
+is computed as its own quantity, which is the correction that produced that rule.
