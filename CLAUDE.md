@@ -2688,3 +2688,47 @@ wrong experiment.
 **Degradation after an early minimum now has SEVEN replications** across samplers, learning rates,
 seeds and field weights. It is the most reproducible observation in the campaign and no intervention
 tried so far has moved it.
+
+### The quarantine fallback is a TEST-set decision, not a training one (2026-12-26)
+
+Scoping the named conservative fallback before building it, `SPLIT_ASSIGNMENT.json` recovered from
+`SARsmith_recovery_20261225.zip::E1/panel/` (absent from the working tree, 4,705 publications,
+matching `SPLITS.json`'s `assignment_size`):
+
+    records 31 | carrying `applied` 0 | top-level all_applied_false True
+    SCOPE          17 identity/structural records over 14 publications
+    OUT OF SCOPE   14 records in 7 other classes (unit-label, attribution, reasoning)
+
+    assignment     train 3,529 | validation 470 | test 706   (= 4,705)
+    the 14         train  2 = 0.06%
+                   validation 0 = 0.00%
+                   test  11 = 1.56%
+                   ABSENT FROM ASSIGNMENT 1  (doc_123819)
+
+**The fallback removes 11 TEST publications and 2 TRAIN ones, so it is a change to the SEALED
+BENCHMARK's composition and not primarily a training-data decision.** Framed as "exclude the
+implicated publications" it reads as a conservative data-hygiene step; measured, five and a half
+times more of it lands on the held-out set. That has to be recorded as a benchmark change, with the
+original artifact preserved, rather than absorbed as a build detail. `test = 706` independently
+matches the held-out count quoted from the other direction, which is what makes the split figures
+trustworthy.
+
+**`doc_123819` is ABSENT from the assignment, not unassigned**, and the scope script keeps it as its
+own state rather than letting `.get()` drop it into a split.
+
+**The fallback is scoped to STRUCTURAL records only, deliberately.** The other 14 records are
+unit-label, attribution and reasoning classes: an exclusion justified by structure must not quietly
+carry corrections of a different kind with it, and bundling all 31 would have been the easier and
+less defensible choice.
+
+**And the reason a fallback exists at all is in the first line: 0 of 31 records carry `applied`.**
+The records survive inside `QUARANTINE.json` but stripped of the one field `panels.py:164` checks, so
+rebuilding the input means synthesising that field AND feeding back `resolved_pairs`, which is the
+output of the stage being bypassed. **Compare the claude2k recovery, where `pairs = 66,395` matched
+an independently asserted expectation: that is what separates a recovery from a plausible
+substitute**, and here the matching field is precisely the one that is gone.
+
+Also caught in the same measurement: `quarantined_pair_uids` is a dict keyed by ENGINE, so `len()` of
+it is **2** and the pair_uid count is **23** (claude 13, gpt 10). Reporting "2 pairs" would have made
+the blocker look trivial enough to wave through -- the `len()`-of-the-wrong-container trap, from this
+file's own list of five, caught only by printing the value beside the count.
