@@ -8934,3 +8934,28 @@ metric; this is the same error available in the opposite direction, and it must 
 
 The only contrast here resting on real molecules on both sides is **M1 vs M0-HSY under contract**
 (38/6/2, p<0.0001) — and even there M0-HSY contributes **145 molecules against M1's 2,132**.
+
+### Finding 22 — Backticks in a `-m` commit message are command substitution
+
+**Date**: 2026-12-26 · Minor, but it silently removed content from the permanent record.
+
+Commit `04403ab` was written with `git commit -m "... \`scored\` is \`not na\` ..."`. In zsh,
+backticks inside a double-quoted string are **command substitution**, so the shell ran `scored`
+and `not na` as commands and spliced their (empty) output into the message. The commit reads:
+
+```
+The real defect is narrower:  is , so a FAILURE counts as scored, ...
+```
+
+Two commands "not found" were printed, among expected pytest output, and the commit succeeded.
+**The corrected sentence**: *the real defect is narrower: `scored` is `not na`, so a FAILURE
+counts as scored, which is right for the macro mean and wrong for a paired test.*
+
+**It is not amended, because `04403ab` was already pushed and amending it would require a
+force-push, which this project prohibits without exception.** A follow-up correction in the
+record is the cheaper and safer repair.
+
+**Why it did not happen on the other 20 commits tonight:** they used `git commit -F MSG`, reading
+the message from a file, where no shell expansion occurs. The one commit that used `-m` with
+markdown-style backticks is the one that lost text. **Use `-F` for any message containing
+backticks, `$`, or `!`.**
