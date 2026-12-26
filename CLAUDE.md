@@ -841,3 +841,49 @@ exposure inside a single arm bought nothing. The 512-episode cap and the 12,489-
 are a design choice and an untested extrapolation respectively, not a demonstrated cause, and
 presenting data scale as the answer before a fresh-data learning curve exists would be arguing
 past our own matched evidence.
+
+### The only arm significantly above the do-nothing baseline is the FROZEN one (2026-12-26)
+
+Paired per-query Wilcoxon signed-rank at K=50, which is the test the MaxTan column cannot
+substitute for:
+
+    M1 vs parent null      median paired diff +0.0065   24/18/4    p=0.083   NOT significant
+    M1 vs M0-HSY frozen    median paired diff +0.0000   16/19/11   p=0.287   NOT significant
+    M0-HSY vs parent null  median paired diff +0.0159   27/17/2    p=0.027   SIGNIFICANT
+
+**The marginal medians rank M1 (0.7595) above the frozen arm (0.7501); the paired difference is
+exactly 0.0000 and M1 LOSES on more queries than it wins, 19 to 16.** This is the project's
+clearest case of an unpaired column ranking arms backwards.
+
+**So the earlier rule was too weak.** "Never print the column's winner without the null in the
+same cell" still allowed a median to be read as a ranking. The honest version: **MaxTan cannot
+rank arms at all, and only the paired test can.** It is retired from arm ranking.
+
+This is a RESULT, not a caveat under a Hit@50 table. Together with M1 gaining one query of 46
+over its own matched frozen control, the defensible reading of E1 is that this recipe installs
+the output contract and little else.
+
+### A rationale that describes an edit the model did not make (2026-12-26)
+
+                parseable   parent copies   ... whose reasoning DESCRIBES AN EDIT
+    M1 step27      2132       72  (3.4%)     0   (0.0% of copies)
+    M2 step54      1505      149  (9.9%)    44  (29.5% of copies)
+
+Verbatim from M2: *"Replace the aniline ring with a bioisosteric ring nitrogen"* -- **product
+returned: the parent.** So 29.5% of M2's parent copies carry a rationale for an edit that was not
+performed. The model is not making a chemistry error; it is emitting two independent outputs.
+This reproduces `rationale_molecule_independent` in the v9.3 arms.
+
+**The confound that must travel with the zero: M1 emits no reasoning at all**, only
+`<product>...</product>`, so it is structurally incapable of this failure. **M1's 0.0% is silence,
+not coherence**, and printing the pair without that sentence credits M1 with a virtue it cannot
+have.
+
+### Contract compliance and validity are a 2x2, not two rates (2026-12-26)
+
+92.7% contract compliance and 0.927 validity sat beside each other all night and were read as
+agreeing. They measure different things and their marginals cannot distinguish a closed tag
+holding an invalid molecule from an unclosed tag holding a valid one. **A fully closed tag does
+not imply a valid molecule.** Report tag presence, tag closure, successful extraction, molecular
+validity and product recovery as separate quantities, and cross-tabulate compliance against
+validity rather than printing two percentages that happen to round alike.
