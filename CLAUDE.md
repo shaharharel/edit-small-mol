@@ -421,6 +421,16 @@ truncated and `rdkit_unparseable` is charged to OUR decoding policy, not to the 
 a SMILES cut in half is unparseable BECAUSE it was cut. **Classification order decides
 attribution, and only one order is causal.**
 
+### CORRECTED BELOW: `contract_strict` measures neither closure nor production (2026-12-26)
+
+The section that follows says `contract_strict` measures tag CLOSURE rather than tag
+production. **That attribution is wrong and is corrected at the end of this file.** The raw-text
+measurements in it stand -- M0-HSY really does emit a product tag in 98.7% of attempts and
+really does end on an unclosed tag 93.3% of the time, measured by regex over `raw_text`. What
+does not follow is reading `contract_strict`'s 0/46 as a closure result: that metric reads a
+text marker of the LM-baseline format and never looks at the `<product>` tag, so it returns ~0
+for ANY tag-contract arm. Read the correction before quoting anything from this section.
+
 ### The frozen model knows the contract's vocabulary and not its syntax (2026-12-26)
 
 M0-HSY, the frozen M2 control, scores 0/46 under `contract_strict`, and the arm's own write-up
@@ -633,3 +643,56 @@ selection therefore covers 27/54/108 for three arms and 27/81 for M1.
 
 **Report which checkpoints EXIST before estimating what a validation curve can cover** -- the
 coverage is a property of the artifacts, not of the analysis plan.
+
+### Three parsers wearing the name of three strictnesses (2026-12-26)
+
+The 1 / 145 / 2,159 range on one unchanged stream was read all night as one metric at three
+strictnesses. It is **three different parsers**, and the loosest-to-strictest story was wrong:
+
+    eval_strict              1   reads a TEXT marker of the LM-baseline format
+    contract_as_generated  145   reads <product> and requires closure -- the real contract
+    eval_permissive       2159   sole-candidate recovery
+
+`eval_strict` never reads the `<product>` tag at all, so it returns ~0 for **any** tag-contract
+arm whatever that arm does. **The proof is M1: it emits a correctly closed `<product>` tag on
+2,300 of 2,300 attempts and still scores 0 under `eval_strict`.** A metric that a 100%-compliant
+arm fails is not a strict metric, it is the wrong instrument -- and its zero carries no
+information about the arm. So M0-HSY's `contract_strict` 0/46 says nothing about M0-HSY.
+
+Contract compliance under the parser that can actually test it:
+
+    M1 92.7%    M2 94.1%    M0-HSY 6.3%
+
+**"Training installs the output contract" survives**, now attributed to a parser that can test
+it rather than to one that cannot. The earlier claim that the metric measures tag closure is
+withdrawn; it measures neither closure nor production for these arms.
+
+**`episode_uid` is present in all 295 `pair_rows` and non-null in NONE of them.** This is the
+present-with-None case this file already warns about, in the very table where
+`reference_paper_key` turned out to be cleanly absent. Episode-level scoring is therefore
+`unavailable`, not `0 hits`, and must be reported as "the reference table carries no episode
+identity". Paper-level resolves and equals direct-level, adding nothing.
+
+### M1's honest comparison is against M0-Y, and it is +1 of 46 (2026-12-26)
+
+    arm                          Hit@50   MaxTan med   parent null   U_K med
+    mol2mol + goal_blind         12/46      0.737         0.717         -
+    M0-HSY  (frozen M2)          10/46      0.750         0.717       33/50
+    M1      (TRAINED, step 27)    7/46      0.7595        0.7169      38/50
+    M0-Y    (frozen M1)           6/46      0.703         0.717         -
+
+M1 is below both mol2mol and M0-HSY, but neither is its control: M0-HSY is the frozen model
+under the M2 prompt at a 384-token budget against M1's 192, and mol2mol is a different method
+entirely. **The matched control is M0-Y -- same task, same prompt family, same budget -- and
+against it M1 gains ONE query out of 46.** Quote that, with its denominator, rather than the
+flattering or the damning pair.
+
+M1 does lead on unique non-parent yield, 38 of 50 against M0-HSY's 33, and takes all 7 of its
+hits from a product block with 0 from reasoning, so the attribution split is clean here in a way
+it was not for the frozen arm.
+
+**M1 versus M2 runs on the 32 queries BOTH arms completed, never 46 against 32.** Hit@50 is
+TIED at 3 of 32. M2 leads recall (0.0750 vs 0.0466) and validity (0.941 vs 0.928) and **copies
+the parent twice as often (0.093 vs 0.043 at K=50; 0.094 vs 0.000 at K=1)**, so part of that
+validity advantage is returning the input. M2 is step 54 against M1's step 27, so this is not an
+architecture contrast, and M2's MaxTan sits BELOW the parent null.
