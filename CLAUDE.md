@@ -1531,8 +1531,10 @@ one, on the product field alone. So formatting dominating the loss did NOT deter
 step 27 is M1's best product checkpoint too. Only `structure`-only -- a criterion nobody would use
 -- differs (M2 and M3-R pick ck108), and `hypothesis`-only alone picks ck40 for M3-R.
 
-**This is the cleanest available answer to "would a different loss weighting have chosen a better
-model": no, not among the checkpoints that exist.** It cost one GPU-hour instead of four training
+**CORRECTED (see below): this answers only the SELECTION question, not the training question.** A
+reweighting ablation changes the optimization TRAJECTORY and is NOT made redundant by it. The
+original claim read:** "the cleanest available answer to 'would a different loss weighting have
+chosen a better model': no, not among the checkpoints that exist."** It cost one GPU-hour instead of four training
 runs, because the monitor was decoupled and per-field values logged first -- the ablation would have
 moved its own ruler.
 
@@ -1566,3 +1568,63 @@ Two further traps from the same stretch, both self-reported by their author:
 Patience is counted in evaluations, so a denser evaluation cadence would silently shorten training
 -- the knob would appear to improve the curve while cutting the run. Making it a parse error puts
 the interaction where it cannot be missed, rather than in a comment.
+
+### Two overreaches on one decomposition: selection is not training, and 95% is not capacity (2026-12-26)
+
+Both corrections came from the user against claims of mine, and both are about reading a
+decomposition as more than it is.
+
+**1. Counterfactual selection does NOT make training-weight ablations redundant.** It establishes
+that alternative selection CRITERIA pick the same EXISTING checkpoints. **Retraining with different
+weights changes the optimization trajectory**, so it can only be answered by running it. I parked
+`structure_weight=0.1` and the balanced reasoning/product configuration on this basis and was wrong;
+both are reinstated. **An offline recomputation over fixed measurements cannot answer a question
+about a different set of measurements** -- the whole value of decoupling the monitor was that the
+ablation becomes interpretable, not unnecessary.
+
+**2. The 95.1% is a decomposition of LOSS REDUCTION. It is not gradient contribution and not
+learning capacity.** Both quantities must be reported, because they say opposite-sounding things
+about the same run:
+
+    M1 product, the held-out field itself
+      frozen          0.5631
+      selected (27)   0.4569    18.9% improvement
+      step 40         0.4623    17.9%
+      step 81 (REAL)  0.4743    15.8%   -- 84% of the step-27 gain still present
+
+So "product is 4.9% of the loss reduction" and "product improved 18.9% and keeps 84% of that" are
+both true: structure's share is large because structure's loss FELL further in absolute terms from a
+much higher base, not because product failed to learn. **My "M1 does not merely stall on product, it
+REGRESSES" overstated a 3.1-point give-back as a reversal** -- the gain is small and mostly durable,
+which is a different claim.
+
+**3. And I used a proxy without labelling it, having instructed someone else not to.** I wrote that
+the step-81 dip "appears in BOTH fields for M1 and M2". Verified against the re-score:
+
+    m1   checkpoints  frozen, s27, ck40, ck80, ck_step_000081   <- 81 EXISTS
+    m2   checkpoints  frozen, s27, s54, ck40, ck80, ck108       <- NO 81
+    m3r / m3m         same as m2                                 <- NO 81
+
+**Only M1 has a real step-81 checkpoint.** The M2 figure was step 80, used unlabelled, in the same
+file where I had told train-owner to label step 80 a proxy "in the curve itself rather than in a
+footnote". Corrected: M2 product improves 9.1% at the selected step 54 and 8.0% at the **step-80
+proxy**; there is no step-81 per-field measurement for M2, M3-R or M3-M and there cannot be one
+without a checkpoint.
+
+**Still outstanding and now required: paired PAPER-LEVEL uncertainty intervals for the product-loss
+changes** between frozen, selected and later checkpoints, with leave-one-paper-out stability. The
+per-paper values are already exposed, so this is exact arithmetic over the 24 numbers rather than a
+re-measurement -- which is why it was worth building that way.
+
+### The 849-example epoch ends in a ONE-example optimizer update (2026-12-26)
+
+Flagged by the user as a diagnostic to measure before touching anything: 849 examples at accumulation
+16 gives **53 full updates then a single-example update**, and `849 = 53x16 + 1` is already in this
+file as the cause of a miscounted exposure claim. The open question is whether those partial updates
+disproportionately affect training -- a 1/16-sized gradient taken at full learning rate and full
+Adam state.
+
+Measure gradient norms, clipping rate, LR and, where available, actual parameter-update norms around
+epoch boundaries, and compare full against partial updates. **No implementation change until it is
+measured** -- changing the accumulation or dropping the remainder before knowing the effect would be
+tuning a parameter to a suspicion.
