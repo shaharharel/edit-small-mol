@@ -103,6 +103,57 @@ references per query   median 1, p90 9, max 54; 185 queries carry >= 2
 **60 mixed queries** are exactly the population a closest-reference rule silently converts into
 whichever kind its nearest reference happens to be. Both quantities are published for that reason.
 
+## Baselines and the vocabulary they were built from
+
+**Rules RAN.** There is no "provisional / not a benchmark" disclaimer on these numbers, because
+that string existed to cover a leak and the leak does not exist.
+
+```
+arm                 vocabulary / checkpoint                       build partition
+mol2mol             mol2mol_mmp.prior (REINVENT4)                 ChEMBL 28 (self-declared)
+rules frequent_edit data/baselines/vocab_train_only_v3.json        TRAIN only, VERIFIED
+rules random_edit   data/baselines/vocab_train_only_v3.json        TRAIN only, VERIFIED
+parent null         n/a -- the do-nothing floor                    n/a
+```
+
+**The build partition is recorded here beside the scores**, the way the fingerprint and scaffold
+policies are, so a reader never has to re-derive which partition a rules baseline came from.
+
+**"TRAIN only" is VERIFIED from the mechanism, not read off the filename.** A partition string is
+a self-declared label. The contributing papers were recovered from the transforms' own paper
+support and each was looked up in `SPLIT_ASSIGNMENT`:
+
+```
+contributing papers   146
+split membership      {'train': 146}        0 validation, 0 test
+```
+
+`run_e2dev_baselines.py` performs that check on **every** rules run and **refuses** when any
+contributing paper is validation or test — the guard lives where the mistake would be made, not
+in this file.
+
+### Scope of the rules vocabulary: partition-correct, NOT coverage-complete
+
+```
+built from      3,887 pairs over   432 papers   (528 transforms, FGFR4 component excluded)
+available      97,588 pairs over 3,490 training papers
+```
+
+This is a **scope statement, not a caveat**. The vocabulary is clean against a validation panel;
+it is simply built from a subset of the training data available. The full rebuild would only
+**enlarge** it (528 transforms, likely to several thousand) and is **owed and priced**: 97,588
+mineable pairs at the miner's own recorded 9.4 s/pair is 10.6 days single-process, 1.1–1.3 days at
+`n_jobs` 8–10.
+
+> **Recorded against the author of this file**: that cost was measured, and accepted, *before*
+> anyone listed `data/baselines/` — the directory this panel's own baseline outputs are written
+> to — where `vocab_train_only_v3.json` already sat. **List the directory before pricing the
+> build.** Third instance in one night of measuring the cost of not having something we had.
+
+**mol2mol's `ChEMBL 28` is self-declared**: it comes from the checkpoint's own metadata
+(`origina_data_source`). That is the model attesting its own training source — better provenance
+than the paper attesting it, and still a **claim rather than a membership record**.
+
 ## Files
 
 | file | contents |
