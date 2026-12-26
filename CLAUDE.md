@@ -2915,3 +2915,25 @@ Two more from the same build, both self-reported:
   prose.** The objectives are English sentences about chemistry, so a substring scan cannot separate
   a leaked field name from a vocabulary word. Replaced with a structural key-set check -- and such a
   replacement needs its own non-vacuity test, or it is untested in the direction that matters.
+
+### The document about unstated selections was carrying one (2026-12-26)
+
+The test README's first draft named the wrong discriminator for the 68 invisible guards. It said the
+difference was "no environment variable" against "variable set" -- but **unsetting
+`SARSMITH_CHEMDFM_TOKENIZER` on a host that has the staged copy still yields 755/9**, because
+`conftest` searches THREE candidate locations and the staged copy is the second. The variable is one
+of three ways the fixture resolves, not the condition.
+
+    686 / 77 / 0     tokenizer resolvable at NONE of the three candidates   (a fresh clone)
+    755 /  9 / 0     resolvable at ANY of them
+
+**So the real discriminator is whether the tokenizer resolves at all, not whether the variable is
+set**, and a reader following the README on a host that already has the files would have unset the
+variable, seen 755/9, and concluded the 68-test gap did not exist. **The document written to prevent
+a pass count carrying an unstated selection was carrying one**, in the sentence that named the
+selection.
+
+Caught by **running the bare invocation rather than asserting what it would print** -- the same
+instrument that has caught most of tonight's errors, and the only one that separates a claim about a
+command from the command. The README now ships a probe so a reader can determine which condition
+their own tree is in, rather than being told which condition to expect.
