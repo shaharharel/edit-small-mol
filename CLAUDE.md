@@ -3967,10 +3967,10 @@ Three design points worth copying:
 - **`shards_with_artifact` counts FILES ON DISK, not an incremented variable.** A counter inside a dead
   process keeps its last value and reads as healthy; a file count is re-read every tick and cannot lie
   about a process that stopped.
-- **`current_log_age_s` catches the case `nvidia-smi` cannot: a shard that has stopped producing output
-  while still holding 29 GB of VRAM.** It read 305 s on a healthy arm, so **quiet periods are normal for
-  this workload and the figure is a trend rather than a threshold** -- stated with the field so nobody
-  later treats a single high reading as a hang.
+- **`current_log_age_s` was shipped as the field that catches what `nvidia-smi` cannot -- and it is
+  CORRECTED at the end of this file within the hour.** `cli` prints nothing between the adapter-load
+  banner and the end of a shard, so on a healthy direct-arm run the field climbs monotonically to the
+  whole shard duration. Do not read it for M1/M2.
 - **It runs as a SEPARATE process, deliberately: bash reads a script incrementally, so editing a runner
   while a job executes it is its own incident** -- a rule this project wrote down and then broke 25
   minutes later. The running scripts were not touched.
@@ -4027,3 +4027,34 @@ attempts is well inside noise and E2Dev is a different panel with different pare
 **`--help` and `generate --help` were verified in the DEPLOYED tree before the 13 GB load**, so the job
 could not die at argparse after loading the model -- the same pre-flight discipline that caught the
 absent panel on GCP.
+
+### A field that cries wolf on healthy work hides trouble too, just later (2026-12-27)
+
+`current_log_age_s` was added to catch the case `nvidia-smi` cannot -- a shard that stopped producing
+output while still holding 29 GB of VRAM -- and I committed it here as a design point worth copying.
+**Its author corrected it within the hour, by reading the log instead of the field: `cli` prints nothing
+between the adapter-load banner and the end of a shard.** So on a perfectly healthy direct-arm run the
+field climbs monotonically to the entire shard duration. **It read 470 s and rising on M1 while the GPU
+sat at 39% utilization.**
+
+**The field added to catch a hang would have manufactured the alarm instead** -- and that is a worse
+failure than the frozen counter it replaced. **A permanently green field hides trouble; a field that
+cries wolf on healthy work gets ignored, and then it hides trouble too.** I had already quoted 365 s
+and 25 s from it in two status reports as evidence of health, which it could not supply.
+
+**The discriminator nothing else supplies is `gpu_util_pct`.** `memory.used` stays at ~29 GB whether the
+process is generating or wedged holding its weights, and `cli_process_alive` stays true for a hung
+process. **Utilization separates holding VRAM from doing work.**
+
+**And the field's note now says WHICH ARMS it applies to rather than describing it as uniform: the M3
+chain prints per plan and per product, so log age is informative there and useless for M1/M2.** A field
+whose meaning depends on the arm must say so in the record, the same way a metric carries its parse
+policy.
+
+**Read from now on: `updated_epoch` advancing plus `gpu_util_pct` non-zero means healthy.
+`current_log_age_s` on M1/M2 is expected to reach the full shard duration and means nothing.**
+
+Deployed as v2 **beside** v1 rather than edited in place, since v1 was running and bash reads scripts
+incrementally; the old watcher was stopped with a **bracketed pattern** -- `heartbeat[.]sh` does not
+match the command line containing it, which is the self-matching trap the same author had fallen into
+an hour earlier with `pkill -f 'run_arm.sh M1'`.
