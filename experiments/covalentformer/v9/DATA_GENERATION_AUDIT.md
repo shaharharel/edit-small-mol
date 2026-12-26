@@ -8832,3 +8832,53 @@ unclosed tag. So the "tag not closed AND valid molecule" cell read **0 for all t
 by construction, not by measurement -- and that cell is the entire point of the 2x2. Corrected by
 assessing validity from an independent permissive parse, after which the cell reads 1,833 for the
 frozen arm and 0 for both trained arms, which is the actual finding.
+
+### Finding 20 — The frozen arm's lead exists only under a policy that forgives its own failure
+
+**Date**: 2026-12-26 · **This RETRACTS Finding 19's "the frozen arm outscores the trained arms".**
+team-lead predicted the mechanism from the 2x2 and asked for the test before either figure shipped.
+
+**Hit@K (direct) and recall, every arm, BOTH policies, same 46 queries:**
+
+| arm | policy | H@1 | H@5 | H@10 | H@25 | H@50 | rec@50 |
+|---|---|---|---|---|---|---|---|
+| M1 step27 (trained, M1/192) | contract | 0/46 | 1/46 | 2/46 | 6/46 | **7/46** | 0.0767 |
+| M1 step27 | permissive | 0/46 | 1/46 | 2/46 | 6/46 | **7/46** | 0.0767 |
+| M0-Y frozen (**matched**, M1/192) | contract | 0/46 | 0/46 | 0/46 | 0/46 | **0/46** | 0.0000 |
+| M0-Y frozen | permissive | 1/46 | 2/46 | 5/46 | 6/46 | **6/46** | 0.0628 |
+| M2 step54 (trained, M2/384) | contract | 1/32 | 2/32 | 2/32 | 2/32 | **3/32** | 0.0750 |
+| M2 step54 | permissive | 1/32 | 2/32 | 2/32 | 2/32 | **3/32** | 0.0750 |
+| M0-HSY frozen (M2/384) | contract | 0/46 | 0/46 | 0/46 | 0/46 | **1/46** | 0.0217 |
+| M0-HSY frozen | permissive | 1/46 | 4/46 | 6/46 | 6/46 | **11/46** | 0.1544 |
+
+**The trained arms are IDENTICAL under both policies.** M1 is 7/46 either way, M2 is 3/32 either
+way, to the last query at every K. **Permissive recovery gains them nothing, because they close
+their tags** (99.5% / 99.8%).
+
+**The frozen arms collapse under the contract parser.** M0-HSY **11/46 -> 1/46**, M0-Y
+**6/46 -> 0/46**; recall 0.1544 -> 0.0217 and 0.0628 -> 0.0000.
+
+**So the frozen arm leads only under a policy that forgives the exact failure it exhibits**: 14.9%
+closure, with 1,833 of its 2,159 acceptances recovered from completions that never closed a
+product block. **Under the real contract, training wins decisively** — and the matched pair, which
+removes task and token-budget confounds, is the cleanest statement available:
+
+```
+MATCHED (both M1 prompt, 192 tokens)    contract     permissive
+  M1 step27   trained                    7/46          7/46
+  M0-Y        frozen control             0/46          6/46
+```
+
+**Training's measurable benefit on this panel is that it produces a parseable contract at all.**
+Under recovery the two are nearly tied (7 vs 6); under the contract the frozen control scores
+nothing.
+
+**Consequence for Finding 18 (Q1).** The MaxTan paired test was computed under the permissive
+policy, so the frozen arm's significance against the null (p=0.027) also rests on those 1,833
+recovered molecules. **That result is policy-dependent in the same way and must not be quoted as
+a property of the model.** The finding that survives unchanged is the methodological one: the
+marginal medians ranked M1 above M0-HSY while the paired difference was exactly 0.0000.
+
+**Reporting rule adopted:** M1-vs-M0-Y is the **matched** result and leads; M1-vs-M0-HSY is a
+**cross-task** comparison with both confounds named (task and token budget), and must not lead
+merely because it is more striking.
