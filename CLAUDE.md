@@ -3968,7 +3968,7 @@ Three design points worth copying:
   process keeps its last value and reads as healthy; a file count is re-read every tick and cannot lie
   about a process that stopped.
 - **`current_log_age_s` was shipped as the field that catches what `nvidia-smi` cannot -- and it is
-  CORRECTED at the end of this file within the hour.** `cli` prints nothing between the adapter-load
+  CORRECTED TWICE at the end of this file, the second time retracting the first correction's scope.** `cli` prints nothing between the adapter-load
   banner and the end of a shard, so on a healthy direct-arm run the field climbs monotonically to the
   whole shard duration. Do not read it for M1/M2.
 - **It runs as a SEPARATE process, deliberately: bash reads a script incrementally, so editing a runner
@@ -4267,3 +4267,54 @@ stream reports every K. **Without the second half of each pair, a guard that ref
 pass its own test.** With its invocation and condition: `CUDA_VISIBLE_DEVICES="" python -m pytest
 tests/test_baseline_e2dev_metrics.py -q` -> 9 passed, and **90 passed / 0 skipped / 0 failed** with the
 baseline and panel files present; absent inputs skip with the missing path NAMED.
+
+### Narrowing a wrong field's scope produced a second wrong claim (2026-12-27)
+
+`current_log_age_s` was corrected once by restricting it: uninformative for the direct arms, **but
+informative for the M3 chain, because the chain prints per plan and per product.** I committed that
+narrowed claim. **Measured on the running chain an hour later: log age 2,001 s, bytes frozen at 21,857,
+while the arm sat at 32% utilization and was plainly working.**
+
+**So the chain goes silent too, and log age is uninformative for EVERY arm.** `gpu_util_pct` is the only
+field that separates working from wedged; `memory.used` holds ~29 GB either way and
+`cli_process_alive` stays true for a hung process.
+
+**The shape, stated by the person who did it: the chain's logging behaviour was asserted from its
+STRUCTURE instead of read from its LOG.** That is the same move as explaining a result with a property
+of the data nobody measured -- and it happened inside the correction of a field whose original defect
+was the identical error. **A narrowed claim feels verified because the narrowing was itself a
+correction.**
+
+**Read only `updated_epoch` advancing and `gpu_util_pct` non-zero. Ignore log age entirely.**
+
+### A status query is evidence about the instant it ran (2026-12-27)
+
+Two things resolved here, and the second corrects a report I had already published.
+
+**The kill came first, from the executor's own heartbeat, and it is the stronger reading:**
+
+    23:42:59   heartbeat on B: gpu_mem_mib 0, cli_process_alive false, elapsed_s 1442
+               -- the host was ALIVE and ANSWERING SSH at that moment
+    23:48      instance TERMINATED (preemption), restarted
+    23:49      relaunch lands on the restarted host
+
+**So both are true in sequence: a kill ended shard 00, and a preemption would have ended it minutes
+later regardless.** I had published "B preempted, ~37 min lost" and that attribution is corrected: **the
+loss was the kill's before it was the scheduler's.** A preempting instance does not stay alive answering
+SSH for six minutes, which is what makes the simple reading the right one rather than merely the
+available one.
+
+**And the detection error is the transferable half.** Two SSH probes returned 255; an instance-status
+query then said `RUNNING`, correctly, because at that instant it was. **Later silence was then read
+through that earlier conclusion instead of re-querying** -- and `describe` on re-query returned
+`TERMINATED`. **An instance-status query is evidence about the instant it ran**, which is the clock-on-
+the-wrong-machine error and the "remains idle" single-moment probe, arriving a third time from a third
+direction.
+
+**On hardening against preemption, one observation is not a mean.** B survived ~37 minutes of
+generation; A has run 83 minutes untouched. **Two hosts and one event is not a distribution, and sizing
+shards on it would be fitting a parameter to a single sample.** What IS structural: **no partial
+progress survives inside a shard, because the artifact is written only at shard end, so a preemption
+costs up to one whole shard** -- 32 queries. Per-query flushing is the lever that bounds the loss at one
+query, and it is a WRITE-TIME change that leaves the generated content, the RNG stream and the decoding
+untouched.
