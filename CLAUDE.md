@@ -2456,6 +2456,13 @@ memorised pairs would look like.
 **The exposure question must be asked of ChemDFM and every comparison model too.** Asking it only of
 the baseline that beat us would be partisan.
 
+### CORRECTED BELOW: the informative cell was NOT structurally empty (2026-12-26)
+
+The section that follows calls membership "closed as unanswerable" and the informative cell
+"structurally empty for this panel". **That is true of ChEMBL 36 and FALSE of ChEMBL 28, which is the
+corpus that matters, and the correction is at the end of this file.** The membership counts in it
+stand; the conclusion drawn from them does not.
+
 ### A 100% that was fixed before any model ran (2026-12-26)
 
 ChEMBL membership for the E1Dev panel, matched on full InChIKey:
@@ -2547,3 +2554,59 @@ both P4 seeds, and both reweightings. Location is a property of the sampler here
 runs moved 26 -> 52 across seeds and the 3e-5 arm moved 104 -> 143. **Location reliability is
 arm- and sampler-specific; the VALUE has been stable within ~1.3% in every pair measured.** That
 belongs in the selection protocol rather than as a per-arm caveat.
+
+### The cell had members, and four recoveries PROVABLY post-date the corpus (2026-12-26)
+
+**I endorsed "membership is closed as unanswerable" and committed it. That was wrong, and the error
+pointed toward the conclusion that flattered us.** Absence from ChEMBL 28 is measurable WITHOUT
+having ChEMBL 28, through each compound's earliest ChEMBL document year:
+
+    paper 2024   earliest ChEMBL doc 2024   POST-ChEMBL-28
+    paper 2024   earliest ChEMBL doc 2011   could be in 28
+    paper 2023   earliest ChEMBL doc 2023   POST-ChEMBL-28
+    paper 2023   earliest ChEMBL doc 2023   POST-ChEMBL-28
+    paper 2024   earliest ChEMBL doc 2024   POST-ChEMBL-28
+
+**ChEMBL 28 was released 2021-03, so four of five cannot have been in it or in its mmpdb pairs:
+positive evidence of GENERATION rather than retrieval.** The fifth is why per-compound resolution was
+necessary -- a 2024 paper whose compound first appears in ChEMBL in **2011**. `paper_id` is the
+EXTRACTION document, not the compound's first report, and the paper-year proxy alone would have
+misattributed 1 of 5.
+
+**And the year stratum discriminates where membership structurally could not:**
+
+    stratum            n_q   mol2mol     M3        M1        M2      M0-HSY
+    pre_2022 (<=2021)   36   9/36 25%  7/36 19%  6/36 17%  6/36 17%  1/36 3%
+    2022_or_later       10   3/10 30%  2/10 20%  1/10 10%  1/10 10%  0/10 0%
+
+**No arm shows the pre-2022 advantage corpus exposure would produce, and mol2mol is slightly BETTER
+on the uncontaminable subset** -- the opposite direction to contamination. Paper year VARIES
+(1994-2024, median 2013), which is exactly the property ChEMBL membership lacked: **a variable with
+no variance cannot discriminate, and the fix was to find one that varies rather than to measure the
+same constant more carefully.**
+
+**Contamination is substantially weakened on three independent grounds**: the benign explanations are
+refuted, four recoveries provably post-date the corpus, and the advantage does not decay on the
+subset that cannot be contaminated. Caveats in the record: n=10 is thin, earliest-document is a proxy
+for corpus inclusion rather than a membership record, and absence from 28 does not exclude another
+training source.
+
+**The exposure asymmetry, and it runs against us:**
+
+    mol2mol MMP prior      ChEMBL 28 + mmpdb pairs       cutoff release 2021-03
+    M1/M2/M3 ChemDFM-v2.0  Qwen2.5-14B; ChemFG = 12M literature (79B tok),
+                           30M PubChem molecules (22B tok), 7M reactions
+                           NO DOCUMENTED CUTOFF, released 2025-10-26
+    DrugAssist-7B          Llama2-7B-Chat + MolOpt-Instructions; NOT documented
+    rules                  no pretraining
+
+**Our own backbone has the LEAST bounded exposure.** mol2mol's is pinned to one release; ChemDFM
+v2.0 publishes no cutoff and spans molecules and literature. **If ChEMBL-28 exposure disqualified
+mol2mol, ChemDFM's is broader and less bounded -- and it is ours.** Asking the exposure question only
+of the baseline that beat us would have produced a flattering answer in the exact direction this
+file's own standing warning predicts.
+
+**On the advice that was given alongside the error: "stop membership work, do not build the mmpdb
+reconstruction" was correct and stays.** This finding did not come from membership -- it came from the
+exposure review, through a different instrument. **Stopping a line of work that cannot discriminate
+is not the same as stopping the question**, and conflating those would have been the costlier mistake.
