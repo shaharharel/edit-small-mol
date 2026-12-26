@@ -752,3 +752,36 @@ was drawn 16 times in 28 steps" supported a size-weighted-sampling story that ne
 **`plan_id` <-> `(hypothesis,strategy)` is a true bijection** (465/465/465, zero multi-mappings),
 and **M3-R's 861 distinct rows at stop versus M3-M's 861 prompt groups is a coincidence** with no
 mechanism joining them.
+
+### Exposure closed through `pair_uid`, and what my "independent" check actually proved (2026-12-26)
+
+`example_id()` is `task|paper|pair_uid|plan_id|rowN`. So N distinct example IDs establish N
+distinct EXAMPLES and say nothing about prompt groups. I checked 849 distinct ids with zero
+within-epoch repetition and reported it as corroborating 849 distinct PROMPTS. It does not: it
+proves each example is drawn once per epoch, which is a different claim, and the prompt-group
+figure still rested on the `rowN` join I had not verified. **A check can be genuinely independent
+of the defect and still answer the wrong question.**
+
+The instrument that closes it is in the id already: **`pair_uid` is unique per panel record**
+(3,647 distinct for 3,647 records), so joining on it bypasses `rowN` entirely. Resolved that way,
+**0 of 2,991 consumed ids failed to resolve** and the corrected figures are confirmed:
+
+    arm      records        prompts        plans       products      papers
+    m1    432/3647 12%   432/849  51%   289/465  62%   419/3467 12%   272/408
+    m2    849/3647 23%   849/849 100%   463/465 100%   805/3467 23%   408/408
+    m3r   849/3647 23%   849/849 100%   463/465 100%   803/3467 23%   408/408
+    m3m   861/3647 24%   849/849 100%   465/465 100%   817/3467 24%   408/408
+
+**M1 and M2 are exactly matched at the same optimizer step** -- at step 27 both consumed 432
+records, 432 prompts, 289 plans, 419 products and 272 papers, identical on every quantity. The
+M1-vs-M2 contrast at matched steps is therefore clean; the confound is only that M2's SELECTED
+checkpoint is 54 while M1's is 27.
+
+**The finding that survives all of today's corrections is the products column.** Prompt coverage
+is 100% and plan coverage 100%, while distinct canonical products reach only 805 of 3,467 (23%).
+Every prompt is seen; roughly one of its ~4.3 products is. M1 at half an epoch sits at 12% of
+records and 12% of products but 51% of prompts and 62% of plans -- the three move independently,
+and quoting record coverage alone answers none of the three questions.
+
+m3m draws 861 records covering 849 parent-objective prompts because its group key includes the
+plan, so 12 prompts legitimately contribute two records. That is not a coverage gap.
