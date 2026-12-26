@@ -1,0 +1,135 @@
+SARsmith evaluation tables -- composed from computed measurements, nothing recomputed
+
+================================================================================================
+REFERENCE LEVELS -- E1Dev, n=46 queries
+   P is built from the FULL eligible publication corpus, not the panel's own references: median 28 (E1Dev) / 30 (E2Dev) eligible paper references per query against 3 / 1 direct. It is a strictly WIDER target, so Hit@K rises mechanically. NOT comparable to D or E, and never 'verified series membership'.
+   S: UNOBTAINABLE: no series field exists in any table; never rendered as 0
+================================================================================================
+   arm              K     D direct   E episode  S series    P paper    P-only beyond D,E
+   mol2mol          K=1   2/46       2/46       UNOBTAIN.   9/46       7
+   mol2mol          K=5   5/46       5/46       UNOBTAIN.   15/46      10
+   mol2mol          K=10  7/46       7/46       UNOBTAIN.   18/46      11
+   mol2mol          K=25  10/46      10/46      UNOBTAIN.   24/46      14
+   mol2mol          K=50  12/46      12/46      UNOBTAIN.   24/46      12
+   rules_frequent   K=1   0/46       0/46       UNOBTAIN.   1/46       1
+   rules_frequent   K=5   0/46       0/46       UNOBTAIN.   1/46       1
+   rules_frequent   K=10  0/46       0/46       UNOBTAIN.   4/46       4
+   rules_frequent   K=25  0/46       0/46       UNOBTAIN.   6/46       6
+   rules_frequent   K=50  0/46       0/46       UNOBTAIN.   7/46       7
+   rules_random     K=1   0/46       0/46       UNOBTAIN.   1/46       1
+   rules_random     K=5   0/46       0/46       UNOBTAIN.   1/46       1
+   rules_random     K=10  0/46       0/46       UNOBTAIN.   4/46       4
+   rules_random     K=25  0/46       0/46       UNOBTAIN.   6/46       6
+   rules_random     K=50  0/46       0/46       UNOBTAIN.   8/46       8
+   drugassist       K=1   0/46       0/46       UNOBTAIN.   2/46       2
+   drugassist       K=5   0/46       0/46       UNOBTAIN.   12/46      12
+   drugassist       K=10  0/46       0/46       UNOBTAIN.   16/46      16
+   drugassist       K=25  0/46       0/46       UNOBTAIN.   17/46      17
+   drugassist       K=50  0/46       0/46       UNOBTAIN.   19/46      19
+   M1               K=1   0/46       0/46       UNOBTAIN.   1/46       1
+   M1               K=5   1/46       1/46       UNOBTAIN.   4/46       3
+   M1               K=10  2/46       2/46       UNOBTAIN.   9/46       7
+   M1               K=25  6/46       6/46       UNOBTAIN.   18/46      12
+   M1               K=50  7/46       7/46       UNOBTAIN.   23/46      16
+   M3               K=1   2/46       2/46       UNOBTAIN.   3/46       1
+   M3               K=5   2/46       2/46       UNOBTAIN.   5/46       3
+   M3               K=10  6/46       6/46       UNOBTAIN.   10/46      4
+   M3               K=25  6/46       6/46       UNOBTAIN.   18/46      12
+   M3               K=50  9/46       9/46       UNOBTAIN.   22/46      13
+   M2               K=1   1/46       1/46       UNOBTAIN.   3/46       2
+   M2               K=5   3/46       3/46       UNOBTAIN.   8/46       5
+   M2               K=10  3/46       3/46       UNOBTAIN.   11/46      8
+   M2               K=25  5/46       5/46       UNOBTAIN.   20/46      15
+   M2               K=50  7/46       7/46       UNOBTAIN.   24/46      17
+
+================================================================================================
+SCAFFOLD RECOVERY BY STRATUM -- E1Dev, n=46
+   fingerprint: Morgan r=2, 2048 bits, chirality ON (similarity only, never scaffolds)
+   scaffold   : Bemis-Murcko via MolToSmiles(GetScaffoldForMol(...)); stereochemistry PRESERVED; ring-free -> EMPTY STRING, unparseable -> None
+   strata     : {'trivial_pass_retaining': 23, 'changing': 23, 'novel': 35}
+   TRIVIAL-PASS is the scaffold analogue of the parent null: a hit there can be earned
+   by returning the input. NOVEL is the only stratum where it cannot. Read them, not ALL.
+================================================================================================
+   arm              K     ALL         trivial-pass  changing    NOVEL (earned)
+   mol2mol          K=1   13/46       13/23         0/23        0/35
+   mol2mol          K=5   21/46       19/23         2/23        2/35
+   mol2mol          K=10  22/46       19/23         3/23        5/35
+   mol2mol          K=25  23/46       20/23         3/23        5/35
+   mol2mol          K=50  24/46       20/23         4/23        6/35
+   rules_frequent   K=1   4/46        4/23          0/23        0/35
+   rules_frequent   K=5   16/46       16/23         0/23        0/35
+   rules_frequent   K=10  17/46       17/23         0/23        0/35
+   rules_frequent   K=25  19/46       18/23         1/23        1/35
+   rules_frequent   K=50  19/46       18/23         1/23        1/35
+   rules_random     K=1   7/46        7/23          0/23        0/35
+   rules_random     K=5   15/46       15/23         0/23        0/35
+   rules_random     K=10  17/46       17/23         0/23        0/35
+   rules_random     K=25  18/46       18/23         0/23        0/35
+   rules_random     K=50  18/46       18/23         0/23        0/35
+   M1               K=1   2/46        2/23          0/23        0/35
+   M1               K=5   18/46       18/23         0/23        1/35
+   M1               K=10  24/46       23/23         1/23        2/35
+   M1               K=25  24/46       23/23         1/23        4/35
+   M1               K=50  25/46       23/23         2/23        5/35
+   M3               K=1   6/46        6/23          0/23        0/35
+   M3               K=5   16/46       16/23         0/23        1/35
+   M3               K=10  23/46       21/23         2/23        3/35
+   M3               K=25  24/46       22/23         2/23        5/35
+   M3               K=50  27/46       23/23         4/23        8/35
+   M2               K=1   8/46        8/23          0/23        0/35
+   M2               K=5   22/46       21/23         1/23        2/35
+   M2               K=10  23/46       21/23         2/23        3/35
+   M2               K=25  25/46       22/23         3/23        4/35
+   M2               K=50  26/46       23/23         3/23        5/35
+
+================================================================================================
+REFERENCE LEVELS -- E2Dev, n=381 queries
+   P is built from the FULL eligible publication corpus, not the panel's own references: median 28 (E1Dev) / 30 (E2Dev) eligible paper references per query against 3 / 1 direct. It is a strictly WIDER target, so Hit@K rises mechanically. NOT comparable to D or E, and never 'verified series membership'.
+   S: UNOBTAINABLE: no series field exists in any table; never rendered as 0
+================================================================================================
+   arm              K     D direct   E episode  S series    P paper    P-only beyond D,E
+   mol2mol          K=1   10/381     22/381     UNOBTAIN.   48/381     26
+   mol2mol          K=5   33/381     49/381     UNOBTAIN.   103/381    54
+   mol2mol          K=10  42/381     61/381     UNOBTAIN.   114/381    53
+   mol2mol          K=25  60/381     83/381     UNOBTAIN.   143/381    60
+   mol2mol          K=50  69/381     92/381     UNOBTAIN.   152/381    60
+   rules_frequent   K=1   3/381      5/381      UNOBTAIN.   7/381      2
+   rules_frequent   K=5   6/381      13/381     UNOBTAIN.   23/381     10
+   rules_frequent   K=10  12/381     19/381     UNOBTAIN.   36/381     17
+   rules_frequent   K=25  17/381     26/381     UNOBTAIN.   52/381     26
+   rules_frequent   K=50  20/381     29/381     UNOBTAIN.   58/381     29
+   rules_random     K=1   2/381      3/381      UNOBTAIN.   3/381      0
+   rules_random     K=5   6/381      12/381     UNOBTAIN.   20/381     8
+   rules_random     K=10  10/381     17/381     UNOBTAIN.   28/381     11
+   rules_random     K=25  15/381     24/381     UNOBTAIN.   45/381     21
+   rules_random     K=50  18/381     29/381     UNOBTAIN.   54/381     25
+
+================================================================================================
+SCAFFOLD RECOVERY BY STRATUM -- E2Dev, n=381
+   fingerprint: Morgan r=2, 2048 bits, chirality ON (similarity only, never scaffolds)
+   scaffold   : Bemis-Murcko via MolToSmiles(GetScaffoldForMol(...)); stereochemistry PRESERVED; ring-free -> EMPTY STRING, unparseable -> None
+   strata     : {'trivial_pass_retaining': 185, 'changing': 196, 'novel': 256}
+   TRIVIAL-PASS is the scaffold analogue of the parent null: a hit there can be earned
+   by returning the input. NOVEL is the only stratum where it cannot. Read them, not ALL.
+================================================================================================
+   arm              K     ALL         trivial-pass  changing    NOVEL (earned)
+   mol2mol          K=1   118/381     112/185       6/196       11/256
+   mol2mol          K=5   156/381     144/185       12/196      24/256
+   mol2mol          K=10  168/381     151/185       17/196      29/256
+   mol2mol          K=25  180/381     158/185       22/196      38/256
+   mol2mol          K=50  184/381     158/185       26/196      45/256
+   rules_frequent   K=1   74/381      73/185        1/196       2/256
+   rules_frequent   K=5   143/381     141/185       2/196       3/256
+   rules_frequent   K=10  154/381     150/185       4/196       5/256
+   rules_frequent   K=25  167/381     159/185       8/196       9/256
+   rules_frequent   K=50  170/381     160/185       10/196      11/256
+   rules_random     K=1   68/381      68/185        0/196       1/256
+   rules_random     K=5   143/381     140/185       3/196       4/256
+   rules_random     K=10  155/381     151/185       4/196       5/256
+   rules_random     K=25  169/381     159/185       10/196      11/256
+   rules_random     K=50  171/381     160/185       11/196      12/256
+
+================================================================================================
+THE PANELS ARE NOT INTERCHANGEABLE: 46 and 381 are different denominators.
+UNOBTAINABLE (series) and UNAVAIL (budget not generated) are NEVER zero.
+================================================================================================
