@@ -212,6 +212,34 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     model.train()
     t_start = time.time()
     tokens_seen = 0
+    # UNIQUE PRODUCT AND REASONING EXPOSURE, not row counts.
+    #
+    # This is the finding that survived every correction in E1: prompt coverage reaches
+    # 100% while distinct canonical products reach 23%, because a prompt carries ~4.3
+    # products and grouped sampling presents ONE of them per epoch. Row coverage and
+    # product coverage are different questions, and quoting the first answers neither.
+    #
+    # Reported LIVE rather than only reconstructed afterwards, because the offline
+    # reconstruction depends on joining `rowN` against a rebuilt eligible list -- the
+    # exact join that was wrong for a whole investigation and whose three "independent"
+    # confirmations all shared the defect. A counter maintained at the draw site cannot
+    # have a join bug: it sees the Record itself.
+    #
+    # Keys match the offline analysis EXACTLY (`product` field, `plan_id`), so the live
+    # number and the reconstructed one are comparable rather than merely similar. Note
+    # the products are the panel's own strings: NOT RDKit-canonicalised here, which is
+    # why the field says product_strings.
+    _elig = [r for r in records
+             if all(r.get_field(f) is not None
+                    for f in TASK_SPECS[cfg.task][0] + TASK_SPECS[cfg.task][1])]
+    exposure_totals = {
+        'records': len(_elig),
+        'product_strings': len({r.get_field('product') for r in _elig
+                                if r.get_field('product') is not None}),
+        'plans': len({r.plan_id for r in _elig if r.plan_id}),
+        'papers': len({r.paper_id for r in _elig if r.paper_id}),
+    }
+    seen_products, seen_plans, seen_papers, seen_pairs = set(), set(), set(), set()
     history: List[dict] = []
     logf = open(log_path, 'a')
     exclf = open(excl_path, 'a')
@@ -222,6 +250,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             step_losses: Dict[str, List[float]] = {}
             step_tokens = 0
             step_ids: List[str] = []
+            step_recs: List[Record] = []
             t0 = time.time()
             got = 0
             tries = 0
@@ -266,6 +295,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                     step_losses.setdefault(k, []).append(v)
                 step_tokens += sum(fl.get('_token_counts', {}).values())
                 step_ids.append(example_id(rec, task, row))
+                step_recs.append(rec)
                 got += 1
 
             # A step that encoded NOTHING must not reach the optimizer. Stepping on an
@@ -305,6 +335,19 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             sched.step()
             realized_steps += 1
             consumed.extend(step_ids)
+            # AFTER the update, never before: a step that raised a TrainingFault applied
+            # nothing, and counting its examples as exposure would overstate what the
+            # weights have actually seen.
+            for _r in step_recs:
+                _p = _r.get_field('product')
+                if _p is not None:
+                    seen_products.add(_p)
+                if _r.plan_id:
+                    seen_plans.add(_r.plan_id)
+                if _r.paper_id:
+                    seen_papers.add(_r.paper_id)
+                if _r.pair_uid:
+                    seen_pairs.add(_r.pair_uid)
             tokens_seen += step_tokens
             dt = time.time() - t0
 
@@ -324,15 +367,30 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                        'elapsed_s': time.time() - t_start,
                        'cuda_max_mem_gib': (torch.cuda.max_memory_allocated() / 2**30
                                             if torch.cuda.is_available() else None),
-                       'example_ids': step_ids}
+                       'example_ids': step_ids,
+                       'exposure': {
+                           'distinct_records': len(seen_pairs),
+                           'distinct_product_strings': len(seen_products),
+                           'distinct_plans': len(seen_plans),
+                           'distinct_papers': len(seen_papers),
+                           'totals': exposure_totals,
+                           'frac_products': (len(seen_products)
+                                             / exposure_totals['product_strings']
+                                             if exposure_totals['product_strings'] else None),
+                           'frac_plans': (len(seen_plans) / exposure_totals['plans']
+                                          if exposure_totals['plans'] else None)}}
             history.append(rec_log)
             if step % max(1, cfg.log_every) == 0:
                 logf.write(json.dumps(rec_log) + '\n')
                 logf.flush()
-                print('[step %d] loss=%.4f gnorm=%.3f lr=%.2e tok/s=%.1f mem=%.1fGiB'
+                _ex = rec_log['exposure']
+                print('[step %d] loss=%.4f gnorm=%.3f lr=%.2e tok/s=%.1f mem=%.1fGiB '
+                      'prod=%d/%d plans=%d/%d'
                       % (step, rec_log['loss'], gnorm, rec_log['lr'],
                          rec_log['tokens_per_s'] or 0.0,
-                         rec_log['cuda_max_mem_gib'] or 0.0), flush=True)
+                         rec_log['cuda_max_mem_gib'] or 0.0,
+                         _ex['distinct_product_strings'], _ex['totals']['product_strings'],
+                         _ex['distinct_plans'], _ex['totals']['plans']), flush=True)
 
             # THE EVALUATION HOOK, AND THE STOP IT CAN REQUEST.
             # Until this returned value was honoured, eval_fn could observe but never

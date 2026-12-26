@@ -828,3 +828,68 @@ def test_the_reservation_refuses_a_second_holder_and_names_it(tmp_path):
     # NON-VACUITY: a DIFFERENT directory must still be reservable, or this guard would
     # be refusing everything and the test above would pass for the wrong reason.
     cli._reserve_run_dir(str(tmp_path / 'other'), op='train')
+
+
+# ---------------------------------------------------------------------------
+# Unique PRODUCT and REASONING exposure, reported live.
+#
+# E1's surviving finding is that prompt coverage reaches 100% while distinct
+# products reach 23%: row coverage and product coverage are different questions.
+# The live counter exists so that number does not have to be reconstructed by
+# joining `rowN` against a rebuilt eligible list -- the join that was wrong for a
+# whole investigation, whose three "independent" confirmations all shared the
+# defect, and whose bounds check passed throughout because a wrong index is still
+# a valid index.
+#
+# So the counter is checked BY A DIFFERENT ROUTE than it is computed: the trainer
+# accumulates sets at the draw site from the Record itself, while this test
+# recounts from the logged example_id STRINGS. The two share no code path.
+# ---------------------------------------------------------------------------
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, monkeypatch):
+    run_dir, _ = _run(str(tmp_path), [1.0, 0.9, 0.8, 0.7, 0.6, 0.5], 'exposure', monkeypatch)
+    rows = [json.loads(l) for l in open(os.path.join(run_dir, 'train_log.jsonl')) if l.strip()]
+    assert rows, 'no training steps were logged'
+    assert all('exposure' in r for r in rows), 'exposure missing from a step record'
+
+    # (1) MONOTONIC: cumulative distinct counts can never decrease.
+    for key in ('distinct_product_strings', 'distinct_plans', 'distinct_papers'):
+        vals = [r['exposure'][key] for r in rows]
+        assert vals == sorted(vals), '%s is not monotonic: %r' % (key, vals)
+
+    # (2) INDEPENDENT RECOUNT, from the id strings rather than from the Records.
+    # example_id is task|paper|pair_uid|plan_id|rowN, so plans and papers are
+    # recoverable from the ids alone -- no row mapping involved, which is exactly
+    # what makes this check independent of the defect it guards against.
+    seen_plans, seen_papers, seen_pairs = set(), set(), set()
+    for r in rows:
+        for eid in r['example_ids']:
+            parts = eid.split('|')
+            assert len(parts) == 5, 'unexpected example_id shape: %r' % eid
+            _task, paper, pair_uid, plan_id, _row = parts
+            if plan_id != '_':
+                seen_plans.add(plan_id)
+            if paper != '_':
+                seen_papers.add(paper)
+            if pair_uid != '_':
+                seen_pairs.add(pair_uid)
+    last = rows[-1]['exposure']
+    assert last['distinct_plans'] == len(seen_plans), (
+        'live distinct_plans %d != %d recounted from the ids'
+        % (last['distinct_plans'], len(seen_plans)))
+    assert last['distinct_papers'] == len(seen_papers), (
+        'live distinct_papers %d != %d recounted from the ids'
+        % (last['distinct_papers'], len(seen_papers)))
+    assert last['distinct_records'] == len(seen_pairs), (
+        'live distinct_records %d != %d recounted from the ids'
+        % (last['distinct_records'], len(seen_pairs)))
+
+    # (3) NON-VACUITY: a counter stuck at zero, or denominators of zero, would satisfy
+    # both checks above. The exposure must be positive and bounded by its own totals.
+    tot = last['totals']
+    assert last['distinct_plans'] > 0 and tot['plans'] > 0, \
+        'nothing was counted; monotonicity and equality are vacuous here: %r' % last
+    for k, d in (('distinct_product_strings', 'product_strings'),
+                 ('distinct_plans', 'plans'), ('distinct_papers', 'papers')):
+        assert last[k] <= tot[d], '%s (%d) exceeds its total (%d)' % (k, last[k], tot[d])
