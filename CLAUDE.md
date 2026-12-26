@@ -4058,3 +4058,27 @@ Deployed as v2 **beside** v1 rather than edited in place, since v1 was running a
 incrementally; the old watcher was stopped with a **bracketed pattern** -- `heartbeat[.]sh` does not
 match the command line containing it, which is the self-matching trap the same author had fallen into
 an hour earlier with `pkill -f 'run_arm.sh M1'`.
+
+### Hit@25 and Hit@50 printed the Hit@10 value on a K=10 stream (2026-12-27)
+
+Dry-running the scorer on **9 partial queries** rather than waiting 3.4 h for the run exposed it: with a
+K=10 stream, **the K=25 and K=50 cells printed the K=10 value.** A budget that was never generated,
+shaped exactly like a measurement -- and **it would have been read straight against mol2mol's genuine
+184/381 at K=50.**
+
+**This is the night's most consequential guard, because EVERY GCP arm tonight is K=10 while every
+existing E2Dev baseline is K=50.** A silent repeat would have put a K=10 number in a K=50 column for
+three trained arms at once, in the direction that flatters them.
+
+**Fixed as `UNAVAILABLE`, not as the budget repeated: K > budget is an absent measurement and must
+render as absent.** The 50-attempt arms are byte-unchanged under the guard, **so it discriminates rather
+than merely refusing** -- the non-vacuity evidence without which a refusal proves nothing.
+
+**And the instrument was cheap for the right reason: it ran against a PARTIAL stream.** Nine queries
+were enough to expose a defect that would otherwise have surfaced only at the end of a 3.4-hour run,
+beside numbers everyone was waiting for. **Dry-run the scorer on the first few completed queries rather
+than on the finished artifact** -- the defect is in the scorer, so it does not need the run to be done.
+
+**Monitoring note from the same work: the armed monitor matches terminal FAILURE states too -- OOM,
+traceback, and process-gone-without-a-run-record -- because silence from a monitor is not success.** A
+watcher that fires only on progress is indistinguishable from a watcher that died.
