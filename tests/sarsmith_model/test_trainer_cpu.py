@@ -3088,3 +3088,44 @@ def test_product_exposure_is_identical_across_weighting_configurations():
                {'reasoning_multiplicity_alpha': 0.5},
                {'structure_weight': 0.1}):
         assert products(**kw) == ref, '%r changed which products were presented' % kw
+
+
+def _target_key_rec(n, *, product, hypothesis, strategy):
+    """One panel record; ids unique per n so dedup cannot key on them accidentally."""
+    from sarsmith_model.tasks import Record
+    return Record(parent_smiles='c1ccccc1', objective='improve potency',
+                  hypothesis=hypothesis, strategy=strategy, product=product,
+                  paper_id='p1', pair_uid='u%d' % n, plan_id='%s|%s' % (hypothesis, strategy))
+
+
+def test_coverage_is_keyed_on_the_TASK_TARGET_not_on_product():
+    """M3-R's supervision is (hypothesis, strategy) and carries NO product. A
+    product-keyed coverage sampler silently presents each reasoning target many times
+    while believing it deduplicated -- measured on the real panel at 7.84x, max 76.
+
+    The fixture gives two records that share a product and differ in reasoning, plus two
+    that share reasoning and differ in product. Product-keyed and target-keyed coverage
+    give different answers on it, which is what makes this a test.
+    """
+    from sarsmith_model.trainer import coverage_rounds, TEMPLATE_VERSION, _target_key
+    from sarsmith_model.tasks import TASK_SPECS
+    recs = [
+        _target_key_rec(1, product='CCO', hypothesis='H1', strategy='S1'),
+        _target_key_rec(2, product='CCO', hypothesis='H2', strategy='S2'),   # same product, new plan
+        _target_key_rec(3, product='CCC', hypothesis='H1', strategy='S1'),   # same plan, new product
+        _target_key_rec(4, product='CCN', hypothesis='H1', strategy='S1'),   # same plan, new product
+    ]
+    r_rounds = coverage_rounds(recs, 'M3-R', 'none', TEMPLATE_VERSION, seed=20261222)
+    m_rounds = coverage_rounds(recs, 'M3-M', 'none', TEMPLATE_VERSION, seed=20261222)
+    r_slots = sum(len(x) for x in r_rounds)
+    m_slots = sum(len(x) for x in m_rounds)
+    # M3-R: 2 distinct (hypothesis, strategy) targets -> 2 slots, NOT 3 products
+    assert r_slots == 2, 'M3-R presented %d slots; its distinct reasoning targets are 2' % r_slots
+    # M3-M: the plan is part of the prompt, so all 4 rows are distinct prompt-targets
+    assert m_slots == 4, 'M3-M presented %d slots; expected all 4 plan-conditioned rows' % m_slots
+    assert r_slots != m_slots, \
+        'the two M3 arms must get different schedules from the same panel'
+    # and the key itself must not mention product for M3-R
+    _, outs = TASK_SPECS['M3-R']
+    assert 'product' not in outs
+    assert _target_key(recs[0], outs) == ('H1', 'S1')

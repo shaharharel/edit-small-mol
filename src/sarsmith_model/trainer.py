@@ -178,6 +178,36 @@ def _stable_hash(key: str, seed: int) -> str:
     return hashlib.sha256(('%s|%d' % (key, seed)).encode()).hexdigest()
 
 
+def _target_key(rec: Record, outs: Sequence[str]) -> Optional[tuple]:
+    """The SUPERVISED TARGET of one record, as the coverage unit.
+
+    Keyed on the task's OWN output fields rather than on `product`. The first version
+    hardcoded the canonical product, which is right for M1/M2/M3-M and WRONG for M3-R,
+    whose target is (hypothesis, strategy) and which carries no product in its supervision
+    at all. Measured on fit_only_v3, the two M3 arms are opposites:
+
+        M3-R   3,647 rows ->   465 distinct targets   mean 7.84 rows/target, max 76
+        M3-M   3,647 rows -> 3,467 distinct targets   mean 1.05 rows/target, max  4
+
+    So a product-keyed coverage sampler would have presented M3-R's 465 reasoning targets
+    an average of 7.84 times each while believing it was deduplicating.
+
+    The product field is still canonicalized, because two SMILES strings for one molecule
+    are one target; other fields compare as text, since a hypothesis is its wording.
+    """
+    vals = []
+    for f in outs:
+        v = rec.get_field(f)
+        if v is None:
+            return None
+        if f == 'product':
+            v = canonical_product(v)
+            if v is None:
+                return None
+        vals.append(str(v))
+    return tuple(vals)
+
+
 def coverage_rounds(records: Sequence[Record], task: str, pocket_mode: str,
                     template_version: str, *, seed: int = 20261222
                     ) -> List[List[Tuple[int, str]]]:
@@ -211,16 +241,15 @@ def coverage_rounds(records: Sequence[Record], task: str, pocket_mode: str,
     """
     ins, outs = TASK_SPECS[task]
     from .sampling import prompt_group_key
-    per_prompt: Dict[str, Dict[Tuple[str, str], int]] = {}
+    per_prompt: Dict[str, Dict[tuple, int]] = {}
     for i, rec in enumerate(records):
         if not all(rec.get_field(f) is not None for f in ins + outs):
             continue
-        cp = canonical_product(rec.get_field('product'))
-        if cp is None:
+        combo_key = _target_key(rec, outs)
+        if combo_key is None:
             continue
         gk = prompt_group_key(rec, task, pocket_mode, template_version)
         combos = per_prompt.setdefault(gk, {})
-        combo_key = (cp, rec.plan_id or '_')
         if combo_key not in combos:
             combos[combo_key] = i                      # first row wins, deterministically
     if not per_prompt:
@@ -231,7 +260,7 @@ def coverage_rounds(records: Sequence[Record], task: str, pocket_mode: str,
         slots = []
         for gk in sorted(per_prompt):
             combos = per_prompt[gk]
-            ordered = sorted(combos, key=lambda ck: _stable_hash('%s|%s|%s' % (gk, ck[0], ck[1]), seed))
+            ordered = sorted(combos, key=lambda ck: _stable_hash('%s|%s' % (gk, '|'.join(ck)), seed))
             if r < len(ordered):
                 slots.append((combos[ordered[r]], task))
         slots.sort(key=lambda it: _stable_hash('%s|%d' % (records[it[0]].pair_uid or it[0], r), seed))
