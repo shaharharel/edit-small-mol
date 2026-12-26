@@ -4318,3 +4318,70 @@ progress survives inside a shard, because the artifact is written only at shard 
 costs up to one whole shard** -- 32 queries. Per-query flushing is the lever that bounds the loss at one
 query, and it is a WRITE-TIME change that leaves the generated content, the RNG stream and the decoding
 untouched.
+
+### A THIRD timezone, in the tool used to settle a timezone-sensitive question (2026-12-27)
+
+`gcloud compute operations list` printed `2026-12-26T15:44:03.099-08:00` -- **PACIFIC.** This file records
+GCP hosts as UTC and the laptop and BIU as IST; **the gcloud CLI is neither.**
+
+**A decisive conclusion rode on it.** The question was whether a kill preceded a preemption:
+
+    23:42:59 UTC   heartbeat: gpu_mem_mib 0, cli_process_alive false, instance still RUNNING
+    23:44:03 UTC   compute.instances.preempted        <- printed by gcloud as 15:44:03-08:00
+    23:46:31 UTC   start operation DONE 23:46:45
+    23:46:55 UTC   host boot time from /proc/uptime   <- agrees with the start op to 24 s
+
+**Read as local it is 15:44; read as UTC it is 07:44. Either would have put the preemption on the wrong
+side of the kill** and inverted the attribution. The +2h laptop/host error with a bigger offset and a
+conclusion depending on it.
+
+**Three instruments with no shared input settled the ordering**: the heartbeat file dates the kill, GCP's
+operation log dates the preemption, and the restart is confirmed independently by the `start` operation
+AND the host's own boot time. **The caveat is stated rather than glossed: the heartbeat samples every
+60 s, so the kill landed in 23:41:59-23:42:59, and the gap to the preemption is 64 s on a 60 s sampling
+interval.** Either bound precedes it, so the ordering holds and a tighter claim would not be defensible.
+
+**So the corrected line is "shard 00 was killed during a relocation attempt, then the instance was
+preempted ~1 minute later."** The compute was lost once; **the preemption is still a real entry against
+the retry budget whatever ended the process first.** My published "B preempted, ~37 min lost" and the
+executor's "my kill took it" were each half right.
+
+**And the instrument that settled it is the one correctly criticised hours earlier as a defective
+liveness field.** Repaired, it became the only record dating the kill -- **it earned its keep by
+timestamping the failure it was faulted for being unable to detect.**
+
+### Paper-clustered paired intervals: mol2mol separates, the two rule priors do not (2026-12-27)
+
+E2Dev, K=10, **resample unit the PUBLICATION** -- 381 queries over 124 publications, median 2 and up to
+19 each, so a query-level bootstrap would have treated 19 queries from one paper as 19 independent
+observations.
+
+    PAIRED, clustered on publication, 124 papers / 381 queries, 0 excluded
+    mol2mol - rules_frequent   D  +0.0787 [+0.0206, +0.1412]   excludes 0
+    mol2mol - rules_frequent   P  +0.2047 [+0.1156, +0.2970]   excludes 0
+    mol2mol - rules_random     D  +0.0840 [+0.0284, +0.1450]   excludes 0
+    mol2mol - rules_random     P  +0.2257 [+0.1395, +0.3161]   excludes 0
+    rules_frequent - rules_random  D  +0.0052 [-0.0050, +0.0158]   SPANS 0
+    rules_frequent - rules_random  P  +0.0210 [-0.0030, +0.0462]   SPANS 0
+
+**The two rule priors are indistinguishable by a SECOND instrument with no shared machinery** -- the
+paired McNemar said it at every K, the clustered bootstrap says it again. **Two routes, same negative**,
+which is the cross-check this file asks for rather than one number restated.
+
+**And the paired-versus-marginal rule demonstrates itself in this table.** mol2mol's marginal D interval
+starts at 0.0594 while `rules_frequent`'s ends at 0.0650, **so a reader comparing marginals would call
+the contrast contestable**, while the paired difference is `+0.0787 [+0.0206, +0.1412]` and excludes
+zero. **Overlapping marginals do not imply no paired difference.**
+
+**Labelled exploratory in the script's own output rather than in a footnote**: no multiplicity correction
+across the six level-contrast combinations, and the arms were not pre-registered against each other. **No
+trajectory wobble or marginal spread is used as an uncertainty estimate anywhere.**
+
+**Same-target paper recovery is UNOBTAINABLE, not zero.** `target_chembl_id`, `target`, `assay_id` and
+`uniprot` are each present on **0 of 381** queries -- there is no attribution to group by. Reported with
+all four fields named and their counts, the same treatment as the series level.
+
+**And the support-compound exclusion stays UNAPPLIED with its reason: no such field exists, three
+candidates were named with counts, and none was chosen because ALL THREE narrow the gap toward the
+reviewer's figures.** Choosing the one that improves agreement is tuning eligibility until the numbers
+match.
