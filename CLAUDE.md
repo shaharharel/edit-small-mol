@@ -1048,3 +1048,40 @@ pattern.
 **What this costs the project's favourite caveat.** "MaxTan cannot rank arms, only the paired test
 can" was right about the medians and wrong to treat the paired test as policy-free. The paired
 test is a better instrument AND it reads whatever the parser hands it.
+
+### The monitor is decoupled, and `startswith('_')` nearly dropped the field it exists to measure (2026-12-26)
+
+The confound is fixed: the monitor's field weights are pinned at the reference configuration,
+built from `TrainConfig`'s own defaults rather than a literal so they cannot drift from whatever
+`field_weights()` later means. Every future run stays comparable with the four production arms
+whatever it trains under.
+
+**Per-field VALIDATION losses are now logged, which converts a family of runs into one
+measurement.** Equal-field, content-only, product-only and balanced selection all become an
+offline recomputation over a single set of measurements instead of one training run each.
+
+Three design points worth keeping:
+
+- **Same traversal as the aggregate, not a second call per field.** A per-field
+  `nested_monitor_loss` call duplicates the nesting AND multiplies the call count; the first
+  attempt did that and broke three tests that script the monitor per invocation. Because dedupe
+  keys on `plan_text` and never on the loss, one traversal gives every field identical grouping
+  **by construction rather than by agreement**.
+- **Exactness is checked, not assumed.** Rows with differing field sets return `field_values {}`
+  and `offline_reweighting_is_exact False` -- the decomposition is WITHHELD rather than returning
+  plausible numbers. The aggregate still comes through.
+- **The sibling test asserts the monitor does NOT follow the training weights**: it trains at
+  `structure_weight 0.1` and checks the monitored value is still the unweighted aggregate, with
+  both non-vacuity guards explicit, because the same test at 1.0 on both sides passes while
+  proving nothing.
+
+**And the near-miss that is the lesson: the per-field filter was `not k.startswith('_')`.** That
+looks right and silently drops **`_structure`** -- the single field the decoupling exists to
+measure -- because the project's own naming convention marks it with a leading underscore. A
+filter written against a convention will quietly exclude whatever that convention marks, and here
+the marked thing was the subject.
+
+Suite with its invocation: `CUDA_VISIBLE_DEVICES="" PYTHONPATH=src python -m pytest
+tests/sarsmith_model/ -q` -> **637 passed, 73 skipped, 0 failed**. The `test_panels` failure
+cleared because the panel was restored from machine B, not because of any code change -- correctly
+attributed to the data by its reporter rather than claimed as a fix.
