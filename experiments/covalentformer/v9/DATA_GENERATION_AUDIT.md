@@ -9558,3 +9558,76 @@ That is the third time today an undeclared policy changed a conclusion rather th
 composition is 11 all-preserving / 12 mixed / 23 all-changing against the reviewer's 12/12/22, the
 one-query gap being a Murcko edge case where a ring-free parent yields an empty scaffold. **A
 closest-reference rule cannot recover composition**, so neither substitutes for the other.
+
+### Finding 33 — mol2mol contamination: membership BLOCKED, and three benign explanations refuted
+
+**Date**: 2026-12-26 · Additive; no existing baseline result is changed.
+
+#### The three states, kept distinct
+
+The brief requires that **database membership**, **MMP eligibility** and **confirmed training-pair
+inclusion** never be conflated. **I have measured none of the three**, because all three need
+ChEMBL 28 and it is unreachable. What follows is a *different* axis: whether the concentration of
+mol2mol's recoveries has a benign structural explanation.
+
+#### Membership: blocked, stated plainly
+
+```
+checkpoint  ~/Documents/github/REINVENT4/priors/mol2mol_mmp.prior
+sha256      840dcd7c3ecf2dff999a9331...        (matches the reviewer's)
+bytes       80,191,445
+contents    max_sequence_length, metadata, model_type, network_parameter,
+            network_state, version, vocabulary(127 tokens)
+            -> NO training-pair list, NO dataset manifest, NO source corpus
+ChEMBL      10.75.225.7:5432 UNREACHABLE (port probe, single attempt)
+local copy  data/chembl_db/ is a pystow placeholder README -- NO DATA
+```
+
+**Membership cannot be tested from this host and is not substituted for by eligibility.** The
+checkpoint carries a `hash_id` but no corpus, so even with the file in hand the training pairs are
+not recoverable from it.
+
+#### The hotspots are real and extreme
+
+```
+query                  refs  pairwise-sim  recovered   rate
+e1_26cf55d801b8d75f       5         0.685        5/5   100%
+e1_8909afef21193dbe      12         0.719       7/12    58%
+panel mean over 32 multi-reference queries                12.7%
+```
+
+Query 2's five recoveries are all **ester variants** of one scaffold (isopropyl, benzyl,
+2-methoxybenzyl, furfuryl); query 1's are all **N-acylated lactams**. Both look exactly like
+one-position enumeration.
+
+#### Three benign explanations, each TESTED and each REFUTED
+
+1. **Congeneric reference set** — refuted, and my first instrument was confounded. Both hotspots
+   are *multi-scaffold* (3 and 4 distinct Murcko scaffolds). **But a ring-bearing substituent
+   changes the Murcko scaffold**, so a benzyl or furfuryl ester registers as a scaffold change
+   while being one-position variation — the test cannot detect the very series it was built for,
+   and that limitation is stated rather than worked around. Congeneric queries recover *less*
+   (0.39/query) than multi-scaffold ones (0.74/query).
+2. **Reference count** — refuted. **Pearson r(n_references, n_recoveries) = 0.051** over 46
+   queries. More references do not buy more recoveries.
+3. **Reference-set tightness** — refuted. **Pearson r(pairwise similarity, recovery rate) =
+   0.076.** The hotspots' pairwise similarities (0.685, 0.719) are unremarkable: **26 of 32
+   multi-reference queries sit at ≥0.6.** A coarse split does show tight 14.8% against loose 3.3%,
+   but with r≈0.08 and n=6 in the loose bin that is a bin artefact, not a gradient.
+
+#### What this licenses, and what it does not
+
+**Contamination is neither established nor excluded.** What changed is the standing of the
+hypothesis: **the structural explanations that would have made contamination unnecessary have been
+tested and have failed.** A 100% and a 58% recovery rate against a 12.7% panel mean are not
+accounted for by reference count, reference-set tightness, or congeneric structure.
+
+**That strengthens the hypothesis without confirming it, and the distinction is the whole point.**
+Two queries carrying 12 of 26 recoveries is the shape contamination takes; it is also the shape a
+model that happens to enumerate the right position takes. **Only membership separates them, and
+membership is blocked.**
+
+**Unaddressed and not blocked by ChEMBL: documented pretraining exposure for ChemDFM and the other
+comparison models.** The same question must be asked of our own backbone — asking it only of the
+baseline that beat us would be partisan. This needs a documentation review, not database access,
+and is outstanding.
