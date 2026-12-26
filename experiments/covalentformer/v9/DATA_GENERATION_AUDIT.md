@@ -8575,3 +8575,38 @@ control**: a field-name guess against this pair cannot fail loudly, so it must n
 
 **Verification of the rebuilt stream, with the join done correctly**: 2,300 attempts, 2,300 with
 generated text, 1,958 parsed, 0 backend errors, `generated_nothing=False`. Backend gate PASSES.
+
+### Finding 16 — A cputime-delta liveness check on the LAUNCHER reports a healthy run as dead
+
+**Date**: 2026-12-26 · Raised as a possible stall on M0-HSY's last shard; **no stall existed**.
+Recorded because the two instruments that manufactured it are both in active use.
+
+**The sharded driver is a parent that spawns one worker per shard.** Measured on A100-A:
+
+```
+157168  elapsed 04:28:30  cputime 00:00:00  python   <- launcher, parent
+175660  elapsed    34:49  cputime 00:34:53  python   <- worker, ~100% of one core
+```
+
+**A launcher accumulates no cputime, ever.** So a cputime-delta check against it returns
+`00:00:00 -> 00:00:00` and reads as "not advancing" for the entire life of a perfectly healthy
+run. `pgrep -x python | head -1` returns the LAUNCHER, because the parent is older and sorts
+first — so the obvious way to find "the python process" finds precisely the wrong one.
+**Select the worker by nonzero cputime or by ppid, never by `head -1`.** This is the third
+process-selection error tonight to produce a confident wrong answer about liveness, after
+`pgrep -f` self-matching the ssh command carrying its own pattern.
+
+**The second bad instrument, which supplied the motive.** A probe counting
+`len(d.get("results", d))` on `shard_NN/infer_M2.json` reported **"queries=20"** for every
+shard. The file is a dict whose top-level keys are configuration fields -- `absent_fields`,
+`budget_k`, `decoder`, `decoding_fingerprint`, ... -- so the 20 was **the number of metadata
+keys**, not a query count. On that number the last shard of a 46-query panel looked like it
+held 20 queries and should finish fastest; it was the premise of the whole alarm, and it
+measured nothing of the kind. `len()` of the wrong container is not an error either.
+
+**What the evidence next to the conclusion showed.** The run log printed shard_05 loading all
+579 weight shards to 100% four lines below my own probe's "advancing: NO". **The contradiction
+between the two is what caught it** -- not either reading alone.
+
+**Actual state**: shard_05 started 00:47:11 UTC, 35 min elapsed at the check against 43-47 min
+for each prior shard. On schedule, nothing wrong, no action taken.
