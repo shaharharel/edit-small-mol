@@ -2646,3 +2646,45 @@ also misname the ablation, since `global_product_dedup` has to describe what it 
 
 Confirmed independently afterwards at **754 passed, 9 skipped, 0 failed** -- the three failures were
 the window between the sampler rewrite and the test rewrite, nothing more.
+
+### Both static reweightings are WORSE than reference, and the ruler held still (2026-12-26)
+
+All three arms complete, 162 steps, same seed, same sampler, same data order, **monitor pinned at the
+REFERENCE field weights in every arm** so the values are comparable rather than each arm being scored
+by its own ruler:
+
+    arm                          weights (h, s, p, _struct)   min     @step   final
+    REF grouped                  1.0  1.0  1.0  1.0          1.3086    52    1.4825
+    balanced                     0.5  0.5  1.0  0.1          1.3242    52    1.4921
+    structure-only               1.0  1.0  1.0  0.1          1.3361    52    1.5042
+
+    structure-only full curve  13:1.4193  26:1.3540  39:1.3426  52:1.3361  65:1.3758
+                               78:1.4421  91:1.4188 104:1.4005 117:1.5279 130:1.4848
+                              143:1.5009 156:1.5039 162:1.5042
+
+**Ordering REF < balanced < structure-only across 2.1%, one seed each, INSIDE the per-arm wobble.**
+These are point estimates and not a result, and the trajectory wobble is explicitly NOT serving as the
+significance bar -- the correction that produced that rule is what makes this honest rather than
+convenient, since the ordering is the one a "reweighting does not help" story would want.
+
+**What does replicate is the LOCATION: step 52 in all three, and in both P4 seeds.** Every grouped arm
+measured puts its minimum at step 52, while M1's own runs moved 26 -> 52 across seeds and the 3e-5 arm
+moved 104 -> 143. **Minimum-location reliability is arm- and sampler-specific; the VALUE has been
+stable within ~1.3% in every pair measured.** That belongs in the selection protocol, not as a
+per-arm caveat.
+
+**The decoupled monitor is what makes this measurable at all.** Had the monitor still read the
+training weights, each arm would have been scored by a differently weighted average of its own
+objective, and a lower number could have meant a better model or merely a different ruler. **The
+confound was removed BEFORE the arms ran, so the comparison is interpretable by construction rather
+than by argument** -- and the cheap version of this experiment, run before decoupling, would have
+produced three clean numbers answering nothing.
+
+**And the arms were launchable only because the flags were checked before launch rather than after.**
+Both were reported "prepared" when neither was expressible in the deployed tree; a grep cost one
+minute, and discovering it afterwards would have cost two GPU-hours and produced a healthy log of the
+wrong experiment.
+
+**Degradation after an early minimum now has SEVEN replications** across samplers, learning rates,
+seeds and field weights. It is the most reproducible observation in the campaign and no intervention
+tried so far has moved it.
