@@ -1,0 +1,60 @@
+{
+ "note": "streams read by base-owner for P and scaffold strata; join on stored query_id, never position",
+ "drugassist_two_file_note": "predictions.jsonl and attempts.jsonl BOTH carry query_id and product_smiles_raw and agree on 2300/2300 rows when joined on (query_id, attempt_index); their ROW ORDER differs (aligned at only 100 of 2300 positions), so a POSITIONAL join between them would mispair 2200 of 2300 = 95.7%. raw_log.jsonl carries attempt_uid and raw_text and NO query_id; it is never read by these metrics.",
+ "streams": [
+  {
+   "arm": "mol2mol",
+   "path": "data/baselines/e1dev_mol2mol/predictions.jsonl",
+   "bytes": 727547,
+   "sha256": "84a5f87b06d7ad07ef091a22163e7abb4a682a00930c0416f3a1bd911b94e01b",
+   "attempts": 2300,
+   "queries": 46,
+   "join_key": "query_id"
+  },
+  {
+   "arm": "rules",
+   "path": "data/baselines/e1dev_rules/predictions.jsonl",
+   "bytes": 1461272,
+   "sha256": "a176e7819771895e71e26a802f01c45b9d89fa73491985088455e8af75224150",
+   "attempts": 4600,
+   "queries": 46,
+   "join_key": "query_id"
+  },
+  {
+   "arm": "drugassist",
+   "path": "data/baselines/e1dev_drugassist/predictions.jsonl",
+   "bytes": 957018,
+   "sha256": "a0408eeef16255ddd69fb6f3039441c1ad9cdbc1fc3257aa7fa3c086ab092093",
+   "attempts": 2300,
+   "queries": 46,
+   "join_key": "query_id"
+  },
+  {
+   "arm": "M1",
+   "path": "/Users/shaharharel/Documents/SARsmith_overnight_artifacts_20261226/B_gen_m1/PANEL_M1.json",
+   "bytes": 836406,
+   "sha256": "a95c9bbb0f562b36e05cbacf7da6a57a023a77aa7df7dd97fb2d1fa7bff04435",
+   "attempts": 2300,
+   "queries": 46,
+   "join_key": "rows[].query_id"
+  },
+  {
+   "arm": "M3",
+   "path": "/Users/shaharharel/Documents/SARsmith_overnight_artifacts_20261226/A_gen_m3/PANEL_M3.json",
+   "bytes": 1750739,
+   "sha256": "2d40739afc2f8d98b562d3ff666a4da725046d1bd1ae4242dd5e6f41bf03b9b0",
+   "attempts": 2300,
+   "queries": 46,
+   "join_key": "rows[].query_id"
+  },
+  {
+   "arm": "M2",
+   "path": "data/baselines/_incoming_m2/PANEL_M2_complete.json",
+   "bytes": 1482325,
+   "sha256": "7463a5764f766657912467f00c8706d8a652b997186b2f1accef143e2461ee87",
+   "attempts": 2300,
+   "queries": 46,
+   "join_key": "rows[].query_id"
+  }
+ ]
+}

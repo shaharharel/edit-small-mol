@@ -86,21 +86,42 @@ def load_panel_json(path):
     return out
 
 
-def load_jsonl(path):
-    out = collections.defaultdict(list)
+def load_jsonl(path, method_id=None):
+    """One file can hold SEVERAL arms. `data/baselines/e1dev_rules/predictions.jsonl` holds
+    frequent_edit (2,300) AND random_edit (2,300) concatenated, 100 attempts per query, with
+    attempt_index 0..49 repeated for each. Reading it without filtering blends two arms into
+    one and `[:K]` then slices across the boundary -- a stream that is neither arm, reported
+    under one arm's name. So a multi-arm file REQUIRES an explicit method_id and refuses
+    without one, rather than silently merging."""
+    rows = []
     with open(path) as fh:
         for line in fh:
             if line.strip():
-                r = json.loads(line)
-                out[r["query_id"]].append(canon(r.get("product_smiles_raw")
-                                                or r.get("product_smiles")))
+                rows.append(json.loads(line))
+    present = {r.get("method_id") for r in rows if r.get("method_id")}
+    if method_id is not None:
+        rows = [r for r in rows if r.get("method_id") == method_id]
+        if not rows:
+            raise SystemExit("no rows with method_id=%r in %s; present: %s"
+                             % (method_id, path, sorted(present)))
+    elif len(present) > 1:
+        raise SystemExit("REFUSED: %s holds %d arms %s; pass label=path#method_id to pick one. "
+                         "Merging them yields a stream that is neither arm."
+                         % (path, len(present), sorted(present)))
+    out = collections.defaultdict(list)
+    for r in rows:
+        out[r["query_id"]].append(canon(r.get("product_smiles_raw") or r.get("product_smiles")))
     return out
 
 
 def load_arm(path):
+    """path may carry an explicit arm selector as path#method_id."""
+    method_id = None
+    if "#" in path:
+        path, method_id = path.rsplit("#", 1)
     if path.endswith(".json"):
         return load_panel_json(path)
-    return load_jsonl(path)
+    return load_jsonl(path, method_id)
 
 
 def main() -> None:
@@ -155,7 +176,7 @@ def main() -> None:
           % ("arm", "K", "D direct", "E episode", "S series", "P paper", "P-only beyond D,E"))
     for spec in a.arm:
         label, path = spec.split("=", 1)
-        if not os.path.exists(path):
+        if not os.path.exists(path.rsplit("#", 1)[0]):
             print("   %-14s MISSING STREAM %s" % (label, path))
             doc["arms"][label] = {"cell_status": "INCOMPLETE", "reason": "stream absent"}
             continue

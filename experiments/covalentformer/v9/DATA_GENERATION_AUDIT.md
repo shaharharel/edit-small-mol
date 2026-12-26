@@ -10353,3 +10353,76 @@ are present and load. Everything that can be settled without a GPU has been.
 **Carried forward: the reproduction gap on this arm is the largest of the six** (reviewer 3/46
 against 19/46 here, Finding 41), and it is unresolved. Whichever stream is authoritative should be
 settled before the E2Dev run, or E2Dev inherits the same ambiguity on a 381-query denominator.
+
+### Finding 44 — One file held TWO arms, and the headline agreement was luck
+
+**Date**: 2026-12-27 · correction to Findings 41 and 42 · `data/baselines/STREAM_PROVENANCE.json`.
+
+Enumerating the exact streams for the reviewer surfaced a defect in my own loaders:
+
+```
+data/baselines/e1dev_rules/predictions.jsonl
+   4,600 rows over 46 queries = 100 attempts/query
+   method_id: frequent_edit 2,300 AND random_edit 2,300, CONCATENATED
+   attempt_index 0..49, repeated once per arm
+```
+
+**My loader keyed only on `query_id` and appended, so `stream[q]` held 100 attempts from two
+different arms and `[:K]` sliced across the boundary.** The E1Dev "rules" row in Findings 41 and
+42 was therefore **a stream that is neither arm, reported under one arm's name.**
+
+**The agreement with the reviewer at P@50 was luck.** Corrected, with the arm named:
+
+```
+                 P@50 blended   rules_frequent   rules_random
+                     7/46           7/46            8/46
+```
+
+The blend coincided with `frequent_edit` at K=50 and does not at other K. **A headline that
+matches is not evidence the construction is right** — this one matched while being wrong, which is
+the only reason it survived two commits.
+
+Scaffold strata, corrected: `rules_frequent` ALL 19/46 (trivial 18/23, changing 1/23, novel 1/35),
+`rules_random` ALL 18/46 (18/23, 0/23, 0/35). **Conclusions unchanged** — mol2mol's 4x NOVEL
+advantage and the trivial-pass saturation both stand — but the row now names an arm.
+
+**Both scripts now REFUSE a multi-arm file rather than merging it**, requiring `path#method_id`.
+Demonstrated on the real file:
+
+```
+REFUSED: .../predictions.jsonl holds 2 arms ['frequent_edit', 'random_edit'];
+         pass label=path#method_id to pick one. Merging them yields a stream that is neither arm.
+```
+
+#### The positional-join near-miss, and my own pre-written verdict
+
+DrugAssist's two-file schema was checked first, as directed. **It is not the cause of that arm's
+gap**: `predictions.jsonl` and `attempts.jsonl` BOTH carry `query_id` and `product_smiles_raw`, and
+agree on **2,300 of 2,300 rows** when joined on `(query_id, attempt_index)`. Paper recovery needs
+only those fields, so it never reads `raw_log.jsonl` — the file with `attempt_uid`, `raw_text` and
+no `query_id` at all.
+
+**But their ROW ORDER aligns at only 100 of 2,300 positions, so a positional join between them
+would mispair 2,200 of 2,300 = 95.7%** — the documented figure, reproduced on a different pair of
+files than the one it was first measured on.
+
+**And my own probe printed "so even a positional join between THESE two would have been safe here"
+on the line directly below the 100-of-2300 count that refutes it.** The sentence had been composed
+into the script before the number existed. That is the pre-written-verdict failure, in my own
+instrument, caught only because the evidence was printed beside the conclusion — which is the
+control this file keeps recommending and which keeps being the thing that works.
+
+#### Stream provenance, for the reviewer
+
+```
+arm              bytes      sha256 (first 32)                  attempts/queries
+mol2mol         727,547    84a5f87b06d7ad07ef091a22163e7abb    2300 / 46
+rules           1,461,272  a176e7819771895e71e26a802f01c45b    4600 / 46  (TWO arms)
+drugassist      957,018    a0408eeef16255ddd69fb6f3039441c1    2300 / 46
+M1              836,406    a95c9bbb0f562b36e05cbacf7da6a57a    2300 / 46
+M3              1,750,739  2d40739afc2f8d98b562d3ff666a4da7    2300 / 46
+M2              1,482,325  7463a5764f766657912467f00c8706d8    2300 / 46
+```
+
+Every join is on the stored `query_id`. **No positional join anywhere.** Eligibility was not
+touched and the support-compound exclusion remains UNAPPLIED with its three candidate counts.
