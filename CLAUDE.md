@@ -1175,3 +1175,48 @@ validation 266, test 502, unassigned 99. Split untouched, no test outcome expose
 matched evidence inside a single arm points the other way: M1's exposure doubled between step 27
 and step 54, products 419 to 805, while the monitor got WORSE, 0.2370 to 0.2410. Scale needs the
 fresh-data learning curve before it can be called a remedy.
+
+### "Not measurable" overstated it: the dip is measured, its DECOMPOSITION is not (2026-12-26)
+
+I instructed that the step-81 deterioration "has no checkpoint" for M2, M3-R and M3-M and so is
+not directly measurable for three of four arms. **Wrong, and checked against the artifacts: the
+step-81 monitor VALUE is recorded for every arm.**
+
+    m1    frozen 1.310163   s27 0.236983   [81] 0.249526
+    m2    frozen 1.771160   s27 1.336444   s54 1.313960   [81] 1.420430   [108] 1.372363
+    m3r   frozen 2.152441   s27 1.635840   s54 1.614041   [81] 1.771405   [108] 1.690153
+    m3m   frozen 0.581791   s27 0.229391   s54 0.219998   [81] 0.234412   [108] 0.226406
+
+**Values exist at every evaluation point; SNAPSHOTS were saved only at improvements.** Those are
+different things, and I conflated "no snapshot" with "no measurement". What step 81 lacks for
+three arms is the per-field DECOMPOSITION, which needs weights to re-evaluate. Step 80 remains a
+proxy only where it stands in for 81, labelled in the curve.
+
+Every arm also carries an untrained step-0 reference, so the frozen column has a recorded value to
+reproduce rather than needing a separate run.
+
+**`none` is an explicit third state in the re-score's control.** Save-every checkpoints at 40 and
+80 were never evaluation points, so they report `control_reproduces_recorded_value: null` with a
+reason, and the pass/fail scan tests `is False` rather than falsiness -- **an uncontrolled
+checkpoint must never look like one that passed.** That is the absent-versus-zero distinction
+applied to a control's own verdict.
+
+### A control that runs different code than the thing it controls is not a control (2026-12-26)
+
+The monitor evaluation was a CLOSURE inside `op_train`, so an offline re-score would have had to
+reimplement it -- and then the control would exercise a different code path than training did. It
+is now module-level with exactly one `monitor_value()` called by both.
+
+Two further properties worth copying elsewhere:
+
+- **Per-paper values are exposed, so the statistics are exact arithmetic rather than a second
+  measurement.** The arm value IS the mean of per-paper means, so leave-one-paper-out is the mean
+  of the rest and the clustered intervals come off the same 24 numbers. No re-measurement, no
+  disagreement between the interval and the point estimate.
+- **The preflight asserts the frozen column DIFFERS from the trained one.** If the adapter were
+  not loading, every column would hold the same number and every control would pass -- the
+  non-vacuity guard, in the one place where a passing control is the failure mode.
+
+Deployed to a FRESH versioned directory while B was mid-run, with `--help` verified in the
+deployed tree so it cannot die at argparse after loading 28G. Suite 639 passed, 73 skipped, 0
+failed.
