@@ -1492,3 +1492,50 @@ number asks to be checked. The four pointing at a bigger result did not announce
 three were caught by a control or by someone else. **So the direction-of-error asymmetry is real but
 the mechanism that caught it was the controls, not the disposition** -- which is this file's
 standing argument for mechanical rules, arriving from the one direction that can actually test it.
+
+### Validation per-field: formatting is 95% of the gain and does NOT pick the checkpoint (2026-12-26)
+
+The decomposition that three claims were waiting on. Every surviving checkpoint plus step 0 on the
+frozen backbone, through the same `monitor_value()` training used, 240 monitor rows over 24 papers:
+
+    control summary:  reproduced 15 | NO CONTROL (steps 40/80, never eval points) 8 | FAILED 0
+
+The recorded aggregates come back to ~1e-7 (M1 0.236983, M3-M 0.219998/0.229391, M2 1.313960,
+M3-R 1.614041), so the decomposition is of the quantity that actually selected the checkpoints.
+`offline_reweighting_is_exact` is True on every row.
+
+**Share of VALIDATION loss reduction, frozen -> selected:**
+
+    m1   (sel 27)  structure 95.1%                                      product  4.9%
+    m3m  (sel 54)  structure 87.6%                                      product 12.4%
+    m2   (sel 54)  strategy 43.2%  hypothesis 37.5%  structure 16.9%    product  2.4%
+    m3r  (sel 54)  strategy 49.5%  hypothesis 40.7%  structure  9.8%
+
+**The formatting hypothesis is CONFIRMED on validation and is larger there than on training**:
+95.1% against the 91.7% measured on the training loss. **The product field -- the one that makes
+molecules -- contributes 2.4% to 12.4% across all four arms.** That is the quantitative form of
+"training installs the contract and little else", now on the held-out monitor rather than on
+training batches.
+
+**And the inference I withdrew this morning stays withdrawn, because the decomposition refutes it.**
+Counterfactual selection, recomputed offline over one set of measurements:
+
+    arm   ACTUAL  equal-field  content-only  product-only
+    m1    s27     s27          s27           s27
+    m2    s54     s54          s54           s54
+    m3r   s54     s54          s54           n/a
+    m3m   s54     s54          s54           s54
+
+**Zero changes.** Every selected checkpoint is independently best on content and, where the arm has
+one, on the product field alone. So formatting dominating the loss did NOT determine selection:
+step 27 is M1's best product checkpoint too. Only `structure`-only -- a criterion nobody would use
+-- differs (M2 and M3-R pick ck108), and `hypothesis`-only alone picks ck40 for M3-R.
+
+**This is the cleanest available answer to "would a different loss weighting have chosen a better
+model": no, not among the checkpoints that exist.** It cost one GPU-hour instead of four training
+runs, because the monitor was decoupled and per-field values logged first -- the ablation would have
+moved its own ruler.
+
+**M1 does not merely stall on product, it REGRESSES**: 0.5631 frozen -> 0.4569 at step 27 ->
+0.4623 at 40 -> 0.4743 at 81. The 18.9% gain to step 27 is real and small, and is then given back.
+The step-81 dip appears in BOTH fields for M1 and M2, so it is not a formatting artifact either.
