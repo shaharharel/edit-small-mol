@@ -2492,3 +2492,58 @@ already reaches it** -- the sibling of searching the filesystem instead of the r
 
 The `dHeavy_3-5` sweep -- 4/10 against 0/10 for every trained arm -- remains the sharpest unexplained
 signal, and the three benign explanations stay refuted.
+
+### A sound search for the wrong NAME: the cohort was never missing (2026-12-26)
+
+The E2 uncapped build was blocked on `data/v93_claude2k_ingest/reference/papers.csv`, reported
+unrecoverable after sweeping **16 nested archives and both GPU hosts**. The tables were present the
+whole time:
+
+    search term used     claude2k / papers.csv        -> 0 hits
+    actual path          tables/CF-v93-Claude-2K/     -> 7 parquet tables
+                         SARsmith_recovery_20261225.zip
+                           -> archives/CovalentFormer_D5K_review_v1.zip  (89,327,925 B)
+                             -> tables/CF-v93-Claude-2K/*.parquet
+
+**A grep for a cohort's INGEST name cannot find its EXPORT name.** The directory is
+`CF-v93-Claude-2K`; the loader's path is `v93_claude2k_ingest`. Nothing links the two strings, so
+the sweep was CORRECT and the search TERM was the defect -- a cousin of "a grep that finds nothing
+proves the string is absent from the files searched and nothing else", where here the files were
+right and the string was wrong. **What found it was listing the archive's `tables/` directories and
+reading the cohort names**, rather than searching for the name expected.
+
+    papers 2,297 | readings 2,372 | episodes 14,041 | hypotheses 6,533
+    pair_hypotheses 29,981 | pairs 66,395 | outcomes 155,394
+
+`pairs = 66,395` is the only count `EXPECTED_ROWS` asserts for the Claude arm and it matches
+EXACTLY, which is what makes this a recovery rather than a plausible substitute.
+
+**Verified through the production entry point, not by inspecting the files:**
+
+    [join] claude pairs -> episodes              66395/66395 = 1.0000  right_dups=0
+    [join] claude pairs -> papers                66395/66395 = 1.0000  right_dups=0
+    [join] claude pair_hypotheses -> hypotheses  29981/29981 = 1.0000  right_dups=0
+    cohort: gpt 2991 | claude 2297 | shared 300 | claude fresh 1997 | union 4988
+
+**And the figure that was correctly NOT invented:** the uncapped train/dev/test counts were left
+unsupplied rather than extrapolated from the capped panel, because that number sizes the
+full-coverage GPU budget and a plausible one would have propagated into it. The 202 MB of CSVs are
+gitignored; `data/v93_claude2k_ingest/PROVENANCE.md` records how to regenerate them.
+
+### Both reweightings are WORSE than reference, at an identically located minimum (2026-12-26)
+
+Monitor pinned at the reference field weights for all three, so the values are comparable:
+
+    REF grouped        (1, 1, 1, 1)      min 1.3086 @ step 52   final 1.4825
+    B   balanced  (0.5, 0.5, 1, 0.1)     min 1.3242 @ step 52   final 1.4921
+    A   structure-only (1, 1, 1, 0.1)    min 1.3361 @ step 52
+
+Ordering REF < balanced < structure-only spans 2.1%, **inside the per-arm wobble, so these are point
+estimates and not a result** -- and trajectory wobble is not being used as the significance bar,
+which is what made that honest rather than convenient.
+
+**What does replicate is the LOCATION: step 52 in every grouped arm now measured** -- reference,
+both P4 seeds, and both reweightings. Location is a property of the sampler here, while M1's own
+runs moved 26 -> 52 across seeds and the 3e-5 arm moved 104 -> 143. **Location reliability is
+arm- and sampler-specific; the VALUE has been stable within ~1.3% in every pair measured.** That
+belongs in the selection protocol rather than as a per-arm caveat.
