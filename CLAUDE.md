@@ -420,3 +420,44 @@ Also settled, and it belongs in a methods section rather than a footnote: a row 
 truncated and `rdkit_unparseable` is charged to OUR decoding policy, not to the model, because
 a SMILES cut in half is unparseable BECAUSE it was cut. **Classification order decides
 attribution, and only one order is causal.**
+
+### The frozen model knows the contract's vocabulary and not its syntax (2026-12-26)
+
+M0-HSY, the frozen M2 control, scores 0/46 under `contract_strict`, and the arm's own write-up
+explained it as the frozen model emitting the product tag **once in 2,300 attempts**. Measured
+on the six shards, that is wrong by three orders of magnitude:
+
+    raw_text contains a product tag   2271 of 2300   98.7%
+    status == ok                       145 of 2300    6.3%
+    unclosed_tag:hypothesis           1597            69.4%
+    unclosed_tag:product               546            23.7%
+    missing_tag:strategy                 3             0.1%
+
+**93.3% of attempts fail on an UNCLOSED tag; 0.1% on a missing one.** The frozen model produces
+the contract's full structure and abandons it mid-way. So `contract_strict` does not measure
+whether training installs the output contract -- it measures whether training installs tag
+CLOSURE. "The frozen model does not know the format" and "the frozen model knows the format and
+cannot terminate it" are different statements about what training buys, and only the second is
+supported.
+
+**The obvious alternative was tested and refuted, which is what licenses the attribution.** An
+unclosed tag is exactly what truncation produces -- the artifact's own note says the closing tag
+is the sentinel -- and under the precedence rule a truncated-and-unparseable row is charged to
+OUR decoding policy, not to the method:
+
+    resolved_max_new_tokens 384
+    unclosed_tag attempts 2145, of which hit_token_limit TRUE: 9   (0.4%)
+
+Nine. The model stops on its own with its tags open 2,136 times without reaching the ceiling, so
+these rows belong to the method. **The precedence rule's condition was measured and found not to
+apply, rather than assumed either way** -- which is the only reason the 0/46 can be read as being
+about the model at all.
+
+Related, from the same table: both M0-HSY and DrugAssist parse at ~46 of 50 attempts per query
+and convert that budget into **33 versus 12** distinct non-parent molecules at the median
+(`U_K` < 20 on 3/46 against 42/46). **DrugAssist's failure is collapse, not parsing.** Hit@50
+alone gives the two arms the same denominator while they explore chemistry 2.75x apart: the
+metric is uninterpretable without `U_K` beside it. And `MaxTan` cannot rank arms at this scale,
+because an MMP parent is by construction similar to its product -- **0.717 is what an arm earns
+for returning its input**, every median sits in 0.589-0.750 around it, so the column's winner
+must never be printed without the null in the same cell.
