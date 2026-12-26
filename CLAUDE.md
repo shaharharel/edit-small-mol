@@ -3629,3 +3629,46 @@ time-box, and the standing criterion is that batch size then stays at the verifi
 s/attempt at batch 1 with a running campaign beats an unaudited speedup** -- an equal Hit@10 across
 batch sizes would have proved nothing, since two runs can agree on the metric and disagree on every
 row.
+
+### A matching hash that attests the WRONG artifact, and a contract proved without weights (2026-12-27)
+
+`op_generate` in `run_end_to_end_drugassist.py` hardcodes `Mode.A` with no objective, while the E1Dev
+DrugAssist stream is **Mode B on 2,300 of 2,300 attempts**. The recorded `generator` sha256 MATCHES
+the on-disk file, so **that field records the script that wrote the manifest, not the one that
+generated the attempts** -- the Mode B generator was lost in the 2026-12-25 wipe. **A matching hash
+attesting the wrong artifact is worse than a missing one**, because it reads as provenance.
+
+**What rescued it is that this is the ONLY arm in the project that stores its prompts**, which turned
+a provenance gap into a measurement:
+
+    rebuild all 46 E1Dev Mode B prompts from the CURRENT tree
+      byte-identical  46 of 46
+      checkpoint      blazerye/DrugAssist-7B@83337f83d30c
+      decoding        max_new_tokens 192, temperature 0.7, top_p 0.9, top_k 40
+
+**The evaluation contract is therefore preserved by DEMONSTRATION rather than assertion, and the
+design choice that makes it stick is that prompt construction is tested WITHOUT WEIGHTS** -- it runs
+on CPU in seconds against a stub backend carrying only the declared checkpoint id, so it cannot be
+skipped for being expensive, and a template drift refuses before hours of generation that would have
+answered a different question. All three refusals were made to fire: absent reference stream, a
+goal-less query (380 of 381 exported, then refused), and a Mode A queries file.
+
+**Measured throughput, two independent routes agreeing to 2 seconds:**
+
+    wall_seconds_at_last_query  7,725 s      summed per-attempt runtime  7,723 s
+    per attempt  mean 3.36 s, median 3.08, p90 5.07
+    reference condition  batch_size 1, fp16, V100-SXM2-16GB, 331 s load
+    E2Dev 381 x 50 = 19,050 attempts -> 17.8 h
+
+**The owner declined to propose a batch size or a smaller K to make 17.8 h fit the window, and that
+refusal is what made the eventual choice defensible.** Batching changes the RNG draw, so a batched run
+is a DIFFERENT CONDITION and not bit-identical to the reference; a smaller K needs the RNG state at
+attempt k, which the path does not checkpoint. **Both are legitimate DECLARED and neither is
+legitimate as a quiet fit to the clock.** Decision taken: **K=10, declared -- chosen because K=10 is
+exactly what the three trained arms are generating on the same 381 queries tonight, so it is the
+condition that makes the arms comparable rather than a reduction of the experiment.** Recorded as
+`K=10 declared; K=50 not run, 17.8 h measured at the reference condition`.
+
+**And the cache that looks like the weights: the laptop's HF cache for this model is 504 KB --
+metadata only, not the ~13 GB.** Presence-versus-content, in a model cache, and exactly the artifact
+someone would mistake for having the weights.
