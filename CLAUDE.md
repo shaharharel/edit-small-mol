@@ -340,3 +340,38 @@ The fix needed no fetch: a host holding the backbone already carries `tokenizer_
 **When a test reports SKIPPED, check whether the default makes it skip for everyone before
 reporting the path as unexercised.** Stating the limit correctly is not the same as drawing
 the right conclusion from it: checking your own run tells you about your run, not the test.
+
+### A scored stream is TWO files, and a positional join silently mispairs them (2026-12-26)
+
+`data/baselines/e1dev_drugassist/` ships the attempts as two equal-length files, and **neither
+carries both identifiers**:
+
+    predictions.jsonl   query_id, attempt_index, status, product_smiles_raw
+                        NO raw_text, NO attempt_uid, NO parse_reason
+    raw_log.jsonl       attempt_uid, raw_text, prompt, parse_tier, parse_reason, backend_error
+                        NO query_id at all, NO status
+    join key            parse attempt_uid: method|checkpoint|condition|seed|query_id|index
+
+Measured on the real files: **identical key SETS (2,300 each, 2,300 in common), DIFFERENT row
+order, 2,200 of 2,300 rows mispaired by a positional join (95.7%)**, first divergence at row 0.
+A positional join returns 2,300 rows, raises nothing, and pairs each prediction with another
+attempt's raw text. Nothing in either file announces the reordering.
+
+**This schema killed four probes in one night**, two of them mine: `parsed = 0/2400`, a backend
+gate reporting "2,300 attempts and NOT ONE produced generated text" for a stream where all
+2,300 did, a cross-run pairing in an integration test, and `EMPTY (0 candidates): 0 of 0 =
+0.0%` from a `candidates` key this schema does not have. **Every one returned a clean,
+well-formed zero, because asking a JSON row for a key it lacks is not an error.** Two people
+guessed at this schema independently and both got a plausible zero: that is an argument for
+writing the schema down once, not for being more careful.
+
+And the instrument that measures the trap falls into it. The first run of the check above
+reported **100%** mispairing, because it compared `query_id|attempt_index` against the full
+composed `attempt_uid` -- its own key format, not the data. **Parse both sides to the same key
+before claiming they disagree**, and print the key samples next to the verdict.
+
+Related: `reference_paper_key` is ABSENT from the M0-Y manifests, not present-with-None. So
+`.get('paper_id')` returns the default and the comparison holds. Present-with-None would make
+`.get()` return None, and M0-Y's 6/46 would silently stop being comparable to mol2mol's 12/46.
+**Absent and present-with-None are different states and `.get(default)` tells them apart only
+by accident.**
