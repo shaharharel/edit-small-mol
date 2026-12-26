@@ -4141,3 +4141,49 @@ they are `--steps` and `--tasks`, the cousin of searching for a cohort's ingest 
 export name. And **the PIPESTATUS trap fired again: piping guard tests through `tail` reported exit 0
 while the refusals were printing.** Re-verified without a pipe; the tampered query file was restored to
 its exact manifest hash.
+
+### A dependency that gates on FINISHING while reading as gating on PASSING (2026-12-27)
+
+The BIU campaign's two K=50 arrays are held by `afterok:41794407`, and the gating job cannot report
+failure:
+
+    set -uo pipefail          <- no -e
+    "$PY" "$T4C_OUT/t4c_gpu.py"
+    echo "== rc_t4c=$? =="    <- LAST command, always succeeds
+
+**Without `set -e` a failing Python does not stop the script, so the job's exit status is `echo`'s: 0.**
+The payload is full of real assertions -- `assert torch.cuda.is_available()`, `assert rel < 0.05`,
+`assert chg == len(before_t) and mov == 0`, `assert mad <= TOL` -- and **every one of them would still
+produce `COMPLETED 0:0`.** `afterok` is satisfied by exit status, so **both arrays launch whether or not
+the verification passed.** The gate tests *did it finish*, not *did it pass*.
+
+**The verdict is recoverable, but only from the log**: the script does print `rc_t4c=$?`, and the Python
+prints `T4C_ALL_PASS` and writes `T4C_RESULTS.json` on success. So the fix is to read those three rather
+than the exit code -- without touching a user-set dependency.
+
+**And the monitor built to watch the gate had inherited the gate's defect.** The watch fired on 4C's
+terminal state and printed `sacct State,ExitCode` under a header reading *"afterok: FAILED here kills
+both arrays"* -- **it would have printed `COMPLETED 0:0` and been read as a pass, in the hour after its
+author reported that this exact reading is unavailable.** Same shape as the log-age field retracted the
+same night: **a monitor inheriting the defect of the thing it monitors, and writing the finding down
+does not fix the instrument that embodies it.** Re-armed to read the verdict from the log, with the exit
+status printed but LABELLED as not a verdict and the reason beside it, the consequence
+("arrays launch on exit 0 regardless of the verdict") printed next to the evidence, and **an absent log
+rendering as `verdict NOT examinable` rather than as a pass.**
+
+**The coverage question that prompted the read was answered NO and dropped**, which is worth recording
+because the schedule pressure ran the other way. 4C covers genuinely new ground: it runs on **Ada**
+(`generic-48G` -> `dsiaw15` -> `nvidia_rtx_6000_ada_generation`), not the Blackwell measured on `dice1`;
+it adds fp32-against-a-CPU-reference and an asserted bf16 relative-error bound where the earlier probe
+was a finiteness check; and sections 3 and 4 exercise a LoRA attach/train path (56 trainable tensors,
+all LoRA params moved, **zero frozen params moved**) and an adapter save/reload **logit-equality**
+round-trip. **Nothing in a frozen-inference lane can ever cover those.**
+
+**On sm_120 the overlap runs the OTHER way: 4C checks `sm_120_in_build` on an sm_89 GPU, so it can only
+confirm the build CLAIMS sm_120 -- it cannot execute it.** The `dice1` run executed bf16 on sm_120
+silicon. **A build property and an executed capability are different facts, and the weaker instrument
+was the one being proposed as sufficient.**
+
+**Limit stated with the answer: 4C runs `generic-48G` only, while the arrays span four GPU classes**
+(Ada, L40S, RTX PRO 6000, A100). **So it verifies one of the four a shard can land on and cannot speak
+for the other three** -- reading it as a blanket GPU gate would be wrong in that direction too.
