@@ -2610,3 +2610,39 @@ file's own standing warning predicts.
 reconstruction" was correct and stays.** This finding did not come from membership -- it came from the
 exposure review, through a different instrument. **Stopping a line of work that cannot discriminate
 is not the same as stopping the question**, and conflating those would have been the costlier mistake.
+
+### A fresh checkout is 68 tests short, and it would ship that way (2026-12-26)
+
+Same commit, same invocation, one environment variable apart:
+
+    686 passed, 77 skipped, 0 failed      fresh checkout
+    753 passed, 10 skipped, 0 failed      SARSMITH_CHEMDFM_TOKENIZER set
+
+**68 tests are invisible to anyone who clones this repo**, `test_a_partial_adapter_restore_is_refused`
+among them. This is the fixture-default skip already in this file, now reproduced at HEAD and SIZED --
+and it explains the 664/76-vs-664/73 gap reported earlier without explanation.
+
+**For a deliverable it is load-bearing: a reviewer runs the suite, gets 686/77/0, reads it as green,
+and never executes the 68 guards.** A pass count carrying an unstated selection, inside the ZIP. The
+test README therefore states the invocation WITH the env var beside both counts, not only the better
+one.
+
+### "Drops molecules" was the wrong mechanism for the right defect (2026-12-26)
+
+I read `set(visited) != set(distinct products)` as the old sampler never visiting some molecules.
+**Wrong, and the distinction is the fix itself:**
+
+    OLD global dedup   793 of 849 prompts, 3,467 of 3,626 combos   56 prompts NEVER presented
+    NEW rounds         849 of 849 prompts, 3,626 of 3,626 combos   nothing dropped
+
+**Every molecule appeared in the old sampler -- exactly once, as one representative. What it discarded
+was the other DESIGN CONTEXTS that reach the same molecule.** And the subset I measured came from
+running the OLD test's contract against the NEW sampler, where one epoch is deliberately one round:
+3 of 7 on that fixture, 64 rounds for full coverage on the real panel.
+
+**A test that encodes a defect as a specification fails correctly when the defect is fixed**, and
+reading that failure as a new defect inverts it. Writing the mechanism up as "drops molecules" would
+also misname the ablation, since `global_product_dedup` has to describe what it actually costs.
+
+Confirmed independently afterwards at **754 passed, 9 skipped, 0 failed** -- the three failures were
+the window between the sampler rewrite and the test rewrite, nothing more.
