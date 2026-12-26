@@ -3358,3 +3358,50 @@ Suite with its invocation and condition: `SARSMITH_CHEMDFM_TOKENIZER=<staged cop
 PYTHONPATH=src python -m pytest tests/sarsmith_model/ -q` -> **782 passed, 9 skipped, 0 failed**, up from
 755 by exactly the 27 new tests. Where the tokenizer resolves at NONE of the three candidate paths, 68
 guards skip and the count reads ~713/77/0.
+
+### The stopping threshold sits BELOW one standard error, and four items of its fix already existed (2026-12-27)
+
+Early stopping tests a **paired** difference between two checkpoints scored on the **same 24 monitoring
+publications**, so that paired quantity is what sets the bar -- not each checkpoint's marginal spread,
+and not trajectory wobble, which was already retired as an uncertainty estimate. Resample unit is the
+publication.
+
+    paired paper-clustered SE, share of monitor value, 15 consecutive pairs
+      min 0.204%   MEDIAN 1.299%   max 2.743%
+    production threshold                        0.500%   <- BELOW ONE standard error
+    at the cadence actually used (~27 steps)    0.81-1.93%, median ~1.07%
+
+**And it cuts both ways, which a framing that only says "the bar was too low" would hide: RAISING the
+threshold makes stopping MORE aggressive**, because fewer changes count as improvements. The earlier
+observation that a run logged `NEW MIN` and `STOP` on the same line is one symptom; the other direction
+is a run stopped for failing a bar it could not clear from noise alone.
+
+**Four items of the correction were already implemented, verified in the tree AND in production
+artifacts rather than assumed:**
+
+- **Independent best-checkpoint tracking EXISTS.** `observe()` updates the patience anchor only on a
+  >=0.5% improvement -- which reads like the defect -- but `min_observed_value`, `restore_target`,
+  `anchor_and_restore_agree` and `best_value_is_the_anchor_not_the_minimum` track the minimum
+  separately, and `note_on_best` records that the separation is INTENDED. **Confirmed firing: the
+  structure-only arm's anchor is step 39 (1.342606) while its restore target is step 52 (1.336066, a
+  0.487% gain just under the bar).** 1 of 10 runs diverges and the MINIMUM is what gets restored.
+  The claim-versus-decision rule again: the mechanism was read where the record was the thing to read.
+- **"The cosine schedule has no warmup" is FALSE and was mine.** `warmup_frac = 0.03` at
+  `trainer.py:48`, applied in `lr_lambda`, exposed as `--warmup-frac`, present in every
+  `resolved_config`. **Measured from the LR TRACE rather than the config field: m2 ramps
+  4e-5 -> 6e-5 -> 8e-5 -> 1e-4 over steps 0-3, then decays.** Every completed run had 3% warmup, so
+  what is untested is a DIFFERENT fraction -- the investigation item needed reframing, not scheduling.
+- **Per-field TRAINING losses are already logged** (m2 step 54: hypothesis 1.682, strategy 1.314,
+  product 0.275, `_structure` 0.021).
+- **Optimizer, scheduler, sampler cursor, RNG, step, consumed-example counters, data fingerprint and
+  template ID already survive restore**, with the reason documented in `checkpoint.py`: "a resume that
+  restores weights but not the sampler cursor silently re-presents the same data."
+
+Genuinely missing, and the real content of the item: the `--eval-every`/patience interaction (still
+gated behind `--no-early-stop` because patience counts evaluations, so a denser cadence silently
+shortens training), and a mechanism that sets the threshold FROM A CALIBRATION instead of a literal.
+
+**Third time in one session that something reported as needed was already on disk**, after the
+per-paper re-score and the train-only vocabulary. The cheap check keeps being the same one: **look in
+the tree and in the production artifacts before scheduling the build.** Two of the three were my
+instructions.
