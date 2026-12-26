@@ -10426,3 +10426,40 @@ M2              1,482,325  7463a5764f766657912467f00c8706d8    2300 / 46
 
 Every join is on the stored `query_id`. **No positional join anywhere.** Eligibility was not
 touched and the support-compound exclusion remains UNAPPLIED with its three candidate counts.
+
+### Finding 45 — The "lost" Mode B generator was on the V100's preserved disk
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/run_end_to_end_drugassist.MODE_B_recovered.py`.
+
+Finding 43 recorded that the Mode B generator "predates the repository wipe". **It was never lost.**
+It sat on the V100 at `~/sarsmith_da/code/run_end_to_end_drugassist.py` and was found within two
+minutes of the host coming up:
+
+```
+recovered generator  sha256 fbf9735edeec456fdd31510635d9d511a8704b45   has `if a.mode == "B"`
+committed sibling    sha256 ade490ae0057ffcf09c4e0b1323cb98f64...      Mode.A hardcoded
+```
+
+**The committed file is a LATER edit that GAINED a provenance fix and LOST the Mode B branch.** Its
+own docstring records what the fix was for: `.get()` on a bare list "raised AttributeError AFTER a
+full 2,300-attempt generation had succeeded, destroying the run record for work that was already
+done." So **neither file is a superset of the other**, and "the newer commit has everything" would
+have been wrong in both directions.
+
+**The stream's identity is now closed by hash, not by inference:**
+
+```
+on-host  out/drugassist_modeB.jsonl   sha256 51e57830eeb2316a1494f39c5105b03161b0a2c3762e619b23c388b7ee574ed8
+local    attempts.jsonl               the SAME sha256 recorded in the pinning evidence
+```
+
+So the local artifact is byte-identical to what the V100 wrote, and the reproduction gap on this arm
+cannot be a corrupted local copy.
+
+**Fourth instance tonight of measuring the cost of not having something we had** — after the local
+ChEMBL SQLite, the per-paper re-score values and the train-only vocabulary. Each was in a place the
+searcher already used for that kind of thing. **"List the directory before you price the build"
+extends to hosts: a preserved disk is a directory too**, and the instance was stopped, not deleted.
+
+**Committed because an important executable script must never live only on a GPU host.** That rule
+exists in this file because `LAUNCH_M1_M2.sh` was believed lost for exactly this reason.
