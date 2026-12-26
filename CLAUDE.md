@@ -939,3 +939,64 @@ value compared a number to itself and reported OK.
 Also: `CONFIG_CONTRACT['max_train_episodes'] = 512` is **never passed** -- `data/cli.py:137` calls
 `matched_core(...)` with no `n_episodes`, so the function default does the work and the contract
 key is decorative. A contract key that cannot change the build is a claim with no mechanism.
+
+### Closure is not validity, and the frozen arm's lead may be the parse policy (2026-12-26)
+
+The 2x2 that the marginal rates were hiding:
+
+                         valid mol   no valid mol   closure rate
+    M1 step27  closed        2137          152          99.5%
+               unclosed         0           11
+    M2 step54  closed        1506           90          99.8%
+               unclosed         0            4
+    M0-HSY     closed         326           16          14.9%
+               unclosed      1833          125
+
+**M1's "contract met 92.7%" was closure AND validity collapsed into one rate.** Closure alone is
+99.5%, and **152 closed tags contain no valid molecule**. A closed tag does not imply a valid
+molecule, and two marginals that round alike cannot separate the cases.
+
+**The cell the whole frozen-versus-trained question turns on: 1,833 of M0-HSY's 2,159 permissive
+acceptances are valid molecules inside an UNCLOSED tag, against 0 for both trained arms.** The
+frozen arm's score rests almost entirely on sole-candidate recovery from completions that never
+closed a product block; the trained arms gain nothing from permissive recovery because they close
+their tags, so their strict and permissive figures nearly coincide.
+
+**So "the frozen arm outscores the trained arms" is a statement about the PARSE POLICY as much as
+about the models** -- the same three-parsers finding from earlier today, now with the arms'
+ranking riding on it. Under a closure-requiring parser M0-HSY has 14.9% closure and its hits
+should largely collapse; under sole-candidate recovery it wins. Both from one unchanged set of
+generations. **Compute every arm under BOTH policies in one symmetric table before ranking
+anything**, and keep the matched pair (M1 7/46 vs its own control M0-Y 6/46) in front of the
+confounded one (M0-HSY, M2 prompt at 384 tokens against M1's 192).
+
+### A zero manufactured by the instrument in the exact cell it was built to expose (2026-12-26)
+
+The first version of that 2x2 read validity from the GENERATION parser, which never extracts from
+an unclosed tag. So the "unclosed AND valid" cell came out **0 for all three arms by
+construction** -- in the single cell the table existed to test. The corrected value is 1,833.
+
+**This is the hardest form of the project's standing failure**: not a wrong number, but a zero
+produced by the measuring instrument precisely where the question lives, wearing the appearance of
+a finding. What made it visible was naming closure and validity as DIFFERENT quantities first --
+once they are distinct, a zero where one contradicts the other stops looking like a result. Keep
+both versions with the explanation.
+
+### The episode repair, and a level that must stay unavailable (2026-12-26)
+
+    matched_core_dev_v1.jsonl  b348436e36c23956  584 rows / 584 non-null episode ids / 64 / 57
+    E1Dev pair_uids resolving                    295 of 295 (100%)
+    CONTROL: direct set identical on             46 of 46 queries, 295 references before and after
+
+`episode_uid` is present-and-None on all 295 built rows and non-null on all 584 authoritative
+ones: **dropped in construction by `e1dev.py pair_rows()`, not missing from the data.** The
+control -- baseline held fixed at 295 across 46 of 46 queries -- is what makes this a repair
+rather than a rebuild.
+
+Cardinality per query, parent removed: D median 3 / 295 total, E median 6 / 426, P median 6 / 454,
+no empty query at any level. Episode adds +1 for M1 and 0 for M0-HSY.
+
+**S is NOT built: the authoritative panel has no series field, so a series level would be
+manufactured.** "S is unavailable because the field does not exist" is a reportable result and
+must never become a zero -- the absent-versus-present-with-None distinction, one level up, in a
+metric rather than a field.
