@@ -1,0 +1,65 @@
+[mode B] 46 goal-conditioned queries; objective passed through the boundary accessor
+queries: 46  attempts/query: 50  total scheduled: 2300
+method=drugassist checkpoint=blazerye/DrugAssist-7B@83337f83d30c
+decoding: {'do_sample': True, 'max_new_tokens': 192, 'repetition_penalty': 1.0, 'temperature': 0.7, 'top_p': 0.9, 'top_k': 40}
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:04<00:04,  4.93s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:06<00:00,  2.99s/it]Loading checkpoint shards: 100%|██████████| 2/2 [00:06<00:00,  3.28s/it]
+loaded in 331.3s  gpu={'name': 'Tesla V100-SXM2-16GB', 'total_bytes': 16935682048, 'compute_capability': '7.0'}
+[leak check] 1 query/queries carry a reference that is a SUBSTRING OF THE PARENT; exempted and recorded, not silently dropped: [{"query_id": "e1_bbdb411e67df5c2e", "n": 1, "reason": "reference is a substring of the parent SMILES; the parent is legitimately in the prompt", "examples": ["COc1cc(-c2c(C)noc2C)cc(C(O)c2ccccc2)c1"]}]
+[leak check] 294 reference products across 46 queries will be checked against each rendered prompt
+  [1/46] 267s  (5.34s/attempt)  {'invalid': 19, 'ok': 31}
+  [2/46] 465s  (4.65s/attempt)  {'invalid': 38, 'ok': 62}
+  [3/46] 596s  (3.97s/attempt)  {'invalid': 40, 'ok': 110}
+  [4/46] 730s  (3.65s/attempt)  {'invalid': 47, 'ok': 153}
+  [5/46] 869s  (3.48s/attempt)  {'invalid': 48, 'ok': 202}
+  [6/46] 1044s  (3.48s/attempt)  {'invalid': 52, 'ok': 248}
+  [7/46] 1206s  (3.45s/attempt)  {'invalid': 80, 'ok': 270}
+  [8/46] 1365s  (3.41s/attempt)  {'invalid': 80, 'ok': 320}
+  [9/46] 1552s  (3.45s/attempt)  {'invalid': 80, 'ok': 370}
+  [10/46] 1664s  (3.33s/attempt)  {'invalid': 84, 'ok': 416}
+  [11/46] 1793s  (3.26s/attempt)  {'invalid': 100, 'ok': 450}
+  [12/46] 1950s  (3.25s/attempt)  {'invalid': 104, 'ok': 496}
+  [13/46] 2095s  (3.22s/attempt)  {'invalid': 114, 'ok': 536}
+  [14/46] 2230s  (3.19s/attempt)  {'invalid': 120, 'ok': 580}
+  [15/46] 2351s  (3.13s/attempt)  {'invalid': 125, 'ok': 625}
+  [16/46] 2493s  (3.12s/attempt)  {'invalid': 126, 'ok': 674}
+  [17/46] 2646s  (3.11s/attempt)  {'invalid': 138, 'ok': 712}
+  [18/46] 2788s  (3.10s/attempt)  {'invalid': 144, 'ok': 756}
+  [19/46] 2941s  (3.10s/attempt)  {'invalid': 145, 'ok': 805}
+  [20/46] 3089s  (3.09s/attempt)  {'invalid': 145, 'ok': 855}
+  [21/46] 3247s  (3.09s/attempt)  {'invalid': 146, 'ok': 904}
+  [22/46] 3416s  (3.11s/attempt)  {'invalid': 149, 'ok': 951}
+  [23/46] 3568s  (3.10s/attempt)  {'invalid': 166, 'ok': 984}
+  [24/46] 3715s  (3.10s/attempt)  {'invalid': 173, 'ok': 1027}
+  [25/46] 3863s  (3.09s/attempt)  {'invalid': 178, 'ok': 1072}
+  [26/46] 4007s  (3.08s/attempt)  {'invalid': 183, 'ok': 1117}
+  [27/46] 4265s  (3.16s/attempt)  {'invalid': 201, 'ok': 1149}
+  [28/46] 4428s  (3.16s/attempt)  {'invalid': 208, 'ok': 1192}
+  [29/46] 4582s  (3.16s/attempt)  {'invalid': 214, 'ok': 1236}
+  [30/46] 4746s  (3.16s/attempt)  {'invalid': 215, 'ok': 1285}
+  [31/46] 4864s  (3.14s/attempt)  {'invalid': 215, 'ok': 1335}
+  [32/46] 5135s  (3.21s/attempt)  {'invalid': 239, 'ok': 1361}
+  [33/46] 5276s  (3.20s/attempt)  {'invalid': 242, 'ok': 1408}
+  [34/46] 5447s  (3.20s/attempt)  {'invalid': 243, 'ok': 1457}
+  [35/46] 5689s  (3.25s/attempt)  {'invalid': 255, 'ok': 1495}
+  [36/46] 5989s  (3.33s/attempt)  {'invalid': 285, 'ok': 1515}
+  [37/46] 6112s  (3.30s/attempt)  {'invalid': 292, 'ok': 1558}
+  [38/46] 6255s  (3.29s/attempt)  {'invalid': 294, 'ok': 1606}
+  [39/46] 6425s  (3.29s/attempt)  {'invalid': 295, 'ok': 1655}
+  [40/46] 6581s  (3.29s/attempt)  {'invalid': 298, 'ok': 1702}
+  [41/46] 6769s  (3.30s/attempt)  {'invalid': 303, 'ok': 1747}
+  [42/46] 6937s  (3.30s/attempt)  {'invalid': 304, 'ok': 1796}
+  [43/46] 7074s  (3.29s/attempt)  {'invalid': 306, 'ok': 1844}
+  [44/46] 7211s  (3.28s/attempt)  {'invalid': 309, 'ok': 1891}
+  [45/46] 7469s  (3.32s/attempt)  {'invalid': 337, 'ok': 1913}
+  [46/46] 7725s  (3.36s/attempt)  {'invalid': 342, 'ok': 1958}
+Traceback (most recent call last):
+  File "/home/shaharh_quris_ai/sarsmith_da/code/run_end_to_end_drugassist.py", line 572, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/shaharh_quris_ai/sarsmith_da/code/run_end_to_end_drugassist.py", line 568, in main
+    return {"export": op_export, "generate": op_generate, "score": op_score}[a.op](a)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/shaharh_quris_ai/sarsmith_da/code/run_end_to_end_drugassist.py", line 320, in op_generate
+    "queries_source_manifest": payload.get("source_manifest"),
+                               ^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'get'
