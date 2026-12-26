@@ -8539,3 +8539,39 @@ field must not be able to discard a finished run.**
 `nohup` returns on launch, not on outcome, so "completed (exit code 0)" was reported for a run
 whose final stage had crashed. The crash was found only by reading the remote log. **An exit
 code from a detached launcher carries no information about the work it launched.**
+
+### Finding 15 — The two stream files share no identifier, and a positional join silently mismatches
+
+**Date**: 2026-12-26 · **Motivation**: four separate times tonight, across two agents, a probe
+against a stream file returned a clean zero because it read the wrong one of the pair. Recording
+the schema once rather than catching the same error a fifth time.
+
+**The split.** A scored stream is two files of equal length, and **neither carries both
+identifiers**:
+
+| file | carries | lacks |
+|---|---|---|
+| `predictions.jsonl` | `query_id`, `attempt_index`, `status`, `product_smiles_raw` | `raw_text`, `attempt_uid`, `parse_reason`, `parse_tier` |
+| `raw_log.jsonl` | `attempt_uid`, `raw_text`, `prompt`, `parse_tier`, `parse_reason`, `backend_error` | `query_id`, `attempt_index`, `status` |
+
+**The join key is the parsed `attempt_uid`**, pipe-delimited as
+`method|checkpoint|condition|seed|query_id|attempt_index` — query_id is field 4, index field 5.
+
+**The trap, measured.** On the DrugAssist Mode B stream the two files hold **identical key sets
+(2,300 each, set-equal) but are NOT in the same row order.** A positional join therefore returns
+2,300 rows, raises nothing, and **pairs each prediction with a different attempt's raw text**.
+Nothing in either file announces the reordering.
+
+**The four instances this caused.** (1) `parsed = 0 / 2400` on the Mode A stream — `status` read
+from `raw_log`. (2) The integration test paired `e2e_drugassist/raw_log.jsonl` against another
+run's manifest; `raw_log` carries `query_id=None` on every row. (3) A probe for a `candidates`
+key that the schema does not have, printing `0 of 0 = 0.0%`. (4) A backend gate run against
+`predictions.jsonl` with `text_field="raw_text"`, reporting *"2,300 attempts and NOT ONE produced
+generated text"* for a stream in which all 2,300 did.
+
+**Interpretation.** Every one of the four produced a **clean, well-formed zero** rather than an
+error, because asking a JSON row for a key it does not have is not an error. **The schema is the
+control**: a field-name guess against this pair cannot fail loudly, so it must not be guessed.
+
+**Verification of the rebuilt stream, with the join done correctly**: 2,300 attempts, 2,300 with
+generated text, 1,958 parsed, 0 backend errors, `generated_nothing=False`. Backend gate PASSES.

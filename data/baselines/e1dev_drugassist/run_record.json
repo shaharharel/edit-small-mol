@@ -1,0 +1,77 @@
+{
+ "_field_basis": {
+  "absent": "not recoverable from either; listed, not defaulted",
+  "derived_from_attempts": "facts about the stored rows",
+  "parsed_from_run_log": "text of the generation log"
+ },
+ "_reconstructed": true,
+ "_reconstructed_by": "rebuild_run_record.py",
+ "_reconstruction_reason": "generation delivered 2300/2300 attempts, then op_generate raised AttributeError building the run record (payload.get on a bare-list panel); predictions.jsonl, manifest.json and the report were never written. Fixed in fb847f6.",
+ "absent": [
+  "git_rev",
+  "peak_memory_allocated_bytes",
+  "peak_memory_reserved_bytes",
+  "platform",
+  "python",
+  "run_fingerprint",
+  "torch"
+ ],
+ "attempts_per_query": 50,
+ "attempts_per_query_uniform": true,
+ "attempts_sha256": "51e57830eeb2316a1494f39c5105b03161b0a2c3762e619b23c388b7ee574ed8",
+ "attempts_total": 2300,
+ "backend_error_rows": 0,
+ "checkpoint_id": "blazerye/DrugAssist-7B@83337f83d30c",
+ "condition_id": "direct",
+ "decoding": {
+  "do_sample": true,
+  "max_new_tokens": 192,
+  "repetition_penalty": 1.0,
+  "temperature": 0.7,
+  "top_k": 40,
+  "top_p": 0.9
+ },
+ "derived_from_attempts": [
+  "attempts_per_query",
+  "attempts_per_query_uniform",
+  "attempts_total",
+  "backend_error_rows",
+  "checkpoint_id",
+  "condition_id",
+  "hit_token_limit",
+  "method_id",
+  "n_queries",
+  "parse_tier_counts",
+  "seed",
+  "status_counts"
+ ],
+ "gpu": {
+  "compute_capability": "7.0",
+  "name": "Tesla V100-SXM2-16GB",
+  "total_bytes": 16935682048
+ },
+ "hit_token_limit": 42,
+ "load_seconds": 331.3,
+ "method_id": "drugassist",
+ "n_queries": 46,
+ "parse_tier_counts": {
+  "none": 95,
+  "tier1_marker": 2040,
+  "tier3_sole_candidate": 165
+ },
+ "parsed_from_run_log": [
+  "decoding",
+  "gpu",
+  "load_seconds",
+  "queries_completed_in_log",
+  "wall_seconds_at_last_query"
+ ],
+ "queries_completed_in_log": "46/46",
+ "queries_sha256": "b781e3c5e578a46eeddbdca3d54a13c72e812e742fc24a3f411fed5fc6e3ca1f",
+ "seed": 20261225,
+ "status_counts": {
+  "invalid": 342,
+  "ok": 1958
+ },
+ "wall_seconds_at_last_query": 7725
+}
