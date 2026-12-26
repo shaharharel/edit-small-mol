@@ -1,0 +1,177 @@
+{
+  "published_reference": {
+    "broad": 116750,
+    "complete_records_available": 12489,
+    "dev_episodes_picked": 64,
+    "dev_rows_picked": 584,
+    "pairs_with_G_H_S": 15504,
+    "proxy_after_programme": 32538,
+    "proxy_filtered": 32653,
+    "total_pair_rows": 139360,
+    "train_episodes_picked": 512,
+    "train_rows_picked": 4026,
+    "trained_episodes": 465,
+    "trained_prompt_groups": 849,
+    "trained_rows": 3647
+  },
+  "raw_corpus_note": "data/v93_production_reference/tables and data/v93_claude2k_ingest/reference are absent locally AND on host B; the population build cannot be re-run from source, so every figure here is read from manifest.csv",
+  "raw_corpus_rebuildable": false,
+  "source": {
+    "host": "ai-gpu-a100-b:/mnt/bescratch/covf_v93_panels/manifest.csv",
+    "manifest": "/private/tmp/claude-501/s/705234947086/scratchpad/ws2/manifest.csv",
+    "sha256_16": "df53f6192a20a866"
+  },
+  "uncapped_manifests_buildable": false,
+  "uncapped_manifests_note": "THE UNCAPPED MANIFESTS CANNOT BE BUILT. manifest.csv carries HASHES only, and the largest surviving text-bearing artifact is matched_core_train_v1.jsonl with 4,026 records -- exactly the CAPPED 512-episode selection. The reasoning text for the 743 unpicked train episodes (1,255 available - 512 picked, about 5,751 rows) exists in no surviving artifact on host B or locally, and the raw corpus directories are absent from both. Building them requires re-ingesting the corpus.",
+  "waterfall": [
+    {
+      "agrees": null,
+      "filter": "every row in manifest.csv",
+      "n": 138904,
+      "published": null,
+      "stage": "manifest rows"
+    },
+    {
+      "agrees": null,
+      "filter": "POPULATIONS.json by_engine rows; manifest.csv holds 138904, i.e. 456 fewer -- unexplained, stated not reconciled",
+      "n": 139360,
+      "published": null,
+      "stage": "(published total pair rows)"
+    },
+    {
+      "agrees": false,
+      "filter": "population_broad",
+      "n": 116386,
+      "published": 116750,
+      "stage": "BROAD"
+    },
+    {
+      "agrees": true,
+      "filter": "population_proxy_filtered; the flag is already post-programme-exclusion",
+      "n": 32538,
+      "published": 32538,
+      "stage": "PROXY_FILTERED (post programme exclusion)"
+    },
+    {
+      "agrees": null,
+      "filter": "all five of parent/product/objective/hypothesis/strategy hashes present",
+      "n": 15462,
+      "published": null,
+      "stage": "complete X/G/H/S/Y (any population)"
+    },
+    {
+      "agrees": true,
+      "filter": "the matched-core population: complete inside PROXY_FILTERED",
+      "n": 12489,
+      "published": 12489,
+      "stage": "complete AND proxy-filtered"
+    },
+    {
+      "agrees": null,
+      "episodes": 252,
+      "filter": "partition == test",
+      "n": 1967,
+      "papers": 190,
+      "published": null,
+      "stage": "complete/test"
+    },
+    {
+      "agrees": null,
+      "episodes": 1255,
+      "filter": "partition == train",
+      "n": 9398,
+      "papers": 921,
+      "published": null,
+      "stage": "complete/train"
+    },
+    {
+      "agrees": null,
+      "episodes": 145,
+      "filter": "partition == validation",
+      "n": 1124,
+      "papers": 112,
+      "published": null,
+      "stage": "complete/validation"
+    },
+    {
+      "agrees": null,
+      "cap": 512,
+      "cap_bound": true,
+      "filter": "distinct episode_uid, complete & proxy_filtered & train",
+      "n": 1255,
+      "published": null,
+      "stage": "train_episodes_available"
+    },
+    {
+      "agrees": null,
+      "filter": "the cap's own output: 512 episodes",
+      "n": 4026,
+      "published": null,
+      "stage": "matched_core_train_v1.jsonl"
+    },
+    {
+      "agrees": null,
+      "filter": "quality / connectivity / peptide / leakage exclusions: -137",
+      "n": 3889,
+      "published": null,
+      "stage": "matched_core_train_v2.jsonl"
+    },
+    {
+      "agrees": null,
+      "filter": "further exclusion: -2",
+      "n": 3887,
+      "published": null,
+      "stage": "matched_core_train_v3.jsonl"
+    },
+    {
+      "agrees": null,
+      "filter": "fit/monitor split: 3,647 fit + 240 monitor = 3,887",
+      "n": 3647,
+      "published": null,
+      "stage": "fit_only_v3.jsonl (TRAINED ON)"
+    },
+    {
+      "agrees": null,
+      "filter": "held out for early stopping",
+      "n": 240,
+      "published": null,
+      "stage": "monitor_only_v3.jsonl"
+    },
+    {
+      "agrees": null,
+      "cap_fraction_of_episodes": 0.408,
+      "episodes": 1255,
+      "filter": "complete & proxy_filtered & partition==train, NO episode cap",
+      "n": 9398,
+      "papers": 921,
+      "published": null,
+      "stage": "UNCAPPED train-side complete rows",
+      "trained_fraction_of_rows": 0.3881
+    },
+    {
+      "agrees": null,
+      "detail": {
+        "X+Y only (no reasoning)": {
+          "episodes": 0,
+          "rows": 0
+        },
+        "X+Y+G only (no H, no S)": {
+          "episodes": 0,
+          "rows": 0
+        },
+        "X+Y+G+H (no S)": {
+          "episodes": 2539,
+          "rows": 14752
+        },
+        "X+Y+G+S (no H)": {
+          "episodes": 0,
+          "rows": 0
+        }
+      },
+      "filter": "reported separately per the brief; NOT training population",
+      "n": null,
+      "published": null,
+      "stage": "PARTIAL reasoning (train side, separate)"
+    }
+  ]
+}
