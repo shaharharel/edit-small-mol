@@ -10221,3 +10221,68 @@ this project forbids elsewhere. **It is reported UNAPPLIED.**
 **What would close it: the reviewer's stream paths for M1, M2, M3 and DrugAssist.** Two arms
 reproducing to the unit on a shared corpus is strong evidence the metric agrees; the remaining
 gap is almost certainly which generation files were read.
+
+### Finding 42 — Scaffold Hit@K is 85% trivial-pass, and the ALL column hides a 4x gap
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/scaffold_strata.py`,
+`data/baselines/E2DEV_SCAFFOLD_STRATA.json`, `E1DEV_SCAFFOLD_STRATA.json`.
+
+**The implementation, stated in full, because the policy is part of the result:**
+
+```
+scaffold(x) = Chem.MolToSmiles(MurckoScaffold.GetScaffoldForMol(MolFromSmiles(x)))
+              Bemis-Murcko, STEREOCHEMISTRY PRESERVED (MolToSmiles writes it)
+              unparseable -> None and COUNTED;  ring-free -> EMPTY STRING, kept distinct from None
+fingerprint = Morgan r=2, 2048, chirality ON -- similarity ONLY, never scaffolds
+Scaffold Hit@K(q) = scaffold(generated[:K]) intersects scaffold(references(q))
+```
+
+The two policies **disagree on stereo by design** — the 102-vs-97 discrepancy. Declared, because
+an undeclared fingerprint once *reversed* a stratified conclusion rather than moving a decimal.
+
+#### E2Dev, n=381, K=50
+
+```
+strata:  trivial-pass/retaining 185 | changing 196 | novel 256 | ring-free parents 4
+         unparseable: parents 0, references 0
+
+arm              ALL         trivial-pass   changing    NOVEL (cannot be earned by conservatism)
+mol2mol         184/381      158/185         26/196      45/256
+rules_frequent  170/381      160/185         10/196      11/256
+rules_random    171/381      160/185         11/196      12/256
+```
+
+**The ALL column reads as near-parity — 184 against 170 and 171 — and it is hiding a 4x
+difference.** On the NOVEL stratum mol2mol scores **45/256 against 11 and 12**, while on
+trivial-pass the rule controls are **slightly ahead** (160 against 158).
+
+**85% of trivial-pass queries are hit by every arm** (158-160 of 185). That stratum is the
+scaffold analogue of the parent null at 0.717: **a hit there can be earned by returning the
+input.** Aggregated into ALL, it dominates the column and flattens the only comparison that
+distinguishes the arms.
+
+#### E1Dev, n=46, K=50 — the same shape at small n
+
+```
+strata:  trivial-pass 23 | changing 23 | novel 35
+
+arm        ALL      trivial-pass   changing   NOVEL
+mol2mol   24/46        20/23         4/23      6/35
+rules     19/46        18/23         1/23      1/35
+M1        25/46        23/23         2/23      5/35
+M3        27/46        23/23         4/23      8/35
+M2        26/46        23/23         3/23      5/35
+```
+
+**All three trained arms saturate trivial-pass at 23/23**, so the ALL column is largely that
+saturation plus noise. The arms separate only on NOVEL — M3 8, M1 and M2 5, mol2mol 6, rules 1 —
+and those counts are small enough that no ranking is claimed from them.
+
+**Conclusion: Scaffold Hit@K must never be reported as a single number.** Without the
+trivial-pass split it rewards conservatism, exactly as a MaxTan median does without its null, and
+on E2Dev it converts a 4x gap into apparent parity.
+
+**A guard added while building this:** the parent source is now a REQUIRED argument when the
+panel lacks `parent_smiles` (E1Dev keeps parents in its inputs file, E2Dev in scoring), and the
+builder **refuses** rather than defaulting. Every stratum here is defined relative to the parent,
+so a guessed parent silently produces a different stratum wearing the same name.
