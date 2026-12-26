@@ -2455,3 +2455,40 @@ memorised pairs would look like.
 
 **The exposure question must be asked of ChemDFM and every comparison model too.** Asking it only of
 the baseline that beat us would be partisan.
+
+### A 100% that was fixed before any model ran (2026-12-26)
+
+ChEMBL membership for the E1Dev panel, matched on full InChIKey:
+
+    distinct InChIKeys queried (46 parents + 295 refs)   341
+    found in ChEMBL 36                                   341   100.0%
+    recovered products                                26 of 26 present, 0 ABSENT
+
+**The 100% is guaranteed by construction.** E1Dev references are published compounds keyed to
+ChEMBL documents (`paper_id = doc_*`), so **being in ChEMBL is a PRECONDITION of entering the
+panel**:
+
+    observed                                      295 present, 0 absent
+    expected IF mol2mol trained on these pairs    295 present, 0 absent
+    expected IF mol2mol never saw them            295 present, 0 absent
+
+**A test whose result is fixed by the setup cannot separate the hypotheses.** ChEMBL 36 is a
+superset of 28, so absence would exonerate and presence confirms nothing -- and the one cell that
+could have carried information, **a recovered product ABSENT from ChEMBL, is structurally empty for
+this panel rather than empty as a finding.** Presence counts are an UPPER BOUND on exposure and must
+never be quoted as evidence of inclusion.
+
+**Membership is therefore closed as unanswerable with the available artifacts**, not pending. The
+prior ships no pair list or corpus, so any reconstruction yields ELIGIBILITY and never INCLUSION;
+and an eligible-vs-ineligible recovery contrast has no power either, because mol2mol is an MMP model
+by design and favours single-point transformations whether or not it trained on these pairs.
+
+**And the instrument was reachable all along, twice over.** Beyond the RFC1918 probe error, a local
+**ChEMBL 36 SQLite** sits at `~/.data/chembl/36/chembl_36.db` -- 28 GB, 2,854,815
+`compound_structures` rows -- **already used by six scripts in this repo**, while membership was
+being reported as unmeasurable. `data/chembl_db/` was checked, found to be a pystow placeholder, and
+the search stopped there. **Before declaring data unavailable, grep for how the repo's own code
+already reaches it** -- the sibling of searching the filesystem instead of the recovery archives.
+
+The `dHeavy_3-5` sweep -- 4/10 against 0/10 for every trained arm -- remains the sharpest unexplained
+signal, and the three benign explanations stay refuted.
