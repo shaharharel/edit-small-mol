@@ -217,3 +217,96 @@ def test_an_unreadable_path_is_4_and_never_a_verdict(tmp_path):
     rc = S.main(["check", "--shard-in", str(d), "--shard-out", str(tmp_path / "x.json"),
                  "--k", "3"])
     assert rc == 4, f"unreadable input must be 4, got {rc}"
+
+
+def _trunc_block(n_queries, prod_trunc, prod_bad, attempts=400):
+    """A shard's own truncation block, in the shape cli.py publishes it."""
+    return {"plans_truncated": 0, "plans_truncated_and_unparseable": 0, "plans_total": 0,
+            "slots_spent_by_truncated_plans": 0,
+            "products_truncated": prod_trunc, "products_truncated_and_unparseable": prod_bad,
+            "attempts_that_called_the_backend": attempts, "attempts_scheduled": attempts,
+            "n_queries": n_queries, "parse_policy": "strict_tags",
+            "abort": bool(prod_bad) if n_queries <= 16 else False,
+            "regime": "gate_panel: ANY truncation aborts (<=16 queries; ...)"}
+
+
+def test_the_abort_regime_is_chosen_by_the_PANEL_not_the_shard(tmp_path):
+    """THE BLOCKER the coordinator found on B, reproduced and fixed.
+
+    Each shard of the 46-query panel carries 8 queries, so `n_queries <= GATE_PANEL_MAX_QUERIES`
+    classifies every one of them gate_panel with ZERO truncation tolerance, and each aborts with
+    RAISE_MAX_NEW_TOKENS_AND_RERUN. The run actually performed is corpus-scale, where the 1%
+    known-tail threshold applies and the measured 2/800 = 0.25% sits comfortably under it.
+
+    Query count was never the property that makes something a gate panel. It was a proxy, and
+    sharding broke the proxy -- the same size-proxy defect this codebase has hit repeatedly.
+    """
+    panel = _panel(tmp_path, 46)
+    ids = [f"q{i}" for i in range(46)]
+    outs = []
+    for s in range(6):
+        part = ids[s::6]
+        bad = 1 if s < 2 else 0                      # 2 truncated products over 6 shards
+        outs.append(_out(str(tmp_path / f"s{s}.json"), part, k=3,
+                         **{"truncated_by_our_token_budget":
+                            _trunc_block(len(part), bad, bad, attempts=400)}))
+        # every shard declares itself unreadable, which is the state the coordinator saw
+        assert json.load(open(outs[-1]))["truncated_by_our_token_budget"]["abort"] is bool(bad)
+
+    doc = S.concat(panel, outs, str(tmp_path / "all.json"), k=3)
+    block = doc["truncated_by_our_token_budget"]
+
+    assert block["scope"] == "panel"
+    assert block["n_queries"] == 46, block["n_queries"]
+    assert block["abort"] is False, block.get("verdict")
+    assert "corpus" in str(block["regime"]).lower(), block["regime"]
+    # The rate is the panel's, over the summed denominator, not a shard's.
+    assert block["products_truncated_and_unparseable"] == 2
+    # The coordinator's measured denominator: 400 backend calls per shard, 2 truncated in 2,400.
+    # My first version of this test used the row count (k=3, so 138) and 2/138 = 1.45% genuinely
+    # exceeds the 1% rule -- the code was right and the fixture was wrong, which is the third
+    # time today a probe of mine was the defect.
+    assert block["attempts_that_called_the_backend"] == 2400
+    assert block["product_truncation_rate"] < 0.01
+
+
+def test_the_per_shard_verdicts_are_preserved_not_overwritten(tmp_path):
+    """A reader must see that each shard tripped a zero-tolerance rule, and why it did not apply.
+
+    Overwriting them silently would be the same move as changing a budget after seeing a
+    truncation figure: it makes the artifact agree with the conclusion.
+    """
+    panel = _panel(tmp_path, 20)
+    ids = [f"q{i}" for i in range(20)]
+    outs = [_out(str(tmp_path / f"p{s}.json"), ids[s::2], k=3,
+                 **{"truncated_by_our_token_budget": _trunc_block(10, 1, 1, attempts=400)})
+            for s in range(2)]
+    doc = S.concat(panel, outs, str(tmp_path / "m.json"), k=3)
+    per = doc["truncated_by_our_token_budget_per_shard"]
+    assert len(per) == 2
+    assert all(p["abort"] is True for p in per), per
+    assert all(p["n_queries"] == 10 for p in per), per
+    assert doc["truncated_by_our_token_budget"]["abort"] is False
+
+
+def test_a_shard_with_no_truncation_block_is_not_examinable(tmp_path):
+    """Never fabricated: a panel figure over an unstated subset is worse than no figure."""
+    panel = _panel(tmp_path, 4)
+    a = _out(str(tmp_path / "a.json"), ["q0", "q2"], k=3,
+             **{"truncated_by_our_token_budget": _trunc_block(2, 0, 0, attempts=6)})
+    b = _out(str(tmp_path / "b.json"), ["q1", "q3"], k=3)          # no block at all
+    doc = S.concat(panel, [a, b], str(tmp_path / "m.json"), k=3)
+    block = doc["truncated_by_our_token_budget"]
+    assert block["abort"] is None
+    assert "not_examinable" in block["verdict"] and "unstated subset" in block["verdict"], block
+
+
+def test_shards_under_two_parse_policies_are_not_pooled(tmp_path):
+    panel = _panel(tmp_path, 4)
+    ba = _trunc_block(2, 0, 0, attempts=6)
+    bb = dict(_trunc_block(2, 0, 0, attempts=6), parse_policy="tags_anywhere")
+    a = _out(str(tmp_path / "a.json"), ["q0", "q2"], k=3, **{"truncated_by_our_token_budget": ba})
+    b = _out(str(tmp_path / "b.json"), ["q1", "q3"], k=3, **{"truncated_by_our_token_budget": bb})
+    doc = S.concat(panel, [a, b], str(tmp_path / "m.json"), k=3)
+    assert doc["truncated_by_our_token_budget"]["abort"] is None
+    assert "parse_policy" in doc["truncated_by_our_token_budget"]["verdict"]

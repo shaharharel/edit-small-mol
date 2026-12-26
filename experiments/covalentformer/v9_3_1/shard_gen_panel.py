@@ -158,11 +158,66 @@ def check(shard_in: str, shard_out: str, k: int) -> Tuple[bool, str]:
 
 # ---- concat ------------------------------------------------------------------------------
 
+TRUNC_KEY = "truncated_by_our_token_budget"
+
+
+def _panel_truncation(docs: List[dict], panel_n_queries: int) -> Tuple[Optional[dict], str]:
+    """Recompute the truncation verdict at PANEL scope, by re-running the real rule.
+
+    THE DEFECT THIS EXISTS FOR, and it is one sharding introduced. The regime is chosen by
+    ``n_queries <= GATE_PANEL_MAX_QUERIES`` (16), and each shard of the 46-query panel carries
+    8 -- so every shard is classified ``gate_panel`` with ZERO truncation tolerance and aborts
+    with RAISE_MAX_NEW_TOKENS_AND_RERUN, while the run actually performed is corpus-scale with a
+    1% threshold that 0.25% sits comfortably under.
+
+    Query count was never the property that makes something a gate panel; being the small curated
+    gate panel is. The count was a proxy for it, and splitting the panel broke the proxy -- the
+    same shape as every other size-proxy defect in this codebase.
+
+    The counting is NOT redone here. Each shard's own block was computed by the real code, with
+    its subtle denominator rule (slots that called the backend, not slots scheduled), so this sums
+    those published counts and re-runs the published verdict function with the panel's query
+    count. One counting policy, one verdict policy, one scope corrected.
+    """
+    try:
+        from sarsmith_model.cli import _truncation_verdict
+    except ImportError as e:                                             # pragma: no cover
+        return None, f"not_examinable: cannot import the verdict rule ({e}); refusing to restate it"
+
+    blocks = [d.get(TRUNC_KEY) for d in docs]
+    if any(b is None for b in blocks):
+        n = sum(1 for b in blocks if b is None)
+        return None, (f"not_examinable: {n} of {len(blocks)} shards carry no {TRUNC_KEY} block, "
+                      "so a panel figure would be computed over an unstated subset")
+
+    def tot(k: str) -> int:
+        return sum(int(b.get(k) or 0) for b in blocks)
+
+    plan_bad = tot("plans_truncated_and_unparseable")
+    slots = tot("slots_spent_by_truncated_plans")
+    # products_per_plan is constant across shards of one run, so the ratio recovers it exactly;
+    # with no truncated plans it multiplies zero and the value cannot matter.
+    ppp = (slots // plan_bad) if plan_bad else 0
+    policies = {b.get("parse_policy") for b in blocks}
+    if len(policies) > 1:
+        return None, (f"not_examinable: shards disagree on parse_policy {sorted(policies)}; a "
+                      "pooled truncation figure would span two parsing rules")
+    return _truncation_verdict(
+        tot("plans_truncated"), plan_bad, tot("products_truncated"),
+        tot("products_truncated_and_unparseable"), ppp,
+        tot("plans_total"), tot("attempts_that_called_the_backend"),
+        n_queries=panel_n_queries,
+        parse_policy=(policies.pop() if policies else "strict_tags"),
+        n_scheduled=tot("attempts_scheduled") or None,
+        has_planning_stage=bool(tot("plans_total"))), "recomputed at panel scope"
+
+
 def concat(panel: str, shard_outs: List[str], out_path: str, k: int) -> dict:
     """Merge, then RE-DERIVE the union of query_ids against the panel and refuse on any gap."""
     recs, _ = load_panel(panel)
     want = panel_ids(recs)
     merged: List[dict] = []
+    shard_docs: List[dict] = []
     per_shard: Dict[str, int] = {}
     base: Optional[dict] = None
     for p in shard_outs:
@@ -174,6 +229,7 @@ def concat(panel: str, shard_outs: List[str], out_path: str, k: int) -> dict:
         if rows is None:
             raise PanelError(f"{p} has no 'rows' key; not an infer artifact")
         per_shard[p] = len(rows)
+        shard_docs.append(doc)
         merged.extend(rows)
         if base is None:
             base = {kk: vv for kk, vv in doc.items() if kk != "rows"}
@@ -207,6 +263,30 @@ def concat(panel: str, shard_outs: List[str], out_path: str, k: int) -> dict:
 
     doc = dict(base or {})
     doc["rows"] = merged
+    # THE PER-SHARD VERDICTS ARE PRESERVED, NOT OVERWRITTEN. Each shard genuinely tripped a
+    # zero-tolerance rule; a reader must be able to see that it did and why that rule did not
+    # apply to the run as a whole. Replacing them silently would be the same move as changing a
+    # budget after seeing a truncation figure.
+    doc[TRUNC_KEY + "_per_shard"] = [
+        {"shard": os.path.basename(pp), "n_queries": (d.get(TRUNC_KEY) or {}).get("n_queries"),
+         "abort": (d.get(TRUNC_KEY) or {}).get("abort"),
+         "regime": (d.get(TRUNC_KEY) or {}).get("regime")}
+        for pp, d in zip(per_shard, shard_docs)]
+    panel_block, why = _panel_truncation(shard_docs, len(want))
+    if panel_block is None:
+        doc[TRUNC_KEY] = {"abort": None, "verdict": why, "scope": "panel", "n_queries": len(want)}
+        print(f"[concat] truncation: {why}", flush=True)
+    else:
+        panel_block["scope"] = "panel"
+        panel_block["scope_note"] = (
+            "Computed over all %d panel queries. Each shard carried %d and was therefore "
+            "classified gate_panel with zero tolerance; the run performed is corpus-scale. The "
+            "per-shard verdicts are preserved in %s_per_shard."
+            % (len(want), (shard_docs[0].get(TRUNC_KEY) or {}).get("n_queries") or 0, TRUNC_KEY))
+        doc[TRUNC_KEY] = panel_block
+        print(f"[concat] truncation at panel scope: abort={panel_block.get('abort')} "
+              f"rate={panel_block.get('product_truncation_rate')} "
+              f"regime={str(panel_block.get('regime'))[:40]}", flush=True)
     doc["n_queries"] = len(got)
     doc["sharded_from"] = {"panel": panel, "shards": list(per_shard), "k": k,
                            "rows_per_shard": per_shard}
