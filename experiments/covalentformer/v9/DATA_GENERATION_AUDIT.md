@@ -10152,3 +10152,72 @@ rather than as an improvement** — the same discipline as direct/paper on E1Dev
 
 **Every number carries its parse policy.** The trained arms are policy-invariant; the frozen arms
 are not (M0-HSY 1/46 -> 11/46 between contract and permissive).
+
+### Finding 41 — Same-paper recovery (P), and a reproduction that matches on 2 arms of 6
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/paper_level_recovery.py`,
+`data/baselines/E1DEV_PAPER_RECOVERY.json`, `E2DEV_PAPER_RECOVERY.json`.
+
+**P is built from the FULL eligible publication corpus**, not the panel subset: 150,656 pairs
+after excluding unresolved structures, null edits and the 23 quarantined pair_uids, giving 4,785
+papers at a mean of 23.5 references each. **Median eligible paper references per query: 28
+(E1Dev) and 30 (E2Dev), against a median of 3 and 1 direct references.**
+
+**So P is a strictly wider target and Hit@K rises mechanically. P is NOT comparable to D or E**,
+and it is **not** verified series membership — same-paper co-occurrence and congeneric programme
+membership are different claims, and **S remains UNOBTAINABLE and is never rendered as zero.**
+
+```
+E2Dev, n=381          D direct    E episode   S series     P paper    P-only beyond D,E
+mol2mol        K=50   69/381      92/381      UNOBTAINABLE 152/381    60
+rules_frequent K=50   20/381      29/381      UNOBTAINABLE  58/381    29
+rules_random   K=50   18/381      29/381      UNOBTAINABLE  54/381    25
+```
+
+Parent copies are excluded **per query at scoring time**, since "the parent" is a property of the
+query and not of a corpus row — which is why E's counts here differ slightly from the
+consolidated table, where that exclusion is not applied.
+
+#### The reproduction: 2 of 6 arms match EXACTLY, 4 are higher
+
+```
+arm          reviewer P@50   measured here   verdict
+mol2mol         24/46           24/46        EXACT
+rules            7/46            7/46        EXACT
+M3              17/46           22/46        +5
+M1              15/46           23/46        +8
+M2              15/46           24/46        +9
+DrugAssist       3/46           19/46        +16
+```
+
+**The two that reproduce exactly are the two whose streams live in `data/baselines/e1dev_*`.**
+The four that differ are the ones whose streams come from the overnight panel artifacts and the
+DrugAssist two-file schema.
+
+**Parse policy is NOT the cause, and this was measured rather than assumed:**
+
+```
+arm          attempts   permissive admits   contract (status==ok) admits
+M1             2,300          2,132               2,132
+M3             2,300          2,146               2,146
+M2             2,300          2,157               2,157
+DrugAssist     2,300          1,958               1,958
+```
+
+Identical under both policies for all four — the trained arms' policy-invariance again, and it
+rules out the first hypothesis cleanly.
+
+**A narrower reference set is also ruled out by the exact matches**: if my paper sets were wider
+than the reviewer's, mol2mol and rules would be high too, and they are exact to the unit. **That
+localises the discrepancy to the ARM STREAMS rather than to the metric or its eligibility.**
+
+**The eligibility rules were NOT adjusted to force agreement.** One exclusion the brief names —
+"explicitly supplied support compounds" — **could not be applied, because no such field exists.**
+The nearest candidates are recorded rather than guessed: `relationship_type=sar_comparison`
+(34,320), `parent_basis=sar_comparator` (32,339), `pair_basis=stated_series` (69,949). Picking one
+of those because it narrows the gap would be tuning eligibility to a target, which is the move
+this project forbids elsewhere. **It is reported UNAPPLIED.**
+
+**What would close it: the reviewer's stream paths for M1, M2, M3 and DrugAssist.** Two arms
+reproducing to the unit on a shared corpus is strong evidence the metric agrees; the remaining
+gap is almost certainly which generation files were read.
