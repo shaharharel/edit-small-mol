@@ -9339,3 +9339,66 @@ multiplicity beyond it. M3 is the best trained arm and the ordering M3 > M2 ≈ 
 across direct, episode and paper levels, but no trained arm separates from mol2mol, from M0-HSY
 under permissive, or from the parent null at the corrected threshold. **Negative on the scientific
 question, positive on the engineering one.**
+
+### Finding 30 — Reasoning-product consistency in five classes, and M3's reasoning is in another field
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/reasoning_consistency.py`,
+`data/baselines/E1_REASONING_CONSISTENCY.json`.
+
+**THE FIRST RESULT THIS SCRIPT PRODUCED WAS WRONG, in the project's most-repeated way.** Reading
+`raw_text` only, M3 reported **100% `no_reasoning_emitted` over 2,146 parseable attempts.** M3 is
+a two-stage CHAIN: its reasoning lives in `rows[].plans[]`, joined by each attempt's `plan_index`
+(5 plans × 10 products = 50 attempts per query; **230 plans, every one carrying a non-empty
+hypothesis AND strategy**). The field was present the whole time, in a different place. **An
+absent field scored as a zero, in the exact cell the table exists to measure** — caught only by
+checking the attempt keys before reporting, because a chain arm with no reasoning is a claim
+extraordinary enough to check.
+
+**Classes, as a share of parseable attempts:**
+
+| class | M1 | M2 | M3 | M0-HSY |
+|---|---|---|---|---|
+| 1 unchanged despite a proposed modification | 0 | 61 (2.8%) | **18 (0.8%)** | 0 |
+| 2+3 changed, edit described | 0 | 905 (42.0%) | 797 (37.1%) | 113 (77.9%) |
+| 4 generic / unsupported rationale | 0 | 482 (22.3%) | 542 (25.3%) | 24 (16.6%) |
+| 5 design without adequate reasoning | 0 | 642 (29.8%) | 712 (33.2%) | 8 (5.5%) |
+| no reasoning emitted | **2132 (100%)** | 0 | 0 | 0 |
+| **of proposals, % implemented** | — | **93.7%** | **97.8%** | 100% |
+
+**M1's 100% is genuine and is SILENCE, not coherence** — its task is product-only at a 192-token
+budget, so it is structurally incapable of any reasoning class. Printed with its counts so no
+reader infers virtue from a zero.
+
+**Classes 2 and 3 are ONE deterministic bucket, by design.** Whether the implemented edit is *the
+proposed* edit is not decidable from the artifact; it needs a chemist reading the sentence against
+the transformation. A seeded review sample is drawn and stored for that split. **Reporting a
+deterministic 2-vs-3 split would be inventing a measurement.**
+
+**Representative cases are the class MEDIAN of Tanimoto(product, parent), never a tail.**
+
+*M3, class 2+3, median of 797 (Tanimoto 0.741) — the stated edit was made:*
+```
+reasoning: Lowering lipophilicity ... Introduce polarity by placing basic amines at the 7-position
+parent   : CC(=O)N1CCN(c2cccc(NC(=O)c3cc4c(F)ccc(C)c4[nH]3)c2)CC1
+product  : CC(=O)N1CCN(c2cccc(NC(=O)c3cc4c(F)ccc(NC5CCN(C)CC5)c4[nH]3)c2)CC1
+```
+A basic amine (N-methylpiperidin-4-ylamino) replaces the methyl. **The stated edit is the edit
+performed.**
+
+*M3, class 1, median of 18 — the stated edit was NOT made:*
+```
+reasoning: ... the amide bond is susceptible to cleavage by carboxyl esterases. Use bioisosteres
+           of the amide to replace it.
+product  : identical to the parent
+```
+
+*M2, class 2+3, median of 905 (Tanimoto 0.787):* "Exchange that hinge-binding part for a
+bioisostere" → `...cc2)cc1Br` becomes `...cn2)cc1Br`, a CH→N swap, which **is** a bioisostere.
+
+**The marginal that reverses the earlier reading, for both chain arms: 93.7% (M2) and 97.8% (M3)
+of edit-proposing attempts changed the molecule.** The 29.5%-of-parent-copies figure read alone
+inverts this, because parent copies are the rare event.
+
+**Class 5 is the largest non-implementing class for both arms (29.8% and 33.2%)** — a chemically
+plausible edit with a rationale that states a goal but no operation. That, not incoherence, is
+the dominant reasoning-quality failure on this panel.
