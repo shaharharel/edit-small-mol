@@ -3024,3 +3024,53 @@ explanation** is the same reason the mmpdb reconstruction was refused.
 **And an absent baseline must read as a DECISION, not an omission.** The E2Dev README states the
 panel's floor (the parent null), its reference arm (mol2mol) and that rules is absent by decision
 with its cost -- the same discipline as series reported UNOBTAINABLE rather than zero.
+
+### List the directory before you price the build (2026-12-26)
+
+The rules vocabulary rebuild was priced at 1.1-1.3 days and approved on that framing. **A verified
+train-only vocabulary was already on disk, in `data/baselines/` -- the same directory the baseline
+outputs go to.**
+
+    data/baselines/vocab_train_only_v3.json
+      528 transforms | 432 papers considered | 3,887 pairs | FGFR4 component excluded
+      contributing papers recovered from the transforms' own paper support:  146
+      their split membership:  {'train': 146}   -> 0 validation, 0 test.  VERIFIED.
+
+**Third instance in one night of measuring the cost of not having something we had:**
+
+    ChEMBL              on the same disk, reached by six scripts in this repo
+    per-paper re-score  values already written, while a GPU was thought necessary
+    train-only vocab    already built, while a 1.1-day rebuild was priced
+
+**"Approving without a magnitude" was the right lesson aimed at a cost that did not need paying.**
+The binding check is cheaper and comes first: **list the directory before you price the build.** All
+three failures priced, planned or escalated around an absence that was not there -- and in each the
+artifact sat in a location the searcher already used for that exact kind of thing.
+
+**The partition was verified by MECHANISM, not by its name.** `TRAIN_ONLY_...` is a self-declared
+label; the check recovered the contributing papers from the transforms' own paper support and
+confirmed all 146 are train. **The runner now performs that check and REFUSES** if any contributing
+paper is validation or test, so the guard sits where the mistake would be made rather than in a
+README.
+
+**No disclaimer: the "NOT A BENCHMARK RESULT" string existed to cover a leak that does not exist.**
+What ships instead is the scope: **partition-correct, not coverage-complete** -- 3,887 pairs over 432
+papers against 97,588 mineable pairs over 3,490 training papers, full rebuild priced and owed. A
+scope statement, not a caveat.
+
+### A coordination message that contradicted itself (2026-12-26)
+
+My two messages gave opposite instructions -- "do not run the provisional one even labelled", then
+"take option 2 now" -- and **the second contradicted ITSELF**: it set conditions for USING the
+provisional vocabulary, then instructed that the README say "the rules baseline is absent by
+decision". **Either branch would have been a teammate following instructions**, so a defect in either
+outcome would have been mine.
+
+The cause: the "absent by decision" paragraph was written by analogy to series-as-UNOBTAINABLE,
+without being checked against the decision made four paragraphs earlier in the same message. **An
+instruction composed by analogy to a principle rather than against the rest of the instruction is the
+pre-written-verdict failure applied to one's own output** -- the same shape as a diagnostic printing
+its conclusion above its contradicting evidence, in a coordination message instead of a script.
+
+**The teammate flagged the conflict instead of resolving it silently, which is the norm to keep.** A
+peer who picks the branch they have already acted on produces a result nobody can audit.
