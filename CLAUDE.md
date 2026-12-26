@@ -493,3 +493,39 @@ than for more care.
 Also: two independent counts of the same presence gave **2,263 (98.4%)** and **2,271 (98.7%)** --
 different regex widths, same conclusion. **State the pattern with a presence count**, the same
 way a parse count carries its policy and a pass count carries its skips.
+
+### A permissive parser can score a molecule the model only MENTIONED (2026-12-26)
+
+M0-HSY's headline was 11/46. The defensible figure is **10/46**, and the one lost hit is the
+whole lesson. Where every accepted molecule actually came from, 0 unlocatable:
+
+    product           2133   98.8%
+    hypothesis          14    0.6%
+    before_any_tag      10    0.5%
+    strategy             2    0.1%
+
+    hit queries, any block       11
+    hit queries, product block   10
+    hit ONLY from reasoning       1      e1_0cca5293d18ecf57
+
+That query named the reference compound **while reasoning about it**, was truncated before
+emitting any product, and scored. It is not a design success. mol2mol's 12/46 is therefore
+ahead by 2, not by 1.
+
+**The obvious form of the defect was already guarded and the guard does not reach this case.**
+A completion holding several candidates is REFUSED as `ambiguous_multiple_candidates`, so the
+parser never chooses between a product and an incidental mention. But a completion truncated
+before its product block can leave exactly ONE parseable molecule -- the one named in the prose
+-- and a sole-candidate rule accepts it with nothing wrong from the parser's point of view.
+**With 93.3% of frozen attempts ending on an unclosed tag, that is precisely the population
+where it bites**: the final product is the part most likely to be absent.
+
+Both numbers ship. The permissive count is not wrong, it is **unattributable**, and dropping it
+would hide the size of the correction. `locate()` returns None for a molecule it cannot place
+rather than defaulting it, since counting an unlocatable molecule as either an answer or as
+reasoning would be an invention.
+
+**The attribution split must run symmetrically over frozen and trained arms.** A permissive rule
+that is generous to the control and strict with the trained arms is a flattering comparison, not
+a fair one -- which is why it lives in `src/sarsmith_eval/scoring/attribution.py` rather than in
+the frozen arm's own scorer.
