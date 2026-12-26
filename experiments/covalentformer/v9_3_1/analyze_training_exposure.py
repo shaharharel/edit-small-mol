@@ -19,6 +19,19 @@ the shipped model is the selected snapshot. Counting every example the run ever 
 would overstate what the selected model was trained on -- for M1 by a third, since it was
 selected at step 27 and ran to 81.
 
+THE EXAMPLE COUNT RECONCILES ONLY VIA THE EPOCH REMAINDER
+---------------------------------------------------------
+A naive check -- examples == (selected_step + 1) x accum -- holds for M1 (448 == 28 x 16)
+and FAILS for the other three (865 vs 880, 877 vs 880). It is the naive check that is
+wrong. With 849 presentations and accum 16, epoch 1 is 53 full steps plus a final partial
+batch of 1, so 54 steps consume 849 examples rather than 864; step 54 is the first step of
+epoch 2 and adds 16, giving 865. M3-M has 861 presentations, a final batch of 13, and so
+877. The shortfalls are exactly 16-1=15 and 16-13=3.
+
+That is the epoch-remainder flush working as intended in production: the remainder is its
+own step rather than being rolled into the next epoch. Anyone checking exposure with a
+flat step x accum product will conclude examples are missing when none are.
+
 `example_id` is `task|paper_id|pair_uid|plan_id|rowN`; `rowN` indexes the panel passed to
 the trainer, which is the post-exclusion eligible list, so the join is by position into
 that same list and the script asserts the index is in range rather than trusting it.
