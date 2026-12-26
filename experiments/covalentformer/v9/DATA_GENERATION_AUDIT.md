@@ -8959,3 +8959,33 @@ record is the cheaper and safer repair.
 the message from a file, where no shell expansion occurs. The one commit that used `-m` with
 markdown-style backticks is the one that lost text. **Use `-F` for any message containing
 backticks, `$`, or `!`.**
+
+### Finding 23 — The paired table with its population stated, and a halved effect size
+
+**Date**: 2026-12-26 · Finding 21's arm-vs-arm rows are **superseded** by these. Recomputed
+through `paired_measured()`, which excludes queries where either arm produced no molecule and
+reports how many it excluded.
+
+| policy | contrast | n_paired | excl: b produced nothing | median diff | p |
+|---|---|---|---|---|---|
+| contract | M1 vs **M0-Y (matched)** | **0** | **46** | — | **NO POPULATION** |
+| contract | M1 vs M0-HSY | **35** | 11 | **+0.0784** | <0.0001 |
+| permissive | M1 vs M0-Y (matched) | 46 | 0 | +0.0061 | 0.0928 |
+| permissive | M1 vs M0-HSY | 46 | 0 | +0.0000 | 0.2870 |
+
+**The matched contract row has no population.** M0-Y produced no molecule on all 46 queries, so
+there is nothing to pair. **The p<0.0001 previously reported for it is withdrawn entirely** — not
+reported as significant-with-a-caveat, but as a test that cannot be run. A statistic over 46
+absences is not a weak result, it is not a result.
+
+**And the surviving contrast shrank by nearly half.** M1 vs M0-HSY under contract was reported as
+**n=46, median diff +0.1462**; with the 11 produced-nothing queries excluded it is **n=35, median
+diff +0.0784**. The earlier figure was inflated by 11 queries where M0-HSY was scored 0.0 for
+silence and M1 was credited the whole distance. **Charging silence as maximal dissimilarity does
+not just add noise — it inflates the effect size of whichever arm did produce something.**
+
+It remains significant on the 35 queries where both produced molecules, and it remains thin:
+**M0-HSY contributes 145 molecules against M1's 2,132.**
+
+**Both permissive rows are unchanged**, because no attempt fails under sole-candidate recovery —
+which is the same parser-invariance that makes the trained arms' rows identical across policies.
