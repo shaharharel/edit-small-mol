@@ -3672,3 +3672,49 @@ condition that makes the arms comparable rather than a reduction of the experime
 **And the cache that looks like the weights: the laptop's HF cache for this model is 504 KB --
 metadata only, not the ~13 GB.** Presence-versus-content, in a model cache, and exactly the artifact
 someone would mistake for having the weights.
+
+### A prompt HASH is not a recorded prompt, and the gate path is not the scored path (2026-12-27)
+
+The BIU smoke's output rows carry:
+
+    prompt_chars    487
+    prompt_sha256   fb27e74abcb46f9fa45bbd80723c1fb9a09a59990783cec5906e50d77fe9a016
+    attempts[0]     {attempt_index, status, raw_text, parse_reason, product_raw,
+                     product_canonical, hit_token_limit}
+    NO `prompt` field · NO `attempt_uid` · NO raw_log.jsonl in the run directory at all
+
+**A hash proves two runs used the same prompt; it cannot tell anyone what the prompt SAID.** Given
+that M0-Y's 0/46 was diagnosed only from file timestamps, that is not enough to audit what was asked.
+
+**The cause is an entry point, not a missing capability.** `op_infer` is the GATE path -- its own
+docstring says it "only loads the arm and writes the gate's evidence file". The scored path is
+`python -m sarsmith_model.inference infer --config <RunConfig>`, which calls `writer_bridge.write_run`
+and emits `predictions.jsonl`, **`raw_log.jsonl` (prompts and generations keyed by `attempt_uid`, kept
+out of scoring)** and `traces.jsonl`, whose `as_trace()` includes `prompt`. **The audit now fails the
+job unless prompt text and `attempt_uid` are non-empty for every attempt, and no shard launches until
+it passes.**
+
+**The smoke was FAILED by its own audit while inference returned rc=0 in 231 s**, because the audit
+looked for `--out`'s filename while the file is named from the TASK (`infer_M1.json`). **`--out` did
+not govern the evidence filename.** It exited non-zero rather than reporting a clean zero over a file
+it could not find -- a checker that cannot find its subject must fail, not pass.
+
+**The artifact demanded its own budget be raised and the demand was refused: the 50% truncation rate
+is 1 of 2.** A two-attempt denominator cannot produce a rate, and **raising a budget after seeing a
+truncation figure is tuning a parameter until the comparison looks clean** -- the
+`GATE_PANEL_MAX_QUERIES` lesson in miniature. Budgets stay at 192 (M0-Y) and 384 (M0-HSY), the
+task-matched values, with the panel-scale rate to be reported with its denominator.
+
+**`--frozen` is verified by MECHANISM rather than by flag:** `n_trainable_tensors 0`,
+`adapters_attached []`, and the artifact states *"NOT relying on a fresh LoRA being the identity by
+virtue of its B=0 init -- that is a property of PEFT's default, not of our intent."* Also recorded:
+`decoding_fingerprint 8159bd8735c141df` for comparison against M1 on GCP, and
+`absent_fields.paper_id = absent_by_design, joined_from: null` as structural proof that no reference
+join occurred.
+
+**One datum about the frozen model, n=1 and explicitly not a result: attempt 0 returned
+`untagged_valid_smiles` whose `raw_text` is character-identical to the query's own `parent_smiles`.**
+Under the corrected contract_v2 prompt it emitted a bare untagged SMILES that is the input -- the
+behaviour the contract was supposed to change. Recorded now so it cannot surface later as a surprise.
+`parse_policy` is `strict_tags` for M0 as well, so an untagged valid molecule is COUNTED as
+`untagged_valid_smiles` and not accepted: **no looser rule for the frozen control.**
