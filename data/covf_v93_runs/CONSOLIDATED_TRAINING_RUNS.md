@@ -286,3 +286,41 @@ prepared**: both weighting ablations were once reported prepared when neither wa
 **Not ready and on the critical path:** smoothed checkpoint selection (MISSING) and the
 matched-seed plan intervention (PARTIAL) — the latter being the mechanism for the strongest
 preliminary reasoning result, M3's plan-conditioned clustering.
+
+## 11. Smoothed checkpoint selection, beside the argmin (offline re-selection)
+
+Recomputed from each run’s own `early_stopping.json` with no retraining. The smoothed choice
+is reported BESIDE the argmin, never instead of it. **The frozen untrained reference is
+excluded** from both the choice and every smoothing window: letting M2’s 1.7712 into the first
+trained point’s window would inflate it and could move the selection, which would look like a
+finding.
+
+| run | trained evals | argmin idx | argmin value | smoothed idx (w=3) | its raw value | agree | too short to smooth | idx at w=1/3/5/7 |
+|---|---|---|---|---|---|---|---|---|
+| `m1` | 3 | 1 | 0.236983 | 1 | 0.236983 | True | True | 1/1/refused/refused |
+| `m2` | 4 | 2 | 1.313960 | 1 | 1.336444 | False | True | 2/1/refused/refused |
+| `m3r` | 4 | 2 | 1.614041 | 1 | 1.635840 | False | True | 2/1/refused/refused |
+| `m3m` | 4 | 2 | 0.219998 | 1 | 0.229391 | False | True | 2/1/refused/refused |
+| `p4_grouped_s1` | 13 | 4 | 1.308601 | 3 | 1.325788 | False | False | 4/3/2/1 |
+| `p4_grouped_s777` | 13 | 4 | 1.319848 | 3 | 1.327163 | False | False | 4/3/2/1 |
+| `p4_rowuniform_s1` | 13 | 2 | 1.355349 | 3 | 1.380610 | False | False | 2/3/1/1 |
+| `p4_rowuniform_s777` | 13 | 2 | 1.362426 | 3 | 1.391475 | False | False | 2/3/2/1 |
+| `weighting_structure_only` | 13 | 4 | 1.336066 | 3 | 1.342606 | False | False | 4/3/2/1 |
+| `weighting_balanced` | 13 | 4 | 1.324207 | 3 | 1.334115 | False | False | 4/3/2/1 |
+
+**At window 3 the smoothed choice differs from the argmin in 9 of 10 runs.** That number
+must not be read as "selection was unstable in 9 of 10 runs", for two reasons that belong in the
+same breath as the figure:
+
+- **The choice is WINDOW-DEPENDENT.** `p4_grouped_s1` marches 4 → 3 → 2 → 1 as the window
+  widens from 1 to 7. Quoting one window without naming it is selecting on a free parameter.
+- **Most of these curves are too short to smooth.** The production arms carry 3–4 trained
+  evaluations, so a window of 3 already averages 75–100% of the curve, and a window of 5 or 7
+  is REFUSED outright rather than silently clipped. `window_covers_most_of_curve` flags this
+  per run instead of leaving a caller to notice.
+
+**What this does NOT establish: that the smoothed checkpoint is BETTER.** The smoothed choice
+has a higher raw monitor value by construction — the argmin is the lowest raw value by
+definition — so the comparison cannot be made on the monitor at all. Deciding it needs held-out
+generation per checkpoint, which is not authorized and is not claimed here. **The mechanism is
+implemented and tested; which selection is better remains open.**
