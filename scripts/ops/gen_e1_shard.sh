@@ -18,12 +18,16 @@
 #   --max-new-tokens is NOT passed: cli.py:1557 resolves the budget from the MethodSpec
 #   (_BUDGET_BY_TASK M1=192), and the flag's 160 default never reaches this path.
 set -euo pipefail
-R=/mnt/bescratch/covf_v93_runs
+# Host paths are OVERRIDABLE because A and B do not share a layout: B keeps everything under
+# /mnt/bescratch, A under /mnt/covfout. They defaulted to B's values while B was the only host
+# running generation, and a hardcoded /mnt/bescratch on A fails at the first refusal check --
+# which is the good case. The bad case is a path that EXISTS on both and means different things.
+R=${GEN_R:-/mnt/bescratch/covf_v93_runs}
 # The VERSIONED tree carrying b93b464 (load_adapter_weights extraction). Not the live tree:
 # M3-M is executing out of /mnt/bescratch/sarsmith_code right now, and overwriting source
 # under a running experiment is the rule I broke once tonight with run_one_arm.sh.
-CODE=/mnt/bescratch/sarsmith_code_b93b464
-CKPT=/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B
+CODE=${GEN_CODE:-/mnt/bescratch/sarsmith_code_b93b464}
+CKPT=${GEN_CKPT:-/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B}
 # The SNAPSHOT directory, not the PEFT subdirectory. checkpoint.py:160 reads
 # <ckpt_dir>/meta.json, then navigates to <ckpt_dir>/adapter/<meta.adapter_name> itself.
 # Pointing at adapter/M1 gives FileNotFoundError on meta.json AFTER argparse succeeds.
@@ -89,9 +93,15 @@ ART=$RUNDIR/infer_${TASK}.json
 # inherits that status and the script DIES SILENTLY before any refusal prints -- which is
 # how this script first failed. `|| true` keeps the printed 0 without the exit status;
 # `|| echo 0` would append a SECOND zero and break the integer test instead.
-n=$(pgrep -c -x python 2>/dev/null || true)
+# A process check by NAME is not a check that the GPU is free. On A a boltz job held 29,404
+# MiB while `pgrep -x python` AND `pgrep -x python3.10` both returned 0, because
+# /proc/PID/comm is "boltz" -- the kernel name is not python at all even though argv[0] is
+# the quris python3.10. Counting by comm is the rule that was supposed to be safe here and it
+# misses an entire GPU-occupying job. The GPU itself is the authority; the process count stays
+# only as a second, weaker signal that cannot produce a false GO on its own.
+n=$(pgrep -c -f "[p]ython" 2>/dev/null || true)
 case "$n" in (*[!0-9]*|"") echo "REFUSED: python count unreadable"; exit 4 ;; esac
-[ "$n" -eq 0 ] || { echo "REFUSED: $n python process(es) still running"; exit 4; }
+[ "$n" -eq 0 ] || echo "NOTE: $n python-ish process(es) present; deciding on the GPU, not on this"
 used=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits | head -1)
 [ "$used" -lt 2000 ] || { echo "REFUSED: GPU holds ${used} MiB"; exit 4; }
 
