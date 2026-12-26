@@ -4082,3 +4082,62 @@ than on the finished artifact** -- the defect is in the scorer, so it does not n
 **Monitoring note from the same work: the armed monitor matches terminal FAILURE states too -- OOM,
 traceback, and process-gone-without-a-run-record -- because silence from a monitor is not success.** A
 watcher that fires only on progress is indistinguishable from a watcher that died.
+
+### Complete coverage is FEWER steps than 5 grouped epochs, so C can never be single-factor (2026-12-27)
+
+Budgets measured rather than declared, for the uncapped-E2 configurations:
+
+    config            task    sampler            steps  grp_ep  row_ep  cov_pass  examples
+    A reference       M2      grouped              760    5     1.251    1.255    12,085
+    B conservative    M2      grouped            1,520   10     2.502    2.511    24,170
+    C coverage-first  M2      product_coverage     276    1.816  0.454    3         4,389
+    D repetition      M2      grouped              760    5     1.251    1.255    12,085
+    E planner         M3-R    grouped              760    5     1.251    4.889    12,085
+    E generator       M3-M    grouped              775    5     1.280    1.284    12,360
+
+**Five grouped epochs is 1.251 ROW epochs** -- a grouped epoch is 2,417 of 9,659 rows -- **so even the
+reference config at its maximum budget is not full-data training.**
+
+**C cannot be made single-factor and that is the finding, not a limitation of the config.** 276 steps
+against A's 760 is a 2.75x compute gap stacked on the sampler change, and **adding passes cannot close
+it: exhausting all 106 coverage rounds reaches only 671 steps, still short of A's 760.** Labelled a
+two-factor comparison rather than shipped as an ablation.
+
+**The consequence is worth stating on its own: A presents MORE examples (12,085) than complete coverage
+does (9,626) while covering LESS unique ground.** Repetition and coverage are different axes and a step
+count conflates them.
+
+**E is a different TASK, so it is not single-factor against A at all**; its control is the production M3
+runs. **M3-R has 1,258 distinct supervision targets against M2's 9,172**, so five epochs is 4.889
+coverage passes for the planner against 1.284 for the generator -- **that asymmetry is why E exists and
+it ships with the config.**
+
+**Nested scaling subsets, nesting verified by ROW MEMBERSHIP rather than by publication sets:**
+
+    subset    realized   rows   pubs  prompts  M2 targets  products  steps/grouped epoch
+    frac010     10.4%   1,004    97     256        939        903           16
+    frac025     25.8%   2,491   224     588      2,376      2,286           37
+    frac050     50.0%   4,833   446   1,172      4,574      4,472           74
+    frac100    100.0%   9,659   913   2,417      9,172      9,035          152
+
+All containments YES, zero publication overlap per increment, **realized fractions printed beside their
+targets and never quoted as achieved.** **Independently-optimized, NOT matched-compute, and the
+asymmetry is large: a grouped epoch is 16 steps on frac010 and 152 on frac100, so `--epochs 5` gives the
+10% run 80 updates and the 100% run 760.** A matched-compute variant needs far heavier repetition on the
+small subset and is a different experiment.
+
+**The generation probe is built from the MONITOR PANEL's own prompts**, so generation and teacher-forced
+CE are measured on the same population and **a divergence is a property of the METRICS rather than of
+the population.** 39 queries, which independently reproduces the monitor's own
+`distinct_prompts_scored: 39`; K=20; one `contract` parse policy for every checkpoint, which is what
+makes compliance comparable across the curve.
+
+**Cost is NOT estimated: no generation artifact records per-attempt timing and shard mtimes are copy
+times, so the driver measures and prints its own rate instead of carrying an invented figure.** That
+number needs one checkpoint on a GPU and is the one thing required before scheduling it.
+
+**Two process notes from the same work.** Two flags first reported missing were a wrong-name search --
+they are `--steps` and `--tasks`, the cousin of searching for a cohort's ingest name instead of its
+export name. And **the PIPESTATUS trap fired again: piping guard tests through `tail` reported exit 0
+while the refusals were printing.** Re-verified without a pipe; the tampered query file was restored to
+its exact manifest hash.
