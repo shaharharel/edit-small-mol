@@ -21,7 +21,7 @@
 # environment than the run it gates answers a question about its own environment.
 set -euo pipefail
 
-CODE=${CODE:-/mnt/bescratch/sarsmith_code_20261226_rescore}
+CODE=${CODE:-/mnt/bescratch/sarsmith_code_20261226_carry162}
 cd "$CODE"
 export PYTHONPATH=src
 
@@ -51,9 +51,29 @@ for flag in --no-early-stop --eval-every --data-seed; do
   "$PY" -m sarsmith_model.cli train --help 2>&1 | grep -q -- "$flag" || {
     echo "REFUSING: the deployed cli has no $flag -- deploy the code first" >&2; exit 73; }
 done
-# One heavy job at a time: refuse if a training or inference process is already running.
-busy=$(pgrep -fc "sarsmith_model.cli (train|infer)" 2>/dev/null | head -1)
-[ "${busy:-0}" -eq 0 ] || { echo "REFUSING: $busy sarsmith job(s) already running" >&2; exit 74; }
+# One heavy job at a time. READ THE MECHANISM -- the GPU's own compute-process list --
+# not a pattern match on process names.
+#
+# The first version was `pgrep -fc "sarsmith_model.cli (train|infer)"`, which SELF-MATCHES:
+# pgrep -f reads command lines, and the command line of the shell running the check
+# contains the pattern. On an idle B (0 MiB in use) it returned 1 on one invocation and 0
+# on the next -- so it is not "always refuses", it is WORSE: an instrument whose answer
+# depends on how the remote shell was spawned rather than on whether a job is running. A
+# false 1 refuses a free host with exit 74 and the refusal looks like a real busy host.
+# (`pgrep -c` also prints 0 AND exits 1, which breaks an integer test on an idle host.)
+#
+# Measured both ways rather than asserted: the claim "this guard can only refuse" was my
+# own and the second measurement contradicted it, which is why the comment says what was
+# observed instead of what I first concluded.
+#
+# nvidia-smi's compute-apps list is the thing we actually care about: a process holding
+# the GPU. It cannot match this script.
+gpu_pids=$("$PY" -c "pass" 2>/dev/null; nvidia-smi --query-compute-apps=pid \
+  --format=csv,noheader 2>/dev/null | tr -d ' ' | grep -c . || true)
+[ "${gpu_pids:-0}" -eq 0 ] || {
+  echo "REFUSING: $gpu_pids process(es) already hold the GPU" >&2
+  nvidia-smi --query-compute-apps=pid,used_memory --format=csv >&2
+  exit 74; }
 echo "[preflight] OK  arm=$ARM eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
 
 mkdir -p "$OUT"
