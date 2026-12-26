@@ -3306,7 +3306,8 @@ def main(argv=None):
     p.add_argument('--epochs', type=int, default=0,
                    help='with --steps 0, derive the step count from the panel size')
     p.add_argument('--save-every', type=int, default=0)
-    p.add_argument('--sampler', default='grouped', choices=('grouped', 'row_uniform'))
+    p.add_argument('--sampler', default='grouped',
+                   choices=('grouped', 'row_uniform', 'product_coverage'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
     p.add_argument('--exclude-disconnected', action='store_true',

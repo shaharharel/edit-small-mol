@@ -65,9 +65,14 @@ SCRATCH=${SCRATCH:-$(dirname "$OUT")}
 # the same flag. Comparing those two would attribute a budget difference to the sampler.
 # row_uniform therefore REFUSES to derive its length from --epochs and demands an explicit
 # step count.
-if [ "$SAMPLER" = "row_uniform" ] && [ "$STEPS" -eq 0 ]; then
-  echo "REFUSING: --sampler row_uniform with STEPS=0 would run 684 steps (3 x 3647/16) " >&2
-  echo "          against grouped's 162. Set STEPS explicitly to match the budget." >&2
+if [ "$SAMPLER" != "grouped" ] && [ "$STEPS" -eq 0 ]; then
+  echo "REFUSING: --sampler $SAMPLER with STEPS=0 derives its length from --epochs, and" >&2
+  echo "          AN EPOCH IS A DIFFERENT QUANTITY UNDER EVERY SAMPLER:" >&2
+  echo "            grouped           849 prompts  -> 3 epochs = 162 steps" >&2
+  echo "            row_uniform     3,647 rows     -> 3 epochs = 684 steps  (4.2x)" >&2
+  echo "            product_coverage 3,467 products -> 3 epochs = 651 steps  (4.0x)" >&2
+  echo "          Comparing those attributes a budget difference to the sampler." >&2
+  echo "          Set STEPS explicitly to match the budget." >&2
   exit 79
 fi
 

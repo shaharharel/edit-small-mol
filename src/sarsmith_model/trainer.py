@@ -90,6 +90,52 @@ class TrainConfig:
 REASONING_FIELDS = ('hypothesis', 'strategy')
 
 
+def product_coverage_order(records: Sequence[Record], task: str, *,
+                           seed: int = 20261222, epoch: int = 0) -> List[Tuple[int, str]]:
+    """One row per DISTINCT CANONICAL PRODUCT per epoch -- coverage-first.
+
+    Grouped sampling balances PROMPTS: one product per prompt per epoch, so on this panel
+    it reaches 100% prompt coverage and 23% distinct-product coverage, because a prompt
+    carries ~4.3 products and three epochs present three of them. Row-uniform balances
+    ROWS, so a product spelled across several rows is over-presented relative to one that
+    is not.
+
+    This balances PRODUCTS: the epoch is as long as the number of distinct canonical
+    products and each appears exactly once. One epoch therefore reaches 100% product
+    coverage by construction rather than by luck.
+
+    AN EPOCH IS A DIFFERENT QUANTITY UNDER EVERY SAMPLER -- 849 prompts, 3,647 rows, or
+    the distinct-product count here -- which is why a step budget must be set explicitly
+    and never derived from --epochs when comparing samplers. That trap is already a guard
+    in the launcher and it applies to this mode too.
+
+    Which ROW represents a product is chosen deterministically by a stable hash, so the
+    representative does not drift between runs; the ORDER is reshuffled per epoch, which
+    grouped also does and row_uniform does not.
+    """
+    import hashlib
+    ins, outs = TASK_SPECS[task]
+    by_product: Dict[str, List[int]] = {}
+    for i, rec in enumerate(records):
+        if not all(rec.get_field(f) is not None for f in ins + outs):
+            continue
+        cp = canonical_product(rec.get_field('product'))
+        if cp is None:
+            continue
+        by_product.setdefault(cp, []).append(i)
+
+    def _rank(key: str) -> str:
+        return hashlib.sha256(('%s|%d' % (key, seed)).encode()).hexdigest()
+
+    out = []
+    for cp, idxs in by_product.items():
+        # the representative row: stable across runs, independent of record order
+        rep = min(idxs, key=lambda i: _rank('%s|%s' % (cp, records[i].pair_uid or i)))
+        out.append((rep, task))
+    out.sort(key=lambda it: _rank('%s|%d' % (records[it[0]].pair_uid or it[0], epoch)))
+    return out
+
+
 def product_multiplicity(records: Sequence[Record], task: str, pocket_mode: str,
                          template_version: str) -> Dict[str, int]:
     """Distinct products per PROMPT GROUP -- the m in the 1/m**alpha correction.
@@ -176,6 +222,11 @@ def epoch_stream(records: Sequence[Record], cfg: TrainConfig, epoch: int,
     only at the moment it is consumed, which makes the resumed sample order identical to
     the uninterrupted one.
     """
+    if cfg.sampler == 'product_coverage':
+        return list(product_coverage_order(
+            records, cfg.task,
+            seed=(cfg.data_seed if cfg.data_seed is not None else cfg.seed),
+            epoch=epoch))
     if cfg.sampler == 'row_uniform':
         # THE DATA SEED MUST REACH THIS PATH TOO. It previously read cfg.seed, so
         # --data-seed re-ordered the GROUPED stream and silently did nothing for
@@ -264,7 +315,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 raise RuntimeError('no eligible examples for task %r' % cfg.task)
         item = stream[stream_pos]
         stream_pos += 1
-        if cfg.sampler == 'row_uniform':
+        if cfg.sampler in ('row_uniform', 'product_coverage'):
             return item[0], item[1]
         row, _plan = sampler.sample(item)        # drawn only when consumed
         return row, cfg.task

@@ -2706,3 +2706,96 @@ def test_alpha_one_equalises_total_reasoning_across_prompt_sizes():
     for m in (1, 2, 7, 64):
         per_example = multiplicity_weights(BASE_W, m, 1.0)['hypothesis']
         assert per_example * m == pytest.approx(BASE_W['hypothesis'])
+
+
+# ---------------------------------------------------------------------------
+# Coverage-first (product-balanced) sampling.
+#
+# Grouped balances PROMPTS, row-uniform balances ROWS, and neither balances
+# PRODUCTS: on this panel grouped reaches 100% prompt coverage and 23% distinct
+# canonical products, because a prompt carries ~4.3 products and an epoch presents
+# one. product_coverage makes the epoch as long as the distinct-product count and
+# visits each exactly once.
+# ---------------------------------------------------------------------------
+
+def _cov_records():
+    """Three prompts with 1, 2 and 5 products, plus a duplicate SPELLING.
+
+    The duplicate is the case that separates product-balanced from row-balanced: two
+    rows naming the same molecule must contribute ONE slot, not two.
+    """
+    from sarsmith_model.tasks import Record
+    rows, k = [], 0
+
+    def mk(parent, obj, prod):
+        nonlocal k
+        k += 1
+        return Record(paper_id='p%d' % k, pair_uid='u%d' % k, plan_id='pl_%s' % obj,
+                      parent_smiles=parent, objective=obj, hypothesis='h', strategy='s',
+                      product=prod)
+    # Deliberately UNAMBIGUOUS molecules. My first version used CCOCCC and CCCOCC in
+    # different prompts: both are ethyl propyl ether, so they canonicalised to one
+    # molecule and the fixture's own counts were wrong. A fixture whose arithmetic I
+    # cannot state exactly cannot test a counting rule.
+    rows.append(mk('CCO', 'a', 'CCOC'))                       # 1 product
+    for p in ('c1ccccc1', 'CC(=O)O'):                         # 2 products
+        rows.append(mk('CCN', 'b', p))
+    for p in ('CCCCO', 'CC(C)O', 'CCN(CC)CC', 'CC#N'):        # 4 products
+        rows.append(mk('CCCN', 'c', p))
+    rows.append(mk('CCO', 'a', 'C(C)OC'))          # same molecule as CCOC, respelled
+    return rows                                    # 8 rows, 7 distinct molecules
+
+
+def test_product_coverage_visits_every_distinct_product_exactly_once():
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    from sarsmith_model.sampling import canonical_product
+    recs = _cov_records()
+    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
+    stream = epoch_stream(recs, cfg, 0)
+    got = [canonical_product(recs[i].get_field('product')) for i, _ in stream]
+    want = {canonical_product(r.get_field('product')) for r in recs}
+    assert set(got) == want
+    assert len(got) == len(want) == len(set(got)), \
+        'a product appears more than once in one epoch: %r' % got
+    # THE DUPLICATE SPELLING IS THE POINT: 8 rows, 7 distinct molecules, 7 slots.
+    assert len(recs) == 8 and len(want) == 7, \
+        'fixture no longer exercises the duplicate-spelling case: %d rows, %d distinct' \
+        % (len(recs), len(want))
+
+
+def test_product_coverage_reshuffles_per_epoch_but_keeps_the_same_set():
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    recs = _cov_records()
+    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
+    e0, e1 = epoch_stream(recs, cfg, 0), epoch_stream(recs, cfg, 1)
+    assert set(e0) == set(e1), 'the covered set must not change between epochs'
+    assert [i for i, _ in e0] != [i for i, _ in e1], \
+        'the order must be reshuffled per epoch, as grouped does and row_uniform does not'
+
+
+def test_product_coverage_representative_is_stable_across_runs():
+    """A drifting representative would make two runs at one seed incomparable."""
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    recs = _cov_records()
+    cfg = TrainConfig(task='M2', sampler='product_coverage', seed=20261222)
+    a = sorted(epoch_stream(recs, cfg, 0))
+    b = sorted(epoch_stream(list(recs), cfg, 0))
+    assert a == b
+    # and the data seed must actually move it, or a replication would be a re-run
+    cfg2 = TrainConfig(task='M2', sampler='product_coverage', seed=20261222, data_seed=777)
+    assert [i for i, _ in epoch_stream(recs, cfg2, 0)] != [i for i, _ in epoch_stream(recs, cfg, 0)]
+
+
+def test_the_three_samplers_have_three_different_epoch_lengths():
+    """Stated as a TEST because it is the premise of the launcher's budget guard: the
+    same --epochs buys a different number of optimizer steps under each sampler, so a
+    sampler comparison that reuses --epochs confounds the sampler with the budget."""
+    from sarsmith_model.trainer import TrainConfig, epoch_stream
+    from sarsmith_model.sampling import GroupedSampler
+    recs = _cov_records()
+    g = GroupedSampler(recs, ['M2'], pocket_mode='none', seed=20261222)
+    n_prompt = len(epoch_stream(recs, TrainConfig(task='M2', sampler='grouped'), 0, g))
+    n_row = len(epoch_stream(recs, TrainConfig(task='M2', sampler='row_uniform'), 0))
+    n_prod = len(epoch_stream(recs, TrainConfig(task='M2', sampler='product_coverage'), 0))
+    assert (n_prompt, n_row, n_prod) == (3, 8, 7), \
+        'epoch lengths changed: %r' % ((n_prompt, n_row, n_prod),)
