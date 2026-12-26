@@ -2732,3 +2732,70 @@ Also caught in the same measurement: `quarantined_pair_uids` is a dict keyed by 
 it is **2** and the pair_uid count is **23** (claude 13, gpt 10). Reporting "2 pairs" would have made
 the blocker look trivial enough to wave through -- the `len()`-of-the-wrong-container trap, from this
 file's own list of five, caught only by printing the value beside the count.
+
+### The sampling unit is TASK-DEPENDENT, and fixing it once was not enough (2026-12-26)
+
+The corrected coverage sampler keyed on the canonical **product**. Right for M1, M2 and M3-M.
+**Wrong for M3-R, whose supervision is `(hypothesis, strategy)` and carries no product at all:**
+
+    arm     rows    distinct targets   rows/target          targets seen once
+    M3-R   3,647            465       mean 7.84  max 76      102 of 465
+    M3-M   3,647          3,467       mean 1.05  max  4    3,308 of 3,467
+
+**A product-keyed coverage sampler would have presented M3-R's 465 reasoning targets 7.84 times each
+-- up to 76 -- while reporting that it had deduplicated.** That is the same shape as the global-dedup
+defect it replaced: **a sampler confident about a unit that is not the unit the task is supervised
+on.** The unit was fixed once without asking whether the unit is task-dependent, which is why the
+second instance survived the first fix. Keyed on each task's own output fields, one mechanism now
+serves all four arms with no arm-specific code:
+
+    task   rows   prompts   combos   rounds   round 0   rows/combo
+    M1     3,647     849     3,626      64      849       1.01x
+    M2     3,647     849     3,626      64      849       1.01x
+    M3-R   3,647     849       861       2      849       4.24x
+    M3-M   3,647     861     3,626      64      861       1.01x
+
+M2 still returning 3,626 is the regression check that generalising did not move the measured case.
+**And this is the arm-level form of the reviewer's memorization mechanism** -- reasoning re-presented
+while products keep arriving -- now a per-arm property rather than an epoch-to-epoch observation.
+
+### "3 epochs" is a different budget under every sampler (2026-12-26)
+
+At accumulation 16, from the same panel:
+
+    grouped            162 steps     final batches [1, 1, 1]
+    product_coverage    98 steps     final batches [1, 15, 15]   <- rounds SHRINK
+    row_uniform        684 steps     final batches [15, 15, 15]
+
+Coverage rounds are 849, 415, 287, 226, 190, ... so three of them is **1,551 examples, not 2,547**.
+**M3-R exhausts after 2 rounds: full coverage of its deduplicated reasoning is 55 steps, with no third
+epoch to run.** The launcher's refusal of any non-grouped sampler without an explicit step count
+covers this, which is the earlier 4.2x `--epochs` trap generalising rather than recurring.
+
+Partial batches are **stated rather than equalised away** -- 2.9x median gradient norm, 33.3% clipping
+against 1.9%. Changing accumulation to make the remainders vanish would be tuning a parameter to tidy
+a comparison.
+
+### Selection protocol: the minimum's VALUE reproduces, its LOCATION does not (2026-12-26)
+
+Six arms now show the same thing:
+
+    minimum LOCATION   M1 26 -> 52 across seeds | 3e-5 104 -> 143 | row_uniform 26, 26
+                       grouped 52, 52 | all three weighting arms 52
+    minimum VALUE      within ~1.3% in every pair measured
+
+**Report the selected checkpoint WITH its curve, and treat location as a property of data order
+unless two seeds agree.** Location reliability is arm- and sampler-specific -- reproducible per
+sampler for the grouped family, not reproducible within M1's own runs -- so it is neither a general
+property nor a per-arm curiosity, and selecting on a single run's minimum inherits the winner's curse
+already measured.
+
+### A narrow test selection cannot see a collision it causes (2026-12-26)
+
+A new test helper `_rec` silently shadowed an existing `_rec` 145 lines above it in the same file and
+broke two repetition-counter tests. **The targeted `-k` run PASSED; only the full suite caught it.**
+
+**A narrow selection is not a cheap substitute for the full suite when adding module-level names**,
+because the failure it causes is by definition outside the selection. Same family as a pass count
+carrying an unstated selection, with the selection chosen for speed rather than inherited from a
+fixture.
