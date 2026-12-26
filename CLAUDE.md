@@ -3074,3 +3074,62 @@ its conclusion above its contradicting evidence, in a coordination message inste
 
 **The teammate flagged the conflict instead of resolving it silently, which is the norm to keep.** A
 peer who picks the branch they have already acted on produces a result nobody can audit.
+
+### BIU storage topology, measured read-only (2026-12-26, Test 1)
+
+Onboarding the Bar-Ilan HPC cluster (account `ug_chechik`, user `harelsh2`, endpoint
+`harelsh2@slurm-login.lnx.biu.ac.il` -> `slurm-login3`). Incremental: **every test requires separate
+authorization.**
+
+**The home "discrepancy" was one directory with an aliased PARENT:**
+
+    /home/dsi/harelsh2   dev=50  inode=7725567912
+    /home/lab/harelsh2   dev=50  inode=7725567912      /home/lab -> /home/dsi
+    realpath(/home/lab/harelsh2) = /home/dsi/harelsh2
+
+`pwd` lands on one, `$HOME` reports the other, and `slurm.py:18` hardcodes the alias -- **correct and
+safe, because dev and inode are identical.** Capacity is counted ONCE: 200 GiB, not 400. Only `stat`
+could settle this; the skill's own files could not, which is why the teammate's "UNRESOLVED, not
+guessable from these files" was the right verdict rather than a gap.
+
+    /home            psa:/ifs/a/home     200G   used 424K    PRIVATE, nobody else can fill it
+    /home/fast       psf:/ifs/f/home     200G   quota provisioned, OUR DIRECTORY ABSENT
+    /private/chechik-lab  psa:...        10T    9.4T used, 619G free, 94% FULL, whole group
+    /private/shared  psa:/ifs/a/private/shared  7T, 5.2T free, READ-ONLY to us, HF cache layout
+
+**The second home tier explains an export mismatch that looked like a defect.** `quota -vs` reports a
+200 G limit on `psf:/ifs/f/home` while the MOUNTED home is `psa:/ifs/a/home`; the psf export is
+`/home/fast`, a distinct 200 GiB tier whose directory for us does not exist. **Two exports each
+reporting exactly 200 G is not one figure seen twice.**
+
+**`quota -s` under a username does not report that user's usage.** For chechik-lab, `quota -s`,
+`quota -gs lab` and `quota -gs ug_chechik` return the IDENTICAL 9622G/10240G -- a DIRECTORY quota.
+Ours is 80 KB. Reading it as personal usage would have overstated our footprint by five orders of
+magnitude: the `len()`-of-the-wrong-container trap, in a quota tool.
+
+**Three of seven skill findings are the same shape -- a documented constraint with no mechanism:**
+
+    150 GB ceiling        appears in no code; `quota -s || echo` prints and never compares
+    group-writable parent SKILL.md:143 warns; `new_dir()` mkdir -p validates nothing
+    BIU_ROOT              unvalidated, so a typo creates a directory in the shared parent
+                          (creation only -- never delete/rename/chmod -- so it litters, not damages)
+
+**And `LAB` is never a write destination in the driver**: `/private/chechik-lab/harelsh2` appears at
+exactly three places -- `df`, `ls -ld`, and a `test -d` in `smoke`. The stated primary storage is an
+existence-check path in this implementation.
+
+**`upload .` fails on this repository today.** One tracked symlink
+(`experiments/covalentformer/v6/intent_sarlit_leaked_supp/batches`, target present so `.exists()`
+keeps it at line 112) hits the raise at line 121. SKILL.md:59's "symlinks are not transferred" reads
+as a silent skip; the code RAISES. **The raise precedes `new_dir()` at line 136, the first remote
+call, so the failure is purely local** -- no SSH, no snapshot, and "failed uploads leave partial
+directories" does not apply to this mode. `slurm.py` is ambiguous about this one line apart: :130
+comments "no symlink traversal" while :132 passes `dereference=True`.
+
+**No scratch anywhere**: no `/scratch`, `/localscratch`, `/ssd`, `/nvme`. `TmpFS = /tmp` but
+`JobContainerType = (null)` and `SLURM_TMPDIR` unset, so **per-job private tmp is NOT guaranteed** and
+compute-node local disk is UNMEASURABLE from the login node -- stated as requiring a job, not as zero.
+
+**The layout tension is measured, not a preference:** the group share designated as primary storage has
+**619 GB free and is shared with the whole lab at 94% full**, while home is 200 GiB, private, and 424 KB
+used. Anything written DURING a job is safer in home, which no one else can fill.
