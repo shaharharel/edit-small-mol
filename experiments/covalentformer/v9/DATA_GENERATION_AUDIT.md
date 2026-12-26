@@ -9332,7 +9332,8 @@ it is scored almost entirely on handing back molecules indistinguishable from th
 and internal diversity 0.219 and U_K 21, both the lowest. **M3 explores hardest (U_K 40, diversity
 0.414, retention 0.230) and still scores below it.** On this panel, conservative edits recover
 published compounds better than broad exploration — which is a statement about the metric's
-reference set as much as about the arms, since the references are MMP products of the parent.
+reference set as much as about the arms. ~~since the references are MMP products of the
+parent.~~ **THAT CLAUSE IS WITHDRAWN AND WAS NEVER MEASURED -- see Finding 31. Measured from the reference side, only 43.5% of queries are MMP-like and 45.7% share the parent scaffold.** The surviving version is a transformation-size gradient, not an MMP panel.
 
 **The defensible E1 conclusion.** Training installs the output contract and nothing that survives
 multiplicity beyond it. M3 is the best trained arm and the ordering M3 > M2 ≈ M1 is consistent
@@ -9402,3 +9403,88 @@ inverts this, because parent copies are the rare event.
 **Class 5 is the largest non-implementing class for both arms (29.8% and 33.2%)** — a chemically
 plausible edit with a rationale that states a goal but no operation. That, not incoherence, is
 the dominant reasoning-quality failure on this panel.
+
+### Finding 31 — My "MMP products" claim was false, and mol2mol's advantage is SPREAD, not concentrated
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/stratified_recovery.py`,
+`data/baselines/E1_STRATIFIED_RECOVERY.json`. Policy: permissive, Hit@50, 46 common queries.
+
+#### The withdrawn claim
+
+**I wrote "the references are MMP products of the parent" in Finding 29 and never measured it.**
+team-lead propagated it into `FINDINGS.md`. It was an inference *from the result it was used to
+explain* — mol2mol's conservatism won, so the panel was assumed to reward conservatism. That is
+backwards: **the property of the data was invented to explain the finding.**
+
+Measured over the 46 queries' closest reference, which is the reference recovery actually succeeds
+against:
+
+```
+Tanimoto(ref, parent)   min 0.541  p25 0.717  MED 0.914  p75 0.948  max 1.000
+|d heavy atoms|         min 0      p25 1      MED 2      p75 4      MAX 14
+share sharing the parent Murcko scaffold        21 of 46   45.7%
+MMP-LIKE (Tan>=0.6 AND |dHeavy|<=5 AND same scaffold)  20 of 46   43.5%
+```
+
+**Fewer than half the queries are MMP-like, and over half change the scaffold.** References are
+highly *similar* (median Tanimoto 0.914) but they are not single-point matched pairs: the
+heavy-atom delta reaches **14**. team-lead's independent grep of `e1dev.py` found no MMP
+requirement, no similarity floor and no transformation-size cap; this is the same conclusion from
+the **data side rather than the code side**, which is the cross-check the project's own rule asks
+for — two routes sharing no inputs.
+
+#### Recovery stratified five ways (mol2mol / M3 / M1 / M2)
+
+```
+scaffold_retention      n_q   mol2mol      M3          M1          M2
+  same_scaffold          21   8/21 38%    5/21 24%    6/21 29%    5/21 24%
+  diff_scaffold          25   4/25 16%    4/25 16%    1/25  4%    2/25  8%
+
+parent_similarity
+  sim>=0.8               29  10/29 34%    8/29 28%    7/29 24%    6/29 21%
+  sim_0.6-0.8            13   2/13 15%    1/13  8%    0/13  0%    1/13  8%
+  sim_0.4-0.6             4   0/4 THIN    0/4 THIN    0/4 THIN    0/4 THIN
+
+transformation_size
+  dHeavy_0                6   0/6   0%    2/6  33%    1/6  17%    1/6  17%
+  dHeavy_1-2             21   8/21 38%    5/21 24%    5/21 24%    5/21 24%
+  dHeavy_3-5             11   3/11 27%    2/11 18%    1/11  9%    1/11  9%
+  dHeavy_6+               8   1/8  12%    0/8   0%    0/8   0%    0/8   0%
+
+reference_multiplicity
+  refs_1                 14   2/14 14%    3/14 21%    2/14 14%    3/14 21%
+  refs_2-3               10   2/10 20%    1/10 10%    1/10 10%    1/10 10%
+  refs_4-8                9   5/9  56%    3/9  33%    2/9  22%    2/9  22%
+  refs_9+                13   3/13 23%    2/13 15%    2/13 15%    1/13  8%
+
+reasoning_available      46  -- SINGLE CELL: every query carries reasoning, no variation
+```
+
+**The answer to the question the stratification was built for: mol2mol's advantage is SPREAD.** It
+leads in 6 of the 9 strata thick enough to compare, by margins between 6 and 23 points, with no
+single stratum carrying the result. **It is not that the panel rewards one edit size and mol2mol
+happens to sit there.**
+
+**Three things that complicate it, all against the simple story:**
+
+- **mol2mol LOSES the `dHeavy_0` stratum, 0 of 6 against M3's 2 of 6** — where the reference has
+  the parent's heavy-atom count, the conservative arm scores nothing and the chain arm scores
+  most. n=6 is exactly the reporting floor, so this is reportable and thin.
+- **mol2mol and M3 TIE on `diff_scaffold`, 4/25 each**, while M1 (1/25) and M2 (2/25) trail both.
+  mol2mol's lead over M3 is entirely within the same-scaffold stratum.
+- **Its largest single edge is `refs_4-8`, 56% against 33%** — a multiplicity effect, not a
+  chemistry one: more references make a query easier and mol2mol converts that best.
+
+**What survives of the original interpretation, in corrected form: recovery falls monotonically
+with transformation size for EVERY arm** (mol2mol 38→27→12%, M3 24→18→0%, M1 and M2 24→9→0%), and
+the modal stratum is `dHeavy_1-2` at n=21. So the panel does favour small edits — **but that is a
+gradient affecting all arms, not an MMP-only reference set, and it does not by itself explain
+mol2mol's lead.**
+
+**`reasoning_available` has no variation to stratify on** — all 46 queries carry a non-empty
+hypothesis and strategy. Reported as a single cell rather than as a comparison, because a stratum
+with one level is not a stratum.
+
+**Schema was enumerated per arm before any classification** (the mechanical remedy from the M3
+near-miss): each arm's attempt keys are printed and an arm missing a required field is REFUSED
+rather than silently yielding a clean zero in a stratum.
