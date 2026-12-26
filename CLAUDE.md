@@ -3596,3 +3596,36 @@ over nothing), and an existing output file rather than overwriting it.
 while the host clock read 00:46 -- in the same message that was reporting host clocks.** Reading the
 clock is one command; estimating it in a report about clock discipline is the failure the discipline
 exists to prevent.
+
+### A generation brief that never checked its own input existed (2026-12-27)
+
+Four pre-flight findings before either GPU did any work, three of them defects in the brief I wrote:
+
+- **The E2Dev panel was on NEITHER host.** `find / -iname 'E2Dev*'` returned nothing on A and nothing
+  under `/mnt/bescratch` on B. **Generation as briefed would have claimed a GPU and died at argparse
+  on `--queries`.** Staged to both (128,919 bytes). Third instance in one night of a pre-flight
+  catching exactly this shape: **check that an input exists before claiming the hardware, not after.**
+- **The import root is one level deeper than the brief gave** -- `.../src/8912d1b/src`, not
+  `.../src/8912d1b`. The file count matched because the deployment was sound; only the path was wrong,
+  and the first check reported the deployment missing.
+- **`/mnt/covfout` is NOT shared between the hosts**, re-established from the other direction: both
+  mount `/dev/sdc` at that path, and a marker written on A is **not visible on B**. So an identical
+  source path is two deployments rather than one share. **Only an artifact written on one host and
+  read on the other can settle this** -- equal size and an equal path are what make it look shared.
+- **The adapters are not where the assignment needed them.** M1 and M2 snapshots exist only on B; A
+  carries only M3-R and M3-M, at 526 MB each.
+
+**The resulting host swap is the right kind of change and was made the right way: stated, not
+silent.** A=M3 (adapters already local), B=M1 then M2. **It changes WHICH HOST runs which arm and
+nothing else** -- arms, panel, K, checkpoints, budgets, settings and evaluation policy are exactly as
+ordered. The prohibition is on silently changing scientific methodology; a host assignment is not
+that, and two 526 MB cross-zone transfers to preserve a mapping written from a wrong assumption about
+adapter locations is cost with no scientific content. **Recorded in the registry as a documented
+reassignment so the artifacts are not later read as having run where the brief said.**
+
+**Batching investigated and NOT adopted, with the reason, which is a result rather than a gap.**
+Proving per-query, per-attempt-index equivalence at a fixed seed was not achievable inside the
+time-box, and the standing criterion is that batch size then stays at the verified value. **A real
+s/attempt at batch 1 with a running campaign beats an unaudited speedup** -- an equal Hit@10 across
+batch sizes would have proved nothing, since two runs can agree on the metric and disagree on every
+row.
