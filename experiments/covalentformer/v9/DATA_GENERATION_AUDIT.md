@@ -9044,3 +9044,64 @@ query e1_573ea9bf6ff32dfc
 **Lesson for the packet:** an example chosen from a sorted tail is an example chosen for being
 extreme. **Quote the median case and state the distribution beside it**, or the reader calibrates
 on the rarest 0.6% of the data.
+
+### Finding 25 — The arm ranking reverses with K, and scaffold retention inverts the story
+
+**Date**: 2026-12-26 · `experiments/covalentformer/v9_3_1/widened_k_table.py`, common set = **46 of
+46 queries for all three arms**. Every paired row carries its population.
+
+**Widened-K paired, M1 against its two frozen controls:**
+
+```
+policy      contrast                K  n_pair  excl_b_none  med diff      p
+contract    M1 vs M0-Y MATCHED    all       0           46        --  NO POPULATION
+contract    M1 vs M0-HSY            1       2           44   +0.0054   1.0000
+contract    M1 vs M0-HSY            5      14           32   +0.0698   0.0134*
+contract    M1 vs M0-HSY           10      17           29   +0.0789   0.0084*
+contract    M1 vs M0-HSY           25      26           20   +0.1277   0.0002*
+contract    M1 vs M0-HSY           50      35           11   +0.0784   0.0000*
+permissive  M1 vs M0-Y MATCHED      1      43            1   -0.0633   0.0436*
+permissive  M1 vs M0-Y MATCHED      5      46            0   -0.0201   0.1667
+permissive  M1 vs M0-Y MATCHED     50      46            0   +0.0061   0.0928
+permissive  M1 vs M0-HSY            1      37            7   -0.0758   0.2580
+permissive  M1 vs M0-HSY           50      46            0   +0.0000   0.2870
+```
+
+**THE TRAINED ARM LOSES AT K=1 AND IT IS SIGNIFICANT.** Under the permissive policy M1 is
+**0.0633 BELOW its matched frozen control at K=1, p=0.0436** — the only significant result
+anywhere in the matched contrast, and it runs against the trained arm. By K=50 the same contrast
+is +0.0061 at p=0.0928. **The ranking depends on the budget, so reporting a single K is a choice
+that must be declared rather than a neutral summary.** Our headline K=50 happens to be the one
+where M1 looks best.
+
+**The contract effect is NOT monotone in K** — +0.0698 at K=5, peaking +0.1277 at K=25, falling to
++0.0784 at K=50. **The population changes at every K** (32 excluded at K=5, 11 at K=50), so the
+K=25 peak is not a real optimum and must not be quoted as one. An effect size and its denominator
+move together here; neither column is interpretable without the other.
+
+**Per-arm descriptive columns, K=50, common set:**
+
+| arm | policy | unique mols | parent copies | scaffold retention | internal diversity | U_K med |
+|---|---|---|---|---|---|---|
+| M1 step27 | contract | 1688 | 72 | **0.264** | **0.428** | 38 |
+| M0-Y frozen | contract | **0** | 0 | n/a | n/a | 0 |
+| M0-HSY frozen | contract | 133 | 0 | 0.489 | 0.318 | 2 |
+| M1 step27 | permissive | 1688 | 72 | 0.264 | 0.428 | 38 |
+| M0-Y frozen | permissive | 1039 | 72 | 0.346 | 0.319 | 24 |
+| M0-HSY frozen | permissive | 1487 | 237 | 0.350 | 0.407 | 32 |
+
+**M1 retains the parent scaffold LEAST — 0.264 against both frozen arms' ~0.35 — and is the most
+internally diverse at 0.428.** So on the two columns MaxTan cannot supply, the trained arm is
+doing *more* chemistry, not less: it changes scaffolds more often and explores a wider set. That
+does not rescue the Hit@K result, but it is the first measurement in E1 where training shows a
+clear, consistent advantage on something other than parseability.
+
+**Scaffold retention must be read with the parent-copy column**, because returning the parent
+retains the scaffold trivially. M0-HSY permissive has **237 parent copies against M1's 72** — more
+than three times as many — so part of its higher retention is the input handed back.
+
+**1,688 is UNIQUE non-parent molecules; the 2,132 quoted earlier is total accepted attempts.**
+Different quantities, both correct, and the smaller one is the right denominator for a diversity
+or retention rate.
+
+**`eval_strict` is absent from this table by design.** See Finding 26.
