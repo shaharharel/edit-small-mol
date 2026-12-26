@@ -2198,3 +2198,44 @@ figure read alone inverts this.
 **Class 5 is the dominant reasoning failure on this panel, 29.8% and 33.2%: a chemically plausible
 edit whose rationale states a GOAL but no OPERATION.** Not incoherence -- and it implies a different
 remedy from the one the parent-copy finding suggests.
+
+### I explained a result with a property of the data I never measured (2026-12-26)
+
+I wrote that E1Dev's references are "MMP products of the parent", and used it to explain why mol2mol
+wins by editing conservatively. **It went into a shipped `FINDINGS.md` as load-bearing for that
+paragraph. It was an inference from the result, not a measurement of the panel.**
+
+    grep -inE "mmp|matched.?molecular|single.?point|transformation|similarity|tanimoto"
+      src/sarsmith_eval/baselines/e1dev.py
+    -> NOTHING
+
+**There is no MMP requirement, no similarity floor and no transformation-size cap anywhere in the
+builder.** So if the references are MMP-like it is a property of the upstream data, not of the
+panel's construction -- and it may simply be false.
+
+**The shape of the error is worth more than the fact: I observed that conservative editing won, then
+supplied a property of the reference set that would explain it, then reported that property as
+background rather than as the hypothesis it was.** An explanation invented to fit a result arrives
+already feeling verified, and this one was repeated for hours without once being checked -- the same
+cheapness-of-a-story failure as the 1/16 gradient and the size-weighted sampler.
+
+`scripts/ops/verify_e1dev_mmp_claim.py` measures it: parent-reference Tanimoto, heavy-atom delta, MCS
+coverage, and the share an explicit MMP-style rule would admit, with counts beside every share.
+
+### Same path, same disk size, different filesystems -- proved by cross-probe (2026-12-26)
+
+`/mnt/covfout` exists on both A and B, both 196 GB. **They are NOT the same filesystem**, and the
+check that settles it is a cross-probe rather than a comparison of properties:
+
+    A writes /mnt/covfout/sarsmith/.probe_from_A    B sees it? NO
+    B writes /mnt/covfout/sarsmith/.probe_from_B    A sees it? NO
+    A free 60G of 196G (69% used)   |   B free 141G of 196G (25% used)
+
+Equal size and an equal path are exactly what made this look shared. **Two hosts cannot be shown to
+share a filesystem by any property of either one; only an artifact written on one and read on the
+other can settle it.** Same family as a directory rollup hash being unfit across macOS and Linux.
+
+**All SARsmith runs now go to `/mnt/covfout/sarsmith/`**, with separate immutable run directories per
+experiment AND per host, since the two hosts' trees are independent. `/mnt/bescratch` belongs to
+another project: **nothing there is to be deleted, moved or modified**, including the 577 GB
+`phase4_out`. Running jobs finish where they are.
