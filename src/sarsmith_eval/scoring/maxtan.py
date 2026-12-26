@@ -50,7 +50,28 @@ class MaxTanResult:
 
     @property
     def scored(self) -> bool:
+        """Included in the macro mean. A FAILURE is scored (0.0) and counted; only NA is not."""
         return not self.na
+
+    @property
+    def measured(self) -> bool:
+        """This query yielded an actual measurement, so a PAIRED TEST may use it.
+
+        ``scored`` and ``measured`` differ exactly on failures, and the difference matters:
+
+        * For the macro MEAN a failure must count as 0.0. Excluding it would drop generation
+          failures out of the denominator and flatter any method that produced nothing -- the
+          bug this module's docstring records as already having been fixed once.
+        * For a SIGNIFICANCE TEST a failure is not a measurement of dissimilarity. Feeding 0.0
+          into a paired test states that the arm produced a maximally dissimilar molecule, when
+          it produced no molecule at all. Measured on the real panel: M0-Y frozen produced ZERO
+          molecules on 46 of 46 queries under the contract policy, and a Wilcoxon over its
+          ``value`` returned a 0/46 landslide at p<0.0001 -- authority an empty stream has not
+          earned.
+
+        So the mean keeps charging for silence and the test refuses to interpret it.
+        """
+        return not self.na and not self.failure
 
 
 
@@ -142,6 +163,36 @@ def max_tan_at_k(
     res.collision = (best >= 1.0) and not res.exact_identity
     return res
 
+
+
+def paired_measured(
+    results_a: Sequence[MaxTanResult], results_b: Sequence[MaxTanResult]
+) -> dict:
+    """Align two arms' MaxTan for a paired test, on queries where BOTH were measured.
+
+    Returns the aligned values plus the denominators a paired statistic must carry: how many
+    queries each side failed to produce anything for, and how many were dropped. A caller that
+    reports a p-value without ``n_paired`` and ``excluded_*`` beside it is reporting a test whose
+    population it has not stated.
+    """
+    a = {r.query_id: r for r in results_a}
+    b = {r.query_id: r for r in results_b}
+    common = sorted(set(a) & set(b))
+    paired = [(q, a[q].value, b[q].value) for q in common
+              if a[q].measured and b[q].measured]
+    return {
+        "query_ids": [q for q, _, _ in paired],
+        "a_values": [x for _, x, _ in paired],
+        "b_values": [y for _, _, y in paired],
+        "n_paired": len(paired),
+        "n_common_queries": len(common),
+        "excluded_a_produced_nothing": sum(1 for q in common if a[q].failure),
+        "excluded_b_produced_nothing": sum(1 for q in common if b[q].failure),
+        "excluded_na": sum(1 for q in common if a[q].na or b[q].na),
+        "note": ("Queries where either arm produced NO molecule are excluded from the paired "
+                 "test and counted here instead. They are still charged as 0.0 in the macro "
+                 "mean -- silence is a failure for the mean and a non-measurement for the test."),
+    }
 
 def aggregate_maxtan(results: Sequence[MaxTanResult]) -> dict:
     """Macro mean over scored queries, with the denominators the spec requires."""

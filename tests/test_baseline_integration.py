@@ -522,7 +522,7 @@ def test_op_score_runs_end_to_end_as_a_subprocess():
         proc = subprocess.run(
             [sys.executable,
              runner,
-             "score", "--attempts", att, "--queries", queries,
+             "score", "--mode", "A", "--attempts", att, "--queries", queries,
              "--budget", str(budget), "--out", out],
             capture_output=True, text=True, cwd=repo,
             env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")), timeout=1800)
@@ -591,7 +591,7 @@ def test_scoring_refuses_attempts_from_a_different_population():
                 fh.write(json.dumps(r) + "\n")
         return subprocess.run(
             [sys.executable, runner,
-             "score", "--attempts", att, "--queries", queries,
+             "score", "--mode", "A", "--attempts", att, "--queries", queries,
              "--budget", "50", "--out", os.path.join(td, name)],
             capture_output=True, text=True, cwd=repo,
             env=dict(os.environ, PYTHONPATH=os.path.join(repo, "src")), timeout=1800)
@@ -682,7 +682,7 @@ def test_op_score_runs_end_to_end_from_stored_attempts():
             [sys.executable,
              os.path.join(repo, "experiments", "covalentformer", "v9_3_1",
                           "run_end_to_end_drugassist.py"),
-             "score", "--attempts", attempts, "--queries", queries,
+             "score", "--mode", "A", "--attempts", attempts, "--queries", queries,
              "--budget", "50", "--out", out],
             capture_output=True, text=True, cwd=repo, env=env, timeout=1800)
         assert proc.returncode == 0, (proc.returncode, proc.stdout[-3000:], proc.stderr[-3000:])

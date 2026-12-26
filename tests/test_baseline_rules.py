@@ -885,3 +885,40 @@ def test_attribution_separates_the_product_from_the_reasoning():
     assert out["hit_queries_any_block"] == 2
     assert out["hit_queries_product_block"] == 1
     assert out["hit_queries_only_from_reasoning"] == ["q2"]
+
+
+def test_an_all_empty_arm_is_refused_by_a_paired_test_but_charged_in_the_mean():
+    """The case the previous code read as a landslide.
+
+    Measured on the real panel: M0-Y frozen produced ZERO molecules on 46 of 46 queries under
+    the contract policy, and a Wilcoxon over MaxTanResult.value returned 0/46 at p<0.0001 --
+    an empty stream given the authority of a significance test.
+
+    The fix is NOT to return None for an empty stream. This module's docstring records that an
+    earlier implementation did exactly that and it "silently dropped generation failures out of
+    the denominator and flattered any method that produced nothing". Both requirements hold at
+    once: the macro MEAN charges silence as 0.0, and a PAIRED TEST refuses to read it as a
+    measurement of dissimilarity.
+    """
+    from sarsmith_eval.scoring.maxtan import (MaxTanResult, aggregate_maxtan,
+                                              paired_measured)
+
+    good = [MaxTanResult(query_id=f"q{i}", k=50, value=0.8) for i in range(4)]
+    empty = [MaxTanResult(query_id=f"q{i}", k=50, value=0.0, failure=True) for i in range(4)]
+
+    # the MEAN still charges an arm that produced nothing -- it does not get to opt out
+    agg = aggregate_maxtan(empty)
+    assert agg["n_scored"] == 4, "a failure must stay in the denominator of the mean"
+
+    # the PAIRED TEST refuses every pair and says so, instead of returning a 4-0 landslide
+    out = paired_measured(good, empty)
+    assert out["n_paired"] == 0
+    assert out["n_common_queries"] == 4
+    assert out["excluded_b_produced_nothing"] == 4
+    assert out["a_values"] == [] and out["b_values"] == []
+
+    # and a genuinely measured pair is not dropped
+    out2 = paired_measured(good, [MaxTanResult(query_id=f"q{i}", k=50, value=0.5)
+                                  for i in range(4)])
+    assert out2["n_paired"] == 4
+    assert out2["excluded_b_produced_nothing"] == 0
