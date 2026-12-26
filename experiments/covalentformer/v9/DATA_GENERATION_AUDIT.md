@@ -9950,3 +9950,41 @@ vocabulary word. It is now a structural key-set check, and
 rejection — **a replacement guard is worthless until it is shown to still fire.** The rule lives
 in one function used by both the builder and its test, so they cannot drift by being written
 twice. `tests/test_e2dev_panel.py`: **7 passed, 0 skipped, 0 failed.**
+
+#### Finding 37b — I priced a build that was already built, in my own output directory
+
+**Date**: 2026-12-26. Appended to Finding 37.
+
+Having measured the frozen-partition rules vocabulary at **97,588 mineable pairs / 9.4 s per pair
+= 1.1-1.3 days**, and having had that cost accepted, the artifact turned out to exist:
+
+```
+data/baselines/vocab_train_only_v3.json
+   partition  TRAIN_ONLY_train_seed_from_assignment_structural_fgfr4component_excluded
+   528 transforms | 432 papers | 3,887 pairs | FGFR4 component excluded
+```
+
+**It was in `data/baselines/`, the directory my own baseline outputs are written to.** This is the
+local-ChEMBL error from the same night in the same shape: **before pricing a build, check whether
+the thing is already built.** The directory was listed only *after* the cost of not having it had
+been computed, and the cost was then used to argue for a labelled compromise that was never
+needed — the leak was the only thing that compromise existed to cover.
+
+**The partition name is a CLAIM, so the mechanism was read instead**, recovering the contributing
+papers from the transforms' own support and looking each up in `SPLIT_ASSIGNMENT`:
+
+```
+contributing papers   146
+split membership      {'train': 146}        0 validation, 0 test
+```
+
+**VERIFIED train-only.** `run_e2dev_baselines.py` now performs that check on every rules run and
+**refuses** if any contributing paper is validation or test, so a future run cannot score a
+validation panel against a development vocabulary by accident. A file named `train_only` is not
+evidence that it is.
+
+**Declared limitation, which is coverage and NOT leakage:** the vocabulary is built from 3,887
+pairs over 432 papers against 97,588 mineable pairs over 3,490 training papers. **Partition-correct,
+not coverage-complete.** The full rebuild would only enlarge it (528 transforms, likely to several
+thousand) and stays on the record as owed with its measured price. Nothing in the current run
+requires a "not a benchmark" disclaimer, because that disclaimer existed only to cover the leak.

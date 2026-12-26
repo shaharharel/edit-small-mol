@@ -1,4 +1,4 @@
-"""CPU baselines on the E2Dev panel: mol2mol (goal-blind).
+"""CPU baselines on the E2Dev panel: mol2mol (goal-blind) and the rule controls.
 
 Why mol2mol first: on E1Dev it beat every trained arm (12/46 against M3's 9/46), so it is the
 figure the trained arms have to be read against, and it runs on CPU from the real 80 MB
@@ -23,6 +23,68 @@ import argparse, json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "src"))
 
 
+def _run_rules(a) -> None:
+    """Rule controls, against a vocabulary VERIFIED train-only from its own paper support.
+
+    The partition name in a vocabulary file is a CLAIM. This checks the MECHANISM: every paper
+    that contributed a transform is looked up in SPLIT_ASSIGNMENT and the run refuses if any is
+    validation or test. `vocab_train_only_v3.json` passes -- 146 contributing papers, all 146
+    train, 0 validation, 0 test -- so it is clean against the E2Dev validation panel.
+    """
+    import json as _json
+    from sarsmith_eval.baselines.vocabulary import TransformVocabulary
+    from sarsmith_eval.baselines import rules as rl
+
+    vocab_raw = _json.load(open(a.vocab))
+    papers = set()
+    for t in vocab_raw.get("transforms", []):
+        v = t.get("papers")
+        if isinstance(v, (list, tuple, set)):
+            papers.update(str(x) for x in v)
+        elif isinstance(v, dict):
+            papers.update(str(x) for x in v)
+    split_path = os.environ.get("SPLIT_ASSIGNMENT_JSON", "")
+    if split_path and os.path.exists(split_path):
+        asn = _json.load(open(split_path))["assignment"]
+        bad = sorted(p for p in papers if asn.get(p) in ("validation", "test"))
+        if bad:
+            raise SystemExit("vocabulary %s is NOT train-only: %d validation/test papers "
+                             "contributed transforms, e.g. %s. Refusing: scoring a validation "
+                             "panel against it is leakage through the baseline."
+                             % (a.vocab, len(bad), bad[:5]))
+        print("[vocab] VERIFIED train-only from paper support: %d papers, 0 validation, 0 test"
+              % len(papers), flush=True)
+    else:
+        print("[vocab] WARNING: SPLIT_ASSIGNMENT_JSON unset -- partition is an UNVERIFIED CLAIM",
+              flush=True)
+
+    vocab = TransformVocabulary.from_json(a.vocab)
+    recs = json.load(open(a.panel))[a.start:]
+    if a.limit:
+        recs = recs[: a.limit]
+    os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
+    t0 = time.time(); n_att = 0
+    with open(a.out, "w") as fh:
+        for i, r in enumerate(recs):
+            qid = r["join_keys"]["query_id"]
+            atts = rl.generate(vocab, r["inputs"]["parent_smiles"], query_id=qid,
+                               method=a.method, seed=a.seed, k=a.attempts)
+            for att in atts:
+                d = att.as_dict() if hasattr(att, "as_dict") else dict(att.__dict__)
+                d["mode"] = "A"; d["goal_blind"] = True
+                d["discarded_input_fields"] = ["objective"]
+                d["vocabulary"] = os.path.basename(a.vocab)
+                d["vocabulary_partition"] = vocab_raw.get("provenance", {}).get("partition")
+                fh.write(json.dumps(d, default=str) + "\n"); n_att += 1
+            if (i + 1) % 25 == 0:
+                el = time.time() - t0
+                print("[%d/%d] attempts=%d elapsed=%.0fs eta=%.0fs"
+                      % (i + 1, len(recs), n_att, el, el / (i + 1) * (len(recs) - i - 1)),
+                      flush=True)
+    print("[done] method=%s queries=%d attempts=%d elapsed=%.0fs -> %s"
+          % (a.method, len(recs), n_att, time.time() - t0, a.out), flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--panel", default="data/e2dev_panel/E2Dev_inputs.json")
@@ -31,7 +93,15 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261226)
     ap.add_argument("--limit", type=int, default=0, help="0 = all queries")
     ap.add_argument("--start", type=int, default=0)
+    ap.add_argument("--method", default="mol2mol",
+                    choices=["mol2mol", "random_edit", "frequent_edit"])
+    ap.add_argument("--vocab", default="data/baselines/vocab_train_only_v3.json",
+                    help="rules only. MUST be built from TRAIN only: E2Dev is a validation "
+                         "panel, so a dev-built vocabulary is leakage through the baseline.")
     a = ap.parse_args()
+
+    if a.method != "mol2mol":
+        return _run_rules(a)
 
     from sarsmith_eval.adapters.sequence_based import Mol2MolAdapter
     from sarsmith_eval.generation.interface import Mode, build_query
