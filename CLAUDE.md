@@ -2034,3 +2034,102 @@ steps where it actually led.
 property, which sharpens rather than contradicts the earlier finding. Both arms degrade after their
 minimum in both seeds: the fifth and sixth replication of that shape, and row-uniform's turn at step
 26 comes after 0.11 epochs, where undertraining cannot explain it.
+
+### CONSOLIDATED E1: mol2mol beats every trained arm, and the only survivors are the format effect (2026-12-26)
+
+Eight arms, 46 common queries, 2,300 attempts each, both parse policies, three reference levels.
+
+    arm          H@1 H@5 H@10 H@25 H@50   recall  valid  parcopy divers scafret U_K
+    mol2mol        2   5    7   10  12/46  0.1315  0.891   0.007  0.219   0.520  21
+    M3             2   2    6    6   9/46  0.0950  0.933   0.049  0.414   0.230  40
+    M1             0   1    2    6   7/46  0.0767  0.927   0.031  0.428   0.264  38
+    M2             1   3    3    5   7/46  0.0965  0.938   0.077  0.365   0.238  39
+    M0-HSY         0   0    0    0   1/46  0.0217  0.063   0.000  0.318   0.489   2
+    M0-Y           0   0    0    0   0/46  SILENT  0.000     --     n/a     n/a   0
+    drugassist     0   0    0    0   0/46  0.0000  0.850   0.190  0.347   0.350  12
+    rules          0   0    0    0   0/46  0.0000  0.896   0.000  0.233   0.388  17
+
+**mol2mol -- an off-the-shelf method -- beats every trained arm.** M3 is the best trained arm at
+9/46. **M1, M2 and M3 are identical across BOTH parse policies at every K**, so parser-invariance
+holds for all three trained arms; the frozen arms move (M0-HSY 1 -> 11, M0-Y 0 -> 6).
+
+**Of 244 trained-vs-control tests at Bonferroni alpha 0.000205, exactly 5 survive and every one is
+the contract policy against M0-HSY** -- the output-format effect. **Under permissive NOT ONE
+trained-vs-control row survives** (best p=0.0100, two orders of magnitude above threshold). Against
+mol2mol the median paired difference is **exactly +0.0000 for all three trained arms** (p=0.79/0.77/
+0.68, n=45).
+
+Paper-clustered bootstrap, MaxTan@50 -- computed as its own quantity, with no trajectory wobble used
+anywhere as an uncertainty estimate:
+
+    M0-HSY  0.7679 [0.7205,0.8152]    M3  0.7614 [0.7147,0.8057]
+    M1      0.7441 [0.6993,0.7879]    mol2mol 0.7430 [0.6870,0.7960]
+    M2      0.7414 [0.6974,0.7886]    M0-Y 0.7171 [0.6699,0.7628]  <- parent null 0.7169
+
+**Every interval from M0-Y to M0-HSY overlaps**, and M0-Y's point estimate equals the parent null to
+three decimals -- under recovery it is scored largely on handing back the input.
+
+**The unexpected finding: mol2mol wins while editing most CONSERVATIVELY** -- highest scaffold
+retention 0.520, lowest diversity 0.219, lowest unique yield 21 -- while M3 explores hardest (U_K 40,
+retention 0.230) and still scores below it. On this panel conservative edits recover published
+compounds better than broad exploration. **That is as much a statement about the reference set --
+MMP products of the parent -- as about the arms**, and must not be quoted as "mol2mol is the better
+designer" without that sentence.
+
+**Stated as unobtainable rather than left blank:** the series level (no series field exists in
+`matched_core_dev_v1.jsonl`), and any separation of prompt-version from training effect in
+M1 vs M0-Y (no arm stores a prompt; only file times recovered it).
+
+### Max-to-min trajectory wobble is NOT an uncertainty estimate (2026-12-26)
+
+I used each P4 arm's max-to-min monitor swing as the significance threshold and declared the sampler
+contrast a FAIL on that basis. **Wobble mixes the systematic post-minimum rise with measurement
+noise, so it is not an uncertainty estimate and cannot be a significance bar.**
+
+**P4's honest status is therefore "no valid uncertainty estimate was computed"**, not FAIL. The 3.4%
+and 3.1% minimum gaps stand as point estimates pending paired paper-level clustered bootstrap.
+
+**Paired paper-level differences, clustered bootstrap intervals, seed replication, best-checkpoint
+comparisons and matched-budget comparisons are FIVE SEPARATE quantities** and must be reported
+separately rather than collapsed into one interval.
+
+### Same path, different disks, and an IP that changed hands (2026-12-26)
+
+After stopping and restarting both A100s:
+
+- **The external IPs rotated. `34.58.101.170` was B and came back as A.** Identify a host by
+  `hostname` or by which scratch mount it carries, never by a remembered IP: A carries
+  `/mnt/covfout`, B carries `/mnt/bescratch`.
+- **`/mnt/covfout` on A and on B are DIFFERENT DISKS at the same path** -- 64 GB free against 141 GB.
+  I had written that both P4 arms "read identical panel bytes from one location". The control holds,
+  because the panels hash identically on both hosts (`7824b830dae6501c`, `d3c1750940e8385c`), but it
+  holds because the bytes match on two disks, not because there is one shared file. **A shared path
+  is not a shared file, and only the hash can tell them apart.**
+- **Before stopping an instance, check whether its mounts survive a stop.** `/mnt/bescratch` has
+  "scratch" in its name and GCP local SSD is WIPED on stop; both are in fact
+  `scsi-0Google_PersistentDisk_*`, so the data survived. One command, and the campaign would have
+  been destroyed had it gone the other way.
+- B is at **98%, 21 GB free**, against a measured **9.8 GB per completed 162-step run**: room for
+  exactly one more job.
+
+### Both weighting ablations were "prepared" and neither was launchable (2026-12-26)
+
+    cli.py:3150          --structure-weight exists
+    trainer.py:56        structure_weight: float = 1.0   <- the ONLY weight field
+    trainer.py:65-68     field_weights() sets STRUCTURE_FIELD only
+    run_carry_to_162.sh  NO weight passthrough of any kind
+
+`--hypothesis-weight`, `--strategy-weight` and `--product-weight` do not exist, nor do their
+`TrainConfig` fields: the content fields reach `field_weights()` only as an implicit 1.0. So the
+four-weight configuration was **not expressible**, and the structure-only arm **would have trained at
+1.0 and produced a healthy log of the wrong experiment.**
+
+**Not hand-rolled under time pressure, for a reason recorded in this file: `field_losses` divides by
+the weight sum, so a reweighting routed through field weights is a knob that appears to work while
+doing nothing.** The required test asserts the weights change the OPTIMIZATION -- a different
+gradient or parameter update -- not merely the printed loss, since a loss-only test cannot tell a
+working knob from the no-op, and a uniform rescale must be shown to BE a no-op.
+
+**"Prepared" meant prepared in someone's plan, not present in the deployed tree.** Checking the flag
+before the launch cost one grep; discovering it afterwards would have cost two GPU-hours and produced
+a clean number answering nothing.
