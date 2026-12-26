@@ -1133,7 +1133,7 @@ permissive is a paired difference of exactly 0.0000 at p=0.2870, and M1 against 
 parent null is p=0.0833 under BOTH policies. That is a negative result on the scientific question
 and a positive one on the engineering question, and it should be written as both.
 
-**Action: `max_tan_at_k` must return None for an empty stream, not 0.0.** Returning a number for a
+**WITHDRAWN -- `max_tan_at_k` must NOT return None for an empty stream.** See the correction at the end of this file: the 0.0 is a recorded decision, not a defect, and None was a bug already fixed once. The original instruction read:** Returning a number for a
 measurement that did not happen is the absent-presenting-as-a-measurement pattern in the scoring
 layer, and three hits is no longer a coincidence.
 
@@ -1220,3 +1220,54 @@ Two further properties worth copying elsewhere:
 Deployed to a FRESH versioned directory while B was mid-run, with `--help` verified in the
 deployed tree so it cannot die at argparse after loading 28G. Suite 639 passed, 73 skipped, 0
 failed.
+
+### I ordered a known bug reinstated, and the docstring was the only thing that said so (2026-12-26)
+
+I instructed that `max_tan_at_k` return `None` for an empty stream instead of 0.0, on the grounds
+that a number for a measurement that did not happen is the absent-presenting-as-a-measurement
+pattern. **That was wrong and the change was correctly refused.** The module already encodes the
+distinction:
+
+    maxtan.py:119   res.value = 0.0    # produced nothing: a failure, not an NA
+    maxtan.py:120   res.failure = True
+    (res.na = True is the SEPARATE state -- "nothing to be close to")
+
+And its docstring records `None` as a bug already fixed once: it "silently dropped generation
+failures out of the denominator and flattered any method that produced nothing". **A silent arm
+would have improved its median by staying silent** -- the same flattery the fixed-denominator rule
+exists to prevent.
+
+**This is the claim-versus-decision rule in this very file, and I broke it.** The `0.0` reads as a
+defect in the MECHANISM; the record says it is a DECISION, with the failure mode it was chosen over
+written down beside it. I read the mechanism where the rule says to read the record. What primed
+the error is that I had, hours earlier, correctly identified `contract_strict`'s 0.000 as a
+mechanism to distrust -- so the same shape in a different place looked like the same bug. **A
+pattern learned from one artifact is not evidence about another artifact that resembles it.**
+
+**The accepted fix keeps both guarantees instead of trading one for the other:**
+
+    scored    = not na                     included in the mean; silence still costs 0.0
+    measured  = not na and not failure     a paired test may use it
+
+`scored` had been `not na`, so a failure counted as scored -- right for the macro mean, wrong for a
+significance test. Plus `paired_measured()`, which aligns two arms only where BOTH were measured
+and returns `n_paired`, `n_common_queries`, `excluded_a_produced_nothing`,
+`excluded_b_produced_nothing`, `excluded_na`. **A caller reporting a p-value without those is
+reporting a test whose population it has not stated.** The regression test uses the all-empty arm
+-- the case the old path read as a 4-0 sweep -- and it now returns `n_paired=0` with
+`excluded_b_produced_nothing=4`.
+
+Two further notes from the same stretch, both self-reported:
+
+- **A `-m` commit message lost text to zsh backtick substitution** for the second time today;
+  `scored` and `not na` in backticks ran as commands and spliced their empty output in. Not
+  amended, since amending a pushed commit needs a force-push. **Use `-F` for every commit message
+  containing backticks** -- the commits that used `-F` were unaffected, which is the whole
+  difference.
+- **A guard fired on its author rather than on a constructed case.** `--mode B` was refused with
+  "only 0 of 2400 stored prompts carry a 'Design goal:' line", which is correct -- 2,400 attempts
+  with no goal line IS the Mode A stream. First time one of tonight's refusals caught a real
+  mistake in real use.
+- `test_v9_3_1_confirmation.py` raises a custom `Skip` that **pytest reports as a FAILURE**, on a
+  missing `data/v9_3_1_confirm/REFERENCE_BASELINE.json`. The inverse of a skip hiding a missing
+  guard: here an absence masquerades as a defect.
