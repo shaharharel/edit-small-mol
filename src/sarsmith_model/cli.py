@@ -2848,6 +2848,62 @@ def _adapter_loader_kwargs():
     return set(inspect.signature(load_adapter_weights).parameters)
 
 
+def _rendered_prompt_sample(a) -> dict:
+    """THE EXACT PROMPT THE MODEL WAS SHOWN, stored in the artifact.
+
+    M0-Y scored 0/46 and the cause was that the model was never told the output format --
+    it ran 37 minutes before the contract existed in version control and emitted untagged
+    valid SMILES on 2,187 of 2,300 attempts. NO ARTIFACT STORED A PROMPT, so that was
+    recoverable only from file modification times on a SPOT disk, which is not an
+    instrument. A run whose prompt cannot be reconstructed cannot be compared with any
+    other run, and the contract VERSION string alone does not settle it: the version
+    names an intent, the rendered text is what the model actually received.
+
+    One representative prompt per task, with its hash, and the record it came from so the
+    rendering can be reproduced rather than merely inspected.
+    """
+    import hashlib
+
+    from .tasks import render_prompt_body
+
+    out: dict = {'output_contract_version': OUTPUT_CONTRACT_VERSION,
+                 'template_version': TEMPLATE_VERSION,
+                 'pocket_mode': getattr(a, 'pocket_mode', None)}
+    path = getattr(a, 'records', None)
+    tasks = list(getattr(a, 'tasks', None) or [])
+    if not path or not isinstance(path, str) or not os.path.exists(path) or not tasks:
+        out['prompts'] = {}
+        out['note'] = ('no rendered prompt captured: records=%r tasks=%r -- stated rather '
+                       'than omitted, because an absent prompt and an unrecorded one are '
+                       'different facts' % (path, tasks))
+        return out
+    try:
+        recs = load_records(path)
+    except Exception as err:                                   # noqa: BLE001
+        out['prompts'] = {}
+        out['note'] = 'could not load records to render a prompt: %s' % str(err)[:200]
+        return out
+    prompts = {}
+    for task in tasks:
+        for rec in recs:
+            try:
+                body = render_prompt_body(rec, task, getattr(a, 'pocket_mode', 'none'))
+            except Exception as err:                           # noqa: BLE001
+                prompts[task] = {'error': str(err)[:200]}
+                break
+            prompts[task] = {
+                'rendered_prompt': body,
+                'sha256': hashlib.sha256(body.encode()).hexdigest()[:16],
+                'chars': len(body),
+                'from_record': {'paper_id': rec.paper_id,
+                                'pair_uid': rec.get_field('pair_uid'),
+                                'plan_id': rec.get_field('plan_id')},
+            }
+            break
+    out['prompts'] = prompts
+    return out
+
+
 def _source_fingerprint(a) -> dict:
     """Exactly what the run was, so a later question about it has an instrument.
 
@@ -2962,6 +3018,7 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     if out.get('structure_weight') is None:
         out['structure_weight'] = 1.0
     out['source_fingerprint'] = _source_fingerprint(a)
+    out['rendered_prompt_sample'] = _rendered_prompt_sample(a)
     out['config_path'] = getattr(a, 'config', None)
     out['template_version'] = TEMPLATE_VERSION
     out['early_stopping_enabled'] = bool(getattr(a, 'monitor', None))

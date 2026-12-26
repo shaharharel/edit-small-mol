@@ -29,12 +29,21 @@ MODEL=${MODEL:-/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B}
 PANELS=${PANELS:-/mnt/covfout/sarsmith_e1/panels}
 FIT=${FIT:-$PANELS/fit_only_v3.jsonl}
 MONITOR=${MONITOR:-$PANELS/monitor_only_v3.jsonl}
-OUT=${OUT:-/mnt/bescratch/covf_v93_carry162}
+LR=${LR:-1e-4}
+# THE RUN DIR CARRIES THE LR, so two diagnostics can never land in the same directory.
+# An immutable per-configuration dir is the cheap half of provenance; the fingerprint is
+# the other half. Overwriting a previous arm's run dir would make its artifacts
+# unattributable without any error being raised.
+OUT=${OUT:-/mnt/bescratch/covf_v93_carry162_lr${LR}}
 PY=${PY:-$HOME/miniconda3/envs/quris/bin/python}
 ARM=${ARM:-M1}
 EVAL_EVERY=${EVAL_EVERY:-13}
 SEEDS=${SEEDS:-"20261222 777"}      # data-order seeds; weight init stays on --seed
 MIN_FREE_GB=${MIN_FREE_GB:-20}
+# The writable root DIFFERS BY HOST: B has /mnt/bescratch, A has /mnt/covfout and no
+# /mnt/bescratch at all. A disk check hardcoded to one host's path silently measures the
+# wrong filesystem on the other -- or errors and takes the accept-path down with it.
+SCRATCH=${SCRATCH:-$(dirname "$OUT")}
 
 # ---- preflight, in the environment the run itself uses ----
 for p in "$MODEL" "$FIT" "$MONITOR" "$CODE/src/sarsmith_model/cli.py"; do
@@ -44,9 +53,10 @@ case "$FIT" in *matched_core_train_v3*|*matched_core_train_v1*)
   echo "REFUSING: $FIT is the PRE-SPLIT panel; fit_only_v3 is the training side" >&2
   exit 75 ;;
 esac
-free_gb=$(df -BG --output=avail /mnt/bescratch | tail -1 | tr -dc '0-9')
+[ -d "$SCRATCH" ] || { echo "REFUSING: scratch root $SCRATCH does not exist on this host" >&2; exit 77; }
+free_gb=$(df -BG --output=avail "$SCRATCH" | tail -1 | tr -dc '0-9')
 [ "${free_gb:-0}" -ge "$MIN_FREE_GB" ] || {
-  echo "REFUSING: only ${free_gb}G free on /mnt/bescratch (need $MIN_FREE_GB)" >&2; exit 72; }
+  echo "REFUSING: only ${free_gb}G free on $SCRATCH (need $MIN_FREE_GB)" >&2; exit 72; }
 for flag in --no-early-stop --eval-every --data-seed; do
   "$PY" -m sarsmith_model.cli train --help 2>&1 | grep -q -- "$flag" || {
     echo "REFUSING: the deployed cli has no $flag -- deploy the code first" >&2; exit 73; }
@@ -74,7 +84,9 @@ gpu_pids=$("$PY" -c "pass" 2>/dev/null; nvidia-smi --query-compute-apps=pid \
   echo "REFUSING: $gpu_pids process(es) already hold the GPU" >&2
   nvidia-smi --query-compute-apps=pid,used_memory --format=csv >&2
   exit 74; }
-echo "[preflight] OK  arm=$ARM eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
+[ -n "$LR" ] || { echo "REFUSING: LR is empty" >&2; exit 76; }
+echo "[preflight] OK  arm=$ARM lr=$LR eval_every=$EVAL_EVERY seeds='$SEEDS' free=${free_gb}G"
+echo "[preflight] run dir: $OUT"
 
 mkdir -p "$OUT"
 for ds in $SEEDS; do
@@ -84,7 +96,7 @@ for ds in $SEEDS; do
     --model "$MODEL" --records "$FIT" --monitor "$MONITOR" --run-dir "$run" \
     --tasks "$ARM" --arms M1 M2 M3-R M3-M --sampler grouped --pocket-mode none \
     --exclude-disconnected \
-    --rank 32 --alpha 64 --dropout 0.05 --lr 1e-4 --accum 16 \
+    --rank 32 --alpha 64 --dropout 0.05 --lr "$LR" --accum 16 \
     --epochs 3 --steps 0 --warmup-frac 0.03 --clip 1.0 \
     --dtype bfloat16 --device-map cuda:0 \
     --seed 20261222 --data-seed "$ds" \
