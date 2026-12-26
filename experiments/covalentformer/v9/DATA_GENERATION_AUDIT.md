@@ -10463,3 +10463,34 @@ extends to hosts: a preserved disk is a directory too**, and the instance was st
 
 **Committed because an important executable script must never live only on a GPU host.** That rule
 exists in this file because `LAUNCH_M1_M2.sh` was believed lost for exactly this reason.
+
+### Finding 46 — A K above the generated budget is not a measurement, it is the budget repeated
+
+**Date**: 2026-12-27 · guard in `paper_level_recovery.py` and `scaffold_strata.py`.
+
+Found by dry-running the scoring path on the **partial** DrugAssist E2Dev stream while generation
+was still running — which is why it was found in nine queries rather than after 3.3 hours.
+
+**At K=10, the K=25 and K=50 cells printed numbers.** Slicing `[:50]` of a 10-attempt stream
+returns the same 10 molecules, so those cells repeated K=10 **while implying a 50-attempt budget
+that was never generated**:
+
+```
+before   drugassist K=10  5/9      K=25  5/9      K=50  5/9
+after    drugassist K=10  5/9      K=25  UNAVAILABLE: budget is K=10, not sliced up
+                                   K=50  UNAVAILABLE
+```
+
+This is the absent-versus-zero distinction in the **K column** rather than in a field: the number
+is not wrong arithmetic, it is a measurement that did not happen wearing the shape of one. It
+would have been read directly against mol2mol's genuine K=50 of 184/381.
+
+**Both scripts now report `UNAVAILABLE` with the generated budget named**, and record
+`generated_budget` on the arm. **Regression check: the 50-attempt arms are byte-unchanged** —
+mol2mol still 118/156/168/180/184 across K — so the guard discriminates rather than merely
+refusing.
+
+**It matters immediately, because tonight's E2Dev arms run at K=10 by decision** (matching the
+trained arms' declared budget) while the existing baselines ran at K=50. **A table holding both
+must therefore carry UNAVAILABLE cells rather than silently comparing a repeated 10 against a real
+50** — the panels-are-not-interchangeable rule, one level down, inside a single panel's K grid.

@@ -177,8 +177,18 @@ def main() -> None:
             continue
         stream = load_stream(path)
         common = [q for q in panel if q in stream]
-        arm = {"cell_status": "MEASURED", "n_scored": len(common), "k": {}}
+        # See paper_level_recovery: a K above the generated budget repeats the budget's own
+        # molecules and must not be printed as a measurement.
+        budget = min(len(v) for v in stream.values()) if stream else 0
+        arm = {"cell_status": "MEASURED", "n_scored": len(common), "k": {},
+               "generated_budget": budget}
         for K in KS:
+            if K > budget:
+                arm["k"][K] = {"cell_status": "UNAVAILABLE",
+                               "reason": "budget is K=%d; K=%d was never generated" % (budget, K)}
+                print("   %-16s K=%-4d %s"
+                      % (label, K, "UNAVAILABLE: budget is K=%d, not sliced up" % budget))
+                continue
             def hits(qs, target):
                 h = 0
                 for q in qs:

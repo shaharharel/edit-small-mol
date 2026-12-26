@@ -182,8 +182,20 @@ def main() -> None:
             continue
         stream = load_arm(path)
         common = [q for q in panel if q in stream]
-        arm = {"n_scored": len(common), "cell_status": "MEASURED", "k": {}}
+        # A K larger than the attempts actually generated is NOT a measurement: slicing [:50] of
+        # a 10-attempt stream returns the same 10 molecules, so the K=25 and K=50 cells would
+        # repeat K=10 while implying a 50-attempt budget that was never run. Report those as
+        # UNAVAILABLE with the generated budget named, rather than as a number.
+        budget = min(len(v) for v in stream.values()) if stream else 0
+        arm = {"n_scored": len(common), "cell_status": "MEASURED", "k": {},
+               "generated_budget": budget}
         for K in KS:
+            if K > budget:
+                arm["k"][K] = {"cell_status": "UNAVAILABLE",
+                               "reason": "budget is K=%d; K=%d was never generated" % (budget, K)}
+                print("   %-14s K=%-4d %s"
+                      % (label, K, "UNAVAILABLE: budget is K=%d, not sliced up" % budget))
+                continue
             hd = he = hp = ponly = 0
             for q in common:
                 got = {x for x in stream[q][:K] if x} - {parent_of[q]}   # parent copies excluded
