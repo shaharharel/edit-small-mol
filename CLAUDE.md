@@ -4433,3 +4433,38 @@ finish-and-stop flag.
 there is no free GPU to exercise it, and **a fake-backend harness would test the plumbing while proving
 nothing about the path that matters** -- a fake generator may never produce a reported result. The commit
 message records that it is verified on the first shard that uses it.
+
+### An absent value collapsing into AGREEMENT, not into zero (2026-12-27)
+
+Implementing the ragged-K rule produced two defects, and the second is a shape this file had not yet
+recorded.
+
+**First, the easy one: the rule was applied to E1Dev, where every arm ran the full K=50.** A
+"restricted-budget row" header printed over complete data -- **the inverse of the error the rule exists
+to prevent.** The rule is panel-specific and the first version was not.
+
+**Second, and worse: the fix read UNKNOWN as UNIFORM.** Arms whose JSONs predated the `generated_budget`
+field carried `None`, so the known set was `{10}`, `min == max`, and the detector announced
+
+    ALL ARMS RAN THE SAME BUDGET (K=10)
+
+**for a panel holding a synthetic K=10 arm beside seven real K=50 arms.** The absent values did not become
+zeros -- **they became AGREEMENT.** Every instance of this pattern in this file so far has been an absence
+presenting as a measurement; here an absence presented as a CONSENSUS, asserting uniformity over a
+possibly ragged grid and hiding exactly what the rule exists to surface.
+
+**The table looked right and the non-vacuity probe reported the opposite** -- and the probe existed only
+because the standing complaint that night was that two guards had been true and useless. **It turned out
+to be testing the DETECTOR rather than the guard**, which is where the defect was.
+
+Three states now, each demonstrated rather than asserted:
+
+    uniform   ALL ARMS RAN THE SAME BUDGET (K=50), recorded for every arm
+    mixed     the K rule + measured budgets, naming each arm's own K
+    unknown   BUDGET NOT RECORDED for 1 of 7 arms -- ragged-grid status UNKNOWN,
+              restricted-budget rule applied CONSERVATIVELY rather than assumed away
+
+**Both panels' recovery JSONs were regenerated so every arm records its own budget, which is what makes
+the uniform branch trustworthy: it is now backed by recorded values rather than by an empty set.** A
+`min == max` over a set of one is not a finding about agreement, and nothing distinguishes it from
+agreement except counting the members.
