@@ -887,3 +887,55 @@ holding an invalid molecule from an unclosed tag holding a valid one. **A fully 
 not imply a valid molecule.** Report tag presence, tag closure, successful extraction, molecular
 validity and product recovery as separate quantities, and cross-tabulate compliance against
 validity rather than printing two percentages that happen to round alike.
+
+### The 512-episode cap bound hard, and the "lost" text was inside an archive we had (2026-12-26)
+
+**The cap is real and it truncated.** `MATCHED_CORE.json` records `train_episodes = 512`, exactly
+the cap, against **1,255 train-side episodes available**; `pick()` does `order[:k]`, a plain
+truncation to **40.8%** of what was there. The 465 plans seen earlier are POST-cap -- downstream
+exclusions took 512 to 465 -- so the cap applied first and bound.
+
+The waterfall, each stage against the build's own published figure:
+
+    manifest.csv rows                 138,904   (456 short of published 139,360)
+    BROAD                             116,386   (364 short of 116,750)
+    PROXY_FILTERED post-programme      32,538   exact
+    complete X/G/H/S/Y any population  15,462   (42 short of pairs_with_G_H_S 15,504)
+    complete AND proxy-filtered        12,489   exact
+      train 9,398 rows / 1,255 episodes / 921 papers
+    cap picks 512 episodes              4,026   matched_core_train_v1.jsonl
+    after quality/connectivity/etc      3,887   v3
+    TRAINED ON                          3,647   = 38.8% of the 9,398 eligible
+
+15,504 is `pairs_with_G_H_S`, complete reasoning on the structural population BEFORE the proxy
+filter, so it sits on a different branch from 12,489 rather than above it. The three shortfalls
+run in one consistent direction; the cause is not established and the raw corpus is gone, so they
+are STATED rather than reconciled by choosing a side.
+
+**And the blocker dissolved.** The reasoning text for the 743 unpicked train episodes was reported
+absent from B and from the local tree -- correctly, because it was one level down inside an
+archive both of us already had: `SARsmith_recovery_20261225.zip` ->
+`archives/CovalentFormer_D5K_review_v1.zip` -> `tables/<cohort>/episodes.parquet`. Combined
+**31,355 episodes**, with `objective` 22,925, `hypothesis_text` 12,108, `strategy` 6,122, all
+three together 2,997, plus every `*_quote` field, keyed on `episode_uid`.
+
+**The join is proven, not assumed: all 512 of 512 capped episode_uids resolve, and 30,843
+recovered episodes are absent from the capped panel.** Perfect coverage on the set we already know
+is the control that the key is right -- without it, 31,355 rows would be an unverified pile.
+
+**Searching the filesystem is not searching the archives.** Two people independently concluded the
+text was gone and that re-ingesting the corpus was the only path; both had the file. Before
+declaring data unrecoverable, list the contents of every recovery archive, including archives
+nested inside them.
+
+**The sentinel trap generalises to parquet.** `sha256('') = e3b0c44298fc1c14` is present on every
+manifest row and never null, so a `notna()`/`len>0` completeness test passed all 138,904 rows
+(strategy is empty on 106,520 of them); excluding the sentinel lands on 12,489 EXACTLY, which is
+what makes the corrected test trustworthy rather than merely different. The parquet equivalent is
+a string column holding `''` or the literal `'None'`: filter on `len > 0` AND `!= 'None'`, because
+`notna()` passes both. Related: an instrument that printed the published total as its own computed
+value compared a number to itself and reported OK.
+
+Also: `CONFIG_CONTRACT['max_train_episodes'] = 512` is **never passed** -- `data/cli.py:137` calls
+`matched_core(...)` with no `n_episodes`, so the function default does the work and the contract
+key is decorative. A contract key that cannot change the build is a claim with no mechanism.
