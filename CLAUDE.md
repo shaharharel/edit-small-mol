@@ -4228,3 +4228,42 @@ the pattern matching its own text and not against the command mentioning its tar
 Done correctly in the same work: 12 shard definitions and the panel **copied** to covfout with the
 originals left in place, so the bescratch footprint is unchanged; backbone and adapter reads left alone,
 because a read consumes no space and re-pointing a loader mid-campaign is a risk already declined.
+
+### A ragged K grid reads as dominance, and the blanks are the budget (2026-12-27)
+
+E2Dev now carries arms at two attempt budgets: **mol2mol and the two rule arms at K=50, and DrugAssist
+plus M1/M2/M3 at K=10.** The K-above-budget guard correctly prints `UNAVAIL` rather than repeating a
+lower-K value -- **and that correctness is what creates the hazard:**
+
+    K=50 row    mol2mol 184/381   rules_frequent 170/381   rules_random 171/381
+                DrugAssist UNAVAIL   M1 UNAVAIL   M2 UNAVAIL   M3 UNAVAIL
+
+**A reader scanning that line sees 184/381 beside blanks and reads dominance where there is a budget
+difference.** The blanks are not failures and not zeros; they are a question never asked of those arms.
+
+**Standing rule: lead with the K=10 column, where every arm has a real measurement, and print K=25/50 as
+explicitly marked mol2mol-and-rules-only rows.** This is the same object as the parent null having to
+sit in the same cell as a MaxTan figure, and as a pass count carrying its skip count: **a number is
+uninterpretable beside an absence that looks like a worse number.**
+
+**And the prefix asymmetry means this is recoverable in one direction only.** A K=50 stream truncates to
+K=10 for free; extending K=10 to K=50 needs the RNG state at attempt 10, which the inference path does
+not checkpoint. **So the K=10 arms can never be lifted into the K=50 row without regenerating**, which
+is why the K=10 column is the comparison rather than a provisional one.
+
+**Separately, a watched figure resolved itself in the direction of noise, as predicted rather than
+after the fact:** DrugAssist's E2Dev parse rate read 75% ok at n=80 and 80% at n=640, against E1Dev's
+85% on 2,300. **It was flagged as inside noise when it was 75% and not called a panel difference**, and
+the final figure ships with both denominators.
+
+**The report tables recompute NOTHING.** They render the reference levels and scaffold strata from the
+already-computed JSONs, so a table cannot drift from the finding it displays and cannot quietly become a
+second implementation of a metric that already exists. They refuse to pool the panels, to print a K
+above an arm's budget, or to render UNOBTAINABLE/UNAVAILABLE as zero.
+
+**Every guard ships with its NON-VACUITY PAIR, and that is the whole value of the suite:** a multi-arm
+file is refused AND a single-arm file still scores; K-above-budget is UNAVAILABLE AND a 50-attempt
+stream reports every K. **Without the second half of each pair, a guard that refused everything would
+pass its own test.** With its invocation and condition: `CUDA_VISIBLE_DEVICES="" python -m pytest
+tests/test_baseline_e2dev_metrics.py -q` -> 9 passed, and **90 passed / 0 skipped / 0 failed** with the
+baseline and panel files present; absent inputs skip with the missing path NAMED.
