@@ -683,3 +683,86 @@ def test_the_resolved_config_carries_a_source_fingerprint():
     # the panels must hash to their known values, or the run is not on the data we think
     assert f['data_files']['records']['sha256'] == '7824b830dae6501c', f['data_files']
     assert f['data_files']['monitor']['sha256'] == 'd3c1750940e8385c', f['data_files']
+
+
+# ---------------------------------------------------------------------------
+# A run directory with a prior run in it must refuse a fresh start.
+#
+# Written after a double-dispatch sent a second `train` into a directory whose
+# first run had already COMPLETED all 162 steps. Nothing refused, warned or
+# locked: the second run appended 46 rows to train_log.jsonl, leaving a clean
+# backwards jump 161 -> 0 at row 162, overwrote resolved_config.json, erased the
+# launcher's stdout, and would have overwritten the first run's checkpoints
+# within five minutes. The result survived only because early_stopping.json
+# happened not to be rewritten before the second run was killed.
+#
+# "Do not overwrite an existing run" had been a disposition with no mechanism.
+# ---------------------------------------------------------------------------
+
+def _train_argv(run_dir, *extra):
+    return ['train',
+            '--records', 'data/covf_v93_panels/fit_only_v3.jsonl',
+            '--monitor', 'data/covf_v93_panels/monitor_only_v3.jsonl',
+            '--tasks', 'M1', '--run-dir', str(run_dir),
+            '--model', '/nonexistent-model-path', '--steps', '1'] + list(extra)
+
+
+@pytest.mark.parametrize('marker,is_dir', [
+    ('early_stopping.json', False),
+    ('train_log.jsonl', False),
+    ('train_M1.json', False),
+    ('ck_step_000040', True),
+    ('snapshot_best_step_000027', True),
+])
+def test_a_run_dir_holding_a_prior_run_refuses_a_fresh_start(tmp_path, marker, is_dir):
+    """Each marker ALONE must refuse -- a run killed before it wrote the others
+    still leaves a contaminated directory, so the guard cannot require all of them."""
+    rd = tmp_path / ('rd_' + marker.replace('.', '_'))
+    rd.mkdir()
+    if is_dir:
+        (rd / marker).mkdir()
+    else:
+        (rd / marker).write_text('{}')
+
+    from sarsmith_model import cli
+    with pytest.raises(SystemExit) as ei:
+        cli.main(_train_argv(rd))
+    # argparse's p.error exits 2; the point is that it REFUSED rather than ran.
+    assert ei.value.code != 0
+
+
+def test_a_fresh_run_dir_is_still_accepted(tmp_path, capsys):
+    """NON-VACUITY: the guard must not refuse everything. A fresh directory has to
+    get past it and reach real work -- without this the test above would pass on a
+    guard that blocked every run, which is the failure mode that looks like safety."""
+    from sarsmith_model import cli
+    rd = tmp_path / 'fresh'
+    # It DOES fail -- on the nonexistent model path, which is the point: reaching the
+    # loader means it got past the guard. The exception is NOT SystemExit (the first
+    # version of this test asserted SystemExit and failed for that reason), so catch
+    # broadly and judge by WHERE it died rather than by the exception type.
+    with pytest.raises(BaseException) as ei:
+        cli.main(_train_argv(rd))
+    err = capsys.readouterr()
+    assert 'already contains' not in (err.out + err.err + str(ei.value)), \
+        'the guard refused a FRESH directory; it is over-broad'
+    assert '[train]' in err.out or '[episodes]' in err.out, \
+        'the fresh run never reached real work, so this proves nothing about the guard'
+
+
+def test_resume_is_exempt_from_the_run_dir_guard(tmp_path, capsys):
+    """--resume-from is the legitimate way back into an existing directory: it
+    restores the step counter instead of restarting at zero. If the guard blocked
+    it, every preempted run would become unresumable -- turning a safety check into
+    the thing it exists to prevent, namely lost work."""
+    from sarsmith_model import cli
+    rd = tmp_path / 'resumable'
+    rd.mkdir()
+    (rd / 'early_stopping.json').write_text('{}')
+    with pytest.raises(BaseException) as ei:
+        cli.main(_train_argv(rd, '--resume-from', str(rd / 'ck_nonexistent')))
+    err = capsys.readouterr()
+    assert 'already contains' not in (err.out + err.err + str(ei.value)), \
+        'the guard blocked a RESUME; preempted runs would be unrecoverable'
+    assert '[train]' in err.out or '[episodes]' in err.out, \
+        'the resume never reached real work, so this proves nothing about the exemption'

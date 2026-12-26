@@ -109,6 +109,10 @@ echo "[preflight] run dir: $OUT"
 mkdir -p "$OUT"
 for ds in $SEEDS; do
   run="$OUT/${ARM//-/}_dataseed_${ds}"
+  # `tee -a`, never `tee`: a second invocation must not erase the first run's console
+  # record. In the P4 double-dispatch the launcher's stdout was opened with `>` and run
+  # 1's lines were lost outright; the result survived only because a different artifact
+  # happened not to be rewritten.
   echo "=== carry-to-162: $ARM, data order seed $ds -> $run ==="
   "$PY" -m sarsmith_model.cli train \
     --model "$MODEL" --records "$FIT" --monitor "$MONITOR" --run-dir "$run" \
@@ -119,7 +123,7 @@ for ds in $SEEDS; do
     --dtype bfloat16 --device-map cuda:0 \
     --seed 20261222 --data-seed "$ds" \
     --no-early-stop --eval-every "$EVAL_EVERY" \
-    --save-every 40 2>&1 | tee "$run.log"
+    --save-every 40 2>&1 | tee -a "$run.log"
   rc=${PIPESTATUS[0]}
   [ "$rc" -eq 0 ] || { echo "ARM $ARM seed $ds FAILED rc=$rc" >&2; exit 78; }
 done

@@ -3260,6 +3260,43 @@ def main(argv=None):
         pass
     import random as _random
     _random.seed(a.seed)
+    # A RUN DIRECTORY WITH A PRIOR RUN IN IT REFUSES A FRESH START.
+    #
+    # A double-dispatch sent a second `train` into a directory whose first run had
+    # already COMPLETED all 162 steps. Nothing refused, warned or locked. The second run
+    # appended 46 rows to train_log.jsonl -- leaving a clean backwards jump 161 -> 0 at
+    # row 162 -- overwrote command.txt and resolved_config.json, erased the launcher's
+    # stdout, and would have overwritten the first run's checkpoints within five minutes.
+    # The result survived only because early_stopping.json happened not to be rewritten
+    # before the second run was killed.
+    #
+    # "Do not overwrite an existing run" was a disposition with no mechanism behind it.
+    # This is the mechanism. There is deliberately NO override flag: the remedy is a new
+    # directory, which costs nothing, and a bypass would be used in exactly the hurried
+    # circumstances that produced the collision.
+    #
+    # --resume-from is the legitimate way to continue into an existing directory and is
+    # exempt; it restores the step counter instead of restarting at zero.
+    if a.op == 'train' and not getattr(a, 'resume_from', None) and os.path.isdir(a.run_dir):
+        import glob as _glob
+        found = []
+        for pat, what in (('early_stopping.json', 'a completed early-stopping report'),
+                          ('train_log.jsonl', 'a training log'),
+                          ('train_*.json', 'a run evidence file'),
+                          ('ck_step_*', 'a checkpoint'),
+                          ('snapshot_best_step_*', 'a best-snapshot')):
+            hits = _glob.glob(os.path.join(a.run_dir, pat))
+            if hits:
+                found.append('%s (%s)' % (what, os.path.basename(sorted(hits)[0])))
+        if found:
+            p.error(
+                'run directory %r already contains %s. Refusing to start a fresh run at '
+                'step 0 in it: a second writer appends to train_log.jsonl, overwrites '
+                'resolved_config.json and will overwrite the checkpoints, and none of '
+                'that raises an error -- the contamination is only visible afterwards as '
+                'a backwards jump in the step column. Use a new --run-dir, or '
+                '--resume-from to continue the existing run.'
+                % (a.run_dir, '; '.join(found)))
     os.makedirs(a.run_dir, exist_ok=True)
     dump(echo_config(a, resolved), os.path.join(a.run_dir, 'resolved_config.json'))
     with open(os.path.join(a.run_dir, 'command.txt'), 'a') as fh:
