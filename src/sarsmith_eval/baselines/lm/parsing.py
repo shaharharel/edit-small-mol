@@ -28,6 +28,30 @@ There is no tier 4. If tiers 1-3 all fail the attempt is spent.
 A NOTE ON ``<think>`` BLOCKS. Qwen3 emits them even with thinking disabled in some configurations.
 They are stripped before parsing and their presence is recorded, because a candidate mentioned
 inside the reasoning and then abandoned is not an answer.
+
+DEMOTED 2026-12-26: ``allow_tier3=False`` ("eval_strict") is a DIAGNOSTIC FOR LM BASELINES ONLY
+and must not be used to score or rank a tag-contract arm.
+
+It accepts a TEXT marker of the LM-baseline output format and never inspects the ``<product>``
+tag, so it returns ~0 for any tag-contract arm whatever that arm does. Measured on M1 step27,
+2,300 attempts::
+
+    raw_text contains a CLOSED <product>...</product>   2289   99.5%
+    accepted by eval_strict   (allow_tier3=False)          0    0.0%   tiers {'none': 2300}
+    accepted by eval_permissive (allow_tier3=True)      2137   92.9%
+
+An arm that closes its product tag on 99.5% of attempts scores EXACTLY ZERO under it. A metric a
+compliant arm fails is not a strict metric, it is the wrong instrument, and its zero carries no
+information about the arm -- the "cannot distinguish nothing-was-scored from the-molecules-were-
+poor" object, this time inside a parser.
+
+Historical values computed under it are PRESERVED with this incompatibility stated beside them
+(M0-HSY's contract_strict 0/46 says nothing about M0-HSY). The behaviour is deliberately
+UNCHANGED: altering it now, after seeing its effect on the arms' scores, would be tuning a parser
+to a result.
+
+For a tag-contract arm use the inference parser's own verdict ("contract") or sole-candidate
+recovery ("permissive"), and name the policy in the same cell as any number.
 """
 from __future__ import annotations
 

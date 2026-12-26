@@ -9105,3 +9105,38 @@ Different quantities, both correct, and the smaller one is the right denominator
 or retention rate.
 
 **`eval_strict` is absent from this table by design.** See Finding 26.
+
+### Finding 26 — `eval_strict` demoted to a diagnostic, with the proof measured
+
+**Date**: 2026-12-26 · Documented in `src/sarsmith_eval/baselines/lm/parsing.py`. **Behaviour
+deliberately unchanged.**
+
+```
+M1 step27, all 2300 attempts
+  raw_text contains a CLOSED <product>...</product>   2289   99.5%
+  accepted by eval_strict   (allow_tier3=False)          0    0.0%   tiers {'none': 2300}
+  accepted by eval_permissive (allow_tier3=True)      2137   92.9%
+  artifact status == ok                               2132
+```
+
+**An arm that closes its product tag on 99.5% of attempts scores exactly zero under
+`eval_strict`**, with every one of the 2,300 attempts landing in tier `none`. `eval_strict`
+accepts a TEXT marker of the LM-baseline format and never inspects the `<product>` tag, so it
+returns ~0 for any tag-contract arm whatever that arm does.
+
+**A metric a compliant arm fails is not a strict metric, it is the wrong instrument**, and its
+zero carries no information about the arm. It is the project's recurring "cannot distinguish
+nothing-was-scored from the-molecules-were-poor" object, this time inside a parser rather than a
+metric or an empty glob.
+
+**Correction to the figure as previously stated**: the closed-tag count is **2,289 of 2,300
+(99.5%)**, not 2,300 of 2,300. The conclusion is unchanged and the measured number is the one to
+quote.
+
+**Historical values are preserved, not deleted** — M0-HSY's `contract_strict` 0/46 stays in the
+record with the incompatibility stated beside it, because deleting it would hide the size of the
+correction.
+
+**The behaviour is not changed, on purpose.** Altering a parser after seeing its effect on the
+arms' scores is tuning a parser to a result, which this project forbids. The fix is to stop using
+it for tag-contract arms and to say why, not to make it more permissive.
