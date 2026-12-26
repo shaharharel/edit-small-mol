@@ -10096,3 +10096,59 @@ differs between those arms, so this is a direct test of the weighting and it ret
 controls sit at 0.85, well above it. The rule vocabulary applies single local substitutions, so
 its products stay nearer the parent than the references do; mol2mol moves further and recovers
 3.5x more. **Printed without the null in the same row, 0.85 would read as the better number.**
+
+### Finding 40 — Consolidated evaluation tables, with the panels separated by construction
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/consolidated_eval_tables.py`,
+`data/baselines/CONSOLIDATED_EVAL_TABLES.json`.
+
+**The two panels are never merged, and the separation is structural rather than conventional**:
+there is no code path that combines them. 46 and 381 are different denominators, and a merged row
+would be a rate without a population.
+
+```
+PANEL E2Dev  n=381   3 of 3 CPU baselines complete; 0 of 3 trained arms evaluated;
+                     blocked on a GPU decision with the user
+fingerprint Morgan r=2/2048/chirality ON   scaffold Bemis-Murcko, stereo PRESERVED
+
+arm             K=50  exact      episode    scaffold    recall  parMaxTan/null  U_K  parcopy
+mol2mol              69/381     95/381     180/381     0.1096   0.815/0.717     22   0.004
+rules_frequent       20/381     29/381     167/381     0.0334   0.850/0.717     17   0.000
+rules_random         18/381     29/381     168/381     0.0290   0.847/0.717     17   0.000
+
+validity    mol2mol 0.862 | rules_frequent 0.900 | rules_random 0.898
+duplication mol2mol 0.480 | rules_frequent 0.583 | rules_random 0.596   (median, within budget)
+align       N/A for all three -- no reasoning channel
+M1 / M2 / M3  INCOMPLETE at every K: not absent, not generated; all GPU hosts TERMINATED
+```
+
+**Every cell is marked MEASURED / INCOMPLETE / HYPOTHESIS**, because a reader cannot otherwise
+distinguish a computed number from an awaited one. The trained-arm rows are **INCOMPLETE, not
+absent** — the panel is built and the scorer is ready.
+
+#### The new column that changes how the budget reads: DUPLICATION
+
+**Every arm repeats roughly half its budget.** Median within-budget duplication is **0.48 for
+mol2mol and 0.58-0.60 for the rule controls**, so a nominal 50 attempts delivers ~26 and ~21
+distinct molecules. **`U_K` and duplication are the same fact from two directions**, and Hit@50
+quoted without either treats an arm that explores 26 molecules and one that explores 21 as having
+had the same chance.
+
+#### Episode-level recovery adds ~38% on top of direct
+
+mol2mol 69 -> 95, rules 20 -> 29 and 18 -> 29 at K=50. Widening from the query's own references to
+every product in the same episode recovers more, as it must, and is reported as a **separate level
+rather than as an improvement** — the same discipline as direct/paper on E1Dev.
+
+#### Three quantities stated rather than filled in
+
+- **Series recovery — UNOBTAINABLE on both panels**, no field in `matched_core_dev_v1.jsonl` or
+  any D5K table. Never a zero.
+- **Reasoning-design alignment — structurally unavailable** for goal-blind arms and for M1, whose
+  **0% is silence, not coherence** (product-only task at 192 tokens), with counts printed beside it.
+- **Parent-relative similarity — never without the parent null in the same cell**, and never used
+  to rank arms. On E2Dev the rule controls read 0.85 against mol2mol's 0.815 while recovering 3.5x
+  less, so the column ranks them backwards on its own.
+
+**Every number carries its parse policy.** The trained arms are policy-invariant; the frozen arms
+are not (M0-HSY 1/46 -> 11/46 between contract and permissive).
