@@ -2274,6 +2274,8 @@ def op_train(a):
                       sampler=a.sampler, save_every=a.save_every or 0,
                       structure_weight=getattr(a, 'structure_weight', 1.0),
                       field_weight_overrides=_parse_field_weights(a),
+                      reasoning_multiplicity_alpha=float(
+                          getattr(a, 'reasoning_multiplicity_alpha', 0.0) or 0.0),
                       data_seed=getattr(a, 'data_seed', None))
 
     start_step, consumed, extra = 0, [], {}
@@ -3115,7 +3117,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'clip', 'max_len', 'seed', 'dtype', 'device_map',
             'quantization', 'sampler', 'threshold', 'resume_from', 'k', 'budget_k',
             'method', 'frozen', 'decoding', 'structure_weight',
-            'no_early_stop', 'eval_every', 'data_seed')
+            'no_early_stop', 'eval_every', 'data_seed',
+            'reasoning_multiplicity_alpha')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -3268,6 +3271,12 @@ def main(argv=None):
                         'An unknown field name is a hard error, never ignored. The '
                         'MONITOR is unaffected: it is pinned at the reference weights, '
                         'so a reweighted run is still measured on the same ruler.')
+    p.add_argument('--reasoning-multiplicity-alpha', type=float, default=0.0,
+                   help='correct reasoning over-representation: a prompt carrying m '
+                        'products presents its hypothesis and strategy m times per epoch, '
+                        'so those fields are scaled by 1/m**alpha. 0 = off (reference), '
+                        '1 = every prompt contributes equal total reasoning, 0.5 = half. '
+                        'A single-product prompt is a fixed point at every alpha.')
     p.add_argument('--structure-weight', type=float, default=1.0,
                    help='training loss weight for the _structure field (default 1.0, the '
                         'effective value of every v9.3 production run)')

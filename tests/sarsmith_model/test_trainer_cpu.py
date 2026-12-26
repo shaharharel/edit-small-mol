@@ -2621,3 +2621,88 @@ def test_structure_weight_reaches_the_training_config_field_weights():
     w = cfg.field_weights()
     assert w[STRUCTURE_FIELD] == 0.1
     assert all(v == 1.0 for k, v in w.items() if k != STRUCTURE_FIELD), w
+
+
+# ---------------------------------------------------------------------------
+# Reasoning-multiplicity correction.
+#
+# A prompt carrying m products presents its hypothesis and strategy m times across
+# an epoch, so reasoning is over-represented in proportion to a prompt's product
+# count -- 4.3x on average and 64x at the worst, measured on this panel. The
+# reasoning fields of such an example are scaled by 1/m**alpha.
+#
+# The trap this must not fall into is already written down in this project:
+# field_losses divides the weighted mean by sum(weights), so a per-example weight
+# routed through the field weights UNIFORMLY is a no-op -- a knob that appears to
+# work while doing nothing, shipping a healthy-looking log.
+# ---------------------------------------------------------------------------
+
+def _wmean(means, w):
+    return sum(means[k] * w[k] for k in means) / sum(w.values())
+
+
+BASE_W = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+MEANS = {'hypothesis': 0.80, 'strategy': 0.60, 'product': 0.40, '_structure': 0.05}
+
+
+def test_alpha_zero_returns_the_reference_weights_unchanged():
+    """A reference run must be identical to before, not merely equivalent."""
+    from sarsmith_model.trainer import multiplicity_weights
+    for m in (1, 2, 64):
+        assert multiplicity_weights(BASE_W, m, 0.0) == BASE_W
+
+
+@pytest.mark.parametrize('alpha', [0.5, 1.0, 2.0])
+def test_a_single_product_prompt_is_a_fixed_point_at_every_alpha(alpha):
+    """THE SHARPEST CHECK THAT THE CORRECTION MEANS WHAT IT SAYS: a prompt with one
+    product is already uncorrected, so no alpha may touch it. A correction that moved
+    m == 1 would be scaling by prompt identity rather than by multiplicity."""
+    from sarsmith_model.trainer import multiplicity_weights
+    assert multiplicity_weights(BASE_W, 1, alpha) == BASE_W
+
+
+def test_the_correction_scales_only_the_reasoning_fields():
+    from sarsmith_model.trainer import multiplicity_weights
+    w = multiplicity_weights(BASE_W, 64, 1.0)
+    assert w['hypothesis'] == pytest.approx(1.0 / 64)
+    assert w['strategy'] == pytest.approx(1.0 / 64)
+    assert w['product'] == 1.0, 'the product field must be untouched'
+    assert w['_structure'] == 1.0, 'the structure field must be untouched'
+    half = multiplicity_weights(BASE_W, 64, 0.5)
+    assert half['hypothesis'] == pytest.approx(1.0 / 8), 'alpha 0.5 is 1/sqrt(m)'
+
+
+def test_the_correction_is_NOT_the_uniform_rescale_no_op():
+    """The control the project's own history demands. A uniform rescale cancels in
+    field_losses' `/ sum(weights)`; this correction is non-uniform and must not."""
+    from sarsmith_model.trainer import multiplicity_weights
+    ref = _wmean(MEANS, BASE_W)
+    uniform = _wmean(MEANS, {k: v * 7.0 for k, v in BASE_W.items()})
+    corrected = _wmean(MEANS, multiplicity_weights(BASE_W, 64, 1.0))
+    assert uniform == pytest.approx(ref), \
+        'a uniform rescale must be a no-op; if this fails the premise has changed'
+    assert corrected != pytest.approx(ref), \
+        'the multiplicity correction did NOTHING -- it has become the no-op it avoids'
+    # DIRECTION, derived rather than guessed. My first version of this test asserted the
+    # corrected mean must RISE, reasoning that the two highest-loss fields were being
+    # down-weighted. It falls, 0.2323 against 0.4625, because what remains is product 0.40
+    # AND _structure 0.05, and their average sits below the four-field average. The
+    # invariant is that the mean approaches the average of the fields NOT down-weighted.
+    kept = {k: BASE_W[k] for k in ('product', '_structure')}
+    limit = _wmean({k: MEANS[k] for k in kept}, kept)
+    assert abs(corrected - limit) < abs(ref - limit), \
+        'the corrected mean must move TOWARD the undown-weighted fields, not away'
+    deeper = _wmean(MEANS, multiplicity_weights(BASE_W, 64, 2.0))
+    assert abs(deeper - limit) < abs(corrected - limit), \
+        'a larger alpha must move further toward that limit'
+
+
+def test_alpha_one_equalises_total_reasoning_across_prompt_sizes():
+    """The POINT of alpha 1, stated as an invariant rather than as a scale factor: a
+    64-product prompt and a 1-product prompt contribute the same TOTAL reasoning weight
+    once summed over their examples. Without this, the parametrisation could be any
+    decreasing function of m and the tests above would still pass."""
+    from sarsmith_model.trainer import multiplicity_weights
+    for m in (1, 2, 7, 64):
+        per_example = multiplicity_weights(BASE_W, m, 1.0)['hypothesis']
+        assert per_example * m == pytest.approx(BASE_W['hypothesis'])

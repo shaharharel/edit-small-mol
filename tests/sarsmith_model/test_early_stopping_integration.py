@@ -854,7 +854,7 @@ def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, mon
     assert all('exposure' in r for r in rows), 'exposure missing from a step record'
 
     # (1) MONOTONIC: cumulative distinct counts can never decrease.
-    for key in ('distinct_product_strings', 'distinct_plans', 'distinct_papers'):
+    for key in ('distinct_canonical_products', 'distinct_plans', 'distinct_papers'):
         vals = [r['exposure'][key] for r in rows]
         assert vals == sorted(vals), '%s is not monotonic: %r' % (key, vals)
 
@@ -890,6 +890,6 @@ def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, mon
     tot = last['totals']
     assert last['distinct_plans'] > 0 and tot['plans'] > 0, \
         'nothing was counted; monotonicity and equality are vacuous here: %r' % last
-    for k, d in (('distinct_product_strings', 'product_strings'),
+    for k, d in (('distinct_canonical_products', 'canonical_products'),
                  ('distinct_plans', 'plans'), ('distinct_papers', 'papers')):
         assert last[k] <= tot[d], '%s (%d) exceeds its total (%d)' % (k, last[k], tot[d])

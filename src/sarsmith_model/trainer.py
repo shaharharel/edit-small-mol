@@ -60,6 +60,12 @@ class TrainConfig:
     # PER-FIELD WEIGHT OVERRIDES for the weighting ablations. Empty means "reference".
     # Applied AFTER structure_weight, so an explicit _structure override wins over it.
     field_weight_overrides: Dict[str, float] = _field(default_factory=dict)
+    # REASONING-MULTIPLICITY CORRECTION. 0.0 = off (the reference). A prompt carrying m
+    # products presents its hypothesis and strategy m times across an epoch, so reasoning
+    # is over-represented in proportion to a prompt's product count -- 64x at the worst.
+    # The reasoning fields of such an example are scaled by 1/m**alpha: alpha 1 makes
+    # every prompt's TOTAL reasoning contribution equal, alpha 0.5 corrects halfway.
+    reasoning_multiplicity_alpha: float = 0.0
     sampler: str = 'grouped'          # 'grouped' | 'row_uniform'
     log_every: int = 1
     save_every: int = 0               # 0 = only at the end
@@ -79,6 +85,57 @@ class TrainConfig:
                     % (k, self.task, sorted(w)))
             w[k] = float(v)
         return w
+
+
+REASONING_FIELDS = ('hypothesis', 'strategy')
+
+
+def product_multiplicity(records: Sequence[Record], task: str, pocket_mode: str,
+                         template_version: str) -> Dict[str, int]:
+    """Distinct products per PROMPT GROUP -- the m in the 1/m**alpha correction.
+
+    Keyed on the same prompt_group_key the sampler groups by, so "one epoch presents one
+    product per prompt" and "this prompt has m products" are statements about the same
+    partition. Deriving m from any other grouping would correct a multiplicity the
+    sampler does not actually produce.
+
+    DISTINCT products, not rows: two rows carrying the same product string do not present
+    the reasoning twice in any sense that matters, and counting rows would over-correct
+    exactly the prompts with duplicate products.
+    """
+    from .sampling import prompt_group_key
+    seen: Dict[str, set] = {}
+    for rec in records:
+        prod = canonical_product(rec.get_field('product'))
+        if prod is None:
+            continue
+        gk = prompt_group_key(rec, task, pocket_mode, template_version)
+        seen.setdefault(gk, set()).add(prod)
+    return {k: len(v) for k, v in seen.items()}
+
+
+def multiplicity_weights(base: Dict[str, float], m: int, alpha: float) -> Dict[str, float]:
+    """`base` with the REASONING fields scaled by 1/m**alpha. Never mutates `base`.
+
+    WHY THIS IS NOT THE NO-OP THE PROJECT ALREADY DOCUMENTED: field_losses divides the
+    weighted mean by sum(weights), so scaling EVERY field by a constant cancels. This
+    scales only hypothesis and strategy and leaves product alone, which is non-uniform and
+    therefore changes the ratio -- the thing that actually matters. A per-example weight on
+    the WHOLE example would have to multiply outside the normalisation instead; that is a
+    different correction and is not what this is.
+
+    m == 1 is a fixed point at EVERY alpha, which is the sharpest available check that the
+    correction is doing what it claims: a single-product prompt is already uncorrected and
+    must be untouched.
+    """
+    if alpha <= 0.0 or m <= 1:
+        return dict(base)
+    scale = 1.0 / (float(m) ** float(alpha))
+    out = dict(base)
+    for f in REASONING_FIELDS:
+        if f in out:
+            out[f] = out[f] * scale
+    return out
 
 
 def example_id(rec: Record, task: str, row: int) -> str:
@@ -158,6 +215,9 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     device = next(model.parameters()).device
     pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
     weights = cfg.field_weights()
+    _multiplicity = (product_multiplicity(records, cfg.task, cfg.pocket_mode,
+                                          TEMPLATE_VERSION)
+                     if cfg.reasoning_multiplicity_alpha > 0 else {})
     consumed = list(consumed or [])
 
     if sampler is None and cfg.sampler == 'grouped':
@@ -232,14 +292,34 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     _elig = [r for r in records
              if all(r.get_field(f) is not None
                     for f in TASK_SPECS[cfg.task][0] + TASK_SPECS[cfg.task][1])]
+    # Canonicalised ONCE per record, not per draw: canonical_product shells out to RDKit
+    # and the same record is drawn repeatedly across epochs. Keyed on pair_uid, which is
+    # unique per panel record (3,647 distinct for 3,647).
+    _canon = {}
+    for _r in _elig:
+        _cp = canonical_product(_r.get_field('product'))
+        if _r.pair_uid and _cp is not None:
+            _canon[_r.pair_uid] = _cp
     exposure_totals = {
         'records': len(_elig),
-        'product_strings': len({r.get_field('product') for r in _elig
-                                if r.get_field('product') is not None}),
+        'canonical_products': len(set(_canon.values())),
         'plans': len({r.plan_id for r in _elig if r.plan_id}),
         'papers': len({r.paper_id for r in _elig if r.paper_id}),
     }
     seen_products, seen_plans, seen_papers, seen_pairs = set(), set(), set(), set()
+
+    def _example_weights(rec):
+        """Field weights for ONE example, corrected for its prompt's product count.
+
+        With alpha 0 this returns the shared reference dict unchanged, so a reference run
+        is byte-identical to before rather than merely equivalent.
+        """
+        if cfg.reasoning_multiplicity_alpha <= 0:
+            return weights
+        from .sampling import prompt_group_key
+        gk = prompt_group_key(rec, cfg.task, cfg.pocket_mode, TEMPLATE_VERSION)
+        return multiplicity_weights(weights, _multiplicity.get(gk, 1),
+                                    cfg.reasoning_multiplicity_alpha)
     history: List[dict] = []
     logf = open(log_path, 'a')
     exclf = open(excl_path, 'a')
@@ -288,7 +368,8 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 out = model(input_ids=batch['input_ids'],
                             attention_mask=batch['attention_mask'], use_cache=False)
                 fl = field_losses(out.logits.float(), batch['labels'],
-                                  batch['field_spans'], weights=weights)
+                                  batch['field_spans'],
+                                  weights=_example_weights(rec))
                 loss = fl['_weighted_mean'] / budget
                 loss.backward()
                 for k, v in fl['_metrics'].items():
@@ -339,7 +420,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             # nothing, and counting its examples as exposure would overstate what the
             # weights have actually seen.
             for _r in step_recs:
-                _p = _r.get_field('product')
+                _p = _canon.get(_r.pair_uid)
                 if _p is not None:
                     seen_products.add(_p)
                 if _r.plan_id:
@@ -370,13 +451,13 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                        'example_ids': step_ids,
                        'exposure': {
                            'distinct_records': len(seen_pairs),
-                           'distinct_product_strings': len(seen_products),
+                           'distinct_canonical_products': len(seen_products),
                            'distinct_plans': len(seen_plans),
                            'distinct_papers': len(seen_papers),
                            'totals': exposure_totals,
                            'frac_products': (len(seen_products)
-                                             / exposure_totals['product_strings']
-                                             if exposure_totals['product_strings'] else None),
+                                             / exposure_totals['canonical_products']
+                                             if exposure_totals['canonical_products'] else None),
                            'frac_plans': (len(seen_plans) / exposure_totals['plans']
                                           if exposure_totals['plans'] else None)}}
             history.append(rec_log)
@@ -389,7 +470,8 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                       % (step, rec_log['loss'], gnorm, rec_log['lr'],
                          rec_log['tokens_per_s'] or 0.0,
                          rec_log['cuda_max_mem_gib'] or 0.0,
-                         _ex['distinct_product_strings'], _ex['totals']['product_strings'],
+                         _ex['distinct_canonical_products'],
+                         _ex['totals']['canonical_products'],
                          _ex['distinct_plans'], _ex['totals']['plans']), flush=True)
 
             # THE EVALUATION HOOK, AND THE STOP IT CAN REQUEST.
