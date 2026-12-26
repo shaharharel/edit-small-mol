@@ -1346,3 +1346,25 @@ same bug -- and that one was a DECISION with the rejected alternative written tw
 **A lesson about instruments becomes an instrument of its own, and then it misfires.** Pattern
 recognition trained on one artifact is not evidence about another artifact that resembles it, and
 the better you know the pattern the more confidently you will apply it to the case it does not fit.
+
+### The laptop is IST and the GPU hosts are UTC, which is why the ETAs were +2h (2026-12-26)
+
+Measured, not assumed: `date` on machine B prints **12:33 UTC** while the laptop prints **14:33
+IST** at the same instant. Every run-directory mtime, log timestamp and ledger entry on A and B is
+therefore UTC, and reading one as local is a silent +2h error in any ETA built from it.
+
+**The earlier "fix" for this was wrong in an instructive way.** Told that an ETA was two hours off,
+I checked `TZ=Asia/Jerusalem date` ON THE LAPTOP, found it already IST, and concluded the clocks
+agreed. The laptop was never the problem. **Checking the machine you are standing on tells you
+nothing about the machine the timestamps came from** -- the same shape as a comparison tool's scope
+being part of its result.
+
+So: convert at the point of READING a host timestamp, and print the host's own clock beside any ETA
+derived from it, the way a presence count carries its pattern.
+
+Also, from the same check: the generation artifacts live in `gen_m2/run_shardNN/`, NOT at the
+`--out` path, which is written only at the end. A glob on the `--out` pattern returns **0 while five
+shards are complete** -- the empty-glob zero again, this time in my own status command, ten minutes
+after committing the entry about it. The authoritative liveness check is
+`nvidia-smi --query-compute-apps`, and the authoritative progress check is the `run_shardNN`
+directories; `ps -eo comm | grep -c '^python'` counts system daemons as readily as the job.
