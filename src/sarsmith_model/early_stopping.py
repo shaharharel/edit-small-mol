@@ -99,12 +99,23 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
                                 (r.get('paper_id'), r.get('prompt_id'), r['loss']))
         by_paper.setdefault(str(r['paper_id']), {}).setdefault(str(r['prompt_id']), []).append(r)
 
+    # PER-FIELD VALUES COME OUT OF THE SAME TRAVERSAL, not a second pass.
+    # Computing them by calling this function again per field would (a) duplicate the
+    # nesting and let the two drift, and (b) multiply the call count, which is how the
+    # first attempt broke three tests that script the monitor per call. The dedupe
+    # decision depends on plan_text and never on the loss, so one traversal gives every
+    # field the identical grouping by construction.
+    _fieldsets = {tuple(sorted(r.get('field_losses') or {})) for r in rows}
+    _fields = sorted(rows[0].get('field_losses') or {}) if len(_fieldsets) == 1 else []
+
     n_dropped = 0
     paper_means: List[float] = []
+    field_paper_means: Dict[str, List[float]] = {f: [] for f in _fields}
     n_prompts_total = 0
     n_products_total = 0
     for paper in sorted(by_paper):
         prompt_means: List[float] = []
+        field_prompt_means: Dict[str, List[float]] = {f: [] for f in _fields}
         for prompt in sorted(by_paper[paper]):
             group = by_paper[paper][prompt]
             if dedupe_plans:
@@ -120,8 +131,14 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
                 group = list(seen.values())
             n_products_total += len(group)
             prompt_means.append(sum(float(r['loss']) for r in group) / len(group))
+            for f in _fields:
+                field_prompt_means[f].append(
+                    sum(float(r['field_losses'][f]) for r in group) / len(group))
         n_prompts_total += len(prompt_means)
         paper_means.append(sum(prompt_means) / len(prompt_means))
+        for f in _fields:
+            field_paper_means[f].append(
+                sum(field_prompt_means[f]) / len(field_prompt_means[f]))
 
     value = sum(paper_means) / len(paper_means)
     flat = sum(float(r['loss']) for r in rows) / len(rows)
@@ -136,6 +153,15 @@ def nested_monitor_loss(rows: Sequence[dict], dedupe_plans: bool = True) -> dict
         'n_duplicate_plans_dropped': n_dropped,
         'dedupe_plans': bool(dedupe_plans),
         'monitor_version': MONITOR_VERSION,
+        # The same nested objective, per field, so that equal-field, content-only,
+        # product-only and balanced selection criteria are an OFFLINE recomputation
+        # over one set of measurements rather than one training run each. Empty when
+        # the rows carry no per-field losses, or when their field sets differ -- in
+        # which case a weighted sum of these would NOT equal the nested value under
+        # those weights, and the flag says so rather than the number being quietly wrong.
+        'field_values': {f: sum(v) / len(v) for f, v in field_paper_means.items()},
+        'field_sets_are_uniform': len(_fieldsets) == 1,
+        'offline_reweighting_is_exact': bool(_fields) and len(_fieldsets) == 1,
     }
 
 

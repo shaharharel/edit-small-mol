@@ -397,3 +397,117 @@ def test_a_snapshot_is_refused_as_a_resume_source(tmp_path, monkeypatch):
                                        dropout=0.05, dtype='float32', device_map='cpu')
     with pytest.raises(ValueError, match='refusing to resume'):
         load_trainer_state(os.path.join(run_dir, snaps[0]), model, 'M1')
+
+
+@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+def test_the_monitor_weights_do_NOT_follow_the_training_weights(tmp_path, monkeypatch):
+    """The sibling of the uniform-scaling no-op test, and the opposite defect.
+
+    The no-op test guards a knob that appears to work while changing nothing. This one
+    guards a knob that works while also MOVING THE RULER: the monitor used to be passed
+    ``cfg.field_weights()``, so --structure-weight changed what early stopping MEASURED
+    as well as what training pursued, and a lower monitored value could mean a better
+    model or just a differently weighted average of the same one.
+
+    The run below trains at structure_weight 0.1. The monitored value must still be the
+    REFERENCE (unweighted) aggregate, so it stays comparable with the four production
+    arms. Asserting that the training weight really is 0.1 is what stops this from
+    passing vacuously -- a test where both sides are 1.0 cannot tell the two
+    configurations apart.
+    """
+    from sarsmith_model import cli
+
+    mon = _unequal_monitor_panel(str(tmp_path))
+    fit, _ = _panels(str(tmp_path))
+    run_dir = os.path.join(str(tmp_path), 'run_decoupled')
+    cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+              '--run-dir', run_dir, '--tasks', 'M1', '--arms', 'M1',
+              '--sampler', 'grouped', '--accum', '2', '--epochs', '1', '--steps', '0',
+              '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
+              '--device-map', 'cpu', '--seed', '20261222',
+              '--structure-weight', '0.1'])
+
+    rep = _report(run_dir)
+    det = next(h['detail'] for h in rep['history'] if h.get('detail'))
+    val = next(h['value'] for h in rep['history'] if h.get('detail'))
+
+    # The run really did train at 0.1 -- otherwise this test proves nothing.
+    assert det['training_field_weights']['_structure'] == 0.1, det['training_field_weights']
+    # ...and the monitor did NOT.
+    assert det['monitor_weights']['_structure'] == 1.0, det['monitor_weights']
+    assert det['monitor_weights_follow_training_weights'] is False
+
+    # The decisive check: the monitored value is the UNWEIGHTED aggregate of the
+    # per-field values. Under the old code it would be the 0.1-weighted one.
+    fields = det['monitor_field_values']
+    assert fields, 'per-field validation losses were not recorded'
+    assert det['offline_reweighting_is_exact'] is True
+    assert det['monitor_rows_with_a_deviating_field_set'] == 0
+    unweighted = sum(fields.values()) / len(fields)
+    weighted_01 = (sum(v for k, v in fields.items() if k != '_structure')
+                   + 0.1 * fields['_structure']) / (len(fields) - 1 + 0.1)
+    assert abs(val - unweighted) < 1e-4, (val, unweighted, fields)
+    # and the two aggregates must actually differ, or the assertion above is empty
+    assert abs(unweighted - weighted_01) > 1e-6, (
+        'the fixture cannot distinguish the two weightings: per-field losses are too '
+        'close together for this test to mean anything (%r)' % fields)
+
+
+def test_per_field_monitor_values_use_the_same_nesting_as_the_aggregate():
+    """The per-field values are computed in the SAME traversal as the aggregate, so this
+    asserts the property that makes offline reweighting valid: the nested value equals
+    the unweighted mean of the per-field nested values.
+
+    The fixture uses UNEQUAL multiplicities (one prompt with 3 products, one with 1) and
+    unequal per-field losses, because equal ones cannot distinguish nested from flat
+    aggregation -- so a wrong implementation would pass.
+    """
+    from sarsmith_model.early_stopping import nested_monitor_loss
+
+    def row(paper, prompt, plan, product, structure):
+        return {'paper_id': paper, 'prompt_id': prompt, 'plan_text': plan,
+                'loss': (product + structure) / 2.0,
+                'field_losses': {'product': product, '_structure': structure}}
+
+    rows = [
+        row('p1', 'g1', 'a', 1.0, 0.10),
+        row('p1', 'g1', 'b', 2.0, 0.20),
+        row('p1', 'g1', 'c', 3.0, 0.30),
+        row('p2', 'g2', 'd', 9.0, 0.90),
+    ]
+    out = nested_monitor_loss(rows, dedupe_plans=True)
+
+    assert out['field_sets_are_uniform'] is True
+    assert out['offline_reweighting_is_exact'] is True
+    fv = out['field_values']
+
+    # product: paper p1 -> (1+2+3)/3 = 2.0 ; paper p2 -> 9.0 ; nested = 5.5
+    assert abs(fv['product'] - 5.5) < 1e-9, fv
+    # _structure: p1 -> 0.2 ; p2 -> 0.9 ; nested = 0.55
+    assert abs(fv['_structure'] - 0.55) < 1e-9, fv
+    # the aggregate is the unweighted mean of the two, under the SAME nesting
+    assert abs(out['value'] - (5.5 + 0.55) / 2.0) < 1e-9, (out['value'], fv)
+
+    # the nesting must actually be doing work here, or the fixture proves nothing:
+    # a flat per-field mean of product would be (1+2+3+9)/4 = 3.75, not 5.5
+    assert abs(fv['product'] - 3.75) > 1e-6
+
+
+def test_rows_with_differing_field_sets_refuse_to_claim_exact_reweighting():
+    """An absence must not present as a measurement. When rows carry different field
+    sets a weighted sum of per-field values is NOT the nested value under those weights,
+    so the result says so rather than returning plausible numbers."""
+    from sarsmith_model.early_stopping import nested_monitor_loss
+
+    rows = [
+        {'paper_id': 'p1', 'prompt_id': 'g1', 'plan_text': 'a', 'loss': 1.0,
+         'field_losses': {'product': 1.0, '_structure': 0.1}},
+        {'paper_id': 'p2', 'prompt_id': 'g2', 'plan_text': 'b', 'loss': 2.0,
+         'field_losses': {'product': 2.0}},
+    ]
+    out = nested_monitor_loss(rows)
+    assert out['field_sets_are_uniform'] is False
+    assert out['offline_reweighting_is_exact'] is False
+    assert out['field_values'] == {}, out['field_values']
+    # the aggregate is still produced -- only the per-field decomposition is withheld
+    assert out['value'] == 1.5

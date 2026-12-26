@@ -2376,8 +2376,27 @@ def op_train(a):
                                           device=next(m.parameters()).device)
                         o = m(input_ids=b['input_ids'],
                               attention_mask=b['attention_mask'], use_cache=False)
+                        # THE MONITOR'S WEIGHTS ARE PINNED AT THE REFERENCE
+                        # CONFIGURATION, NOT THE RUN'S.
+                        #
+                        # This line used to pass cfg.field_weights(), so a run with
+                        # --structure-weight 0.1 did not merely change what the optimizer
+                        # pursued, it changed what the monitor MEASURED and therefore what
+                        # early stopping SELECTED. A lower monitored value would then be
+                        # unreadable: better model, or the same model under a differently
+                        # weighted average? That is a knob that moves the ruler it is
+                        # measured with, and it would have produced a clean number that
+                        # answers nothing.
+                        #
+                        # Pinning to TrainConfig(task).field_weights() -- the defaults,
+                        # i.e. structure_weight 1.0 -- keeps every future run's monitored
+                        # value comparable with the four production arms, whatever the
+                        # training weight is. The reference is built from the dataclass
+                        # default rather than a literal dict so it cannot drift from
+                        # whatever field_weights() means later.
                         fl = field_losses(o.logits.float(), b['labels'],
-                                          b['field_spans'], weights=cfg.field_weights())
+                                          b['field_spans'],
+                                          weights=_monitor_reference_weights(task))
                         # GROUP ON THE RENDERED PROMPT, not on a row identifier.
                         # This was `prompt_id = pair_uid` and `plan_text = plan_id`, both
                         # unique per row, so within-prompt averaging collapsed to a
@@ -2385,16 +2404,43 @@ def op_train(a):
                         # monitor panel that is 240 "prompts" where there are 39 -- the
                         # nested objective reduced to a flat row mean, which is a
                         # different quantity wearing the same name.
+                        # PER-FIELD VALIDATION LOSSES ARE RECORDED, so that the whole
+                        # family of selection criteria -- equal-field, content-only,
+                        # product-only, balanced -- is an OFFLINE recomputation over one
+                        # set of measurements instead of one training run each. The
+                        # production arms logged only the aggregate, which is why their
+                        # validation decomposition cannot be reconstructed at all.
+                        # Exclude the AGGREGATE only. A startswith('_') filter looks
+                        # right and silently drops _structure -- the field this whole
+                        # decoupling exists to measure -- because the structure field's
+                        # own name begins with an underscore.
+                        _per_field = {k: float(v) for k, v in fl['_metrics'].items()
+                                      if k != '_weighted_mean'}
                         rows.append({'paper_id': rec.paper_id,
                                      'prompt_id': prompt_group_key(rec, task,
                                                                    a.pocket_mode,
                                                                    TEMPLATE_VERSION),
                                      'plan_text': plan_key(rec),
-                                     'loss': float(fl['_metrics']['_weighted_mean'])})
+                                     'loss': float(fl['_metrics']['_weighted_mean']),
+                                     'field_losses': _per_field})
             finally:
                 if was_training:
                     m.train()
             mv = nested_monitor_loss(rows, dedupe_plans=es_cfg.dedupe_plans)
+
+            # Per-field validation values come back from the SAME call -- see
+            # nested_monitor_loss. A second call per field would duplicate the nesting
+            # and change the call count, which the scripted-monitor tests count on.
+            mv['monitor_field_values'] = mv.get('field_values') or {}
+            mv.setdefault('offline_reweighting_is_exact', False)
+            mv['monitor_rows_with_a_deviating_field_set'] = sum(
+                1 for r in rows
+                if tuple(sorted(r.get('field_losses') or {})) != tuple(sorted(
+                    rows[0].get('field_losses') or {}))) if rows else 0
+            # The two weightings, side by side, so no reader has to infer which was used.
+            mv['monitor_weights'] = _monitor_reference_weights(task)
+            mv['training_field_weights'] = cfg.field_weights()
+            mv['monitor_weights_follow_training_weights'] = False
             # REALIZED monitor counts, per arm, beside the panel size. "240 rows" is the
             # panel; what the objective was actually computed over is this.
             mv['monitor_rows_in_panel'] = len(monitor_rows)
@@ -2631,6 +2677,19 @@ def load_config(path: str, op: str) -> dict:
                           'gradient accumulation and does not pack examples'
                           % resolved['microbatch'])
     return resolved
+
+
+def _monitor_reference_weights(task: str) -> dict:
+    """The monitor's field weights, PINNED at the reference configuration.
+
+    Built from TrainConfig's own defaults -- structure_weight 1.0 -- rather than a
+    literal, so it tracks whatever field_weights() means without inheriting the RUN's
+    weighting. The monitored value therefore stays comparable across runs that train
+    under different weights, which is the only way an ablation on the training weight
+    can be read at all.
+    """
+    from .trainer import TrainConfig as _TC
+    return _TC(task=task).field_weights()
 
 
 def echo_config(a, resolved: Optional[dict] = None) -> dict:
