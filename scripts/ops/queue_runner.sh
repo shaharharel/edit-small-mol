@@ -75,20 +75,30 @@ while read -r id kind task extra; do
       #  - The path is the PEFT subdirectory (holding adapter_config.json), not its parent.
       #  - Budget comes from the MethodSpec via cli.py:1557 decoding_for_method, NOT from
       #    --max-new-tokens, which never reaches this path. M1/M3-M 192, M3-R 256, M2 384.
-      out="$RUNS/gen_$id/infer_${task}.json"
-      [ -s "$out" ] && continue
-      ad="$extra"
-      [ -f "$ad/adapter_config.json" ] || { log "SKIP gen $id: no adapter_config.json at $ad"; continue; }
-      [ -f "$QUERIES" ] || { log "SKIP gen $id: queries panel absent: $QUERIES"; continue; }
-      mkdir -p "$RUNS/gen_$id"
-      log "LAUNCHING gen $task as $id from $ad"
-      cd "$CODE" || exit 1
-      PYTHONPATH="$CODE/src" nohup "$PY" -u -m sarsmith_model.cli infer \
-        --model "$CKPT" --tasks "$task" --adapter "$task" \
-        --adapter-path "${task}=${ad}" \
-        --queries "$QUERIES" --scoring-only "$SCORING" \
-        --method "$task" --k 50 --dtype bfloat16 --device-map cuda:0 \
-        --out "$out" >> "$RUNS/gen_${id}.log" 2>&1 &
+      # Shard 0 proved this branch could never have worked: the CLI REQUIRES --run-dir (it
+      # exits "--run-dir is required" BEFORE claiming the GPU) and it writes
+      # <run-dir>/infer_<TASK>.json rather than --out. Both were wrong here, so the
+      # eligibility check watched a path that is never created and the launch would have
+      # failed on every tick forever, without ever holding the GPU.
+      #
+      # Rather than correct the same invocation in a second place, delegate to
+      # scripts/ops/gen_e1_shard.sh: it is in the repo, carries its own pre-flight and an
+      # overwrite guard on the PRODUCED path, and is the copy shards 0 and 1 ran from.
+      # Two implementations of one launch is two places for a fix to miss.
+      GES="$HOME/bin/gen_e1_shard.sh"
+      [ -x "$GES" ] || { log "SKIP gen $id: $GES not deployed"; continue; }
+      case "$task" in
+        M1) ;;
+        *) log "REFUSED gen $id: gen_e1_shard.sh is M1-only; $task needs its task and snapshot parameterised first. Refusing rather than generating from the wrong adapter."; continue ;;
+      esac
+      case "$extra" in
+        0|1|2|3|4|5) ;;
+        *) log "REFUSED gen $id: shard index '$extra' is not 0..5"; continue ;;
+      esac
+      SS=$(printf "%02d" "$extra")
+      [ -s "$RUNS/gen_m1/run_shard${SS}/infer_M1.json" ] && continue
+      log "LAUNCHING gen $task shard $extra as $id"
+      nohup bash "$GES" "$extra" >> "$RUNS/gen_${id}.log" 2>&1 &
       log "launched pid $!"
       exit 0 ;;
     *) log "REFUSED: unknown kind '$kind' for $id"; continue ;;
