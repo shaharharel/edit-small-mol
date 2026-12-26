@@ -1912,3 +1912,78 @@ Two defects found while building it:
   on BSD with exit 64, taking every later guard down with it -- which is why its author's own first
   test of the budget guard reported 64 where 79 was expected. **A host-independent argument error
   must not sit behind a platform-specific check**, and validation now runs first.
+
+### Grouped scored better on 40% FEWER distinct rows, and a run dir accepted a second writer (2026-12-26)
+
+P4 complete, both arms 162 steps, both reporting step 0 = 1.7712 identically.
+
+    step | row_uniform | grouped | delta
+      26 |   1.3553    | 1.3374  | +0.0179
+      52 |   1.3822    | 1.3086  | +0.0736
+     104 |   1.4762    | 1.3760  | +0.1002
+     117 |   1.4624    | 1.5009  | -0.0385
+     162 |   1.4975    | 1.4825  | +0.0150
+
+    row_uniform  min 1.3553 @ step 26  final 1.4975  own wobble 10.6%
+    grouped      min 1.3086 @ step 52  final 1.4825  own wobble 14.7%
+    minimum gap 3.4% to grouped | grouped lower at 11 of 13 matched steps
+
+**I claimed both arms consumed 2,592 examples so the contrast was "purely the sampling
+distribution". Wrong twice, and the correction sharpens the result:**
+
+                    steps   examples   DISTINCT rows   supervised tokens
+    row_uniform      162      2,592        2,592            328,181
+    grouped          162      2,547        1,554            323,647
+
+Grouped consumed 2,547 -- 849 groups x 3 epochs exactly, with three 1-example partial batches at
+steps 53/107/161, the epoch remainder measured the day before. Row-uniform never wraps, so it has
+no remainder. **The arms are matched on optimizer STEPS, not on examples.**
+
+**The column that matters is distinct rows: 1,554 against 2,592, a 1.67x difference in data
+diversity at matched steps.** Grouped repeats rows (mean 1.64, max 3: one product per prompt per
+epoch, three epochs); row-uniform repeats nothing. So the honest framing is **grouped scored lower
+at 11 of 13 evals and at its minimum while seeing 40% FEWER distinct rows** -- a more interesting
+result than parity would have been.
+
+**It remains suggestive and not established**: the 3.4% minimum gap sits inside both arms' own
+wobble (10.6% and 14.7%) on one seed each. **A sign test gives 11/13 at p=0.0225 and is INVALID** --
+13 evals are one autocorrelated trajectory, not 13 independent trials. Recorded only because it is
+the number someone will compute.
+
+**Row-uniform turned upward at step 26 having seen 0.71 epochs**, which is the sharpest instance yet
+of degrade-after-an-early-minimum, since undertraining cannot explain it. Third and fourth
+replication of that shape.
+
+### A run directory accepted a second concurrent writer in silence (2026-12-26)
+
+I double-dispatched the grouped arm: one background task carried BOTH hosts' ssh invocations, was
+backgrounded on timeout, and went on to launch B; believing it had reached only A, I launched B
+again. Run 1 completed 162 steps at 16:53; run 2 started 16:57 **into the same run directory** and
+was stopped at step ~38.
+
+    ck_step_000040/080/120/160/162   run 1, untouched -- run 2 died before step 40
+    early_stopping.json              run 1 COMPLETE, mtime 16:53:47, 14 entries
+    train_log.jsonl                  CONTAMINATED: 208 rows, clean jump 161 -> 0 at row 162
+    p4_grouped.out                   run 1's console lines LOST -- run 2 opened it with `>`
+
+**Nothing refused, warned or locked, and run 2 would have overwritten run 1's checkpoints within
+five minutes.** "No overwriting existing runs" was a disposition with no mechanism, which is the
+distinction this file keeps restating. Now a control: `train` without `--resume-from` refuses a run
+dir holding any of `early_stopping.json`, `train_log.jsonl`, `train_*.json`, `ck_step_*` or
+`snapshot_best_step_*`, **with no override flag** -- a bypass would be reached for in exactly the
+hurried circumstances that cause the collision. **Each marker refuses on its own**, because a guard
+requiring all of them would have permitted precisely this case, where `early_stopping.json` was the
+file that happened to survive.
+
+`train_log.jsonl` was **not** edited in place: truncating it destroys the evidence, and the boundary
+is detectable as the first index where `step[i] < step[i-1]`.
+
+**Two launcher lessons.** A command carrying two hosts' launches is not atomic -- backgrounded on a
+timeout, the caller cannot tell which fired, and re-running the one believed missed is what creates
+the duplicate: **launch one host per call.** And a launcher's stdout must not use `>`, or a second
+invocation erases the first's console record; here the result survived only because
+`early_stopping.json` happened not to be rewritten.
+
+**The guard's own non-vacuity test asserted the wrong thing.** It expected `SystemExit`, but a fresh
+run gets past the guard and dies later in the model loader with `HFValidationError`. The exception
+TYPE was the wrong instrument; the test now judges by WHERE the run died.
