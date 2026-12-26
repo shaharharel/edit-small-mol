@@ -1136,3 +1136,42 @@ and a positive one on the engineering question, and it should be written as both
 **Action: `max_tan_at_k` must return None for an empty stream, not 0.0.** Returning a number for a
 measurement that did not happen is the absent-presenting-as-a-measurement pattern in the scoring
 layer, and three hits is no longer a coincidence.
+
+### 743 confirmed twice, and the number that would have overstated it by 72% (2026-12-26)
+
+Two routes sharing NO inputs agree to the unit:
+
+    waterfall (pair side, manifest.csv)   1,255 train episodes - 512 picked = 743
+    reasoning join (parquet export)       1,255 trainable      - 512 picked = 743
+
+One counts pair rows with complete X/G/H/S/Y inside PROXY_FILTERED; the other counts episodes
+whose objective, hypothesis and strategy are all non-empty in the recovered export. Agreement on
+the population AND the gap is a genuine cross-check rather than one number restated -- which is
+the distinction that failed earlier today, when three confirmations agreed because they shared a
+defect. **All 743 carry all three reasoning fields, by construction of the intersection.**
+
+**The figure it would have been wrong to report: 2,130 train-side episodes have complete
+reasoning, but only 1,255 have a pair row that survived the proxy filter with a parent and a
+product.** A training record needs BOTH. Quoting 2,130 -- or the 1,618 gap it implies -- would
+have overstated the recoverable population by **72%**. The 875 reasoning-only episodes are a
+pair-recovery question, logged separately, not manifest input.
+
+**The sentinel warning earned its keep, with the margin measured:**
+
+    strategy         non-empty  6,122   notna() gives 15,532   2.5x inflation
+    hypothesis_text  non-empty 12,108   notna() gives 19,580
+    objective        non-empty 22,925   notna() gives 26,401
+
+Strategy is the binding field by a wide margin, and `notna()` would have inflated the manifest
+2.5-fold -- the same shape as `sha256('')` passing the waterfall's completeness test, caught
+BEFORE shipping this time rather than after.
+
+Controls held before any figure: **512 of 512** capped episodes resolve, and partition was read
+from both `SPLIT_ASSIGNMENT.json` and `manifest.csv`'s own column and compared -- 4,705 papers,
+**0 disagreements** -- neither source trusted alone. Full reasoning by partition: train 2,130,
+validation 266, test 502, unassigned 99. Split untouched, no test outcome exposed.
+
+**These manifests are a population that EXISTS, not an argument that training on it helps.** The
+matched evidence inside a single arm points the other way: M1's exposure doubled between step 27
+and step 54, products 419 to 805, while the monitor got WORSE, 0.2370 to 0.2410. Scale needs the
+fresh-data learning curve before it can be called a remedy.
