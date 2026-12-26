@@ -2799,3 +2799,40 @@ broke two repetition-counter tests. **The targeted `-k` run PASSED; only the ful
 because the failure it causes is by definition outside the selection. Same family as a pass count
 carrying an unstated selection, with the selection chosen for speed rather than inherited from a
 fixture.
+
+### A deliberate stop read as a preemption, and an idle check that measured an instant (2026-12-26)
+
+Both A100s went TERMINATED together and were reported as preempted, with the simultaneity taken as
+evidence of capacity pressure. **They were stopped deliberately, by me, on the user's instruction.**
+The inference was downstream of my action, not of GCP's -- and it was a reasonable reading, because
+two SPOT hosts dying together is exactly what preemption looks like from the outside.
+
+**The real failure is the gate I used.** The instruction was "if both A100s REMAIN IDLE", and I checked
+
+    gpu= | trainers=0 | infer=0        on both hosts
+
+which is **running** work at one instant. A teammate was one ssh away from launching an approved
+re-score. **"Remains idle" is a claim about a PERIOD and I verified a MOMENT**, and the right
+instrument was to ask the owners rather than to read the process table. Same family as a presence
+count that reports on the instrument rather than the subject.
+
+**What the restart proved, which the stop could only record:** disk persistence. `/mnt/bescratch` 12G
+free and `/mnt/covfout` 141G free on return, matching pre-stop exactly, with all four arm checkpoint
+directories, the 206,931 B monitor panel and the 9.8G ablation run intact. **Recorded-and-expected
+became measured**, and the earlier note that PersistentDisk survives a stop is now evidence rather
+than documentation.
+
+**And the blocked work was never blocked.** The per-paper re-score described as never started had
+ALREADY RUN for all four production arms:
+
+    covf_v93_rescore/{m1,m2,m3r,m3m}/MONITOR_RESCORE_*.json
+    control summary: reproduced 15 | NO CONTROL (expected, steps 40/80) 8 | FAILED 0
+    per checkpoint: paper_values (24) AND field_paper_values
+    controls True at eval points, None at 40/80 -- the third state, not False
+
+**So the paired paper-level clustered bootstrap needs no GPU and never did** -- exact arithmetic over
+24 numbers that already existed. Two people believed a GPU was required for a measurement whose
+inputs were on disk, which is the "searching the filesystem is not searching the archives" shape
+applied to a computation rather than to data: **before reporting a measurement as blocked on compute,
+check whether its inputs are already on disk.** All 8 files are now off-host (8 distinct hashes),
+since irreplaceable values on a SPOT instance are borrowed.
