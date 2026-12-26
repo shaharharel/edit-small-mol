@@ -9196,3 +9196,65 @@ chose it for that reason: **report the curve.**
 direction pointed at a *smaller* result rather than a larger one. Four toward a bigger claim and
 one toward a smaller, all self-caught, which makes the systematic pull recorded earlier **a pull
 in the ANALYSIS rather than a property of the data.**
+
+### Finding 28 — M0-Y ran 47 minutes BEFORE the output contract existed
+
+**Date**: 2026-12-26 · **Retracts the interpretation of every M1-vs-M0-Y comparison in Findings
+21, 23, 25 and 27.** The numbers stand; what they measure does not.
+
+The user asked for prompt-version disclosure on the matched control. The artifacts store **no
+prompt and no prompt version** — 0 of 2,300 attempts carry a `prompt` field in all four arms, and
+there is no `prompt_version`, `template` or source fingerprint anywhere in the metadata. So the
+question was answered from the code trees and the file times instead.
+
+```
+runs/m0y/infer_M1.json          2026-12-25 19:39    <- the artifact we scored, sha fd20750206
+src/sarsmith_model/tasks.py     2026-12-25 20:26    <- OUTPUT_CONTRACT_VERSION contract_v2
+```
+
+**The control ran 47 minutes before the contract was written.** Local sha of the file I scored
+(`fd207502062668921f7681be`) matches `runs/m0y/infer_M1.json` exactly, so there is no ambiguity
+about which run this is.
+
+**What M0-Y actually emitted, measured on its 2,300 attempts:**
+
+```
+raw_text containing <product>        0   (0.0%)
+BARE untagged but VALID SMILES    2219  (96.5%)
+parsed under the contract policy     0
+```
+
+Its first outputs are bare SMILES: `CC(=O)OC(C)(C)C#CC(=O)[C@](C)(O)[C@H]1...`
+
+**So M0-Y's 0/46 is not a model that cannot produce the output format. It is a model that was
+never told the format, obeyed the instruction it was actually given, and was failed by a parser
+expecting a tag the prompt never requested.** It produced valid chemistry in 96.5% of attempts.
+
+**`tasks.py` already documents this defect and closes it**, which is how it was found — the
+comment at line 95 describes "a frozen arm [that] obeyed 'Answer with the product only', emitted a
+bare SMILES, and was failed for it", and states the consequence plainly: *"the comparison measured
+whether training installs an unstated output contract, which is a fact about our pipeline and not
+about chemistry."* **We reached that conclusion independently today and attributed it to
+training; the code attributes it to a missing prompt line.** The code is right.
+
+**Counting note:** the comment records 2,187 of 2,300 (95.1%) valid untagged SMILES; I measure
+**2,219 (96.5%)**, taking the first whitespace-delimited token where the comment's author appears
+to have required the whole completion to parse. **Same conclusion, different counting rule** —
+stated with the pattern, as a presence count must be.
+
+**What this costs, precisely.** "Training installs the output contract, 99.5% closure against the
+frozen model's 14.9%" **survives for M0-HSY, which did run with a contract-bearing prompt, and
+collapses for M0-Y, which did not.** The matched pair — same prompt family, same 192-token budget
+— **was not matched on the prompt**, which is the one axis the comparison existed to hold fixed.
+M1 vs M0-Y therefore measures a prompt difference plus a training difference, and the two are not
+separable from these artifacts.
+
+**The permissive-policy rows are the ones that remain interpretable**, because sole-candidate
+recovery reads the bare SMILES the un-contracted prompt produced. Under that policy M1 vs M0-Y is
++0.0061 at K=50, p=0.0928, and the whole K-curve is non-significant — which was already the
+honest reading.
+
+**A matched control must be matched on the PROMPT, and prompt version must be stored in the
+artifact.** Neither the arm nor the panel records it; this was recoverable only because one host
+still held the tree and the file times, and A100-A is a SPOT instance that cannot be restarted
+once lost.
