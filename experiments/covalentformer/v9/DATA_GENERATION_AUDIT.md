@@ -10039,3 +10039,60 @@ E1Dev contrast could ever have resolved, and that bound applies to the trained a
 **Scaffold recovery at 43.8% with `parMaxTan` 0.85 against a parent null of 0.717** says the rule
 controls stay very close to the parent — which is what a local-edit vocabulary does, and why the
 parent null is printed in the same row rather than in a footnote.
+
+### Finding 39 — E2Dev's first powered comparison, and the rule priors are indistinguishable
+
+**Date**: 2026-12-26 · all three CPU baselines on all 381 E2Dev queries, 19,050 scheduled
+attempts each, `data/baselines/E2DEV_SCORES.json`.
+
+```
+fingerprint: Morgan r=2, 2048 bits, chirality ON   scaffold: Bemis-Murcko, stereo PRESERVED
+series recovery: UNOBTAINABLE    align: N/A for every arm (no reasoning channel)
+
+arm              K=50   exact        scaffold      parMaxTan  parentNull  U_K  divers
+mol2mol                 69/381 18.1% 180/381 47.2%  0.8154     0.7170      22   0.353
+rules_frequent          20/381  5.2% 167/381 43.8%  0.8500     0.7170      17   0.308
+rules_random            18/381  4.7% 168/381 44.1%  0.8475     0.7170      17   0.316
+
+stream integrity, all three: 50 attempts x 381 queries EXACTLY
+  mol2mol         ok 16,414 (86.2%) | invalid 2,636
+  rules_frequent  ok 17,137 (90.0%) | no_match 843 | invalid 1,070
+  rules_random    ok 17,104 (89.8%) | no_match 805 | invalid 1,141
+```
+
+#### Paired McNemar, which is the only instrument that can rank these arms
+
+```
+contrast                        K      b(A>B)  c(B>A)   p
+mol2mol vs rules_frequent       K=1      10       3     9.23e-02
+mol2mol vs rules_frequent       K=5      32       5     7.43e-06  *
+mol2mol vs rules_frequent       K=10     41      11     3.59e-05  *
+mol2mol vs rules_frequent       K=25     56      13     1.68e-07  *
+mol2mol vs rules_frequent       K=50     64      15     2.30e-08  *
+mol2mol vs rules_random         K=1      10       2     3.86e-02
+mol2mol vs rules_random         K=5..50  32-65   5-14   7.4e-06 .. 5.19e-09  *
+rules_frequent vs rules_random  K=1..50   1-3     0-1   0.50 .. 1.00
+
+15 tests | Bonferroni alpha 3.33e-03 | expected nominal hits at .05 = 0.75 | 8 SURVIVE (*)
+```
+
+**mol2mol beats both rule controls family-wise at every K from 5 upward**, down to p = 5.19e-9.
+**This is the best-powered comparison in the project**, and the power is the panel: the same
+contrast on 46 queries could not have reached these thresholds.
+
+**At K=1 neither contrast survives** (p = 0.092 / 0.039) — the same budget-dependence seen on
+E1Dev, where M1's only nominally significant row was also K=1 and also failed correction.
+
+#### The clean negative: paper-support weighting buys nothing
+
+**`frequent_edit` and `random_edit` are indistinguishable at every K** — 0 to 3 discordant pairs,
+p between 0.50 and 1.00. Weighting the transform vocabulary by paper support, against sampling it
+uniformly, **makes no measurable difference to recovery**. The two priors are the only thing that
+differs between those arms, so this is a direct test of the weighting and it returns nothing.
+
+#### mol2mol edits harder than the rule controls, and the null is why we can see it
+
+**mol2mol's `parMaxTan` at K=1 is 0.6829, BELOW the parent null of 0.7170**, while both rule
+controls sit at 0.85, well above it. The rule vocabulary applies single local substitutions, so
+its products stay nearer the parent than the references do; mol2mol moves further and recovers
+3.5x more. **Printed without the null in the same row, 0.85 would read as the better number.**
