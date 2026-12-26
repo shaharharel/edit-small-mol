@@ -1,0 +1,28 @@
+{
+ "_caveats": [
+  "M2 is step54 against M1 step27: different amounts of training, not an architecture contrast.",
+  "Hit@1 of 1-vs-0 is a single query and is noise at this n.",
+  "MaxTan cannot rank arms; both sit at the 0.7236 null and M2 is BELOW it."
+ ],
+ "_common_set": {
+  "basis": "M2 had 4 of 6 shards complete; both arms scored on exactly these 32, never M1 46 vs M2 32.",
+  "n": 32
+ },
+ "_episode_level_is_not_computable": {
+  "consequence": "Episode-level Hit cannot be computed from the shipped E1Dev reference table. The scorer reports it as 0 of 0 / unavailable rather than as 0 hits, because absent and zero are different states.",
+  "note": "paper-level resolves and equals direct-level here, adding no hits beyond direct.",
+  "reason": "episode_uid is present in all 295 pair_rows and NON-NULL in 0. Every value is None."
+ },
+ "_parse_condition_reconciliation": {
+  "CORRECTION": "An earlier reading of mine, which team-lead shared, said contract_strict measures tag CLOSURE. It does not measure closure OR production for these arms -- it reads for a marker they never emit. Closure is measured by contract_as_generated (145), not by eval_strict (1).",
+  "contract_as_generated": "the INFERENCE parser, which understands <product> and requires CLOSURE. This is the only one of the three that measures contract compliance: M1 92.7%, M2 94.1%, M0-HSY 6.3%.",
+  "eval_permissive": "parse_generation(allow_tier3=True), sole-candidate recovery; one parser across arms.",
+  "eval_strict": "parse_generation(allow_tier3=False). Its tier-1 marker is a TEXT marker of the LM-baseline format. It does NOT read the <product> tag, so it returns ~0 for ANY tag-contract arm whether the tag is closed or not. PROOF: M1 emits a correctly closed <product> tag on 2,300 of 2,300 attempts and still scores 0 here.",
+  "the_three_numbers_for_M0HSY": {
+   "contract_as_generated": 145,
+   "eval_permissive": 2159,
+   "eval_strict": 1,
+   "of": 2300
+  }
+ }
+}

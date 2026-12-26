@@ -1,0 +1,242 @@
+{
+ "artifact": "/Users/shaharharel/Documents/SARsmith_overnight_artifacts_20261226/B_gen_m1/PANEL_M1.json",
+ "budget_k": 50,
+ "contract_as_generated": {
+  "accepted_attempts": 2132,
+  "accepted_pct_of_scheduled": 92.7,
+  "attempts_containing_a_product_tag": 2300,
+  "note": "This is the only one of the three conditions that measures whether the arm met its output contract. eval_strict reads for a different marker entirely and returns ~0 for any tag-contract arm.",
+  "parse_reason_counts": {
+   "None": 2132,
+   "disconnected": 5,
+   "unclosed_tag:product": 11,
+   "unparseable": 152
+  },
+  "parser": "the INFERENCE parser: understands <product> and requires it CLOSED",
+  "pct_containing_a_product_tag": 100.0,
+  "status_counts": {
+   "ok": 2132,
+   "unparseable_output": 11,
+   "unparseable_smiles": 157
+  }
+ },
+ "label": "M1_step27",
+ "n_pair_rows": 295,
+ "n_queries": 46,
+ "pair_rows_source": "/Users/shaharharel/Documents/github/edit-small-mol/data/baselines/e1dev_mol2mol/manifest.json",
+ "policies": {
+  "eval_permissive": {
+   "accepted_attempts": 2137,
+   "accepted_pct_of_scheduled": 92.91,
+   "allow_tier3": true,
+   "attribution": {
+    "hit_queries_any_block": 7,
+    "hit_queries_only_from_reasoning": [],
+    "hit_queries_product_block": 7,
+    "n_only_from_reasoning": 0,
+    "note": "hit_queries_product_block is the defensible figure. A query appearing only in hit_queries_only_from_reasoning scored on a molecule the model named while reasoning, with no product emitted -- usually because the completion was truncated before the product block. Both are reported so the size of the correction is visible rather than hidden."
+   },
+   "by_k": {
+    "K=1": {
+     "hit_direct": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.9565,
+     "parent_copy_rate_mean": 0.0,
+     "recall_direct": 0.0,
+     "recall_episode": null,
+     "u_k_max": 1,
+     "u_k_median": 1,
+     "u_k_min": 0,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 1",
+     "validity_mean": 0.9565
+    },
+    "K=10": {
+     "hit_direct": {
+      "hit_queries": 2,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 2,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.8587,
+     "parent_copy_rate_mean": 0.0174,
+     "recall_direct": 0.0261,
+     "recall_episode": null,
+     "u_k_max": 10,
+     "u_k_median": 9,
+     "u_k_min": 6,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 10",
+     "validity_mean": 0.9174
+    },
+    "K=50": {
+     "hit_direct": {
+      "hit_queries": 7,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 7,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.7339,
+     "parent_copy_rate_mean": 0.0313,
+     "recall_direct": 0.0767,
+     "recall_episode": null,
+     "u_k_max": 46,
+     "u_k_median": 38,
+     "u_k_min": 21,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 50",
+     "validity_mean": 0.927
+    }
+   },
+   "maxtan_median": 0.7595,
+   "maxtan_reporting_rule": "Never quote the MaxTan median without the parent null in the same cell: an MMP parent is by construction similar to its product, so the null is what an arm earns for returning its input and the column cannot rank arms.",
+   "paired_gain_over_parent": {
+    "mean_gain": 0.03236137320058911,
+    "mean_maxtan": 0.7441208708822139,
+    "mean_parent_baseline": 0.7117594976816248,
+    "n_below_parent": 18,
+    "n_paired": 46,
+    "note": "Interpretation only; a gain here is not evidence of potency or of a correct edit."
+   },
+   "parent_null_median": 0.7169,
+   "tiers": {
+    "none": 163,
+    "tier3_sole_candidate": 2137
+   }
+  },
+  "eval_strict": {
+   "accepted_attempts": 0,
+   "accepted_pct_of_scheduled": 0.0,
+   "allow_tier3": false,
+   "attribution": {
+    "hit_queries_any_block": 0,
+    "hit_queries_only_from_reasoning": [],
+    "hit_queries_product_block": 0,
+    "n_only_from_reasoning": 0,
+    "note": "hit_queries_product_block is the defensible figure. A query appearing only in hit_queries_only_from_reasoning scored on a molecule the model named while reasoning, with no product emitted -- usually because the completion was truncated before the product block. Both are reported so the size of the correction is visible rather than hidden."
+   },
+   "by_k": {
+    "K=1": {
+     "hit_direct": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.0,
+     "parent_copy_rate_mean": 0.0,
+     "recall_direct": 0.0,
+     "recall_episode": null,
+     "u_k_max": 0,
+     "u_k_median": 0,
+     "u_k_min": 0,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 1",
+     "validity_mean": 0.0
+    },
+    "K=10": {
+     "hit_direct": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.0,
+     "parent_copy_rate_mean": 0.0,
+     "recall_direct": 0.0,
+     "recall_episode": null,
+     "u_k_max": 0,
+     "u_k_median": 0,
+     "u_k_min": 0,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 10",
+     "validity_mean": 0.0
+    },
+    "K=50": {
+     "hit_direct": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "hit_episode": {
+      "hit_queries": 0,
+      "of": 0,
+      "unavailable": 46
+     },
+     "hit_paper": {
+      "hit_queries": 0,
+      "of": 46,
+      "unavailable": 0
+     },
+     "non_parent_yield_mean": 0.0,
+     "parent_copy_rate_mean": 0.0,
+     "recall_direct": 0.0,
+     "recall_episode": null,
+     "u_k_max": 0,
+     "u_k_median": 0,
+     "u_k_min": 0,
+     "u_k_note": "unique non-parent molecules per query, out of a scheduled 50",
+     "validity_mean": 0.0
+    }
+   },
+   "maxtan_median": 0.0,
+   "maxtan_reporting_rule": "Never quote the MaxTan median without the parent null in the same cell: an MMP parent is by construction similar to its product, so the null is what an arm earns for returning its input and the column cannot rank arms.",
+   "paired_gain_over_parent": {
+    "mean_gain": -0.7117594976816248,
+    "mean_maxtan": 0.0,
+    "mean_parent_baseline": 0.7117594976816248,
+    "n_below_parent": 46,
+    "n_paired": 46,
+    "note": "Interpretation only; a gain here is not evidence of potency or of a correct edit."
+   },
+   "parent_null_median": 0.7169,
+   "tiers": {
+    "none": 2300
+   }
+  }
+ }
+}
