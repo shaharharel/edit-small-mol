@@ -9604,3 +9604,49 @@ and the refusal says where the parent lives.
 And one adapter rather than a second format in every scorer: it groups by `query_id` from a single stream with
 **no positional join anywhere**, names `traces.jsonl` in its own report, and **refuses on overlapping shards --
 two shards sharing a query would silently concatenate and hand it twice its budget while reading as one row.**
+
+### A readiness matrix cites a runner that DIES AT IMPORT (2026-12-27)
+
+`experiments/covalentformer/run_lm_baseline_smoke.py` -- the script a readiness matrix cites as *"the evidence
+behind the end-to-end evaluation smoke test column"* -- **imports `src.covalentformer_eval`, a package that no
+longer exists.** The package is `src/sarsmith_eval` (58 `.py` files). **It would die at import having claimed
+nothing**, so the matrix's evidence column points at a file that cannot run. **Found by checking
+IMPORTABILITY rather than by running it**, which is the cheap direction and needs no GPU.
+
+### The fourth accepted-and-ignored flag was EXPECTED and is not there
+
+`--method` on the live generator was checked **because this project has shipped `--out`, `--budget-k` and
+`stop_strings` as accepted-and-ignored and a fourth was the reasonable prior.** It is READ:
+
+    63   DEFAULT_METHOD_ID = "drugassist"
+    64   METHOD_ID = DEFAULT_METHOD_ID    # rebound from --method in main()
+    85   ad.get(name)                     # validates against the registry
+    528  _set_method(a.method)            # <- the flag IS read
+
+And the module records why its name misleads: *"This runner is METHOD-AGNOSTIC... the only thing that was ever
+DrugAssist-specific was this constant. The filename is kept despite now driving any registered LM, because the
+review package cites this exact path as the DrugAssist run's provenance and a rename would break that
+citation."* **A misleading filename that is a DOCUMENTED DECISION rather than drift -- the claim-versus-decision
+rule coming out the other way, and checking the mechanism is what established which it was.** No new runner is
+needed; this path produced the DrugAssist stream in production.
+
+### Single-turn is already a METHOD IDENTITY, not a condition
+
+    MOLOPT_SINGLE_TURN   method_id "molopt_single_turn", turn_budget None
+    MOLACT_AGENTIC       method_id "molact_agentic",     turn_budget 8   -- SEPARATE identity
+    REFUSED_IDS          "molact" refused BY NAME, message naming both replacements
+
+**The two cannot be pooled, and the old ambiguous id is REFUSED rather than resolved**, because it "named the
+single-turn arm while reading as an agentic workflow". The agentic arm carries an explicit *"FIDELITY TO THE
+PUBLISHED WORKFLOW IS UNVERIFIED"* note and has never run. **A declared condition recorded as an identity is
+stronger than one recorded as a flag: a flag can be dropped on a rerun, an identity cannot.**
+
+### `experiments/` has NEVER been deployed to BIU
+
+    BIU old revision contains:  data/  requirements.txt  slurm_logs/  src/
+    experiments/ present?       NO
+
+**The runner lives in `experiments/`, so the two LM baseline arms need a deployment of it** -- a deployment,
+not a code change -- **to a fresh versioned directory with `COPYFILE_DISABLE=1 --exclude='._*'` and a verified
+file count, declaring BOTH revisions and their `code_sha256` in each run's artifact, since the arms read
+`experiments/` and `sarsmith_eval` from different trees.**
