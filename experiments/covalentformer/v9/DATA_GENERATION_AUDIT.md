@@ -11465,3 +11465,67 @@ pair list, so any reconstruction yields eligibility and never inclusion.
 **Carried from Finding 61**: mol2mol's advantage excludes zero in 9 of 15 strata and vanishes on
 `isosteric` and `sim>=0.8`, so this per-query table and the stratified result describe the same
 arm from two directions.
+
+### Finding 63 — TWO goal-blind nulls disagree by more than any trained arm departs from them
+
+**Date**: 2026-12-27 · E2Dev n=381, K=10, matched population of 225 queries scored by every arm.
+Morgan r=2/2048/chirality ON; Bemis-Murcko stereo preserved. Objective categories **declared in
+source before any result was read**; a query may match several and is counted in each.
+
+The shuffled-query control (Finding 60) established PARENT-anchoring only. This asks the goal
+question from generations already on disk, on CPU: **if an arm reads the objective, its edits
+should differ between objective categories.** Categories: potency 184, selectivity 52, adme_pk 77,
+safety_tox 24, physchem 26, synthesis 7, **uncategorised 95 (reported, not dropped)**.
+
+#### mol2mol is a SECOND structural null, and the artifact says so itself
+
+```
+data/baselines/e2dev_mol2mol/predictions.jsonl
+  goal_blind              True                 on 19,050 of 19,050 rows
+  discarded_input_fields  ['objective']        on 19,050 of 19,050 rows
+READINESS.md:59  "Goal-blind: it consumes the parent SMILES only"
+```
+
+**So two of the four arms cannot read the objective at all**, and 100% of their across-category
+spread is parent composition. That was not planned — it was found by checking why mol2mol scored
+highest on an axis where a null should not.
+
+#### The two nulls bracket the trained arms, and disagree with each other more
+
+```
+arm (role)             tanimoto   d_heavy    d_mw      scafRet
+rules_frequent (NULL)   0.0608     2.0000    27.6763    0.1000
+mol2mol        (NULL)   0.0436     0.5000    25.4135    0.4000
+M1             (trained)0.0827     1.0000    15.4950    0.3750
+M3             (trained)0.0613     0.7500     6.0495    0.1333
+
+d_heavy            nulls span 0.5000-2.0000   M1 and M3 INSIDE
+scaffold_retained  nulls span 0.1000-0.4000   M1 and M3 INSIDE
+d_mw               nulls span 25.41-27.68     both trained arms BELOW both nulls
+tanimoto           nulls span 0.0436-0.0608   M1 above by 1.36x; the nulls differ by 1.39x
+```
+
+**The two goal-blind arms differ from each other by 4.0x on scaffold retention and 4.0x on
+d_heavy — more than any trained arm departs from either of them.** That between-null disagreement
+IS this instrument's resolution, and it is wider than the effect being looked for.
+
+**So: no detectable objective-conditioning for any arm, and the test cannot resolve it.** Both
+halves must be reported; the second is what stops the first being read as a strong negative.
+
+**On `d_mw` the trained arms vary LESS across objective categories than methods that cannot read
+the objective** (15.50 and 6.05 against 25.41 and 27.68) — the opposite direction from
+conditioning, though equally inside the resolution limit.
+
+#### The second null is the whole value of the measurement
+
+**With `rules_frequent` alone, M1's scaffold-retention ratio of 3.75x would have read as a
+positive signal. mol2mol — equally goal-blind, by its own recorded field — scores 4.00x, higher
+than M1.** One null gives a ratio; two nulls give a ratio AND an error bar on the ratio. This is
+Finding 60's lesson arriving sharper: there one goal-blind arm passed a control hardest; here two
+goal-blind arms bracket the trained arms and disagree with each other by more than the effect.
+
+**Bounded from ABOVE only, stated in the script's own output**: an arm could read the objective and
+still propose similar edits, so a low ratio is consistent with weak conditioning OR with
+conditioning that does not move these four descriptors. **The decisive test remains an
+objective-derangement with the parent held fixed, which requires re-generation on a GPU** and is
+structurally meaningless for the two goal-blind arms.
