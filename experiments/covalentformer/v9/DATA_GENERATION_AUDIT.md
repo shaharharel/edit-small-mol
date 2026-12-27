@@ -13701,3 +13701,47 @@ backbone and monitor are the same objects the production arms were measured agai
 measurement rather than by assertion. **And my own ~590-step estimate was wrong** — the preflight
 derived 600 from the panel's own prompt-group count, which is why the standing instruction was to
 re-derive rather than carry a figure across.
+
+### Finding 100 — The governing reference is committed, which is what makes the build gate testable in the ACCEPT direction
+
+**Date**: 2026-12-27 · `data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json`, sha256
+`fad535588f312a56…`, 136,928 bytes, with `PROVENANCE.md` recording the three archive paths beside the
+bytes rather than in a message.
+
+**The gate it unblocks was one-directional.** train-owner wired the preflight into
+`build_m5h_panel.py` before the write and it refuses correctly — exit 8, nothing written — **but it
+could be proven only where it REFUSES, because `load_historical()` verifies by hash and a synthetic
+fixture is therefore refused BY CONSTRUCTION.** That is indistinguishable from a gate that refuses
+everything, which is the defect this campaign has been flagging all day.
+
+**The worse failure mode it removes: a guard whose reference lives only where somebody ran a copy by
+hand refuses or skips on every fresh clone.** This repository already carries five resume tests that
+skip by default for exactly that reason, one guarding a partial adapter restore — *a test that skips
+everywhere is a test nobody has*, and **a build gate that refuses everywhere is a gate nobody can use.
+It will be bypassed rather than fixed the first time it blocks someone under time pressure.**
+
+**The hash verification is what makes committing the file safe: a wrong copy cannot pass.** Verified
+after the commit, not before.
+
+Three accept-direction tests now exist that could not have existed before, taking the file from
+6 passed to **9 passed, 0 skipped, 0 failed** (`PYTHONPATH=src python -m pytest
+tests/sarsmith_eval/test_historical_assignment_preflight.py -q`):
+
+```
+the committed artifact PASSES the real hash check    4,705 pubs · 3529/470/706 · seed 20261222
+all 188 reservations are TEST, verified PER ID       175 W4 + 13 FRESH_50, label matched to the
+                                                     assignment for every one
+the IN-TREE assignment is REFUSED by the same loader  and then, with the check waived, is shown to
+                                                      carry IDENTICAL marginals while 1,681 of 4,705
+                                                      publications differ
+```
+
+**That third test is the one that makes the accept case mean something.** It asserts the two files are
+**indistinguishable by shape** — same seed, same marginals, same size — so **nothing a path-based check
+could observe would reveal it opening the wrong one.** The hash is not a convenience; it is the only
+discriminator.
+
+**Both assignments stay preserved.** The in-tree artifact (`ef43021ff9f0ba9c…`) is untouched where it
+is; this ADDS the historical one. Under the standing rule the historical assignment is presumptively
+canonical: nothing records a deliberate re-split, and the cause is a `build_reserve` failure whose
+handler wrote `[]`.

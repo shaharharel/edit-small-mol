@@ -64,3 +64,63 @@ def test_the_historical_artifact_is_identified_by_HASH_not_by_path(tmp_path):
     # NON-VACUITY: the same file loads when the hash check is waived, so the refusal is about the
     # HASH and not about the file being unreadable.
     assert load_historical(str(p), require_hash=False)["seed"] == 20261222
+
+
+# ---------------------------------------------------------------------------
+# The ACCEPT direction, against the artifact committed to the repository.
+#
+# Without the real artifact in the tree these cannot exist: load_historical verifies by hash, so a
+# synthetic fixture is refused BY CONSTRUCTION and the gate would be proven only where it refuses --
+# indistinguishable from a gate that refuses everything. This is also why the file is committed rather
+# than copied by hand: a reference that lives only on one machine makes the guard skip or refuse on
+# every fresh clone.
+# ---------------------------------------------------------------------------
+HISTORICAL_PATH = "data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json"
+
+
+@pytest.mark.skipif(not __import__("os").path.exists(HISTORICAL_PATH),
+                    reason="committed historical assignment absent: %s" % HISTORICAL_PATH)
+def test_the_committed_historical_artifact_PASSES_the_hash_check():
+    h = load_historical(HISTORICAL_PATH)          # no require_hash=False: the real check must pass
+    a = h["assignment"]
+    assert len(a) == 4705
+    counts = {}
+    for v in a.values():
+        counts[v] = counts.get(v, 0) + 1
+    assert counts == {"train": 3529, "validation": 470, "test": 706}
+    assert h["seed"] == 20261222
+
+
+@pytest.mark.skipif(not __import__("os").path.exists(HISTORICAL_PATH),
+                    reason="committed historical assignment absent: %s" % HISTORICAL_PATH)
+def test_all_188_forced_reservations_are_TEST_verified_per_ID_not_from_the_label():
+    """The reason-split is only trustworthy if the label matches the assignment for every one."""
+    h = load_historical(HISTORICAL_PATH)
+    res = h["forced_reservations"]
+    assert len(res) == 188
+    assert {h["assignment"][p] for p in res} == {"test"}
+    reasons = {}
+    for v in res.values():
+        reasons[v] = reasons.get(v, 0) + 1
+    assert reasons == {"W4 calibration / adjudication evidence": 175,
+                       "v9.3.1 external production-readiness cohort (FRESH_50)": 13}
+
+
+@pytest.mark.skipif(not __import__("os").path.exists(HISTORICAL_PATH),
+                    reason="committed historical assignment absent: %s" % HISTORICAL_PATH)
+def test_the_IN_TREE_assignment_is_REFUSED_by_the_same_loader():
+    """The pair that makes the accept case mean something: the two files are indistinguishable by
+    seed, by marginals and by size, so only the hash separates them."""
+    import os
+    other = "data/covf_v93_panels_uncapped/pair_level/SPLIT_ASSIGNMENT.json"
+    if not os.path.exists(other):
+        pytest.skip("in-tree assignment absent: %s" % other)
+    with pytest.raises(SplitAuditError):
+        load_historical(other)
+    a = load_historical(other, require_hash=False)["assignment"]
+    b = load_historical(HISTORICAL_PATH)["assignment"]
+    counts = lambda d: {k: sum(1 for v in d.values() if v == k)
+                        for k in ("train", "validation", "test")}
+    assert counts(a) == counts(b), "same marginals -- shape cannot tell them apart"
+    moved = sum(1 for k in b if k in a and a[k] != b[k])
+    assert moved == 1681, "35.7%% of publications differ while the marginals agree"
