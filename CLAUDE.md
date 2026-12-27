@@ -9710,3 +9710,35 @@ older-revision decision recorded above is superseded for any arm launched from h
 from the resolved STEP horizon, giving `[27, 54, 81]` at 100 steps -- the other owner's independently
 hand-computed figure exactly -- and extending to 21 eval points at 1,520 steps where the old 3.0 default would
 have capped the SCHEDULE itself.**
+
+### WHICH 11 files were outside the fingerprint: the split logic and the panel builder (2026-12-27)
+
+The resolved list the hash consumes, printed beside the hash -- which is the control, not the fix:
+
+    code_sha256 0db7f4ad77619bca   scope sarsmith_model/**/*.py (recursive)   29 files
+
+    NESTED, formerly OUTSIDE the fingerprint (11):
+      data/__init__.py  data/cli.py  data/fgfr4_benchmark.py  data/loader.py
+      data/manifest.py  data/panels.py  data/partitions.py  data/preflight.py
+      data/reserve.py   data/splits.py data/zap70_interface.py
+
+**It was blind to `preflight.py` (the peptide rule), `panels.py` (the panel builder), `partitions.py` and
+`splits.py` (the split logic) and `reserve.py` (the reserve builder) -- precisely the files whose change would
+most need announcing**, and several of them govern the sealed benchmark's composition. **A silent change to the
+split logic is the single worst thing a provenance field could fail to report**, and this one could not have
+reported it.
+
+**The old walk FAILS the new first assertion, checked** -- so the test catches the regression rather than
+describing it.
+
+**The durable part outlives the fix: every `code_sha256` quoted today needs its SCOPE stated.**
+`3f38daf6893deee1` is an 18-file non-recursive value; `0db7f4ad77619bca` is the 29-file recursive one.
+**Same code, different instruments -- which is exactly why the differing rollup was right to be published
+rather than filed as a defect.**
+
+**And a combined deploy already existed, which supersedes my older-revision instruction in the receiving
+owner's favour:** `budgetfix-20261227T2020Z` carries `sarsmith_model` (29) and `sarsmith_eval` (58), 0
+AppleDouble, hash identical local and deployed, `train --help` rc=0. **So the LM baseline arms use the FIXED
+tree with ONE declared hash rather than a pre-fix revision plus a caveat.** The instruction was sound when
+given and is now unnecessary -- **recorded that way rather than quietly replaced, because a superseded
+decision and a wrong one are different things.**
