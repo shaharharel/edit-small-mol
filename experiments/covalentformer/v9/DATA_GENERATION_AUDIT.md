@@ -11835,3 +11835,52 @@ than printed from one molecule.
 **Everything here is on 256 of 381 queries and is superseded the moment the full panel lands.** The
 strided subset must not be extrapolated; only the matched comparison above survives, and it is
 reported as matched rather than as a panel figure.
+
+### Finding 69 — PRE-REGISTERED, before the unexposed query list arrives: which of my mol2mol findings survive
+
+**Date**: 2026-12-27 · Written **before** receiving infer-owner's unexposed query IDs and before any
+exposure-stratified number exists. Recorded now because every analysis error in this campaign has
+pointed toward a bigger result, and because the finding to come — **26 of mol2mol's 42 exact
+recoveries are exact directed pairs in its published training corpus, 13.8x exposed-vs-unexposed at
+p=1.89e-19, against 0.7x and 0.9x at p=1.00 for both rule arms** — reverses the reference point for
+six findings of mine.
+
+#### Affected, with the direction each is expected to move
+
+| Finding | Claim | Expected effect of exposure stratification |
+|---|---|---|
+| F59 | mol2mol wins by editing **more conservatively than the chemists** | **WEAKENED as a design claim.** If it is returning training pairs, "conservative" may describe its corpus's MMP pairs rather than a design strategy. |
+| F61 | mol2mol's advantage **excludes zero in 9 of 15 strata** | **Must be recomputed on unexposed queries only.** Expect the exclusion count to fall; `dHeavy_3-5`, where it swept 4/10 against 0/10, is the stratum most likely to be exposure-driven. |
+| F62 | **34 of 42 recoveries unique to mol2mol**; advantage survives removing the top publication | **Largely reattributed.** 26 of 42 exposed means the unique-recovery edge is substantially retrieval. The publication analysis stands — concentration and exposure are separate, and the largest publication is below the panel rate. |
+| F65 | E1Dev replicates the stratified pattern | Same recomputation needed; E1Dev's 46 queries will likely lack the power to resolve it. |
+| F66 | **mol2mol's HITS reproduce the literature's size change (+30.03 vs +33.03 Da)** | **This is the one that changes most, and it changes MEANING not magnitude.** If 26 of 42 hits are memorised pairs, then "its successful edits look like published edits" is partly a statement that **they ARE published edits it was trained on** — retrieval fidelity, not design competence. |
+| F68 | M3 vs M1 | **UNAFFECTED** — no mol2mol term. |
+
+#### Explicitly NOT affected, and these are the load-bearing negatives
+
+- **F63** — two goal-blind nulls bracket the trained arms. mol2mol's **goal-blindness is independent
+  of its exposure**; a memorising arm and a non-memorising one are equally unable to read an
+  objective. The resolution-limit argument stands untouched.
+- **F64 — DrugAssist matches the literature best and recovers 0 of 46.** No mol2mol term. **This
+  remains the cleanest demonstration that marginal distribution matching is compatible with
+  recovering nothing**, and it does not depend on any baseline's corpus.
+- **F60 / F65 shuffled control** — parent-anchoring, passed hardest by a goal-blind arm. Unaffected.
+- **F66's M1 and M3 rows** — hits at exactly zero size change, 100% MMP-like. These are properties
+  of the trained arms' own output and do not move when mol2mol's interpretation does.
+- **Findings 57, 58, 64 (peptides and representability)** — no baseline term at all.
+
+#### What must NOT be concluded, stated before the numbers exist
+
+**Exposure weakening mol2mol does NOT strengthen M1.** The trained arms' absolute recovery is
+unchanged by anything learned about a baseline's corpus. **If M1 looks better after stratification it
+is because its comparator got worse, and that is a different sentence from M1 improving** — and it is
+exactly the direction this project's errors have repeatedly taken. The honest restatement is "the
+comparison was against a partly-retrieving baseline", not "M1 is better than we thought".
+
+**And the standing exposure asymmetry runs against us**: ChemDFM-v2.0 publishes **no cutoff** and
+spans 12M documents plus 30M molecules, where mol2mol's corpus is pinned to ChEMBL 28. **A finding
+that our baseline was exposed does not establish that our own backbone was not.**
+
+**Pre-committed recomputation plan**: F61 and F66 on the unexposed subset only, with the exposed
+subset reported beside it rather than discarded, and **both denominators carried**. If the unexposed
+subset is too small to resolve the strata, that is reported as insufficient power, not as parity.
