@@ -9146,3 +9146,62 @@ zsh**, so `$1` held both the host and the zone and `gcloud` failed with "could n
 **filtered out by a grep, leaving EMPTY OUTPUT that reads exactly like a negative result.** The truncation
 family again, with the shell as the instrument: **an empty result from a command that never ran is
 indistinguishable from an empty result from a command that found nothing.**
+
+### The probe's OUTCOME would have been right and the CONTROL was absent (2026-12-27)
+
+Baseline weights verified: **9 of 9 files on both size and sha256 against values the registry recorded
+independently -- not a self-comparison -- with `files == distinct hashes` passing for both models**, which is
+what catches a collapse RECURRING rather than trusting a retry. `config.json` and `generation_config.json`
+present in both.
+
+**And the BIU tree IS pre-fix, confirmed three ways:**
+
+    flag_provenance covers ('k','budget_k','seed','dtype','device_map','decoding')
+      -> steps, epochs, accum, lr, warmup_frac, sampler ALL ABSENT
+    resolved_budget occurrences in cli.py      0
+    zero-trained-eval refusal occurrences      0
+
+The M4 probe was cancelled -- PENDING, never started, no GPU consumed. **It could not have been fixed in
+place: the job script pins the revision PATH, so a pending job would have run the old tree whatever landed
+meanwhile.**
+
+**The honest distinction, volunteered by its owner against their own urgency: the probe's OUTCOME would have
+been CORRECT and the CONTROL was ABSENT.** It passes an explicit `--steps 100`, so the budget-derivation
+defect cannot reach it, and its schedule was independently computed as eval at [27, 54, 81] -- three trained
+points -- **so the zero-eval refusal would not have fired either. What was missing is the preflight that
+establishes that WITHOUT a hand-computation, and a hand-computed schedule is exactly the "assertion about a
+configuration rather than an observation of one" this project keeps being bitten by. The campaign requires
+the control, not the lucky outcome.**
+
+**Two owners declined to patch each other's trees, on the grounds that doing so is how a tree ends up neither
+pre-fix nor post-fix but UNIDENTIFIABLE -- and `code_sha256` is what makes the question answerable at all.**
+The fix ships as a fresh versioned directory with its path and hash handed over, verified **in the deployed
+tree** rather than in the source.
+
+**Stale-script discipline, with a name that states WHY:**
+`STALE_DO_NOT_LAUNCH_m4_probe100_PREFIX_TREE.sbatch`, renamed with `mv -n`, 0 launchable `.sbatch` remaining.
+**A filename saying "stale" does not say whether the successor carries a fix; this one pins a revision path
+that is now known-deficient.**
+
+### A deeper search reads a key from the wrong place
+
+Three defects in the advisor assembler, each caught by a check rather than by rereading it:
+
+1. The reader's depth limit **missed** a denominator nested at `pairs/<pair>/<population>/n_queries`.
+2. **Widened, it immediately read 381 for a finding declaring the 360 population.** A cross-check now compares
+   the read denominator against the DECLARED population and reports MISMATCH rather than publishing --
+   **a confident wrong denominator is worse than a reported absence** -- and the `where` string prints beside
+   every value, because **a deeper search is exactly what makes reading a key from the wrong place easier.**
+3. That mismatch exposed a modelling error: **the 36-interval finding genuinely SPANS four populations, so
+   declaring one was wrong. Spanning is now explicit and is NOT pooling** -- each population reported
+   separately, none ever added.
+
+**Three gaps are kept rather than shrunk to zero: `parse_policy` undeclared in two artifacts and `budget` in
+one. Parse policy is the field that decided whether a frozen arm led, so an inferable policy is weaker than a
+recorded one rather than equivalent** -- three genuine gaps reported beats zero gaps claimed.
+
+**And the canonical train/validation/test split is TRAINING-side, not a sixth EVALUATION population.** The
+assembler's five are E2Dev evaluation subsets and none of them is that split; it was registered under the
+training section with its own denominators and kept structurally un-addable to the evaluation five, **because
+adding a training count to an evaluation count is exactly the sum that would look plausible.** It ships
+PROVISIONAL with the partition disagreement named.
