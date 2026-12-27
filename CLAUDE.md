@@ -12874,3 +12874,33 @@ per rung so nobody later reads them as a matched-step grid.
 **And M5-M reuses M3-M, confirmed by rendering the PROMPT AND COMPLETION rather than comparing field tuples --
 the opposite outcome from M5-S, decided by the same check. A field-tuple comparison would have said "close
 enough" for one and "already exists" for the other, and been wrong once.**
+
+### A SHARED DIAGNOSTIC WOULD HAVE MANUFACTURED THE LADDER'S OWN CONCLUSION (2026-12-27)
+
+    rung      rows    diagnostic rows IN the rung    what the gap would have measured
+    frac010    675     20 of 240 ( 8.3%)             MOSTLY HELD-OUT
+    frac025   1809     54 of 240 (22.5%)             MOSTLY HELD-OUT
+    frac050   3673    112 of 240 (46.7%)             MIXED
+    frac100   7569    240 of 240 (100.0%)            TRAIN side
+
+`TRAIN_DIAGNOSTIC_core_v1` was drawn from the 7,569-row panel while the rungs are SUBSETS of it, **so a
+diagnostic row need not be in a given rung's training data at all.**
+
+**And the error runs in the flattering direction: untrained rows score higher, so a small rung's "train" side
+would be inflated, its gap compressed, and the ladder would have shown LESS OVERFITTING AT LOW COVERAGE --
+precisely the conclusion it exists to test. A clean monotone result, manufactured by the instrument.**
+
+**The nesting gives an exact fix rather than a compromise.** Because the rungs nest, a diagnostic drawn from the
+SMALLEST sits inside every rung:
+
+    TRAIN_DIAGNOSTIC_LADDER_v1.jsonl   200 rows of 675 · 63 pubs · sha 45da9319c9d8ca61
+    containment: 200/200 in frac010, 025, 050 AND 100 -> TRAIN side for all four
+
+**Both properties are required and this gets both: identical membership across rungs makes the comparison
+matched, and containment makes each side actually the train side.** `TRAIN_DIAGNOSTIC_core_v1` stays correct for
+the LoRA capacity arms, which all train on the full panel where containment is 240/240 by construction --
+**two diagnostics for two experiments, each valid for its own, rather than one stretched across both.**
+
+**Third time in this campaign an instrument would have produced a clean monotone result BY CONSTRUCTION** --
+the `dedupe_plans` collapse, monitor v1's null-strategy targets, and now this. **All three were caught by asking
+what the denominator CONTAINS rather than by reading the number.**
