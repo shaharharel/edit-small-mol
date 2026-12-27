@@ -64,6 +64,18 @@ TASK_SPECS: Dict[str, Tuple[Tuple[str, ...], Tuple[str, ...]]] = {
     'P-HY':  (('parent_smiles', 'objective'), ('hypothesis', 'product')),
     'P-MH':  (('parent_smiles', 'objective', 'hypothesis'), ('product',)),
     'P-MS':  (('parent_smiles', 'objective', 'strategy'), ('product',)),
+    # M5-S is the hierarchical partial-supervision strategy stage: X,G,H -> S.
+    #
+    # IT IS NOT 'P-S', AND THE DIFFERENCE IS THE WHOLE CONTRACT. P-S is ('parent_smiles',
+    # 'objective') -> ('strategy',): it asks for a strategy WITHOUT being given a hypothesis.
+    # M5-S is given the hypothesis as an INPUT and asked for the strategy that tests it. A
+    # field tuple that looks close is not the same contract -- the two differ by exactly the
+    # field M5 exists to condition on, and collapsing them would silently train the stage on
+    # the wrong conditioning.
+    #
+    # M5-S trains on COMPLETE records only. A missing hypothesis is never invented to fill
+    # this input, which is why M5-H carries the hypothesis-only population and M5-S does not.
+    'M5-S':  (('parent_smiles', 'objective', 'hypothesis'), ('strategy',)),
 }
 COMPLETE_TASKS = ('M1', 'M2', 'M3-R', 'M3-M')
 PARTIAL_TASKS = ('P-XY', 'P-H', 'P-S', 'P-HY', 'P-MH', 'P-MS')
@@ -89,6 +101,10 @@ INSTRUCTIONS = {
             'one analogue consistent with it.',
     'P-MS': 'Given the input ligand, the objective and a strategy already chosen, propose '
             'one analogue consistent with it.',
+    # Its own instruction, not P-S's: this one is GIVEN the hypothesis and must test THAT
+    # hypothesis rather than propose a strategy for the objective in general.
+    'M5-S': 'Given the input ligand, the objective and a hypothesis already chosen, propose '
+            'a strategy for testing that hypothesis. Do not propose a product.',
 }
 
 # =================================================================================================

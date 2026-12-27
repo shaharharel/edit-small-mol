@@ -4,7 +4,7 @@ When refactoring, preserve each invariant at the corresponding public entry poin
 """
 import pytest
 import torch
-from sarsmith_model.tasks import Record, TASK_SPECS, eligible_tasks
+from sarsmith_model.tasks import COMPLETE_TASKS, PARTIAL_TASKS, Record, TASK_SPECS, eligible_tasks
 from sarsmith_model.masking import field_losses
 from sarsmith_model.sampling import GroupedSampler
 
@@ -14,7 +14,15 @@ def row(product='CCN', **updates):
     return Record(**dict(kw,**updates))
 
 def test_complete_and_partial_contract():
-    assert len(TASK_SPECS)==10
+    # 11 since M5-S (X,G,H -> S) was added as an authorized additive entry. The count is kept
+    # as a guard against UNINTENDED task-table changes, so the name is asserted beside it:
+    # a bare number that moves tells the next reader nothing about why.
+    assert len(TASK_SPECS)==11
+    assert 'M5-S' in TASK_SPECS
+    # M5-S is deliberately in NEITHER COMPLETE_TASKS nor PARTIAL_TASKS: those tuples are only
+    # used as DEFAULTS when --tasks is omitted, and M5-S must never be a default. It is
+    # reachable explicitly via --tasks, which looks up TASK_SPECS directly.
+    assert 'M5-S' not in COMPLETE_TASKS and 'M5-S' not in PARTIAL_TASKS
     assert set(eligible_tasks(row()))=={'M1','M2','M3-R','M3-M'}
     assert 'P-XY' in eligible_tasks(row(objective=None),include_partial=True)
 
