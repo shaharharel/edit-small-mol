@@ -10577,3 +10577,54 @@ uniform branch an assertion backed by recorded values rather than by an empty se
 stream truncates to K=10 for free, but **a K=10 stream cannot be extended to K=50** — that needs the
 RNG state at attempt 10, which the inference path does not checkpoint. **So K=10 is THE COMPARISON,
 not a placeholder**, and "pending K=50" would present a real measurement as incomplete.
+
+### Finding 49 — A watcher armed on "process gone" cannot tell a dead process from an unreachable one
+
+**Date**: 2026-12-27 · gcloud credentials expired laptop-wide mid-run.
+
+```
+ERROR: (gcloud.compute.instances.list) There was a problem refreshing your current auth
+tokens: Reauthentication failed. cannot prompt during non-interactive execution.
+```
+
+**Our tooling, not the host.** The DrugAssist E2Dev run keeps generating; we simply cannot see it.
+**Last measured healthy at 82/381 queries, 3.27 s/attempt, GPU 13,840 of 16,384 MiB.**
+
+**The run's state during the blackout is `NOT MEASURED`. It is neither failed nor healthy** — an
+unmeasurable run is neither, and recording it as either would be inventing a reading.
+
+#### What the monitor actually does under auth failure — measured, not assumed
+
+The concern raised was that a watcher armed on `PROCESS_GONE` would fire falsely. **Measured: it
+does not.** The probe's stdout under auth failure is **empty**:
+
+```
+stdout captured: []
+contains PROCESS_GONE: 0
+contains a failure signature: 0
+```
+
+`PROCESS_GONE` is emitted by the *remote* command, so an unreachable host produces no stdout at all
+and the monitor **degrades to silence rather than to a false alarm.** Better than feared, and it
+relocates the defect rather than removing it: **silence now has two causes — healthy-with-no-
+milestone, and unreachable — and the instrument cannot separate them.** A watcher cannot distinguish
+a dead process from an unreachable one, and that is a property of remote watching, not a
+misconfiguration.
+
+The monitor was therefore **stopped rather than left armed**, because its only possible output
+during the blackout is a window-elapsed notice reading `at 0/381`, which invites exactly the
+misreading the standing instruction forbids.
+
+**No relaunch.** A second process on a 16 GB card with 13.8 GB resident would OOM, the first is
+almost certainly still generating, and **the output file is append-only — a relaunch would
+interleave two streams into one artifact**, which is precisely the ambiguity this panel has been
+built all night to avoid.
+
+**Also caught in the same check, and it is this file's own recorded trap: `gcloud ... | head -4`
+reported `exit=0` while printing the auth error.** `$?` after a pipe is `head`'s status. The error
+was visible only because the OUTPUT was read; an exit-code check would have passed. Third instance
+of the PIPESTATUS trap in this project.
+
+**When auth returns: re-probe before concluding, and compare the row count against 82 rather than
+against expectation.** If rows advanced across the blackout that is positive evidence the run was
+unaffected, rather than an absence of alarm. **A reading dates itself.**
