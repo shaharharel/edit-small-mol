@@ -7839,3 +7839,27 @@ proxy filter, **so these are different populations that happen to land near each
 reconciled by picking a side.** And **the skew is WORSE at this scale, not better: 3.63 products per group,
 median 1, MAX 122, against the panel's 64** -- so the brief's required diversity-aware sampling order matters
 more here, not less.
+
+### "Correct, authorized, and so far inert" -- the honest status of a change one argued for (2026-12-27)
+
+Having argued for lowering the probe's nice value and been authorized, its owner reported the outcome against
+its own case: **the probe sits at `(Priority)` alongside the array rather than ahead of it, so the change has
+gained it nothing yet.** The arithmetic still holds -- it ranks just below the frozen-control array and takes
+only throttle-blocked slots -- **but no GPU in our partitions has freed to anyone, so the practical effect is
+zero.** Reporting a change you advocated as inert, while it is still inert rather than after it pays off, is
+the inverse of the systematic pull this file keeps recording.
+
+**The band was revised rather than carried, as promised:**
+
+    L40S shards on quantum5:  2:21:13, 2:29:41, 2:37:40, 2:46:04, 2:47:31, 2:56:33
+    band given               2:29 - 2:57
+    revised                  2:21 - 2:57   (n=6, spread 35 min = 25% of the minimum)
+
+The new shard came in 8 minutes under the old floor, widening the spread from 18% to 25% -- **consistent with
+the 34.5% same-node variance measured on identical inference work the same morning, so it is variance rather
+than anything new.**
+
+**And the throttle-versus-capacity field has now been read three times today and given a different answer each
+time** -- `(Priority)` at 16:42, `(JobArrayTaskLimit)` at 17:18, `(Priority)` again at 17:41. **A verdict
+about which constraint binds is a statement about the instant it was read**, and neither owner now carries it
+between ticks.
