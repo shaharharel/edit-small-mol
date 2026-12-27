@@ -48,6 +48,14 @@ LORA_ARGS=""
 [ -n "${ALPHA:-}" ]   && LORA_ARGS="$LORA_ARGS --alpha ${ALPHA}"
 [ -n "${DROPOUT:-}" ] && LORA_ARGS="$LORA_ARGS --dropout ${DROPOUT}"
 [ -n "${TARGET_MODULES:-}" ] && LORA_ARGS="$LORA_ARGS --target-modules ${TARGET_MODULES}"
+# TRAIN DIAGNOSTIC. The gap needs BOTH sides scored through the same code on a FIXED membership;
+# single-batch training losses conflate learning with batch variation. Passed explicitly, and the
+# subset differs per experiment: the LoRA arms train on the full core panel so
+# TRAIN_DIAGNOSTIC_core_v1 is contained in it 240/240, while the scaling rungs are SUBSETS of that
+# panel and need TRAIN_DIAGNOSTIC_LADDER_v1, which is drawn from the smallest rung and so is
+# train-side for all four. The wrong one would make the gap mean a different quantity per rung.
+DIAG_ARG=""
+[ -n "${TRAIN_DIAGNOSTIC:-}" ] && DIAG_ARG="--train-diagnostic ${TRAIN_DIAGNOSTIC}"
 
 DENSE_EVAL=""
 PATIENCE_ARG=""
@@ -123,8 +131,14 @@ IFS=',' read -r -a _stages <<< "$STAGES"
 # guard, so it is labelled instead of being presented as one.
 [ "${#_stages[@]}" -gt 0 ] || { log "REFUSING: STAGES parsed to nothing"; exit 64; }
 for st in "${_stages[@]}"; do
+  # A VARIANT SUFFIX names a different EXPERIMENT on the same task: m3r_r8, m3r_do10. The
+  # done-marker and run directory are keyed on the stage NAME, so without distinct names a second
+  # configuration of one task is refused as "already complete" -- which is correct behaviour
+  # against an accidental rerun and wrong against a deliberate second arm. The base before the
+  # first underscore selects the task; everything after it is the arm label and nothing else.
+  _base="${st%%_*}"
   case " $VALID_STAGES " in
-    *" $st "*) ;;
+    *" $_base "*) ;;
     *) if [ "$st" = "m4a" ]; then
          log "REFUSING: M4 Stage A is not built yet. Its composition is P-XY + M1 over the"
          log "  BROAD population (19,758 objective-free + 82,814 objective-bearing ="
@@ -294,7 +308,7 @@ run_stage() {
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
         --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
         --epochs "$EPOCHS" --accum 16 --lr "$LR" \
-        $DENSE_EVAL $PATIENCE_ARG $LORA_ARGS \
+        $DENSE_EVAL $PATIENCE_ARG $LORA_ARGS $DIAG_ARG \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
         >"$rd/train.out" 2>"$rd/train.err"
   else
@@ -302,7 +316,7 @@ run_stage() {
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
       --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
       --steps "$steps" --eval-every "$evry" --accum 16 --lr "$LR" \
-      --patience-epochs 1.0 \
+      --patience-epochs 1.0 $LORA_ARGS $DIAG_ARG \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
       >"$rd/train.out" 2>"$rd/train.err"
   fi
@@ -361,7 +375,7 @@ PYC
 # alone, so it reuses P-H rather than adding a duplicate contract. M5-S (X,G,H -> S) had no
 # existing task -- P-S is X,G -> S and does NOT take the hypothesis as an input, which is the
 # whole point of M5-S -- so it was added to TASK_SPECS.
-stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; m5h) echo P-H;; m5s) echo M5-S;; esac; }
+stage_task()  { case "${1%%_*}" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; m5h) echo P-H;; m5s) echo M5-S;; esac; }
 # --arms DEFAULTS TO ALL FOUR PRODUCTION ARMS, AND AN EPISODE IS KEPT ONLY IF EVERY ONE OF THEM CAN
 # TRAIN ON IT -- so the default requires a PRODUCT and a STRATEGY. For M5-H and M5-S, whose whole
 # purpose is partial supervision, that silently discarded 11,601 of 18,945 rows and 1,990 of 2,977
@@ -371,8 +385,8 @@ stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1)
 # TASK rather than defaulted, and a partial-supervision task passes ONLY ITSELF.
 stage_arms()  { case "$1" in m5h) echo P-H;; m5s) echo M5-S;; *) echo "M1 M2 M3-R M3-M";; esac; }
 stage_arms_for_task() { case "$1" in P-H) echo P-H;; M5-S) echo M5-S;; *) echo "M1 M2 M3-R M3-M";; esac; }
-stage_steps() { case "$1" in m3m) echo 735;; *) echo 720;; esac; }   # legacy explicit-steps path only
-stage_every() { case "$1" in m3m) echo 73;; *) echo 72;; esac; }
+stage_steps() { case "${1%%_*}" in m3m) echo 735;; *) echo 720;; esac; }   # legacy explicit-steps path only
+stage_every() { case "${1%%_*}" in m3m) echo 73;; *) echo 72;; esac; }
 
 prev=""
 for st in "${_stages[@]}"; do
