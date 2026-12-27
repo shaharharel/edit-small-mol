@@ -28,7 +28,7 @@ from rdkit.Chem.Scaffolds import MurckoScaffold
 
 RDLogger.DisableLog("rdApp.*")
 
-KS = (1, 5, 10)
+KS = (1, 5, 10, 20)   # 20 added for the Phase B workbook; UNAVAIL for the K=10 arms
 FP_POLICY = "Morgan r=2, 2048 bits, chirality ON"
 SCAF_POLICY = "Bemis-Murcko via MolToSmiles, stereo PRESERVED"
 SERIES = "UNOBTAINABLE"

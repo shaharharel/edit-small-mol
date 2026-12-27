@@ -31,7 +31,7 @@ import pandas as pd                                                   # noqa: E4
 from rdkit import Chem, RDLogger                                      # noqa: E402
 RDLogger.DisableLog("rdApp.*")
 
-KS = (1, 5, 10, 25, 50)
+KS = (1, 5, 10, 20, 25, 50)   # 20 added for the Phase B workbook
 COHORTS = ("CF-v93-Claude-2K", "CF-v93-GPT-3K")
 SERIES_UNOBTAINABLE = "UNOBTAINABLE: no series field in any table; never a zero"
 
@@ -131,16 +131,31 @@ def main() -> None:
     ap.add_argument("--panel-name", required=True)
     ap.add_argument("--arm", action="append", required=True, help="label=path")
     ap.add_argument("--quarantine", default="data/covf_v93_panels/QUARANTINE.json")
+    ap.add_argument("--restrict", help="file of query_ids: score a named sub-population with the "
+                                      "SAME code as the full panel, so a panel column cannot "
+                                      "drift from the full-panel column beside it")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     papers, pstats = build_paper_sets(a.inputs_dir, a.quarantine)
+    _restrict = None
+    if a.restrict:
+        _restrict = [l.strip() for l in open(a.restrict) if l.strip()]
     print("=== paper reference sets, from the FULL eligible corpus ===")
     for k, v in pstats.items():
         print("   %-32s %s" % (k, v))
     print()
 
     panel = json.load(open(a.panel))
+    if a.restrict:
+        ids = [l.strip() for l in open(a.restrict) if l.strip()]
+        missing = [q for q in ids if q not in panel]
+        if missing:
+            raise SystemExit("REFUSED: %d of %d restrict ids are not on this panel (first %s). A "
+                             "restriction that silently drops ids would report a smaller population "
+                             "under the name of a larger one." % (len(missing), len(ids), missing[0]))
+        panel = {q: panel[q] for q in ids}
+        print("   RESTRICTED to %d of the panel's queries (applied BEFORE any metric)" % len(panel))
     refs_d, refs_e, paper_of, parent_of = {}, {}, {}, {}
     by_ep = collections.defaultdict(set)
     for q, v in panel.items():

@@ -13096,3 +13096,98 @@ demonstrated on our own arms.
 
 **P remains a far WIDER target — mean 23.5 references per paper against a median of 1 direct — and is
 never to be called verified series membership.** S is still UNOBTAINABLE (F88).
+
+### Finding 92 — PHASE B WORKBOOK on the frozen 100: every arm's median edit moves AWAY from the published compound
+
+**Date**: 2026-12-27 · `phase_b_workbook.py`, Sections A and B, K=1/5/10/20. Panel
+`E2Dev_REASONING_100_v1`, **`query_ids_sha256 ddbe10b2dc13b7cc` VERIFIED by recomputation** —
+newline-joining the sorted ids reproduces the pin — **and NOT rebuilt**, because it was frozen at
+K-agnostic query level and committed before two arms had any results, so the selection is provably
+independent of them. 100 queries / 66 publications / max 5 per paper / 9 cells all non-empty /
+**containment in `small_molecule_353` verified 100 of 100.**
+
+Definitions for the two new metrics were **frozen and committed BEFORE computation**
+(`METRIC_DEFINITIONS_B.v1.frozen.md`).
+
+```
+K=10, n=100     S series   P paper  E episode   recall  D exact | valid   U_K  divers  parcpy  scafALL  NOVEL  maxTan/NULL     impr_r  impr_med  tdiv
+mol2mol         UNOBTAIN    31/100    11/100    0.0239  10/100  | 0.9472    8  0.3648  0.0030   57/100   8/68  0.8000/0.7368   0.1000  -0.1437   3.0
+M0-Y frozen     UNOBTAIN    15/100     4/100    0.0065   3/100  | 0.9552    6  0.4571  0.0620   52/100   4/68  0.8095/0.7368   0.0916  -0.1628   4.0
+M3              UNOBTAIN     9/100     3/100    0.0065   3/100  | 0.9390    9  0.5571  0.0370   46/100   3/68  0.8043/0.7368   0.0488  -0.1892   5.0
+M1              UNOBTAIN     9/100     1/100    0.0022   1/100  | 0.9290    9  0.5884  0.0190   45/100   3/68  0.8000/0.7368   0.0451  -0.1984   5.0
+rules_frequent  UNOBTAIN     7/100     2/100    0.0043   2/100  | 0.9014    7  0.3490  0.0000   39/100   0/68  0.8367/0.7368   0.0263  -0.1518   3.0
+rules_random    UNOBTAIN     6/100     3/100    0.0043   2/100  | 0.9020    7  0.3511  0.0000   42/100   0/68  0.8246/0.7368   0.0242  -0.1547   3.0
+drugassist      UNOBTAIN     0/100     0/100    0.0000   0/100  | 0.8870    4  0.4525  0.1600   52/100   2/68  0.7576/0.7368   0.0069  -0.1695   2.0
+```
+
+#### Improvement over parent: NEGATIVE for every arm, and the asymmetry is the reason
+
+**`impr_med` is negative for all seven arms (−0.1437 to −0.1984) and `impr_rate` runs 0.7% to 10.0%.**
+So **the median proposed edit moves the molecule FURTHER from the published compound than the parent
+already was**, and fewer than one product in ten moves toward it.
+
+**This is close to the expected outcome and the metric's dynamic range is why**, which belongs beside
+the number rather than after it: **the parent null on this panel is 0.7368, so there is at most 0.263
+of headroom above and 0.737 of room below.** An edit that is not the right edit must move away.
+**So `impr_*` is mostly measuring "did the edit happen to be the correct one", which is exact recovery
+in a continuous coat** — and the two columns do rank the arms nearly identically (mol2mol > frozen >
+M3 ≈ M1 > rules > drugassist). **Reported as a structural proxy with no potency content, exactly as
+the frozen definition required.**
+
+**mol2mol leads `impr_rate` at 0.0999 and the FROZEN arm is second at 0.0916, above both trained
+arms** — the fifth independent measurement placing the frozen backbone level with or above them.
+
+#### Transformation diversity: the trained arms apply the MOST kinds of edit and recover least
+
+```
+tdiv at K=10   M3 5.0 · M1 5.0 · M0-Y frozen 4.0 · mol2mol 3.0 · rules 3.0 · drugassist 2.0
+```
+
+**M1 and M3 apply the most distinct transformation kinds (5 signatures per query) and sit below
+mol2mol and the frozen arm on every recovery column.** Consistent with their higher internal
+diversity (0.588 / 0.557 against mol2mol's 0.365): **exploration is not these arms' binding
+constraint**, which is the opposite of the remedy a low recovery number alone would suggest. **`tdiv`
+is a LOWER BOUND and deliberately not a chemical taxonomy.**
+
+#### Ragged K, handled as three states
+
+**K=20 is a free prefix of the K=50 streams and UNAVAILABLE for M1, M3 and DrugAssist** — rendered
+`UNAVAIL` with the reason, never 0 and never repeated from K=10. At K=20 the frozen arm's `tdiv`
+rises to 5.0, above mol2mol's 4.0.
+
+#### What is PENDING rather than absent, with reasons
+
+```
+M4, M5                      do not exist yet
+MolOptAgent-7B, Qwen3-8B    no E2Dev stream on this machine
+M0-HSY frozen reasoning     PARTIAL: 8 of 12 shards, reconciled 8-for-8 against the SOURCE;
+                            not scored, and NO zero characterised until the panel completes
+M2                          no E2Dev stream: the only M2 panel file is E1Dev -- 46 queries, K=50,
+                            ZERO overlap with the E2Dev panel -- despite being named
+                            PANEL_M2_complete.json
+Sections C/D                reasoning-owner's: plausibility, coherence, strategy implementation,
+                            intervention -- PENDING columns, never omitted
+Section E                   train-owner's -- PENDING
+```
+
+**`PANEL_M2_complete.json` is a filename making a claim its contents do not support** — complete for
+E1Dev, and not an E2Dev stream at all. Checked by intersecting its query ids with the panel (0 of 46)
+rather than by reading the name.
+
+**DrugAssist's 0/100 IS a chemistry zero and may be characterised: its panel is complete** (381
+queries at K=10) and it produced molecules on this subset (validity 0.8870, U_K 4). **That is the
+distinction M0-Y's silence lacked.**
+
+**Test-Full and Test-Clean are SEALED and appear nowhere in this workbook.**
+
+#### Two defects caught in my own plumbing
+
+- **`--restrict` was ACCEPTED AND IGNORED.** A patch asserted mid-way and never wrote the application
+  code, so the flag parsed and did nothing — **the run reported `/381` denominators under the
+  `REASONING_100` panel name** and would have been read as the 100-panel. Caught by reading the
+  denominator rather than the arm names. **The ignored-flag trap, in my own hands, hours after
+  recording `--out` as its canonical instance.**
+- **A stale artifact rendered a present arm as UNAVAIL.** The first Section-A run used a nonexistent
+  DrugAssist path; the workbook then showed `UNAVAIL` for an arm whose real figures are 0/100 at every
+  K. **An absent INPUT presenting as an unavailable METRIC** — fixed by pointing at the real stream
+  and re-running, not by special-casing the renderer.
