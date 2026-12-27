@@ -9205,3 +9205,44 @@ assembler's five are E2Dev evaluation subsets and none of them is that split; it
 training section with its own denominators and kept structurally un-addable to the evaluation five, **because
 adding a training count to an evaluation count is exactly the sum that would look plausible.** It ships
 PROVISIONAL with the partition disagreement named.
+
+### `git push` reported FAILURE and the commit was on the remote (2026-12-27)
+
+    git push   ->  "failed to push some refs"
+    gh api commits/14794c0                      -> returns it
+    gh api compare/14794c0...branch             -> IDENTICAL BY 0 COMMITS
+
+**A concurrent ref update from another agent produced the error AFTER the push had landed.** The standing rule
+is to verify a push with an independent query rather than assuming success; **this is the case where the same
+rule saves you from assuming FAILURE and re-pushing.** In a shared checkout a push error is as unreliable as a
+push success, and only the remote can settle either.
+
+### A status line asserted "GPU FREE" directly below a process holding 29 GB
+
+A status command printed `[none listed = GPU FREE]` **unconditionally, on the line below output that DID list
+a process holding 29,410 MiB.** Pre-written verdict again -- a conclusion composed into the code before the
+evidence exists, **so the run DISPLAYS it rather than testing it.** It did no harm only because the evidence
+printed beside it. **A status line must be COMPUTED from the value, never asserted next to it.**
+
+### The training population is in a namespace evaluation CANNOT name
+
+Registered in `TRAINING_POPULATION` rather than in `POPULATIONS`, **so an evaluation finding cannot name it
+and the assembler refuses with exit 4 if one tries:**
+
+    PROBE finding naming 'training_split_v1' as its population  -> REFUSED, exit 4, reason printed
+    the real run under the same guard                           -> byte-unchanged, 11 findings
+
+**Both directions, because a guard that refused everything would pass a refusal-only test.** Structurally
+un-addable rather than merely labelled -- **adding a training count to an evaluation count is exactly the sum
+that would look plausible.** Figures: train 9,659 / validation 1,174 / test 1,656 / total 12,489, built panel
+9,271 rows / 882 publications, derivation `9,659 - 177 peptide - 211 monitor-overlap`.
+
+**Both qualifications render in the document rather than as footnotes: the partition as PROVISIONAL --
+DISPUTED AND NOT FINAL with the reviewer's figures named beside ours and the point that every other numeric
+difference traces to that single cause, so it is ONE disagreement and not many; and the test side as counts
+only, derived from hashes, never scored.**
+
+**And an ETA quoted as a RANGE rather than a time, confirmed from the mechanism rather than from elapsed
+time:** the boundary is read from the loop's own exit record (`stopped_between_shards_by_request` with
+`next_shard`), not from arithmetic on queries per minute -- which is what distinguishes a completion signal
+from an estimate that happens to have expired.
