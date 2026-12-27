@@ -60,6 +60,16 @@ reasoning_text = _rc.reasoning_text
 #: identical and differ by one word -- so near-duplication is swept across a RANGE of thresholds
 #: rather than reported at one tuned value. Tokens are >=3-letter alphabetic runs, lowercased.
 NEAR_DUPLICATE_THRESHOLDS = (0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
+
+#: DECLARED BEFORE THE CROSS-ARM COMPARISON WAS COMPUTED. A SHORT token set inflates Jaccard
+#: mechanically, and the arms' hypothesis lengths differ because their EXTRACTION differs: a frozen
+#: arm's text is recovered from UNCLOSED tags by a tolerant reader, giving a long left tail (p10 of
+#: 8 tokens against a trained arm's 14, minimum 1 against 5). So a raw cross-arm overlap comparison
+#: is confounded by extraction rather than by reasoning. This band is one arm's own p10-p90, fixed
+#: before the comparison and applied unchanged to every arm.
+LENGTH_BAND = (14, 34)
+LENGTH_BAND_PROVENANCE = ("M2's own p10-p90 token-set size on E1Dev, declared before the "
+                          "cross-arm comparison and applied unchanged to all arms")
 TOKEN_RE = re.compile(r"[a-z]{3,}")
 TOKEN_POLICY = "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard"
 
@@ -136,6 +146,46 @@ def near_duplicate_sweep(units, paper_of):
         "limit": "this rules out verbatim AND near-verbatim genericness ONLY. Two rationales can "
                  "share no vocabulary and both be operationally empty, which is what the "
                  "five-class scheme's generic class measures instead.",
+    }
+
+
+def length_matched_overlap(units, paper_of, band=LENGTH_BAND, threshold=0.5):
+    """Cross-paper overlap on units of COMPARABLE LENGTH, with its control checked.
+
+    THE CONTROL CAN FAIL HERE EVEN WHERE IT PASSED ON THE FULL SAMPLE. Banding removes units, and
+    with few same-paper pairs left the same-paper rate can collapse to zero -- at which point BOTH
+    rates are zero, the measure has no resolution, and a cross-paper zero carries no information.
+    That state is reported as `not_examinable`, never as the best score, because an arm whose
+    control collapsed would otherwise rank first for having no measurable reuse.
+    """
+    toks = [(q, paper_of[q], set(TOKEN_RE.findall(t.lower()))) for q, t in units]
+    toks = [(q, p, s) for q, p, s in toks if band[0] <= len(s) <= band[1]]
+    cross = same = n_cross = n_same = 0
+    for (q1, p1, s1), (q2, p2, s2) in itertools.combinations(toks, 2):
+        j = len(s1 & s2) / len(s1 | s2)
+        if p1 == p2:
+            n_same += 1
+            same += (j >= threshold)
+        else:
+            n_cross += 1
+            cross += (j >= threshold)
+    per10k = lambda hit, n: (1e4 * hit / n) if n else None
+    control_ok = bool(same) and n_same > 0
+    return {
+        "band": list(band),
+        "band_provenance": LENGTH_BAND_PROVENANCE,
+        "threshold": threshold,
+        "n_units_in_band": len(toks),
+        "cross_paper": {"hits": cross, "pairs": n_cross, "per_10k": per10k(cross, n_cross)},
+        "same_paper_control": {"hits": same, "pairs": n_same, "per_10k": per10k(same, n_same)},
+        "control_passes": control_ok,
+        "examinable": control_ok,
+        "verdict": (
+            "examinable: the same-paper control registers reuse, so a cross-paper rate is readable"
+            if control_ok else
+            "not_examinable: the same-paper control collapsed to zero in this band, so BOTH rates "
+            "are zero and the measure has no resolution here. This is NOT a cross-paper reuse rate "
+            "of zero and must never be read as the best arm."),
     }
 
 
@@ -222,18 +272,29 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--scoring-panel", required=True, help="supplies paper_id per query")
-    ap.add_argument("--restrict-to", required=True, help="frozen panel manifest")
+    g = ap.add_mutually_exclusive_group(required=True)
+    g.add_argument("--restrict-to", help="frozen panel manifest")
+    g.add_argument("--all-queries", action="store_true",
+                   help="score every query the arm and the scoring panel share. REQUIRED "
+                        "EXPLICITLY and never a default: a scope that arrives by omission is how "
+                        "a default silently selects a regime, and this one changes every "
+                        "denominator in the output.")
     ap.add_argument("--arm", action="append", required=True, metavar="LABEL=PATH")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
 
     panel = json.load(open(a.scoring_panel))
-    man = json.load(open(a.restrict_to))
-    if "query_ids" not in man:
-        print("REFUSED: %s carries no 'query_ids'; keys present: %s"
-              % (a.restrict_to, sorted(man.keys())), file=sys.stderr)
-        return 3
-    keep = set(man["query_ids"])
+    if a.all_queries:
+        man = {"panel_id": "ALL_QUERIES_no_frozen_subset",
+               "query_ids_sha256": None, "query_ids": sorted(panel)}
+        keep = set(panel)
+    else:
+        man = json.load(open(a.restrict_to))
+        if "query_ids" not in man:
+            print("REFUSED: %s carries no 'query_ids'; keys present: %s"
+                  % (a.restrict_to, sorted(man.keys())), file=sys.stderr)
+            return 3
+        keep = set(man["query_ids"])
     paper_of = {q: v.get("paper_id") for q, v in panel.items() if q in keep}
     no_paper = sorted(q for q, p in paper_of.items() if not p)
     if no_paper:
@@ -241,7 +302,8 @@ def main() -> int:
               % (len(no_paper), no_paper[:3]), file=sys.stderr)
         return 3
 
-    out = {"restriction": {"path": a.restrict_to, "panel_id": man.get("panel_id"),
+    out = {"restriction": {"path": a.restrict_to or "ALL_QUERIES (explicit, not defaulted)",
+                           "panel_id": man.get("panel_id"),
                            "n_query_ids": len(keep),
                            "query_ids_sha256": man.get("query_ids_sha256")},
            "n_distinct_papers_in_restriction": len(set(paper_of.values())),
@@ -268,6 +330,9 @@ def main() -> int:
         sweep = near_duplicate_sweep(units, paper_of) if units else {
             "n_units": 0,
             "reason": "no reasoning text recoverable: not_examinable, not zero"}
+        banded = (length_matched_overlap(units, paper_of) if units else
+                  {"n_units_in_band": 0,
+                   "verdict": "not_examinable: no reasoning text recoverable"})
         ch = characterise(rows, label=label)
         out["arms"][label] = {
             "n_queries_scored": len(rows),
@@ -275,6 +340,7 @@ def main() -> int:
             "uncontrolled_reuse_from_characterise": ch["generic_reasoning"],
             "paper_controlled_reuse": split,
             "near_duplicate_sweep": sweep,
+            "length_matched_overlap": banded,
             "distinct_hypotheses_per_query_median": _median(
                 [p["distinct_hypothesis"] for p in ch["per_query"]]),
             "mean_hypothesis_words": _median(
@@ -295,6 +361,13 @@ def main() -> int:
               % (split["cross_paper_reuse"]["n_hypotheses"],
                  split["cross_paper_reuse"]["queries_spanned"],
                  split["cross_paper_reuse"]["papers_spanned"]))
+        if banded.get("n_units_in_band"):
+            c, sm = banded["cross_paper"], banded["same_paper_control"]
+            print("   LENGTH-MATCHED band %s (%d units): cross %d/%d = %.3f per 10k | "
+                  "same-paper control %d/%d = %.2f per 10k"
+                  % (banded["band"], banded["n_units_in_band"], c["hits"], c["pairs"],
+                     c["per_10k"] or 0.0, sm["hits"], sm["pairs"], sm["per_10k"] or 0.0))
+            print("     -> %s" % banded["verdict"])
         if sweep.get("n_units"):
             c, sm = sweep["cross_paper"], sweep["same_paper_null"]
             print("   near-duplicate Jaccard over %d units (%s)"

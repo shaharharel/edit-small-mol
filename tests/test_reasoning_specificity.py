@@ -125,3 +125,59 @@ def test_ACCEPTS_the_real_frozen_panel_end_to_end():
         assert m3["n_queries_scored"] == 100
         assert m3["near_duplicate_sweep"]["n_units"] == 500, "100 queries x 5 plans"
         assert m3["paper_controlled_reuse"]["eligible"] is True
+
+
+# ------------------------------------------- length matching, and its control can FAIL
+
+def _words(n, salt=""):
+    """n DISTINCT alphabetic words. Digits are invisible to the >=3-letter token regex, so a
+    fixture built from tok001/tok002 collapses to the single token 'tok' -- which is how the first
+    version of these tests failed, in the fixture rather than in the code."""
+    alpha = "abcdefghijklmnopqrstuvwxyz"
+    return [f"{salt}{alpha[i // 26]}{alpha[i % 26]}x" for i in range(n)]
+
+
+def _unit(q, n_tokens, salt=""):
+    """A unit whose token set has exactly n_tokens words, inside the declared band."""
+    return (q, " ".join(_words(n_tokens, salt)))
+
+
+def test_length_matched_overlap_is_NOT_EXAMINABLE_when_its_control_collapses():
+    """Both rates zero means no resolution -- never 'the best arm'."""
+    units = [_unit("q1", 20, "a"), _unit("q2", 20, "b"), _unit("q3", 20, "c")]
+    paper = {"q1": "doc_A", "q2": "doc_B", "q3": "doc_C"}   # no same-paper pair at all
+    r = rs.length_matched_overlap(units, paper)
+    assert r["same_paper_control"]["hits"] == 0
+    assert r["control_passes"] is False and r["examinable"] is False
+    assert "not_examinable" in r["verdict"]
+    assert "best arm" in r["verdict"], "the verdict must say how it may NOT be read"
+
+
+def test_length_matched_overlap_IS_examinable_when_the_control_registers():
+    """NON-VACUITY: the not_examinable branch must not be unconditional."""
+    shared = " ".join(_words(20))
+    units = [("q1", shared), ("q2", shared), ("q3", _unit("q3", 20, "z")[1])]
+    paper = {"q1": "doc_A", "q2": "doc_A", "q3": "doc_B"}    # q1,q2 same paper and identical
+    r = rs.length_matched_overlap(units, paper)
+    assert r["same_paper_control"]["hits"] >= 1
+    assert r["control_passes"] is True and r["examinable"] is True
+    assert "examinable:" in r["verdict"]
+
+
+def test_units_outside_the_declared_band_are_excluded():
+    units = [_unit("q1", 5, "a"), _unit("q2", 100, "b"), _unit("q3", 20, "c")]
+    paper = {"q1": "doc_A", "q2": "doc_B", "q3": "doc_C"}
+    r = rs.length_matched_overlap(units, paper)
+    assert r["n_units_in_band"] == 1, "only the 20-token unit sits inside [14, 34]"
+    assert r["band"] == [14, 34] and "p10-p90" in r["band_provenance"]
+
+
+@needs
+def test_the_scope_flag_is_REQUIRED_and_never_defaulted():
+    """A scope arriving by omission is how a default silently selects a regime."""
+    with tempfile.TemporaryDirectory() as td:
+        p = subprocess.run([sys.executable, SCRIPT, "--scoring-panel", PANEL,
+                            "--arm", f"M3={ARM}", "--out", os.path.join(td, "o.json")],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 2
+        assert "--restrict-to" in p.stderr and "--all-queries" in p.stderr
