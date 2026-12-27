@@ -8738,3 +8738,45 @@ regime **and this one changes every denominator.** And a fixture failure in the 
 band tests built tokens as `tok001` while `[a-z]{3,}` matches letters only, **so every fixture collapsed to one
 token and reported 0 units in band -- the implementation was right and the FIXTURE wrong, visible only because
 the test asserted a specific count rather than that the function ran.**
+
+### Expanded M3-R launched, and three of its own guards refused it first (2026-12-27)
+
+First expanded reference run. **PID 82180**, run dir `expanded_m3r_20261227T171828Z`, 35,302 MiB at 36-40%.
+
+    budget_source  explicit_steps        max_steps 720        steps_per_epoch 144
+    resolved_epochs 5.0 (SAFETY CEILING) warmup 22            final_partial_batch 3
+    eval_at [72,144,216,288,360,432,504,576,648,720]  trained eval points 10
+    per_epoch_units 2291 prompt_groups   planned_examples 11520
+
+    step  0 | loss 2.1571 | grad_norm 1.241 | lr 9.091e-06 | sup.tokens 1139
+    step  1 | loss 2.0592 | grad_norm 1.250 | lr 1.364e-05
+    step 23 | loss 1.6824 | lr 1.000e-04 | hypothesis 2.630, strategy 2.397, _structure 0.020
+
+**A provenance check that came free: the step-0 frozen monitor reads 2.1524 against the recorded production
+M3-R frozen value of 2.152441.** Same backbone, same monitor panel -- **so the expanded run is comparable to
+the reference by MEASUREMENT rather than by assertion**, which no later check could establish as cheaply.
+
+**The launch failed three times first and every refusal was a real defect in the launch, not in the code:**
+
+    rc=2 at argparse   --eval-every without --patience-epochs or --no-early-stop. OUR OWN guard,
+                       firing on its author, BEFORE a single weight was read -- no GPU time spent.
+    exit 79            the incomplete-directory guard refused to start while attempt 1's failed
+                       directory sat there. Reported, not touched.
+    SRC is required    an env prefix dropped on a relaunch, which would have run with STAGES
+                       defaulting to m2: a healthy log of the WRONG STAGE. Refused instantly.
+
+The third is the one worth keeping: **a default silently selecting a regime, caught by a required variable
+rather than by review.** The failed directory was **quarantined by RENAME, moved OUT of the run glob** --
+renaming inside it would have left the refusal standing -- and nothing was deleted on any path.
+
+**`--patience-epochs 1.0` is a translation, not a change, with the derivation beside the flag:**
+`EarlyStopConfig.patience = 2` non-improving EVALUATIONS is what the four production arms stopped under;
+production evaluated at half-epoch cadence, so 2 evaluations = 1.0 epoch; this campaign also evaluates at
+half-epoch, so 1.0 epoch = 2 evaluations -- **identical to production in both units. Had the cadences
+differed the epoch figure would have had to follow the epochs**, which is the whole reason the flag exists.
+
+**And an idiom worth carrying: `cd X && LOG=... && setsid ... &` backgrounds the ENTIRE `&&` list**, so the
+assignment runs in a subshell and the parent's `$LOG` is empty. **The first reported PID was that subshell's,
+not training's. A PID from `$!` after a backgrounded `&&` list is not the process you launched** -- read it
+from `pgrep` against the actual command, or from `--query-compute-apps`, which additionally cannot match the
+query asking.
