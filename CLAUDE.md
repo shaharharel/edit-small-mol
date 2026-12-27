@@ -11980,3 +11980,49 @@ because patience counts EVALUATIONS and 10-step evals with patience 2 would stop
 Both arms restarted with 59 evaluation points, `max_steps` preserved so the cosine is intact, **and the new
 monitor's frozen references arriving free from the step-0 diagnostic as predicted** (M3-R 2.0415, M5-H 1.7795).
 Old-monitor values kept under `OLDMONITOR_*` names -- **a different ruler, never restated against the new one.**
+
+### NOTHING IS MASKED: a null target RAISES, and the row is dropped whole (2026-12-27)
+
+Verified in the loss implementation rather than inferred from the field's presence, as the user required:
+
+    tasks.py render_completion   if v is None: raise FieldMissing('%s supervises %s and the record has
+                                   none; AN ABSENT FIELD IS NOT AN EMPTY TARGET')
+    collate.py                   if not idx: raise ValueError('field %r matched no tokens')
+                                   -- a zero-width span would raise too
+
+**So a null strategy is neither masked nor scored: the renderer refuses, and `eligible_tasks` -- which requires
+every OUTPUT field to be non-None -- drops the whole ROW upstream before the loss sees it.**
+
+**That is ROW-level exclusion rather than FIELD-level masking, and the difference is decisive: the 141
+null-strategy rows take the HYPOTHESIS with them.** On monitor v1, M3-R therefore scores **<=99 rows on BOTH
+fields**, not 240 on hypothesis and 99 on strategy.
+
+    v1 for M3-R   <= 99 rows (both fields -- the row drops entirely)
+    v2 for M3-R     117 rows (both fields, non-empty by construction)
+    M5-H on v1      240 rows, 0 drops -- its target is hypothesis only
+
+**So "report independent field denominators" is not available on this implementation, and the mechanism check is
+what ruled that branch out rather than a preference between panels.** The matched M3-R-vs-M5-H hypothesis
+comparison falls out for free: **v2's 117 rows are a subset of v1's 240, so scoring both arms' hypothesis field on
+those 117 is matched by construction.**
+
+**And patience must be preserved in OPTIMIZER STEPS when evaluation frequency rises: at a 10-step cadence,
+patience of 2 evaluations is 20 steps against the half-epoch schedule's ~117, so dense evaluation silently
+becomes early termination unless patience in evaluations scales with it.**
+
+### The plateau region had never been measured, and the first look at it shows no plateau
+
+    step  0  2.0415 (frozen)      step 10  1.9634 NEW MIN      step 20  1.7106 NEW MIN
+
+**Still improving at step 20, and improving FASTER between 10 and 20 than between 0 and 10.** Under the half-epoch
+schedule the first trained point was step 58, **so this region was never observed in any arm of this campaign.**
+
+**That raises a candidate nobody had tested: the "plateau" may be partly an artifact of never having measured
+before step 58 on an instrument that could resolve it.** Not established -- one arm, one seed, an instrument just
+replaced, and these points were taken on v1 before the v2 correction -- **but it now sits alongside the capacity
+hypothesis and costs nothing to test, because the dense schedule already produces the evidence.**
+
+**And the capacity experiment's own prediction is recorded before its numbers exist: a capacity hypothesis says
+the control's PER-PARAMETER update is large and rank-8's is small. If all four move by similar per-parameter
+amounts, capacity is not the axis.** The raw norm is the figure that will look like a result and is not -- rank-8
+has fewer parameters by construction, so a smaller raw norm is expected and says nothing.
