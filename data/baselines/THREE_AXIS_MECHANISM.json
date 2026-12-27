@@ -1,0 +1,103 @@
+{
+ "axes": [
+  "unique_hypotheses",
+  "repeated_hypothesis_presentations",
+  "optimizer_steps"
+ ],
+ "caveat": "CORRELATION, NOT CAUSALITY: two arms, one contaminated. The nested-subset rungs are what convert this into a test.",
+ "pooling": "none; each arm against its own task-eligible pool",
+ "arms": {
+  "historical M3-R": {
+   "panel": "fit_only_v3",
+   "eligible_pool": 463,
+   "contaminated": false,
+   "validation_source": "/Users/shaharharel/Documents/SARsmith_overnight_artifacts_20261226/rescore_per_paper/MONITOR_RESCORE_M3R.json",
+   "series": [
+    {
+     "step": 27,
+     "validation_hypothesis": 2.5620878802405462,
+     "unique_hypotheses": 289,
+     "repeated_presentations": 143,
+     "coverage_pct": 62.41900647948164
+    },
+    {
+     "step": 40,
+     "validation_hypothesis": 2.541607282559077,
+     "unique_hypotheses": 373,
+     "repeated_presentations": 267,
+     "coverage_pct": 80.56155507559396
+    },
+    {
+     "step": 54,
+     "validation_hypothesis": 2.5544245931837293,
+     "unique_hypotheses": 462,
+     "repeated_presentations": 387,
+     "coverage_pct": 99.78401727861771
+    },
+    {
+     "step": 80,
+     "validation_hypothesis": 2.8273805793788696,
+     "unique_hypotheses": 462,
+     "repeated_presentations": 803,
+     "coverage_pct": 99.78401727861771
+    },
+    {
+     "step": 108,
+     "validation_hypothesis": 2.706780649224917,
+     "unique_hypotheses": 463,
+     "repeated_presentations": 1235,
+     "coverage_pct": 100.0
+    }
+   ],
+   "spearman": {
+    "unique": 0.4616902584383194,
+    "repeated": 0.5999999999999999,
+    "steps": 0.5999999999999999
+   },
+   "n_points": 5
+  },
+  "expanded M3-R (contaminated)": {
+   "panel": "core_v2_scoped_UNSAFE",
+   "eligible_pool": 1196,
+   "contaminated": true,
+   "validation_source": "data/covf_v93_runs/expanded_m3r/early_stopping.json",
+   "series": [
+    {
+     "step": 72,
+     "validation_hypothesis": 2.4785914189285703,
+     "unique_hypotheses": 756,
+     "repeated_presentations": 396,
+     "coverage_pct": 63.21070234113712
+    },
+    {
+     "step": 144,
+     "validation_hypothesis": 2.480218342277739,
+     "unique_hypotheses": 1184,
+     "repeated_presentations": 1107,
+     "coverage_pct": 98.99665551839465
+    },
+    {
+     "step": 216,
+     "validation_hypothesis": 2.6188266654809316,
+     "unique_hypotheses": 1189,
+     "repeated_presentations": 2254,
+     "coverage_pct": 99.41471571906355
+    }
+   ],
+   "spearman": {
+    "unique": 0.9999999999999998,
+    "repeated": 0.9999999999999998,
+    "steps": 0.9999999999999998
+   },
+   "n_points": 3
+  },
+  "expanded M3-R (CLEAN)": {
+   "status": "log_absent",
+   "log": "data/covf_v93_runs/expanded_m3r_clean/train_log.jsonl"
+  },
+  "M5-H": {
+   "status": "log_absent",
+   "log": "data/covf_v93_runs/m5h/train_log.jsonl"
+  }
+ }
+}

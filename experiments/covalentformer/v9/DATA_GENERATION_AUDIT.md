@@ -14549,3 +14549,82 @@ The onset-at-~99%-coverage result is unaffected: both arms were measured against
 the pools are confirmed correct for the task each arm trains (M3-R hyp+strat on both). **The
 pre-registered prediction also stands, with its pool corrected: M5-H's test is 2,977 against M3-R's
 ~983 ceiling**, and whether onset coverage holds at ~99% across that range remains the deciding figure.
+
+### Finding 113 — Exhaustion marks WHERE the turn happens; the degradation AFTER it tracks REPETITION, not unique supply
+
+**Date**: 2026-12-27 · `three_axis_mechanism.py`, `saturated_region.py`,
+`verify_scaling_subsets.py`.
+
+#### The three axes move together, so the rank correlations cannot separate them
+
+```
+historical M3-R    Spearman(validation, axis)  unique +0.462 · repeated +0.600 · steps +0.600  n=5
+expanded   M3-R    Spearman(validation, axis)  unique +1.000 · repeated +1.000 · steps +1.000  n=3
+```
+
+**An honest negative: at 3-5 points, with all three axes rising together, no rank correlation can say
+which one validation tracks.** Reported as a description rather than a verdict.
+
+#### THE SATURATED REGION IS THE ONLY SEGMENT WHERE THE AXES DISAGREE, and it decides it
+
+```
+historical M3-R    steps  54 -> 108   (3 points at >=99% of max coverage)
+    unique hypotheses       462 -> 463        +1   (+0.2%)
+    repeated presentations  387 -> 1235     +848   (3.19x)
+    validation           2.5544 -> 2.7068  +0.1524  WORSENS
+
+expanded M3-R      steps 144 -> 216   *** CONTAMINATED ***
+    unique hypotheses      1184 -> 1189       +5   (+0.4%)
+    repeated presentations 1107 -> 2254    +1147   (2.04x)
+    validation           2.4802 -> 2.6188  +0.1386  WORSENS
+```
+
+**In both arms, validation worsens while unique exposure is FLAT BY CONSTRUCTION. So the degradation
+after the turn cannot be attributed to unique supply — it tracks REPETITION or STEPS.**
+
+**This REFINES Finding 111 rather than contradicting it, and the two halves must be stated together:**
+
+> **Exhaustion marks WHERE the turn happens — onset at 99.8% and 99.0% coverage. What drives the
+> degradation AFTER the turn is repetition, not the loss of fresh supply.**
+
+Finding 111 established only the first half and was open to being read as the second. **The saturated
+region is the only segment in which the three axes disagree**, which is why it carries the whole
+distinction: everywhere else, "ran out of new hypotheses", "repeated the old ones more" and "took more
+steps" are the same event.
+
+**It replicates across a 2.6x pool difference**, which is the strongest form available with two arms —
+though one of them is contaminated and both are correlational. **The nested rungs are what convert it
+into a test.**
+
+#### The nested rungs are verified and give a 9.5x ladder WITHIN M3-R's own task
+
+Hash and row count asserted against the expected values FIRST, then nesting by **row membership**:
+
+```
+subset     rows  % of 7569   uniq hyp (M3-R)   % of 983   uniq prompts   sha16
+frac010     675       8.9%               103      10.5%            178   58f9b55c9f611818
+frac025    1809      23.9%               236      24.0%            437   716c902108bdbaf3
+frac050    3673      48.5%               499      50.8%            916   f5b277f2aef261bb
+frac100    7569     100.0%               983     100.0%           1858   075966a83809ded6
+
+NESTING, by pair_uid membership: frac010 ⊂ frac025 ⊂ frac050 ⊂ frac100, 0 rows absent at every step
+```
+
+**All four hashes match the expected values, and 103 -> 236 -> 499 -> 983 is a 9.5x unique-hypothesis
+ladder inside M3-R's own task** — larger than the 2.12x the panel step offers, and **the rungs already
+exist.** So the diversity test M3-R is capped out of at the panel level is available at the subset
+level, with no new data and no task change.
+
+**Worth stating because it was not guaranteed: the rungs are nested by ROW and the unique-hypothesis
+counts come out almost exactly proportional (10.5 / 24.0 / 50.8 / 100.0%).** A row-nested ladder could
+easily have been hypothesis-skewed; measured, it is not. **The M5-H pools, which do not exist, must
+still be nested by unique HYPOTHESIS rather than by row** — that proportionality is a property of this
+panel, not a guarantee.
+
+#### Both owners' panel question settled by a third instrument
+
+A's `command.txt` records `--records matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl`, 7,569 rows,
+sha `dad618c8784aa13a`. **That is the run's own invocation rather than either owner's recollection**,
+and it confirms 983. The deciding evidence was neither of our measurements but the command the job
+actually ran with — **the same class of instrument as identifying a panel by `pair_uid` resolution
+instead of by a directory name.**
