@@ -2331,6 +2331,34 @@ def resolve_training_selection(a):
     # Every arm shares one set of episodes, picked for eligibility across ALL the arms
     # named in --arms (default: all four), never for this task alone.
     arms = list(a.arms or COMPLETE_TASKS)
+    # THE DEFAULT OVER-CONSTRAINS EVERY TASK THAT NEEDS FEWER THAN ALL FIVE FIELDS, and whether
+    # that COSTS anything is a property of the PANEL rather than of the task. shared_episodes keeps
+    # a row only if every arm in `arms` can train on it, so defaulting to all four requires a
+    # product AND a strategy. On the reasoning-complete core panel that removes nothing, which is
+    # why every production arm and every LoRA arm was unaffected. On a panel carrying
+    # partially-supervised rows it removed 11,601 of 18,945 and two thirds of the hypothesis pool,
+    # and the run trained a third of its experiment under the full one's name.
+    #
+    # THE GUARD IS A REFUSAL, NOT A NEW DEFAULT. Changing the default would silently alter the
+    # behaviour of every run that omits the flag, including the completed arms this campaign's
+    # comparisons rest on. Refusing only when the default WOULD ACTUALLY DROP ROWS leaves every
+    # such run byte-reproducible -- they lost nothing, so they cannot be affected -- while making
+    # the damaging case impossible rather than merely differently defaulted.
+    if not a.arms:
+        _task_set = list(getattr(a, 'tasks', None) or COMPLETE_TASKS)
+        _kept_default = shared_episodes(recs, list(COMPLETE_TASKS), 0, a.seed)
+        _kept_tasks = shared_episodes(recs, _task_set, 0, a.seed)
+        if len(_kept_tasks) > len(_kept_default):
+            raise SystemExit(
+                'REFUSING: --arms was not given, so it defaults to all four production arms '
+                '(%s), which requires a product AND a strategy. On THIS panel that drops %d of '
+                '%d rows that the task(s) you are training (%s) could use.\n'
+                '  default (all four) keeps %d rows | %s keeps %d rows\n'
+                'Pass --arms explicitly. For a partial-supervision task that is usually the task '
+                'itself. A default must not choose the population.'
+                % (','.join(COMPLETE_TASKS), len(_kept_tasks) - len(_kept_default),
+                   len(recs), ','.join(_task_set), len(_kept_default),
+                   ','.join(_task_set), len(_kept_tasks)))
     # Connectivity exclusion is derived from THIS panel and applied BEFORE the episode
     # draw, so the draw never has to be re-matched afterwards. Applying it after would
     # give each arm a different realized panel from the same seed.
