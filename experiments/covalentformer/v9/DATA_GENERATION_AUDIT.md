@@ -12793,3 +12793,65 @@ fell out of reporting the population as a named column rather than as a note.**
 **Eligibility is DERIVED from `TASK_SPECS`, never listed.** No objective- or reasoning-shaped metric
 appears in this table: those belong to `reasoning-owner`'s lane, and nothing here is scored against a
 rationale.
+
+### Finding 85 — CORRECTED FRAMING: equal aggregate performance with DIFFERING recovered molecules
+
+**Date**: 2026-12-27 · The user's framing of the high-similarity result is more precise than the one
+I committed in F82, and **it replaces "refuted" in place.** Measured at molecule level, which is where
+the claim actually lives:
+
+```
+HIGH-SIMILARITY UNEXPOSED, Morgan r=2/2048/chirality ON @ 0.8, n=101 queries, K=10
+
+QUERY level       M3 12/101 · M0-Y frozen 12/101 · both 6 · M3-only 6 · frozen-only 6
+MOLECULE level    M3 13     · M0-Y frozen 13     · both 7 · M3-only 6 · frozen-only 6
+OVERLAP           of the union of 19 recovered molecules, 12 (63%) are found by ONE arm only
+```
+
+**Identical counts at BOTH levels — 12/12 queries and 13/13 molecules — while 63% of the union is
+exclusive to one arm.** So the correct statement is **equal aggregate performance with differing
+recovered molecules**, not that the two arms are doing the same thing.
+
+**Both halves must travel together.** Two arms finding different molecules at the same rate is a real
+property and is not nothing. **And it still does not rescue a training claim: an untrained backbone
+reaching the same rate by a different route is still an untrained backbone reaching the same rate.**
+My "refuted" was too blunt about the first half; the training conclusion is unchanged.
+
+### Finding 86 — The complete table is now the deliverable, with reasoning columns PENDING and a family-wise reading
+
+**Date**: 2026-12-27 · `cumulative_table.py` extended. **The exact-hit table is no longer carried
+forward as the scientific update; the twelve-metric grid is the deliverable.**
+
+**Reasoning columns are PRINTED AS `pending`, not omitted** — `plaus`, `coher`, `strat_impl` appear on
+every row so the gap is visible in the table itself and the two halves join on a named column rather
+than someone discovering later that a column was silently absent. **They are `reasoning-owner`'s and
+nothing here is scored against a rationale.**
+
+#### The family-wise reading, inherited rather than reinvented
+
+`widened_k_table.py` stopped printing a bare `p<0.05` asterisk because **a bare marker over a K-grid
+marks chance by construction.** The same discipline now governs this grid:
+
+```
+intervals computed                         36
+intervals EXCLUDING zero                    0
+expected to exclude by chance at 95%        1.80
+Bonferroni-equivalent level for the grid   0.0014 (0.05 / 36)
+```
+
+**Zero of 36 intervals exclude zero, against 1.80 expected by chance.** Across every trained-vs-frozen
+and M3-vs-M1 contrast, at every K, on all four populations, **nothing separates** — and this is the
+cleanest form that statement has taken, because the grid is large enough that a chance exclusion was
+the expected outcome and none appeared.
+
+**The non-independence is printed with the threshold rather than hidden by it: the four populations
+are NESTED SUBSETS (337 inside 360, both inside 381) and K is nested on ONE ordered stream (K=1 inside
+K=5 inside K=10).** So 36 is an **upper bound** on the number of independent tests and the implied
+correction is conservative. Stating that beside the level is the difference between a correction and a
+ritual.
+
+**Four standing rules verified unrelaxed in the wider table**: S renders `UNOBTAIN` on every row;
+scaffold ships ALL and NOVEL together; maxTan never appears without the parent null in the same cell
+and ranks nothing; the four populations carry their definitions, are never pooled, and
+exposure-filtered metrics are distinguished from ordinary metrics on the same ids by `ord` /
+`not_exam` / `input_absent` / `*`.

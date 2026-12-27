@@ -66,6 +66,11 @@ import os
 import sys
 
 MIN_MOLS = 100
+# The reasoning columns belong to reasoning-owner's lane. They are PRINTED AS PENDING rather than
+# omitted, so the gap is visible in the table itself and the two halves join on a named column
+# instead of someone discovering later that a column was silently absent.
+REASONING_HDR = "%-9s %-9s %-10s" % ("plaus", "coher", "strat_impl")
+REASONING_PENDING = "%-9s %-9s %-10s" % ("pending", "pending", "pending")
 POPS = ["full_381", "small_molecule_353", "ref_filtered_360", "strict_337"]
 POP_TO_STRATUM = {"full_381": "full", "small_molecule_353": "small_mol",
                   "ref_filtered_360": "ref_level", "strict_337": "strict"}
@@ -156,7 +161,7 @@ def main():
         print("#" * 128)
         hdr = ("   %-15s %-20s %7s %7s %9s %8s %8s %8s %7s %7s %6s %6s %16s"
                % ("arm", "population", "D", "E", "S", "P", "scafALL", "NOVEL", "recall",
-                  "valid", "parcpy", "U_K", "maxTan vs NULL"))
+                  "valid", "parcpy", "U_K", "maxTan vs NULL") + "  " + REASONING_HDR)
         print(hdr)
         print("   " + "-" * 124)
         for lab in arms:
@@ -217,13 +222,13 @@ def main():
                 mt = ("thin" if thin else "%.4f vs %.4f"
                       % (m["parent_rel_maxtan_median"], m["parent_null_median"]))
                 uk = "thin" if thin else str(m["unique_non_parent_median"])
-                print("   %-15s %-20s %7s %7s %9s %8s %7s %8s %7.4f %8.4f %6.4f %6s %16s"
+                print("   %-15s %-20s %7s %7s %9s %8s %7s %8s %7.4f %8.4f %6.4f %6s %16s  %s"
                       % (lab, p, dcell, ecell, "UNOBTAIN", pcell,
                          "%d/%d" % (m["scaffold_hits"], m["n"]),
                          "%d/%d" % (m["novel_scaffold_hits"], m["novel_n"]),
                          m["reference_recall"],
                          pops[p]["arms"][lab]["validity"]["rate"],
-                         m["parent_copy_rate"], uk, mt))
+                         m["parent_copy_rate"], uk, mt, REASONING_PENDING))
                 doc["arms"].setdefault(lab, {}).setdefault(p, {})["K%d" % K] = {
                     "D": dcell, "E": ecell, "S": "UNOBTAINABLE", "P": pcell,
                     "scaffold_all": [m["scaffold_hits"], m["n"]],
@@ -248,6 +253,46 @@ def main():
               % MIN_MOLS)
         print("              exact. The contract arm's census is its own answer.")
         print("   maxTan NEVER ranks arms: the NULL is the parent's own similarity to its references.")
+
+    # ---- FAMILY-WISE DISCIPLINE over the interval grid.
+    # Inherited from widened_k_table.py, which stopped printing a bare p<0.05 asterisk because a
+    # bare marker over a K-grid marks chance BY CONSTRUCTION. The grid here is pairs x K x
+    # populations, so the count of intervals excluding zero must be read against how many would be
+    # expected to exclude it by chance.
+    pr = dep.get("pairs", {})
+    cells = []
+    for pair, byk in pr.items():
+        for key, c in byk.items():
+            if isinstance(c, dict) and "lo" in c:
+                cells.append((pair, key, c))
+    n_int = len(cells)
+    excl = [t for t in cells if not (t[2]["lo"] <= 0 <= t[2]["hi"])]
+    print()
+    print("FAMILY-WISE READING OF THE INTERVAL GRID (never a bare marker)")
+    print("   intervals computed                         %d" % n_int)
+    print("   intervals EXCLUDING zero                   %d" % len(excl))
+    print("   expected to exclude by chance at 95%%        %.2f   <- compare to the line above"
+          % (0.05 * n_int))
+    if n_int:
+        print("   Bonferroni-equivalent level for the grid   %.4f (0.05 / %d)"
+              % (0.05 / n_int, n_int))
+    for a_, b_, c in excl:
+        print("      EXCLUDES 0: %-18s %-16s %+.4f [%+.4f, %+.4f]"
+              % (a_, b_, c["point"], c["lo"], c["hi"]))
+    if not excl:
+        print("      none. With %d intervals and %.2f expected by chance, the cleanest possible"
+              % (n_int, 0.05 * n_int))
+        print("      reading is that no contrast in this grid separates.")
+    print("   THE TESTS ARE NOT INDEPENDENT and the level above treats them as if they were: the")
+    print("   four populations are nested subsets (337 inside 360, both inside 381) and K is nested")
+    print("   on ONE ordered stream, so K=1 sits inside K=5 inside K=10. The interval count is an")
+    print("   UPPER bound on independent tests, making the implied correction conservative.")
+    doc["family_wise"] = {"intervals_computed": n_int, "intervals_excluding_zero": len(excl),
+                          "expected_by_chance_at_95pct": 0.05 * n_int,
+                          "bonferroni_equivalent_level": (0.05 / n_int) if n_int else None,
+                          "excluding": [{"pair": a_, "cell": b_, **c} for a_, b_, c in excl],
+                          "independence": "NOT independent: nested populations and nested K on one "
+                                          "ordered stream; the count is an upper bound"}
 
     # ---- contract census, in the cell rather than a footnote
     print()
