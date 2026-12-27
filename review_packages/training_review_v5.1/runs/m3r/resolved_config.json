@@ -1,0 +1,60 @@
+{
+  "accum": 16,
+  "alpha": 64,
+  "arms": [
+    "M1",
+    "M2",
+    "M3-R",
+    "M3-M"
+  ],
+  "budget_k": 50,
+  "clip": 1.0,
+  "config_path": null,
+  "decoding": "chemdfm_base",
+  "device_map": "cuda:0",
+  "dropout": 0.05,
+  "dtype": "bfloat16",
+  "early_stopping_enabled": true,
+  "epochs": 3,
+  "exclude_disconnected": true,
+  "flag_provenance": {
+    "_note": "a value marked parser_default_not_passed was NOT chosen for this run. For a direct arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.",
+    "budget_k": "parser_default_not_passed",
+    "decoding": "parser_default_not_passed",
+    "device_map": "declared_on_command_line",
+    "dtype": "declared_on_command_line",
+    "k": "parser_default_not_passed",
+    "seed": "parser_default_not_passed"
+  },
+  "frozen": false,
+  "k": 8,
+  "lr": 0.0001,
+  "max_episodes": 0,
+  "max_len": 2048,
+  "method": null,
+  "model": "/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B",
+  "monitor": "/mnt/covfout/sarsmith_e1/panels/monitor_only_v3.jsonl",
+  "op": "train",
+  "output_contract_version": "contract_v2_2026-12-25",
+  "parse_policy_resolved": {
+    "_default": "strict_tags",
+    "_note": "uniform default; no per-method policy. A per-method entry here means a matched comparison is being read by two different parsers."
+  },
+  "pocket_mode": "none",
+  "quantization": null,
+  "queries": null,
+  "rank": 32,
+  "records": "/mnt/covfout/sarsmith_e1/panels/fit_only_v3.jsonl",
+  "resume_from": null,
+  "run_dir": "/mnt/bescratch/covf_v93_runs/m3r",
+  "sampler": "grouped",
+  "save_every": 40,
+  "seed": 20261222,
+  "steps": 0,
+  "tasks": [
+    "M3-R"
+  ],
+  "template_version": "chemdfm-official-v1",
+  "threshold": 0.8,
+  "warmup_frac": 0.03
+}

@@ -1,0 +1,20 @@
+{
+ "attempts_per_checkpoint": 780,
+ "invariants": [
+  "the SAME query file (by sha256) is read at every checkpoint",
+  "K is identical at every checkpoint",
+  "ONE parse policy for every checkpoint -- no looser rule for an early one",
+  "decoding settings identical at every checkpoint",
+  "built from the monitor panel, so generation and teacher-forced CE are measured on the SAME population and a divergence is a property of the metrics"
+ ],
+ "k": 20,
+ "n_queries": 39,
+ "parse_policy": "contract",
+ "queries_path": "data/covf_v93_dev_probe/dev_probe_queries_v1.jsonl",
+ "queries_sha256": "89b962ac2c0e86dd6d2d19d77c6b29a7a5d57b2312f3bbba3ef65fd9ed984c04",
+ "source_monitor": "data/covf_v93_panels/monitor_only_v3.jsonl",
+ "source_monitor_rows": 240,
+ "source_monitor_sha256": "d3c1750940e8385c",
+ "source_publications": 24,
+ "what_a_divergence_would_mean": "if generation keeps improving after the monitor plateaus, checkpoint selection on validation CE has been discarding real gains; if generation plateaus with it, CE selection is vindicated on this panel. Either is a result."
+}

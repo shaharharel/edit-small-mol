@@ -1,0 +1,141 @@
+{
+  "accum": 16,
+  "alpha": 64,
+  "arms": [
+    "M1",
+    "M2",
+    "M3-R",
+    "M3-M"
+  ],
+  "budget_k": 50,
+  "clip": 1.0,
+  "config_path": null,
+  "data_seed": 20261222,
+  "decoding": "chemdfm_base",
+  "device_map": "cuda:0",
+  "dropout": 0.05,
+  "dtype": "bfloat16",
+  "early_stopping_enabled": true,
+  "epochs": 3,
+  "eval_every": 13,
+  "exclude_disconnected": true,
+  "field_weight_overrides": {
+    "hypothesis": 0.5,
+    "product": 1.0,
+    "strategy": 0.5
+  },
+  "flag_provenance": {
+    "_note": "a value marked parser_default_not_passed was NOT chosen for this run. For a direct arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.",
+    "budget_k": "parser_default_not_passed",
+    "decoding": "parser_default_not_passed",
+    "device_map": "declared_on_command_line",
+    "dtype": "declared_on_command_line",
+    "k": "parser_default_not_passed",
+    "seed": "declared_on_command_line"
+  },
+  "frozen": false,
+  "k": 8,
+  "lr": 0.0001,
+  "max_episodes": 0,
+  "max_len": 2048,
+  "method": null,
+  "model": "/mnt/bescratch/_lm_ckpt/OpenDFM__ChemDFM-v2.0-14B",
+  "monitor": "/mnt/covfout/sarsmith_e1/panels/monitor_only_v3.jsonl",
+  "monitor_is_decoupled_from_training_weights": true,
+  "monitor_reference_weights": {
+    "M2": {
+      "_structure": 1.0,
+      "hypothesis": 1.0,
+      "product": 1.0,
+      "strategy": 1.0
+    }
+  },
+  "no_early_stop": true,
+  "op": "train",
+  "output_contract_version": "contract_v2_2026-12-25",
+  "parse_policy_resolved": {
+    "_default": "strict_tags",
+    "_note": "uniform default; no per-method policy. A per-method entry here means a matched comparison is being read by two different parsers."
+  },
+  "pocket_mode": "none",
+  "quantization": null,
+  "queries": null,
+  "rank": 32,
+  "records": "/mnt/covfout/sarsmith_e1/panels/fit_only_v3.jsonl",
+  "rendered_prompt_sample": {
+    "output_contract_version": "contract_v2_2026-12-25",
+    "pocket_mode": "none",
+    "prompts": {
+      "M2": {
+        "chars": 158,
+        "from_record": {
+          "pair_uid": "ba11f9e5fdd20b26",
+          "paper_id": "doc_121004",
+          "plan_id": "c350e9b0233decec3732519be101b5ae"
+        },
+        "rendered_prompt": "INPUT SMILES: CC(C)CCc1cccc(C(=O)Nc2c(O)c3ccc(-c4cccc5ccccc45)cc3oc2=O)c1\nOBJECTIVE: Increase binding affinity to LC3 by exploiting an additional interaction.",
+        "sha256": "fc0432f72ad6a974"
+      }
+    },
+    "template_version": "chemdfm-official-v1"
+  },
+  "resolved_field_weights": {
+    "M2": {
+      "_structure": 0.1,
+      "hypothesis": 0.5,
+      "product": 1.0,
+      "strategy": 0.5
+    }
+  },
+  "resume_from": null,
+  "run_dir": "/mnt/bescratch/covf_v93_ablation_B/M2_dataseed_20261222",
+  "sampler": "grouped",
+  "save_every": 40,
+  "seed": 20261222,
+  "source_fingerprint": {
+    "code_file_count": 16,
+    "code_files_sha256": {
+      "__init__.py": "4f19dd17cc7560ac",
+      "backbone.py": "09b2657fe596cd19",
+      "backend_health.py": "9a1d92e2f2d96d3a",
+      "checkpoint.py": "eeaee0778b876c6a",
+      "cli.py": "f18087230a4ec7c6",
+      "collate.py": "95c97e0ce3e93a14",
+      "contrastive.py": "7d6e7119223e1765",
+      "decode.py": "fe34f48ab7bf9f01",
+      "early_stopping.py": "2d78daf4e9baab13",
+      "edit_region.py": "262dfa84c787344e",
+      "inference.py": "2ddd59d0df8facb1",
+      "masking.py": "d1e052b660b5019d",
+      "sampling.py": "f3116a5ca7369e56",
+      "tasks.py": "9293fcf2e7add21e",
+      "trainer.py": "1efaa009af73ed9f",
+      "writer_bridge.py": "bb8f2d7e5b50c146"
+    },
+    "code_sha256": "e6b5cc4c10ceb61c",
+    "data_files": {
+      "monitor": {
+        "bytes": 206931,
+        "path": "/mnt/covfout/sarsmith_e1/panels/monitor_only_v3.jsonl",
+        "sha256": "d3c1750940e8385c"
+      },
+      "records": {
+        "bytes": 3045337,
+        "path": "/mnt/covfout/sarsmith_e1/panels/fit_only_v3.jsonl",
+        "sha256": "7824b830dae6501c"
+      }
+    },
+    "git_commit": null,
+    "git_dirty": null,
+    "git_note": "not a git checkout (deployed copy); identify this source by code_sha256, which is computed from file contents",
+    "git_stderr": "fatal: not a git repository (or any parent up to mount point /mnt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
+  },
+  "steps": 162,
+  "structure_weight": 0.1,
+  "tasks": [
+    "M2"
+  ],
+  "template_version": "chemdfm-official-v1",
+  "threshold": 0.8,
+  "warmup_frac": 0.03
+}

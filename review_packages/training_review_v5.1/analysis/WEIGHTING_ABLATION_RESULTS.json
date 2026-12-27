@@ -1,0 +1,41 @@
+{
+  "recorded": "2026-12-26",
+  "why_this_file_exists": "Both A100s were PREEMPTED (SPOT) minutes after these values were read off them. The run directories sit on persistent disks and are expected to survive, but a value read and not written down is a value held only in a transcript. These three numbers are the whole weighting-ablation result.",
+  "comparability": "All three arms are measured by a monitor PINNED at the reference field weights (monitor_is_decoupled_from_training_weights=true), so the values are on one ruler. Without that decoupling a reweighted arm would have moved its own ruler and the comparison would be empty.",
+  "task": "M2", "seed": 20261222, "steps": 162, "eval_every": 13,
+  "arms": {
+    "reference_grouped": {
+      "field_weights": {"hypothesis": 1.0, "strategy": 1.0, "product": 1.0, "_structure": 1.0},
+      "min_monitor": 1.3086, "min_at_step": 52,
+      "source": "P4 grouped comparator, machine B",
+      "note": "the comparator built for P4; not a weighting arm, it is the unreweighted reference"
+    },
+    "balanced": {
+      "field_weights": {"hypothesis": 0.5, "strategy": 0.5, "product": 1.0, "_structure": 0.1},
+      "min_monitor": 1.324207, "min_at_step": 52,
+      "frozen_step0": 1.771160,
+      "history": [1.771160, 1.410246, 1.348905, 1.334115, 1.324207, 1.365635, 1.432716,
+                  1.408919, 1.383553, 1.507982, 1.462802, 1.490326, 1.493521, 1.492132],
+      "run_dir": "ai-gpu-a100-b:/mnt/bescratch/covf_v93_ablation_B/M2_dataseed_20261222",
+      "code_sha256": "e6b5cc4c10ceb61c", "data_fingerprint": "7824b830dae6501c",
+      "completed": "162/162 steps"
+    },
+    "structure_only": {
+      "field_weights": {"hypothesis": 1.0, "strategy": 1.0, "product": 1.0, "_structure": 0.1},
+      "min_monitor": 1.336066, "min_at_step": 52,
+      "frozen_step0": 1.771160,
+      "history": [1.771160, 1.419291, 1.354019, 1.342606, 1.336066, 1.375754, 1.442101,
+                  1.418783, 1.400546, 1.527856, 1.484789, 1.500890, 1.503905, 1.504224],
+      "run_dir": "ai-gpu-a100:/mnt/covfout/sarsmith/runs/covf_v93_ablation_A/M2_dataseed_20261222",
+      "last_step_observed": "161/162 before preemption"
+    }
+  },
+  "reading": {
+    "ordering": "reference 1.3086 < balanced 1.3242 < structure_only 1.3361",
+    "margins_vs_reference": {"balanced": "+1.2%", "structure_only": "+2.1%"},
+    "all_three_minima_at_step_52": true,
+    "what_this_does_NOT_establish": "One seed per arm and NO valid uncertainty estimate. Max-to-min trajectory wobble is NOT an uncertainty estimate -- it mixes the systematic post-minimum rise with measurement noise -- so these are point estimates and the ordering is a DIRECTION, not a result. A paired paper-level clustered bootstrap is the instrument that could settle it and has not been run: the re-score that would supply the per-paper values was launched and the host was preempted before it started.",
+    "what_it_does_support": "Neither reweighting beat the unreweighted reference on this panel at this budget, and both minima land at the same step as the reference. The confound the decoupled monitor removed -- a reweighting that moves its own ruler -- is genuinely removed, so this is a comparison and not an artifact."
+  },
+  "frozen_step0_control": "balanced and structure_only both report 1.771160 at step 0, identical, which is the non-vacuity check that the adapter is loading and the monitor panel is shared. If the adapter were not loading, every column would hold this number."
+}
