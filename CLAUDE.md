@@ -10158,3 +10158,30 @@ evidence -- the blind chemist panel's own calibration set.** Training on that do
 assignment excluded as a THIRD STATE rather than defaulted** -- 9,271 -> 7,569 (81.6%), 23,561 -> 18,945
 (80.4%), M4 subsets 72.3-81.6%, **namespace matched == pubs on every set and historical test/validation
 remaining 0 on every set.** Both assignments preserved, neither replaced.
+
+### TWICE a verified-clean property was a SIDE EFFECT of the thing we were removing (2026-12-27)
+
+    the completed panels' zero holdout exposure   a consequence of the 512-episode CAP truncating
+    the monitor's publication disjointness        also a property of the CAP
+
+**Both were verified, both were correctly reported, and both stopped being true the moment the cap was
+lifted -- which is the one change the expanded campaign exists to make.** Neither was produced by a guard.
+
+**So "the cap was protective" needs its second half: the cap was protective and NOTHING IN THE DESIGN MADE IT
+SO.** That is the argument for auditing every population build against the historical assignment as a
+**standing preflight** rather than once -- a clean property that is a side effect has no mechanism keeping it
+clean, and the only way to know is to re-measure after every change.
+
+**And the sharper of the two framings, which is the one to put in front of a reader: training on the W4
+reserve is not merely touching a holdout -- it consumes the material that CALIBRATES OUR OWN HUMAN
+EVALUATION.** 175 of the 188 reservations are labelled "W4 calibration / adjudication evidence": **if those
+publications are in the training set, the chemist panel's calibration is no longer independent of the model it
+is calibrating, and that is a harder problem than a contaminated test score, because the INSTRUMENT is what
+degrades.** The 13 FRESH_50 publications are the same shape for external production-readiness.
+
+Safe panels staged and **hash-verified ON THE HOST rather than from `scp`, which printed nothing in either
+direction**: `matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl` (7,569 rows) and
+`m5h_train_v1__HISTORICAL_SAFE.jsonl` (18,945), 2 files / 2 distinct hashes, **the contaminated panel left
+exactly where it was so a comparison against what the old run consumed stays possible.** GPU confirmed free
+**by reading the device rather than `pgrep`**, and the step budget is to be **re-derived through the preflight
+rather than carried across**, since 81.6% retention puts five grouped epochs nearer ~590 steps than 720.
