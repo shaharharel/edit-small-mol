@@ -41,6 +41,23 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SELECTION_SEED = 20261227
 
 ALLOWED_CASE_FIELDS = {"case_id", "parent_smiles", "product_smiles", "reasoning"}
+
+#: The rubric offers FOUR options on the calibrated item and the scorer takes three states, so the
+#: mapping is a DECISION and is recorded rather than applied silently. `no_edit_proposed` disagrees
+#: with ground truth on the PREMISE -- every calibration case was selected because a structural
+#: claim was detected in its text -- so counting it as "no" would credit a judge for the right
+#: answer via the wrong reasoning. It maps to abstain, which is the conservative reading and makes
+#: it count against the abstention cap rather than toward accuracy.
+RESPONSE_MAPPING = {
+    "yes": "yes",
+    "no": "no",
+    "cannot_tell": "abstain",
+    "no_edit_proposed": "abstain",
+    "_note": ("a mapping decision, not a fact about the data. The RAW distribution over all four "
+              "options must be reported beside the mapped metrics so the mapping can be redone "
+              "without re-running the judge."),
+    "_calibrated_item": "edit_performed",
+}
 FORBIDDEN_SUBSTRINGS = ("query_id", "paper_id", "pair_uid", "doc_", "attempt_index",
                         "plan_index", "arm", "M3", "M2", "M1", "M0-")
 
@@ -149,6 +166,9 @@ def main():
     ap.add_argument("--scoring-panel", required=True)
     ap.add_argument("--restrict-to", required=True)
     ap.add_argument("--pilot", required=True, help="the frozen pilot proposal, for the composition")
+    ap.add_argument("--rubric-from", required=True,
+                    help="the review packet carrying the FULL rubric. Required: a packet holding "
+                         "only rubric IDs cannot be answered by a judge.")
     ap.add_argument("--n-per-class", type=int, default=None,
                     help="override the frozen design's per-class count. NO DEFAULT: a change to a "
                          "frozen calibration size must be a recorded decision, never arrive by "
@@ -216,8 +236,27 @@ def main():
                          "the rationale that accompanied the proposal. Answer each rubric item. You "
                          "MAY answer ABSTAIN where the rationale does not determine an answer; "
                          "abstaining is a legitimate response and is not penalised as a wrong one."),
-        "rubric": json.load(open(a.pilot))["rubric_items"],
+        # The FULL rubric, not its ids. A packet carrying only ids cannot be answered.
+        "rubric": json.load(open(a.rubric_from))["rubric"],
+        "response_mapping": RESPONSE_MAPPING,
         "cases": chosen,
+        "composition": {
+            "positive": sum(1 for v in key.values() if v["class"] == "positive"),
+            "negative": sum(1 for v in key.values() if v["class"] == "negative"),
+            "abstention_correct": sum(1 for v in key.values()
+                                      if v["class"] == "abstention_correct"),
+            "frozen_design_was": {k: design[k]["n"] for k in
+                                  ("positive", "negative", "abstention_correct")},
+            "per_class_override": a.n_per_class,
+            "override_rationale": (
+                "a SYMMETRIC reduction preserves BALANCE, which is the property the no-shrinking "
+                "rule protects, and reduces only SIZE; the per-class floors in the pass criterion "
+                "are unchanged by n. The frozen 18/18 could not be filled from clean ground truth "
+                "because 2 of the design's 18 positives are independently REFUTED by the "
+                "structural check and are not ground truth in either direction."
+            ) if a.n_per_class is not None else None,
+            "judgments": 4 * len(chosen),
+        },
         "contains": sorted(ALLOWED_CASE_FIELDS),
         "does_not_contain": ["query_id", "paper_id", "arm name", "reference (answer) structures"],
     }
@@ -238,8 +277,13 @@ def main():
         if cls == "negative":
             clean = sum(1 for r in buckets[cls] if not r.get("has_undecidable_marker"))
             extra = f"   (blocker-free {clean} of {len(buckets[cls])}; clean ones preferred)"
-        print(f"  {cls:20s} requested {design[cls]['n']:3d}   "
-              f"available {len(buckets[cls]):4d}{extra}")
+        applied = design[cls]["n"]
+        if a.n_per_class is not None and cls in ("positive", "negative"):
+            applied = a.n_per_class
+        # Print the APPLIED count, not only the design's. A log reading "requested 18, available
+        # 16" that then SUCCEEDS is indistinguishable from a silent shrink.
+        note = "" if applied == design[cls]["n"] else f" [OVERRIDDEN from {design[cls]['n']}]"
+        print(f"  {cls:20s} using {applied:3d}{note:26s} available {len(buckets[cls]):4d}{extra}")
     print(f"  references checked PER CASE against its own query: {n_refs} over "
           f"{len(refs_by_query)} queries")
     print(f"    permissions findings {len(perm)}  |  own-answer leakage findings {len(leak)}")

@@ -1,0 +1,329 @@
+{
+  "cases": [
+    {
+      "case_id": "C006",
+      "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCC(=Cc4ccc(C(F)(F)F)cc4)CC3)cc2)cc1[N+](=O)[O-]",
+      "product_smiles": "COc1ccc2c(c1)[C@@]1(C)CCN(C(=O)c3ccc(N4CCC(=Cc5ccc(C(F)(F)F)cc5)CC4)nc3)[C@@H]1N2",
+      "reasoning": "Add a fused aromatic ring into that central ring."
+    },
+    {
+      "case_id": "C037",
+      "parent_smiles": "CN(CC(c1ccccc1)c1ccccc1)C(=O)CCCn1ccc(=O)[nH]c1=O",
+      "product_smiles": "COc1ccccc1C(CN(C)C(=O)CCCn1ccc(=O)[nH]c1=O)c1ccccc1",
+      "reasoning": "Place a substituent at the central ring nitrogen position of the best compounds from the previous round."
+    },
+    {
+      "case_id": "C015",
+      "parent_smiles": "Cc1ccc2c(c1C)N(S(=O)(=O)c1ccc(C(C)(C)C)cc1)Cc1cccnc1N2",
+      "product_smiles": "COc1ccc(CNc2cccnc2CNc2cccnc2CNc2ccc(OC)cc2)cc1",
+      "reasoning": "Hold the ring nitrogen fixed by restriction of rotation and so eliminate the epimerisation."
+    },
+    {
+      "case_id": "C012",
+      "parent_smiles": "O=C(Cc1nc(N2CCOCC2)cc(=O)[nH]1)N1CCc2ccccc21",
+      "product_smiles": "O=C(Cc1nc(N2CCOCC2)cc(=O)[nH]1)N1CCc2cc(S(=O)(=O)NCC3CC3)ccc21",
+      "reasoning": "Add polarity into the ring."
+    },
+    {
+      "case_id": "C035",
+      "parent_smiles": "COc1cccc(CNc2ccc(S(=O)(=O)Nc3nc4ccccc4s3)cc2)c1O",
+      "product_smiles": "CNc1c(CNc2ccc(S(=O)(=O)Nc3nc4ccccc4s3)cc2)cccc1OC",
+      "reasoning": "Add a hydrogen-bond donor to that ring nitrogen to block it, at the same position that the substituent of the first set of analogues sat."
+    },
+    {
+      "case_id": "C026",
+      "parent_smiles": "O=C(Nc1nc2cccc(C3=CCN(C(=O)C4CC4(F)F)C3)n2n1)C1CC1",
+      "product_smiles": "O=C(Nc1nc2cccc(C3=CCN(C(=O)C4CC4(F)F)C3)n2n1)C1CC1",
+      "reasoning": "Put the ring nitrogen at different positions of the central ring of the lead and measure binding to the target and two other kinases, then pick the version that holds affinity best."
+    },
+    {
+      "case_id": "C021",
+      "parent_smiles": "Cc1ccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCCC3)CC2)c(C)c1",
+      "product_smiles": "O=S(=O)(Cc1cccc2ccccc12)N1CCCCC1",
+      "reasoning": "Vary the ring size of that segment and carry different groups on its ring nitrogen, so the two ends of the molecule can be optimised independently."
+    },
+    {
+      "case_id": "C025",
+      "parent_smiles": "Nc1ncnc2c1nc(NCCP(=O)(O)O)n2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O",
+      "product_smiles": "Nc1ncnc2c1nc(CCP(=O)(O)O)n2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O",
+      "reasoning": "Hold the ring nitrogen that the authors judged essential, and vary the other ring position with bioisosteric groups."
+    },
+    {
+      "case_id": "C013",
+      "parent_smiles": "CC(C)(C)S(=O)(=O)c1ccc2nccc(Nc3cc[nH]n3)c2c1",
+      "product_smiles": "CC(C)(C)S(=O)(=O)c1ccc2nccc(-c3cccc4[nH]ncc34)c2c1",
+      "reasoning": "Restrict the conformation of the two unsubstituted ring atoms of the lead into one fused ring, leaving the other two unsubstituted ring atoms alone because the earlier SAR had shown that they were still tolerated there."
+    },
+    {
+      "case_id": "C019",
+      "parent_smiles": "CCCCCCC(CN)N1CCc2c(-c3cccnc3)csc2C1=O",
+      "product_smiles": "CCCCCN(CCC)CCc1ccccc1",
+      "reasoning": "Use a smaller group at the left-hand ring nitrogen."
+    },
+    {
+      "case_id": "C010",
+      "parent_smiles": "O=c1[nH]c(-c2ccc(Br)cc2)nc2ccccc12",
+      "product_smiles": "Nc1cc2c(-c3cccc4c3OCO4)ccnc2cc1C(=O)Nc1ccc(F)cc1",
+      "reasoning": "Use ring nitrogen as the donor to make a more favorable interaction than the hydrogen-bond donor of the lead."
+    },
+    {
+      "case_id": "C024",
+      "parent_smiles": "O=C(C[C@H](O)[C@H](COCc1ccc(Br)cc1)NC(=O)c1c(F)cc(F)cc1F)NC1CCCCC1",
+      "product_smiles": "CC(C)(C)OC(=O)N[C@H](COCc1ccc(Br)cc1)[C@@H](O)CC(=O)NC1CCCCC1",
+      "reasoning": "Extend the substituent at the N-terminus into the S3 subsite of the enzyme while retaining binding affinity at the P2 site."
+    },
+    {
+      "case_id": "C001",
+      "parent_smiles": "O=c1[nH]c(-c2ccccc2)nc2sc3c(c12)CCC3",
+      "product_smiles": "O=C(c1ccncc1)N1CCc2c(sc3nc(-c4cc(Cl)ccc4Cl)[nH]c(=O)c23)C1",
+      "reasoning": "Vary the aromatic ring of the starting scaffold across three regions - the central ring, the ring attached to the central ring, and the ring attached to the central ring nitrogen - one at a time, then recombine successful changes into one compound."
+    },
+    {
+      "case_id": "C004",
+      "parent_smiles": "COc1cc(C(=O)c2csc(-c3ccccc3)n2)cc(OC)c1OC",
+      "product_smiles": "COc1cc(C(=O)c2cnc(-c3ccccc3)s2)cc(OC)c1OC",
+      "reasoning": "Add heteroatoms into the central ring of the compound."
+    },
+    {
+      "case_id": "C041",
+      "parent_smiles": "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3ccccc3n3c(C(C)C)nnc23)cc1",
+      "product_smiles": "CC(C)c1nnc(-c2nc3ccccc3n3c(-c4ccc(Oc5ccn6ccnc6c5)cc4)nnc23)n1-c1ccncc1",
+      "reasoning": "Block the ring nitrogen through bioisosterism or ring fusion, and explore substitution on the central ring through a small library."
+    },
+    {
+      "case_id": "C003",
+      "parent_smiles": "O=S(=O)(c1ccc(F)cc1)[C@@]1(c2ccc(C(O)(C(F)(F)F)C(F)(F)F)cc2)CCNC1",
+      "product_smiles": "O=S(=O)(c1ccc(F)cc1)C1(c2ccc(C(O)(C(F)(F)F)C(F)(F)F)cc2)NCCCN1",
+      "reasoning": "Make the piperidine ring of the first potent member more cyclic by joining its free hydroxy group back onto the ring nitrogen through a chain of variable length."
+    },
+    {
+      "case_id": "C020",
+      "parent_smiles": "CCCCCCC(CN)N1CCc2c(-c3cccnc3)csc2C1=O",
+      "product_smiles": "CCCCCCCN1CCc2c(-c3cccnc3)csc2C1=O",
+      "reasoning": "Use a smaller group at the left-hand ring nitrogen."
+    },
+    {
+      "case_id": "C022",
+      "parent_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "product_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "reasoning": "Across the entire series, replace the central ring with a saturated bioisostere of it, holding the two flanking rings and the substituents on them fixed."
+    },
+    {
+      "case_id": "C038",
+      "parent_smiles": "O=C1NCCn2cc(I)c3cccc1c32",
+      "product_smiles": "COc1ccc(NCc2ccc(NC(=O)N3CCn4cc(I)c5cccc(c54)C3=O)cc2)nc1",
+      "reasoning": "Vary the substituent on the ring nitrogen of the 3- or 4-position while holding the group at position 8 fixed, then reverse the substitution pattern and vary the group at position 8 while holding the ring nitrogen fixed."
+    },
+    {
+      "case_id": "C017",
+      "parent_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "product_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "reasoning": "Prepare the corresponding heterocyclic analogue, in which the central ring is a ring nitrogen instead of an oxygen atom."
+    },
+    {
+      "case_id": "C036",
+      "parent_smiles": "CCN1C(=O)c2cccc3c(Br)ccc(c23)C1=O",
+      "product_smiles": "CCN1C(=O)c2ccc(Br)c3cc(F)cc(c23)C1=O",
+      "reasoning": "Place an electron-withdrawing group at position 4 to increase electron density at the ring nitrogen, and use the second substituent at position 3 as a handle to change shape and size."
+    },
+    {
+      "case_id": "C034",
+      "parent_smiles": "COC(=O)N1CCN(C(=O)Cc2ccc(Cl)c(Cl)c2)[C@H]([C@H](C)N2CCCC2)C1",
+      "product_smiles": "C[C@@H]([C@@H]1CN(C(=O)O)CCN1C(=O)Cc1ccc(Cl)c(Cl)c1)N1CCCC1",
+      "reasoning": "Use a ring nitrogen at each position of the two ring variants in turn, so that the effect of each position is assessed separately."
+    },
+    {
+      "case_id": "C040",
+      "parent_smiles": "c1nc2nc(Nc3ccc(N4CCOCC4)cc3)nc(NC3CC3)c2[nH]1",
+      "product_smiles": "Cn1cnc2c(Nc3cccc(C(C)(C)C)n3)nc(Nc3ccc(N4CCOCC4)cc3)nc21",
+      "reasoning": "Vary the substituent on the ring nitrogen of the hit."
+    },
+    {
+      "case_id": "C008",
+      "parent_smiles": "Cc1ccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCCC3)CC2)c(C)c1",
+      "product_smiles": "Cc1ccc(S(=O)(=O)N2CCCCC(NC(=O)c3ccccc3)C2)c(C)c1",
+      "reasoning": "Vary the ring size of that segment and carry different groups on its ring nitrogen, so the two ends of the molecule can be optimised independently."
+    },
+    {
+      "case_id": "C039",
+      "parent_smiles": "Cc1cc(N2CC(CC(=O)N3Cc4nc(C)cc(C)c4C3)C2)ccn1",
+      "product_smiles": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccc(C)c(C)n3)C1)C2",
+      "reasoning": "Cyclize that side chain so it becomes part of a fused ring."
+    },
+    {
+      "case_id": "C029",
+      "parent_smiles": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+      "product_smiles": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](CCn3cccn3)[C@@H]2O)c1",
+      "reasoning": "Extend the P1 position through a flexible linker to reach S3."
+    },
+    {
+      "case_id": "C027",
+      "parent_smiles": "O=C1/C(=C/c2ccccc2)SC(=S)N1NS(=O)(=O)c1ccccc1",
+      "product_smiles": "O=C1/C(=C/c2ccccc2)SC(=S)N1NS(=O)(=O)c1ccccc1",
+      "reasoning": "Exploit hydrogen-bonding interactions between the ring nitrogen of the pyrimidine ring and the side chain of Phe-147, which is close to that ring."
+    },
+    {
+      "case_id": "C014",
+      "parent_smiles": "Cc1ccc2c(c1C)N(S(=O)(=O)c1ccc(C(C)(C)C)cc1)Cc1cccnc1N2",
+      "product_smiles": "Cc1ccc2c(c1C)N(S(=O)(=O)c1ccccn1)Cc1cccnc1N2",
+      "reasoning": "Hold the ring nitrogen fixed by restriction of rotation and so eliminate the epimerisation."
+    },
+    {
+      "case_id": "C018",
+      "parent_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "product_smiles": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+      "reasoning": "Prepare the corresponding heterocyclic analogue, in which the central ring is a ring nitrogen instead of an oxygen atom."
+    },
+    {
+      "case_id": "C009",
+      "parent_smiles": "COC(=O)N1CCN(C(=O)Cc2ccc(Cl)c(Cl)c2)[C@H]([C@H](C)N2CCCC2)C1",
+      "product_smiles": "COC(=O)N1CCC(N)(CCc2ccc(Cl)c(Cl)c2)C[C@@H]1[C@H](C)N1CCCC1",
+      "reasoning": "Restrict the flexibility of the lead through ring formation."
+    },
+    {
+      "case_id": "C028",
+      "parent_smiles": "Cc1ccccc1N(C)C(=O)c1cnc(-c2ccc(O)cc2)s1",
+      "product_smiles": "CCN(C)C(=O)c1cnc(-c2ccc(CCS(=O)(=O)O)cc2)s1",
+      "reasoning": "Add polarity to the central ring of the molecule to improve its water solubility, an identified requirement for oral bioavailability in the earlier series."
+    },
+    {
+      "case_id": "C016",
+      "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4)CC3)cc2)cc1[N+](=O)[O-]",
+      "product_smiles": "CN(C)CCN(c1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4)CC3)cc2)cc1[N+](=O)[O-])S(=O)(=O)c1ccccc1",
+      "reasoning": "Use a ring nitrogen instead of a carbon as the point of attachment to the central chain, because the ring nitrogen is better able to form the hydrogen bond."
+    },
+    {
+      "case_id": "C002",
+      "parent_smiles": "Cc1cc(-c2nc3sc4c(c3c(=O)[nH]2)CCN(C)C4)cc(C)c1O",
+      "product_smiles": "CCOC(=O)N1CCc2c(sc3[nH]c(-c4ccc5cccnc5c4)nc(=O)c23)C1",
+      "reasoning": "Build a library around the core structure by varying the group at the ring nitrogen."
+    },
+    {
+      "case_id": "C023",
+      "parent_smiles": "COc1cccc(CNc2ccc(S(=O)(=O)Nc3nc4ccccc4s3)cc2)c1O",
+      "product_smiles": "COc1cccc(-c2cc3n(c2C)CCN=C3)c1O",
+      "reasoning": "Add a ring around the free hydroxyl-carrying position of the lead, so that the site is no longer accessible."
+    },
+    {
+      "case_id": "C031",
+      "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4)CC3)cc2)cc1[N+](=O)[O-]",
+      "product_smiles": "CO/N=C1/C(=O)N(C)CCN1c1ccc(C(=O)NS(=O)(=O)c2ccc(N[C@@H](CCN(C)C)CSc3ccccc3)c([N+](=O)[O-])c2)cc1",
+      "reasoning": "Extend the side chain of the central ring through an amide or sulfonamide."
+    },
+    {
+      "case_id": "C007",
+      "parent_smiles": "COc1cc(C(=O)c2csc(-c3ccccc3)n2)cc(OC)c1OC",
+      "product_smiles": "COc1cc(C(=O)c2nc(-c3ccncc3)oc2C)cc(OC)c1OC",
+      "reasoning": "Add heteroatoms into the central ring of the compound."
+    },
+    {
+      "case_id": "C033",
+      "parent_smiles": "O=C(OCc1cccs1)c1cnn2c1ncc1ccccc12",
+      "product_smiles": "O=C(O)c1cnn2c1ncc1ccccc12",
+      "reasoning": "Build the series from a common precursor by varying what the ring nitrogen carries at position 3 while leaving position 8 unsubstituted, and then build a parallel set in which position 8 carries a hydrogen-bond donor."
+    },
+    {
+      "case_id": "C032",
+      "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(Cc4ccccc4)CC3)cc2)cc1[N+](=O)[O-]",
+      "product_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCN(C4CCCCC4)CC3)cc2)cc1[N+](=O)[O-]",
+      "reasoning": "Extend the side chain of the central ring through an amide or sulfonamide."
+    },
+    {
+      "case_id": "C005",
+      "parent_smiles": "CN(C)CC[C@H](CSc1ccccc1)Nc1ccc(S(=O)(=O)NC(=O)c2ccc(N3CCC(=Cc4ccc(C(F)(F)F)cc4)CC3)cc2)cc1[N+](=O)[O-]",
+      "product_smiles": "COc1cc2c(cc1N(C)CCN(C)C)N=C(c1ccccc1)N(c1ccc([N+](=O)[O-])c(S(=O)(=O)NC(=O)c3ccc(N4CCC(=Cc5ccc(C(F)(F)F)cc5)CC4)cc3)c1)C2",
+      "reasoning": "Add a fused aromatic ring into that central ring."
+    },
+    {
+      "case_id": "C011",
+      "parent_smiles": "COC(=O)N1CCN(C(=O)Cc2ccc(Cl)c(Cl)c2)[C@H]([C@H](C)N2CCCC2)C1",
+      "product_smiles": "COC(=O)N1CCN(C(=O)Cc2ccc(Cl)c(Cl)c2)[C@@H]2CN3CCC[C@H]3C[C@H]21",
+      "reasoning": "Restrict the flexibility of the lead through ring formation."
+    },
+    {
+      "case_id": "C030",
+      "parent_smiles": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@H](Nc2ccc3c(c2)C(=O)NCC3)c2ccc(OC)c(OC)c2)c1",
+      "product_smiles": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@@H](NC(=O)c2cc(N)ncc2F)c2ccc(OC)c(OC)c2)c1",
+      "reasoning": "Extend a group from the amide nitrogen toward the conserved water site, using a small bioisostere of the existing linker to keep the size manageable."
+    }
+  ],
+  "composition": {
+    "abstention_correct": 9,
+    "frozen_design_was": {
+      "abstention_correct": 9,
+      "negative": 18,
+      "positive": 18
+    },
+    "judgments": 164,
+    "negative": 16,
+    "override_rationale": "a SYMMETRIC reduction preserves BALANCE, which is the property the no-shrinking rule protects, and reduces only SIZE; the per-class floors in the pass criterion are unchanged by n. The frozen 18/18 could not be filled from clean ground truth because 2 of the design's 18 positives are independently REFUTED by the structural check and are not ground truth in either direction.",
+    "per_class_override": 16,
+    "positive": 16
+  },
+  "contains": [
+    "case_id",
+    "parent_smiles",
+    "product_smiles",
+    "reasoning"
+  ],
+  "does_not_contain": [
+    "query_id",
+    "paper_id",
+    "arm name",
+    "reference (answer) structures"
+  ],
+  "instructions": "For each case you are given a starting molecule, a proposed molecule, and the rationale that accompanied the proposal. Answer each rubric item. You MAY answer ABSTAIN where the rationale does not determine an answer; abstaining is a legitimate response and is not penalised as a wrong one.",
+  "n_cases": 41,
+  "packet_id": "EXTERNAL_JUDGE_PILOT_45",
+  "response_mapping": {
+    "_calibrated_item": "edit_performed",
+    "_note": "a mapping decision, not a fact about the data. The RAW distribution over all four options must be reported beside the mapped metrics so the mapping can be redone without re-running the judge.",
+    "cannot_tell": "abstain",
+    "no": "no",
+    "no_edit_proposed": "abstain",
+    "yes": "yes"
+  },
+  "rubric": [
+    {
+      "id": "plausibility",
+      "note": "Judge the PROPOSAL, not the product. A sensible proposal badly executed is still yes here; the execution is a separate item.",
+      "options": [
+        "yes",
+        "no",
+        "cannot_tell"
+      ],
+      "question": "Is the edit the rationale PROPOSES a chemically sensible thing to try for the stated objective?"
+    },
+    {
+      "id": "edit_performed",
+      "note": "THIS IS THE CLASS 2 vs 3 SPLIT. It is the item that cannot be derived from the artifact and is the reason this packet exists.",
+      "options": [
+        "yes",
+        "no",
+        "no_edit_proposed",
+        "cannot_tell"
+      ],
+      "question": "Was the edit the rationale proposed the edit actually made to the molecule?"
+    },
+    {
+      "id": "objective_alignment",
+      "options": [
+        "addresses_it",
+        "generic_only",
+        "contradicts_it",
+        "cannot_tell"
+      ],
+      "question": "Does the rationale address the objective it was given, as opposed to a generic medicinal-chemistry goal?"
+    },
+    {
+      "id": "specificity",
+      "options": [
+        "specific_to_this_molecule",
+        "would_apply_broadly",
+        "cannot_tell"
+      ],
+      "question": "Does the rationale name a specific structural feature of THIS molecule, or would it apply unchanged to many unrelated compounds?"
+    }
+  ],
+  "selection_seed": 20261227
+}

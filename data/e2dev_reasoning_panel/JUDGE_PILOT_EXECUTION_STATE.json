@@ -32,6 +32,7 @@
       "positive": 18
     },
     "not_shrunk": "the builder refuses rather than filling a class from the conflict pool",
+    "resolution": "RULED: balanced 16/16/9 = 164 judgments. The 2 conflict cases remain excluded from BOTH classes. JUDGE_PILOT_180_v2_BALANCED.json is NOT mislabelled -- it accurately records the 18/18 design that was refused, and is kept as the design history.",
     "the_conflict_cases": "2 attempts where the MCS says the claimed feature IS in the changed fragment while the global count says it moved the other way -- which happens when a feature is added locally and more of it is removed elsewhere. Not ground truth in EITHER direction, so excluded from both classes rather than assigned to whichever is short.",
     "verdict": "REFUSED -- the frozen 18/18 cannot be filled from clean ground truth",
     "why_the_frozen_18_was_wrong": "the design's 18 came from verify_local_edit's VERIFIED_POSITIVE count alone, which included 2 cases that the structural check independently REFUTES. A count from one instrument is not ground truth until the other instrument we already had is asked about it."
@@ -54,6 +55,24 @@
     "why_the_first_audit_refused_on_the_wrong_grounds": "it asked whether any reference structure appeared ANYWHERE in the packet and found 13. In this panel a compound that is a PARENT of one pair is a PRODUCT of another within the same publication, so 20 of 62 candidate parents are some other query's reference -- a published input molecule, not an answer key. Only 2 products coincided with a reference and NEITHER belonged to its own query. A true predicate about the wrong property; the test must be PER CASE. The same run also matched the words inside the packet's own does_not_contain disclaimer and reported them as a breach, so the identifier scan now reads the CASES ONLY."
   },
   "execution_blocked": "no_authorized_provider_credential",
+  "frozen_packet": {
+    "bytes": 17040,
+    "carries_the_FULL_rubric": "question and options per item, not ids; a packet of ids cannot be answered",
+    "cases": 41,
+    "composition": {
+      "abstention_correct": 9,
+      "negative": 16,
+      "positive": 16
+    },
+    "deterministic": "a rebuild with the same inputs and --n-per-class 16 reproduces this hash exactly",
+    "if_the_ruling_is_overridden": "the packet REBUILDS from the same frozen rule rather than being edited",
+    "judgments": 164,
+    "key_is_withheld_from_the_judge": true,
+    "key_path": "data/e2dev_reasoning_panel/EXTERNAL_JUDGE_PACKET_164.KEY.json",
+    "path": "data/e2dev_reasoning_panel/EXTERNAL_JUDGE_PACKET_164.json",
+    "ruling": "owner ruling: build and freeze at a balanced 16/16/9. A SYMMETRIC reduction preserves BALANCE, the property the no-shrinking rule protects, and reduces only SIZE; the per-class floors in the pass criterion are unchanged by n. 180 was a budget figure, balance was the scientific constraint and it survives intact.",
+    "sha256": "828ae1251de571316aab1effee41b327271ddc69f734b97317d07cff5ce74709"
+  },
   "gate_demonstration": {
     "bytes": 14722,
     "cases": 41,
@@ -65,16 +84,28 @@
     "note": "built to a scratch path PURELY to audit real bytes; NOT shipped as the frozen packet, because its composition is not the approved one",
     "sha256": "8bfa7a593dc0c8ba8ac1007db12b7978a3ba5b2f499db3ffb36151da0fec68fa"
   },
+  "response_mapping_decision": {
+    "mapping": {
+      "cannot_tell": "abstain",
+      "no": "no",
+      "no_edit_proposed": "abstain",
+      "yes": "yes"
+    },
+    "required_of_whoever_executes": "report the RAW distribution over all four options beside the mapped metrics, so the mapping can be redone without re-running the judge",
+    "why_it_exists": "the rubric offers FOUR options on the calibrated item and the scorer takes three states, so the mapping is a DECISION rather than a fact about the data",
+    "why_no_edit_proposed_is_abstain": "it disagrees with ground truth on the PREMISE -- every calibration case was selected because a structural claim was detected in its text -- so counting it as 'no' would credit a judge for the right answer via the wrong reasoning. Abstain is the conservative reading and makes it count against the abstention cap rather than toward accuracy."
+  },
   "state": "PREPARED, NOT EXECUTED",
   "unchanged_and_ready": {
     "blinding": "mechanical; no arm name in the packet's bytes, verified independently",
     "cap": 5.0,
-    "cost_at_15_75_usd_per_mtok": 2.0473,
+    "cost_at_15_75_usd_per_mtok": 1.8653,
     "criterion": "EXECUTABLE and frozen before collection; a judge stuck on either answer FAILS",
     "measured_tokens": {
-      "api_calls": 135,
-      "input": 55485,
-      "output": 16200
+      "api_calls": 123,
+      "input": 50553,
+      "note": "recomputed for 41 cases x 3 samples; the 45-case figures are superseded",
+      "output": 14760
     },
     "metrics": [
       "sensitivity",
