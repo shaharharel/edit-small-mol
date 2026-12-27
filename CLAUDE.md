@@ -12753,3 +12753,44 @@ are one task at its ceiling.
 **The onset-at-~99%-coverage result is UNAFFECTED: both arms were already measured against their own pools, and
 those pools are correct for the task each trains.** The pre-registration stands with its pool corrected to
 M5-H's 2,977 against M3-R's ~983 ceiling, **with onset coverage still the deciding figure.**
+
+### A COVERAGE PERCENTAGE IS MEANINGLESS WITHOUT NAMING ITS PANEL (2026-12-27)
+
+    9,271 contaminated panel   1,196 hypotheses   <- the COMPLETED expanded M3-R @1e-4
+    7,569 safe panel             983              <- A's CURRENT run
+    18,945 M5-H safe           2,977              <- B's run
+
+**Neither owner was wrong: they were describing different RUNS.** The 99.3%-of-1,196 figure is correct for the
+run it describes and wrong for the running arm. **The same arm has a 983 or a 1,196 denominator depending which
+run is meant, and the two differ by 22%** -- so a coverage percentage now names its panel, every time. **The
+running configuration was settled from A's own `command.txt` (`--records
+matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl`, sha `dad618c8784aa13a`) rather than from either claim.**
+
+### The scaling rungs needed no build, and the new pools nest BY HYPOTHESIS
+
+    frac010   675 rows  58f9b55c9f611818   103 unique hypotheses
+    frac025  1809       716c902108bdbaf3   236
+    frac050  3673       f5b277f2aef261bb   499
+    frac100  7569       075966a83809ded6   983
+    010 subset-of 025 subset-of 050 subset-of 100 -- YES at ROW and HYPOTHESIS level, every step
+
+**Checked by row membership and found to nest at both levels, so the M3-R scaling rungs were already on disk** --
+the seventh time in this campaign that listing the directory has saved a build.
+
+    M5-H pools, nested BY HYPOTHESIS
+     25%   744 hyp   4,878 rows   612 pubs  f783a7f5d730c844  CLEARED
+     50%  1488       9,843      1,041       7d7ea417e9a34791  CLEARED
+    100%  2977      18,945      1,619       4678f0be38678a35  CLEARED
+    every pool: namespace_matched = pubs, test 0 · validation 0 · absent 0 · reserved 0
+
+**Selection is a PREFIX of one seeded shuffle, so nesting is structural rather than verified after the fact --
+and verified anyway. And every row carrying a selected hypothesis is KEPT, because dropping rows within a
+selected hypothesis would vary REPETITION alongside COVERAGE**, which is a second factor in an experiment whose
+whole point is to isolate the first.
+
+**Pre-registered before the diversity-first sampler runs: if onset tracks exhaustion, it reaches its minimum at
+the same COVERAGE but LATER in steps, with the gap at matched coverage unchanged. If it reaches the minimum at
+the same STEP, coverage is not the mechanism and the exhaustion story fails.**
+
+**And M5-M will be confirmed against the rendered PROMPT AND COMPLETION before any reuse of M3-M, not the field
+tuple alone** -- which is how M5-S turned out to need its own entry while looking close to an existing task.
