@@ -11429,3 +11429,70 @@ the measuring instrument rather than of a training population.**
 monitor and needs a GPU. Until it exists the new monitor has NO FROZEN REFERENCE, so no value measured on it can
 be checked against the production arms' backbone** -- which is the check that has validated three relaunched arms
 at zero cost.
+
+### The supervision is NOT templated, IS 86x publication-identifying, and is >90% non-actionable (2026-12-27)
+
+Four premature-convergence questions measured on the SOURCE SUPERVISION, classifier and
+near-duplicate sweep IMPORTED rather than reimplemented. **Pairwise Jaccard over DISTINCT TEXTS, not
+rows**: 9,271 rows give 43M pairs, and a row-level sweep additionally weights each text by how many
+rows carry it -- the same amplification that made a per-attempt reasoning distribution a function of
+products per plan.
+
+    field        TEMPLATES (cross-paper >=0.5)   PUBLICATION VOCAB (NN same-paper)   CHEMISTRY
+    hypothesis        1 of 714,164                0.054 vs null 0.00062 = 85.7x      +0.0199
+    strategy         27 of 734,599                0.037 vs null 0.00065 = 56.9x      +0.0159
+
+**THE THREE MEMORIZATION INSTRUMENTS GENUINELY DISAGREE, which is the whole reason for running them
+apart.** A single verdict would have collapsed three different answers.
+
+- **TEMPLATES -- NEGATIVE**, and the same-paper positive control PASSES at every quantile on both
+  fields (hypothesis 0.0833/0.1935/0.4483 against 0.0484/0.0938/0.1463), so the measure has
+  resolution and the near-zero means something. **The source reasoning is not formulaic across
+  publications; templating is not the convergence mechanism.**
+- **PUBLICATION VOCABULARY -- STRONGLY POSITIVE** and the largest effect measured here. A text's most
+  vocabulary-similar OTHER text comes from the same publication 5.4% of the time against a 0.062%
+  base rate. The base rate is the null and is low by construction: ~1,200 texts over ~880 papers.
+  **A NUMERICAL COINCIDENCE WORTH FLAGGING: this 85.7x LIFT is NOT the recorded "85.4% of an apparent
+  specificity gap was paper identification"** -- a ratio against a null versus a share of a gap.
+  Consistent in direction; neither confirms the other, and printing them together invites exactly
+  that misreading.
+- **CHEMISTRY -- WEAK POSITIVE**, with paper identity held fixed BY CONSTRUCTION: same-publication
+  pairs only, split at median parent similarity. +0.0199 and +0.0159 on a 0.07-0.10 base, roughly a
+  quarter relative. No significance test -- each text sits in many pairs, so a p-value would be
+  manufactured. Below 30 same-paper pairs the cell renders `not_examinable` rather than a
+  correlation of zero.
+
+**ANNOTATION QUALITY is the strong positive finding, and it is about ACTIONABILITY rather than
+conflict:**
+
+    field        carries a structurally decidable claim   dominant markers
+    hypothesis                 7.1%                       vague_position 32.0%, activity 25.7%,
+                                                          physchem 14.2%
+    strategy                   9.9%                       vague_position 42.2%, physchem 10.0%
+
+**Over 90% of training targets state no structurally checkable operation, on both fields** -- the
+same corpus property as the 55.7% emptiness rate, reached by a second route and measured on the
+TARGETS themselves rather than through the five-class scheme. Every rate carries the lexicon upper
+bound (EDIT_VERB omits vary/fill/constrain/use/select/rigidify).
+
+**THE MONITOR DOES NOT CARRY TRAINING TEMPLATES: 0 of 26 monitor texts appear in training exactly, 0
+have a near-duplicate at >=0.5, median best Jaccard 0.189 and 0.263.** So "a model fitting targets it
+has seen VARIANTS of" is REFUTED -- it is fitting 26 targets it has not seen. The monitor's own skew
+reproduces independently from the panel: 240 rows, 26 distinct texts, 24 papers, `doc_31236`
+supplying 48 of 240, one text on up to 48 rows.
+
+**So the mechanism this points at is neither templating nor monitor leakage: the targets are
+overwhelmingly non-actionable while carrying strong publication identity.** A model fitting them is
+offered paper identity far more strongly than chemistry. **Whether it LEARNS that is a separate
+measurement on generations and is NOT established here** -- all of the above describes the source
+supervision, and the artifact says so.
+
+**And the null key bit a second time in one day.** The sweep returns `same_paper_null`, not
+`same_paper`; reading the latter returned None for every quantile and printed a positive control with
+NO PAIRS. Eleventh instance of the absent-key trap here. **The ARTIFACT was correct throughout and
+only the summary line was wrong, which is the more dangerous half -- the summary is what gets read.**
+The control verdict is now computed and printed, and a FAILING control states outright that the
+cross-paper figure is uninterpretable.
+
+**`git push` reported failure while `gh api` returned the commit, for the second time today.** A push
+error in this shared tree is as unreliable as a push success; only the remote settles either.
