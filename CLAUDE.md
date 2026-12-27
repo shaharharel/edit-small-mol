@@ -6391,3 +6391,29 @@ underivable and NO optimization on this path can be verified -- including any ba
 7.7-to-1 prompt-to-completion CHARACTER ratio was measured and **explicitly not presented as a time ratio**,
 because prefill is one parallel forward over ~168 positions while decode is ~25 sequential forwards each
 re-reading all weights. **The highest-value change is instrumentation, not optimization.**
+
+### 68.8% and 61.9% are DIFFERENT UNITS, and both ship with the unit named (2026-12-27)
+
+    44 of 64 = 68.8%   hit MOLECULES whose recovered reference is exposed
+    26 of 42 = 61.9%   QUERIES whose own recovered pair is exposed
+
+**Consistent, not in tension** -- and they invite being read as the same quantity, so neither ships without
+its unit. The same shape as a rate needing its denominator, one level up: here both denominators are
+printed and it is the NUMERATOR'S UNIT that disambiguates.
+
+**Pre-registered before any M3 number existed, with the criterion fixed so neither side can slide it:**
+
+    NOT a result  M3 > M1 as a point rate on the unexposed column
+    A result      the paired M3 - M1 publication-clustered interval EXCLUDES zero,
+                  AND M3's edit character on its unexposed hits ships in the SAME cell
+    Either way    both the interval and the edit-character columns ship
+
+**And the structural bias leads the registration rather than following it: literature scaffold retention is
+0.756 exposed against 0.301 unexposed (2.51x) and MMP-likeness 0.902 against 0.499 (1.81x), while M3
+explores hardest of any arm (U_K 40, retention 0.230).** So **M3 looking better on the unexposed column is
+PREDICTED BY THE CONSTRUCTION, not by chemical merit** -- written down before the panel landed, which is
+the only time that statement is worth anything.
+
+**Both owners will run M3 through the split independently and neither will look at the other's numbers
+first, because the disagreement is only informative if neither has seen the other's.** Three agreeing
+confirmations once shared a defect in this project; two blind routes cannot.
