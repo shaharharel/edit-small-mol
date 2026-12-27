@@ -10667,3 +10667,19 @@ resolving it at launch -- **so a newer tree cannot be inherited by being newer**
 `runner_revision` beside a `runner_sha256` computed from `$RUNNER` at RUNTIME. **"Which tree did this arm run
 from" and "which bytes were those" are then answerable INDEPENDENTLY, which is the whole point of asking
 either.** A constant copied into the field would answer neither. (2026-12-27)
+
+### A judge drawn from your OWN HARNESS is not independent of the thing being judged (2026-12-27)
+
+The judge pilot is prepared, costed at $2.0473 inside a $5 cap, and **cannot execute: no authorized-provider
+credential is available to the lane that built it.** Its owner refused to substitute subagents, on three
+grounds each sufficient alone -- **they are not an authorized provider, the spend would be unauditable against
+the cap, and a judge drawn from one's own harness is not independent of what it judges.**
+
+**"External" is the design, not a delivery detail.** A subagent panel **would produce numbers that look exactly
+like the pilot's and mean something else** -- the label-outruns-its-content failure, in a RESULT rather than in
+a filename, and the one place this project has not yet seen it.
+
+**`NOT EXECUTED` is recorded as a STATE, not a zero**: `execution_blocked: no_authorized_provider_credential`
+with the prepared packet, its hash, the measured token counts and the frozen criterion all present, and the
+four metrics standing as **`uncalibrated`, never `failed`.** The packet is frozen and committed with its hash
+**so whoever executes it can prove they ran the frozen set rather than a rebuild.**
