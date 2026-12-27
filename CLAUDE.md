@@ -7552,3 +7552,81 @@ write to covfout.
 earlier** -- 1 of 4 files checked while reporting success, caught only because one line printed where four
 were expected. **Writing the lesson down does not install it; the corrected form takes all 52 hashes in one
 call and joins locally**, which is the structural fix rather than a flag someone later drops.
+
+### THE ELEVATED FINDING DEFLATED: an UNTRAINED backbone matches M3 to the query (2026-12-27)
+
+M3's 12/101 against mol2mol's 1/101 on high-similarity unexposed references was elevated to a priority
+scientific finding. **It does not survive its own control.**
+
+**First, the three analyses that "independently" found this corner were not independent.**
+`stratified_paired_recovery` and `exposure_within_matched` are **the same measurement** -- stratified
+recovery in the `sim>=0.8` band, differing only in denominator -- and all three share Morgan r=2/2048
+chirality ON and the same 0.8 cut. **Their agreement was never corroboration.** Varying both:
+
+    fingerprint            cut   n_q   M3  M1  mol2mol  rules  M0-Y frozen
+    morgan_r2_2048_chiral  0.7   198   16  11    11       7       14
+    morgan_r2_2048_chiral  0.8   101   12   8     1       4       12
+    morgan_r2_2048_chiral  0.9    35    4   6     0       0        7
+    rdkit_topological      0.8   246   19  13    12       9       16
+
+**mol2mol's 1/101 is the anomaly, not M3's 12** -- it scores 11 at Morgan@0.7 and 12 under RDKit@0.8.
+
+**And the control ends it:**
+
+    M3            12/101      M0-Y frozen   12/101     <- frozen ChemDFM, NO training
+    M3 - M0-Y frozen  +0.0000 [-0.0943, +0.0940]  M3-only 6 · M0-Y-only 6  spans 0
+    M3 - mol2mol      +0.1089 [+0.0241, +0.2030]  EXCLUDES 0
+
+**The frozen backbone matches M3 to the query, with a 6/6 paired split and a difference of exactly 0.0000 --
+and at Morgan@0.9 it is AHEAD, 7 to 4.** So "reasoning helps on high-similarity references" is refuted: it
+is **a mol2mol weakness in one band under one fingerprint**, not a trained-arm strength. M3's rate does
+survive every single-publication exclusion (9.2-11.1%), so it is not one congeneric series -- **and that no
+longer matters, because there is nothing to attribute.**
+
+**The consolidated six-arm table reaches the same conclusion from the other direction:**
+
+    K=10              ALL(381)    UNEXPOSED(360)   EXPOSED(44)
+    mol2mol          42 (11.0%)    17  (4.7%)      26 (59.1%)
+    M3               19  (5.0%)    19  (5.3%)       0  (0.0%)
+    M0-Y frozen      17  (4.5%)    16  (4.4%)       1  (2.3%)
+    M1               15  (3.9%)    13  (3.6%)       2  (4.5%)
+    rules_frequent   12  (3.1%)    11  (3.1%)       1  (2.3%)
+
+**On contamination-free references five arms sit within 2.2 points, and one of them is an UNTRAINED frozen
+backbone while another is a goal-blind sampler. Every unexposed paired interval spans zero.** mol2mol's
+entire advantage over the frozen model is the exposed stratum: **+0.5682 [+0.4524, +0.6905] exposed, 25-0,
+against +0.0028 unexposed, 14-13.**
+
+**The frozen arm also ties M1 for first on scaffold ALL (173/381) and beats BOTH trained arms on NOVEL (19
+against 18 and 13)** -- the parent-copy-proof column, so it is not bought by returning the input. Contract
+row with its census: **0/381 at every K, 71 molecules, 14 of 381 queries scoreable.** MaxTan inverts the
+ranking a second time: `rules_frequent` highest at 0.8333 above the 0.7170 null **and recovers least.**
+
+M0-Y was **replayed** into two standard streams (19,050 attempts, 381x50, counts reproducing the census),
+**not regenerated.**
+
+### Evaluations fire WITHOUT `--eval-every`, and the empty schedule was a BUDGET artifact (2026-12-27)
+
+    eval_points_per_epoch = 2    fractions [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]    steps_per_epoch = 54
+    max_steps=20   -> eval_at []              <- the completed probe
+    max_steps=100  -> eval_at [27, 54, 81]    <- THREE evaluations
+    max_steps=108  -> eval_at [27, 54, 81, 108]
+
+**"No `--eval-every` means no evaluations" is FALSE: the else-branch derives eval points from EPOCH
+FRACTIONS, so evaluations fire whether or not a step cadence is given. `--eval-every` REPLACES that
+schedule, it does not enable it.** Two claims corrected by computing from the deployed tree rather than
+reasoning about it: the authoritative decoupling field **will** be present in the 100-step probe, so the
+separate run said to be needed for it is unnecessary; and **the 20-step `eval at []` was a property of the
+NUMBER 20, not of the run or the tree** -- the first eval point is step 27 and a 20-step budget falls below
+it.
+
+**The timing contamination is present and does not cost the deliverable, for a stated reason: the last
+evaluation is at step 81, leaving steps 82-100 as nineteen consecutive evaluation-free steps** -- a
+legitimate steady-state window rather than a salvaged one, **with the eval-carrying steps reported beside
+the window so the exclusion is visible rather than implicit.**
+
+**And M3-R's resume verification is runnable on the deployed tree WITHOUT the budget fix**, at N=108 with
+four eval points and early stopping live. One refinement that matters: **Arm B's first job declares the FULL
+108-step horizon and is interrupted by a SHORT WALL rather than by a smaller `--steps`** -- declaring 54
+would change the cosine schedule, which spans `max_steps`, so Arm B would no longer be testing the same run.
+A wall-induced TIMEOUT is also the real failure mode `afterany` exists for.
