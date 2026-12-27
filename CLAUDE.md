@@ -10227,3 +10227,23 @@ against three confirmations that once agreed because they shared a defect.**
 specifically the calibration set for our own human evaluation -- "how many reserved publications are in the
 panel" and "which of the 188 were consumed" are different questions, and only the second bears on whether the
 chemist panel's calibration is still independent of the model it calibrates.**
+
+### A count answers HOW MANY; only the IDs answer WHICH (2026-12-27)
+
+The audit recorded `forced_reservation_pubs: 36` and `forced_reservation_rows: 458` **as counts with no
+publication ID list**, while listing the test and validation IDs in full. **So consumed-reserved-rows -- the
+number this entire finding turns on, because the reserved set IS the W4 adjudication evidence -- could not be
+computed from it**, and was correctly reported `NOT EXAMINABLE` rather than inferred.
+
+**Every downstream question here is a WHICH. Same family as `quarantined_pair_uids` keyed by engine, except
+there the count was WRONG, and here the count was RIGHT and still unusable.** That is the sharper case: a
+correct number can be the wrong kind of answer, and no accuracy check catches it.
+
+Now shipped: all 188 IDs split by reason (175 W4 adjudication evidence, 13 FRESH_50), the 36 present in the
+panel both runs used, and per-population lists with per-publication row counts. **Each list is asserted against
+the recorded count and row total, so a list disagreeing with the figure it explains REFUSES rather than
+publishing** -- and all 188 were verified rather than assumed to be `test` in the historical assignment.
+
+**And panel membership was the wrong instrument, demonstrated rather than argued: M3-M at step 45 had reached
+69 of the panel's 132 test publications, not all of them.** A panel can hold a publication the optimizer never
+drew.
