@@ -8288,3 +8288,48 @@ per-branch test was commissioned against. Stream composition is now asserted sep
 **And the probe printed "Both defects caught" on the line directly below the evidence refuting it** -- a
 pre-written verdict in the instrument built to test for vacuity, caught only because the evidence printed
 beside the conclusion.
+
+### A WRONG corpus was sitting locally, and only the waterfall caught it (2026-12-27)
+
+Closing the same-paper column, `w2_denominators.py` reads `data/v93_production_reference/tables/pairs.parquet`,
+**which exists.** It is the wrong corpus:
+
+                                found      recorded
+    pairs_all                  91,073     157,468
+    papers_with_references      2,843       4,785
+
+**91,073 is exactly the GPT-3K cohort alone -- the "production reference" is HALF the corpus.** Using it would
+have silently dropped the entire Claude cohort (66,395 pairs) and produced a clean, plausible,
+**non-comparable** P for every arm. **A present file at an expected path is not the right file, and only
+reconciling its own totals against the record separated them.**
+
+The real tables were in **`~/Downloads`, not `~/Documents`, one level down**:
+`SARsmith_recovery_20261225.zip -> archives/CovalentFormer_D5K_review_v1.zip -> tables/CF-v93-{Claude-2K,
+GPT-3K}/pairs.parquet`. **Found by LISTING the nested entries rather than searching for a remembered path** --
+the same move that recovered the claude2k cohort after a sound search for the wrong name.
+
+**Comparability proven before any number was quoted:** the waterfall matches at every stage
+(157,468 -> 150,677 -> 150,656 -> 4,785 papers), and for the arms present in both artifacts **P at K=1/5/10 is
+identical in 9 of 9 cells.** Without that, a recovered reference set would have produced numbers that could
+not be placed beside the ones already in the table.
+
+### On the metric that now LEADS, the untrained backbone ranks SECOND
+
+    arm              P(paper)  E(epis)  D(exact)  P-only beyond D,E
+    mol2mol           114/381   61/381    42/381         53
+    M0-Y frozen        61/381   28/381    17/381         33      <- SECOND
+    M1                 47/381   23/381    15/381         24
+    M3                 45/381   24/381    19/381         21
+    rules_frequent     36/381   19/381    12/381         17
+
+**The frozen arm is second on same-paper recovery, above both trained arms, and also leads them on `P-only
+beyond D,E` (33 against 24 and 21). That is the FOURTH independent measurement putting the frozen arm level
+with or above the trained ones** -- and this one arrives from the column the reorder promoted rather than
+from exact recovery.
+
+**And the reorder justifies itself on our own arms: D and P rank M3 and M1 in OPPOSITE orders** -- D has M3
+ahead 19 to 15, P has M1 ahead 47 to 45. Neither is separable, **but an arm order quoted from a single column
+would have differed depending on which column led.**
+
+P remains a far wider target (mean 23.5 references per paper against a median of 1 direct) and is never
+called verified series membership. S remains UNOBTAINABLE.
