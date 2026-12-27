@@ -430,11 +430,21 @@ def assert_task_inputs_present(rec: Record, task: str) -> None:
 
         OBJECTIVE: None
 
-    -- the literal string. Nothing raises, the prompt is well formed, the example trains, and
-    the model learns to condition on "None" as a design objective. M4 Stage A trains ONE
-    adapter on a mixed stream of 82,814 objective-bearing and 19,758 genuinely objective-free
-    rows, so without this guard the objective-free branch would be routed through M1 and
-    19,758 rows would carry that string.
+    -- the literal string. Nothing raises and the prompt is well formed.
+
+    CORRECTED SEVERITY, measured after the first version of this docstring overstated it.
+    `sampling.py` line 106 skips a record for any task whose required OR output fields it
+    lacks, so an objective-free record is ALREADY excluded from M1 by the sampler and cannot
+    reach training through that path. Verified on a Stage-A-shaped mix: 0 objective-free
+    records reachable under M1, all 20 of 20 reachable under P-XY. So the claim that "19,758
+    rows would have trained on the word None" was wrong -- those rows would have been
+    DROPPED from M1, not mis-prompted.
+
+    This guard is therefore DEFENCE IN DEPTH for direct callers and for any future path that
+    assembles examples without the sampler's eligibility filter, plus documentation of a
+    renderer that returns a plausible string where it should refuse. It is not the fix for a
+    live training defect, and the error pointed toward a bigger finding than the evidence
+    supported.
 
     This is the absent-value-presenting-as-a-measurement failure IN THE PROMPT, which is the
     one place it cannot be caught downstream: a prompt is not a count, so no denominator

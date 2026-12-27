@@ -210,3 +210,91 @@ def test_route_stage_a_sends_each_row_to_the_branch_that_can_render_it():
     pairs2, counts2 = route_stage_a([nan_rec])
     assert counts2['objective_free'] == 1, 'a NaN objective was routed as if present'
     assert pairs2[0][1] == 'P-XY'
+
+
+def test_the_SAMPLER_actually_draws_both_branches_not_just_the_router():
+    """THE STREAM AS DRAWN, not the stream the router could produce.
+
+    The router being correct does not establish that the sampler used it, and "a sampler that
+    never draws the smaller branch" is still the failure mode -- one that no row count and no
+    router assertion can see. This builds a Stage-A-shaped mix and inspects the real
+    GroupedSampler's groups and epoch order.
+
+    IT ALSO PINS WHAT THE SAMPLER ALREADY DOES, which corrected an overstatement of mine:
+    sampling.py skips a record for any task whose required OR output fields it lacks, so an
+    objective-free record is excluded from M1 BY CONSTRUCTION and can never reach a prompt
+    reading "OBJECTIVE: None" through the training path. The guard in trainer.py is
+    defence-in-depth for direct callers, not a fix for a live training defect.
+    """
+    from sarsmith_model.sampling import GroupedSampler
+    recs = []
+    for i in range(100):
+        free = (i % 5 == 0)                      # 20% objective-free, Stage-A-shaped
+        recs.append(Record(parent_smiles='C%dO' % i,       # DISTINCT parents
+                           objective=None if free else 'objective %d' % i,
+                           product='C%dF' % i, paper_id='doc_%d' % (i % 7),
+                           pair_uid='u%d' % i, plan_id='p%d' % i))
+    n_free = sum(1 for r in recs if r.get_field('objective') is None)
+    assert n_free == 20
+
+    gs = GroupedSampler(recs, list(STAGE_A_TASKS), 'none', 20261222, 'chemdfm-official-v1')
+    by_task = {}
+    for gk in gs.groups:
+        by_task[gk[0]] = by_task.get(gk[0], 0) + 1
+
+    # BOTH branches are present in the groups the sampler will draw from.
+    assert by_task.get('P-XY', 0) > 0, 'the objective-free branch has NO groups to draw'
+    assert by_task.get('M1', 0) > 0, 'the objective-bearing branch has NO groups to draw'
+
+    # BOTH appear in the order actually drawn for an epoch -- not merely in the group table.
+    order = list(gs.epoch_order())
+    drawn_tasks = {gk[0] for gk in order}
+    assert 'P-XY' in drawn_tasks, 'the smaller branch is never drawn in an epoch'
+    assert 'M1' in drawn_tasks
+
+    # NO objective-free record is reachable under M1.
+    reach_m1 = {i for gk, v in gs.groups.items() if gk[0] == 'M1'
+                for pap in v.values() for pl in pap.values() for comp in pl.values()
+                for i in comp}
+    assert not [i for i in reach_m1 if recs[i].get_field('objective') is None], \
+        'an objective-free record is reachable under M1 and would prompt with "None"'
+
+    # ...and every objective-free record IS reachable under P-XY, so they are not simply lost.
+    reach_pxy = {i for gk, v in gs.groups.items() if gk[0] == 'P-XY'
+                 for pap in v.values() for pl in pap.values() for comp in pl.values()
+                 for i in comp}
+    free_reachable = [i for i in reach_pxy if recs[i].get_field('objective') is None]
+    assert len(free_reachable) == n_free, \
+        'only %d of %d objective-free records are reachable at all' % (len(free_reachable), n_free)
+
+
+def test_branch_representation_is_by_GROUP_not_by_ROW():
+    """Grouped sampling draws once per group per epoch, so row share is not exposure share.
+
+    Measured on the real Stage A population: the objective-free branch is 19.3% of rows and
+    28.5% of groups -- OVER-presented by 1.48x relative to its rows, because P-XY's prompt is
+    parent-only and collapses 2.00 rows per group against M1's 3.34. A Stage A exposure
+    report quoting row shares would misstate what the adapter actually sees.
+    """
+    from sarsmith_model.sampling import GroupedSampler
+    # two rows per objective-free parent, three per objective-bearing one
+    recs = []
+    for i in range(10):
+        for _ in range(2):
+            recs.append(Record(parent_smiles='F%dO' % i, objective=None,
+                               product='F%dX%d' % (i, _), paper_id='d', pair_uid='f%d%d' % (i, _)))
+    for i in range(10):
+        for j in range(3):
+            recs.append(Record(parent_smiles='B%dO' % i, objective='obj %d' % i,
+                               product='B%dX%d' % (i, j), paper_id='d', pair_uid='b%d%d' % (i, j)))
+    gs = GroupedSampler(recs, list(STAGE_A_TASKS), 'none', 20261222, 'chemdfm-official-v1')
+    g = {}
+    for gk in gs.groups:
+        g[gk[0]] = g.get(gk[0], 0) + 1
+    rows_free, rows_bear = 20, 30
+    # the row share and the group share differ -- which is the whole point
+    row_share = rows_free / (rows_free + rows_bear)
+    grp_share = g['P-XY'] / (g['P-XY'] + g['M1'])
+    assert abs(row_share - grp_share) > 0.01, \
+        ('row share %.3f and group share %.3f coincide; this fixture no longer demonstrates '
+         'the distinction it exists for' % (row_share, grp_share))
