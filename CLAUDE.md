@@ -4493,3 +4493,46 @@ read UNKNOWN, never uniform), the one-directional prefix asymmetry, and the S co
 rather than a number. Suite with its invocation and scope: `CUDA_VISIBLE_DEVICES="" python -m pytest
 tests/test_baseline_e2dev_metrics.py -q` over the four baseline/panel files -> **96 passed, 0 skipped,
 0 failed.**
+
+### A remote watcher degrades to SILENCE, which has two causes it cannot separate (2026-12-27)
+
+A laptop-wide credential expiry blinded every GCP probe at once. **General internet was fine** --
+`api.github.com` 200, 8.8.8.8 at 6.6 ms, BIU DNS resolving -- so this was neither a host failure nor a
+network failure:
+
+    GCP   Reauthentication failed. cannot prompt during non-interactive execution
+    BIU   port 22 Operation timed out (VPN), a SEPARATE cause at the same instant
+
+**I had recorded BIU as unaffected because it uses a separate key; that was wrong within ten minutes.**
+
+**The predicted failure was a false alarm and the measurement refuted it, which is better and relocates
+the defect rather than removing it.** The armed monitor's failure token is emitted by the REMOTE command,
+so an unreachable host produces no stdout at all:
+
+    stdout captured: []    contains PROCESS_GONE: 0    contains a failure signature: 0
+
+**So the watcher degrades to SILENCE, not to a false positive. But silence now has two causes --
+healthy-with-no-milestone, and unreachable -- and the instrument cannot separate them.** That is a
+property of remote watching, not a misconfiguration: **a watcher cannot distinguish a dead process from
+an unreachable one.** It was stopped rather than left armed, because its only possible output during a
+blackout is a window-elapsed notice reading `at 0/381`, which is the absent-as-zero misreading waiting to
+be made.
+
+**And the PIPESTATUS trap, third instance in this project, in the one place where it decides a verdict:**
+
+    gcloud compute instances list ... 2>&1 | head -4
+       exit=0          <- while printing the auth error
+
+**`$?` after a pipe is `head`'s status, so an exit-code check passes clean on an auth failure.** The
+failure was visible only because the OUTPUT was read. **An auth-blocked probe reporting success is
+exactly how a blackout gets recorded as a healthy reading** -- and a healthy reading of an unreachable
+host is worse than no reading, because the corrective action for a preemption is a relaunch, which would
+put a second worker on a GPU that is still generating.
+
+**No relaunch on any host, for two reasons rather than one: the jobs keep running whether or not we can
+see them, and the DrugAssist output file is APPEND-ONLY, so a second process would interleave two streams
+into one artifact** -- the precise ambiguity that panel's provenance work exists to prevent.
+
+**The right first reading when access returns is a COMPARISON, not a status:** the row count and `wc -c`
+together, against the last measured 82 of 381 rather than against expectation. **If rows advanced, that is
+positive evidence the run was unaffected, where a clean status probe is only an absence of alarm.**
