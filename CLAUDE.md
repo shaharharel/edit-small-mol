@@ -12059,3 +12059,43 @@ invisible here. This is about the checkpoints that exist, not every step.**
 reading the stop rule -- and found a second independent refusing layer in `collate.py`'s zero-width-span check.
 So an M3-R re-score against the 240-row v1 would CRASH rather than silently mis-score**, which closes the
 "if nulls are skipped, v1 gives more power" branch for good.
+
+### CORRECTED: the 39-prompt nesting denominator applied to EVERY arm, not M3-R alone (2026-12-27)
+
+Read from the run's own artifact rather than a reconstruction: `monitor_rows_scored 240`,
+`distinct_prompts_scored 39`, `distinct_papers_scored 24` -- **and M3-M shows 39 prompts too, with `dedupe_plans`
+FALSE.**
+
+**So "every M3-R figure was a mean over 39 prompts" is true and was narrower than the truth: EVERY arm's old-
+monitor value was nested over 39 prompts across 24 publications**, because the old monitor carries only 39
+distinct (parent, objective) pairs. The two facts are separate and both hold:
+
+    NESTING denominator    39 prompts / 24 papers, ALL arms -- a property of the panel's inputs
+    DISTINCT TARGETS       240 for M3-M (the product differs) · 39 for M3-R (201 rows repeat the reasoning)
+
+**Which is exactly why the dedupe drops 201 rows for M3-R and 0 for M3-M: M3-M's 240 observations are real
+measurements nested under 39 prompts, while M3-R's 240 are 39 measurements repeated.**
+
+### Q4 answered NO on the expanded arms: no component was still improving when either stopped
+
+    M3-M   step  aggregate  product  _structure        M3-R   step  aggregate  hyp     strat   _struct
+            60     0.2196    0.4240    0.0153                  58     1.5626   2.4786  2.1836  0.0257
+           120     0.2265    0.4247    0.0282                 117     1.5723   2.4802  2.2072  0.0294
+           180     0.2291    0.4402    0.0180                 176     1.6585   2.6188  2.3166  0.0401
+
+**Every field deteriorates in step with the aggregate. The aggregate stop rule is exonerated for these two arms
+-- one fewer candidate, and specifically one of ours.**
+
+**This does NOT conflict with the 2-of-12 cut-off result, and the difference is the population rather than the
+finding: that measurement is over the four PRODUCTION arms at eval points 27/40/54/80/108, where `_structure`
+reaches its own minimum at ck_108; this one is over the EXPANDED arms at 60/120/180, where `_structure` does not.
+Both are correct about the runs they examined, and neither generalises to the other.** Stating the population
+with the verdict is what keeps them from reading as a contradiction.
+
+**And the live per-eval row count still does not exist: `early_stopping.json` is written at the end of the run, so
+the startup line reports `monitor 117 rows` while `monitor_rows_scored` arrives only at completion. That is the
+strongest remaining argument for live eval logging**, and the figure was not claimed in its absence.
+
+**Patience confirmed correct: `--patience-epochs 1.0` is 117 optimizer steps rather than 2 evaluations = 20
+steps, so a dense cadence does not shorten the run.** Epoch-denominated patience is what the user's "preserve
+comparable patience in optimizer steps" requires, and no proportional rise in evaluation count is needed.
