@@ -6239,3 +6239,42 @@ than trusting a retry.** No deletes, no overwrites, no destructive sync.
 **And an unreachable host refuses with its own code and says so is NOT a claim that no shard is complete**
 -- the three-state discipline reaching the transfer layer, where silence from a pull and an empty source
 are otherwise the same event.
+
+### THE PRE-REGISTRATION WAS REFUTED, and a goal-blind arm shares M1's signature edit (2026-12-27)
+
+The prediction was that mol2mol's literature-matching hit profile would prove to be retrieval. Recomputed
+on unexposed references only:
+
+                                       n   Tanim  dHeavy       dMW   scfRet   MMPlk
+    LITERATURE on unexposed queries  1138   0.660    +3.0    +29.13   0.301   0.499
+    mol2mol UNEXPOSED-query hits       18   0.742    +2.5    +35.24   0.444   0.889
+    M1      UNEXPOSED-query hits       13   0.850    +0.0     +0.00   0.308   1.000
+    rules_f UNEXPOSED-query hits       11   0.765    +0.0    +15.01   0.545   0.727
+
+**mol2mol still grows the molecule and still tracks the literature on the stratum that CANNOT be
+contaminated; M1's hits still sit at exactly +0.00.** So **exposure explains mol2mol's recovery COUNT and
+does NOT explain its edit CHARACTER.** The pre-registration was written in the direction that favoured our
+arm and came out the other way -- **which is what a pre-registration is for, and this is the first time in
+the campaign one has been refuted rather than confirmed.**
+
+**The sharper loss was not in the pre-registration at all: `rules_frequent` -- goal-blind -- ALSO sits at
+dHeavy +0.0.** So **"M1 swaps where chemists extend" is shared with a vocabulary sampler and is not
+something training installed.** That was one of the few places M1 looked distinctive, and it joins the
+pattern in which M1's apparent properties turn out to be reachable without reading the objective.
+
+**And the quantity that makes the rules control load-bearing rather than decorative:**
+
+    literature refs on UNEXPOSED queries   scafRet 0.301   MMPlike 0.499
+    literature refs on EXPOSED   queries   scafRet 0.756   MMPlike 0.902
+    ratio                                  2.51x           1.81x
+
+**Being an exact directed pair in an MMP corpus REQUIRES being MMP-like, so the exposed stratum is a
+conservative-edit subset by construction, and any arm favouring small conservative edits looks exposed
+whether or not it trained on those pairs.** The rules rows at 0.7x and 0.9x, p=1.00, are what rescue the
+13.8x from exactly this, **and these ratios measure the size of what that control handles** -- so they
+travel beside the 13.8x rather than as a footnote.
+
+**Limits in the cells: n = 18/19/13/11 molecules, point estimates and not rates. And 27 of mol2mol's 64 hit
+molecules sit in the MIXED stratum and are NOT ATTRIBUTABLE**, because the split carries per-query counts
+rather than per-reference labels -- **reported apart rather than folded into whichever column improves the
+story.**
