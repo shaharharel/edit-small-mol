@@ -11033,8 +11033,25 @@ product_canonical non-empty   9 of 8,000
 
 **The field is computed on the TAGGED product, which this arm does not emit, so `False` records
 that there was nothing to test rather than that no parent was returned.** Trusting it would have
-reported **0% parent copying for an arm that copies 5.7%** — and a frozen control that never
+reported **0% parent copying for an arm that copies ~5%** — and a frozen control that never
 returns the input is exactly the flattering result nobody would question.
+
+**CORRECTED — the two rates have DIFFERENT BASES and I attached one to the other's count.**
+407 of 8,000 is **5.0875%**, not 5.7%; 5.6875% is the MATCHED figure over a different denominator:
+
+```
+FULL stream,  K=50, 160 queries   407 of 8,000 = 5.0875%
+MATCHED,      K=10 prefix, 160 q   91 of 1,600 = 5.6875%
+```
+
+**Both are correct for their own base**, and quoting the matched RATE in the same sentence as the
+full-stream COUNT is a rate from one denominator attached to a count from another — the precise
+defect corrected one finding earlier, repeated while writing up its correction.
+
+**And the reconciliation yields something neither figure showed alone: the rate RISES in the K=10
+prefix (5.69% against 5.09%), so M0-Y's parent copies are FRONT-LOADED** — early attempts return
+the input more often than later ones. That is a property of the arm's sampling, visible only
+because the two bases were reconciled rather than one being replaced by the other.
 
 Sixth instance of an absence rendering as a measurement, and the first where the misleading value
 is a **boolean** rather than a count: `False` has no denominator to print beside it, so the
