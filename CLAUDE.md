@@ -13254,3 +13254,47 @@ by different mechanisms.**
 **Fourth zsh no-word-split failure across the team in one day**, this one a shard list arriving as a single
 argv. **Fixed by moving the selection into Python rather than by quoting more carefully, which is the right call
 precisely because the quoting is what keeps failing.**
+
+### THE TWO REASONING FIELDS DO NOT OVERFIT TOGETHER: 6.5x apart, opposite signs for 70 steps (2026-12-27)
+
+    step   hyp_gap    str_gap        step   hyp_gap    str_gap
+      10   -0.0926    -0.0590         110   -0.1023    +0.0296
+      40   -0.1402    -0.0975         140   -0.0506    +0.1378
+      70   -0.1466    -0.0518         170   +0.0191    +0.2504
+      90   -0.1257    -0.0114         180   +0.0391    +0.2556
+
+**Strategy crosses zero at ~step 100 and reaches +0.2556; hypothesis crosses at ~step 170 and is +0.0391 --
+6.5x apart at step 180, with OPPOSITE SIGNS for 70 steps.** Every prior figure in this campaign treated "the
+reasoning fields" as one quantity, **because no arm had the diagnostic that separates them until the loader was
+fixed.** Both gaps also START NEGATIVE, so a magnitudes-only column would have hidden the crossing entirely.
+
+**It gives the M5-H result a mechanism: M5-H supervises the HYPOTHESIS ALONE, and hypothesis is the field that
+barely overfits here, so an arm on that target plausibly overfits less** -- which is what "still descending at
+step 110 while the two-field arm turned" looks like. **Stated as a mechanism to test rather than a conclusion:
+one arm each, different panels and monitors.**
+
+**And the cheap test follows directly: M5-S supervises STRATEGY alone. If strategy is the overfitting field, an
+M5-S arm should turn early and hard where M5-H keeps descending.** That moves M5-S from P2 to the first
+diagnostic worth running after Q/V-only.
+
+### CORRECTED: rank-8 had NOT turned, and a rule was closed on the coordinator's misreading
+
+    step 160  1.4711 · step 170  1.4806 · step 180  1.4671  NEW MIN
+    r32 control 1.4639 @110 -> r8 is +0.0032 above and STILL IMPROVING at 1.6x the steps
+
+**A turn was called from two rising evaluations on a curve whose deltas are ~0.003, and the capacity rule was
+closed as negative on that basis.** Reopened: **the verdict comes from the arm's own stopping condition, not
+from a reading of two points.** A curve whose per-step movement is smaller than its own wobble cannot be called
+at two points, and this one had already produced a non-monotone pair earlier in its history.
+
+### "Preserved off-host" needs to say WHICH host
+
+The controls were reported preserved as 9 files with 9 distinct hashes, and another owner found them **absent
+from its own tree** -- **both statements true of different machines, with neither saying which.** The campaign's
+matched baseline existed in one copy on a laptop while being described in a way that let a second owner read it
+as safe. **Now two independent copies, and the right check is comparing hashes ACROSS the copies rather than
+each against source, since that is what catches a divergent pull.**
+
+**And a disk instruction was issued against an unchecked figure: 19,155 MB free against the 10,640 MB the guard
+actually requires, so nothing needed removing.** The correction was the right call -- **removing data this
+project cannot regenerate, to free space that is not short, is the worst available trade.**
