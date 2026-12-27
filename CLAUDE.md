@@ -5709,3 +5709,51 @@ shared budget and its prefix is contained in the K=50 stream, so the larger set 
 **Also: `--retry` does not cover a mid-stream timeout.** A 3.2 GB download died at 1,614 MB with
 `curl: (56) Recv failure` despite `--retry`, and resumes with `-C -` rather than restarting. A retry flag
 that covers connection failures and not stalled streams is a guarantee narrower than it reads.
+
+### The reference arm is ALSO goal-blind, by its own recorded field (2026-12-27)
+
+    e2dev_mol2mol/predictions.jsonl
+      goal_blind              True          19,050 of 19,050 rows
+      discarded_input_fields  ['objective'] 19,050 of 19,050 rows
+    READINESS.md:59  "Goal-blind: it consumes the parent SMILES only"
+
+**Two of four arms cannot read the objective**, and the artifact says so on every row. Found by asking why
+mol2mol scored highest on an axis where a null should not -- the same diagnostic that caught
+`rules_frequent`, applied a second time rather than treated as settled.
+
+**This SHARPENS the stratified result rather than softening it: "mol2mol beats M1 in 9 of 15 strata" is a
+GOAL-BLIND method beating a goal-conditioned one.**
+
+### Two nulls bracket the trained arms and disagree by MORE than the effect (2026-12-27)
+
+Across-category spread of edit character, 225 matched queries, categories declared in source:
+
+    arm (role)               tanimoto  d_heavy    d_mw    scafRet
+    rules_frequent (NULL)     0.0608    2.0000  27.6763   0.1000
+    mol2mol        (NULL)     0.0436    0.5000  25.4135   0.4000
+    M1             (trained)  0.0827    1.0000  15.4950   0.3750
+    M3             (trained)  0.0613    0.7500   6.0495   0.1333
+
+    d_heavy   nulls span 0.5000-2.0000   both trained arms INSIDE
+    scafRet   nulls span 0.1000-0.4000   both trained arms INSIDE
+    d_mw      nulls span 25.41-27.68     both trained arms BELOW BOTH nulls
+    tanimoto  nulls span 0.0436-0.0608   M1 above by 1.36x; the nulls differ by 1.39x
+
+**The two goal-blind arms differ from EACH OTHER by 4.0x on scaffold retention and 4.0x on heavy-atom
+spread -- more than any trained arm departs from either. That between-null disagreement IS the
+instrument's resolution, and it is wider than the effect.** So the result is no detectable
+objective-conditioning AND a test that cannot resolve it; **the second half is what stops the first being
+read as a strong negative.**
+
+**Why the second null is the entire value: with `rules_frequent` alone, M1's 3.75x scaffold-retention
+ratio would have read as a positive signal. mol2mol, equally goal-blind, scores 4.00x -- higher.** One
+null gives a ratio; two give a ratio AND an error bar on it. Every null-based claim in this project has
+until now rested on a single null.
+
+On `d_mw` the trained arms vary LESS across objective categories than methods that cannot read the
+objective at all -- opposite to conditioning, and equally inside the limit.
+
+**Bounded from above only, stated in the script's own output: an arm could read the goal and still propose
+similar edits.** The decisive test remains objective-derangement with the parent held FIXED, which needs
+GPU re-generation and is **structurally meaningless for the two goal-blind arms** -- running it on them
+would return a clean null reading as "the objective does nothing".
