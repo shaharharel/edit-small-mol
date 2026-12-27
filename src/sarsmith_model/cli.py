@@ -3270,17 +3270,43 @@ def _source_fingerprint(a) -> dict:
         out['git_commit'] = None
         out['git_error'] = str(err)[:200]
 
+    # SCOPE IS PART OF THIS RESULT, so it is RECORDED and it is RECURSIVE.
+    #
+    # This walk used to be `os.listdir(here)` -- NON-RECURSIVE -- which covered 18 files and
+    # silently excluded the 11 under `sarsmith_model/data/`, among them `preflight.py`, which
+    # carries the peptide backbone rule, and `loader.py`. A change to any of them left
+    # `code_sha256` UNMOVED, so the fingerprint would report "same code" truthfully about a
+    # tree that had changed -- a provenance instrument asserting a property it could not test.
+    # Found by biu-owner counting 18 against 29 on a deployed revision and asking which scope
+    # the hash covered, rather than assuming either answer.
+    #
+    # AppleDouble sidecars are excluded explicitly: `._trainer.py` ends with '.py', so on a
+    # tree deployed from macOS without COPYFILE_DISABLE they would enter the fingerprint
+    # itself and a reader would be verifying a hash of junk.
     files = {}
-    for name in sorted(os.listdir(here)):
-        if not name.endswith('.py'):
-            continue
-        with open(os.path.join(here, name), 'rb') as fh:
-            files[name] = hashlib.sha256(fh.read()).hexdigest()[:16]
+    for root, dirs, names in os.walk(here):
+        dirs[:] = sorted(d for d in dirs if d != '__pycache__')
+        for name in sorted(names):
+            if not name.endswith('.py') or name.startswith('._'):
+                continue
+            full = os.path.join(root, name)
+            rel = os.path.relpath(full, here)
+            with open(full, 'rb') as fh:
+                files[rel] = hashlib.sha256(fh.read()).hexdigest()[:16]
     out['code_files_sha256'] = files
     out['code_file_count'] = len(files)
+    # THE RECIPE, published so a second party can reproduce the rollup rather than compute a
+    # different one and have to discard the comparison. biu-owner computed 8d2b995e4a73b57f
+    # against 3f38daf6893deee1 on identical files and correctly declined to call it a
+    # mismatch, because a rollup computed a different way is not a comparable instrument.
+    out['code_sha256_recipe'] = ("sha256 over ''.join('%s=%s;' % (relpath, sha256(bytes)[:16]) "
+                                 "for relpath in sorted(files)), then [:16]; paths are "
+                                 "POSIX-relative to the sarsmith_model package directory; "
+                                 "RECURSIVE over *.py, excluding __pycache__ and ._* sidecars")
+    out['code_sha256_scope'] = 'sarsmith_model/**/*.py (recursive)'
     digest = hashlib.sha256()
     for k in sorted(files):
-        digest.update(('%s=%s;' % (k, files[k])).encode())
+        digest.update(('%s=%s;' % (k.replace(os.sep, '/'), files[k])).encode())
     out['code_sha256'] = digest.hexdigest()[:16]
 
     data = {}
