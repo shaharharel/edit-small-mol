@@ -9650,3 +9650,27 @@ stronger than one recorded as a flag: a flag can be dropped on a rerun, an ident
 not a code change -- **to a fresh versioned directory with `COPYFILE_DISABLE=1 --exclude='._*'` and a verified
 file count, declaring BOTH revisions and their `code_sha256` in each run's artifact, since the arms read
 `experiments/` and `sarsmith_eval` from different trees.**
+
+### An ignore check probed a path matching NO rule and generalised to paths that do (2026-12-27)
+
+The scoped `data/baselines/.gitignore` rule names `e2dev_m0hsy/*traces.jsonl` and `*run_id.predictions.jsonl`.
+**The check probed `probe.jsonl` -- a path matching NEITHER pattern -- got "not ignored", and generalised that
+to the 16 files just placed, which DO match. Both statements are true about different paths.**
+
+**That is the scope error this project keeps recording about comparison tools, in an ignore check, one step
+after catching the PIPESTATUS trap in the same two lines.** The warning still landed usefully -- the rule's own
+comment makes the same argument and the 212 tracked files are real -- **but the evidence supported a conclusion
+about a hypothetical seventeenth file, not about the sixteen. Checking PER FILE is the instrument.**
+
+### A figure that reads as merit and is produced by the denominator, in a reasoning table
+
+**185 parseable of 3,300 generated on 66 queries**, so M0-HSY's class percentages sit on a subset selected by
+its own tag closure -- **and it looks BEST on "empty rationale" precisely because the arm that emits least is
+scored on the little it emitted.** Same object as the parent null needing to sit inside a MaxTan cell: **a
+figure that reads as merit and is manufactured by the denominator.** Its class rates are never to be printed
+beside a trained arm's without that sentence.
+
+Two denominator notes from the same exchange: **the outstanding shards are 08 at 32 queries and 09-11 at 31
+each, so the full arm is 381 and a 32x12 expectation reads the tail as permanently incomplete** -- the ragged
+tail again. And **the 66-query intersection is a SYSTEMATIC SAMPLE rather than a prefix, because the shards are
+strided over panel positions**, which makes it better-behaved than a prefix while still being partial.
