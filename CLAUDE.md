@@ -12592,3 +12592,49 @@ leftmost point of every series.
 **Note the same error at two levels in one hour, by the same owner, and it is the project's own rule: a gap
 compared across arms whose train sides came from different subsets is the different-denominators failure moved
 UP a level -- and the 37% was that failure one level DOWN.**
+
+### DISCRIMINATOR RESOLVED: the half-epoch grid MISPLACED the minimum (2026-12-27)
+
+    M3-R CONTROL 3e-5 (v2)            M5-H 3e-5 (v1)
+    step  monitor  delta   ratio      step  monitor  delta   ratio
+      20  1.7132 -0.2532   3.24         20  1.3930 -0.2341   1.54
+      40  1.5474 -0.0610   0.58         40  1.2676 -0.0394   0.46
+      60  1.4853 -0.0228   0.58         70  1.2102 -0.0292   1.04
+      70  1.4740 -0.0113   0.50         80  1.2016 -0.0086   0.29
+      80  1.4697 -0.0043   0.38  MIN    90  1.2009 -0.0007   0.08  MIN
+      90  1.4706 +0.0009               100  1.2081 +0.0072
+
+**SMOOTH, not abrupt: every decrement after step 20 shrinks by 0.29-0.72 into a minimum at step 80 (M3-R) and 90
+(M5-H).** Nothing flattens abruptly anywhere.
+
+**And BOTH pre-registered options were wrong, with the true finding sharper than either.** The minima fall at 80
+and 90 -- AFTER 58 -- so "abrupt flattening before 58" is refuted, and "a minimum the grid merely sampled badly"
+is not right either. **What the dense curve shows is that the half-epoch grid systematically MISPLACED the
+minimum: its first trained point at 58 lands MID-DESCENT and its second at 117 lands PAST the true minimum, so it
+reports "minimum at the first evaluation, worse at the second" for a curve whose minimum is 22-32 steps later.**
+
+**That explains the campaign's most reproducible observation without dismissing it.** "Each arm's minimum is its
+first evaluation" held across M3-M, M1, M3-R and both P4 seeds -- **and a grid whose first sample falls on a
+still-descending curve produces that pattern BY CONSTRUCTION. The plateau is real; its LOCATION was
+mis-measured.** Different claims, and only the dense schedule separates them.
+
+**Not established: that minima fall later at other learning rates, or that this explains the 1e-4 arms
+specifically** -- those ran a different LR on a different monitor. Two arms, one seed, one LR.
+
+### The gap widened mostly because TRAINING improved, not because validation deteriorated
+
+    M3-R @1e-4 content validation:  frozen 3.1357 -> 2.3311 @58 (-25.7%) -> 2.4677 @176
+    gap +0.4238 -> +1.3890 = 3.28x    decomposed:   train -43.4%    val +5.9%
+
+**Exactly the distinction a ratio cannot make: validation's +5.9% is real and small, training's -43.4% is seven
+times larger.** And read from its second point the series is "flat then rising"; **with frozen it is "improved
+25.7%, gave back a fifth."**
+
+    step   records   unique hypotheses        unique strategies
+     58       928     661 (55.3% of 1196)      660 (54.4%)
+    117      1872    1041 (87.0%)             1046 (86.2%)
+    176      2301    1188 (99.3%)             1194 (98.4%)
+
+**By the stop the arm had seen 99.3% of distinct hypotheses: it ran out of unique reasoning, which is a different
+limit from running out of steps** -- and on this panel there is almost none left to add. **This is the expanded
+arm's own confirmation of the saturation measured independently on the production arms at 462-463 of 463.**
