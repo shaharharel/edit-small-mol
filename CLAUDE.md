@@ -10053,3 +10053,59 @@ exits 2; `--mode B` on objective-less queries exits 1 with **0 model-load lines 
 is verified by BEHAVIOUR rather than by line order**; `--mode B` with objectives passes. `--weights` pointed at
 a nonexistent path on purpose so nothing could load on a login node. **The committed version uses the ROW key
 `objective`**, which was the detail two independent implementations were expected to diverge on.
+
+### CONFIRMED: the repetition cap WOULD have made formatting-only updates on M3-R and M5-S (2026-12-27)
+
+The user asked for this check explicitly before accepting the cap, and it comes back POSITIVE on exactly the
+arms being run:
+
+    task        supervised spans                      live CONTENT spans once capped
+    M3-R        ('hypothesis', 'strategy')            NONE   <- formatting-only
+    M5-S        ('strategy',)                         NONE   <- formatting-only
+    M2          ('hypothesis','strategy','product')   ['product']
+    M1 / M3-M   ('product',)                          ['product']
+
+**A capped row on a reasoning-only task keeps non-zero weight ONLY on `_structure`, so the update teaches tag
+shape while being counted as a reasoning exposure -- corrupting the gradient and the exposure accounting
+together.** M1/M2/M3-M are safe because `product` is never capped. `content_supervision_survives()` now
+reports it and such rows are **SKIPPED rather than presented.**
+
+**The first probe got it wrong in the flattering direction: it read the WEIGHT DICT alone and reported
+`product` surviving for M3-R -- a task that emits no product -- because `field_weights()` carries a product
+entry for every task. A field with no SPAN cannot make an update whatever its weight.** A second test pins
+that distinction.
+
+### The stage gate read a key absent from EVERY artifact, and idled an A100 for 40 minutes
+
+    gate read      d.get('evaluations') or []   -> 0 trained evaluations
+    artifact has   n_trained_evals: 3, n_evals: 4, history: [...]
+    verdict        "m3r did NOT complete (artifact gate FAILED)"
+
+M3-R had four evaluations and three checkpoints. **It failed CLOSED, which is the safe direction -- but the
+key is absent from every run's artifact, so it would have blocked every stage transition for the whole
+campaign.** Asking a JSON object for a key it lacks is not an error: **this project's oldest trap, in the
+mechanism that SEQUENCES the campaign.** Now reads `n_trained_evals`, treats an absent key as a **third state
+that refuses with its own message rather than counting as zero**, and **prints the evidence beside the
+verdict.** Proven on the real artifact: old gate FAILS, new gate PASSES -- it discriminates rather than merely
+accepting.
+
+### The repetition mechanism and the degradation, measured on the same axis INSIDE one run
+
+M3-R consumption, joined on `pair_uid`, 0 unresolved:
+
+    unit             at step 72   at step 216   panel      coverage
+    records               1,152         2,308   9,271      12.4% / 24.9%
+    papers                  612           882     882      69.4% / 100.0%
+    prompt_groups         1,152         2,291   2,291      50.3% / 100.0%
+    hypotheses              756         1,189   1,196      63.2% /  99.4%
+    strategies              757         1,196   1,213      62.4% /  98.6%
+    products              1,127         2,200   8,666      13.0% /  25.4%
+
+    hypothesis repetition  @72   distinct   756, mean 1.52, median 1, max 11, 70.2% seen ONCE
+                          @216   distinct 1,189, mean 2.90, median 2, max 29, 31.5% seen once
+
+**The SELECTED checkpoint saw 63.2% of distinct hypotheses at a mean of 1.52 presentations; by the stop it had
+seen 99.4% at a mean of 2.90, with the once-only share collapsing 70.2% -> 31.5%. Validation turned between
+those two points.** That is the repetition mechanism and the degradation on one axis within a single run --
+**a stronger form of the reviewer's hypothesis than the epoch-to-epoch version, because nothing here is
+inferred from epoch structure.**
