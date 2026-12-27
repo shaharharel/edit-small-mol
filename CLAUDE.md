@@ -5526,3 +5526,51 @@ per-query retention is **exactly 0 on 196 of 381 queries (51.4%)**, so under der
 the median distance is 0 -- **a degenerate agreement between two zeros.** Axis reported uninformative;
 its 0.00x ratio must never be read as the derangement winning. Seventh instance of this shape, and the
 first inside a control.
+
+### The four-hour wall is not the binding constraint -- 34.5% VARIANCE on identical work is (2026-12-27)
+
+Scoping M4 Stage A onto BIU. Resumability verified in `checkpoint.py` rather than in a plan: save/load
+carry optimizer, scheduler, scaler, RNG for CPU and all CUDA devices, step, consumed ids, sampler state,
+data fingerprint and template, restored **into a freshly built model and optimizer in a new process**,
+which is exactly the cross-job case. Early-stopping patience survives restore. The run-dir guard refuses
+a concurrent start.
+
+    4-hour wall = 14,400 s | GCP-measured 10.9-12.8 s/step at accum 16
+    steps per allocation (EXTRAPOLATED)        1,031 - 1,266
+    a full production arm (162 steps)          0.49-0.58 h   -- ONE allocation
+    1,520-step conservative config             4.60-5.40 h   -- two
+
+**A full production arm is ~30 minutes of stepping against a four-hour ceiling**, so the wall is roughly
+seven times what one needs and a meaningful exposure milestone fits in one allocation.
+
+**The constraint that actually binds was measured, not assumed:**
+
+    IDENTICAL workload (1,600 attempts), IDENTICAL node (dsiaw15), six shards
+      2,831 / 3,138 / 3,238 / 3,412 / 3,516 / 3,808 s
+      spread 977 s = 34.5% OF THE MINIMUM
+
+**A third of the minimum, on identical work on one node.** A job sized to a 3.5-hour mean will sometimes
+hit a 4-hour wall, so Stage A is sized to the WORST case -- about 2.5 h of expected stepping per
+allocation -- with `--save-every` bounding the loss when it overruns. **The default is 0, meaning save
+only at the end: a run that hits the wall with `save_every=0` loses everything.**
+
+**And the figure everyone will want is the one that was refused: BIU TRAINING throughput is UNMEASURED.**
+We hold BIU *inference* rates and GCP *training* rates, and neither gives BIU training -- the backward
+pass is a different workload and the silicon is different. Every step count above is an extrapolation
+**across both hardware and workload simultaneously**, labelled as such rather than presented as a plan.
+One ~20-minute probe closes it, and is also the only route to the checkpoint-write cost, which matters
+because the adapter alone is 550 MB written to a 96%-full shared filesystem.
+
+Load time could not be separated from stepping: the artifacts record only a per-attempt figure with one
+model load included, **and the shard-to-shard variance is larger than the quantity being estimated** --
+the same failure as the GCP two-point solve whose cross-check returned the wrong sign. Reported as not
+separable rather than as a load figure.
+
+**Three design points, one of them non-obvious.** Chain with `--dependency=afterany`, never `afterok`:
+**a TIMEOUT satisfies neither, so under `afterok` a wall hit silently kills the rest of the chain and the
+campaign reads as queued while being dead** -- the same defect as the exit-0 gate, in a dependency rather
+than a script. Resume from the newest `ck_step_*` complete checkpoint, which the kind guard enforces by
+refusing a `snapshot_best_*` as a resume source. And **A100 is EXCLUDED from Stage A: its GRES carries no
+memory field, so 40-vs-80 GB is UNMEASURED**, and 31 GiB of measured peak on a 40 GB card leaves ~9 GB
+with training less forgiving than inference. Every other eligible card is measured by `nvidia-smi` and
+fits.
