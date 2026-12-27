@@ -9674,3 +9674,39 @@ Two denominator notes from the same exchange: **the outstanding shards are 08 at
 each, so the full arm is 381 and a 32x12 expectation reads the tail as permanently incomplete** -- the ragged
 tail again. And **the 66-query intersection is a SYSTEMATIC SAMPLE rather than a prefix, because the shards are
 strided over panel positions**, which makes it better-behaved than a prefix while still being partial.
+
+### CONFIRMED: `code_sha256` WAS non-recursive, and `preflight.py` sat outside it (2026-12-27)
+
+**The scope question was real and the answer is the worse one.** `code_sha256` walked `os.listdir(here)` --
+**18 files, silently excluding the 11 under `sarsmith_model/data/`, including `preflight.py`, which carries the
+peptide backbone rule. A change to any of them left the hash unmoved, so it would have reported "same code"
+truthfully about a changed tree.**
+
+**That is the lying-instrument shape sitting inside the ONE field built to establish identity** -- the field
+every deployment question in this campaign was settled with -- **and it was found by someone counting 18
+against 29 and ASKING WHICH SCOPE THE HASH COVERED rather than assuming either answer.** Asserting the glob was
+wrong would have been refused; asserting it was fine would have left it standing.
+
+Widened to recursive, scope recorded in the artifact, AppleDouble excluded explicitly, **and four tests
+including the half that matters: perturbing `data/preflight.py` must MOVE the rollup -- without which the
+scope assertion passes while the hash ignores the bytes.**
+
+**On the rollup disagreement the receiving owner's judgement was right -- two values over identical files is a
+METHOD difference, not a content difference -- so the fix was to PUBLISH THE RECIPE rather than abandon the
+rollup.** A rollup whose recipe is published is a comparable instrument; one whose recipe is private is not,
+which is the whole content of this project's cross-host rollup rule.
+
+**One consequence stated rather than left implicit: the pending probe points at the `1950Z` revision, which
+computes the OLD 18-file hash, so that run's recorded fingerprint carries a stated SCOPE LIMIT.** `1950Z` was
+not touched, because the job script pins the path -- **editing a revision a pending job points at is the
+overwrite-a-running-script defect in a new costume.**
+
+**The second finding is fixed: `budgetfix-20261227T2020Z` carries BOTH `sarsmith_model` (29 files) and
+`sarsmith_eval` (58), 0 AppleDouble, `code_sha256 0db7f4ad77619bca` identical local and deployed, `train
+--help` rc=0 -- so the LM baselines no longer choose between the budget fix and the adapters**, and the
+older-revision decision recorded above is superseded for any arm launched from here.
+
+**And the eval-ceiling question is answered by observation rather than by reasoning: the ceiling now derives
+from the resolved STEP horizon, giving `[27, 54, 81]` at 100 steps -- the other owner's independently
+hand-computed figure exactly -- and extending to 21 eval points at 1,520 steps where the old 3.0 default would
+have capped the SCHEDULE itself.**
