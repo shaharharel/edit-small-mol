@@ -46,9 +46,18 @@ ARM_COVERAGE_E2DEV = {
     "M0-Y":   dict(shards_complete=12, of=12, queries=381, complete=True,
                    read_at="2026-12-27T16:41Z",
                    note="9x1600 + 3x1550 = 19,050 rows = 381x50; nothing left in the queue"),
-    "M2":     dict(shards_complete=5, of=12, queries=160, complete=False,
-                   read_at="2026-12-27T15:17Z",
-                   note="5 artifacts + 15 flushed on shard05 = 175 distinct; ETA ~00:56Z Dec 28"),
+    "M2":     dict(shards_complete=7, of=12, queries=224, complete=False,
+                   read_at="2026-12-27T17:27Z", status="PAUSED AT A SHARD BOUNDARY",
+                   continuation_spec="data/advisor_package/M2_PAUSE_CONTINUATION_SPEC.md",
+                   note="7 artifacts = 224 queries = 2,240 attempts at K=10, each verified off-host "
+                        "by per-file hash (7 files == 7 distinct hashes). Paused by a COOPERATIVE "
+                        "stop checked only between shards so the running shard finished untouched; "
+                        "no kill, nothing deleted, nothing overwritten. Outstanding: shard08-11 "
+                        "(shard09-11 carry 31 queries, not 32). THIS IS A PAUSE, NOT A RESULT: no "
+                        "zero, rate or comparison involving M2 on E2Dev is a panel figure, and the "
+                        "gap is outstanding shards rather than a measurement. Artifacts predate "
+                        "revision 229d4e3, so tokens_generated and runtime_s were NEVER MEASURED "
+                        "for this arm -- absent, not zero."),
     "M1":     dict(shards_complete=12, of=12, queries=381, complete=True, read_at="2026-12-27"),
     "M3":     dict(shards_complete=12, of=12, queries=381, complete=True,
                    read_at="2026-12-27T11:22Z", note="32x9 + 31x3 = 381"),
