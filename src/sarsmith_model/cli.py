@@ -3481,10 +3481,29 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     out['flag_provenance'] = {
         k: ('declared_on_command_line' if ('--' + k.replace('_', '-')) in _argv
             else 'parser_default_not_passed')
-        for k in ('k', 'budget_k', 'seed', 'dtype', 'device_map', 'decoding')}
+        for k in ('k', 'budget_k', 'seed', 'dtype', 'device_map', 'decoding',
+                  'steps', 'epochs', 'accum', 'lr', 'warmup_frac', 'sampler')}
     out['flag_provenance']['_note'] = (
         'a value marked parser_default_not_passed was NOT chosen for this run. For a direct '
         'arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.')
+    # STEPS AND EPOCHS ARE RECORDED BECAUSE THEIR DEFAULTS WERE THE LAUNCH BLOCKER, and the
+    # mechanism built to say whether a value was chosen or defaulted did not cover the one
+    # flag whose default is the defect. The collision is exact: --steps defaults to 20 and
+    # --epochs to 0, so an invocation passing NEITHER records `steps 20, epochs 0,
+    # config_path None` -- character-for-character what a deliberately-20-step probe records.
+    # The artifact could not tell a chosen 20 from a defaulted one, and the only surviving
+    # route to the answer was a local copy of a submitted script whose job had already been
+    # purged from the scheduler. That is luck, not a mechanism.
+    #
+    # The four production arms happen to be provable without this, because they record
+    # `steps: 0` and the default is 20 -- a 0 is not reachable from that default, and
+    # `config_path: None` rules out the config-nested reset. A recorded 20 has no such
+    # argument available, which is precisely why this is needed.
+    out['flag_provenance']['_budget_note'] = (
+        'steps/epochs provenance decides whether a budget was CHOSEN. steps=20 with '
+        'epochs=0 and both marked parser_default_not_passed is the no-budget-given case; '
+        'the preflight refuses it when the resulting schedule has no trained evaluation '
+        'point, and resolved_budget.json records budget_source for the run that did start.')
     if resolved is not None:
         out['config_resolved'] = {k: v for k, v in resolved.items() if not k.startswith('_')}
     print('[config] resolved run configuration:')

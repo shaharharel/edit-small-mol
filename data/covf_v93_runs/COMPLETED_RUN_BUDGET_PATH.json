@@ -1,0 +1,18 @@
+{
+ "answer": "NO DIVERGENCE. config_path is None in all ten, so no run used --config. The four production arms record steps 0, which is NOT reachable from the parser default of 20, so --steps 0 was passed explicitly on the command line; the six diagnostic arms record an explicit 162. Both paths used the same launcher and the same explicit-steps mechanism.",
+ "config_path_all_ten": "None",
+ "question": "how did each completed run receive its budget, and did the production and diagnostic paths diverge?",
+ "runs": {
+  "grouped": 162,
+  "grouped_s777": 162,
+  "m1": 0,
+  "m2": 0,
+  "m3m": 0,
+  "m3r": 0,
+  "rowuniform": 162,
+  "rowuniform_s777": 162,
+  "weighting_A": 162,
+  "weighting_B": 162
+ },
+ "why_this_is_provable_without_flag_provenance": "a recorded 0 cannot come from a default of 20, and config_path None rules out the config-nested reset. A recorded 20 would have had no such argument available, which is why steps/epochs are now in flag_provenance."
+}

@@ -196,3 +196,44 @@ def test_a_resumed_run_reproduces_uninterrupted_stopping_and_selection(tmp_path)
     assert b_res['stopper_max_epochs'] == b_full['stopper_max_epochs']
     # ...and the resumed run really did start later, or this proves nothing.
     assert b_res['steps_flag'] == b_full['steps_flag']
+
+
+def test_flag_provenance_records_whether_the_BUDGET_was_chosen(tmp_path, monkeypatch):
+    """The mechanism that says chosen-or-defaulted did not cover the flag whose default IS
+    the blocker.
+
+    The collision is exact: --steps defaults to 20 and --epochs to 0, so an invocation
+    passing neither records `steps 20, epochs 0, config_path None` -- identical to a
+    deliberately-20-step probe. Without provenance the artifact cannot tell them apart, and
+    on BIU the only surviving route to the answer was a local copy of a submitted script
+    whose job had already been purged from the scheduler.
+
+    Both directions are asserted. A test that only checked the declared case would pass
+    against a provenance map that marked everything declared.
+    """
+    import argparse
+    import io
+    import contextlib
+    from sarsmith_model.cli import echo_config
+
+    def _ns():
+        return argparse.Namespace(
+            op='train', steps=20, epochs=5, accum=16, lr=3e-5, seed=1, dtype='bf16',
+            device_map='auto', sampler='grouped', warmup_frac=0.03, monitor=None,
+            config=None, structure_weight=1.0, tasks=['M2'], records=None,
+            pocket_mode='none', run_dir=None, max_len=2048, field_weight=None)
+
+    monkeypatch.setattr('sys.argv', ['cli', 'train', '--epochs', '5'])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        fp = echo_config(_ns())['flag_provenance']
+    assert fp['epochs'] == 'declared_on_command_line', fp
+    assert fp['steps'] == 'parser_default_not_passed', fp
+
+    # ...and the inverse, so the map is not simply marking everything one way.
+    monkeypatch.setattr('sys.argv', ['cli', 'train', '--steps', '20'])
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        fp2 = echo_config(_ns())['flag_provenance']
+    assert fp2['steps'] == 'declared_on_command_line', fp2
+    assert fp2['epochs'] == 'parser_default_not_passed', fp2
