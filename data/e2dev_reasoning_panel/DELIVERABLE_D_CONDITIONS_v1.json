@@ -1,0 +1,87 @@
+{
+  "conditions": {
+    "autonomous": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": false,
+      "note": "ALREADY ON DISK: the arm generates its own plan, no GPU needed",
+      "produced_by": "the ordinary M3 chain"
+    },
+    "conflicting": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "a premise that contradicts the parent's own SAR",
+      "produced_by": "interventions.reasoning CONFLICTING_PREMISE"
+    },
+    "cross_parent": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "guarantees a DIFFERENT PARENT, which shuffled does not",
+      "produced_by": "plan_intervention MODES.cross_parent"
+    },
+    "empty": {
+      "arm": "M3-M",
+      "confound": "OUT OF DISTRIBUTION: M3-M is trained always to receive a plan, so a degradation here cannot separate 'the plan matters' from 'the prompt is malformed'. Report M1 beside it as the in-distribution no-plan reference.",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "OUT OF DISTRIBUTION: M3-M is trained always to receive a plan, so a degradation here cannot separate 'the plan matters' from 'the prompt is malformed'. Report M1 beside it as the in-distribution no-plan reference.",
+      "produced_by": "NO MODE EXISTS -- must be built"
+    },
+    "paraphrased": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "THE CONTROL. Without it a score change could just mean the text changed. Its coverage caps the interpretable experiment.",
+      "produced_by": "interventions.reasoning PARAPHRASE"
+    },
+    "reference": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "the gold plan, rendered byte-identical to the unintervened prompt",
+      "produced_by": "plan_intervention MODES.real"
+    },
+    "reference_replicate": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "THE FLOOR, and NOT optional: a paired difference has no threshold without real-vs-real. Never drop this to save time.",
+      "produced_by": "MODES.real at a DIFFERENT sampling seed"
+    },
+    "shuffled": {
+      "arm": "M3-M",
+      "n_queries": 100,
+      "needs_generation": true,
+      "note": "a DERANGEMENT: no record keeps its own plan",
+      "produced_by": "plan_intervention MODES.shuffled"
+    }
+  },
+  "deliverable": "D",
+  "derived_from": "TASK_SPECS via task_accepts_plan -- not a hand-written arm list",
+  "floor": "reference_replicate: reference vs reference at a different sampling seed. NOT optional and NOT a condition to drop for time. The unpaired across-category null must not be imported into this paired design.",
+  "generation_state": "PREPARED, NOT LAUNCHED -- no GPU slot is cleared for this lane",
+  "matched_queries": true,
+  "n_queries": 100,
+  "null_policy": "DERANGEMENT, never a resample -- a resample leaves fixed points",
+  "panel_id": "E2Dev_REASONING_100_v1",
+  "product_revealing_check": {
+    "checked": 500,
+    "examples": [],
+    "revealed": 0,
+    "unparseable_targets": 0
+  },
+  "product_revealing_method": "RDKit parse of every >=8-char token, canonicalised and compared against the query's references; a regex alone flagged 6 of 1000 fields on this panel and all 6 were protein names or IUPAC fragments",
+  "query_ids_sha256": "ddbe10b2dc13b7ccb2aa5b645ca182bb2b5609ef92f99ad5a46ed6ea61aedcb5",
+  "seed_policy": "derive_seed EXCLUDES the condition id, so matched arms differ by their prompt and by nothing else. Verified by reading the function, not recalled: inference.derive_seed returns an identical seed across conditions while the baselines tree's attempt_rng_seed deliberately does the opposite.",
+  "separate_arm_not_a_condition": {
+    "arm": "M1",
+    "needs_generation": false,
+    "role": "the IN-DISTRIBUTION no-plan reference, trained for exactly that input shape",
+    "stream_on_disk": "data/baselines/e2dev_m1/PANEL_M1_E2Dev.json (381 queries)",
+    "why_not_a_condition": "recording it as a condition of M3-M would read as a fifth condition of the same arm, which a reader cannot detect from the numbers"
+  },
+  "task": "M3-M",
+  "task_accepts_plan": true
+}
