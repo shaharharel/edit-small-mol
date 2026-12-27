@@ -6682,3 +6682,48 @@ someone counting by hand when the difference is already computed.
 **A process note of the same shape: the suite moving 794 -> 796 was CHECKED rather than attributed** -- it
 is 796 with the checker's own change stashed, so the two tests came from another owner's commit. **Crediting
 your own change for someone else's tests is a pass count carrying an unstated author.**
+
+### An interval that newly EXCLUDES zero on SEVEN molecules (2026-12-27)
+
+M0-Y at 7 shards. **The census is printed first, deliberately, because the interval is unreadable without
+it:**
+
+    MOLECULE CENSUS, K=10 prefix
+      M0-Y contract         7 molecules      <- read this first
+      M0-Y permissive    1992 molecules
+      M1   contract      1946 molecules
+
+    PAIRED, paper-clustered, n=224
+      M1 - M0Y contract    K=10   +0.0268 [+0.0052, +0.0522]  W/L/T 6/0/218   EXCLUDES 0
+      M1 - M0Y permissive  K=10   -0.0223 [-0.0504, +0.0000]  W/L/T 3/8/213   spans 0
+
+**At n=160 the contract interval SPANNED zero; at n=224 it EXCLUDES it. That is the only verdict in the
+table that moved, and it rests on 7 molecules across 224 queries.** The silence-versus-chemistry object at a
+larger denominator -- **and the significance makes it MORE dangerous to quote, not less**, because a reader
+sees an interval excluding zero and reads a chemistry win.
+
+**What it establishes is that M1 produces a parseable contract and M0-Y does not.** Where M0-Y actually
+produces molecules -- 1,992 under permissive -- **M1 is BEHIND on points at every K**, all spanning zero.
+The 2x2 agrees: **M0-Y closes a tag on 24 of 11,200 attempts with 9,973 unclosed-but-valid, against M1's
+3,292 closed-and-valid and ZERO unclosed-but-valid.** Prompt equality verified against stored text, 224 of
+224 byte-identical; 11 of 224 saturate the 192-token ceiling and the reduced n=213 column changes no
+verdict. **Not quotable as panel rates: 224 of 381, strided.**
+
+### A missing NESTED path was indistinguishable from a shard that does not exist (2026-12-27)
+
+    glob matched 33 paths · only 5 had dir/traces.jsonl
+    -> 5 of 7 shards consumed, reported as n=160 with NO warning
+
+BIU delivers shards in two layouts: 00-04 arrived as both a directory and a flat file, **05 and 06 are
+flat-only**, and the loader joined `traces.jsonl` to every glob match and `continue`d when absent. **So the
+run read as a smaller COMPLETE panel rather than an incomplete one** -- the omission-versus-duplication
+failure again, one hour later, in a different owner's loader.
+
+**Reading both layouts would have been WORSE: for 00-04 the two copies are byte-identical duplicates, so a
+path-based glob double-counts.** It now enumerates by **shard INDEX**, takes one file per index, and
+**REFUSES** an index readable in neither layout. **No published figure was wrong** -- the 192-query numbers
+came from the standalone scorer -- **but the next restatement would have been, and it would have looked
+complete.**
+
+**And a wait condition that fired correctly for the wrong reason: it pooled shard indices across M0-Y and
+M0-HSY and worked only because one set is a subset of the other.** Re-armed per arm.
