@@ -8780,3 +8780,63 @@ assignment runs in a subshell and the parent's `$LOG` is empty. **The first repo
 not training's. A PID from `$!` after a backgrounded `&&` list is not the process you launched** -- read it
 from `pgrep` against the actual command, or from `--query-compute-apps`, which additionally cannot match the
 query asking.
+
+### A global atom count can REFUTE a claim and never CONFIRM one (2026-12-27)
+
+The structure-based strategy-implementation question, measured. M3, frozen 100, 939 attempts carrying both
+reasoning and a product:
+
+    UNAMBIGUOUSLY SETTLED        19 of 939 = 2.0%   <- all REFUTATIONS
+    CONTRADICTED_UNAMBIGUOUS     19   transformation moves OPPOSITE to the claim
+    CONSISTENT_NOT_ESTABLISHED   68   count moved the claimed way: necessary, NOT sufficient
+    NOT_SETTLED                  40   net-zero: a local change offset elsewhere is
+                                      indistinguishable from nothing having been done
+    NOT_DECIDABLE               812   no structurally decidable claim at all
+
+**NO IMPLEMENTATION RATE IS REPORTED AND THAT IS THE RESULT. A rate needs a denominator the instrument can
+decide in BOTH directions.** `CONSISTENT_NOT_ESTABLISHED` is not a success and `NOT_SETTLED` is not a failure;
+**pooling either manufactures a rate.** So the earlier refusal to split classes 2 and 3 deterministically
+stands -- **now with a measured REACH instead of an argument.**
+
+Why the rationales are out of reach, measured rather than assumed: **vague_position 462** ("the linker", "that
+position" -- names no atoms), **bioisosterism 116** (a semantic relation between groups, not a graph
+operation; deciding it needs a bioisostere table, which is a chemist's judgement compiled in advance),
+physchem 41, activity 23, electronic 13.
+
+**FOUR CORRECTIONS, EVERY ONE AGAINST A MORE DRAMATIC READING.** The intermediate figures were 47.2%, then
+50.4%, then a would-be 52.8% "implementation rate" -- every one a number this instrument cannot support.
+
+1. **The first run printed DECIDABLE 0 of 939 beside a tally showing 81 nitrogen claims FOUND. Those cannot
+   both be true.** The generation row carries **no parent key of any kind**; the parent is in the scoring
+   panel. **Ninth instance of the absent-key trap in this project**, caught only by printing the claim tally
+   beside the zero. Parents now resolve from the panel (381 of 381, printed) and **zero resolution REFUSES.**
+2. **`plan_reasoning` concatenates hypothesis and strategy, and the HYPOTHESIS DESCRIBES THE PARENT** while
+   the strategy proposes the change. A nitrogen claim appears in 29 hypotheses and 27 strategies, **so about
+   half the apparent claims were DESCRIPTIONS being scored as broken promises.** Both readings ship so the
+   inflation is measured.
+3. **`scaffold_preserved` read 0 of 6 -- a 100% contradiction rate is a signal the PREDICATE is wrong, not the
+   model.** Murcko includes side-chain rings, so "modify only the side chain" changes it by construction; the
+   two defensible readings DISAGREE (0/6 and 2/6), **and a claim whose verdict depends on which reading you
+   pick is not structurally decidable.** Now a marker, not a predicate.
+4. A regex matched "introduce a ring NITROGEN" as a new ring, caught by a unit-test fixture.
+
+### The 19 refutations are a free ground-truth calibration set
+
+**The pilot's primary pass/fail exists only because the structural rule ran first: the 19 structurally
+contradicted cases have a known answer from the molecules alone. A model judge that cannot identify those 19
+as contradictions cannot be trusted on the 920 it would decide unaided.**
+
+    DESIGN   45 cases x 4 rubric items = 180 judgments, exactly
+             = 19 structurally-CONTRADICTED (known answer, calibration)
+             + 26 structurally-UNDECIDABLE (the real question)
+    ITEMS    plausibility · objective alignment · edit_performed (the 2-vs-3 split) · specificity
+    MEASURED ~411 input tok/case (rubric 275 + instructions 58 + case 77), ~120 output; one call per case
+    BUDGET   3 samples/case for self-consistency = 135 calls, ~55k input + ~16k output tokens
+    COST     under ~$3 at the highest current tier -- read the exact figure off the rate card
+
+**It is small enough that the decision is about external-evaluation POLICY rather than money**, which is the
+honest thing to put in front of the person deciding.
+
+**And a shared-tree note: `SHA=$(git rev-parse HEAD)` after a push is not reliably your own commit** -- another
+owner's commit landed between a push and the verification, so the check briefly captured the wrong sha. Both
+were on the remote; confirm by ancestor check rather than by reading HEAD.
