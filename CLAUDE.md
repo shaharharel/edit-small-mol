@@ -7160,3 +7160,58 @@ that resolves the horizon and full schedule **before the model loads**, prints b
 passed while the defect stood.** Written RED first, all three directions including **resume equivalence**
 (identical horizon, warmup, schedule and ceiling across an interrupted run), which is the one that decides
 whether BIU allocations can be chained. Suite **806 passed, 9 skipped, 0 failed.**
+
+### Load is 2.5% of wall, residency is NO, and the decode path is SEED-DETERMINISTIC (2026-12-27)
+
+    run1  wall 890.0  stepping 867.0  LOAD 23.0 s = 2.58% of wall
+    run2  wall 901.0  stepping 878.9  LOAD 22.1 s = 2.45% of wall
+    loads [23.0, 22.1]   spread 0.9 s = 4.07% of the minimum
+
+Printed individually rather than averaged -- **one load is one observation was the argument for running
+two.** **Residency verdict against the threshold fixed BEFORE the number existed: 23 s x 60 loads = 1,380 s =
+0.38 GPU-hours across the ENTIRE campaign. The write loop is NOT restructured**, and its author declined to
+look for a reason it was still worth doing. **The measurement answered the question it was commissioned for
+and the answer was no.**
+
+**The load is WARM-CACHE and that is stated rather than glossed:** `free -g` showed buff/cache 33 G against a
+28 G backbone, and M3 had just read those same weights. **Every shard after a host's first follows a sibling
+reading the same file, so warm IS the campaign's operating condition** and 23 s applies to 58 of 60 loads. **A
+cold first load is NOT measured by this probe and is plausibly far larger -- the V100 measured 331 s.**
+Charging both hosts a full cold load anyway gives ~0.55 GPU-h. **Measuring cold would have meant dropping
+caches on a shared host, which was declined.**
+
+    run1  n=80  min 6.393  q1 8.373  med 10.491  q3 12.412  max 20.176  mean 10.838
+    run2  n=80  min 6.534  q1 8.467  med 10.555  q3 12.519  max 20.495  mean 10.986
+    tokens/s 8.11 and 8.00  |  0 null runtimes and 0 null tokens in 160 attempts
+    slice: 438 490 520 538 560 585 621 1224 chars (prompt-length octiles, panel max included)
+
+**A 3.2x min-to-max range, so the median alone would have hidden it. And unlike the BIU training series there
+is NO monotone descent** -- first-five and last-five means agree, so this series is stationary rather than a
+warmup trend. **Condition in the same breath as the number: task M3-R at 256 tokens, and these s/attempt and
+tokens/s figures must never sit beside M1's 6.963 s/attempt at 192. The load figure is the portable one.**
+
+**UNPLANNED AND THE BEST RESULT HERE: the decode path is SEED-DETERMINISTIC.** Joined on
+`(query_id, attempt_index)`, not positionally:
+
+    raw_text identical          80 of 80
+    tokens_generated identical  80 of 80
+    prompt sha256 identical      8 of 8
+    runtime differs             mean |delta| 0.151 s, max 0.428 s
+
+**Two independent runs produced byte-identical generations and differed only in the wall clock.** That is the
+property per-attempt reseeding buys, **measured rather than assumed -- and it is exactly what a batch
+destroys.** So a probe aimed at load incidentally supplied direct evidence for the adoption criterion the
+batching item was declined against.
+
+**A production guard refused its own author's launch in 4 seconds, before a single weight was read.**
+`--budget-k 10` on a direct task was rejected because it "would be silently ignored and the evidence would
+record the DEFAULT as though it were your budget" -- **the `GATE_PANEL_MAX_QUERIES` defect caught in real use
+rather than in review.** Without it the probe would have run at the default 8, completed cleanly, and
+reported a per-attempt figure at a budget nobody chose. The failed directory was **renamed to carry its
+state** rather than deleted.
+
+**And the per-query flush got its first real-shard verification**, having been flagged as unverified:
+`queries_partial.jsonl` present and growing mid-shard with `prompt`, `prompt_sha256`, `pair_uid` and all ten
+attempts per row. **A preemption now costs one query.** Separately, a first liveness check reported a live
+CLI process and **printing the match showed it was the author's own remote shell matching its own `pgrep -f`
+pattern -- counting rather than printing would have refused a free host.**
