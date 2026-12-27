@@ -4973,3 +4973,55 @@ unaffected rather than an absence of alarm**. Parse rate **82.0% (3,123/3,810) a
 (1,958/2,300)** -- the 75%-at-n=80 scare was called noise WHILE it was 75% and resolved upward. M1:
 concatenation 381/381 with 0 missing / 0 extra / 0 duplicated, and **381/381 recomputed prompt sha256
 match the stored field**, which is the stronger provenance route rather than trusting the stored value.
+
+### "Trained" is not "this model", and the existing instrument said TRAINED about a toy (2026-12-27)
+
+Three correctly-named adapter directories were about to land on a cluster where one already lied, so the
+EXISTING instruments were pointed at the liar first:
+
+    scripts/ops/check_adapter_trained.py on adapter_t4c   ->  "TRAINED", exit 0
+    adapter_config.json base_model_name_or_path           ->  None
+
+**The tool is CORRECT and answers a different question.** The toy's `lora_B` genuinely is non-zero, so it
+is not the identity map. **Untrained-versus-trained is not this-model-versus-that-model**, and the
+adapter's own metadata records nothing about what it was trained on. A checklist that asked only "is this
+adapter trained?" would have passed a 4-layer hidden-256 stub as a 14B fine-tune.
+
+The TENSORS answer it. Comparing `lora_B` output dimensions and the layer index range against the base
+model's config rejects the toy at exit 3 -- `down_proj` rows 256 against an expected 5120, `gate_proj`
+512 against 13824, `max_layer_index` 3 against 48 layers -- and returns CANNOT DECIDE, exit 4, never a
+pass, on a missing adapter.
+
+**And the check prints its own limit, because the limit bites: consistency is NECESSARY, NOT SUFFICIENT.
+Geometry cannot tell M1 from M3-M -- both are LoRAs on the same backbone and both come back CONSISTENT.**
+It rules out the wrong architecture, not the wrong fine-tune. That one is settled only by
+`CHECKPOINT_KIND.json`, `MANIFEST.json` and the hashes travelling WITH the weights, which is why it
+matters that they travel with them rather than being reconstructed on arrival.
+
+**Five steps, each answering a different question, none substituting for another:** hashes at each hop ->
+geometry consistency against the backbone -> non-identity -> manifest and kind for WHICH fine-tune ->
+bounded load-and-generate smoke.
+
+### A payload that catches its own AssertionError and exits 0 must not pass a gate (2026-12-27)
+
+The exit-0-regardless gate is replaced, and **the defect is pinned by a RUNNING reproduction rather than
+by a comment**:
+
+    the 4C shape with a FAILING payload   ->  exit 0,  log says rc_t4c=1
+    the same payload through the gate     ->  exit 70
+
+    0   pass
+    70  payload exited non-zero
+    71  exited 0 but the required success marker is ABSENT
+    72  exited 0 but a Traceback/AssertionError is in the output   <- the swallowed-failure case
+    73  payload missing
+    74  log unwritable -- a verdict with no evidence is not a verdict
+    64  no payload given
+
+**72 is the one the original script could not have suggested.** A payload that catches its own
+`AssertionError`, prints the traceback and exits 0 passes any exit-code check, so a gate that reads only
+the status is blind to the failure mode most likely to occur in a long scientific script. And the payload
+is deliberately NOT piped: `cmd | tee` makes `$?` the status of `tee`, the PIPESTATUS trap this project
+has hit three times.
+
+Suite with its invocation: `python3 -m pytest tests/test_slurm_gate.py -q` -> 8 passed, 0 skipped, 0 failed.
