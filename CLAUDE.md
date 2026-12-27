@@ -6174,3 +6174,48 @@ each is different. Standing correction for the endgame: 19,050.
 
 **Verified independently rather than taken on the other owner's word**, which is what makes the agreement
 a check rather than a concession.
+
+### UNEXPOSED SPLIT: three arms become mutually INDISTINGUISHABLE (2026-12-27)
+
+The control first, because it is the result. Two goal-blind MMP samplers on the same parents recover
+**1 of 44 and 1 of 44** on the exposed subset against mol2mol's **26 of 44**. References drawn from a
+matched-pair corpus are matched-pair-shaped by construction, so the rebuttal writes itself -- **and it
+fails, because the arms that would benefit from mere MMP-likeness gain nothing there.**
+
+    D level, K=10        panel-wide     UNEXPOSED      exposed
+    arm                  K=10 /381      K=10 /360      K=10 /44
+    mol2mol              42  11.0%      17   4.7%      26  59.1%
+    M1 (trained)         15   3.9%      13   3.6%       2   4.5%
+    rules_frequent       12   3.1%      11   3.1%       1   2.3%
+    drugassist            2   0.5%       2   0.6%       0   0.0%
+
+    PAIRED, publication-clustered, 10,000 resamples, 119 papers
+    mol2mol - M1              +0.0111 [-0.0319, +0.0533]  W/L 14/10  SPANS 0
+    M1 - rules_frequent       +0.0056 [-0.0357, +0.0475]  W/L 12/10  SPANS 0
+    mol2mol - rules_frequent  +0.0167 [-0.0280, +0.0648]  W/L 17/11  SPANS 0
+
+**On the unexposed split all three arms are mutually indistinguishable. mol2mol's 2.8x panel-wide lead over
+M1 becomes 1.3x and stops excluding zero.** Both columns ship -- dropping the panel-wide one would hide the
+size of the correction.
+
+**And the pre-registration holds exactly: this does NOT make M1 good.** M1 remains indistinguishable from a
+rules baseline on the unexposed split (+0.0056, spans 0) -- **that negative is unchanged.** What changed is
+that mol2mol is no longer above it. **The honest E2Dev summary is three arms that cannot be told apart once
+corpus-exposed references are removed.**
+
+**A denominator corrected by its own author: exposure is a REFERENCE-level property, not a query-level
+one.** A first split labelled a whole query exposed if ANY reference was, giving 337; **185 of 381 queries
+carry several references (max 54), so that rule converts a MIXED query into an exposed one and shrinks the
+unexposed denominator.** Under the reference-level stratum rule -- scored iff the arm recovered a reference
+IN the stratum, denominator the queries holding one, **23 mixed queries in BOTH strata** -- the figure is
+**360, not 337.**
+
+**Three limits in the cells rather than a header:** the claim level is **published-corpus overlap, never
+membership**; the unexposed subset is a **lower bound on contamination removal, not a clean room**, since
+an arm may be exposed through a source we cannot see; and **P is `not_examinable`** -- its sets need the
+two-cohort parquet, and the 91,073-row production reference **would silently redefine the level**, so
+substitution was refused rather than approximated. S stays UNOBTAINABLE.
+
+**A defect found in its own script: artifact-shape detection read the FIRST BYTE, which is `{` for both the
+gate artifact and every JSONL line** -- a true predicate about the wrong property, the same family as the
+`__` placeholder grep that returned 0 and passed. It now parses the whole file.
