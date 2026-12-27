@@ -5797,3 +5797,39 @@ precisely where a silent corruption is most plausible.
 into a report that dated every other number -- the same shape as an instance-status `RUNNING` that was
 correct when read and wrong as a conclusion thirty minutes later. **Infrastructure state goes stale faster
 than scientific results**, and a figure in a report is one somebody will act on.
+
+### The arm CLOSEST to the literature recovers NOTHING (2026-12-27)
+
+Both halves of the edit-character finding replicate on an independently built panel:
+
+                          E1Dev (n=46)              E2Dev (n=381)
+                       lit     M1    mol2mol     lit     M1    mol2mol
+    Tanimoto          0.633  0.62     0.69      0.641  0.61     0.68
+    scaffold retained 0.329  0.285    0.550     0.337  0.307    0.558
+    MMP-like          0.529  0.546    0.755     0.521  0.514    0.775
+    mol2mol/lit scafRet       1.67x                     1.66x
+    mol2mol/lit MMPlike       1.43x                     1.49x
+
+**The literature's own edit character is nearly identical on two independently built panels**, which is
+what makes it usable as a target at all. M1 tracks it on both -- E1Dev Tanimoto deviation 0.008 -- and
+mol2mol is more conservative than the chemists on both, at the SAME ratios.
+
+**And the qualification arrives as a measurement rather than a caution: DrugAssist has the LOWEST deviation
+from the literature of any arm on E1Dev -- heavy-atom deviation exactly 0.0, the literature median -- and
+it recovers 0 of 46.**
+
+**So matching the literature's marginal edit distribution is compatible with recovering nothing at all.**
+M1's near-exact match, replicated though it is, carries no recovery implication on its own.
+
+**Three measurements now agree and none is the others restated:** the shuffled-query control passes
+hardest for a goal-blind arm; two goal-blind nulls bracket the trained arms and disagree by more than the
+effect; and the arm closest to the literature recovers nothing. Different instruments, same conclusion --
+**marginal distribution matching is not conditional competence.**
+
+**A defect nearly re-shipped, and the fix's scope is the lesson.** `e1dev_rules/predictions.jsonl` holds
+BOTH rule arms concatenated -- the blend that once survived two commits because its headline matched by
+coincidence -- and four new scripts shared an unguarded loader. All four now refuse a multi-arm file
+without `path#method_id`, **proven in four directions including ACCEPTING a single-arm file, or the guard
+would pass its own test by refusing everything.** It went into all four rather than only the one that hit
+it: **a guard present in three and absent from the fourth is how the defect returns.** E2Dev was verified
+unaffected **by counting `method_id` values rather than by trusting filenames.**
