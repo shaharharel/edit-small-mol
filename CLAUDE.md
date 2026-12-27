@@ -11650,3 +11650,34 @@ absence, unreachable exits 8 saying outright that it is NOT a claim the file is 
 **PIPESTATUS, sixth in this project and third by one owner in a day, this time where the exit code IS the
 verdict:** the reconciliation's `exit 7` fired as designed and the harness reported **exit 0**, because the
 script was piped through `tail`. **The mechanism was right and the reading of it was not.**
+
+### A TEXT CAP IS PERMANENT, so a reasoning-only arm's presentable population SHRINKS epoch over epoch (2026-12-27)
+
+Found by WIRING the caller rather than by reading the predicate. **Once a normalized text is at cap, every later
+row carrying it is also at cap -- so on M3-R, whose supervised spans are reasoning only, the cap does not merely
+reweight: it progressively EMPTIES later epochs.** On a harsh fixture (cap 1, half the rows sharing one text) the
+run reached step 3, skipped 62 rows, and then could not assemble a microbatch at all.
+
+**The abort is CORRECT -- the alternative is a step teaching tag shape while counted as a reasoning exposure --
+but it means the cap-1/2/4 arms must be SIZED against the real panel before they launch rather than discovering
+it at step 3 of a real job.** The per-epoch presentable count for caps 1, 2 and 4 on both panels is a cheap CPU
+measurement and is now a prerequisite.
+
+**And the abort message was lying: it said `%d consecutive examples were unencodable` for rows that encoded
+fine**, which would have sent the next reader after a tokenizer problem that does not exist. It now names both
+causes and carries the skip count. **Skips are recorded in `excluded_examples.jsonl`, so the skip count IS the
+exposure measurement rather than a separate one.**
+
+**Tests exercise the real training path on a tiny CPU model, because the defect lives in the LOOP and a unit test
+of the predicate is what already existed** -- with the non-vacuity half being that an uncapped reference run skips
+nothing for this reason, without which a guard that dropped every example would pass.
+
+**A scope statement worth copying: four test invocations gained `--lr` to meet the new contract, and its author
+named that as UPDATING THE CONTRACT rather than relaxing an assertion -- because narrowing a scope and weakening
+an assertion look identical in a diff.** Each still asserts what it asserted before, and the helper's tests judge
+by reaching the model loader, which an LR refusal would have pre-empted.
+
+    arm         progress      best val @58   per-field at latest step
+    M3-R 3e-5   84/585        1.6161 NEW MIN  hyp 2.3856 · strat 1.9118 · _structure 0.0192
+    M5-H 3e-5   60/575        1.3035 NEW MIN  hyp 2.5121 ·                _structure 0.0122
+    frozen step-0 references reproduce: M3-R 2.1524 (recorded 2.152441), M5-H 1.7726
