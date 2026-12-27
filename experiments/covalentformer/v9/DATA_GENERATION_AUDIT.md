@@ -13026,3 +13026,73 @@ columns is comparing two different instruments.
 **The frozen arm's exclusive recoveries are concentrated at fingerprint-identical edits (median
 exactly 1.0000 over 10 candidates) while M3's sit at 0.8219.** Both are medians, not tails. **No
 conclusion is drawn from 10 and 13 candidates.**
+
+### Finding 91 — The P column is CLOSED, and on the metric that now leads the matrix the FROZEN arm is SECOND
+
+**Date**: 2026-12-27 · Same-paper recovery became the leading metric while reading `input_absent` for
+M0-Y frozen and M3 — **the two most load-bearing rows in the campaign.** The corpus was recovered and
+the column is complete.
+
+#### The search, in the order the record prescribes, and the first two steps both paid
+
+1. **The repo's own code already reached a pairs corpus.** `w2_denominators.py:47` reads
+   `data/v93_production_reference/tables/pairs.parquet`, which **exists locally**. **It is the WRONG
+   corpus and the check that caught it is the waterfall:**
+
+   ```
+                                    found      recorded
+   pairs_all                       91,073     157,468    DIFFERENT
+   after_resolved_and_not_null     86,511     150,677    DIFFERENT
+   papers_with_references           2,843       4,785    DIFFERENT
+   ```
+
+   **91,073 is EXACTLY the GPT-3K cohort alone.** The "production reference" is half the corpus, and
+   using it would have silently dropped the entire Claude cohort (66,395 pairs) while producing a
+   clean, plausible, non-comparable P for every arm. **The substitution my own earlier finding
+   refused, now measured rather than argued.**
+
+2. **The recovery archive was in `~/Downloads`, not `~/Documents`, and the tables were one level
+   down** — `SARsmith_recovery_20261225.zip -> archives/CovalentFormer_D5K_review_v1.zip ->
+   tables/CF-v93-Claude-2K/pairs.parquet` and `tables/CF-v93-GPT-3K/pairs.parquet`, the exact two
+   cohorts `COHORTS` names. **Found by LISTING the archive's nested entries rather than searching for
+   a remembered path**, which is the same move that found the claude2k cohort under its export name.
+
+3. **Hosts checked and negative**: neither A nor B carries a `CF-v93-*` directory or any
+   `pairs.parquet`.
+
+#### Comparability PROVEN, not assumed — which is what licenses using it
+
+```
+waterfall    157,468 -> 150,677 -> 150,656 -> 4,785 papers   EVERY STAGE MATCHES the recorded stats
+identity     arms present in BOTH artifacts, P at K=1/5/10:  9 of 9 IDENTICAL
+             M1 5/26/47 · mol2mol 48/103/114 · rules 7/23/36
+```
+
+**A P computed on a differently-built reference set is not comparable to the numbers already in the
+table**, so the control was run before any new figure was quoted. All nine match to the unit.
+
+#### The closed column, K=10, and the result in it
+
+```
+arm              P(paper)   E(epis)   D(exact)   P-only beyond D,E
+mol2mol           114/381    61/381     42/381          53
+M0-Y frozen        61/381    28/381     17/381          33      <- SECOND
+M1                 47/381    23/381     15/381          24
+M3                 45/381    24/381     19/381          21
+rules_frequent     36/381    19/381     12/381          17
+M0-Y contract       0/381     0/381      0/381           0
+```
+
+**On the metric that now LEADS the matrix, the untrained frozen backbone ranks SECOND — 61/381,
+above both trained arms (M1 47, M3 45).** It also leads them on `P-only beyond D,E` (33 against 24
+and 21). **This is the same conclusion the exact-recovery column reached, arriving from the column
+the reorder promoted, and it is the fourth independent measurement to put the frozen arm level with
+or above the trained ones.**
+
+**Note also that D and P rank M3 and M1 in OPPOSITE orders** — D has M3 ahead 19 to 15, P has M1
+ahead 47 to 45. Neither difference is separable, and **an arm order taken from one column alone would
+have been reported differently depending on which column led.** That is the reorder's point,
+demonstrated on our own arms.
+
+**P remains a far WIDER target — mean 23.5 references per paper against a median of 1 direct — and is
+never to be called verified series membership.** S is still UNOBTAINABLE (F88).

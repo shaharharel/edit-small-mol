@@ -123,7 +123,13 @@ def main():
         pops[p] = json.load(open(f))
     dep = json.load(open(a.dep))
     PAPER = {}
-    for pop, f in (("full_381", "E2DEV_PAPER_RECOVERY.json"),
+    # full_381 prefers the ALL-ARMS artifact, computed on the d5k two-cohort corpus recovered from
+    # SARsmith_recovery_20261225.zip -> archives/CovalentFormer_D5K_review_v1.zip -> tables/.
+    # Its comparability is PROVEN, not assumed: the waterfall reproduces 157,468 -> 150,677 ->
+    # 150,656 -> 4,785 papers exactly, and every arm present in both artifacts gives an IDENTICAL
+    # P at every K (9 of 9 checks). A P computed on a differently-built reference set would not be
+    # comparable to the numbers already in this table.
+    for pop, f in (("full_381", "E2DEV_PAPER_RECOVERY_ALLARMS.json"),
                    ("small_molecule_353", "E2DEV_SMALLMOL_RECOVERY.json")):
         fp_ = os.path.join(a.pop_dir, f)
         if os.path.exists(fp_):
