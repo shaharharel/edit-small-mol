@@ -11806,3 +11806,38 @@ working correctly.** Nothing in the checker was broken; the number was simply an
 decide?" and was read as "what is there?". **The cheap control is to hand-inspect a seeded sample of
 the rejections before any decision rests on the rate** -- which costs an hour and, here, reversed a
 proposal to discard 90% of the supervision.
+
+### OPTIMIZER DUPLICATION IS 1.00x THROUGH STEP 120: panel duplication never reaches the optimizer (2026-12-27)
+
+The user's objection -- *"panel duplication alone does not establish optimizer duplication"* -- is correct and
+the measurement kills the intervention. M3-R's ACTUAL presented stream, logged `example_ids` joined on
+`pair_uid`, **0 unresolved of 3,443**, keyed on the task's own `(parent, objective, hypothesis, strategy)`:
+
+     step  presented   DISTINCT (p,o,H,S)   optimizer dup   distinct H
+       10        176                  176           1.00x          158
+       20        336                  336           1.00x          287
+       40        656                  656           1.00x          502
+       60        976                  976           1.00x          685
+      120       1936                 1936           1.00x         1062
+      215       3443                 2308           1.49x         1189
+
+**ZERO duplicate input-target combinations reach the optimizer through step 120. The plateau forms -- minima at
+58, 60 and 72 -- under a stream containing NO duplicate supervision at all.** Duplication appears only in epoch
+2+, reaching 1.49x by step 215.
+
+**The grouped sampler already deduplicates by construction within an epoch: it draws one row per prompt group,
+and for a reasoning-only arm the rows in a group share the target, so one draw per group IS one draw per
+distinct combination.** The panel's 75% duplication is therefore invisible to the optimizer in exactly the
+region the plateau occupies.
+
+**So deduplicating the panel cannot be the remedy for premature convergence, and the dedup-versus-as-is arm
+would have measured a difference of zero in the plateau region.** This is the SECOND candidate killed by the
+same distinction -- the first was cap-2 -- and both times the panel-level figure pointed one way and the
+presented stream the other.
+
+**The standing rule this establishes: a supervision-duplication claim must be measured on the PRESENTED STREAM,
+never on the panel.** The panel bounds what COULD be duplicated; the sampler decides what IS.
+
+**One denominator note: this run trained on the 9,271-row contaminated panel, so its 2,308 distinct combinations
+by step 215 are not comparable to the 1,909 measured on the 7,569-row safe panel.** The 1.00x conclusion is
+internal to the stream and unaffected.
