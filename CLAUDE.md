@@ -4536,3 +4536,49 @@ into one artifact** -- the precise ambiguity that panel's provenance work exists
 **The right first reading when access returns is a COMPARISON, not a status:** the row count and `wc -c`
 together, against the last measured 82 of 381 rather than against expectation. **If rows advanced, that is
 positive evidence the run was unaffected, where a clean status probe is only an absence of alarm.**
+
+### A watch loop announced a terminal state that a failed probe had manufactured (2026-12-27)
+
+The re-armed 4C watch exited 255 and printed:
+
+    === 4C 41794407 reached a terminal state ===
+    ssh: connect to host slurm-login.lnx.biu.ac.il port 22: Operation timed out
+
+**The terminal-state line is FALSE and the loop manufactured it:**
+
+    while ssh ... | grep -qE 'RUNNING|PENDING|...'; do sleep 120; done
+    echo "=== 4C reached a terminal state ==="
+
+**An SSH failure returns empty output, `grep -q` returns 1, the loop exits, and the script announces a
+result. A failed probe and a finished job were the same event.**
+
+**And it is the same instrument repaired an hour earlier for reading a misleading verdict.** Its author
+had moved the verdict from `sacct`'s exit code to the log -- and **left the TRIGGER able to fire on
+nothing.** Fixing where a conclusion comes from does not fix what causes it to be drawn.
+
+**Three states now, and the fix was proven on the LIVE failure rather than a constructed one**, because
+the host was unreachable when it was launched: a **successful** probe returning no active state breaks
+the loop; a **failed** probe counts toward 30 consecutive failures and never breaks it; at the cap it
+exits 3 saying the state is *"NOT EXAMINABLE from here, NOT a verdict about 4C, and NOT a statement that
+the arrays did or did not run."*
+
+**The outage was localized honestly and left unattributed:**
+
+    laptop network   github:443 OPEN                              connectivity fine
+    DNS              slurm-login3.lnx.biu.ac.il -> 132.70.60.41   resolves
+    port 22          timeout, 3 attempts                          ICMP 100% loss
+
+**132.70.60.41 is a PUBLIC address that had been reachable all night from this laptop, so something
+changed -- and one side cannot tell whether the change is at BIU, on the path, or at the ISP.** Declining
+to claim BIU is down is the inverse of the ChEMBL error, where a probe's failure was blamed on the service
+while the network was the problem. **"Unreachable from here, cause unlocalized" is the whole claim.**
+
+**The campaign is unaffected and that is a design property, not luck: the jobs live in SLURM's queue, so
+execution needs no connected session.** This is why scheduler dependencies were chosen over an interactive
+launcher. **What IS affected is reporting, and the standing instruction is to report UNKNOWN rather than
+repeat the last measured snapshot as if it were current.**
+
+**One consequence recorded before it happens: if the endpoint is still unreachable at 04:28, the arrays
+start and the first shards proceed without anyone having read 4C's log verdict.** Since `afterok` cannot
+see that verdict either, the practical difference is only WHEN it can be reported -- **but a failed 4C
+would then be discovered after shard 0 rather than before.**
