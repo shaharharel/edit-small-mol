@@ -11875,3 +11875,51 @@ design, because the recorded values were measured on the OLD monitor, so passing
 everywhere and invite someone to loosen the tolerance.** It reports `not_applicable_new_instrument`. **The
 side-by-side reporter REFUSES to compute a delta between the old and new columns**, and the new column reads
 `pending_gpu` -- an absent measurement rather than a blank.
+
+### Where the molecule lives is ARM-DEPENDENT, and one field scores the other arm empty (2026-12-27)
+
+Three scorers -- `reasoning_consistency`, `structural_strategy_check` and `plan_vs_attempt_level` --
+read `product_canonical or product_raw` and NEVER `untagged_canonical`. Measured on the E2Dev
+streams:
+
+    M0-HSY   product_canonical 658 non-empty   untagged_canonical    0
+    M0-Y     product_canonical   0 of 1600     untagged_canonical 1382
+
+**So scoring M0-Y with any of them returns a clean ZERO in every molecule-dependent cell** -- the
+absent-field-as-zero trap, armed for an arm that already exists on disk. **No shipped figure was
+affected, because M0-Y was never scored with these three and M0-HSY's molecules are in the field they
+do read.** A latent trap rather than a realised one, found by a teammate reporting that their own
+first build read `untagged_canonical` ALONE and returned 0 molecules of 12,800 for an arm emitting
+658 -- the same defect from the opposite side.
+
+**The fix is ONE shared reader returning the molecule AND the field that supplied it**, so an
+artifact records that one arm was scored from the tagged product and another from untagged recovery
+rather than leaving a reader to assume both came from the same place. The two fields are never both
+non-empty on these streams (measured: 0 rows), so the precedence is a tie-break that does not fire.
+M0-HSY's policy-invariance is then MECHANICAL rather than coincidental: its failures are UNCLOSED
+tags, which are NEITHER field, so sole-candidate recovery has nothing to recover.
+
+**A second two-panel-shape trap, in the one scorer that never got the shared resolver.**
+`reasoning_consistency` indexed the E1Dev LIST form unconditionally and raised "string indices must
+be integers" on the E2Dev DICT. `parents_from_panel` now lives in the HUB and the structural check
+ALIASES it -- **the hub carrying its own inline copy is exactly what let it choke after that guard was
+written for the other scorer.** A guard present in two scorers and absent from the third is how the
+defect returns.
+
+### A grep filtered away an argparse error, and I read a stale artifact as current (2026-12-27)
+
+The first 9-shard rescore failed at argparse -- the flag is `--panel`, not `--scoring-panel` -- and
+`2>&1 | grep -A9 "M0-HSY"` **filtered the usage message away**, because a usage message does not
+contain the arm name. The artifact was never rewritten, and the 8-shard values were read as the
+9-shard result.
+
+**Caught only because two signals disagreed with each other**: `rows scored 66` against a frozen-100
+intersection that had grown to 77, and a provenance block that should have been present reading
+`None`. Neither alone would have been conclusive.
+
+**The control adopted: hash the output artifact BEFORE and AFTER the run and print whether it
+changed.** An exit code is not enough when the command's own error text is being filtered, and
+`$?` after a pipe is the filter's status. This is the truncation family -- `find | head -6`, a grep
+whose scope is wrong, an `ssh` inside `while read` eating the listing -- arriving as a FILTER on the
+error stream rather than on the input. **An instrument that filters its own input cannot distinguish
+"nothing matched" from "the command failed."**
