@@ -13809,3 +13809,56 @@ supervised text matches, since a shared key would cap a field that had not repea
 **The cleanest form the field-specific overfitting hypothesis has had, because it is the SAME FIELD measured in a
 strategy-only arm and a joint one at matched steps.** Three points, pre-registered killing branch first, and no
 turn read from it.
+
+### A table that mixes two panels renders perfectly, and a filename is not a panel identity (2026-12-28)
+
+Dry-running the final reasoning table on an 11-of-12 partial, its author fed an **E1Dev** specificity
+artifact into an **E2Dev** table. `ls | head -1` picked the E1Dev file alphabetically. **A 46-query
+artifact sat in a 100-query table and it rendered without complaint** -- visible only in the SOURCES
+block, to a reader who checked.
+
+The table now reads identity from **each artifact's OWN declared restriction** and refuses a mismatch,
+printing both sides' `n` and id. **This project had already been bitten by a FILENAME asserting the
+wrong panel** -- a 46-query E1Dev run named `PANEL_M2_complete.json` -- so a name-based check would
+have been the same defect in a new costume. Proven in four directions including the two easy to skip:
+**a matched pair is ACCEPTED**, and **a file NAMED E2DEV while declaring an E1Dev panel is still
+refused**.
+
+**An ABSENT identity is a THIRD STATE -- uncheckable -- so it neither blocks a matched pair nor
+launders a genuine mismatch.** That inversion, unknown collapsing into agreement, has already shipped
+once in this lane inside the budget detector.
+
+**Dry-running the table on a PARTIAL is what found it.** The defect is in the table, so it never needed
+the last shard -- the same reason the K-above-budget defect was caught on nine partial queries rather
+than after a 3.4-hour run. **Run the renderer while the campaign is still producing, not when it
+finishes.**
+
+### Two things changed at once and the stamp is what made it visible (2026-12-28)
+
+M3's class counts moved between two runs -- 364 to 586 in one bucket -- while a shard count also moved.
+**The cause was the DEFAULT LEXICON becoming v2, not the shards.** Anyone comparing the two commits
+would have attributed all of it to the new shard.
+
+**Every scored artifact now records the instrument that produced it, written BY THE SCORERS** rather
+than added to an output by hand, which would not survive the next run. The shard progression is then
+readable only within one column:
+
+    shards  panel q  scored  parse |  v1 2or3  v1 4+5 |  v2 2or3  v2 4+5
+         8      256      66    185 |      147      36 |      154      29
+         9      288      77    202 |      158      42 |      165      35
+        10      319      86    239 |      188      47 |      195      40
+        11      350      93    255 |       --      -- |      206      45
+
+Both versions are asserted to see the SAME population at each point, so the columns differ by
+instrument alone. **The 66 and 77 figures reported earlier were v1 and the later ones are v2: two
+instruments, not one progression.**
+
+**And the ragged tail passed for a reason worth keeping: the adapter keys on ATTEMPTS PER QUERY
+(uniform 50), not rows per shard**, so a 31-query shard at 1,550 rows reads as complete rather than
+short. A `32 x K` expectation would have read the last three shards of the campaign as permanently
+incomplete, and they land LAST.
+
+**Fourth instance in one day of zsh not word-splitting an unquoted variable**: a shard list built in a
+shell variable arrived as a single argv and every run failed. **Fixed structurally by moving the shard
+selection into Python rather than by quoting more carefully** -- the quoting is the part that keeps
+failing.
