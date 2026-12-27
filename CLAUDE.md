@@ -12714,3 +12714,42 @@ wrong step.** Now anchored on a `step_NNNNNN` token with a refusal when no ancho
 absolute unique-hypothesis count than 756 and later in exposure, with a smaller gap AT MATCHED COVERAGE (~63%
 and ~99%, never matched steps). If not, its onset also lands near 99% of its own 2,977 -- which is what the
 evidence so far predicts.**
+
+### M3-R IS CAPPED AT ~983 BY ITS TARGET, and one mislabelled panel made two owners wrong in opposite directions (2026-12-27)
+
+    panel                            rows  hyp+strat  uniq hyp (M5-H)  uniq hyp (M3-R)
+    fit_only_v3                      3647       3647              463              463
+    core_safe_v2  (7,569)            7569       7569              983              983
+    core_v2_scoped UNSAFE (9,271)    9271       9271             1196             1196
+    m5h_safe (18,945)               18945       7344             2977              987
+    m5h_full (23,561)               23561       9050             3689             1203
+
+**M3-R on the M5-H panel gets 987 against 983 on core safe -- a 0.4% difference, so NO diversity gain at all**,
+not merely fewer. 11,601 rows carry no strategy and `eligible_tasks` drops them. **M3-R is capped at ~983-987 by
+its two-field target, and no available panel raises it, because the ceiling is the STRATEGY REQUIREMENT rather
+than the panel.**
+
+**The mislabelled panel made both owners wrong in OPPOSITE directions: 9,271 rows is
+`matched_core_train_v2_scoped`, the CONTAMINATED panel, and the safe core panel is 7,569 rows.** So the
+coordinator's correction -- *"the ~983 figure was wrong, it is 1,196"* -- **is itself wrong: 983 is correct for
+the panel the running arm trains on, and 1,196 belongs to the quarantined one.** Measuring BOTH panels under BOTH
+task definitions is what separated them; **neither owner's single number could.**
+
+**And it moves the multiplier reported an hour earlier:**
+
+    historical M3-R    463   fit_only_v3
+    expanded  M3-R     983   core safe v2    = 2.12x   <- the arm RUNNING
+    (contaminated)    1196   core v2 scoped  = 2.58x   <- the arm MEASURED in the onset finding
+    M5-H              2977   m5h safe        = 6.43x, HYPOTHESIS-ONLY
+
+**So the onset finding's "2.6x larger pool" is the CONTAMINATED comparison. The clean step is 2.12x and its
+numbers do not exist yet** -- they arrive from the arm running on A.
+
+**Reported as TWO tasks rather than one ladder: 463 -> 983 is a real 2.12x diversity test within M3-R's own
+task and 983 is its CEILING; 2,977 is a different task, and M5-H is the only arm that can test diversity above
+~1,000 at all.** A single `463 -> 983 -> 2,977` column would imply one arm scaling 6.4x when the first two points
+are one task at its ceiling.
+
+**The onset-at-~99%-coverage result is UNAFFECTED: both arms were already measured against their own pools, and
+those pools are correct for the task each trains.** The pre-registration stands with its pool corrected to
+M5-H's 2,977 against M3-R's ~983 ceiling, **with onset coverage still the deciding figure.**
