@@ -14144,3 +14144,71 @@ gets a second home, and it is not the place anyone looks for an input.
 **Nobody spent anything on it** — team-lead offered the transfer and I found the files before taking
 it — but a gap reported as structural when it is a search failure is the same defect as a zero
 reported as a property when it is a denominator.
+
+### Finding 107 — The generalization gap QUADRUPLES on reasoning and barely moves on product: overfitting is field-specific
+
+**Date**: 2026-12-27 · `component_table.py`. **Primary readouts are held-out content loss and the
+generalization gap; `||dW||` is demoted to descriptive and appears nowhere here**, because a
+weight-norm change says how far the adapter moved and not whether what it learned generalises.
+
+Gap = validation MINUS train on the SAME field at matched steps. **Never across fields**, which have
+different scales and different denominators.
+
+```
+M3-R  hypothesis  s27 +0.57  s40 +0.31  s54 +0.94  s80 +1.68  s108 +2.37      <- 4.2x
+                  train 1.992 -> 0.336          validation 2.562 -> 2.707
+      strategy    s27 +0.46  s40 +0.50  s54 +1.00  s80 +1.60  s108 +1.96      <- 4.3x
+                  train 1.837 -> 0.377          validation 2.295 -> 2.339
+M2    hypothesis  s27 +0.54  s40 +0.27  s54 +0.86  s80 +1.61  s108 +2.29      <- 4.2x
+      strategy    s27 +0.40  s40 +0.44  s54 +0.93  s80 +1.48  s108 +1.88
+      product     s27 +0.19  s40 +0.05  s54 +0.15  s80 +0.24  s108 +0.30      <- 1.6x
+                  train 0.240 -> 0.127          validation 0.432 -> 0.430  FLAT
+M1    product     s27 +0.20  s40 +0.07            s80 +0.27  s81 +0.27
+                  train 0.260 -> 0.209          validation 0.457 -> 0.474
+M3-M  product     s27 -0.07  s40 +0.10  s54 +0.15  s80 +0.24  s108 +0.15
+                  train 0.506 -> 0.284          validation 0.436 -> 0.437  FLAT
+```
+
+**OVERFITTING IS FIELD-SPECIFIC AND IT IS THE REASONING FIELDS. The reasoning gaps quadruple while the
+product gaps move 1.6x or less** — and the mechanism is visible in the two series rather than inferred
+from one: **train reasoning loss collapses by 1.5-1.9 nats while held-out reasoning loss is FLAT to
+RISING.** This is the reviewer's memorization mechanism measured per component.
+
+**And the product column says something different rather than something reassuring: held-out product
+loss is flat at 0.43 from the FIRST trained checkpoint to the last, in all three arms that have it.**
+It is not overfitting; **it is not improving on held-out data either.** A field can fail to generalise
+without overfitting, and the gap column alone cannot tell those apart — the validation series beside it
+can.
+
+**A train curve alone cannot distinguish overfitting from saturation**, which is the whole reason this
+table carries both series. Saturation would hold the gap flat while train flattened; here train keeps
+falling and the gap opens.
+
+#### Component table, with the denominator that the aggregate hides
+
+```
+arm    field        frozen     best    best step    final    monitor rows / prompts
+M3-R   hypothesis  3.21182  2.54161   ck_000040   2.70678        240 rows / 39 prompts
+       strategy    3.05952  2.25926   best_054    2.33933
+       _structure  0.18598  0.02435   ck_000108   0.02435
+M3-M   product     0.51520  0.42550   best_054    0.43734        240 rows / 39 prompts
+M1     product     0.56311  0.45693   best_027    0.47431        240 rows / 39 prompts
+```
+
+**`dedupe_plans` collapses the monitor from 240 ROWS to 39 PROMPTS, and that is invisible in the
+aggregate** — so every M3-R per-field validation figure above is an average over **39 prompts, not
+240 rows**. Printed per evaluation, as required.
+
+#### The monitors are NOT nested — my "matched by construction" assumption was wrong
+
+```
+v1 240 rows · v2 117 rows
+v2 subset of v1?  FALSE   shared 95 · only-in-v2 22 · only-in-v1 145
+all 95 shared rows sit inside v1's 99 strategy-non-empty rows (so 4 of those 99 are not in v2)
+```
+
+**v2 was built independently from the source pool, not filtered from v1.** The matched M3-R-vs-M5-H
+hypothesis comparison therefore runs on the **95-row intersection**
+(`reasoning_monitor_INTERSECTION_v1v2.jsonl`, sha `75d6af6492050e59`, 95 rows / 46 publications,
+hypothesis and strategy non-empty on all 95), **with that size printed beside it.** The launch
+assignment is unaffected.

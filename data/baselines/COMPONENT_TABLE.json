@@ -1,0 +1,284 @@
+{
+ "primary_readouts": [
+  "held-out content loss",
+  "generalization gap"
+ ],
+ "dW_note": "||dW|| is DESCRIPTIVE ONLY and is deliberately absent: a weight-norm change says how far the adapter moved, not whether what it learned generalises.",
+ "gap_definition": "train MINUS validation on the SAME field; never across fields",
+ "components": {
+  "M3-R": {
+   "fields": {
+    "hypothesis": {
+     "frozen": 3.211815588341819,
+     "best": 2.541607282559077,
+     "best_step": "ck_step_000040",
+     "final": 2.706780649224917,
+     "train_minus_validation_at_best": -0.3101824386666219,
+     "series": [
+      [
+       "step_0_frozen",
+       3.211815588341819
+      ],
+      [
+       "snapshot_best_step_000027",
+       2.5620878802405462
+      ],
+      [
+       "snapshot_best_step_000054",
+       2.5544245931837293
+      ],
+      [
+       "ck_step_000040",
+       2.541607282559077
+      ],
+      [
+       "ck_step_000080",
+       2.8273805793788696
+      ],
+      [
+       "ck_step_000108",
+       2.706780649224917
+      ]
+     ]
+    },
+    "strategy": {
+     "frozen": 3.059524229500029,
+     "best": 2.259264280398687,
+     "best_step": "snapshot_best_step_000054",
+     "final": 2.3393271868427594,
+     "train_minus_validation_at_best": -1.0040740670713908,
+     "series": [
+      [
+       "step_0_frozen",
+       3.059524229500029
+      ],
+      [
+       "snapshot_best_step_000027",
+       2.2948638843165505
+      ],
+      [
+       "snapshot_best_step_000054",
+       2.259264280398687
+      ],
+      [
+       "ck_step_000040",
+       2.319429243769911
+      ],
+      [
+       "ck_step_000080",
+       2.4570648617214625
+      ],
+      [
+       "ck_step_000108",
+       2.3393271868427594
+      ]
+     ]
+    },
+    "_structure": {
+     "frozen": 0.18598207177646042,
+     "best": 0.024352052193141085,
+     "best_step": "ck_step_000108",
+     "final": 0.024352052193141085,
+     "train_minus_validation_at_best": -0.023628094468737496,
+     "series": [
+      [
+       "step_0_frozen",
+       0.18598207177646042
+      ],
+      [
+       "snapshot_best_step_000027",
+       0.05056825867407799
+      ],
+      [
+       "snapshot_best_step_000054",
+       0.0284332474329656
+      ],
+      [
+       "ck_step_000040",
+       0.02672427147200425
+      ],
+      [
+       "ck_step_000080",
+       0.029781550055880263
+      ],
+      [
+       "ck_step_000108",
+       0.024352052193141085
+      ]
+     ]
+    }
+   },
+   "monitor_rows_scored": 240,
+   "monitor_prompts": 39,
+   "train_log": "review_packages/training_review_v5.1/runs/m3r/train_log.jsonl",
+   "exposure_at_minimum": {
+    "selected_step": 54,
+    "records": 849,
+    "unresolved": 0,
+    "prompts": 849,
+    "papers": 408,
+    "distinct_hypotheses": 462,
+    "distinct_strategies": 462,
+    "distinct_products": 803
+   }
+  },
+  "M3-M": {
+   "fields": {
+    "product": {
+     "frozen": 0.5152047637878722,
+     "best": 0.4255016313473489,
+     "best_step": "snapshot_best_step_000054",
+     "final": 0.4373430735384096,
+     "train_minus_validation_at_best": -0.1480906228608247,
+     "series": [
+      [
+       "step_0_frozen",
+       0.5152047637878722
+      ],
+      [
+       "snapshot_best_step_000027",
+       0.43601686464172346
+      ],
+      [
+       "snapshot_best_step_000054",
+       0.4255016313473489
+      ],
+      [
+       "ck_step_000040",
+       0.4335936753153729
+      ],
+      [
+       "ck_step_000080",
+       0.4388456365207892
+      ],
+      [
+       "ck_step_000108",
+       0.4373430735384096
+      ]
+     ]
+    },
+    "_structure": {
+     "frozen": 0.6483771167705747,
+     "best": 0.014494513905054926,
+     "best_step": "snapshot_best_step_000054",
+     "final": 0.01546923079116914,
+     "train_minus_validation_at_best": -0.006392120367144169,
+     "series": [
+      [
+       "step_0_frozen",
+       0.6483771167705747
+      ],
+      [
+       "snapshot_best_step_000027",
+       0.022765661529365516
+      ],
+      [
+       "snapshot_best_step_000054",
+       0.014494513905054926
+      ],
+      [
+       "ck_step_000040",
+       0.020335957600631345
+      ],
+      [
+       "ck_step_000080",
+       0.03218984974087251
+      ],
+      [
+       "ck_step_000108",
+       0.01546923079116914
+      ]
+     ]
+    }
+   },
+   "monitor_rows_scored": 240,
+   "monitor_prompts": 39,
+   "train_log": "review_packages/training_review_v5.1/runs/m3m/train_log.jsonl",
+   "exposure_at_minimum": {
+    "selected_step": 54,
+    "records": 861,
+    "unresolved": 0,
+    "prompts": 849,
+    "papers": 408,
+    "distinct_hypotheses": 463,
+    "distinct_strategies": 464,
+    "distinct_products": 817
+   }
+  },
+  "M1": {
+   "fields": {
+    "product": {
+     "frozen": 0.5631093639984686,
+     "best": 0.4569274275814795,
+     "best_step": "snapshot_best_step_000027",
+     "final": 0.4743101062987913,
+     "train_minus_validation_at_best": -0.19719199326538078,
+     "series": [
+      [
+       "step_0_frozen",
+       0.5631093639984686
+      ],
+      [
+       "snapshot_best_step_000027",
+       0.4569274275814795
+      ],
+      [
+       "ck_step_000040",
+       0.46234034728644463
+      ],
+      [
+       "ck_step_000080",
+       0.47474896474460376
+      ],
+      [
+       "ck_step_000081",
+       0.4743101062987913
+      ]
+     ]
+    },
+    "_structure": {
+     "frozen": 2.057217501640466,
+     "best": 0.01703876021835295,
+     "best_step": "snapshot_best_step_000027",
+     "final": 0.024741221540570624,
+     "train_minus_validation_at_best": -0.006066133854316109,
+     "series": [
+      [
+       "step_0_frozen",
+       2.057217501640466
+      ],
+      [
+       "snapshot_best_step_000027",
+       0.01703876021835295
+      ],
+      [
+       "ck_step_000040",
+       0.019261204524481355
+      ],
+      [
+       "ck_step_000080",
+       0.02489958460606258
+      ],
+      [
+       "ck_step_000081",
+       0.024741221540570624
+      ]
+     ]
+    }
+   },
+   "monitor_rows_scored": 240,
+   "monitor_prompts": 39,
+   "train_log": "review_packages/training_review_v5.1/runs/m1/train_log.jsonl",
+   "exposure_at_minimum": {
+    "selected_step": 27,
+    "records": 432,
+    "unresolved": 0,
+    "prompts": 432,
+    "papers": 272,
+    "distinct_hypotheses": 289,
+    "distinct_strategies": 289,
+    "distinct_products": 419
+   }
+  }
+ }
+}
