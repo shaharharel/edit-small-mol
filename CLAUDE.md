@@ -7332,3 +7332,45 @@ right:** a first set-difference guessed the manifest's entry key as `path`/`as` 
 instead of two. The entries are keyed on `dest`. **Reading the key list before differencing is the same
 discipline as printing a JSON row's keys beside a count** -- the project's oldest trap, hit twice in one
 reconciliation by two people.
+
+### The source-side pull caught 3 missing shards, and my own prediction was OVERSTATED (2026-12-27)
+
+**First real use of the source-side reconciliation, and it fired: the source held 12 shards and the local
+copy held 9 -- the three ragged 31-query shards were missing.** A local pass would have scored **288 queries
+as a complete panel**. All 12 now match the source per shard (9x1600 + 3x1550 = **19,050 = 381 x 50**), 12
+distinct hashes. **Only a count taken against the SOURCE detects an omission; the per-file hash check and the
+row-count check both passed while three shards were absent**, because both are guards on the survey.
+
+    permissive Hit@K  K=1 1.3% · K=5 3.1% · K=10 4.5% · K=25 7.6% · K=50 9.7%
+    partials at K=50  7.8% -> 9.4% -> 8.9% -> 9.4% -> 10.1%     FINAL 9.7%
+
+**The last partial OVERSTATED the final value.** Up, down, up, and then above where it landed -- which is
+exactly why none of the five was quotable, and the fourth time a partial-panel figure has failed to survive
+completion.
+
+    contract   K=50     71 molecules ·  14 of 381 queries produced >=1
+    permissive K=50  16762 molecules · 378 of 381
+    contract recovery: 0/381 at K=1, 5, 10, 25 AND 50
+
+**367 of 381 queries produced nothing scoreable under contract.** M0-Y closes a tag on **71 of 19,050
+attempts with 16,762 unclosed-but-valid**, against M1's **zero** unclosed-but-valid.
+
+**And the pre-registration was HALF WRONG, reported as such by its author:**
+
+    K=1   +0.0052 [+0.0000, +0.0136]   2/0/379  spans 0       <- the prediction FAILS here
+    K=5   +0.0236 [+0.0091, +0.0401]   9/0/372  EXCLUDES 0
+    K=10  +0.0394 [+0.0158, +0.0714]  15/0/366  EXCLUDES 0
+
+The prediction was that the contract column would be **"strongly significant at every K"** and would still be
+measuring tag closure. **The second half held and the magnitude grew as predicted (+0.0273 -> +0.0394); "at
+every K" was an overstatement**, and the census shows why -- at K=1 M1 itself recovers only 2 of 381, so
+there is too little on either side to separate. **A pre-registration that is partly refuted is worth more
+than one that is confirmed, because only the refuted half proves the registration was doing work.**
+
+**Where both arms produce molecules, M1 is BEHIND on points at every K** -- permissive -0.0079 / -0.0079 /
+-0.0052, every interval spanning zero. **Formatting advantage real, chemistry indistinguishable, now on the
+complete panel.** Prompt equality **381 of 381 byte-identical**; 15 queries saturate the ceiling and the
+reduced n=366 changes no verdict.
+
+**M0-HSY is NOT pooled with this: its contract zero is a genuine chemistry zero (71 of 96 queries produced
+molecules) where M0-Y's is silence.** Recorded so the two never share a sentence.
