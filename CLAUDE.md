@@ -6891,3 +6891,27 @@ first.
 Paths were read **from the running job's own command line rather than assumed**, which independently
 confirmed the campaign's reported state: `--queries .../shard11_of12.json`, GPU 29,968 MiB at 37%, read
 09:29:48Z.
+
+### The cheap check, stated as a rule: grep the thing being measured for what it says about itself (2026-12-27)
+
+Six instances in one campaign of the record existing and a measurement being reached for first: the
+prompt-contract comment in `tasks.py`, `max_tan_at_k`'s docstring, the intentionally-red eligibility tests,
+E1Dev's parent location, `decode_direct`'s docstring on batched equivalence, and the shared-prefill decision.
+**In every case the artifact described itself correctly.**
+
+**The rule: before proposing a measurement, grep the thing being measured for what it already says about
+itself.** For the load-separation probe that check was then actually run -- `decode_direct`'s docstring is
+what closed the batching item, and the `--model` and `--queries` paths came from the **running process**
+rather than from an assumption.
+
+**And the preflight was confirmed in the ACCEPT direction on the real host, read-only**, which is the half
+that distinguishes a working preflight from one that refuses everything:
+
+    75 revision present          PASS   76 instrumentation in the DEPLOYED cli.py   PASS
+    77 queries non-empty         PASS   model + adapter present                     PASS
+    78 infer --help in tree      PASS   (cannot die at argparse after loading 28G)
+    79 existing probe run dirs   0      nothing to refuse or overwrite
+
+**The launcher is staged and hash-verified** (`517ed14a622b0264` local == remote, `bash -n` clean on the
+host), **so the release window is spent generating rather than debugging** -- the same discipline as running
+`--help` in a deployed tree before a 28 G load.
