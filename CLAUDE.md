@@ -7274,3 +7274,29 @@ refusing rather than writing an unreconciled list.**
 
 **ZIP v5 verified independently by walking its members:** `416443a0dc4fb23d`, 3,901,493 B, **138 files + 22
 directory entries, 0 zero-byte files, 0 directory entries with no file under them.**
+
+### The completed arms are provable by LUCK OF THE SENTINEL VALUE, not by design (2026-12-27)
+
+    run                 steps  epochs  config_path  how the budget arrived
+    m1, m2, m3r, m3m        0       3     None      explicit --steps 0
+    p4 grouped x2         162       3     None      explicit --steps 162
+    p4 rowuniform x2      162       3     None      explicit --steps 162
+    weighting A, B        162       3     None      explicit --steps 162
+
+**`config_path` is `None` in all ten -- no run used `--config`.** And the four production arms record
+**`steps: 0`, which is NOT reachable from a default of 20.** The only two ways to record 0 are an explicit
+`--steps 0` or the config-nested reset, and `config_path: None` eliminates the second. **So the production
+and diagnostic arms used the same launcher and the same explicit-steps mechanism, and the defect lives only
+in an invocation that omits `--steps` entirely -- the documented reference invocation, which has never run.**
+
+**But the argument is available ONLY because the recorded value is 0. A recorded 20 has no such argument** --
+it is exactly the state the BIU probe was in, and exactly the state no artifact could have resolved. **The
+arms are provable by luck of the sentinel value, not by design**, which is why extending `flag_provenance`
+matters rather than merely tidying: `steps`, `epochs`, `accum`, `lr`, `warmup_frac` and `sampler` are now
+recorded, **tested in both directions.**
+
+**Three protections now sit in the CODE rather than in an authoring habit**, so they cover invocations their
+author did not write: the parser derives whenever `--epochs` is given without `--steps`, with or without
+`--config`; a grouped run giving BOTH horizons is refused as ambiguous; and the preflight refuses any
+schedule with **zero trained evaluation points**, printing the resolved horizon before the model loads.
+**biu-owner's standing rule is the right local defence and explicitly not treated as a substitute.**
