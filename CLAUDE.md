@@ -11681,3 +11681,38 @@ by reaching the model loader, which an LR refusal would have pre-empted.
     M3-R 3e-5   84/585        1.6161 NEW MIN  hyp 2.3856 · strat 1.9118 · _structure 0.0192
     M5-H 3e-5   60/575        1.3035 NEW MIN  hyp 2.5121 ·                _structure 0.0122
     frozen step-0 references reproduce: M3-R 2.1524 (recorded 2.152441), M5-H 1.7726
+
+### THE TRAINING PANEL HAS THE MONITOR'S DEFECT: 75% duplicate rows on exactly the two arms (2026-12-27)
+
+Keyed on each task's OWN required inputs plus outputs from `TASK_SPECS` -- **not a product key, which is wrong for
+M3-R, and not a reasoning key, which is wrong for M1:**
+
+    core safe panel, 7,569 rows        distinct  dropped   share
+      M1    par,obj -> product             7540       29    0.4%
+      M2    par,obj -> H,S,product         7540       29    0.4%
+      M3-M  par,obj,H,S -> product         7540       29    0.4%
+      M3-R  par,obj -> H,S                 1909     5660   74.8%   DEGENERATE
+      P-H   par,obj -> H                   1896     5673   75.0%   DEGENERATE
+
+    M5-H safe panel, 18,945 rows
+      P-H   par,obj -> H                   5562    13383   70.6%
+      M3-R  par,obj -> H,S                 1887     5457   74.3%
+
+**So this is not a monitor defect with a clean training set beside it -- it is the SAME PROPERTY ON BOTH SIDES OF
+THE SAME ARM, from one cause: those arms' targets are reasoning only, the panel carries ~4.3 products per prompt,
+and the product is what makes the other arms' rows distinct. Remove it from the target and three quarters of the
+panel collapses; the same removal takes the monitor to 39 of 240.** M1/M2/M3-M are unaffected at 0.4%.
+
+**Why it beats the repetition cap as a candidate for the EARLY plateau: the cap fires on 0.6-10.8% of rows over
+steps 10-60 where the plateau forms, while this duplication is present in 75% of rows FROM STEP 1. A mechanism
+has to be active in the region where the thing it explains happens.**
+
+**And it is actionable with an existing artifact: the M5-H panel carries 5,562 distinct P-H combinations against
+the core panel's 1,896 -- 2.9x more distinct reasoning supervision for the SAME TASK.** B's M5-H already trains on
+the larger one and A's M3-R on the smaller, **so the two arms differ 2.9x on the quantity now suspected to matter
+and that confound is currently invisible in their curves.**
+
+Two caveats stated before discovery: exact field-wise duplicate matching is a **LOWER bound**, since near-duplicate
+reasoning collapses further; and **a deduplicated arm presents fewer examples per epoch, so the matched comparison
+must be on OPTIMIZER STEPS with the budget re-derived from the deduplicated population** rather than carried --
+the 4.2x `--epochs` trap.
