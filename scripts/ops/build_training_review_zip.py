@@ -225,7 +225,25 @@ def main(argv=None):
                'note': ('A file count and a non-emptiness test cannot detect a truncated '
                         'stream: a truncated file is non-empty and counts as one file. Every '
                         'entry below carries its source size and sha256.')},
-           'entries': staged}
+           'entries': staged,
+           'COUNTING_RULE': {
+               'manifest_entries': len(staged),
+               'zip_file_members': len(staged) + 2,
+               'difference': 2,
+               'the_two': ['MANIFEST.json', 'SHA256SUMS'],
+               'why': ('the archive\'s two self-describing artifacts cannot appear in their '
+                       'own verification set: MANIFEST.json lists the verified files and '
+                       'SHA256SUMS hashes them, so each would have to contain its own hash. '
+                       'They are therefore PRESENT in the archive and ABSENT from the '
+                       'verified count, and the two numbers differ by exactly two BY '
+                       'CONSTRUCTION.'),
+               'what_a_reviewer_should_see': ('a member walk gives N+2 files; the manifest '
+                       'gives N entries, all verified. Any other difference is an evidence '
+                       'gap, not a convention.'),
+               'directory_entries_are_separate': ('directory entries are not files and are '
+                       'counted separately; an earlier deliverable shipped an EMPTY '
+                       'directory entry that was then described as populated, which is why '
+                       'every directory is walked rather than inferred from the listing.')}}
     json.dump(man, open(os.path.join(a.stage, 'MANIFEST.json'), 'w'), indent=1, sort_keys=True)
     with open(os.path.join(a.stage, 'SHA256SUMS'), 'w') as fh:
         for s in sorted(staged, key=lambda x: x['dest']):
@@ -261,8 +279,16 @@ def main(argv=None):
         print('      %s  <- %s' % (m['dest'], m['source']))
     print('  archive sha256               : %s' % sha256(a.zip)[:16])
     print('  archive bytes                : %d' % os.path.getsize(a.zip))
-    if len(files_in) != len(staged) + 2:  # + MANIFEST.json + SHA256SUMS
-        print('  WARNING: zip member count != staged + 2')
+    # THE COUNTING RULE, STATED WHERE IT IS COMPUTED. A deliverable whose stated file count
+    # differs from the count a reader gets is the unstated-selection failure in the shipping
+    # layer, and this gap was queried on v5: 136 verified against a 138-member walk.
+    _extra = sorted(set(files_in) - {e['dest'] for e in staged})
+    print('  COUNTING RULE: %d manifest entries + 2 self-describing artifacts '
+          '(%s) = %d zip file members'
+          % (len(staged), ', '.join(_extra) if _extra else 'none found', len(files_in)))
+    if len(files_in) != len(staged) + 2 or _extra != ['MANIFEST.json', 'SHA256SUMS']:
+        print('  WARNING: the difference is NOT the two self-describing artifacts -- that is '
+              'an evidence gap, not a convention. extra=%r' % (_extra,))
         return 8
     if zero or adz:
         return 9

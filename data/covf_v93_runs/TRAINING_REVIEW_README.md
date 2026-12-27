@@ -86,3 +86,29 @@ not established.** Expanded training is the right next move because the selected
 **Early stopping is ON for every forthcoming run, without exception.** Epoch counts are maximum
 safety budgets. Degradation after an early minimum has seven replications, so early stops are
 expected and are the system working.
+
+
+## How to count the files in this archive
+
+**A member walk gives 138 files; the manifest verifies 136. The difference is exactly two,
+by construction, and it is not a gap.**
+
+`MANIFEST.json` and `SHA256SUMS` are the archive's own self-describing artifacts and cannot
+appear in their own verification set — each would have to contain its own hash. They are
+therefore **present in the archive and absent from the verified count**.
+
+```
+manifest entries          136   all with bytes_match and sha_match true
++ MANIFEST.json, SHA256SUMS  2   self-describing, unverifiable against themselves
+= zip file members         138
+directory entries           22   not files; counted separately and each one WALKED
+```
+
+**Any difference other than exactly those two is an evidence gap rather than a convention**,
+and the builder now prints this reconciliation and warns if the extra members are anything
+else. The rule is also recorded under `COUNTING_RULE` in `MANIFEST.json` itself, so a reviewer
+running their own count does not have to reconcile it against a message.
+
+This is stated because file counts have mattered three times in this project: a 120-file tree
+arriving as 240 through AppleDouble entries, five files collapsing into one at exit 0, and an
+empty directory entry reported as populated.
