@@ -6082,3 +6082,38 @@ own test by refusing everything.**
 **And the background waits report expiry as "not a completion signal" rather than going silent, because a
 dead array and a slow one are indistinguishable from outside** -- the same three-state discipline as the
 gate watch that learned to tell a failed probe from a finished job.
+
+### PRE-REGISTERED: exposure weakening the baseline does NOT strengthen our arm (2026-12-27)
+
+Written before the unexposed query list arrived and before any stratified number existed, **because every
+analysis error in this campaign has pointed toward a bigger result and this one points at a comparator
+getting worse.**
+
+**What changes, and the first one changes MEANING rather than magnitude.** The hit-conditioned finding --
+that mol2mol's SUCCESSFUL edits reproduce the literature's size change (+30.03 against +33.03 Da) while
+M1's and M3's sit at zero -- partly becomes **they ARE published edits it trained on: retrieval fidelity,
+not design competence.** The 34-of-42-unique finding is largely reattributed to retrieval. "More
+conservative than the chemists" may describe its corpus's MMP pairs rather than a strategy. The stratified
+results need recomputation on the unexposed subset, and `dHeavy_3-5` -- where it swept 4/10 against 0/10
+-- is the stratum most likely to be exposure-driven.
+
+**What does not change, and these carry the negatives.** The two-null resolution limit is untouched:
+**mol2mol's goal-blindness is independent of its exposure, because a memorising arm and a non-memorising
+one are equally unable to read an objective.** And the strongest negative has no mol2mol term at all --
+**DrugAssist matches the literature best and recovers 0 of 46** -- so it does not depend on any baseline's
+corpus. Also untouched: the shuffled controls, our own arms' rows in the hit-conditioned table, and the
+peptide findings.
+
+**The line that matters most, recorded before the numbers: EXPOSURE WEAKENING MOL2MOL DOES NOT STRENGTHEN
+M1.** Our arms' absolute recovery is unchanged by anything learned about a baseline's corpus. **If M1 looks
+better after stratification it is because its comparator got worse, and that is a different sentence from
+M1 improving** -- exactly the direction this project's errors keep taking. The honest restatement is "the
+comparison was against a partly-retrieving baseline".
+
+**And the exposure asymmetry still runs against us: ChemDFM-v2.0 publishes no cutoff and spans 12M
+documents plus 30M molecules, while mol2mol's corpus is pinned to ChEMBL 28. A finding that our baseline
+was exposed does not establish that our own backbone was not.**
+
+Pre-committed plan: recompute on unexposed only, **with exposed reported beside it rather than discarded
+and both denominators carried**. **If the unexposed subset cannot resolve the strata, that is insufficient
+power and not parity** -- fixed in advance so a thin result cannot later be read as agreement.
