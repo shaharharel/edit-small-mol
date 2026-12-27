@@ -1,0 +1,41 @@
+======================================================================================================================================================
+CUMULATIVE EVIDENCE TABLE   every cell EXTRACTED from a named artifact; nothing recomputed
+
+RANKING, fixed in advance: 1 held-out content loss · 2 reasoning quality · 3 gap ·
+                          4 unique supervision at best · 5 efficiency
+
+*** A SMALLER GAP CAUSED BY UNDERFITTING IS NOT AN IMPROVEMENT. The absolute held-out loss
+    prints beside every gap in the same row, and a row whose validation loss is WORSE than its
+    own frozen reference is marked UNDERFIT rather than credited with a small gap. ***
+
+Absences are typed: pending_gen · not_exam · input_absent · UNOBTAIN. Never zero.
+======================================================================================================================================================
+
+configuration            panel                   frozen     train     valid    best   uniq cov @best       gap    runtime status  
+----------------------------------------------------------------------------------------------------------------------------------
+M1 historical            fit_only_v3             0.5631    0.2597    0.4569      27            62.4%   +0.1972       915s complete
+M2 historical            fit_only_v3             2.2433    1.0904    1.7369      54            99.8%   +0.6465      1207s complete
+M3-M historical          fit_only_v3             0.5152    0.2774    0.4255      54           100.0%   +0.1481      1247s complete
+M3-R historical          fit_only_v3             3.1357    1.4355    2.4068      54            99.8%   +0.9713      1211s complete
+M3-R expanded (contam)   core_v2_scoped_UNSAF pending_gen    1.9160    2.4786      72            63.2%   +0.5626      2464s stopped/quarantined
+                           note: held-out is the HYPOTHESIS field from the ladder artifact, not content-only: NOT comparable to the content-only rows above
+M3-M expanded (contam)   core_v2_scoped_UNSAF pending_gen pending_gen pending_gen      --      pending_gen pending_gen      2054s stopped/quarantined
+M3-R expanded (clean)    core_safe_v2         pending_gen pending_gen pending_gen      --      pending_gen pending_gen   not_exam running 
+                           note: log absent
+P-H (M5-H) 987 pool      m5h_safe (arms-restr pending_gen pending_gen pending_gen      --      pending_gen pending_gen   not_exam running 
+                           note: log absent
+
+RUNTIME EXCLUDES MODEL LOAD. Measured load on this backbone is 22.1-23.0 s warm (2.5% of
+wall); a COLD load is not measured by any artifact here and is plausibly far larger.
+
+PRESENTED-STREAM PROPERTIES (data, not configuration) -- from PRESENTED_STREAM_AUDIT.json
+   arm                    presentations distinct rows   repeat exact dup % max/paper
+   historical M3-R                 1698           861    1.97x       49.3%        56
+   historical M2                   1698          1267    1.34x       25.6%        56
+   historical M1                   1281          1057    1.21x       17.7%        43
+   expanded M3-R                   3443          2308    1.49x       33.0%        50
+
+WHAT THIS TABLE CANNOT SHOW, stated rather than left blank:
+   reasoning quality and lightweight generation -- rank 2 of the criteria -- are pending_gen
+   for every row; no generation has been run against any of these checkpoints.
+   S (verified series recovery) is UNOBTAIN: no series field exists in any panel.

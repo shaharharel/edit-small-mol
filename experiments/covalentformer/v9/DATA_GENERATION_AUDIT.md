@@ -14866,3 +14866,59 @@ count assertion needs that key; it is named here rather than left as an unstated
 The script **exits non-zero on any failure and prints the computed value next to the expected one on
 every line** — a verification that reports its own success without the numbers is the thing being
 guarded against.
+
+### Finding 118 — The cumulative evidence table, with the underfitting rule in the row rather than the header
+
+**Date**: 2026-12-27 · `cumulative_table.py` -> `data/baselines/CUMULATIVE_TABLE.{txt,json}`.
+**Recomputes nothing**: every cell is extracted from an artifact already on disk and the artifact is
+named, so a cell cannot drift from the finding it displays.
+
+```
+configuration            panel              frozen   train   valid  best  uniq cov@best     gap  runtime
+M1 historical            fit_only_v3        0.5631  0.2597  0.4569    27         62.4%  +0.1972     915s
+M2 historical            fit_only_v3        2.2433  1.0904  1.7369    54         99.8%  +0.6465    1207s
+M3-M historical          fit_only_v3        0.5152  0.2774  0.4255    54        100.0%  +0.1481    1247s
+M3-R historical          fit_only_v3        3.1357  1.4355  2.4068    54         99.8%  +0.9713    1211s
+M3-R expanded (contam)   core_v2_UNSAFE        --   1.9160  2.4786    72         63.2%  +0.5626    2464s
+M3-M expanded (contam)   core_v2_UNSAFE  pending_gen                                              2054s
+M3-R expanded (clean)    core_safe_v2    pending_gen                                          not_exam
+P-H (M5-H) 987 pool      m5h arms-restr  pending_gen                                          not_exam
+```
+
+**THE UNDERFITTING RULE IS A MECHANISM IN THE ROW, NOT A SENTENCE IN THE HEADER.** A configuration whose
+held-out loss is not better than its OWN frozen reference is printed as **UNDERFIT** on the line beneath
+it, so a small gap there cannot be read as regularization. **The nested-subset rungs will produce
+exactly that** — a 103-hypothesis rung will have a small gap because it has learned little — and the gap
+column alone cannot distinguish it from genuine regularization. The absolute held-out loss sits beside
+every gap in the same row.
+
+#### Three defects found by RENDERING the table, not by reading it
+
+1. **`coverage_pct` is not a key of the exposure artifact.** The first run crashed on it. Coverage is
+   now DERIVED from `unique_hypotheses` over the panel total, and a series row lacking that field
+   **prints its own key list** rather than yielding a blank. Guessing a key name is how a clean zero gets
+   made; here it crashed instead, which was luck.
+2. **A FALSE ABSENCE: the expanded arms read `pending_gen` for measurements I already had.** Their data
+   is in the ladder artifact; the row had no re-score key, so the lookup missed. **Reporting
+   `pending_gen` for a measurement that exists is the same defect as a zero for an absence, pointing the
+   other way** — and it is the more dangerous direction here, because a reader sees a gap in the
+   evidence rather than a wrong number.
+3. **The fallback's first implementation matched arm names by fuzzy substring and silently failed.**
+   `"expandedm3r" in "m3rexpanded(contam)"` is False — the word order differs. Replaced with an
+   **explicit `LADDER:<arm>` mapping that NAMES the arm and prints the available keys on a miss.** A
+   string heuristic that fails silently is indistinguishable from an absent measurement.
+
+#### The comparability note travels in the row
+
+The expanded arm's cells are its **HYPOTHESIS** field from the ladder, while the historical rows are
+**content-only** means. **Those are different quantities and the row says so**, rather than leaving a
+reader to compare 2.4786 against 1.7369 as though they were the same column.
+
+#### What the table cannot show, stated rather than left blank
+
+- **Reasoning quality and lightweight generation — rank 2 of the five criteria — are `pending_gen` for
+  EVERY row.** No generation has been run against any of these checkpoints. A table that silently
+  omitted rank 2 would read as though ranks 1 and 3 were the whole comparison.
+- **S (verified series recovery) is UNOBTAIN**: no series field exists in any panel.
+- **Runtime EXCLUDES model load**, with the measured warm load (22.1-23.0 s, 2.5% of wall) named and the
+  cold load stated as unmeasured by any artifact here.

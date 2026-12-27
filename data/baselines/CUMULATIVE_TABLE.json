@@ -1,0 +1,137 @@
+{
+ "ranking": [
+  "held-out content loss",
+  "reasoning quality",
+  "generalization gap",
+  "unique supervision at best",
+  "efficiency"
+ ],
+ "underfit_rule": "a row whose validation loss exceeds its own frozen reference is UNDERFIT; a small gap there is not an improvement",
+ "sources": {
+  "ladder": "data/baselines/DIVERSITY_LADDER.json",
+  "component": "data/baselines/COMPONENT_TABLE.json",
+  "content_gap": "data/baselines/CONTENT_ONLY_GAP.json",
+  "exposure": "data/baselines/EXPOSURE_X_GENERALIZATION.json",
+  "stream": "data/baselines/PRESENTED_STREAM_AUDIT.json"
+ },
+ "rows": {
+  "M1 historical": {
+   "panel": "fit_only_v3",
+   "status": "complete",
+   "frozen_content": 0.5631093639984686,
+   "train_content": 0.2597354343160987,
+   "validation_content": 0.4569274275814795,
+   "best_step": 27,
+   "unique_coverage_at_best_pct": 62.41900647948164,
+   "gap_at_best": 0.19719199326538078,
+   "stepping_seconds": 915.2782561779022,
+   "steps_logged": 81,
+   "underfit": false,
+   "notes": []
+  },
+  "M2 historical": {
+   "panel": "fit_only_v3",
+   "status": "complete",
+   "frozen_content": 2.2432623370033418,
+   "train_content": 1.0904040081659332,
+   "validation_content": 1.7368662101836263,
+   "best_step": 54,
+   "unique_coverage_at_best_pct": 99.78401727861771,
+   "gap_at_best": 0.6464622020176931,
+   "stepping_seconds": 1207.3300347328186,
+   "steps_logged": 108,
+   "underfit": false,
+   "notes": []
+  },
+  "M3-M historical": {
+   "panel": "fit_only_v3",
+   "status": "complete",
+   "frozen_content": 0.5152047637878722,
+   "train_content": 0.2774110084865242,
+   "validation_content": 0.4255016313473489,
+   "best_step": 54,
+   "unique_coverage_at_best_pct": 100.0,
+   "gap_at_best": 0.1480906228608247,
+   "stepping_seconds": 1246.8473250865936,
+   "steps_logged": 108,
+   "underfit": false,
+   "notes": []
+  },
+  "M3-R historical": {
+   "panel": "fit_only_v3",
+   "status": "complete",
+   "frozen_content": 3.135669908920924,
+   "train_content": 1.4355407382245176,
+   "validation_content": 2.406844436791208,
+   "best_step": 54,
+   "unique_coverage_at_best_pct": 99.78401727861771,
+   "gap_at_best": 0.9713036985666905,
+   "stepping_seconds": 1210.7933123111725,
+   "steps_logged": 108,
+   "underfit": false,
+   "notes": []
+  },
+  "M3-R expanded (contam)": {
+   "panel": "core_v2_scoped_UNSAFE",
+   "status": "stopped/quarantined",
+   "frozen_content": null,
+   "train_content": 1.9159715697169304,
+   "validation_content": 2.4785914189285703,
+   "best_step": 72,
+   "unique_coverage_at_best_pct": 63.21070234113712,
+   "gap_at_best": 0.5626198492116399,
+   "stepping_seconds": 2464.0056869983673,
+   "steps_logged": 216,
+   "underfit": false,
+   "notes": [
+    "held-out is the HYPOTHESIS field from the ladder artifact, not content-only: NOT comparable to the content-only rows above"
+   ]
+  },
+  "M3-M expanded (contam)": {
+   "panel": "core_v2_scoped_UNSAFE",
+   "status": "stopped/quarantined",
+   "frozen_content": null,
+   "train_content": null,
+   "validation_content": null,
+   "best_step": null,
+   "unique_coverage_at_best_pct": null,
+   "gap_at_best": null,
+   "stepping_seconds": 2054.459741830826,
+   "steps_logged": 180,
+   "underfit": false,
+   "notes": []
+  },
+  "M3-R expanded (clean)": {
+   "panel": "core_safe_v2",
+   "status": "running",
+   "frozen_content": null,
+   "train_content": null,
+   "validation_content": null,
+   "best_step": null,
+   "unique_coverage_at_best_pct": null,
+   "gap_at_best": null,
+   "stepping_seconds": null,
+   "steps_logged": null,
+   "underfit": false,
+   "notes": [
+    "log absent"
+   ]
+  },
+  "P-H (M5-H) 987 pool": {
+   "panel": "m5h_safe (arms-restricted)",
+   "status": "running",
+   "frozen_content": null,
+   "train_content": null,
+   "validation_content": null,
+   "best_step": null,
+   "unique_coverage_at_best_pct": null,
+   "gap_at_best": null,
+   "stepping_seconds": null,
+   "steps_logged": null,
+   "underfit": false,
+   "notes": [
+    "log absent"
+   ]
+  }
+ }
+}
