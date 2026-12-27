@@ -2481,6 +2481,46 @@ def op_train(a):
             'would complete and report success anyway -- which is exactly how a 20-step '
             'budget survived a shipped review.' % (_budget['max_steps'],
                                                    _budget['steps_per_epoch']))
+    # ---- MONITOR DISJOINTNESS, checked against the ACTUAL training population ----
+    #
+    # THE MONITOR'S HELD-OUT STATUS WAS A PROPERTY OF THE 512-EPISODE CAP, NOT OF THE
+    # PARTITION. Every monitor row carries `partition: train`; the capped arms were clean
+    # because the cap simply never reached those papers (M1 272 papers, M2 408, overlap 0 --
+    # verified, and true). The uncapped panel carries 913 papers and 18 of the monitor's 24
+    # are among them, so expanded training would select checkpoints on publications it had
+    # trained on. Verifying disjointness against the capped populations said nothing about
+    # the expanded ones.
+    #
+    # No override flag. A bypass would be reached for in exactly the circumstances that
+    # produce a contaminated selection, and a contaminated monitor cannot be detected
+    # afterwards from the loss curve -- it just looks like a better run.
+    if getattr(a, 'monitor', None):
+        try:
+            _mon_papers = {json.loads(_l)['paper_id']
+                           for _l in open(a.monitor) if _l.strip()}
+        except Exception as _exc:
+            raise SystemExit('REFUSING: cannot read the monitor panel to check publication '
+                             'disjointness (%s: %s). An unchecked monitor is not a held-out '
+                             'monitor.' % (type(_exc).__name__, _exc))
+        _tr_papers = {getattr(r, 'paper_id', None) for r in eligible}
+        _overlap = sorted(x for x in (_mon_papers & _tr_papers) if x)
+        _budget['monitor_publications'] = len(_mon_papers)
+        _budget['training_publications'] = len([x for x in _tr_papers if x])
+        _budget['monitor_training_overlap'] = len(_overlap)
+        if _overlap:
+            raise SystemExit(
+                'REFUSING: %d of the monitor\'s %d publications are in the training '
+                'population (%s%s). Early stopping and checkpoint selection would read '
+                'papers the model trained on. Exclude these publications from TRAINING -- '
+                'that costs ~2.2%% of rows on the uncapped panel and keeps every completed '
+                'run\'s monitor value comparable, where rebuilding the monitor would '
+                'discard 75%% of it and make them all incomparable.'
+                % (len(_overlap), len(_mon_papers), ', '.join(_overlap[:5]),
+                   ' ...' if len(_overlap) > 5 else ''))
+        print('[monitor] %d monitor publications, %d training publications, overlap 0 '
+              '(checked against the ACTUAL training population, not the capped one)'
+              % (len(_mon_papers), _budget['training_publications']))
+
     steps = _budget['max_steps']
     steps_per_epoch = _budget['steps_per_epoch']
     # ==========================================================================

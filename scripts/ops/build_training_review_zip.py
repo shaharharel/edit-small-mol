@@ -117,6 +117,18 @@ def plan(repo):
                 'scripts/ops/replay_calibrated_stopping.py'):
         P.append((os.path.join('extended_e2/tools', os.path.basename(rel)),
                   os.path.join(repo, rel), True))
+    for rel in ('data/covf_v93_runs/PEPTIDE_SCOPE_APPLIED.json',
+                'data/covf_v93_runs/CONFIG_BUDGET_BEFORE_AFTER.json',
+                'data/covf_v93_runs/SCOPED_PANEL_BUDGETS.json',
+                'scripts/ops/apply_peptide_scope.py',
+                'data/covf_v93_scaling_subsets_v2/README.md',
+                'data/covf_v93_scaling_subsets_v2/SCALING_SUBSETS.json',
+                'data/covf_v93_dev_probe_k3/DEV_PROBE_MANIFEST.json',
+                'data/covf_v93_dev_probe/DEV_PROBE_MANIFEST_k20_v1.json',
+                'data/covf_v93_panels_uncapped/pair_level/'
+                'matched_core_train_v1.peptide_quarantine.json'):
+        P.append((os.path.join('extended_e2/scope_and_budget', os.path.basename(rel)),
+                  os.path.join(repo, rel), True))
     for rel in ('data/covf_v93_scaling_subsets/README.md',
                 'data/covf_v93_scaling_subsets/SCALING_SUBSETS.json',
                 'data/covf_v93_scaling_subsets/SUBSET_DENOMINATORS.json',
