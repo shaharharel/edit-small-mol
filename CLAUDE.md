@@ -4664,3 +4664,31 @@ mid-write looks like**: the scan keeps the rows before it, so 4 flushed with the
 **And the non-vacuity case is present: a complete artifact with a partial file beside it must still read
 COMPLETE**, since a finished shard leaves both. **Without it the new branch could demote every finished
 shard while the suite stayed green on the refusal direction alone.**
+
+### A watch's horizon must match the CAMPAIGN's timescale, not the event's (2026-12-27)
+
+The rebuilt gate watch refused thirty consecutive failed probes over ~72 minutes and exited 3 carrying
+*"NOT EXAMINABLE from here. This is NOT a verdict about 4C, and NOT a statement that the arrays did or did
+not run."* **The previous version would have announced "4C reached a terminal state" at the first probe
+failure and gone on reporting a finished job for the whole outage.** The repair was demonstrated by the
+real failure rather than by a constructed one.
+
+**The give-up threshold was still wrong, and the shape of the error is the lesson: a ~1-hour watch over a
+campaign whose arms run ~24 hours is the wrong SHAPE, not merely a short timeout.** Raised to ~10 h. **A
+tuning error, not a correctness one** -- the exit carried a non-verdict rather than a conclusion, which is
+the property that makes the distinction available at all.
+
+**And the binding unknown MOVED.** It stopped being "has the gate finished" and became "is the host back",
+so the watch was re-armed to fire on the **first successful probe** and report everything measurable at
+that instant -- queue, terminal states, the gate's verdict read from its log, per-shard line counts,
+capacity. **A watcher aimed at last hour's question keeps answering it correctly while the question that
+matters goes unwatched.**
+
+**The standing reporting rule that falls out: an hour-old queue state reprinted as a status line is a
+stale measurement presented as a current one**, and it matters most exactly when the queue is about to
+change. UNKNOWN, with the last measured snapshot explicitly labelled stale and timestamped.
+
+**Also recorded as genuinely uncertain rather than fine: if the gate's assertions fail, the arrays start
+anyway (exit 0 regardless), and with the operator disconnected that is discovered after shard 0 rather
+than before.** Not preventable from a blind session, and **pre-emptively cancelling a user-gated array on
+a hypothetical is not the remedy.**
