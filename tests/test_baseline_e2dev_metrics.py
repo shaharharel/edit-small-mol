@@ -170,3 +170,113 @@ def test_the_parent_is_required_and_refused_rather_than_guessed(tmp_path):
              "--out", str(tmp_path / "o.json"))
     out = r.stdout + r.stderr
     assert "pass --inputs" in out or "parent_smiles" in out, out[-600:]
+
+
+# ---------------------------------------------------------------- ragged-grid detector
+# These exist because the detector shipped INVERTED: arms whose JSON predated the
+# generated_budget field carried None, the known set was {10}, min == max, and it announced
+# "ALL ARMS RAN THE SAME BUDGET (K=10)" for a panel holding a K=10 arm beside seven K=50 arms.
+# An absent value collapsed into agreement and hid the ragged grid the rule exists to surface.
+
+def _levels_doc(budgets):
+    """A minimal levels document: {arm: generated_budget or None}."""
+    arms = {}
+    for label, b in budgets.items():
+        k = {}
+        for K in (1, 5, 10, 25, 50):
+            if b is not None and K > b:
+                k[str(K)] = {"cell_status": "UNAVAILABLE",
+                             "reason": "budget is K=%d; K=%d was never generated" % (b, K)}
+            else:
+                k[str(K)] = {"D": 1, "E": 1, "P": 2, "n": 10, "P_only_beyond_D_E": 1,
+                             "S": "UNOBTAINABLE"}
+        a = {"cell_status": "MEASURED", "n_scored": 10, "k": k}
+        if b is not None:
+            a["generated_budget"] = b
+        arms[label] = a
+    return {"panel": "T", "n_queries": 10, "arms": arms}
+
+
+def _render(doc):
+    import io
+    import contextlib
+    sys.path.insert(0, os.path.join(ROOT, "experiments/covalentformer/v9_3_1"))
+    import report_tables as rt
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rt.section_levels(doc, "t")
+    return buf.getvalue()
+
+
+def test_a_uniform_budget_panel_is_not_labelled_restricted():
+    out = _render(_levels_doc({"a": 50, "b": 50, "c": 50}))
+    assert "ALL ARMS RAN THE SAME BUDGET (K=50)" in out, out[:600]
+    assert "restricted-budget row" not in out
+    assert "PRIMARY" not in out, "a uniform panel has no ragged grid to lead on"
+
+
+def test_a_mixed_budget_panel_is_labelled_and_lists_the_budgets():
+    out = _render(_levels_doc({"full": 50, "short": 10}))
+    assert "PRIMARY COMPARISON IS K=10" in out, out[:600]
+    assert "measured budgets" in out and "short K=10" in out and "full K=50" in out
+    assert "restricted-budget row" in out
+
+
+def test_an_unrecorded_budget_is_unknown_and_never_read_as_uniform():
+    """The exact inversion that shipped: one arm with no recorded budget beside full arms."""
+    out = _render(_levels_doc({"full_a": 50, "full_b": 50, "no_record": None}))
+    assert "BUDGET NOT RECORDED" in out, out[:600]
+    assert "UNKNOWN" in out
+    assert "no_record" in out
+    assert "ALL ARMS RAN THE SAME BUDGET" not in out, \
+        "an absent budget must not collapse into agreement"
+
+
+def test_the_one_directional_prefix_asymmetry_is_stated_not_implied():
+    """K=10 must read as THE comparison, not as pending K=50."""
+    out = _render(_levels_doc({"full": 50, "short": 10}))
+    assert "cannot be extended to K=50" in out
+    assert "THE COMPARISON, not a placeholder" in out
+
+
+def test_series_is_unobtainable_in_the_rendered_table_not_zero():
+    """The S COLUMN specifically must never hold a number. D/E/P may legitimately be 0, so the
+    assertion has to read the S field of each row rather than scan the whole table -- a
+    whole-table scan cannot tell a legitimate 0 in D from an illegitimate 0 in S."""
+    doc = _levels_doc({"a": 50})
+    out = _render(doc)
+    assert "UNOBTAINABLE" in out, "the header must declare the level unobtainable"
+    header = [ln for ln in out.splitlines() if "S series" in ln]
+    assert header, "the table must have an S column at all"
+    col = header[0].index("S series")
+    rows = [ln for ln in out.splitlines() if ln.strip().startswith("a ")]
+    assert rows, "the arm's rows must render"
+    for ln in rows:
+        field = ln[col:col + 11].strip()
+        assert field.startswith("UNOBTAIN"), "S column held %r, not an unobtainable marker" % field
+        assert field not in ("0", "0/10", "0.0"), "S rendered as a zero: %r" % field
+
+
+def test_the_series_assertion_is_not_vacuous():
+    """If the S column could hold a number, the test above must fail. Proven by rendering a
+    document whose S field is a 0 and checking the same inspection rejects it."""
+    doc = _levels_doc({"a": 50})
+    for K in doc["arms"]["a"]["k"]:
+        doc["arms"]["a"]["k"][K]["S"] = 0
+    import report_tables as rt
+    saved = rt.cell
+
+    def numeric_S(k, field):          # a deliberately broken renderer that prints S as a number
+        return "0" if field == "S" else saved(k, field)
+    rt.cell = numeric_S
+    try:
+        out = _render(doc)
+    finally:
+        rt.cell = saved
+    header = [ln for ln in out.splitlines() if "S series" in ln][0]
+    col = header.index("S series")
+    rows = [ln for ln in out.splitlines() if ln.strip().startswith("a ")]
+    bad = [ln[col:col + 11].strip() for ln in rows]
+    assert any(f == "0" for f in bad), (
+        "the probe failed to produce a numeric S column, so the test above proves nothing: %s"
+        % bad)
