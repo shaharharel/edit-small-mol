@@ -6050,3 +6050,35 @@ recomputing per arm on the unexposed split before anyone quotes it.
 forward match always fires first** -- a zero with a mechanism rather than an absence. And SARsmith's own
 population was measured FIRST and shares nothing with either panel, so the exposure question was not asked
 only of the baseline that beat us.
+
+### A net difference of 5 is 10 against 5, and the two arms are nearly DISJOINT (2026-12-27)
+
+On the matched 256 queries -- **superseded the moment the full panel lands, and labelled matched rather
+than as a panel figure:**
+
+    queries recovered            M3 12/256      M1 7/256
+    DISTINCT reference products  M3 13          M1 7
+    products found by BOTH        2  ·  only M3 11  ·  only M1 5
+    UNIQUE query wins            M3 10  ·  M1 5  ·  both 2
+    paired (paper-clustered)     +0.0195 [-0.0041, +0.0474]  W/L/T 10/5/241  SPANS 0
+
+**19 queries are recovered by one arm or the other and only 2 by both.** So the net difference of 5 is
+**10 against 5, not 5 against 0** -- different findings, and a net count cannot separate them. At product
+level, 13 and 7 distinct published molecules with only 2 shared.
+
+**The paired difference still spans zero, so M3 is not separable from M1 even here.** The disjointness is
+about WHICH molecules each finds, not about one being better; "nearly disjoint" invites exactly that
+over-reading and must be written against it.
+
+**And both arms' win sets are identical in character** -- M3 Tanimoto 0.814 / dHeavy +0, M1 0.800 / +1 --
+which is the hit-conditioned corner appearing independently in two arms. **They differ in which such edits
+they land, not in the kind they can land.**
+
+The comparison tool **refuses a partial panel** unless the exact common-query count is passed, citing the
+2.34x-4.10x strided gap, and is proven in three directions: refuses the partial, refuses a WRONG count
+(300 against 256), and RUNS on the correct one -- **without that last direction the guard would pass its
+own test by refusing everything.**
+
+**And the background waits report expiry as "not a completion signal" rather than going silent, because a
+dead array and a slow one are indistinguishable from outside** -- the same three-state discipline as the
+gate watch that learned to tell a failed probe from a finished job.
