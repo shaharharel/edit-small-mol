@@ -13385,3 +13385,53 @@ off-host and hash-verified against source BEFORE removal.** All six adapters and
 `early_stopping.json` retained. **The first reclamation anybody has performed here, and the shape every later
 one should copy** -- including the detail that one run has no `early_stopping.json` because it never completed
 rather than because the pull missed it, a distinction that would otherwise read as a failed transfer.
+
+### I PROPOSED TWO ARMS TO BUY A MEASUREMENT NEITHER WOULD HAVE MADE (2026-12-28)
+
+    m5h safe, arms=all four (what the 987-pool comparator trained on)   7,344 rows / 1,007 episodes
+    m5h safe, arms=M5-S     (what M5-S would train on)                  7,344 rows / 1,007 episodes
+    IDENTICAL ROW SET: True
+
+**The coordinator called this a "near-match" from POOL SIZES (1,002 against 987) without checking the row sets.
+They are identical, so it is matched by construction** -- same panel, same episodes, only the supervised field
+differing -- **and the extra arm proposed to make it matched would have bought nothing on that axis.**
+
+**The sharper half: the pre-registration is a TURN-POINT prediction.** *"M5-S should turn early and hard where
+M5-H keeps descending"* is about WHEN each arm turns, not how large its gap is.
+
+    TURN-POINT prediction      testable on the matched pair at ZERO extra cost, from monitor curves
+    GAP-MAGNITUDE comparison   NOT available -- the comparator PREDATES --train-diagnostic and has
+                               no gap at all, and no matched M5-H WITH a gap exists on ANY panel
+
+**So the two-arm option would not have delivered the gap comparison either, because its own M5-H arm would also
+have needed the diagnostic. I was spending a card to buy a measurement neither arm would have produced** --
+caught by the owner who had measured the panels rather than by me.
+
+**Gap magnitude is reported UNAVAILABLE rather than substituted by a cross-panel figure.** If wanted later, the
+arm that supplies it is one matched M5-H on the same 7,344 rows WITH the diagnostic, run after the turn-point
+result -- **the cheap test first, the expensive one only if its outcome makes the magnitudes worth having.**
+
+### A pre-launch check that cannot fail is not a check
+
+    arms=M5-S      rows 7,569 · groups 1,896 · uniq strategy 998 · 119 steps/ep
+    arms=all four  IDENTICAL
+
+**`per_epoch_units` against the group count was prescribed as the instrument that would have caught the M5-H
+strip, and on the reasoning-COMPLETE core panel it reads the same whether the arms are right or wrong.** A run
+passing it would have proved nothing -- the `__`-placeholder grep again. **"Structurally immune" rather than
+"protected by a check" is the honest statement, and `--arms M5-S` goes in as insurance against a future panel
+swap rather than as a fix.**
+
+**And the measurement answers the asymmetry nobody had asked about: the core panel holds NO hypothesis-only rows
+and the m5h panel holds 11,601, which is why every M3-R run and both LoRA arms were untouched while M5-H lost
+two thirds of its pool.** A property of the two panels, not luck and not a different code path.
+
+### Three qualifications that travel with any M5-S result
+
+    the ~1,000-strategy CEILING -- strategy-only rows do not exist the way hypothesis-only rows do,
+      so M5-S cannot be scaled past ~1,000 with data we have
+    the +38-GROUP note -- M5-S's groups are 1,896 against M3-R's 1,858, so the hypothesis is nearly
+      DETERMINED by the (parent, objective) pair, and a weak result CANNOT be read as "the
+      hypothesis input does not help": the input is near-redundant with the prompt beside it
+    monitor v1 drops 141 of 240 rows at ROW level for a strategy target, so the two arms' AGGREGATE
+      values are not comparable and the comparison runs on the PER-FIELD series, which both log
