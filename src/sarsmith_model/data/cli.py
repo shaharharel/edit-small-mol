@@ -46,7 +46,11 @@ def _git_rev() -> str:
 
 
 def _records_for_fanout(ann: pd.DataFrame, mask):
-    return panels.to_records(ann, mask)
+    # The historical-assignment artifact is not yet in the tree (requested; it is verified BY
+    # HASH, so no fixture can stand in for it). Declared rather than defaulted, so the absence
+    # is visible at the call site instead of being the silent case.
+    return panels.to_records(ann, mask,
+                             unaudited_reason='historical artifact not in tree (requested)')
 
 
 def main(argv=None) -> int:
@@ -306,7 +310,9 @@ def main(argv=None) -> int:
     fan = {'skipped': True, 'reason': '--fast'}
     if not args.fast:
         print('\n=== fanout report (prompt-group level, real tokenizer) ===')
-        recs = panels.to_records(ann, pops.proxy_filtered)
+        recs = panels.to_records(
+            ann, pops.proxy_filtered,
+            unaudited_reason='historical artifact not in tree (requested)')
         clean = panels.assert_prompt_clean(recs)
         print('   prompt-cleanliness: %d prompts rendered and checked'
               % clean['prompts_rendered_and_checked'])

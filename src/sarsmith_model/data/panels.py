@@ -950,9 +950,37 @@ def restrict(pops: Populations, index) -> Populations:
                        exclusions=dict(pops.exclusions), report=dict(pops.report))
 
 
-def to_records(ann: pd.DataFrame, mask: pd.Series):
-    """Build ``tasks.Record`` objects.  Provenance travels in ``meta``, never in a prompt."""
+def to_records(ann: pd.DataFrame, mask: pd.Series, *,
+               historical_assignment=None, unaudited_reason=None):
+    """Build ``tasks.Record`` objects.  Provenance travels in ``meta``, never in a prompt.
+
+    THE HISTORICAL-ASSIGNMENT DECISION IS REQUIRED, NEVER DEFAULTED. Pass either
+    `historical_assignment=<path>` -- the HISTORICAL artifact, verified BY HASH, not the
+    in-tree SPLIT_ASSIGNMENT.json, which is the re-run file -- or `unaudited_reason=<str>`
+    stating why this population is not being audited. Omitting both RAISES.
+
+    WHY A DEFAULT IS NOT ACCEPTABLE HERE. On 2026-12-27 the expanded 9,271-row panel was found
+    to contain 132 historical TEST publications, 36 of them the blind chemist panel's own
+    adjudication evidence, and two expanded arms consumed them -- M3-R's selected checkpoint
+    drew 23 of those 36. The panel had been built and verified under the assignment that was
+    live at the time. A default of "not audited" would make that the silent case again, and
+    this project has already recorded a default silently selecting a regime
+    (GATE_PANEL_MAX_QUERIES) and a clean property surviving only as a side effect of a cap.
+
+    The audit reads PUBLICATION IDS only: no example, no outcome, no test text.
+    """
     from ..tasks import Record
+    if historical_assignment is None and not unaudited_reason:
+        raise ValueError(
+            'to_records() requires an explicit historical-assignment decision: pass '
+            'historical_assignment=<path to the HISTORICAL artifact, verified by hash> or '
+            'unaudited_reason=<why this population is not audited>. Neither was given, and a '
+            'default of "unaudited" is how a contaminated panel gets built twice.')
+    if historical_assignment is not None:
+        from sarsmith_eval.splits.historical_assignment import load_historical, assert_clean
+        hist = load_historical(historical_assignment)      # BY HASH, not by path
+        assert_clean(sorted({str(x) for x in ann[mask]['paper_id']}), hist,
+                     label='panels.to_records population')
     out = []
     sub = ann[mask]
     for _, r in sub.iterrows():
