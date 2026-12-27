@@ -70,7 +70,11 @@ SELECTED_NOTE = ("\u2020 SELECTED DENOMINATOR -- this arm's scored attempts are 
 #: Which arms can exhibit which property, DERIVED from the task spec and the stream, never a list.
 METRICS = (
     ("mechanistic_coherence", "five-class scheme", "consistency"),
-    ("strategy_implementation", "% of edit-proposals that changed the molecule", "consistency"),
+    # RENAMED, and it is a claim correction rather than wording: this counts proposals ACCOMPANIED
+    # by a molecular change. It does NOT establish that the PROPOSED edit was the one performed --
+    # the structural check settles correspondence on 2.0% of attempts and only by refutation, so
+    # "implemented" overstates exactly the quantity measured as out of reach.
+    ("edit_accompaniment", "% of edit-proposals accompanied by ANY molecular change", "consistency"),
     ("specificity", "cross-paper verbatim + near-duplicate reuse, same-paper null", "specificity"),
     ("reasoning_diversity", "within-query reasoning variation vs the same-paper null", "specificity"),
     ("structural_implementation", "claim vs transformation, refutation-only", "structural"),
@@ -120,7 +124,7 @@ def render(consistency, specificity, interventions, arms_pending, out_lines,
                      "an arm are.")
     out_lines.append("")
 
-    hdr = (f"  {'arm':14s} {'attempts':>9s} {'coherence(2or3)':>16s} {'implemented':>12s} "
+    hdr = (f"  {'arm':14s} {'attempts':>9s} {'coherence(2or3)':>16s} {'accompanied':>12s} "
            f"{'struct settled':>15s} {'diversity':>13s} {'specificity':>26s}")
     out_lines.append(hdr)
     out_lines.append("  " + "-" * (len(hdr) - 2))
@@ -172,6 +176,11 @@ def render(consistency, specificity, interventions, arms_pending, out_lines,
                          f"{sc:>15s} {dv:>13s} {sp:>26s}")
 
     out_lines.append("")
+    out_lines.append("  EDIT ACCOMPANIMENT is not implementation. The column counts proposals "
+                     "accompanied by ANY molecular")
+    out_lines.append("  change; whether the change was the PROPOSED one needs semantic "
+                     "correspondence, which the structural")
+    out_lines.append("  check settles on ~2% of attempts and only by refutation.")
     if struct_arms:
         out_lines.append("  STRUCTURAL IMPLEMENTATION is REFUTATION-ONLY and reports no rate. A "
                          "global atom count can refute")
