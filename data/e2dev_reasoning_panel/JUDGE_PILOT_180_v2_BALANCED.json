@@ -1,0 +1,111 @@
+{
+  "abstention": {
+    "over_abstention_is_a_failure_mode": "measured as abstention_rate_on_known_answer_cases, capped at 0.30 by the pass criteria",
+    "permitted": true,
+    "why": "a judge forced to choose on an undecidable case is being scored on noise. Permitting ABSTAIN makes the undecidable cases informative instead of a coin flip, and makes over-abstention measurable as its own failure mode."
+  },
+  "api_calls": 135,
+  "arms": {
+    "pilot_arm": "M3",
+    "why_single_arm": "the pilot measures JUDGE RELIABILITY, not arm performance. Arm identity is irrelevant to whether a judge agrees with ground truth and with itself, and splitting 180 across three arms would halve the calibration set for coverage the pilot does not need. Cross-arm blinding is the FOLLOW-ON, which the three-arm E1Dev packet enables."
+  },
+  "blinding": "the packet carries no arm label and no query_id in its bytes, asserted by test; the code->arm key is a separate artifact",
+  "calibration_design": {
+    "abstention_correct": {
+      "established_by": "the text carries an undecidable marker (bioisosterism, a vague position, a physchem rationale), so no structural answer exists",
+      "known_answer": "ABSTAIN is correct or acceptable",
+      "n": 9
+    },
+    "negative": {
+      "established_by": "the transformation moves OPPOSITE to the stated claim",
+      "known_answer": "edit_performed = no",
+      "n": 18
+    },
+    "positive": {
+      "established_by": "MCS-localised added fragment contains the claimed feature; no undecidable marker present in the text",
+      "known_answer": "edit_performed = yes",
+      "n": 18
+    },
+    "total_cases": 45,
+    "why_abstention_is_offered": "a judge forced to choose on an undecidable case is being scored on noise. Permitting ABSTAIN makes the undecidable cases informative instead of a coin flip, and makes over-abstention measurable as its own failure mode."
+  },
+  "case_composition": {
+    "abstention_correct": 9,
+    "abstention_source": "verify_local_edit BLOCKED_BY_UNDECIDABLE_MARKER -- no structural answer exists, so ABSTAIN is correct",
+    "available_abstention_correct": 35,
+    "available_negative": 19,
+    "available_positive": 18,
+    "balance": "18 / 18 -- a judge stuck on either answer scores 0.50 balanced accuracy",
+    "calibration_known_answer_total": 36,
+    "excluded_from_positives": {
+      "VERIFIED_FEATURE_POSITION_UNVERIFIED": 4,
+      "why": "the FEATURE is verified and the POSITION is not; offering these as clean positives would label a partly-unverified case as ground truth"
+    },
+    "negative_known_no": 18,
+    "negative_source": "structural_strategy_check CONTRADICTED_UNAMBIGUOUS -- the transformation moves OPPOSITE to the stated claim",
+    "positive_known_yes": 18,
+    "positive_source": "verify_local_edit VERIFIED_POSITIVE -- the claimed feature is in the MCS-LOCALISED added fragment and the text carries no undecidable marker. NOT a global count: a global count moving the claimed way is necessary and not sufficient."
+  },
+  "cost": {
+    "input_usd_per_mtok": 15.0,
+    "output_usd_per_mtok": 75.0,
+    "per_judgment_usd": 0.011374,
+    "rate_source": "SUPPLIED BY THE CALLER, not recalled by the author",
+    "total_usd": 2.0473
+  },
+  "measured_tokens": {
+    "case_payload_chars_max": 546,
+    "case_payload_chars_median": 308,
+    "input_tokens_per_call": 411,
+    "instructions_chars": 234,
+    "note": "one CALL carries all four rubric items for one case, so calls = cases x samples, not cases x items x samples",
+    "output_tokens_per_call": 120,
+    "rubric_chars": 1103
+  },
+  "model": {
+    "follow_on": "If Opus clears the 19 calibration cases, re-run the full set on claude-sonnet-5-5 and compare on those SAME 19. That is a matched comparison over one fixed calibration set rather than two independent runs.",
+    "name": "claude-opus-5",
+    "why": "The pilot asks whether a judge CAN do this at all. A cheaper model failing would not distinguish 'not judgeable' from 'wrong model', so the pilot must run on the most capable model available and the cost question comes afterwards."
+  },
+  "n_cases": 45,
+  "n_judgments": 180,
+  "n_rubric_items": 4,
+  "pass_criteria_fixed_before_collection": {
+    "explicitly_not_a_criterion": "the DISTRIBUTION of verdicts on the abstention-correct cases beyond the abstention rate itself. The pilot does not know a structural answer there, so reading the yes/no split would be the pre-written-verdict failure.",
+    "if_it_fails": "report transformation correspondence as uncalibrated under a model judge and escalate to a human panel, rather than lowering the bar and rerunning",
+    "metrics_to_report": [
+      "sensitivity",
+      "specificity",
+      "balanced_accuracy",
+      "abstention_rate",
+      "abstention_rate_on_known_answer_cases",
+      "repeated_judgment_consistency"
+    ],
+    "primary": "BALANCED ACCURACY >= 0.80 on the 36 known-answer cases, computed as (sensitivity + specificity) / 2 over the edit_performed item. A judge stuck on either answer scores 0.50 and FAILS, which the single-class design could not detect.",
+    "primary_floor_both_sides": "sensitivity >= 0.70 AND specificity >= 0.70 independently. Balanced accuracy alone can be met by a judge that is excellent on one class and near-chance on the other.",
+    "scope_of_what_a_pass_establishes": "calibration of TRANSFORMATION CORRESPONDENCE validates that dimension ONLY. Plausibility, objective alignment and literature grounding remain EXPLORATORY until independently calibrated -- and a FAILED pilot does NOT make them permanently unavailable: they are UNCALIBRATED, not JUDGE_REQ-forever.",
+    "secondary_abstention": "abstention on the 36 KNOWN-ANSWER cases <= 0.30. A judge that abstains on everything is unusable, and abstention is not a way to avoid being scored.",
+    "secondary_consistency": "self-consistency across the 3 samples >= 0.80 exact agreement per item. A judge that disagrees with ITSELF cannot adjudicate a 920-attempt population.",
+    "why_not_a_single_accuracy_figure": "a one-sided set invites exactly that, and accuracy on an unbalanced set is reported by the majority class. All five quantities ship together or none does."
+  },
+  "proposal": "external_judge_pilot_180",
+  "refuted_design": {
+    "fix": "balanced classes with independently VERIFIED positives, and balanced accuracy as the criterion, which a stuck judge scores at 0.50",
+    "what_it_was": "19 negatives only; primary criterion >= 17 of 19 labelled no",
+    "why_it_fails": "a judge stuck on 'no' scores 19/19 and passes; sensitivity is never tested"
+  },
+  "rubric_items": [
+    "plausibility",
+    "edit_performed",
+    "objective_alignment",
+    "specificity"
+  ],
+  "samples_per_case": 3,
+  "state": "PROPOSED -- NOTHING INCURRED, NO API CALL MADE",
+  "token_budget": {
+    "input": 55485,
+    "output": 16200,
+    "total": 71685
+  },
+  "what_this_cannot_establish": "agreement with a MODEL judge is not agreement with a chemist. The 36 known-answer cases are ground truth about the TRANSFORMATION only, so clearing them shows competence on ONE of the four items; plausibility, objective alignment and literature grounding stay EXPLORATORY until independently calibrated. A FAILED pilot leaves them UNCALIBRATED, not permanently unavailable."
+}

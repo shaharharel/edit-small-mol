@@ -117,6 +117,28 @@ def _mol(smi):
     return Chem.MolFromSmiles(smi) if smi else None
 
 
+def parents_from_panel(obj):
+    """query_id -> parent SMILES, for BOTH panel shapes. MODULE-LEVEL so other scripts share it.
+
+    E2Dev's scoring panel is a DICT carrying parent_smiles. E1Dev's scoring panel has NO parent at
+    all (direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, a LIST of
+    {join_keys:{query_id}, inputs:{parent_smiles}}. Calling .items() on that list raises, and
+    guessing one shape scores the other with no parents -- the manufactured zero this guard exists
+    for, which fired on its own author once already. A second copy of this logic in another script
+    is the same risk again, so there is exactly one.
+    """
+    if isinstance(obj, dict):
+        return {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
+                for q, v in obj.items()}
+    out = {}
+    for e in obj:
+        q = (e.get("join_keys") or {}).get("query_id") or e.get("query_id")
+        pa = (e.get("inputs") or {}).get("parent_smiles") or e.get("parent_smiles")
+        if q:
+            out[q] = pa
+    return out
+
+
 def _facts(parent, product):
     """The structural facts a claim is checked against. None where a molecule did not parse."""
     p, q = _mol(parent), _mol(product)
@@ -340,19 +362,7 @@ def main():
     # direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, which is a LIST of
     # {join_keys:{query_id}, inputs:{parent_smiles}}. Calling .items() on that list raises, and
     # guessing one shape would have scored the other with no parents.
-    def _parents(obj):
-        if isinstance(obj, dict):
-            return {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
-                    for q, v in obj.items()}
-        out = {}
-        for e in obj:
-            q = (e.get("join_keys") or {}).get("query_id") or e.get("query_id")
-            pa = (e.get("inputs") or {}).get("parent_smiles") or e.get("parent_smiles")
-            if q:
-                out[q] = pa
-        return out
-
-    parent_of = _parents(panel)
+    parent_of = parents_from_panel(panel)
     n_parents = sum(1 for v in parent_of.values() if v)
     if n_parents == 0:
         sample = (next(iter(panel.values())) if isinstance(panel, dict)
