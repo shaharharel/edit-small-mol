@@ -11927,3 +11927,69 @@ biu-owner independently reached **407 parent copies by canonical comparison agai
 matched 1,600 — which is what showed parent copies are **front-loaded**, the rate rising in the K=10
 prefix. **Two people measuring the same vacuous boolean a different way and agreeing is the control
 the boolean itself cannot supply**, since a `False` carries no denominator to print.
+
+### Finding 71 — REFUTED, my own: F66 SURVIVES exposure stratification, and the exposed stratum is biased by construction
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/exposure_stratified_hits.py` on
+infer-owner's split (`a773572`). E2Dev, K=10, Morgan r=2/2048/chirality ON, Murcko stereo preserved.
+**Prediction recorded before the measurement ran** (scratchpad `PREREG_F71.txt`); the split's counts
+were reproduced independently first — 21 exposed / 23 mixed / 337 unexposed, denominators 44 and
+**360**, union 381.
+
+```
+group                                  n   Tanim  dHeavy       dMW   scfRet   MMPlk
+LITERATURE all refs                 1379   0.652    +3.0    +33.03   0.337   0.521
+LITERATURE on unexposed queries     1138   0.660    +3.0    +29.13   0.301   0.499
+LITERATURE on exposed queries         41   0.694    +2.0    +30.03   0.756   0.902
+
+mol2mol UNEXPOSED-query hits          18   0.742    +2.5    +35.24   0.444   0.889
+mol2mol EXPOSED-query hits            19   0.694    +2.0    +30.03   0.842   0.895
+mol2mol MIXED (unattributable)        27   0.648    +1.0    +15.02   0.481   0.778
+M1      UNEXPOSED-query hits          13   0.850    +0.0     +0.00   0.308   1.000
+rules_f UNEXPOSED-query hits          11   0.765    +0.0    +15.01   0.545   0.727
+```
+
+#### My F69 pre-registration is REFUTED on its central axis
+
+F69 predicted F66 "changes MEANING not magnitude" — that mol2mol's literature-matching hit profile
+would prove to be retrieval. **It does not. On unexposed references only, mol2mol still grows the
+molecule by +35.24 Da against that stratum's own literature target of +29.13, and M1's hits still
+sit at exactly +0.00.** The size-change contrast — the substance of F66 — **survives removing every
+exposed reference.**
+
+**M1's zero-size-change profile is likewise not an exposure artifact**: 0.850 / +0.00 / +0.00 /
+1.000 MMP-like on unexposed hits, against 0.78 / 0.00 / 0.00 / 1.000 panel-wide. And
+`rules_frequent`, goal-blind, also sits at dHeavy **+0.0** — **so "swaps rather than extends" is
+shared by the trained arm and a vocabulary sampler, and is not a property training installed.**
+
+**I pre-registered in the direction that would have favoured our arm and it came out the other
+way.** The honest reading: exposure explains mol2mol's *recovery count*, and does **not** explain
+its edit character.
+
+#### The confound infer-owner controlled for, now SIZED
+
+```
+literature refs on UNEXPOSED queries   n=1138   scafRet 0.301   MMPlike 0.499
+literature refs on EXPOSED   queries   n=  41   scafRet 0.756   MMPlike 0.902
+ratio                                           2.51x           1.81x
+```
+
+**Being an exact directed pair in an MMP corpus REQUIRES being MMP-like, so the exposed stratum is a
+conservative-edit subset by construction** — 2.51x the scaffold retention and 1.81x the MMP-like
+share of the unexposed references. **Any arm favouring small conservative edits will therefore look
+exposed whether or not it trained on the pairs.** This is exactly the confound infer-owner tested
+with the rule arms (0.7x and 0.9x at p=1.00); **that control is what licenses the exposure finding,
+and this table measures the size of what it controls for** rather than leaving it as a stated risk.
+
+#### Limits, stated with the numbers
+
+**n=18, 19, 13 and 11 molecules.** These are medians over small cells and are reported as point
+estimates, not rates. **Mixed-stratum hits are NOT ATTRIBUTABLE**: the split carries per-query
+exposed/unexposed COUNTS, not which individual reference is exposed, so a hit on a mixed query
+cannot be assigned — **27 of mol2mol's 64 hit molecules sit there and are reported apart rather than
+folded into whichever column improves the story.** Reference-level labels would close this.
+DrugAssist is omitted: at 2 of 381 every cell is below `MIN_N` by construction.
+
+**Claim level is PUBLISHED-CORPUS OVERLAP, never verified checkpoint membership, and the unexposed
+column is a LOWER BOUND on contamination removal rather than a clean room** — exposure is measured
+against the corpus we can read.
