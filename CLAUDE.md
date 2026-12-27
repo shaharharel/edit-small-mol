@@ -6614,3 +6614,40 @@ stepping before load and two checkpoint writes, **so a 35-minute wall would TIME
 continue -- and a TIMEOUT destroys the tail analysis, which is the entire deliverable.** Wall set to 1 hour.
 The tail analysis reports the longest suffix inside a 15% band **with its own n**, and prints explicitly
 that no steady state is established if no such window of n>=5 exists.
+
+### The field built to advertise the lying-instrument fix CANNOT detect the regression it names (2026-12-27)
+
+`monitor_is_decoupled_from_training_weights: False` on the BIU tree was escalated as a possible stale
+deployment. **It is none of the three candidate causes: the field is MISNAMED, and the current tree reports
+the same `False`.** Proven by running both weightings rather than argued:
+
+    structure_weight 1.0 (reference)    training {.., _structure: 1.0}
+                                        monitor  {.., _structure: 1.0}  -> field False
+    structure_weight 0.1 (reweighted)   training {.., _structure: 0.1}
+                                        monitor  {.., _structure: 1.0}  -> field True
+
+**The field compares two weight DICTS. At reference weights they coincide numerically, so it says `False`
+while the monitor is fully decoupled -- and a probe at `structure_weight 1.0` can never make it say anything
+else.** So the BIU reading is the expected output of a correct tree, not evidence about the deployment. The
+mechanism is unconditional: `cli.py:2790` passes `weights=_monitor_reference_weights(task)`, built from
+`TrainConfig` defaults, and never reads the run's weighting.
+
+**The real defect, self-reported by the field's author: it cannot detect the regression it appears to
+guard.** It re-derives the pinned weights by calling `_monitor_reference_weights()` itself rather than
+reading what the monitor call site passes, **so regressing line 2790 back to `cfg.field_weights()` would
+leave this value COMPLETELY UNCHANGED.** A guard whose failing branch is unreachable by the defect it names
+-- **the lying-instrument pattern, inside the field built to advertise the fix for it.**
+
+**The authoritative field is at a different LEVEL:** `monitor_weights_follow_training_weights`, in the
+early-stopping report's per-evaluation `detail`, recorded FROM the monitor path, guarded by
+`test_early_stopping_integration.py` which trains at 0.1 and asserts the monitored value equals the
+UNWEIGHTED aggregate with non-vacuity on both sides. **That test fails on a real regression; the config
+field does not.** Right artifact, wrong level -- third instance here, **first where the misread field was
+one its reader had written.**
+
+Renamed to `monitor_weights_differ_from_training_numerically`, plus `monitor_weight_source` which states the
+mechanism **and says outright that it states rather than measures it.** Old key retained carrying its own
+explanation. **No BIU deployment change needed:** read `monitor_weights_follow_training_weights` in the
+probe's `early_stopping.json` detail; `False` there means that deployment's monitor is decoupled. **The
+hash difference is a dirty working tree and an advanced HEAD, not a missing file -- 18 top-level files on
+both.**
