@@ -1,0 +1,69 @@
+{
+ "old_monitor": {
+  "rows": 240,
+  "distinct_combinations_reasoning_arms": 39,
+  "publications": 24,
+  "partition": "historical TRAIN (all 24)",
+  "distinct_hypotheses": 26,
+  "max_hypothesis_repeats": 48
+ },
+ "new_monitor": {
+  "rows": 240,
+  "distinct_combinations": 240,
+  "publications": 100,
+  "partition": "historical VALIDATION (all 100)",
+  "distinct_hypotheses": 157,
+  "distinct_strategies": 61,
+  "sha256_16": "11a92b9a039f9b76"
+ },
+ "never_restate": "A figure measured on the old monitor is NEVER restated against the new one. The old monitor is 39 distinct combinations for the reasoning arms and all its publications are historical TRAIN; the new one is 240 distinct and all historical VALIDATION.",
+ "new_monitor_caveats": [
+  "157 distinct hypotheses against 61 distinct strategies: a hypothesis-vs-strategy comparison on this monitor is NOT comparing like denominators.",
+  "its decidable-claim rate is close to training's, which makes it a correct validation sample and is why validation loss alone cannot separate learned chemistry from learned register."
+ ],
+ "arms": {
+  "M1": {
+   "old": {
+    "step_0_frozen": 1.310163,
+    "snapshot_best_step_000027": 0.236983,
+    "ck_step_000040": null,
+    "ck_step_000080": null,
+    "ck_step_000081": 0.249526
+   },
+   "new": "pending_gpu"
+  },
+  "M2": {
+   "old": {
+    "step_0_frozen": 1.77116,
+    "snapshot_best_step_000027": 1.336444,
+    "snapshot_best_step_000054": 1.31396,
+    "ck_step_000040": null,
+    "ck_step_000080": null,
+    "ck_step_000108": 1.372363
+   },
+   "new": "pending_gpu"
+  },
+  "M3M": {
+   "old": {
+    "step_0_frozen": 0.581791,
+    "snapshot_best_step_000027": 0.229391,
+    "snapshot_best_step_000054": 0.219998,
+    "ck_step_000040": null,
+    "ck_step_000080": null,
+    "ck_step_000108": 0.226406
+   },
+   "new": "pending_gpu"
+  },
+  "M3R": {
+   "old": {
+    "step_0_frozen": 2.152441,
+    "snapshot_best_step_000027": 1.63584,
+    "snapshot_best_step_000054": 1.614041,
+    "ck_step_000040": null,
+    "ck_step_000080": null,
+    "ck_step_000108": 1.690153
+   },
+   "new": "pending_gpu"
+  }
+ }
+}
