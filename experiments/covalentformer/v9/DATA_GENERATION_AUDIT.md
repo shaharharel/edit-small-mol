@@ -14021,3 +14021,65 @@ arm that does not need it.**
 
 **The original 240-row monitor remains untouched throughout** — `d3c1750940e8385c`, matching the value
 already on the record.
+
+### Finding 105 — Aggregate stopping DOES cut off a still-improving component, and it is FORMATTING in both cases, never content
+
+**Date**: 2026-12-27 · `aggregate_stop_vs_component.py`, **no GPU** — reads the per-field values
+already recorded in the monitor re-score. Criterion fixed before the numbers were read: a component is
+cut off if its OWN minimum sits at a LATER checkpoint than the aggregate's by more than the stop rule's
+own 0.5% relative threshold.
+
+```
+arm   aggregate min at   field        own min at     value at agg min   verdict
+M1    best_step_000027   _structure   best_027         0.01704          not cut off
+                         product      best_027         0.45693          not cut off
+M2    best_step_000054   _structure   ck_000108        0.04524 -> 0.03382   CUT OFF by 25.24%
+                         hypothesis   ck_000040        2.54018          not cut off (EARLIER)
+                         product      best_054         0.43006          not cut off
+                         strategy     best_054         2.24035          not cut off
+M3-M  best_step_000054   _structure   best_054         0.01449          not cut off
+                         product      best_054         0.42550          not cut off
+M3-R  best_step_000054   _structure   ck_000108        0.02843 -> 0.02435   CUT OFF by 14.35%
+                         hypothesis   ck_000040        2.55442          not cut off (EARLIER)
+                         strategy     best_054         2.25926          not cut off
+
+COMPONENTS CUT OFF: 2 of 12 examined -- M2/_structure and M3-R/_structure
+```
+
+**The answer is YES and it is the OPPOSITE of the feared defect.** The concern was that a product field
+still falling could be cut off by a saturated formatting field. **Measured, it runs the other way:
+formatting is the only field still improving when the aggregate stops, by 25.24% and 14.35%, while
+every CONTENT field — product, hypothesis, strategy — has its own minimum at or before the aggregate's.**
+
+**So the aggregate stop is not costing us chemistry.** What it truncates is continued improvement in
+tag formatting, which is not a capability worth extending training for — and the project's own earlier
+finding that formatting is 95.1% of the validation loss reduction is the same observation from the
+other side.
+
+**A second pattern, not asked for and sharper than the one that was: `hypothesis` reaches its own
+minimum at step 40 in BOTH M2 and M3-R — EARLIER than the aggregate's step 54.** So the aggregate does
+not cut hypothesis off; it selects a checkpoint at which hypothesis has already begun to deteriorate.
+**That is the reviewer's memorization mechanism visible in the selection itself**, and it bears on
+checkpoint choice rather than on run length.
+
+**Stated limit, which bounds the whole finding: the evaluation points are sparse — 27, 40, 54, 80, 108
+— so a component improving BETWEEN them is invisible here.** This is a statement about the checkpoints
+that EXIST, not about every step.
+
+#### Resolved without a GPU: a null strategy is neither skipped nor scored — it REFUSES
+
+team-lead asked whether `monitor_value()` skips a null strategy span or scores an empty target, since
+if nulls were skipped the 240-row v1 monitor would give more power on both fields. **Neither. Tested
+on the real tokenizer and the real records:**
+
+```
+render_completion(record with strategy=None, 'M3-R')
+  -> FieldMissing: "M3-R supervises strategy and the record has none;
+                    an absent field is not an empty target"
+```
+
+**So an M3-R re-score against v1 would CRASH rather than silently mis-score**, and the v2 instruction
+was right. The mechanism already encodes the exact distinction this project has a rule for, in the
+error message. **Checked by rendering rather than by reading the stop rule**, and
+`collate.py:152` independently refuses a zero-width span with `field %r matched no tokens`, so there
+are two layers and neither one silently accepts an empty target.
