@@ -6219,3 +6219,23 @@ substitution was refused rather than approximated. S stays UNOBTAINABLE.
 **A defect found in its own script: artifact-shape detection read the FIRST BYTE, which is `{` for both the
 gate artifact and every JSONL line** -- a true predicate about the wrong property, the same family as the
 `__` placeholder grep that returned 0 and passed. It now parses the whole file.
+
+### A repeated manual pull became a mechanism, proven against the LIVE campaign (2026-12-27)
+
+`scripts/ops/pull_biu_shards.sh`, built because the pull will repeat five more times, and tested in both
+directions on the running campaign rather than on a fixture:
+
+    accept   pulled the 3 files genuinely missing, scoreable stream rows=1600 == expected 1600,
+             and SKIPPED the 14 already present without overwriting
+    refuse   bad destination exit 2 | no destination non-zero | zero traces at destination exit 5,
+             because an empty glob is not a pass
+
+**Completeness is decided from each shard's OWN panel rather than a constant**, so the 31-query tail
+cannot be re-pulled forever. **A short stream is renamed `*.SHORT_DO_NOT_USE` and the run refuses, rather
+than being quietly scored later** -- the quarantine discipline that saved the truncated adapter. Distinct
+names per shard plus `files == distinct hashes`, **which catches the 5-into-1 collapse RECURRING rather
+than trusting a retry.** No deletes, no overwrites, no destructive sync.
+
+**And an unreachable host refuses with its own code and says so is NOT a claim that no shard is complete**
+-- the three-state discipline reaching the transfer layer, where silence from a pull and an empty source
+are otherwise the same event.
