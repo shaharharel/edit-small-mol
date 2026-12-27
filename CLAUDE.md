@@ -10247,3 +10247,50 @@ publishing** -- and all 188 were verified rather than assumed to be `test` in th
 **And panel membership was the wrong instrument, demonstrated rather than argued: M3-M at step 45 had reached
 69 of the panel's 132 test publications, not all of them.** A panel can hold a publication the optimizer never
 drew.
+
+### Two legitimate panel SHAPES, and reading the objective at the wrong level is SILENT (2026-12-27)
+
+    cli infer shape   a bare LIST of {"join_keys": {...}, "inputs": {parent_smiles, objective}}
+    runner shape      a DICT {"queries": [{query_id, parent_smiles, objective}]}
+
+`op_generate` does `payload["queries"]` unconditionally, **so the nested list raises there -- loud and
+harmless. The other half is not: reading `q.get("objective")` at the ROW level of the nested shape returns
+None for every row, while all 32 of 32 carry one inside `inputs`.** The first probe reported *"only 0 queries
+carry an objective"* for a panel where every query has one.
+
+**Under `--mode B` that reads as a LEGITIMATE REFUSAL; under `--mode A` it would have produced a goal-blind
+stream under a goal-conditioned arm's name.** Eleventh instance of the absent-key trap in this project, **and
+caught only by printing the panel's own keys beside the zero.** Both shapes are legitimate and each is right
+for its own consumer; **what was wrong was the reader.**
+
+The converter **measures the conversion instead of claiming it**: per-id round-trip of all three fields,
+duplicate ids refused, `--expect` required in practice **because a short panel is the failure that looks like a
+smaller experiment**, and it **refuses before writing so no partial panel can be picked up later.** Proven in
+five directions including the accept case. 381 rows = 9x32 + 3x31, 381/381 round-trip, **read back through the
+runner's OWN `payload["queries"]` access** rather than through the converter's idea of it.
+
+**A case-wrong glob (`e2dev` against `E2Dev_inputs_...`) returned nothing and read as "not present"** -- the
+wrong-name search again -- **and the script refused rather than writing an empty panel, which is why it
+surfaced as a refusal instead of a zero.**
+
+### "Zero failures" was true of the arms and false of the account
+
+    41794685   12 COMPLETED, nothing else
+    41794687    8 COMPLETED + 1 RUNNING + 3 pending, zero failures
+    account-wide today   1 FAILED -- m0y_smoke, ~20 h old, the deliberate audit failure already recorded
+
+**Self-reported: the count was over a narrower selection than the words used.** That is the
+pass-count-carrying-an-unstated-selection rule **applied to a FAILURE count**, which is a direction this record
+had not covered -- and a clean failure count is exactly the figure nobody re-checks.
+
+### A declared stop that is genuinely REDUNDANT rather than missing
+
+`to_generate_kwargs` builds `kw` explicitly and **never adds `stop_strings`**, so `generate(**enc, **kw)` cannot
+receive it -- declared-and-inert, confirmed from the mechanism. **But harmless for a MEASURED reason rather
+than an assumed one: `<|im_end|>` is token 151645 and that IS the `eos_token_id` passed** (Qwen3 `151645`,
+MolOptAgent `[151645, 151643]`). It should still be wired or deleted so it cannot later read as active.
+
+**And both decoding provenances are now verified against the SHIPPED files rather than asserted: MolOptAgent's
+`generation_config.json` matches our declared 0.7/0.8/20/1.05 exactly, while Qwen3's carries the THINKING
+defaults 0.6/0.95 against our non-thinking 0.7/0.8/20 -- so "using the shipped file would have been a silent
+mode mismatch" is measured.**
