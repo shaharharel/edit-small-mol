@@ -14212,3 +14212,61 @@ hypothesis comparison therefore runs on the **95-row intersection**
 (`reasoning_monitor_INTERSECTION_v1v2.jsonl`, sha `75d6af6492050e59`, 95 rows / 46 publications,
 hypothesis and strategy non-empty on all 95), **with that size printed beside it.** The launch
 assignment is unaffected.
+
+### Finding 108 — Content-only gap: 4.21x on the reasoning arm, 1.35x on the product control, and a ratio across a sign change is not a ratio
+
+**Date**: 2026-12-27 · `CONTENT_ONLY_GAP.json`. **Content-only is the headline quantity rather than the
+aggregate**, because formatting is ~95% of the aggregate's movement and the aggregate gap therefore
+measures mostly the thing we do not care about.
+
+```
+arm    content fields   gap at s27     gap at last      ratio    what the arm is
+M3-R   hyp + strat        +0.5144    +2.1667 (s108)     4.21x    reasoning-only target
+M2     hyp+strat+prod     +0.3761    +1.4916 (s108)     3.97x    mixed
+M1     product            +0.1972    +0.2657  (s81)     1.35x    PRODUCT-ONLY CONTROL
+M3-M   product            -0.0698    +0.1535 (s108)     see below
+```
+
+**The control behaves as a control should.** M1 is the product-only arm and its content-only gap moves
+1.35x where the reasoning arm's moves 4.21x — **so the widening gap is not a property of training on
+this panel, it is a property of training on REASONING targets.** Without the product-only arm in the
+same column, 4.21x would be consistent with "everything overfits here".
+
+**It also replicates across runs: team-lead measured +0.4238 -> +1.3890 (3.28x) over s58-s176 on the
+EXPANDED M3-R, and the production M3-R gives 4.21x over s27-s108.** Different runs, different panels,
+different step ranges, same shape.
+
+#### A ratio across a sign change is not a ratio
+
+**M3-M's content-only gap starts NEGATIVE (-0.0698 at s27: train loss ABOVE validation) and ends
+positive (+0.1535).** My script printed `-2.20x` for it, which is arithmetic rather than a measurement —
+**a multiplicative ratio is undefined through zero**, and the figure reads as "the gap shrank by a
+factor" when the gap in fact crossed from one side to the other. It is reported as an absolute change
+(`-0.0698 -> +0.1535`) with no ratio.
+
+**And the negative starting gap is itself informative rather than an anomaly**: at step 27 M3-M's train
+product loss (0.5059) is WORSE than its validation product loss (0.4360). M3-M is handed the gold
+hypothesis and strategy in its PROMPT, so its training examples are harder than the monitor's at that
+point. **A gap column that reported only magnitudes would have hidden the crossing.**
+
+#### The train side uses train-owner's file, not one of mine
+
+```
+TRAIN_DIAGNOSTIC_core_v1.jsonl   sha256 6e0659ab852f5b9b   240 rows of 7,569 · 177 publications
+seeded over SORTED pair_uids, so every arm scores IDENTICAL rows
+scored in eval mode through the SAME monitor_value() the validation side uses
+```
+
+**It is NOT a second validation set — those rows ARE trained on, which is exactly what makes it the
+train side** — and its builder refuses any output name without `TRAIN_DIAGNOSTIC` so it cannot later be
+mistaken for a holdout. **Building my own would have given the two sides of the gap different
+denominators**, which is the one thing a gap cannot survive.
+
+#### A false positive against my launcher, recorded because the shape recurs
+
+train-owner's launcher-parse test flagged a defect in `run_rescore_new_monitor.sh`: it matched the
+string `cli monitor-score` **inside the comment on line 6** — the comment explaining why the script
+reuses that entry point — and parsed the following prose as arguments. **A true predicate about the
+wrong property: the string is present and it is not an invocation.** Their extractor now skips comment
+lines; my script needed no change. **Same family as the `__`-placeholder grep that returned 0 and
+passed, and as a count that cannot tell a command from the comment about it.**
