@@ -12547,3 +12547,82 @@ arms' zeros must never share a sentence.**
 
 **Ragged-K: both frozen arms are K=50 and the trained arms K=10, so trained-vs-frozen runs on the K=10
 prefix and only the frozen arms compare to mol2mol and rules at K=50.**
+
+### Finding 82 — EXPLORATORY, and it DEFLATES: the frozen control matches M3 exactly in the high-similarity corner
+
+**Date**: 2026-12-27 · `highsim_investigation.py`, K=10, exploratory, no multiplicity correction.
+
+#### First, the independence question — and the answer is NO
+
+```
+stratified_paired_recovery.py   Morgan r=2/2048/chirality ON · band sim>=0.8
+exposure_within_matched.py      Morgan r=2/2048/chirality ON · band sim>=0.8
+hit_conditioned_edits.py        Morgan r=2/2048/chirality ON · Tanimoto of hits vs misses
+```
+
+**Read from the three scripts: the first two are THE SAME MEASUREMENT** — stratified recovery in the
+`sim>=0.8` band — **differing only in denominator** (all references vs unexposed references). The third
+asks a different question but shares the fingerprint. **All three share one fingerprint and one cut, so
+their agreement is not corroboration.** The three-confirmations-sharing-a-defect lesson, and it applies
+to a result of mine.
+
+#### The real independence test: vary the fingerprint AND the cut
+
+```
+fingerprint              cut    n_q   M3   M1  mol2mol  rules  M0-Y frozen
+morgan_r2_2048_chiral    0.7    198   16   11    11       7        14
+morgan_r2_2048_chiral    0.8    101   12    8     1       4        12
+morgan_r2_2048_chiral    0.9     35    4    6     0       0         7
+rdkit_topological        0.7    284   19   13    14      10        16
+rdkit_topological        0.8    246   19   13    12       9        16
+rdkit_topological        0.9    188   14   10     9       7        15
+```
+
+**mol2mol's 1/101 is the anomaly, not M3's 12.** Under the same fingerprint at 0.7 mol2mol scores 11;
+under RDKit at 0.8 it scores 12. **The collapse to 1 exists only at Morgan@0.8**, and a corner that
+exists at one (fingerprint, threshold) pair is a property of that pair.
+
+#### The control that ends it: the FROZEN model scores identically
+
+```
+HEADLINE POPULATION  Morgan@0.8 unexposed, n=101
+   M3              12/101 (11.9%)
+   M0-Y frozen     12/101 (11.9%)      <- frozen ChemDFM, NO training
+   M1               8/101  (7.9%)
+   rules_frequent   4/101  (4.0%)
+   mol2mol          1/101  (1.0%)
+
+M3 - M0-Y frozen     +0.0000 [-0.0943, +0.0940]  M3-only 6 · M0-Y-only 6   spans 0
+M3 - M1              +0.0396 [-0.0388, +0.1325]  M3-only 8 · M1-only 4     spans 0
+M3 - rules_frequent  +0.0792 [-0.0354, +0.1909]  M3-only 12 · rules-only 4 spans 0
+M3 - mol2mol         +0.1089 [+0.0241, +0.2030]  M3-only 12 · mol2mol 1    EXCLUDES 0
+```
+
+**The frozen backbone matches M3 to the query — 12 and 12, with a 6/6 paired split and a paired
+difference of exactly 0.0000.** At Morgan@0.9 the frozen arm is AHEAD of M3, 7 to 4. **So the
+high-similarity corner is not something training produced**, and **M3 is separable from exactly one arm:
+mol2mol, the arm that collapses there under this fingerprint alone.**
+
+**Reading it as "reasoning helps on high-similarity references" was available for hours and is refuted
+by the control. It is a mol2mol weakness in one band under one fingerprint, not a trained-arm
+strength.** The paired test against the only matched control returns 0.0000.
+
+#### Publication concentration and leave-one-out, reported either way
+
+```
+M3's 12 hits:  doc_60568 3/8 · doc_110897 3/3 · doc_21321 2/11 · doc_124382 1/3 · doc_121951 1/2
+excluding doc_60568    M3  9/93 (9.7%)  · M1 3 · mol2mol 1 · rules 4 · M0-Y 6
+excluding doc_110897   M3  9/98 (9.2%)  · M1 8 · mol2mol 1 · rules 4 · M0-Y 12
+excluding doc_21321    M3 10/90 (11.1%) · M1 7 · mol2mol 1 · rules 4 · M0-Y 12
+```
+
+**M3's rate survives every single-publication exclusion (9.2-11.1%), so it is not one congeneric
+series.** `doc_110897` at 3 of 3 is fully recovered and is a candidate series; removing it costs M3 three
+hits and costs the frozen arm none, which is the one place the two arms come apart. **Not a finding at
+n=3.**
+
+**Reasoning-to-edit correspondence is NOT manufactured here.** Whether the implemented edit is THE
+PROPOSED edit requires a chemist reading the sentence against the transformation; the deterministic
+split is refused for the same reason classes 2 and 3 were kept in one bucket.
+
+**M0-Y is K=50 truncated to its K=10 prefix, the free direction, per the ragged-K rule.**
