@@ -5272,3 +5272,57 @@ Same family as the `scp` that collapsed five identically-named shard files into 
 **a transfer tool reports on its own invocation, never on the bytes that arrived.** Size and hash at each
 hop is the only instrument that distinguishes them, and it caught two different failures in one morning.
 The partial was QUARANTINED under a name stating its state rather than deleted or overwritten.
+
+### A FALSE that records "nothing was tested": the absence trap with no denominator (2026-12-27)
+
+    stored is_parent_copy True      0 of 8,000
+    canonical comparison   True    407 of 8,000   = 5.7%
+    product_canonical non-empty      9 of 8,000
+
+**`is_parent_copy` is computed on the TAGGED product, which the frozen arm does not emit, so `False`
+records that there was nothing to test -- not that no parent was returned.** Trusting it would have
+reported **0% parent copying for an arm that copies 5.7%**, and a frozen control that never returns the
+input is exactly the flattering result nobody questions.
+
+**Sixth instance of an absence rendering as a measurement, and the FIRST where the value is a boolean.**
+Every earlier one was a count or a rate, where the standing control works: print the denominator beside
+it, and a 0 of 0 announces itself. **`False` has no denominator to print.** It is a complete,
+well-formed, single-valued answer whose emptiness is structurally invisible, so the only available
+control is to **count the thing a different way** -- here, canonical comparison against the parent
+rather than the arm's own flag.
+
+Generalisation worth carrying: **a boolean field computed from a column that may be empty is an absence
+trap that no denominator discipline can catch.** Audit such fields by recomputation, not by reading.
+
+### Strided coverage is NOT representativeness, and the counter-evidence is 4.10x (2026-12-27)
+
+    arm              M3-completed 256    remaining 125      ratio
+    M1                7/256 =  2.73%     8/125 =  6.40%     2.34x
+    rules_frequent    4/256 =  1.56%     8/125 =  6.40%     4.10x
+    mol2mol          27/256 = 10.55%    15/125 = 12.00%     1.14x
+    drugassist        0/256 =  0.00%     2/125 =  1.60%      n/a
+
+The mod-12 breakdown shows the mechanism: M1's 15 hits sit at positions {1,3,5,6,7,8,9,10,11}, and
+**the four positions belonging to unrun shards carry 8 of them against 7 across the eight completed
+positions.**
+
+**A stride guarantees coverage of the INDEX SPACE and nothing about the distribution of DIFFICULTY along
+it.** Two independent properties, conflated -- and the conflation was reported as good news, which is
+the direction this project's errors keep taking. Matched intersections stay valid because both arms face
+the same queries, **but absolute rates on a strided subset are not estimates of the panel's rates**, and
+a partial ordering must not be extrapolated.
+
+### The matched 160: the FROZEN arm is the more valid one (2026-12-27)
+
+    arm     attempts  closed  valid  closure  validity  parcopy  U_K  diversity
+    M0-Y      1,600        2  1,400   0.0013   0.8750   0.0569    6     0.459
+    M1        1,600    1,353  1,353   0.8456   0.8456   0.0131    9     0.587
+
+**M1 closure 84.56% against M0-Y's 0.13%, and M0-Y is the MORE valid arm, 87.50% against 84.56%.**
+Training installs the contract and costs a little validity; it buys 50% more unique non-parent molecules
+and more diversity.
+
+The table it replaces compared **8,000 frozen attempts (K=50, 160 queries) against 3,810 trained
+attempts (K=10, 381 queries)** -- **the same unmatched-denominator defect that manufactured the 3.9%
+coincidence, inside the table built to analyse it.** Complete-panel measurements preserved separately
+rather than overwritten.
