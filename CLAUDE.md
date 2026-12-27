@@ -9280,3 +9280,54 @@ items. An approval should be informed by that rather than discovering it after t
 assertion demanded exactness and failed by 2.5e-05 against code that rounds to 4 dp, as is correct
 for USD. With the `tok001` token fixture and the missing `<hypothesis>` tags, all three were visible
 only because the tests asserted SPECIFIC VALUES rather than that the function ran.
+
+### The judge pilot's calibration set is free, and it is the pass/fail (2026-12-27)
+
+    45 cases x 4 rubric items = 180 judgments, exactly
+    19 CALIBRATION with a known answer + 26 test with none
+    135 API calls at 3 samples/case | 55,485 input + 16,200 output tokens
+    items  plausibility · objective_alignment · edit_performed (the 2-vs-3 split) · specificity
+
+**The structural check unambiguously REFUTES 19 of M3's attempts -- the transformation moves OPPOSITE to the
+stated claim, settled by the molecules with no judgement involved -- so those 19 have a known answer. If a
+judge cannot identify them as contradictions, it cannot be trusted on the 920 it would decide unaided.** That
+set exists only because the structural rule ran FIRST, and including it costs nothing: **the concrete payoff
+from doing that work before asking for a judge.**
+
+**NO PRICE COMES FROM INSIDE THE REPOSITORY.** Token counts are measured from the real packet; the rate must
+be supplied by the caller from the current rate card, **because a price recalled from memory is an invented
+number. A HALF-specified rate is REFUSED with exit 2 -- a cost from one price looks computed and is not.** The
+artifact carries `cost.status = NOT COMPUTED` and **no `total_usd` key at all, so no placeholder can later be
+read as a quote.** At an illustrative 15/75 USD per Mtok the arithmetic gives **$2.0473 total, $0.0114 per
+judgment** -- a bound on the order of magnitude, not a quote.
+
+**PASS CRITERIA FIXED BEFORE ANY JUDGEMENT IS COLLECTED**, so a disappointing result cannot be reinterpreted
+afterwards:
+
+    primary    >= 17 of the 19 calibration cases labelled edit_performed = no
+    secondary  >= 0.80 self-consistency across the 3 samples -- a judge that disagrees with ITSELF
+               cannot adjudicate a 920-attempt population
+    NOT a criterion: the verdict DISTRIBUTION on the 26 undecidable cases. The pilot does not know
+               the answer there, so any distribution is consistent with a working judge AND a broken
+               one; reading it would be the pre-written-verdict failure.
+    on failure: report the four metrics as permanently JUDGE_REQ under a model judge and escalate to
+               a human panel, rather than lowering the bar and rerunning.
+
+**Single-arm, justified rather than asserted: the pilot measures judge RELIABILITY, not arm performance.** Arm
+identity is irrelevant to whether a judge agrees with ground truth and with itself, **and splitting 180 across
+three arms would halve the calibration set for coverage the pilot does not need.**
+
+**And the qualification an approval should be informed by, volunteered rather than extracted: agreement with a
+MODEL judge is not agreement with a chemist. The 19 calibration cases are ground truth about the
+TRANSFORMATION only, so clearing them demonstrates competence on ONE of the four items.** Plausibility,
+objective alignment and literature grounding stay unvalidated by this pilot and would need a human panel.
+**Better said now than discovered after the money is spent.**
+
+Model choice named rather than defaulted: **Opus because the pilot asks whether a judge CAN do this at all,
+and a cheaper model failing would not distinguish "not judgeable" from "wrong model". If it clears the 19,
+re-run on a cheaper model and compare on those SAME 19** -- a matched comparison over one fixed calibration
+set rather than two independent runs.
+
+**A third test-versus-implementation error in one day, and again the implementation was the correct one:** a
+cost assertion demanded exactness and failed by 2.5e-05 against code that rounds to 4 dp, as is right for USD.
+**All three were visible only because the tests asserted specific VALUES rather than that the function ran.**
