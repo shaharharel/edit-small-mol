@@ -13534,3 +13534,68 @@ slower with a lower floor.
 
 **And Q/V-only is reproducing rank-8's catch-up: 9.8% behind the control at step 60, 3.8% behind at step 120 and
 still descending.** Two arms now show it, which is why neither was called from early points.
+
+### THE LR-SCHEDULE ARM WAS NOT EXPRESSIBLE, and the trace caught a 48-step error on first use (2026-12-28)
+
+A three-arm LR-schedule comparison on full-data M5-H was added to the campaign. **It costs TWO arms, not three:
+arm 1 is the reference that already turned at 1.1501 @260.**
+
+    trainer.py had ONE schedule: warmup -> cosine from peak to ZERO over max_steps
+      no eta_min, no floor, no decay horizon, no selector
+      grep min_lr|lr_floor|decay_steps|eta_min -> NONE
+
+**So "10% of peak after one epoch then a low tail" could NOT be requested -- and passing nothing would have
+silently run the REFERENCE schedule under arm 3's name, a duplicate of arm 1 presented as the intervention.**
+Fourth time this campaign a missing capability would have produced a plausible arm answering a question nobody
+asked, after `--arms`, `--train-diagnostic` and the weighting flags. **Checking expressibility before sequencing
+is the cheapest step in the launch sequence and has now paid four times.**
+
+Implemented as `--lr-decay-steps` and `--lr-floor-frac`, **both defaulting to the pre-existing behaviour so every
+completed arm stays byte-reproducible**, with the additivity test as the load-bearing one.
+
+**THE TRACE CHECK CAUGHT A 48-STEP ERROR ON ITS FIRST USE:**
+
+    --lr-decay-steps 343  ->  step 343 lr 4.4463e-06 = 14.82% of peak   NOT 10%
+    --lr-decay-steps 292  ->  step 343 lr 3.0000e-06 = 10.00% of peak   CORRECT
+
+**The horizon counts from the END of warmup, and warm = round(0.03 x 1715) = 51, so "10% at one epoch" is
+343 - 51 = 292. A flag reading 343 looks exactly like the epoch boundary and lands 48 steps past it.** A config
+field would have asserted the schedule, the number would have looked right in every artifact, and the arm would
+have been reported as reaching 10% at one epoch while reaching 14.8%. **Only the trace separates them.**
+
+### The structural fact that decides what arm 3 can answer, recorded BEFORE it runs
+
+    full-data M5-H: 343 steps/epoch
+    the REFERENCE arm's minimum is at step 260 = 0.76 EPOCHS
+    arm 3's floor arrives at step 343 = 1.0 epoch -- AFTER the event it exists to prevent
+
+**If arm 3's minimum also lands near 0.76 epochs, its tail never acted and the arm answers a question about the
+RUN-UP, not about tails.** That is the difference between "tails do not help" and "the tail never had a chance",
+and it is decided by one fact: whether the minimum falls before or after step 343. **Sequenced FIRST for exactly
+this reason -- run the arm whose ANSWERABILITY is in doubt before spending a second card on the family.**
+
+**The user's acceptance bar is the one that bites: "delaying the minimum without improving its value does not
+count."** This campaign already has the worked example -- **rank-8 trailed by 27x at step 60 and landed +0.0032
+from the control's floor, delaying substantially and improving by nothing.** A lower LR is the most likely
+intervention yet to repeat it, which is why every row reports **minimum VALUE first, step second, epoch third.**
+
+### A credential expiry is a MACHINE-WIDE blackout, not a session's
+
+    gcloud auth print-access-token   ERROR in BOTH sessions -- the store is per-user
+    api.github.com 403 · oauth2.googleapis.com 404   both real HTTP responses: NETWORK IS FINE
+    account shaharh@quris.ai   still configured
+
+**Localised correctly before reporting: a local token expiry, not a host failure and not a network failure** --
+the ChEMBL-probe lesson applied, where a failure was blamed on a service while the network was the problem.
+
+**Three consequences kept separate rather than reported as one outage:** the running arms are UNAFFECTED, because
+they need no connected session; **observation is gone, so every held figure is a STALE measurement and reports
+UNKNOWN rather than restating it**; and deployment, launching and pulling are blocked. **The tarball was built and
+verified locally (785,042 B, recursive rollup `1fc696d35c299b8f`, 0 AppleDouble) and went nowhere.**
+
+**The only thing with a clock on it: the full-data arm was ~45 steps from its patience limit, so the card idles
+when it stops.** Compute already in flight is not at risk; sequencing is.
+
+**And the deploying owner reported the failed transfer BEFORE the coordinator could check the tree** -- which is
+the better order, because the coordinator's planned `train --help` check would have caught it only after a launch
+attempt.
