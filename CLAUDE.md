@@ -7991,3 +7991,51 @@ equivalent to it.**
 (9x1600 + 3x1550 = 19,050 = 381x50, the ragged tail landing last as predicted), M0-HSY 7/12 = 224 queries,
 M2 5/12 = 175 distinct. So the MATCHED frozen contrast is full-panel and the M0-HSY contrast is NOT** --
 which matters because M0-HSY is the arm cited for 14.9% closure.
+
+### A claim that was UNTESTABLE where it was written is now tested, and a preflight its own dry run skipped (2026-12-27)
+
+**The pinned-template claim for one baseline was asserted and UNTESTABLE in the environment where it was
+written** -- the repo's own pinned-template test excludes that model by necessity, because under transformers
+4.46.3 its standalone `chat_template.jinja` loads as `None`. Run on BIU under 5.9.0, which reads it natively:
+
+    qwen3   ours 622 chars / 133 tokens   theirs 622 / 133   TEXT identical True · TOKEN IDS identical True
+    molact  ours 583 chars / 128 tokens   theirs 583 / 128   TEXT identical True · TOKEN IDS identical True
+            chat_template loaded: True   <- the standalone jinja DOES load under 5.9.0
+
+**True, text and token ids both.** A newer library turned an assertion into a measurement -- which is the
+opposite of the usual direction, where an upgrade invalidates a recorded workaround.
+
+**And the thinking-mode defect is confirmed FIXED by observation rather than by the flag:** the rendered tail
+carries the empty think block `<think>\n\n</think>\n\n`, which is what `enable_thinking=False` is supposed
+to produce. The documented defect was that the flag said non-thinking, every record agreed, **and the
+renderer emitted the thinking-mode string.**
+
+**Decoding is the inverse of DrugAssist -- both settings are the PUBLISHERS' with provenance recorded, and
+only `max_new_tokens` is ours. Qwen3's case is sharper: its own `generation_config.json` would have given the
+WRONG settings**, carrying the thinking-mode defaults (0.6/0.95) while we run non-thinking at 0.7/0.8/20.
+**A configuration taken from the shipped file would have been a silent mode mismatch** -- so the file is
+deliberately not used, and the fetched file will still be checked against what the provenance string claims,
+**because the provenance is a record and the file is the mechanism.**
+
+### A preflight its own DRY mode does not exercise is not a preflight
+
+Three defects in one disk guard, all found by RUNNING it:
+
+    1. the guard sat BELOW the DRY return, so the dry run skipped the check it exists to perform
+       and reported a clean pass
+    2. moved above it, it compared each stage against CURRENT free space -- answering "does this
+       stage fit today", not "do four fit". Every stage alone fits in 43 GB, so the dry run still
+       passed a chain that refuses at stage 2
+    3. fixed by SIMULATING the running total under DRY, charging each stage against a decreasing
+       figure and labelling it `[simulated]` so it cannot be read as a measurement
+
+**A guard that the dry run does not reach is invisible exactly where it would be tested**, and a
+per-stage check against current free space is a true predicate about the wrong question -- the same family as
+the `__`-placeholder grep that returned 0 and passed.
+
+**Also labelled rather than left standing: the empty-`STAGES` branch CANNOT FIRE, because `${STAGES:-m2}`
+substitutes the default on an empty value too. A branch that cannot be reached is not a guard.**
+
+**And the disk arithmetic itself is a scope correction: `--save-every 50` came from a SINGLE 760-step run
+against a 150 GB ceiling. It was right there and does not survive four stages on a 43 GB disk** -- 92.5 GB
+needed against 43 GB free, refusing at stage 2 of 4.
