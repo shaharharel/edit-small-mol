@@ -9246,3 +9246,37 @@ only, derived from hashes, never scored.**
 time:** the boundary is read from the loop's own exit record (`stopped_between_shards_by_request` with
 `next_shard`), not from arithmetic on queries per minute -- which is what distinguishes a completion signal
 from an estimate that happens to have expired.
+
+### A rule that can only REFUTE still hands a judge pilot a free ground-truth set (2026-12-27)
+
+The structural strategy check settles 2.0% of attempts and only by refutation, which reads like a
+near-useless instrument. **Its 19 unambiguous refutations are a CALIBRATION SET with a known answer,
+settled by the molecules with no judgement involved, and they became the pass/fail of the
+180-judgment external-judge pilot at zero extra cost.** If a judge cannot identify those 19 as
+contradictions it cannot be trusted on the 920 attempts it would decide unaided.
+
+So a rule with a tiny reach is not the same as a rule with no value: **the cases it CAN settle are
+exactly the cases that validate a more expensive instrument.** That payoff exists only because the
+cheap structural rule ran BEFORE the judge was requested, not after.
+
+    45 cases x 4 rubric items = 180 judgments, the user's own figure hit exactly
+    19 calibration (known answer) + 26 test (none) | 135 calls | 55,485 in + 16,200 out tokens
+
+**NO PRICE IS PRODUCED FROM INSIDE THE REPOSITORY.** Token counts are measured from the real packet;
+the rate is supplied by the caller from the current rate card, because a price recalled from memory
+is an invented number. **A HALF-specified rate is refused -- a cost computed from one of two prices
+looks computed and is not.** The shipped artifact carries `cost.status = NOT COMPUTED` and no
+`total_usd` key, so no placeholder can later be read as a quote; the supplied-rate path is verified
+separately and deliberately not written into the artifact.
+
+**Pass criteria fixed BEFORE any judgement is collected, including what is NOT a criterion:** the
+verdict distribution on the 26 undecidable cases, where the pilot does not know the answer, so any
+distribution is consistent with a working judge AND a broken one. And the artifact states what it
+cannot establish -- agreement with a MODEL judge is not agreement with a chemist, and the 19 cases
+are ground truth about the TRANSFORMATION only, so clearing them shows competence on one of four
+items. An approval should be informed by that rather than discovering it after the spend.
+
+**Third test-vs-implementation error of the session where the IMPLEMENTATION was right:** the cost
+assertion demanded exactness and failed by 2.5e-05 against code that rounds to 4 dp, as is correct
+for USD. With the `tok001` token fixture and the missing `<hypothesis>` tags, all three were visible
+only because the tests asserted SPECIFIC VALUES rather than that the function ran.
