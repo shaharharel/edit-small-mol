@@ -6417,3 +6417,37 @@ the only time that statement is worth anything.
 **Both owners will run M3 through the split independently and neither will look at the other's numbers
 first, because the disagreement is only informative if neither has seen the other's.** Three agreeing
 confirmations once shared a defect in this project; two blind routes cannot.
+
+### PREDICTED: contamination reshapes ONE comparison, not every comparison (2026-12-27)
+
+    hit molecules by reference-level exposure, K=10
+      mol2mol          64   unexposed 20 (31.2%)   exposed 44 (68.8%)
+      M1               15   unexposed 13 (86.7%)   exposed  2 (13.3%)
+      rules_frequent   12   unexposed 11 (91.7%)   exposed  1 ( 8.3%)
+
+**The trained arm and the rule arm already recover almost entirely UNEXPOSED references; only mol2mol is
+concentrated in the exposed column.** So the prediction, registered before the numbers: **exposure
+stratification barely changes the M3-vs-M1 comparison** -- within 1-2 queries of the unstratified counts,
+interval still spanning zero.
+
+**If it holds, the contamination finding is a correction to the mol2mol REFERENCE POINT and nearly a no-op
+for the trained-arm contrast.** I had been relaying it as reshaping every comparison; **it reshapes one**,
+and saying so before the numbers rather than after is what makes it a prediction instead of an excuse.
+**If it fails, that is the structural bias biting rather than M3 improving** -- exposed references are
+MMP-like by construction and M3 explores hardest, so it is least likely to recover a conservative exposed
+one.
+
+### A withholding rule aimed at the wrong field hid its own argument's evidence (2026-12-27)
+
+`summarise()` returned bare `None` below `MIN_N`, **so a cell WITHHELD for small n and a cell with NO
+molecules were the same value.** A probe printed `M1 exposed 0 (0.0%)` where the truth is **2**. Eighth
+instance of this shape, **and the first inside a finding about attribution.**
+
+**The direction is the unusual part and was stated explicitly: the published table is CORRECT** -- those
+counts were derived by subtraction -- **so the manufactured zero was in the check, not in the record.**
+Every earlier instance ran the other way.
+
+**The fix is strictly more informative: `MIN_N` suppresses MEDIANS, never COUNTS.** `n=2` is an exact count
+and a useless median, and the two were being governed by one rule. **The exposed counts it had been hiding
+are precisely the evidence the no-op prediction rests on** -- a withholding rule aimed at the wrong field
+suppressed the argument's own evidence. Empty cells now render as a distinct third state.
