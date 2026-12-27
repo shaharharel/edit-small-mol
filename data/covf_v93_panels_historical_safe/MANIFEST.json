@@ -1,0 +1,72 @@
+{
+ "matched_core_train_v2_scoped": {
+  "source": "data/covf_v93_panels_uncapped/pair_level/matched_core_train_v2_scoped.jsonl",
+  "rows_in": 9271,
+  "rows_kept": 7569,
+  "dropped_test_or_validation": 1702,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "dad618c8784aa13a"
+ },
+ "m5h_train_v1": {
+  "source": "data/covf_v93_panels_uncapped/pair_level/m5h_train_v1.jsonl",
+  "rows_in": 23561,
+  "rows_kept": 18945,
+  "dropped_test_or_validation": 4616,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/m5h_train_v1__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "9bf3751e5e9bc6a1"
+ },
+ "matched_core_train_v1": {
+  "source": "data/covf_v93_panels_uncapped/pair_level/matched_core_train_v1.jsonl",
+  "rows_in": 9659,
+  "rows_kept": 7877,
+  "dropped_test_or_validation": 1782,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/matched_core_train_v1__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "b063fbbe50b471f6"
+ },
+ "train_frac010": {
+  "source": "data/covf_v93_scaling_subsets_v2/train_frac010.jsonl",
+  "rows_in": 934,
+  "rows_kept": 675,
+  "dropped_test_or_validation": 259,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/train_frac010__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "58f9b55c9f611818"
+ },
+ "train_frac025": {
+  "source": "data/covf_v93_scaling_subsets_v2/train_frac025.jsonl",
+  "rows_in": 2327,
+  "rows_kept": 1809,
+  "dropped_test_or_validation": 518,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/train_frac025__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "716c902108bdbaf3"
+ },
+ "train_frac050": {
+  "source": "data/covf_v93_scaling_subsets_v2/train_frac050.jsonl",
+  "rows_in": 4637,
+  "rows_kept": 3673,
+  "dropped_test_or_validation": 964,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/train_frac050__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "f5b277f2aef261bb"
+ },
+ "train_frac100": {
+  "source": "data/covf_v93_scaling_subsets_v2/train_frac100.jsonl",
+  "rows_in": 9271,
+  "rows_kept": 7569,
+  "dropped_test_or_validation": 1702,
+  "dropped_absent_from_assignment": 0,
+  "out": "data/covf_v93_panels_historical_safe/train_frac100__HISTORICAL_SAFE.jsonl",
+  "sha256_16": "075966a83809ded6"
+ },
+ "_basis": {
+  "assignment": "HISTORICAL SPLIT_ASSIGNMENT.json",
+  "assignment_sha256": "fad535588f312a56f2c08c9db29cc1ccb2affae06be5a5a8aea41d5b08f0cbd6",
+  "rule": "keep iff the publication is assigned TRAIN by the historical assignment",
+  "absent_publications": "EXCLUDED as a third state, never defaulted into train",
+  "note": "Prepared because the audit found historical TEST and VALIDATION publications in every current training population, including 188 forced reservations that were pinned to TEST for W4 adjudication evidence and the FRESH_50 cohort. Both assignments are preserved; neither is replaced."
+ }
+}

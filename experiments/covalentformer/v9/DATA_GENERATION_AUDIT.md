@@ -13329,3 +13329,107 @@ more, because four zeros in this campaign have stopped being zero once their den
 **Stream provenance**: the in-repo copy is biu-owner's, placed before they knew the directory was my
 claim; my durable copy is out-of-repo at `~/Documents/SARsmith_artifacts_20261227/biu_m0y/`. **8 of 8
 reconciled against the SOURCE**, which is the only check that detects an omission.
+
+### Finding 95 — The split was RE-RUN WITHOUT ITS FORCED RESERVATIONS: 35.7% of publications moved, 520 historical TEST are now TRAIN, and every NEW training population is contaminated while every COMPLETED run is clean
+
+**Date**: 2026-12-27 · **This was never a 311-row disagreement.** The reviewer's historical
+`SPLIT_ASSIGNMENT.json` was retrieved from the archives and **verified by sha256 on arrival**
+(`fad5355…0cbd6`) in **three** of the named packages — `SARsmith_launch_candidate_v1.zip`,
+`SARsmith_gateA_v1.zip`, `SARsmith_preflight_v1.zip`, all at `panel/SPLIT_ASSIGNMENT.json`, 136,928
+bytes — **and the copy already recovered into the tree from `SARsmith_recovery_20261225.zip::E1/panel/`
+is BYTE-IDENTICAL to it.** Found by listing nested entries, not by searching for a remembered name.
+
+#### The 3x3 migration matrix, by publication ID
+
+```
+POSITIVE CONTROL   matched publication IDs: 4705 of 4705 historical / 4705 current
+                   only-historical 0 · only-current 0     (identical for BOTH repo copies)
+
+                     current:  train   validation   test        (rows = HISTORICAL)
+   historical train            2839          247     443
+   historical validation        170          111     189
+   historical test              520          112      74
+   publications that MOVED: 1681 of 4705 = 35.7%
+```
+
+**Only 74 of 706 historical TEST publications are still test. 520 of them are current TRAIN.**
+
+#### The cause, identified rather than inferred
+
+```
+                        HISTORICAL        CURRENT
+   seed                 20261222          20261222      IDENTICAL
+   marginals            3529/470/706      3529/470/706  IDENTICAL
+   forced_reservations  188 entries       {}  EMPTY     <- THE CAUSE
+      175  "W4 calibration / adjudication evidence"
+       13  "v9.3.1 external production-readiness cohort (FRESH_50)"
+   ALL 188 were assigned TEST historically; 142 are TRAIN now, 17 validation, 29 still test
+```
+
+**Identical seed and identical proportions over different publications is a re-run of the splitter, not
+a re-proportioning** — and the one input that changed is the reserve. **1,522 NON-reserved publications
+also moved, so removing the reserve cascaded through the whole assignment stream** rather than editing
+188 entries locally.
+
+**This project's own record already documents the mechanism**: `build_reserve` raised on an assignment
+with no `closures` and **the handler wrote `[]`**, with the note that *"an empty reserve is never an
+all-clear"*. **The empty reserve then propagated into the split.** The record existed; nothing
+connected it to the assignment. **No commit, no audit entry and no CLAUDE.md line records a deliberate
+re-split**, so under the standing rule — *the historical assignment is presumptively canonical unless a
+documented scientific correction explains its replacement* — **the historical assignment governs.**
+
+#### Exposure audit — METADATA ONLY, no test example read or scored
+
+```
+population                      rows    pubs   histTEST pubs/rows   histVAL pubs/rows   of which RESERVED
+expanded scoped v2 (9,271)      9271     882        132 / 1345           29 /  357      36 pubs /  458 rows
+M5-H (23,561)                  23561    2016        314 / 3797           83 /  819      97 pubs / 1401 rows
+uncapped v1 (9,659)             9659     913        136 / 1410           30 /  372      38 pubs /  501 rows
+M4 frac010                       934     100         19 /  228            3 /   31       5 pubs /   65 rows
+M4 frac025                      2327     224         37 /  444            8 /   74      11 pubs /  194 rows
+M4 frac050                      4637     441         67 /  827           15 /  137      19 pubs /  310 rows
+M4 frac100                      9271     882        132 / 1345           29 /  357      36 pubs /  458 rows
+```
+
+**Every new training population is contaminated**, and the contamination includes publications pinned
+to TEST as **W4 adjudication evidence** — the chemist panel's own calibration set — and the **FRESH_50
+external production-readiness cohort.**
+
+#### Which assignment governed which run — and the COMPLETED runs are CLEAN
+
+```
+fit_only_v3.jsonl      3,647 rows · 408 pubs · matched 408 · hist TEST 0 · hist VAL 0 · reserved 0
+monitor_only_v3.jsonl    240 rows ·  24 pubs · matched  24 · hist TEST 0 · hist VAL 0 · reserved 0
+```
+
+**The four completed production arms (M1, M2, M3-R, M3-M) consumed ZERO historical test and ZERO
+historical validation publications. Their checkpoints are not contaminated and every result measured
+on them stands.** With 75% of publications being historical-train, 408 of 408 clean cannot be chance,
+**so the capped panel was built under the HISTORICAL assignment** — that is the measurement, not an
+inference from dates.
+
+**The 512-episode cap, which this project has repeatedly treated as a limitation, was PROTECTIVE**: it
+held the production arms inside the historical train set. The contamination enters only with the
+UNCAPPED expansion, which is the one change the expanded campaign exists to make. **This is the
+monitor-disjointness finding again and worse: a verified-clean property that was a consequence of the
+cap, not of the design.**
+
+#### Publication-safe intersections, prepared immediately under the pre-authorization
+
+```
+population                        in     kept  dropped  %kept   sha256(16)
+matched_core_train_v2_scoped    9271     7569     1702  81.6%   dad618c8784aa13a
+m5h_train_v1                   23561    18945     4616  80.4%   9bf3751e5e9bc6a1
+matched_core_train_v1           9659     7877     1782  81.6%   b063fbbe50b471f6
+train_frac010/025/050/100        ...      675/1809/3673/7569     72.3-81.6%
+```
+
+**Rule: keep iff the publication is assigned TRAIN by the HISTORICAL assignment.** A publication
+**ABSENT** from the assignment is a THIRD STATE and is **EXCLUDED, never defaulted into train**.
+
+**Verified non-vacuously**: every safe set's publication namespace matches the assignment
+(`matched == pubs`, e.g. 1,619 of 1,619) and **historical test/validation publications remaining = 0**.
+A zero-test count over an unmatched join would have been meaningless.
+
+**Both assignments are preserved and neither is replaced.** The historical artifact's hash is recorded
+in the manifest so the basis of every safe set is checkable.
