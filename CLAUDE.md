@@ -4620,3 +4620,47 @@ indistinguishable from outside**, and only a query that actually reaches the pro
 **The artifact that dates an event nobody could watch is `compute.instances.preempted` in the operation
 log** -- which is why the first action on restored access is to look for a new entry inside the blackout
 window, rather than to read a current status and infer backwards.
+
+### `tail` buffers, so an empty output file is not evidence in EITHER direction (2026-12-27)
+
+A backgrounded SSH carrying a `kill` hung for 32 minutes with a **0-byte output file last touched at
+23:43 UTC -- one minute before the recorded preemption.** It died with the host.
+
+**The trap: the command ends in `| tail -6`, and `tail` buffers until the stream closes.** An unfinished
+SSH therefore produces an empty file **whether or not the kill ran**, so the 0 bytes says nothing in
+either direction -- **and it would have been easy to present as corroboration for the kill-first
+ordering.** It is not. **The kill-first conclusion rests only on the independent heartbeat at 23:42:59**
+-- GPU 0, cli dead, host answering a separate SSH -- which still stands on its own.
+
+This is the empty-glob zero with a mechanism behind it: **not an absence that looks like a measurement,
+but an absence that cannot be read at all**, because the instrument withholds output by design until it
+finishes.
+
+### A pass count without its INVOCATION cannot tell a regression from a wrong command (2026-12-27)
+
+    PYTHONPATH=src python -m pytest tests/test_shard_gen_panel.py -q   ->  28 passed, 0 failed
+    python -m pytest tests/test_shard_gen_panel.py -q                  ->  24 passed, 4 FAILED
+
+**Same file, same commit.** Without `PYTHONPATH=src`, `concat` cannot import the verdict rule and
+**REFUSES to restate it** -- `not_examinable: cannot import the verdict rule` -- which is the guard
+behaving exactly as designed. **Four failures that were an invocation, not a regression, and a pass count
+alone cannot separate those.** This file already requires a pass count to carry its skips and its
+selection; **it must also carry its environment.**
+
+### Keying completeness on the partial file would read a killed shard as finished (2026-12-27)
+
+With per-query flushing in place, a killed shard leaves its finished queries on disk, and the shard
+checker reported the identical `absent: not yet run` either way -- **so a resume would redo a shard that
+was 4 of 6 done.**
+
+**The test that carries the requirement asserts the INVERSE of the feature: 6 of 6 queries flushed with NO
+artifact is STILL NOT COMPLETE.** That is the completion-marker rule made mechanical rather than
+remembered -- keying completeness on the partial file is the ignored-`--out` defect with the file present
+rather than absent.
+
+**A truncated final line is treated as EXPECTED rather than exceptional, because that is what being killed
+mid-write looks like**: the scan keeps the rows before it, so 4 flushed with the 4th cut reports 3.
+
+**And the non-vacuity case is present: a complete artifact with a partial file beside it must still read
+COMPLETE**, since a finished shard leaves both. **Without it the new branch could demote every finished
+shard while the suite stayed green on the refusal direction alone.**
