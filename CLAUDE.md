@@ -11529,3 +11529,69 @@ reproducing the 1.52x measured from the consumption join by a different route.
 to one row per distinct combination per epoch, so the duplication the optimizer actually sees in the plateau
 window is an order of magnitude smaller than the panel implies.** Measuring what the panel contains rather than
 what the sampler presented would have endorsed the wrong intervention.
+
+### PREMATURE CONVERGENCE: the target is mostly not a learnable function of the input (2026-12-27)
+
+Four lanes, measured independently on CPU inside two hours. **The convergent diagnosis is NOT repetition, NOT
+templating and NOT conflicting labels -- all three were measured and all three fail to explain it.**
+
+    ELIMINATED
+      cap-2 activation before the plateau   0.6% @10 · 2.4% @20 · 7.5% @40 · 11.2% @60 · 15.2% @72
+                                            minima fall at 58-72, so the cap acts after the fact
+      templated reasoning                   1 of 714,164 and 27 of 734,599 cross-paper pairs at
+                                            Jaccard >=0.5, SAME-PAPER CONTROL PASSING at every
+                                            quantile -- a clean negative with resolution
+      conflicting supervision               1.3-1.4% of reasoning inputs carry >1 target
+      monitor leakage                       0 of 26 monitor texts in training, 0 near-duplicates
+                                            at >=0.5 -- the model fits 26 targets it has NOT seen
+
+    THE TWO LARGE EFFECTS
+      targets state no structurally decidable operation    hypothesis 92.9% · strategy 90.1%
+        (dominant markers: vague_position 32.0% / 42.2%, activity 25.7%, physchem 10.0%)
+      publication identity in the vocabulary               85.7x and 56.9x over null
+        (a text's most vocabulary-similar OTHER text is same-publication 5.4% vs a 0.062% base)
+
+    AND THE ARM ASYMMETRY THAT TIES THEM TOGETHER
+      deterioration SELECTED -> STOP, papers worsening of 24
+        reasoning-heavy   M2 22/24   M3-R 22/24
+        product arms      M1 14/24   M3-M 16/24
+      presented duplication under one sampler  M3-R 3.41x vs M3-M 1.76x
+        -- the reasoning target carries no product to distinguish rows
+
+**The reading these support: for the reasoning arms the target is overwhelmingly NOT a structurally checkable
+function of the input, while the strongest signal available in it is publication identity. A model fits what is
+learnable -- format first, then paper identity -- and then deteriorates on held-out publications, because paper
+identity does not transfer.** That is a property of the supervision rather than of the optimizer, which is why
+every optimization-side intervention measured so far acts too late or on too few rows.
+
+**Whether the model LEARNS that identity is a separate measurement on generations and is NOT established here**
+-- everything above describes the SOURCE SUPERVISION, and the artifacts say so.
+
+**The intervention this implies is not on the user's list: train on the 7-10% of targets that carry a
+structurally decidable claim.** It is a much smaller and actionable training set, and **it is testable against
+the uncapped arm on exactly the matched-population terms already in place.** The cap arms remain worth running
+as controls and are demoted from candidate causes.
+
+### A 2.2x disagreement between two measurements of "duplicate supervision presented"
+
+    base-owner, simulated sampler s28:  896 draws / 263 distinct (input,target) combos = 3.41x
+    coordinator, ACTUAL logged stream:  1,168 presentations / 761 distinct HYPOTHESIS TEXTS = 1.54x
+
+**Different units (combination versus text) AND different streams (a seeded probe versus the production log), so
+these are not yet comparable** -- the shape of every reconciliation this project has had to make. **Neither is
+wrong; both must state unit and stream before either is quoted**, and the cap-activation conclusion rests on the
+production stream measured at the cap's own key.
+
+**Three instrument notes from the same hour.** The sweep's null key is `same_paper_null`: reading `same_paper`
+printed a positive control with NO PAIRS while **the artifact was correct throughout and only the summary line
+was wrong -- which is the more dangerous half.** An 85.7x LIFT is not the recorded 85.4% SHARE despite the
+digits, flagged by its own author so the coincidence cannot be misread. And a deterioration table first compared
+**frozen -> final, where every delta is negative because training works, and printed the BEST-IMPROVING papers
+under a "worst deterioration" heading** -- the sign convention is now recorded in the artifact.
+
+**And one instruction returned as not derivable rather than approximated: the 30 worst deteriorating EXAMPLES do
+not exist.** The re-score carries 24 per-paper values and no per-example losses; **24 papers is the finest
+granularity that exists**, and per-example losses need a GPU re-score at example granularity. The per-example
+CLASSIFICATION is derivable and was printed instead -- **and the two worst-deteriorating papers with more than
+one monitor row carry IDENTICAL reasoning on every row**, which is the mechanism visible at the individual
+example rather than inferred from a rate.
