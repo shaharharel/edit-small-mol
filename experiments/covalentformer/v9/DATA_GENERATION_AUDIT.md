@@ -12054,3 +12054,54 @@ the result beneath it, which is the pre-written-verdict failure in a banner.
 
 Unchanged: n=20/44/13/11 are point estimates, not rates; claim level is **published-corpus
 overlap**; the unexposed column is a **lower bound**, not a clean room.
+
+### Finding 73 — PRE-REGISTERED: my M3 exposure method, and a prediction that the stratification is nearly a NO-OP for the trained arms
+
+**Date**: 2026-12-27 · Written **before** M3's full panel lands (it sits at 8 of 12 shards, 256
+queries) and **before reading infer-owner's independent pass**, which is pre-registered at
+`664e60d`. Neither of us looks at the other's numbers first, or the agreement is worthless.
+
+**Method, fixed now**: reference-level attribution on `E2DEV_EXPOSURE_REFERENCE_LEVEL.json`, join on
+`reference_canonical`, K=10, denominators **360 / 44** with mixed queries in BOTH strata, matched
+intersection against M1 carrying its own n, Morgan r=2/2048/chirality ON, Murcko stereo preserved.
+`m3_vs_m1.py` already **refuses a partial panel** unless the exact common-query count is passed, so
+the strided-subset rule is mechanical rather than remembered.
+
+**Criterion, adopting infer-owner's so neither of us can slide it**: a point-rate difference on the
+unexposed column is NOT a result; a result is the paired publication-clustered interval excluding
+zero **with M3's edit character on its unexposed hits in the same cell**, so a reader can see whether
+any gap is edit conservatism. Both ship either way.
+
+#### The structural caution, registered as the headline
+
+Exposed references are MMP-like by construction — **scaffold retention 0.756 against 0.301 (2.51x),
+MMP-like 0.902 against 0.499 (1.81x)**. **M3 explores hardest of any arm (U_K 40, retention 0.230),
+so it is structurally least likely to recover a conservative exposed reference. M3 looking better on
+the unexposed column is PREDICTED BY THE CONSTRUCTION and is not chemical merit.**
+
+#### The additional prediction, falsifiable, recorded before the data
+
+```
+hit molecules by reference-level exposure, K=10
+  mol2mol          64   unexposed  20 (31.2%)   exposed 44 (68.8%)
+  M1               15   unexposed  13 (86.7%)   exposed  2 (13.3%)
+  rules_frequent   12   unexposed  11 (91.7%)   exposed  1 ( 8.3%)
+```
+
+**The trained arm and the rule arm already recover almost entirely UNEXPOSED references; only
+mol2mol is concentrated in the exposed column.** So I predict:
+
+**Exposure stratification will barely change the M3-versus-M1 comparison, because exposure is a
+mol2mol phenomenon and not a property of the panel's difficulty.** Concretely: M3's and M1's
+unexposed-column recovery should sit within ~1-2 queries of their unstratified counts, and their
+paired interval should still span zero.
+
+**If that holds, the whole exposure exercise is a correction to the mol2mol reference point and
+nearly a no-op for the trained-arm contrast** — which would be worth stating plainly, because the
+contamination finding is currently being read as reshaping every comparison. **It reshapes one.**
+
+**If it fails — if M3's unexposed recovery departs materially from its panel-wide figure — that is
+the structural bias above biting, not M3 improving**, and must be reported as such.
+
+**I am predicting a null for our own arm's comparison.** The failure direction I am guarding against
+is the one where exposure removal flatters M3 and gets read as chemistry.
