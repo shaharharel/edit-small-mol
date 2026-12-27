@@ -11131,3 +11131,48 @@ run while the measurement is in the console, and the next person reads the file 
 `716c902108bdbaf3` at 1,809 rows, having read as `e3b0c44298fc1c14` at 0 rows thirty minutes earlier.** The
 transfer was in flight; **re-verifying rather than trusting the earlier reading is what distinguished a mid-copy
 file from a broken one.**
+
+### "No scheduler limit" was a statement about the FIELDS I READ (2026-12-27)
+
+I reported BIU's scheduler as imposing no cap on us, from empty `MaxJobs`, `MaxSubmit`, `GrpTRES` and `MaxTRES`
+on our association and an empty `qos normal`. **The real eligibility limit is PER-PARTITION QoS GPU caps summing
+to 14 concurrent GPUs**, which those fields do not carry. **"No limits found" is a statement about the fields
+queried, not about the scheduler** -- the grep-scope failure in an entitlement query, where an absent value in
+one table reads as an absent constraint everywhere.
+
+    partition      physical  free  QoS per-user  our  our      OTHERS    est. start
+                   GPUs(1x)  now   GPU cap       run  pending  pending
+    RTX6000-4h       24        0        6         0      4        164      N/A
+    A100-4h           8        0        4         0      2        142      N/A
+    L40s-4h           2        0        2         0      4         62      21:57:18 quantum5
+    generic-48G       2        0        2         1      4         27      --
+    TOTAL            36        0       14         1               395
+
+**Four senses of "available", which one number conflates:**
+
+    1 PHYSICAL      36 GPUs exist in our four partitions; every IDX allocated -- 0 free
+    2 ELIGIBILITY   QoS per-user caps 6+4+2+2 = 14 concurrent GPUs permitted
+    3 QUEUE         395 other pending jobs; fair-share 0.4932, EffectvUsage 0.0067
+    4 OUR CEILING   8 (raised from 4); 1 running + 4 pending = 5 in flight
+
+**So our ceiling is the binding one ON PAPER and the cluster would permit 14 -- and none of the four is the
+constraint tonight: 0 free GPUs with 395 jobs ahead is.** Physical GPUs counted ONCE per node; several are
+reachable through private partitions and are not double-counted. **`A100-4h` VRAM stays UNMEASURED rather than
+excluded** -- the GRES carries no memory field -- with a refusal on a 40 GB reading at first placement.
+
+**And the prerequisite caught the case it exists for: the M5-H panel its own author had built carried 314
+historical-TEST publications, 83 validation and 97 FORCED RESERVATIONS** -- the W4 adjudication evidence.
+Submitting it would have trained on the material that calibrates our own human evaluation. **19.6% of rows drop
+between the unsafe and safe panels (23,561 -> 18,945), so this is not a formality: every exposure figure a
+training run would report moves with them.** It refused to submit and asked, rather than proceeding on a panel
+it had built itself.
+
+**The safe panel is authoritative by two independent routes: base-owner built it by filtering, and train-owner's
+builder with `--historical-safe-only` produces it byte-identically with the filter applied BEFORE the gate and
+then VERIFIED BY IT** (`9bf3751e5e9bc6a1`, 18,945 rows).
+
+**Storage, `du`-measured, with the quota output reproduced uninterpreted because it is NOT ours:** 82 G in the
+lab share (models 77 G immutable and none re-downloaded, runs 4.4 G), 18 G home. **~118 G of headroom against the
+~200 G target = ~71 complete checkpoints at 1.65 G; `--save-every 50` on a 720-step arm is 14 checkpoints ~23 G,
+so four concurrent arms fit and `--save-every 10` does not.** The `chechik-lab` quota line reads 9,905 G of
+10,240 G -- **the LAB directory quota, which this project has twice mistaken for personal usage.**
