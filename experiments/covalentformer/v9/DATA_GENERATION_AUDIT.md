@@ -13812,3 +13812,63 @@ M5-H, exit 9, panel not rewritten. **Different code path, same figures.**
 **The general form worth keeping, from their reading: one party to a transfer cannot verify it.** That
 is why the per-host checks are not duplication, and why an uploader confirming their own upload
 establishes less than it appears to.
+
+### Finding 102 — A representative reasoning monitor: 6.15x duplication to 1.00x, and the new one is held out BY PARTITION where the old one never was
+
+**Date**: 2026-12-27 · `build_reasoning_monitor.py`. **The existing 240-row monitor is UNTOUCHED and
+byte-unchanged** — a new monitor is a NEW INSTRUMENT, historical M3-R figures stay comparable to
+themselves, and the two are reported side by side with their own denominators.
+
+#### The defect, reproduced with the right field names on the second attempt
+
+```
+arm                          distinct combos / 240   duplication
+M1 / M2 / M3-M  (p,o)->prod         240 / 240            1.00x
+M3-R            (p,o)->H,S           39 / 240            6.15x
+M5-H            (p,o)->H             39 / 240            6.15x
+26 distinct hypotheses · max repeats 48 · one publication is 48 of 240 rows (20.0%)
+```
+
+**STRUCTURAL rather than a build defect**: those arms' targets are reasoning only, and the panel
+carries ~4.3 products per prompt, so **the PRODUCT is what makes the other arms' rows distinct.**
+
+**My first reproduction used `hypothesis_text` and `product_smiles`, which this schema does not have,
+and returned 39/240 for ALL THREE arms** — every field resolved to `None` uniformly, so the
+duplication looked identical everywhere. **I nearly confirmed a colleague's figure with a broken
+instrument, and the agreement is what would have made it convincing.** The schema is `hypothesis` and
+`product`; with the right keys the product arms are 240/240 and the figures reproduce exactly.
+
+#### The built monitor, with the acceptance test AS the test
+
+```
+                          existing          new        
+rows                        240             240
+DISTINCT COMBINATIONS        39             240        <- the unit, never the row
+duplication                6.15x           1.00x
+distinct hypotheses          26             157
+max hypothesis repeats       48               5
+publications                 24             100
+rows per publication    min 1 med 4 max 48   min 1 med 2 max 5
+largest publication    48 of 240 = 20.0%    5 of 240 = 2.1%
+preflight                                   {'validation': 100}
+sha256                                      11a92b9a039f9b76
+```
+
+**The distinct-combination count is the acceptance test and the builder REFUSES above 1.00x**, rather
+than reporting duplication as a diagnostic afterwards. It also refuses if the selection reaches any
+partition but historical validation, and refuses to overwrite an existing monitor at all.
+
+#### What changes IN KIND, not only in diversity
+
+**The existing monitor's 24 publications are ALL historical TRAIN — 0 test, 0 validation, verified.
+It was a held-out SELECTION, not a held-out PARTITION.** Drawing from historical VALIDATION makes the
+new monitor held out **by partition**, which is a different and stronger property. **It must be stated
+rather than quietly inherited by figures measured on the old one**, since every published M3-R monitor
+value was measured against a train-partition instrument.
+
+#### Owed, and explicitly not done here
+
+**The frozen step-0 diagnostic must be recomputed on this monitor, or the provenance check that has
+validated three relaunched arms stops working.** That needs a GPU forward pass; it is recorded in the
+report as `owed` rather than left to be discovered. **Until it exists, this monitor has no frozen
+reference and no value measured on it can be checked against the production arms' backbone.**
