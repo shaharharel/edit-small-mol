@@ -10185,3 +10185,45 @@ direction**: `matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl` (7,569 rows) 
 exactly where it was so a comparison against what the old run consumed stays possible.** GPU confirmed free
 **by reading the device rather than `pgrep`**, and the step budget is to be **re-derived through the preflight
 rather than carried across**, since 81.6% retention puts five grouped epochs nearer ~590 steps than 720.
+
+### The panel's CONTENTS and what the optimizer CONSUMED are different questions (2026-12-27)
+
+Measured from the logged `example_ids` joined on `pair_uid`, 0 unresolved:
+
+    run                 records   hist TEST   hist VAL   TEST pubs   not-hist-train
+    M3-R @72 SELECTED     1,152         188         33          97           19.2%
+    M3-R @216 STOP        2,308         362         72         132           18.8%
+    M3-M stopped            672         113         24          69           20.4%
+
+**M3-R's SELECTED checkpoint consumed 188 historical-test records across 97 publications -- nearly a fifth of
+what it saw -- and by its stop it had reached every one of the 132 in the panel.** The panel's contents are a
+property of the FILE; what the optimizer consumed is a property of the RUN, **and only the second answers
+whether a checkpoint is contaminated.**
+
+**RULING, on the directive's own terms rather than on judgement: the historical assignment is presumptively
+canonical, the required check found exposure, both panels are preserved and the correction is documented --
+so training on the SAFE panel is the default and training on the contaminated one is the change that would
+need justifying.** A population change is not silent when the migration matrix, its cause, both artifacts and
+a self-naming quarantine directory are all on the record.
+
+**The stop was correct in METHOD as well as in judgement: killed by PID rather than `pkill -f`, which returned
+the owner's own remote shell as a false positive in that very command; quarantined by RENAME out of the
+chain's glob; nothing deleted; GPU confirmed free from the DEVICE rather than the process table.** 45 steps is
+the cheapest possible version of this incident.
+
+### "Internally consistent rather than right" turned out to be the operative caution
+
+Six hours before the cause was found, the partition disagreement was reported with the note that **two agreeing
+sources made us internally consistent rather than right. Both sources agreed because BOTH DESCEND FROM THE
+RE-RUN ASSIGNMENT.** The consequence, stated by its own author: **the waterfall's seven unit counts are correct
+arithmetic over a disputed partition** and need restating against the governing assignment.
+
+**Two owners reached one defect from opposite ends and neither route alone would have named the cause** -- one
+held the historical artifact, the other held the consumed IDs. **That is what a genuine cross-check looks like,
+against three confirmations that once agreed because they shared a defect.**
+
+**And forced-reserved consumption was reported `NOT EXAMINABLE` rather than inferred: the audit carries 36 pubs
+/ 458 rows as COUNTS with no publication ID list.** It is the figure that matters most, because **it is
+specifically the calibration set for our own human evaluation -- "how many reserved publications are in the
+panel" and "which of the 188 were consumed" are different questions, and only the second bears on whether the
+chemist panel's calibration is still independent of the model it calibrates.**
