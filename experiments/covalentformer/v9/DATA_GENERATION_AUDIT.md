@@ -12299,3 +12299,74 @@ from M1 at any K.**
 
 **Claim level: PUBLISHED-CORPUS OVERLAP, never verified checkpoint membership. The unexposed column
 is a LOWER BOUND on contamination removal, not a clean room.**
+
+### Finding 77 — Three exposure strata, and exposure-filtered E and P are NOT_EXAMINABLE
+
+**Date**: 2026-12-27 · `exposure_three_strata.py`. **Checkpoint membership reported as UNKNOWN
+throughout** — the prior ships no pair list, so published-corpus overlap is the claim and membership
+is not available at any confidence.
+
+#### The three strata, with their rules, and the strictest is NOT the most correct
+
+```
+full       381  no exposure filter
+ref_level  360  >=1 unexposed reference; a MIXED query is INCLUDED and scored only on its
+                unexposed references -- the correct denominator for a reference-level metric,
+                because exposure is a property of the (parent, reference) PAIR, not of a query
+strict     337  NO exposed reference anywhere; discards 23 mixed queries wholesale, including
+                their unexposed references -- conservative, bounding from the cautious side
+```
+
+```
+D (direct)        K=1                      K=5                      K=10
+arm        full   ref_lvl strict    full   ref_lvl strict    full    ref_lvl strict
+mol2mol    10/381  5/360   5/337    33/381 14/360 12/337    42/381  17/360  15/337
+M3          2/381  2/360   2/337    13/381 13/360 13/337    19/381  19/360  19/337
+M1          2/381  2/360   2/337     9/381  8/360  8/337    15/381  13/360  13/337
+```
+
+**`strict` changes no conclusion anywhere.** Every paired verdict is identical between `ref_level`
+and `strict` at every K — so the conservative stratum confirms rather than corrects, which is exactly
+what it was asked for.
+
+**M3's count is INVARIANT across all three strata (19/19/19 at K=10) because it recovers 0 exposed
+references**; mol2mol falls 42 -> 17 -> 15. The strata separate the arms by construction.
+
+```
+PAIRED on D, publication-clustered, a-only/b-only/both counts in the same cell
+mol2mol - M1   full       K=1 +0.0210 EXCL · K=5 +0.0630 EXCL · K=10 +0.0709 EXCL
+mol2mol - M1   ref_level  K=1 +0.0083 spans · K=5 +0.0167 spans · K=10 +0.0111 spans
+mol2mol - M1   strict     K=1 +0.0089 spans · K=5 +0.0119 spans · K=10 +0.0059 spans
+mol2mol - M3   ref_level  K=10 -0.0056 spans   strict K=10 -0.0119 spans
+M3 - M1        every K, every stratum          spans 0
+```
+
+**mol2mol's advantage excludes zero on the unfiltered panel at every K and spans zero on BOTH
+filtered strata at every K.** Against M3 the filtered point estimates turn negative. **M3 is not
+separable from M1 anywhere.**
+
+#### Exposure-filtered E and P are REFUSED, and the measurement is why
+
+```
+level  references  carry an exposure label for THIS query's parent
+D            1379  1379  100.0%    -> examinable
+E            4213  1379   32.7%    -> 2834 borrowed from sibling queries, and ALL 2834
+                                      of those siblings have a DIFFERENT parent
+P               -      0    0.0%    -> P draws from the 91,073-row production corpus, a
+                                      different reference population never joined to the MMP corpus
+```
+
+**Exposure is a property of the PAIR. A label computed for `(sibling_parent -> ref)` cannot be reused
+for `(this_parent -> ref)`**, so an exposure-filtered E would be applying 2,834 labels to pairs they
+were not computed for. **Exposure-filtered E and P ship as the word `not_examinable`, never as a
+number.** The refusal is of the exposure CROSS, not of the level: **unfiltered E and P still ship**.
+
+```
+E unfiltered, K=10   mol2mol 61/381 · M3 24/381 · M1 23/381
+```
+
+**At E, M3 and M1 are nearly equal (24 vs 23) where at D they are 19 vs 15** — the wider target
+compresses the difference, which is the standing warning that D and P are not comparable columns.
+
+**The production-reference substitution stays refused**, as instructed: using the 91,073-row corpus
+to manufacture an exposure-filtered P would silently redefine the level.
