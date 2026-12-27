@@ -6823,3 +6823,40 @@ Prompt equality 256 of 256 byte-identical; the loader consumed 8 of 8 shards **b
 silent-skip fix; 12 of 256 saturate the ceiling and the reduced n=244 column changes no verdict. **Not panel
 rates: 256 of 381, strided.** The wait now distinguishes an intermediate advance from **12/12 complete**, so
 the message will say when the figures become quotable.
+
+### Batching is STRUCTURALLY unreachable, not a tuning target -- proven on CPU (2026-12-27)
+
+`decode_direct` derives a **separate seed per attempt** (`inference.py:894`) and `manual_seed` is called per
+generate call (`:635`), while a batch draws every sequence's tokens from **one advancing RNG state**.
+Demonstrated with a tiny Llama at the arms' own sampling settings, **on CPU rather than on a GPU slot:**
+
+    per-attempt-index agreement, serial vs num_return_sequences:  0 of 4
+    attempt 0 diverges at its SECOND token -- and it is seeded IDENTICALLY
+
+**So the equivalence criterion is not a tuning target here, it is structurally unreachable while
+per-attempt reseeding stands**, and a speed number for batching would describe a configuration that cannot
+be adopted mid-campaign. The module docstring already says "nothing uses `num_return_sequences`" and
+`decode_direct` records why. **Batching stays available as a DECLARED CONDITION for a future campaign**,
+specified as its own experiment rather than slipped in as an optimization.
+
+**The substitute separates model load from stepping, which nothing in this campaign has managed, and which
+the new per-attempt timing makes possible BY SUBTRACTION:**
+
+    load + fixed overhead  =  wall_seconds  -  SUM(per-attempt runtime_s)
+
+**No second point and no assumption of equal shards.** The two-point solve failed its own cross-check at
+**-0.867 s/attempt, the wrong sign**, because the 37% shard-to-shard spread exceeded the quantity being
+estimated; subtraction sidesteps both. **Two runs, because one load is one observation**, 8 queries sliced to
+span the panel's prompt-length range, per-attempt series reported **with its n and spread, never a bare
+median.**
+
+**And the residency decision rule was fixed BEFORE the number exists:**
+
+    load <= ~150 s   60 loads = ~2.5 GPU-h = ~7% of campaign   -> NOT worth restructuring mid-campaign
+    load >= ~400 s   60 loads = ~6.7 GPU-h = ~18%              -> worth it, and scope it then
+
+**Residency is a real restructuring rather than a flag** -- `--queries` takes a single file, so it needs
+`cli infer` to loop shards internally and write one artifact per shard, which is exactly what the
+completeness checker and the per-query flush both key on. **Building before measuring the prize would be the
+"approved a course without its magnitude" error for the fourth time in two days, and the last three all
+reversed on the magnitude.**
