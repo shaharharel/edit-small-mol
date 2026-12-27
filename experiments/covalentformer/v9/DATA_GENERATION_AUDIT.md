@@ -11787,3 +11787,51 @@ docstring. Recommendation: M1 first, then M3-M in `generator` mode.
 Eight refusals, **no override flag for any of them**, each because its failure mode produces a
 clean well-formed wrong number rather than an error. **No budget raised, no parse policy tuned, no
 eligibility altered.**
+
+### Finding 68 — M3 and M1 recover almost DISJOINT molecules: 12 and 7 queries, only 2 in common
+
+**Date**: 2026-12-27 · Prepared for the full 381-query M3 panel; run here on the **matched 256-query
+intersection ONLY**. Morgan r=2/2048/chirality ON; Bemis-Murcko stereo preserved.
+
+**The script REFUSES a partial panel unless the exact common-query count is passed**, because the
+strided M3 subset recovers **2.34x-4.10x BELOW** the unrun queries, so an absolute rate from it is
+not a panel estimate. Matched intersections stay valid; absolute rates do not. Proven in three
+directions — refuses the partial, refuses a WRONG count (300 against 256), and **runs on the
+correct count**, without which the guard would pass its own test by refusing everything.
+
+```
+E2Dev, matched 256 of 381, K=10
+  queries recovered            M3 12/256      M1 7/256
+  DISTINCT reference products  M3 13          M1 7
+  products found by BOTH        2   ·  only M3 11  ·  only M1 5
+  UNIQUE query wins            M3 10  ·  M1 5  ·  both 2
+  paired (paper-clustered)     +0.0195 [-0.0041, +0.0474]  W/L/T 10/5/241  107 papers  SPANS 0
+```
+
+#### The two arms are nearly disjoint in what they find
+
+**19 queries are recovered by one arm or the other and only 2 by both.** A net difference of 5
+queries is therefore **10 against 5, not 5 against 0** — which is the distinction this script exists
+to make, since those are different findings and a net count cannot separate them. At the product
+level it is starker: **13 and 7 distinct published molecules recovered, with only 2 shared.**
+
+**The paired difference still SPANS ZERO**, so M3 is not separable from M1 even here — the
+disjointness is a statement about *which* molecules each finds, not about one being better.
+
+#### Both arms' unique wins look the same, and look like Finding 66
+
+```
+M3 unique wins (10 mols)   Tanimoto med 0.814 · dHeavy med +0 · scaffold retained 0.60
+M1 unique wins ( 5 mols)   Tanimoto med 0.800 · dHeavy med +1 · scaffold retained 0.80
+```
+
+**Both arms succeed on high-similarity, near-zero-size edits** — the same corner F66 identified from
+the hit/miss split, now visible in the win sets of two arms independently. So the arms differ in
+*which* such edits they land, not in the kind of edit they can land.
+
+At K=1 the whole contrast is **1 query against 0**, and the medians are WITHHELD below n=3 rather
+than printed from one molecule.
+
+**Everything here is on 256 of 381 queries and is superseded the moment the full panel lands.** The
+strided subset must not be extrapolated; only the matched comparison above survives, and it is
+reported as matched rather than as a panel figure.
