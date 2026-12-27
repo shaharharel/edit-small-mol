@@ -69,3 +69,43 @@ def test_a_BAD_assignment_path_refuses_by_HASH_not_by_existence(tmp_path):
     with pytest.raises(SplitAuditError) as err:
         panels.to_records(ANN, MASK, historical_assignment=str(wrong))
     assert 'sha256' in str(err.value).lower() or 'historical' in str(err.value).lower()
+
+
+HISTORICAL = 'data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json'
+
+
+@pytest.mark.skipif(not __import__('os').path.exists(HISTORICAL),
+                    reason='governing assignment absent at %s' % HISTORICAL)
+def test_a_TRAIN_publication_is_ACCEPTED_against_the_committed_artifact():
+    """THE ACCEPT CASE, which only became testable when the artifact was committed.
+
+    Until then this gate was proven to REFUSE and not proven to ACCEPT -- indistinguishable
+    from one that refuses everything. `load_historical` verifies BY HASH, so no fixture could
+    ever have stood in for the real file, and relaxing that check to manufacture an accept case
+    would have removed the one property that makes the gate worth having.
+    """
+    from sarsmith_eval.splits.historical_assignment import load_historical
+    hist = load_historical(HISTORICAL)
+    train = sorted(k for k, v in hist['assignment'].items() if v == 'train')
+    assert train, 'the artifact carries no train publications -- fixture, not assignment'
+    ann = ANN.copy()
+    ann['paper_id'] = [train[0]]
+    recs = panels.to_records(ann, MASK, historical_assignment=HISTORICAL)
+    assert len(recs) == 1 and recs[0].paper_id == train[0]
+
+
+@pytest.mark.skipif(not __import__('os').path.exists(HISTORICAL),
+                    reason='governing assignment absent at %s' % HISTORICAL)
+def test_a_TEST_publication_is_REFUSED_against_the_committed_artifact():
+    """The other half of the pair on the SAME artifact: the gate must discriminate, not accept.
+
+    Without this, the accept case above is satisfied by a gate that passes everything.
+    """
+    from sarsmith_eval.splits.historical_assignment import load_historical, SplitAuditError
+    hist = load_historical(HISTORICAL)
+    held = sorted(k for k, v in hist['assignment'].items() if v == 'test')
+    assert held, 'the artifact carries no test publications -- fixture, not assignment'
+    ann = ANN.copy()
+    ann['paper_id'] = [held[0]]
+    with pytest.raises(SplitAuditError):
+        panels.to_records(ann, MASK, historical_assignment=HISTORICAL)

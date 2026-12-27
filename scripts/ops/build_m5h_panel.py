@@ -39,8 +39,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--episodes-dir', default='data/v93_recovered_episodes')
     ap.add_argument('--quarantine', default='data/covf_v93_runs/M4_PUBLICATION_QUARANTINE.json')
+    ap.add_argument('--historical-safe-only', action='store_true',
+                    help='restrict the population to publications the HISTORICAL assignment '
+                         'labels train, and build that. Without it the builder emits the full '
+                         'population and the preflight REFUSES if it is not safe -- so the '
+                         'builder can only refuse, never produce, which is half a tool.')
     ap.add_argument('--historical-assignment',
-                    default='data/covf_v93_panels/SPLIT_ASSIGNMENT_HISTORICAL.json',
+                    default='data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json',
                     help='the HISTORICAL assignment, verified BY HASH. Not the in-tree '
                          'SPLIT_ASSIGNMENT.json, which is the re-run artifact.')
     ap.add_argument('--manifest',
@@ -184,7 +189,27 @@ def main(argv=None):
     # tested nothing, which is the absent-presenting-as-a-measurement failure at build level.
     from sarsmith_eval.splits.historical_assignment import (load_historical, assert_clean,
                                                             SplitAuditError)
+    if a.historical_safe_only:
+        # Filter BEFORE the gate, then let the gate verify the filter rather than trusting it.
+        # 'absent' is a third state: a publication the assignment does not carry is NOT train,
+        # and is dropped rather than defaulted in either direction.
+        hist0 = load_historical(a.historical_assignment)
+        A0 = hist0['assignment']
+        keep = df['paper_id'].astype(str).map(lambda x: A0.get(x) == 'train')
+        print()
+        print('HISTORICAL-SAFE RESTRICTION (the filter is then VERIFIED by the gate below):')
+        print('  rows         %d -> %d' % (len(df), int(keep.sum())))
+        print('  publications %d -> %d'
+              % (df['paper_id'].nunique(), df[keep]['paper_id'].nunique()))
+        rep['historical_safe_only'] = {
+            'rows_before': int(len(df)), 'rows_after': int(keep.sum()),
+            'pubs_before': int(df['paper_id'].nunique()),
+            'pubs_after': int(df[keep]['paper_id'].nunique()),
+            'absent_treated_as': 'dropped, never defaulted to train'}
+        df = df[keep].reset_index(drop=True)
     pubs = sorted({str(x) for x in df['paper_id']})
+    if a.historical_safe_only and not a.out.endswith('__HISTORICAL_SAFE.jsonl'):
+        a.out = a.out.replace('.jsonl', '__HISTORICAL_SAFE.jsonl')
     if not os.path.exists(a.historical_assignment):
         print('REFUSING: the historical assignment is not at %s, so this population CANNOT be '
               'audited against it. An absent reference is not a clean result. Supply the '
