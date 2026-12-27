@@ -7030,3 +7030,40 @@ the artifact at all.**
 refuse to launch without one** -- the same treatment as `--save-every` and `K`. **Neither probe was affected
 and both would have been under a different authoring habit**, since the explicit steps were passed because
 the run needed a small budget, not because the defect was known.
+
+### The words added to establish rigour are what did the damage (2026-12-27)
+
+A status line read **"12:25 IST read from host"** in a message sent at **13:47 IST** -- an 82-minute-stale
+reading carrying a label that asserts its own freshness. **A figure with no timestamp invites the reader to
+ask; "read from host" tells them the staleness question is already settled.** A correct measurement became a
+false claim by being carried forward, **and the words added to establish rigour are what did the damage.**
+
+This is the ADJACENT failure to the derived-timestamp error fixed ninety minutes earlier -- that fix held,
+and did not cover this. **Rule adopted: re-read before quoting, or write "as of HH:MM, not re-read since".**
+
+**Infrastructure figures have now gone stale three times in one day between owners** -- twice in reports and
+once in a shard count that was nearly raised as a disagreement before being checked.
+
+    read at 13:48:24 IST
+    M0-Y    9/12 | shard09 RUNNING 44:39 on dsiaw15
+    M0-HSY  3/12 | shard03 2:35:06, shard04 1:29:21 on quantum5
+    terminal: 12 COMPLETED, 0 FAILED, 0 TIMEOUT, 0 CANCELLED
+    pulls reconciled 12-for-12 AGAINST THE SOURCE -- the one figure here that cannot go stale against a clock
+
+**M0-Y at 288 queries:** contract 0/288 at every K with **only 10/288 producing ANY molecule**; permissive
+3/288, 13/288, 29/288 with 285/288 producing one; U_K median 18 at K=50; parent copies 813/14,400 = 5.6%.
+**Sequence: 7.8% (128q) -> 9.4% (192q) -> 8.9% (224q) -> 9.4% (256q) -> 10.1% (288q)** -- still the sequence,
+not the 10.1%. M0-HSY unchanged at 96 queries and **deliberately not re-presented as fresh.**
+
+### Two contended L40S shards agree to 87 seconds and both beat the uncontended Blackwell (2026-12-27)
+
+    dice2     RTX PRO 6000 Blackwell   3:20:33   n=1
+    quantum5  L40S                     2:47:31
+    quantum5  L40S                     2:46:04   <- 87 seconds apart
+
+**Two L40S shards within 87 seconds of each other, both ~33 minutes faster than the single Blackwell
+observation, and both contended** -- they shared quantum5 with each other for most of their runs. **So the
+contended card is reproducibly faster than the uncontended one, which makes contention the stronger account
+of the Blackwell shard's 3:20:33.** Still n=1 on Blackwell, so **this does not separate card class from
+contention; it makes the contention account harder to avoid.** Operationally unchanged: **worst observed
+83.6% of wall, nothing has approached it since, margin on the slowest shard 39:27.**
