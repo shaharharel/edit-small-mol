@@ -6149,3 +6149,28 @@ figure they had already reported. The arrays are not being resubmitted to change
 **And the boolean-absence discipline was adopted across owners: `is_parent_copy` agreed at 407 by two
 routes, and a boolean has no denominator to print**, so the control that catches every count-shaped
 version of this cannot catch the boolean one. Audit such fields by recomputation, never by reading.
+
+### A constant right for 9 of 12 cases is right for every case anyone tests EARLY (2026-12-27)
+
+The ragged-shard defect, now with the property that makes it worse than an ordinary off-by-one, recorded
+by the person whose advice carried it:
+
+    recommended   32 x K per shard          12 x 32 x 50 = 19,200
+    actual        9x32 + 3x31               381 x 50     = 19,050      overcount 150 rows
+    AND the three ragged shards LAND LAST
+
+**The defect is invisible for the whole campaign and surfaces only at the end, on the shards that complete
+the panel.** A constant correct for 9 of 12 cases is correct for every case anyone tests early -- **which
+is precisely the window in which somebody concludes the checker works.** The row-count idea was right and
+the constant was wrong, and a checker built on the advice would re-dispatch finished work: **the exact
+failure the flag was about, reintroduced by its own remedy.**
+
+**And the author audited their own published figures against the split rather than assuming they were
+safe: all correct, and only by LUCK of which shards have landed** -- 192 queries / 9,600 attempts, the
+other arm's shard00 at 1,600, and the 8,000-attempt subset are every one a 32-query shard. No script
+hardcodes 32, 1,600 or 19,200, and the comparison tool derives its query set from the panel. **The
+exposure was in the advice, not in the artifacts** -- a distinction worth drawing, because the remedy for
+each is different. Standing correction for the endgame: 19,050.
+
+**Verified independently rather than taken on the other owner's word**, which is what makes the agreement
+a check rather than a concession.
