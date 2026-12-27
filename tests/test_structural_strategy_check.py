@@ -146,3 +146,53 @@ def test_the_scope_flag_is_REQUIRED():
                            capture_output=True, text=True, cwd=ROOT)
         assert p.returncode == 2
         assert "--restrict-to" in p.stderr and "--all-queries" in p.stderr
+
+
+# ----------------------------------------------- TWO panel shapes, because the panels differ
+
+E1_INPUTS = os.path.join(ROOT, "data", "e1dev_panel", "as_delivered", "E1Dev_inputs.json")
+E1_SCORING = os.path.join(ROOT, "data", "e1dev_panel", "as_delivered", "E1Dev_scoring_only.json")
+E1_M2 = os.path.join(ROOT, "data", "baselines", "_incoming_m2", "PANEL_M2_complete.json")
+HAVE_E1 = all(os.path.exists(p) for p in (E1_INPUTS, E1_SCORING, E1_M2))
+needs_e1 = pytest.mark.skipif(not HAVE_E1, reason="E1Dev panel/arm streams are gitignored data")
+
+
+@needs_e1
+def test_the_E1Dev_SCORING_panel_is_REFUSED_because_it_has_no_parent():
+    """E1Dev's scoring panel carries direct/engine/pair_uids/paper_id and NO parent at all.
+    The guard fired on its author for exactly this, which is why it exists."""
+    with tempfile.TemporaryDirectory() as td:
+        p = subprocess.run([sys.executable, SCRIPT, "--scoring-panel", E1_SCORING,
+                            "--all-queries", "--arm", f"M2={E1_M2}",
+                            "--out", os.path.join(td, "o.json")],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 5
+        assert "no parent" in p.stderr.lower()
+        assert "INPUTS file" in p.stderr, "the refusal must say WHERE the parent lives"
+
+
+@needs_e1
+def test_the_E1Dev_INPUTS_list_shape_RESOLVES_every_parent():
+    """NON-VACUITY: a LIST of {join_keys:{query_id}, inputs:{parent_smiles}} must work, or the
+    refusal above is the only reachable path and E1Dev could never be scored."""
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "o.json")
+        p = subprocess.run([sys.executable, SCRIPT, "--scoring-panel", E1_INPUTS,
+                            "--all-queries", "--arm", f"M2={E1_M2}", "--out", out],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 0, p.stderr
+        d = json.load(open(out))
+        assert d["parents_resolved_in_panel"] == "46 of 46"
+        assert d["arms"]["M2"]["n_rows_with_unresolved_parent"] == 0
+
+
+@needs
+def test_the_E2Dev_DICT_shape_still_resolves():
+    """Regression: teaching it the list shape must not break the dict shape."""
+    with tempfile.TemporaryDirectory() as td:
+        out = os.path.join(td, "o.json")
+        p = subprocess.run([sys.executable, SCRIPT, "--scoring-panel", PANEL,
+                            "--restrict-to", FROZEN, "--arm", f"M3={ARM}", "--out", out],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 0, p.stderr
+        assert json.load(open(out))["parents_resolved_in_panel"] == "381 of 381"

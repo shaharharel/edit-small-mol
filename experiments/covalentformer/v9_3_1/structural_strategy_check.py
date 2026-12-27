@@ -312,7 +312,11 @@ def main():
 
     panel = json.load(open(a.scoring_panel))
     if a.all_queries:
-        keep, panel_id = set(panel), "ALL_QUERIES_no_frozen_subset"
+        keep = (set(panel) if isinstance(panel, dict)
+                else {(e.get("join_keys") or {}).get("query_id") or e.get("query_id")
+                      for e in panel})
+        keep.discard(None)
+        panel_id = "ALL_QUERIES_no_frozen_subset"
     else:
         man = json.load(open(a.restrict_to))
         if "query_ids" not in man:
@@ -320,19 +324,42 @@ def main():
                   % (a.restrict_to, sorted(man.keys())), file=sys.stderr)
             return 3
         keep, panel_id = set(man["query_ids"]), man.get("panel_id")
-        missing = keep - set(panel)
+        panel_ids = (set(panel) if isinstance(panel, dict)
+                     else {(e.get("join_keys") or {}).get("query_id") or e.get("query_id")
+                           for e in panel})
+        missing = keep - panel_ids
         if missing:
             print("REFUSED: %d frozen ids absent from the scoring panel, e.g. %s"
                   % (len(missing), sorted(missing)[:3]), file=sys.stderr)
             return 3
 
     # THE PARENT COMES FROM THE PANEL, NOT THE GENERATION ROW. The row has no parent key at all.
-    parent_of = {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
-                 for q, v in panel.items()}
+    # TWO PANEL SHAPES, because the two panels store the parent differently and the guard below
+    # fired on its author for exactly this: E2Dev's scoring panel is a DICT keyed by query_id with
+    # `parent_smiles` on the entry, while E1Dev's scoring panel has no parent at all (keys:
+    # direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, which is a LIST of
+    # {join_keys:{query_id}, inputs:{parent_smiles}}. Calling .items() on that list raises, and
+    # guessing one shape would have scored the other with no parents.
+    def _parents(obj):
+        if isinstance(obj, dict):
+            return {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
+                    for q, v in obj.items()}
+        out = {}
+        for e in obj:
+            q = (e.get("join_keys") or {}).get("query_id") or e.get("query_id")
+            pa = (e.get("inputs") or {}).get("parent_smiles") or e.get("parent_smiles")
+            if q:
+                out[q] = pa
+        return out
+
+    parent_of = _parents(panel)
     n_parents = sum(1 for v in parent_of.values() if v)
     if n_parents == 0:
-        print("REFUSED: the scoring panel yielded no parent SMILES; keys present on an entry: %s"
-              % sorted(next(iter(panel.values())).keys()), file=sys.stderr)
+        sample = (next(iter(panel.values())) if isinstance(panel, dict)
+                  else (panel[0] if panel else {}))
+        print("REFUSED: the scoring panel yielded no parent SMILES; keys present on an entry: %s. "
+              "E1Dev keeps the parent in its INPUTS file, not its scoring panel -- pass that."
+              % sorted(sample.keys()), file=sys.stderr)
         return 5
     print("PARENTS resolved from the panel: %d of %d entries" % (n_parents, len(panel)))
 
@@ -363,8 +390,8 @@ def main():
         if resolved == 0:
             print("REFUSED: not one parent resolved for %s. Every structural fact needs the "
                   "parent, so a zero here would be manufactured by the instrument rather than "
-                  "measured. Panel keys present: %s"
-                  % (label, sorted(next(iter(panel.values())).keys())), file=sys.stderr)
+                  "measured. Parents available in the panel: %d" % (label, n_parents),
+                  file=sys.stderr)
             return 5
         res = analyse(rows, label, parent_of, source="strategy")
         alt = analyse(rows, label, parent_of, source="both")
