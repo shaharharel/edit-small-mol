@@ -11884,3 +11884,46 @@ that our baseline was exposed does not establish that our own backbone was not.*
 **Pre-committed recomputation plan**: F61 and F66 on the unexposed subset only, with the exposed
 subset reported beside it rather than discarded, and **both denominators carried**. If the unexposed
 subset is too small to resolve the strata, that is reported as insufficient power, not as parity.
+
+### Finding 70 — My fix for the marker hazard reintroduced it, for the ragged tail only
+
+**Date**: 2026-12-27 · Corrected by biu-owner against a recommendation of mine; checker at
+`scripts/ops/check_biu_shard_complete.py`, `f5c9a5b`.
+
+Having flagged that BIU shards carry no `infer_*.json` marker, I recommended testing completeness as
+**`predictions.jsonl` present AND line count equal to `32 x K`**. The row-count half is right and
+strictly stronger than a presence test, which cannot catch a stream that exists and is SHORT. **The
+`32` is wrong.**
+
+```
+381 queries over 12 shards = 9 shards of 32 + 3 shards of 31
+  shards 00-08   32 queries   1,600 rows at K=50
+  shards 09-11   31 queries   1,550 rows at K=50
+naive 12 x 32 x 50 = 19,200   true 381 x 50 = 19,050   OVERCOUNT 150
+```
+
+**A checker hardcoding `32 x K` reads the last three shards as permanently incomplete and
+re-dispatches finished work** — the exact failure the flag was about, reintroduced by its own
+remedy. **The expected count must come from the shard's own panel, never from a constant.**
+
+**The part that makes this worse than an ordinary off-by-one: the three ragged shards land LAST**, so
+the defect is invisible for the whole campaign and surfaces only at the end, on the shards that
+complete the panel. A constant that is right for 9 of 12 cases is right for every case anyone tests
+early.
+
+**Verified independently rather than accepted**: the split reconstructs 381 exactly, and my own
+published figures were audited against it — 192 queries / 9,600 attempts (shards 00-05), M0-HSY
+shard00 at 1,600, and the 8,000-attempt four-shard subset are **all correct**, because every shard
+quoted so far happens to be a 32-query shard. No script of mine hardcodes 32, 1,600 or 19,200;
+`m3_vs_m1.py` derives its query set from the panel. **The exposure was in the advice, not in the
+artifacts.**
+
+**Standing correction for the endgame: any full-panel row assertion is 19,050, not 19,200.**
+
+#### Converging on `is_parent_copy` from two routes
+
+biu-owner independently reached **407 parent copies by canonical comparison against 0 stored
+`True`**, and reconciled the same two bases I did — 5.0875% on the full 8,000 against 5.6875% on the
+matched 1,600 — which is what showed parent copies are **front-loaded**, the rate rising in the K=10
+prefix. **Two people measuring the same vacuous boolean a different way and agreeing is the control
+the boolean itself cannot supply**, since a `False` carries no denominator to print.
