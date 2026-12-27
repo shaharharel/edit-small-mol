@@ -10927,3 +10927,44 @@ Frozen: `EXTERNAL_JUDGE_PACKET_164.json`, sha256 `828ae1251de57131`, 41 cases, 1
 $1.8653 of a $5 cap recomputed for 41 cases rather than carried from 45, **and a rebuild with the
 same inputs reproduces the hash exactly** -- which is what makes "they ran the frozen set" checkable
 rather than asserted.
+
+### A GREEN SUITE ACROSS A CONTRACT CHANGE can mean nothing reaches the code (2026-12-27)
+
+`to_records` is the final record-emitting site in `panels.py`, so every population passes through it. It now
+**REFUSES to build one without an explicit split decision** -- `historical_assignment=<path>` (verified by hash)
+or `unaudited_reason=<str>`; omitting both raises. **A default was not acceptable and that is the whole design:
+a default of "unaudited" makes the contaminated case the silent one again.** Proven in four directions,
+including the two easy to skip:
+
+    no decision                 -> ValueError naming BOTH ways out
+    unaudited_reason=''         -> ValueError (an empty string is no statement; accepting it
+                                   REINSTATES THE DEFAULT THROUGH THE ESCAPE HATCH)
+    DECLARED unaudited build    -> SUCCEEDS, 1 record, fields intact   <- NON-VACUITY
+    file at the expected path   -> SplitAuditError BY HASH, not by existence
+
+**And the change was initially UNEXERCISED, which the green suite did not show: 838 passed unchanged after a
+signature change because NO TEST CALLS `to_records`.** Four tests took it to 842.
+
+**A suite that stays green across a CONTRACT change is not evidence the change is covered -- it can equally mean
+nothing reaches it.** That is a pass count carrying an unstated selection, **with the selection being "the code
+you just changed"**, and it belongs beside the skip-count and invocation rules.
+
+### "The file is not there" and "no evaluation has happened" are different statements
+
+A status probe reported **"no trained evals yet"** for an arm at step 119 whose schedule starts at 60.
+**`early_stopping.json` is written at the END of a run while the measurement is in the console**, so the probe's
+explicit `exists` check kept it from inventing a zero **and it printed the wrong sentence anyway.** Right
+artifact, wrong level -- **one hour after the same owner corrected a gate for reading a key that does not
+exist** -- and caught only because the figure was implausible against a schedule it had printed itself.
+
+    M3-M (A)  step  60  0.2196  NEW MIN  |  step 120  0.2265   <- already worse
+    M1   (B)  step  58  0.2328  NEW MIN  |  step 117 pending
+
+**Ninth replication of degrade-after-an-early-minimum, now across a panel change and a 4x population** as well as
+samplers, learning rates, seeds and field weights.
+
+**And a non-comparison recorded BEFORE the curve resolves, which is the only time it is worth anything: expanded
+M3-M's step-60 monitor is 0.2196 against production M3-M's best of 0.219998 at step 54 -- essentially identical,
+from 7,569 rows against 3,647.** One eval point on one arm is **not a data-scaling result and is not offered as
+one**; it is on the record so that whichever way the curve goes **cannot be presented afterwards as the expected
+direction.**
