@@ -8122,3 +8122,37 @@ appended as a correction.
 implementation -- **so the gap is visible in the table itself and joins the reasoning owner's half on a named
 column rather than being discovered as an absence later.** The absent-versus-zero rule applied to a column
 that does not exist yet.
+
+### Adding a second counter and not replaying it un-caps a resumed run mid-flight (2026-12-27)
+
+`text_cap` -- two supervised exposures per normalized reasoning text, then that field is zeroed, product
+supervision retained on all 9,271 rows -- **keyed on the TEXT and PER FIELD.** Per field because a hypothesis
+may recur while its strategy does not: 440 texts against 443, **not the same rows**, so one shared counter
+would cap a field that had not repeated.
+
+**The near-miss, self-reported: the first version replayed only the prompt-plan counters**, which would have
+left a resumed `text_cap` run with **empty text counters and full reasoning supervision restored mid-run** --
+the exact failure the derive-from-`consumed` design exists to prevent, **reintroduced by adding a second
+counter and not replaying it.** A resume defect is invisible in the log of the run that causes it.
+
+**The test asserts the OPTIMIZATION, not the printed loss:** it takes `d(loss)/d(logits)` and requires the
+capped field's logit positions to carry **zero gradient** while product positions still carry some. **A cap
+that merely rescaled everything would pass an `allclose` check and fail this one.** Its non-vacuity pair
+asserts that BELOW the cap the weights, loss and gradient are byte-identical to `mode='none'`, **which a
+zero-everything implementation would fail.** Effective share of product stays at 0.25 where the naive path
+gives 0.50, and the **cumulative EFFECTIVE per-field weights are accumulated and reported rather than the
+configured ones.**
+
+**Two absence traps closed inside the implementation.** An absent per-field counter **RAISES** rather than
+defaulting to 0 priors -- a default would read "never seen" for a counter that was simply not supplied,
+**silently un-capping supervision.** And absent or whitespace-only text yields `None` rather than an
+empty-string key, **which would merge every reasoning-free row into one counter.**
+
+**And the flag had to be added to argparse `choices` or it is refused at parse time -- found by running it.
+The discriminator is the MESSAGE, not the exit code: a valid-but-unregistered choice and a bogus one both
+give rc=2, and only the invalid-choice text separates them.** The PIPESTATUS family, in argparse.
+
+**Consumption units six and seven** -- distinct hypotheses and strategies presented and available, with
+coverage -- **share `trainer.reasoning_text_key` with the cap itself, so a consumption count and the cap
+acting on it cannot drift.** The five existing units cannot answer how much DISTINCT reasoning was shown: a
+plan count reports roughly half the repetition, and **no prompt-keyed unit sees a text spanning 24 parents.**
