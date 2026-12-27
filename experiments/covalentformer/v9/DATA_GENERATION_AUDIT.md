@@ -10628,3 +10628,66 @@ of the PIPESTATUS trap in this project.
 **When auth returns: re-probe before concluding, and compare the row count against 82 rather than
 against expectation.** If rows advanced across the blackout that is positive evidence the run was
 unaffected, rather than an absence of alarm. **A reading dates itself.**
+
+### Finding 50 — DrugAssist leads the scaffold ALL column and loses every other measure
+
+**Date**: 2026-12-27 · `data/baselines/e2dev_drugassist/e2dev_drugassist_K10.jsonl`,
+sha256 `26cd1df791d2ed0838618185c88293a15f3c87dce13028b2b5a4f42fbec5a2d3`, 5,914,603 bytes,
+3,810 rows = 381 queries x exactly 10 attempts. Local copy hash-verified against the host.
+
+**The run survived the auth blackout and we have positive evidence, not an absence of alarm:**
+rows advanced **82 -> 381** between the last measured reading and the first post-blackout one.
+Wall 11,713 s at **3.07 s/attempt**, peak **13.097 GiB of 15.773**, batch_size 1, fp16, Mode B,
+prompt contract verified byte-identical.
+
+**The watched figure resolved, with both denominators:**
+
+```
+parse rate   n=80    75%          <- flagged as inside noise WHILE it was 75%
+             n=640   80%
+             n=3,810 82.0%  (3,123 ok)        E1Dev: 85.1% (1,958 of 2,300)
+```
+
+Predicted, not accommodated afterwards.
+
+#### The result, and it is the trivial-pass stratum's sharpest demonstration
+
+```
+E2Dev, K=10 (the budget every arm here generated). Morgan r=2/2048/chirality ON;
+Bemis-Murcko via MolToSmiles, stereo PRESERVED.
+
+arm              scaffold ALL   trivial-pass   changing   NOVEL    parent copies   U_K
+drugassist        171/381 (1st)  166/185        5/196      8/256    535 (14.0%)     4
+mol2mol           168/381        151/185       17/196     29/256     14  (0.4%)     8
+rules_frequent    154/381        150/185        4/196      5/256      0  (0.0%)     8
+
+exact recovery D  drugassist 2/381   mol2mol 42/381   rules_frequent 12/381
+paper        P    drugassist 3/381   mol2mol 114/381  rules_frequent 36/381
+```
+
+**The ALL column ranks DrugAssist FIRST. Every other measure ranks it LAST.** It reaches the top
+of that column by **returning the parent 14.0% of the time** — 535 attempts of 3,810, against
+mol2mol's 0.4% and the rule arms' 0.0% — and a returned parent retains the parent scaffold by
+construction. Its unique non-parent yield is **4 against 8**, so it explores half as much chemistry.
+
+**This is why Scaffold Hit@K must never be printed as a single number, and why retention needs
+parent copies in the same cell.** Both rules were in place before this arm was scored; had the ALL
+column shipped alone, DrugAssist would have led the scaffold table of a panel on which it recovers
+**2 of 381** references.
+
+Paper-clustered paired intervals, publication as the resample unit, 124 papers / 381 queries:
+
+```
+drugassist - mol2mol         D  -0.1050 [-0.1638, -0.0529]   excludes 0
+drugassist - mol2mol         P  -0.2913 [-0.3887, -0.1971]   excludes 0
+drugassist - rules_frequent  D  -0.0262 [-0.0612, +0.0000]   spans 0 (at the rule null)
+drugassist - rules_frequent  P  -0.0866 [-0.1332, -0.0450]   excludes 0
+```
+
+**DrugAssist sits at or below the rule baseline on exact recovery and below it at paper level.**
+Its K=25 and K=50 cells are **UNAVAILABLE** — a budget never generated, never a zero.
+
+**The decoding confound travels with this number**: temperature 0.7 / top_p 0.9 / top_k 40 are
+OURS, not upstream's, since `blazerye/DrugAssist-7B` publishes no recommended sampling
+configuration. **A weak DrugAssist result may be ours and not the model's**, and that sentence
+belongs in the same paragraph as the figures.

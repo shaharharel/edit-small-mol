@@ -7,6 +7,26 @@
  "same_target_level": "UNOBTAINABLE: no target/assay/uniprot field exists on any of the 381 E2Dev queries (checked: target_chembl_id, target, assay_id, uniprot all 0 of 381), so same-target recovery cannot be computed. NEVER a zero.",
  "uncertainty_basis": "paper-clustered bootstrap computed as its own quantity; trajectory wobble and marginal spread are NOT used",
  "marginal": {
+  "drugassist": {
+   "D": {
+    "point": 0.005249343832020997,
+    "ci95": [
+     0.0,
+     0.013550135501355014
+    ],
+    "n_papers": 124,
+    "n_queries": 381
+   },
+   "P": {
+    "point": 0.007874015748031496,
+    "ci95": [
+     0.0,
+     0.017977528089887642
+    ],
+    "n_papers": 124,
+    "n_queries": 381
+   }
+  },
   "mol2mol": {
    "D": {
     "point": 0.11023622047244094,
@@ -46,29 +66,53 @@
     "n_papers": 124,
     "n_queries": 381
    }
-  },
-  "rules_random": {
-   "D": {
-    "point": 0.026246719160104987,
-    "ci95": [
-     0.004405286343612335,
-     0.057065217391304345
-    ],
-    "n_papers": 124,
-    "n_queries": 381
-   },
-   "P": {
-    "point": 0.07349081364829396,
-    "ci95": [
-     0.03740648379052369,
-     0.11647727272727272
-    ],
-    "n_papers": 124,
-    "n_queries": 381
-   }
   }
  },
  "paired": {
+  "drugassist|mol2mol|D": {
+   "point": -0.10498687664041995,
+   "ci95": [
+    -0.16377171215880892,
+    -0.05291005291005291
+   ],
+   "n_papers": 124,
+   "n_paired": 381,
+   "excluded_a_no_attempts": 0,
+   "excluded_b_no_attempts": 0
+  },
+  "drugassist|mol2mol|P": {
+   "point": -0.29133858267716534,
+   "ci95": [
+    -0.38873239436619716,
+    -0.19710144927536233
+   ],
+   "n_papers": 124,
+   "n_paired": 381,
+   "excluded_a_no_attempts": 0,
+   "excluded_b_no_attempts": 0
+  },
+  "drugassist|rules_frequent|D": {
+   "point": -0.026246719160104987,
+   "ci95": [
+    -0.061224489795918366,
+    0.0
+   ],
+   "n_papers": 124,
+   "n_paired": 381,
+   "excluded_a_no_attempts": 0,
+   "excluded_b_no_attempts": 0
+  },
+  "drugassist|rules_frequent|P": {
+   "point": -0.08661417322834646,
+   "ci95": [
+    -0.13317757009345793,
+    -0.04501607717041801
+   ],
+   "n_papers": 124,
+   "n_paired": 381,
+   "excluded_a_no_attempts": 0,
+   "excluded_b_no_attempts": 0
+  },
   "mol2mol|rules_frequent|D": {
    "point": 0.07874015748031496,
    "ci95": [
@@ -85,50 +129,6 @@
    "ci95": [
     0.11557788944723618,
     0.297029702970297
-   ],
-   "n_papers": 124,
-   "n_paired": 381,
-   "excluded_a_no_attempts": 0,
-   "excluded_b_no_attempts": 0
-  },
-  "mol2mol|rules_random|D": {
-   "point": 0.08398950131233596,
-   "ci95": [
-    0.028409090909090908,
-    0.145
-   ],
-   "n_papers": 124,
-   "n_paired": 381,
-   "excluded_a_no_attempts": 0,
-   "excluded_b_no_attempts": 0
-  },
-  "mol2mol|rules_random|P": {
-   "point": 0.22572178477690288,
-   "ci95": [
-    0.13947990543735225,
-    0.3160621761658031
-   ],
-   "n_papers": 124,
-   "n_paired": 381,
-   "excluded_a_no_attempts": 0,
-   "excluded_b_no_attempts": 0
-  },
-  "rules_frequent|rules_random|D": {
-   "point": 0.005249343832020997,
-   "ci95": [
-    -0.005037783375314861,
-    0.0158311345646438
-   ],
-   "n_papers": 124,
-   "n_paired": 381,
-   "excluded_a_no_attempts": 0,
-   "excluded_b_no_attempts": 0
-  },
-  "rules_frequent|rules_random|P": {
-   "point": 0.02099737532808399,
-   "ci95": [
-    -0.0029940119760479044,
-    0.046153846153846156
    ],
    "n_papers": 124,
    "n_paired": 381,

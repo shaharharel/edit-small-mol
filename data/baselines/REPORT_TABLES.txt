@@ -97,27 +97,40 @@ REFERENCE LEVELS -- E2Dev, n=381 queries
    P is built from the FULL eligible publication corpus, not the panel's own references: median 28 (E1Dev) / 30 (E2Dev) eligible paper references per query against 3 / 1 direct. It is a strictly WIDER target, so Hit@K rises mechanically. NOT comparable to D or E, and never 'verified series membership'.
    S: UNOBTAINABLE: no series field exists in any table; never rendered as 0
 ================================================================================================
-   ALL ARMS RAN THE SAME BUDGET (K=50), recorded for every arm -- no ragged K
-   grid, every row is comparable.
+   PRIMARY COMPARISON IS K=10 -- the budget every arm actually generated.
+   K=25 and K=50 rows are mol2mol-and-rules-ONLY. The blanks there are a question never
+   asked of the other arms: NOT failures, NOT zeros, a DIFFERENT BUDGET. Reading 184/381
+   beside a blank as dominance is the same error as a MaxTan median without its null.
+   THE ASYMMETRY IS ONE-DIRECTIONAL: a K=50 stream truncates to K=10 for free, but a K=10
+   stream cannot be extended to K=50 -- that needs the RNG state at attempt 10, which the
+   inference path does not checkpoint. So K=10 is THE COMPARISON, not a placeholder, and
+   'pending K=50' would wrongly present a real measurement as incomplete.
+   measured budgets: drugassist K=10, mol2mol K=50, rules_frequent K=50, rules_random K=50
 ------------------------------------------------------------------------------------------------
    arm              K     D direct   E episode  S series    P paper    P-only beyond D,E
+   drugassist       K=1   0/381      0/381      UNOBTAIN.   0/381      0   
+   drugassist       K=5   2/381      2/381      UNOBTAIN.   2/381      0   
+   drugassist       K=10  2/381      2/381      UNOBTAIN.   3/381      1      <- PRIMARY
+   drugassist       K=25  UNAVAIL    UNAVAIL    UNAVAIL     UNAVAIL    --  
+   drugassist       K=50  UNAVAIL    UNAVAIL    UNAVAIL     UNAVAIL    --  
+                    generated budget K=10  (higher K is UNAVAILABLE, not repeated)
    mol2mol          K=1   10/381     22/381     UNOBTAIN.   48/381     26  
    mol2mol          K=5   33/381     49/381     UNOBTAIN.   103/381    54  
-   mol2mol          K=10  42/381     61/381     UNOBTAIN.   114/381    53  
-   mol2mol          K=25  60/381     83/381     UNOBTAIN.   143/381    60  
-   mol2mol          K=50  69/381     92/381     UNOBTAIN.   152/381    60  
+   mol2mol          K=10  42/381     61/381     UNOBTAIN.   114/381    53     <- PRIMARY
+   mol2mol          K=25  60/381     83/381     UNOBTAIN.   143/381    60     (restricted-budget row)
+   mol2mol          K=50  69/381     92/381     UNOBTAIN.   152/381    60     (restricted-budget row)
                     generated budget K=50
    rules_frequent   K=1   3/381      5/381      UNOBTAIN.   7/381      2   
    rules_frequent   K=5   6/381      13/381     UNOBTAIN.   23/381     10  
-   rules_frequent   K=10  12/381     19/381     UNOBTAIN.   36/381     17  
-   rules_frequent   K=25  17/381     26/381     UNOBTAIN.   52/381     26  
-   rules_frequent   K=50  20/381     29/381     UNOBTAIN.   58/381     29  
+   rules_frequent   K=10  12/381     19/381     UNOBTAIN.   36/381     17     <- PRIMARY
+   rules_frequent   K=25  17/381     26/381     UNOBTAIN.   52/381     26     (restricted-budget row)
+   rules_frequent   K=50  20/381     29/381     UNOBTAIN.   58/381     29     (restricted-budget row)
                     generated budget K=50
    rules_random     K=1   2/381      3/381      UNOBTAIN.   3/381      0   
    rules_random     K=5   6/381      12/381     UNOBTAIN.   20/381     8   
-   rules_random     K=10  10/381     17/381     UNOBTAIN.   28/381     11  
-   rules_random     K=25  15/381     24/381     UNOBTAIN.   45/381     21  
-   rules_random     K=50  18/381     29/381     UNOBTAIN.   54/381     25  
+   rules_random     K=10  10/381     17/381     UNOBTAIN.   28/381     11     <- PRIMARY
+   rules_random     K=25  15/381     24/381     UNOBTAIN.   45/381     21     (restricted-budget row)
+   rules_random     K=50  18/381     29/381     UNOBTAIN.   54/381     25     (restricted-budget row)
                     generated budget K=50
 
 ================================================================================================
@@ -129,6 +142,11 @@ SCAFFOLD RECOVERY BY STRATUM -- E2Dev, n=381
    by returning the input. NOVEL is the only stratum where it cannot. Read them, not ALL.
 ================================================================================================
    arm              K     ALL         trivial-pass  changing    NOVEL (earned)
+   drugassist       K=1   105/381     104/185       1/196       1/256
+   drugassist       K=5   155/381     151/185       4/196       5/256
+   drugassist       K=10  171/381     166/185       5/196       8/256
+   drugassist       K=25  UNAVAIL     UNAVAIL       UNAVAIL     UNAVAIL
+   drugassist       K=50  UNAVAIL     UNAVAIL       UNAVAIL     UNAVAIL
    mol2mol          K=1   118/381     112/185       6/196       11/256
    mol2mol          K=5   156/381     144/185       12/196      24/256
    mol2mol          K=10  168/381     151/185       17/196      29/256
