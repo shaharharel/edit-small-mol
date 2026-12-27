@@ -10999,3 +10999,9 @@ The refused 18/18 design is **kept and not mislabelled: it accurately records th
 is design history rather than a stale artifact under a misleading name.** Re-audited on the frozen bytes without
 the builder's own audit function. **Only access remains:** `execution_blocked:
 no_authorized_provider_credential`, four metrics `uncalibrated`, no substitute used or sought.
+
+**A superseded artifact is KEPT when it accurately describes a REJECTED thing and must become a POINTER when it
+misdescribes a CURRENT one.** The refused 18/18 judge design is kept under its own name because that is exactly
+what it records -- design history. The unsuffixed `REASONING_EVAL_TABLE.txt` had to become a pointer because it
+held a superseded *current* result under the name anyone opens first. **Same word "superseded", opposite
+handling, and the discriminator is whether the name still tells the truth about what is inside.** (2026-12-27)
