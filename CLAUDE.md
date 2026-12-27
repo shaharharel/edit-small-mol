@@ -8333,3 +8333,64 @@ would have differed depending on which column led.**
 
 P remains a far wider target (mean 23.5 references per paper against a median of 1 direct) and is never
 called verified series membership. S remains UNOBTAINABLE.
+
+### Every total agrees to the row and the PARTITION does not (2026-12-27)
+
+The canonical dataset waterfall, against the reviewer's independent parse of the 138,904-row manifest:
+
+    stage                            train   valid    test   total  reviewer
+    manifest rows                   105397   13432   20075  138904      --
+    population_broad                 88096   11308   16982  116386      --
+    all five X/G/H/S/Y present       11878    1453    2131   15462   15462  EXACT
+    broad AND complete               10658    1305    1922   13885   13885  EXACT
+    proxy-filtered AND complete       9659    1174    1656   12489   12489  EXACT
+
+**All three totals reproduce EXACTLY. The partition does not, and that is the finding:**
+
+    ours      train 9,659  validation 1,174  test 1,656
+    reviewer  train 9,398  validation 1,124  test 1,967
+
+Our two INDEPENDENT sources -- the manifest `partition` column and `SPLIT_ASSIGNMENT.json` -- agree on
+**12,489 of 12,489 rows with 0 papers unassigned.** Both differ from the reviewer, who has **311 more test
+rows and 261 fewer train.** **Two agreeing sources make our side internally consistent, not right.**
+
+**Every other difference traces to that one cause**, which is why it matters more than its size:
+
+                                  ours                        reviewer
+    distinct train hypotheses     1,239                       1,233
+    median / max                  5 / 106                     5 / 106  EXACT
+    repeated 10+ times            318 covering 6,284 (65.1%)  312 covering 6,020 (64.1%)
+    supervision events, cap 2     2,236 text / 3,647 pair     2,220 / 3,605
+
+Same shape, same medians, same maxima, **every count larger in proportion to a larger train set. Six apparent
+disagreements, one root cause.** And since the canonical split is now THE main population, **a disagreement
+about which publications are in TEST is a disagreement about the sealed benchmark's composition** and must be
+settled before any of these figures is final.
+
+**9,659 canonical train -> 9,271 built panel, and the 388 absent rows are exactly 177 peptide + 211
+monitor-overlap. Zero panel rows sit outside canonical train**, so the panel is a clean subset.
+
+**Seven units, with test counted from HASHES so no test text is read:**
+
+    rows          9,659 / 1,174 / 1,656      publications    913 / 125 / 185
+    prompts       2,417 /   313 /   470      plans         1,258 / 163 / 227
+    hypotheses    1,239 /   162 /   226      strategies    1,256 / 163 / 227
+    products      9,035 / 1,104 / 1,571
+
+**The supervision-event count confirms the cap conclusion in the better unit: 2,236 retained text-keyed
+against 3,647 prompt-plan-keyed over one pass** -- the reviewer's 2,220 / 3,605 in our split. Substantially
+different experiments, **counted as what the optimizer saw rather than what was presented.**
+
+### A sentinel hash compared at the WRONG WIDTH passed 138,904 rows as complete
+
+The first run of the waterfall compared against the full 64-character `sha256('')` **while the manifest stores
+that sentinel at 16 characters.** It matched nothing, **passed every one of 138,904 rows as complete, and
+reported +123,442 against the reviewer.** `strategy_hash` is that sentinel on **106,520 of 138,904 rows** --
+the exact figure already in this record -- **and the wrong width hid it entirely.**
+
+**A presence test must carry the pattern as the DATA stores it, and the only way to know the width is to
+look.** The record quotes the 16-character form; it was written from memory at the wrong one. This is the
+`notna()`-passes-the-sentinel trap with the sentinel correctly identified and still missed, on width alone.
+
+**Stated, not reconciled: the G/H/S structural pre-proxy branch lands at 15,444 against the recorded 15,504 --
+a different branch from 12,489 rather than a stage above it.**
