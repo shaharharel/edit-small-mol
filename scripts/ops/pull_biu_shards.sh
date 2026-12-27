@@ -60,7 +60,20 @@ while read -r name exp rp; do
     if scp -q -o BatchMode=yes "$H:$RUNS/$name/$f" "$out" 2>/dev/null; then
       echo "  pulled $(basename "$out")"; NEW=$((NEW+1))
     else
-      echo "  MISSING remotely (reported, not invented): $name/$f"
+      # scp FAILING is not the same as the file being ABSENT. During the BIU outage of
+      # 2026-12-27 this branch labelled two shards' files "MISSING remotely" while they were
+      # demonstrably present -- the same files had been pulled successfully an hour earlier and
+      # sit in the durable store. An unreachable host reported as a missing file is the
+      # absent-versus-unreachable conflation, in the instrument built to detect omissions.
+      # So: probe the host before saying anything about the file.
+      if ssh -o BatchMode=yes -o ConnectTimeout=20 "$H" true 2>/dev/null; then
+        echo "  MISSING remotely (host reachable, file genuinely absent): $name/$f"
+      else
+        echo "REFUSING 8: the host became UNREACHABLE mid-pull. This is NOT a statement that" >&2
+        echo "  $name/$f is absent, and the shard counts below would be a survey of a broken" >&2
+        echo "  connection rather than of the source. Nothing deleted; re-run when access returns." >&2
+        exit 8
+      fi
     fi
   done
   # the scoreable stream keeps its own run-id name; pull it under the shard prefix
