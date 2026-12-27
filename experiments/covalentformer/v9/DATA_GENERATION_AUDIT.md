@@ -12626,3 +12626,72 @@ PROPOSED edit requires a chemist reading the sentence against the transformation
 split is refused for the same reason classes 2 and 3 were kept in one bucket.
 
 **M0-Y is K=50 truncated to its K=10 prefix, the free direction, per the ragged-K rule.**
+
+### Finding 83 — CONSOLIDATED E2Dev, 381 queries, six arms: on unexposed references the FROZEN model is indistinguishable from everything
+
+**Date**: 2026-12-27 · Full panel, K=1/5/10, Morgan r=2/2048/chirality ON, Bemis-Murcko stereo
+preserved. **M0-Y was materialised as two standard prediction streams by REPLAYING its existing 19,050
+attempts** (permissive from `untagged_canonical`, contract from `product_canonical`; 381 x 50 exactly,
+one `method_id` each, molecule counts 16,762 and 71 reproducing the census) — **a replay, not a
+regeneration**, so every existing scorer takes it unchanged.
+
+#### Direct recovery, and the stratum that matters is the unexposed one
+
+```
+K=10              ALL(381)    UNEXPOSED(360)   EXPOSED(44)
+mol2mol          42 (11.0%)    17  (4.7%)      26 (59.1%)
+M3               19  (5.0%)    19  (5.3%)       0  (0.0%)
+M0-Y frozen      17  (4.5%)    16  (4.4%)       1  (2.3%)
+M1               15  (3.9%)    13  (3.6%)       2  (4.5%)
+rules_frequent   12  (3.1%)    11  (3.1%)       1  (2.3%)
+```
+
+**On contamination-free references five arms sit within 2.2 points of each other — 19, 17, 16, 13, 11 —
+and one of them is an UNTRAINED FROZEN BACKBONE and another a goal-blind vocabulary sampler.**
+
+```
+PAIRED, publication-clustered, 10,000 resamples, K=10
+mol2mol - M0-Y frozen   unexposed +0.0028 [-0.0459, +0.0475]  W/L 14/13  spans 0
+mol2mol - M0-Y frozen   exposed   +0.5682 [+0.4524, +0.6905]  W/L 25/0   EXCLUDES 0
+mol2mol - M1            unexposed +0.0111 [-0.0319, +0.0534]  W/L 14/10  spans 0
+mol2mol - M1            exposed   +0.5455 [+0.3947, +0.6667]  W/L 25/1   EXCLUDES 0
+M3 - M1                 unexposed +0.0167 [-0.0088, +0.0452]  W/L 14/8   spans 0
+M3 - M1                 exposed   -0.0455 [-0.1351, +0.0000]  W/L 0/2    spans 0
+```
+
+**mol2mol's ENTIRE measurable advantage over an untrained frozen model lies in the exposed stratum:
++0.5682 exposed against +0.0028 unexposed, 25 wins to 0 against 14 to 13.** Every unexposed contrast in
+the grid spans zero.
+
+#### Scaffold and NOVEL, where the frozen arm does better than the trained ones
+
+```
+K=10            scaffold ALL   NOVEL(256)   recall   valid   parcopy   U_K   divers   maxTan   NULL
+M1                173/381        18          0.0109  0.8640  0.0202     9    0.5917   0.7959  0.7170
+M0-Y frozen       173/381        19          0.0138  0.8799  0.0525     6    0.4661   0.7959  0.7170
+mol2mol           168/381        29          0.0464  0.8616  0.0037     8    0.3736   0.7872  0.7170
+M3                157/381        13          0.0145  0.8483  0.0451     9    0.5824   0.7963  0.7170
+rules_frequent    154/381         5          0.0087  0.8996  0.0000     8    0.3392   0.8333  0.7170
+M0-Y contract       0/381         0          0.0000  0.0037  0.0000     0       --    0.6615  0.7170
+```
+
+**The frozen arm TIES M1 for first on scaffold ALL (173/381) and BEATS both trained arms on NOVEL (19
+against 18 and 13).** NOVEL is the parent-copy-proof column by construction, so that is not bought by
+returning the input — though the frozen arm's parent-copy rate is the highest of the real arms (0.0525).
+
+**MaxTan inverts the ranking again, for the second panel: `rules_frequent` is highest at 0.8333 — the
+furthest above the 0.7170 parent null — and recovers the least.** Never a ranking.
+
+#### The contract row is a format refusal, with its census in the cell
+
+```
+M0-Y contract   0/381 at K=1, 5 AND 10 · validity 0.0037 · 71 molecules · 14 of 381 queries scoreable
+```
+
+**367 of 381 queries produced nothing scoreable.** The 0/381 beside mol2mol's 42/381 reads as a
+chemistry defeat and records a format refusal. **The `divers` figure for this row is computed on 71
+molecules over 14 queries and is not reportable; `U_K` 0 is why.**
+
+**Ragged K: M0-Y, mol2mol and rules are K=50 (truncated to the K=10 prefix, the free direction); M1 and
+M3 are K=10 and cannot be extended. K=10 is THE comparison and leads every table.** Series recovery
+**UNOBTAINABLE**; exposure-filtered E and P **not_examinable** (F77).
