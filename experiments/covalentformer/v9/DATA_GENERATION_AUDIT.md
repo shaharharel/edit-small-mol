@@ -14379,3 +14379,107 @@ rather than assuming success; **this is the second time today it has saved a re-
 FAILURE.** In a shared tree a push error and a push success are equally unreliable, and only the remote
 settles either — **and `--is-ancestor` plus a zero ahead-count is the stronger check than reading
 whether `gh api` returns the sha at all.**
+
+### Finding 111 — Overfitting begins when the POOL IS EXHAUSTED, at ~99% coverage, at both scales measured
+
+**Date**: 2026-12-27 · `diversity_ladder.py`, `DIVERSITY_LADDER.json`. Validation HYPOTHESIS loss
+against UNIQUE HYPOTHESES CONSUMED — the pairing the diversity question asks for, which had never been
+plotted. Nothing pooled; each arm against its own denominator, **read from its panel.**
+
+**The onset rule was fixed BEFORE the numbers and applied identically to both arms**: the first
+validation point after the minimum at which the gap exceeds its value at the minimum. A rule chosen
+after seeing the curves would have been chosen to fit them.
+
+```
+historical M3-R   panel fit_only_v3 (463 unique hypotheses)
+    step     train     valid       gap      uniq hyp   coverage
+  frozen        --    3.2118        --         0/463       0.0%
+      27    1.9915    2.5621   +0.5706       289/463      62.4%
+      40    2.2314    2.5416   +0.3102       373/463      80.6%   <- MINIMUM
+      54    1.6159    2.5544   +0.9385       462/463      99.8%   <- ONSET
+      80    1.1470    2.8274   +1.6804       462/463      99.8%
+     108    0.3362    2.7068   +2.3706       463/463     100.0%
+
+expanded M3-R     panel core_v2_scoped (1,196 unique hypotheses)  *** CONTAMINATED ***
+    step     train     valid       gap      uniq hyp   coverage
+  frozen        --    3.2118        --        0/1196       0.0%
+      72    1.9160    2.4786   +0.5626      756/1196      63.2%   <- MINIMUM
+     144    1.1402    2.4802   +1.3401     1184/1196      99.0%   <- ONSET
+     216    1.0689    2.6188   +1.5500     1189/1196      99.4%
+```
+
+**ONSET LANDS AT 99.8% AND 99.0% COVERAGE OF EACH ARM'S OWN POOL.** The arm keeps improving while fresh
+hypotheses are still arriving and turns when they stop. **That is a mechanistic statement about
+exhaustion rather than about step count**, and it is the first thing in this campaign to connect the
+plateau to a measurable property of the data stream rather than to the optimizer.
+
+**And it REFUTES my own framing from Finding 109.** I wrote that saturation at 99.8% closes the "it has
+not seen enough" explanation. **A 2.6x larger pool moved the minimum from 373 to 756 absolute unique
+hypotheses and from step 40 to step 72** — so the pool size does move where the minimum falls. **What
+it did not move is the COVERAGE at which overfitting begins.** Saturating a small pool does not
+establish that a larger pool is no better; it establishes that THIS pool was exhausted.
+
+#### What is NOT established, stated before anyone reads the minima as a result
+
+- **The middle rung is CONTAMINATED.** It trained on the 9,271-row panel carrying historically
+  held-out publications (18.8% of consumed records). **Its 2.4786 minimum against the historical arm's
+  2.5416 is a 2.5% improvement that may be partly held-out-publication exposure**, and 2.5% sits inside
+  the documented 1.7-9.7% checkpoint-to-checkpoint wobble. **A point estimate, not a result.**
+- The clean middle rung — core safe v2, **983 unique hypotheses** — is the running arm and is the
+  comparison that will settle it.
+- Both arms' validation is averaged over **39 prompts** (`dedupe_plans` collapses 240 rows), which is
+  thin for any of these figures.
+
+#### The panel was identified by MEASUREMENT, not from the run directory's name
+
+`expanded_m3r/` carries no `resolved_config.json`, so the panel is not named in its artifacts.
+Identified by `pair_uid` resolution against four candidates:
+
+```
+fit_only_v3              699 of 2308 =  30.3%
+core_safe_v2            1874 of 2308 =  81.2%
+core_v2_scoped_UNSAFE   2308 of 2308 = 100.0%   <- the panel it trained on
+m5h_safe                1799 of 2308 =  78.0%
+```
+
+**A panel assigned from a run's name would have been wrong here**: the run directory is
+`expanded_m3r_20261227T171828Z`, which the record associates with the expanded reference, and the
+denominator question is settled only by which panel contains every uid it consumed. The script
+REFUSES to assign a denominator below 99.9% resolution rather than taking the best match.
+
+#### Two denominator corrections to the ladder as briefed
+
+```
+briefed             measured from the panel
+~983                983   core safe v2          CONFIRMED
+3,744              2,977   m5h safe              CORRECTED
+```
+
+**3,744 is the figure for the M5-H population BEFORE the publication quarantine**; the panel M5-H is
+actually training on holds **2,977**. The ladder is 463 -> 983 -> 2,977, not 463 -> 983 -> 3,744.
+
+#### A loose-digit step extraction that produced a plausible number
+
+The first run read the step by taking every digit from the checkpoint path, and the run directory is
+timestamped — so it reported a step of **`320261227171828000072`** and sorted the series by it. The
+step now comes from a `step_NNNNNN` token only, with the epoch-to-step scale DERIVED from an entry
+carrying both a step-bearing checkpoint and an epoch, and **a refusal when no such anchor exists**
+rather than a hardcoded 144. **A timestamp in a path supplies digits that read as a step number**, and
+the only reason it was visible is that the number was absurd; a shorter directory name would have
+produced a plausible wrong step.
+
+#### PRE-REGISTERED, before M5-H produces a validation point
+
+**If diversity is the axis**: M5-H's minimum falls at a HIGHER absolute unique-hypothesis count than
+756 and LATER in exposure, and its gap at MATCHED COVERAGE (compare at ~63% and ~99%, not at matched
+steps) is SMALLER than the expanded arm's.
+
+**If diversity is NOT the axis at this scale**: M5-H's onset also lands at ~99% coverage of its own
+2,977, and its gap at matched coverage is no smaller. **On the evidence so far this is the outcome to
+expect** — onset has tracked exhaustion at both scales measured, and nothing yet shows the coverage
+threshold moving.
+
+**The figure that would settle it against both**: onset coverage. If it stays ~99% across a 6.4x range
+of pool sizes (463 -> 2,977), **overfitting onset is a property of EXHAUSTION rather than of pool
+size**, and the remedy is a pool that cannot be exhausted within the budget rather than a larger finite
+one.

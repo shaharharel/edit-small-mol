@@ -1,0 +1,159 @@
+{
+ "question": "does expanding unique hypotheses improve generalization and delay overfitting?",
+ "onset_rule": "first validation point AFTER the minimum at which the gap EXCEEDS its value at the minimum; fixed before the numbers, identical for all arms",
+ "axis": "unique hypotheses consumed, NOT steps",
+ "validation_field": "hypothesis (not aggregate, not content-pooled)",
+ "pooling": "NONE -- each arm against its own denominator",
+ "arms": {
+  "historical M3-R": {
+   "panel": "fit_only_v3",
+   "panel_rows": 3647,
+   "total_unique_hypotheses": 463,
+   "panel_identified_by_resolution": 1.0,
+   "carries_held_out_publications": false,
+   "validation_source": "/Users/shaharharel/Documents/SARsmith_overnight_artifacts_20261226/rescore_per_paper/MONITOR_RESCORE_M3R.json",
+   "series": [
+    {
+     "step": 0,
+     "is_trained": false,
+     "train_hypothesis": null,
+     "validation_hypothesis": 3.211815588341819,
+     "gap": null,
+     "unique_hypotheses": 0,
+     "coverage_pct": 0.0
+    },
+    {
+     "step": 27,
+     "is_trained": true,
+     "train_hypothesis": 1.9915066845715046,
+     "validation_hypothesis": 2.5620878802405462,
+     "gap": 0.5705811956690416,
+     "unique_hypotheses": 289,
+     "coverage_pct": 62.41900647948164
+    },
+    {
+     "step": 40,
+     "is_trained": true,
+     "train_hypothesis": 2.231424843892455,
+     "validation_hypothesis": 2.541607282559077,
+     "gap": 0.3101824386666219,
+     "unique_hypotheses": 373,
+     "coverage_pct": 80.56155507559396
+    },
+    {
+     "step": 54,
+     "is_trained": true,
+     "train_hypothesis": 1.615891263121739,
+     "validation_hypothesis": 2.5544245931837293,
+     "gap": 0.9385333300619902,
+     "unique_hypotheses": 462,
+     "coverage_pct": 99.78401727861771
+    },
+    {
+     "step": 80,
+     "is_trained": true,
+     "train_hypothesis": 1.146999642951414,
+     "validation_hypothesis": 2.8273805793788696,
+     "gap": 1.6803809364274556,
+     "unique_hypotheses": 462,
+     "coverage_pct": 99.78401727861771
+    },
+    {
+     "step": 108,
+     "is_trained": true,
+     "train_hypothesis": 0.336150586605072,
+     "validation_hypothesis": 2.706780649224917,
+     "gap": 2.370630062619845,
+     "unique_hypotheses": 463,
+     "coverage_pct": 100.0
+    }
+   ],
+   "minimum": {
+    "step": 40,
+    "is_trained": true,
+    "train_hypothesis": 2.231424843892455,
+    "validation_hypothesis": 2.541607282559077,
+    "gap": 0.3101824386666219,
+    "unique_hypotheses": 373,
+    "coverage_pct": 80.56155507559396
+   },
+   "onset": {
+    "step": 54,
+    "is_trained": true,
+    "train_hypothesis": 1.615891263121739,
+    "validation_hypothesis": 2.5544245931837293,
+    "gap": 0.9385333300619902,
+    "unique_hypotheses": 462,
+    "coverage_pct": 99.78401727861771
+   }
+  },
+  "expanded M3-R": {
+   "panel": "core_v2_scoped_UNSAFE",
+   "panel_rows": 9271,
+   "total_unique_hypotheses": 1196,
+   "panel_identified_by_resolution": 1.0,
+   "carries_held_out_publications": true,
+   "validation_source": "data/covf_v93_runs/expanded_m3r/early_stopping.json",
+   "series": [
+    {
+     "step": 0,
+     "is_trained": false,
+     "train_hypothesis": null,
+     "validation_hypothesis": 3.211815588341819,
+     "gap": null,
+     "unique_hypotheses": 0,
+     "coverage_pct": 0.0
+    },
+    {
+     "step": 72,
+     "is_trained": true,
+     "train_hypothesis": 1.9159715697169304,
+     "validation_hypothesis": 2.4785914189285703,
+     "gap": 0.5626198492116399,
+     "unique_hypotheses": 756,
+     "coverage_pct": 63.21070234113712
+    },
+    {
+     "step": 144,
+     "is_trained": true,
+     "train_hypothesis": 1.1401553128380328,
+     "validation_hypothesis": 2.480218342277739,
+     "gap": 1.340063029439706,
+     "unique_hypotheses": 1184,
+     "coverage_pct": 98.99665551839465
+    },
+    {
+     "step": 216,
+     "is_trained": true,
+     "train_hypothesis": 1.0688569633639418,
+     "validation_hypothesis": 2.6188266654809316,
+     "gap": 1.5499697021169898,
+     "unique_hypotheses": 1189,
+     "coverage_pct": 99.41471571906355
+    }
+   ],
+   "minimum": {
+    "step": 72,
+    "is_trained": true,
+    "train_hypothesis": 1.9159715697169304,
+    "validation_hypothesis": 2.4785914189285703,
+    "gap": 0.5626198492116399,
+    "unique_hypotheses": 756,
+    "coverage_pct": 63.21070234113712
+   },
+   "onset": {
+    "step": 144,
+    "is_trained": true,
+    "train_hypothesis": 1.1401553128380328,
+    "validation_hypothesis": 2.480218342277739,
+    "gap": 1.340063029439706,
+    "unique_hypotheses": 1184,
+    "coverage_pct": 98.99665551839465
+   }
+  },
+  "M5-H": {
+   "status": "log_absent",
+   "log": "data/covf_v93_runs/m5h/train_log.jsonl"
+  }
+ }
+}
