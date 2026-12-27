@@ -12522,3 +12522,36 @@ as arguments. A true predicate about the wrong property -- the string is there a
 the same shape as the `__`-placeholder grep that returned 0 and passed, and as a count that cannot tell a
 command from the comment about it. **One step from reporting a defect in a script that has none**, caught by its
 own author, who then told the other owner it was their test and not that script. Extractor skips comment lines.
+
+### THE PRODUCT-ONLY ARM IS THE CONTROL that makes the 4.21x a finding (2026-12-27)
+
+Content-only gap (formatting excluded), production arms:
+
+    arm    content fields     s27        last          ratio   what the arm is
+    M3-R   hyp + strat      +0.5144   +2.1667 (s108)   4.21x   reasoning-only target
+    M2     hyp+strat+prod   +0.3761   +1.4916 (s108)   3.97x   mixed
+    M1     product          +0.1972   +0.2657  (s81)   1.35x   PRODUCT-ONLY CONTROL
+    M3-M   product          -0.0698   +0.1535 (s108)   no ratio -- SIGN CHANGE
+
+**M1 moves 1.35x where M3-R moves 4.21x, so the widening gap is NOT a property of training on this panel -- it
+is a property of training on REASONING TARGETS. Without the product-only arm in the same column, 4.21x would be
+equally consistent with "everything overfits here."**
+
+**And the figure replicates across runs with no shared inputs: 3.28x over s58-s176 on the EXPANDED M3-R against
+4.21x over s27-s108 on the PRODUCTION M3-R.** Different runs, panels and step ranges, same shape.
+
+### A RATIO ACROSS A SIGN CHANGE IS NOT A RATIO
+
+The script first printed `-2.20x` for M3-M, **whose gap STARTS NEGATIVE (-0.0698: train loss ABOVE validation)
+and ends positive. A multiplicative ratio is undefined through zero, and that figure reads as "the gap shrank by
+a factor" when it actually CROSSED SIDES.** Reported as an absolute change with no ratio.
+
+**And the negative start is informative rather than anomalous: at s27 M3-M's train product loss (0.5059) is
+WORSE than its validation (0.4360), because M3-M receives the gold hypothesis and strategy IN ITS PROMPT, so its
+training examples are harder than the monitor's at that point.** A gap column reporting only magnitudes would
+have hidden the crossing entirely.
+
+**Both sides of the gap now share a denominator by construction** -- the second owner verified
+`TRAIN_DIAGNOSTIC_core_v1.jsonl` at sha16 `6e0659ab852f5b9b`, 240 rows, 177 publications, in its own tree and
+used it rather than building one: **the one thing a gap cannot survive is its two sides having different
+denominators.**
