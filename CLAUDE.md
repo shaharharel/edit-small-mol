@@ -13298,3 +13298,42 @@ each against source, since that is what catches a divergent pull.**
 **And a disk instruction was issued against an unchecked figure: 19,155 MB free against the 10,640 MB the guard
 actually requires, so nothing needed removing.** The correction was the right call -- **removing data this
 project cannot regenerate, to free space that is not short, is the worst available trade.**
+
+### THE DIFFERENCE IS 3% OF THE ARM'S OWN BAND: neither "worse" nor "better" is supportable (2026-12-27)
+
+    step 120  1.4725 NEW MIN      step 160  1.4711
+    step 130  1.4692 NEW MIN      step 170  1.4806
+    step 140  1.4748              step 180  1.4671 NEW MIN
+    step 150  1.4718              step 190  1.4721   still running
+
+    r8 best 1.4671 @180 (still improving) · r32 control best 1.4639 @110 · difference +0.0032
+    r8's OWN post-descent band  0.1034 over 14 evaluations
+    -> the difference is 3% OF THAT BAND
+
+**Both of the coordinator's readings were overreadings: first "rank-8 is worse and has turned" from two rising
+points, then "still improving toward the control's value" from the new minimum. The supportable statement is
+INDISTINGUISHABLE SO FAR**, and the arm's own stopping condition decides it.
+
+**The process failure is the sharper half, and it was named by the owner who accepted the call: a decision rule
+closed on a relayed summary is closed on whoever summarised it.** The Phase 3 rules were delegated to act on
+without asking, **which makes reading the evidence the actor's job rather than accepting a reading of it** --
+and this campaign settles panel and budget questions by reading `command.txt` rather than either party's claim,
+with the same instrument available here and unused.
+
+**A curve whose per-step movement is smaller than its own oscillation cannot be called at two points.** That is
+the general form, and this arm had already produced a non-monotone pair earlier in its history.
+
+### Cross-copy verification, and the check that catches what each-against-source cannot
+
+    6 of 6 files MATCH between the laptop copy and the second tree
+
+**Each-against-source passes even if the two copies diverged at different moments; comparing the COPIES is what
+catches a divergent pull.** Two independent byte-identical copies now exist of the campaign's matched baseline.
+
+### PRE-REGISTERED, before either arm exists
+
+**If M5-S turns early AND M5-H full keeps descending, the field-specific overfitting account survives a
+matched-target test. If M5-S ALSO keeps descending, then strategy's gap in a JOINT arm is about the joint
+objective rather than the field, and the account fails.** M5-S supervises strategy alone, and strategy is the
+field that crosses zero at ~step 100 and reaches +0.2556 against hypothesis's +0.0391 -- **so the prediction is
+directional and checkable rather than a hope.**
