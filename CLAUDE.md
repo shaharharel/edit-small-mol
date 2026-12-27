@@ -12302,3 +12302,93 @@ different numbers and only one is a prediction. While every evaluation is a new 
 is NOT ESTIMABLE, and that is to be said rather than quoting the max.** Same family as an absent
 `early_stopping.json` reporting as NOT YET WRITTEN rather than as a flat curve -- **a live arm has a training
 half and no gap, which is not a gap of zero.**
+
+### The lexicon fix moves EMPTINESS 24 points and DECIDABILITY one, so the two corrections are INDEPENDENT (2026-12-27)
+
+Both lexicons versioned and every figure that used one recomputed under BOTH, in ITS OWN UNIT, with
+v1 still reachable so no published figure is replaced rather than corrected.
+
+    EMPTINESS (EDIT_VERB)                     n       v1       v2     move
+      source: train                        9271    55.7%    31.6%    -24.1
+      source: E2Dev validation             1379    61.7%    40.3%    -21.4
+      generated M3  / E2Dev frozen-100      939    58.3%    34.5%    -23.8
+      generated M2  / E1Dev all-46         2157    52.1%    31.8%    -20.3
+      generated M3  / E1Dev all-46         2146    58.4%    29.5%    -28.9
+      generated M0-HSY / E1Dev all-46       145    22.1%    18.6%     -3.5
+
+    DECIDABILITY (DECIDABLE_CLAIMS)           n       v1       v2     move
+      training / hypothesis                9271     7.1%     7.2%     +0.1
+      training / strategy                  9271     9.9%    11.1%     +1.2
+      structural settled, M3 / 939          939       19       20
+
+**THE COMPARISON SURVIVES AND THE LEVEL MOVES.** Under v1 the model sat inside the human reference
+band (M3 58.3% within 55.7-61.7%); under v2 it still does (M3 34.5% within 31.6-40.3%). Source and
+generated moved by comparable amounts **because ONE lexicon scores both sides** -- the property that
+made the comparison usable in the first place. The absolute level was never quotable and still is not.
+
+**THE TWO CORRECTIONS ARE INDEPENDENT, which was not expected.** 52 of 100 hand-inspected rejections
+were category 1 -- the checker missed a real operation -- **yet fixing the vocabulary moves
+DECIDABILITY by +0.1 and +1.2 points while moving EMPTINESS by ~24.** Those category-1 items are
+operations that are MEANINGFUL but still NOT STRUCTURALLY DECIDABLE: a rigidification cannot be
+checked from atom counts. **So the vocabulary lands almost entirely on one metric, and the hand
+inspection's conclusion rests on category 4, which no vocabulary can fix.**
+
+**The retraction of "over 93% on both sides of the loss" STANDS and is not rehabilitated by the
+lexicon**: 92.9 -> 92.8 (hypothesis) and 90.1 -> 88.9 (strategy). It was retracted on the hand
+inspection, not on vocabulary. Both corrections are owed; neither substitutes for the other.
+
+**A `+0.0` that was a CACHED FILE rather than a measurement.** The first run reported the generated
+side unmoved, because `--compare-to` reads a pre-computed v1 artifact. **A +0.0 beside a -24 on the
+source side would have REVERSED the headline** -- making the model look far worse than its supervision
+-- from a stale file. Recomputed per version with a FRESH import each time, because the regex is read
+at IMPORT time and **a cached module gives two identical columns that read as "the fix changed
+nothing"**; the comparison script now REFUSES if no figure moves, for exactly that reason.
+
+**Rejected candidates ship WITH the measurement that rejected them**, because "considered and
+rejected" beats silence: `select` matches "selectivity"/"selective" (82 hits), `use` is generic (99),
+`occupy` is a POSE statement (46), and **`fill` mostly matches "solvent-filled" -- which COSTS the
+genuine "Fill the hydrophobic cavity" case, stated rather than hidden.** `constrain`-into-a-ring stays
+undecidable as a CLAIM because the regex would also match "constrain the ring geometry".
+
+**A test that encoded the gap as a SPECIFICATION failed correctly** when the gap closed -- it asserted
+vary/fill/constrain are ALL absent. Now version-aware and pinning both sides: v2 sees the evidenced
+verbs AND still cannot see `fill`, so the upper-bound consequence survives the fix.
+
+### The frozen untrained arm shows the publication-vocabulary effect too (2026-12-27)
+
+    arm                        units   A_own   A_null   A-null  B_train     B-A  verdict
+    M3 (trained chain)           500  0.0677   0.0476  +0.0201   0.1962  +0.1285  A_above_null
+    M0-HSY (FROZEN, untrained)  3134  0.0638   0.0463  +0.0175   0.1562  +0.0924  A_above_null
+    M1 (no reasoning)             --  INELIG       --       --       --       --  INELIG, never 0
+
+**The effect is RESOLVABLE and NOT ATTRIBUTABLE TO TRAINING.** M3's A is 1.42x its deranged null and
+the effect is 2.3x the null's OWN spread across 20 derangements, so it is not noise -- **but the
+frozen backbone, never trained on our texts, shows the same shape at 1.38x.** An arm that learned
+nothing from these texts exhibits it, so **A > null is not evidence of learned publication identity.**
+
+**The scope stated that limit in advance and the frozen arm converted it from a caveat into a
+MEASUREMENT.** Fifth or sixth time in this campaign an untrained arm has decided a question the
+trained arms were being measured on.
+
+**And it withdraws the reading of distance B.** B was framed as "reproduces TRAINING phrasing"; a
+frozen model never saw those texts and still scores 0.1562, so **B measures shared chemistry
+vocabulary in general**, not reproduction of our supervision. The B >> A ordering survives as a
+description and attributes nothing.
+
+**TWO SCALES THAT MUST NEVER BE MERGED, recorded in the artifact rather than in prose.** The 85.7x
+source figure is a NEAREST-NEIGHBOUR AGREEMENT RATE against a base rate; the 1.42x here is a MEDIAN
+JACCARD against a deranged null. Same question, different scales -- never subtract, divide or plot
+them on one axis. This lane has already disowned one numerical coincidence (an 85.7x LIFT read as an
+85.4% SHARE), and **a third is live: this +0.0201 and the within-paper chemistry companion's +0.0199
+are near-identical and are different quantities.**
+
+**An effect smaller than the null's OWN spread is unresolvable however far it sits from the null's
+centre** -- distance from the centre is not sufficient, and that rule is now in the instrument.
+
+**The worst available defect here was refused rather than guarded: with no units every arm reports
+INELIG -- a manufactured verdict in the exact cell the measurement exists to fill** -- so a missing
+shared helper REFUSES instead of falling back to an empty list.
+
+**Units are NOT comparable across arms and the artifact says so:** a chain arm's unit is a PLAN (5 per
+query), a direct arm's an ATTEMPT (K per query), so 500 and 3,134 are not one denominator. Each arm is
+compared to its OWN deranged null, which is what makes the within-arm verdicts stand regardless.
