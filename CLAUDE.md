@@ -9800,3 +9800,46 @@ present at the identical line in both (`2416: stopper_max_epochs = float(max(3.0
 measured quantity is seconds per step, the training code is byte-identical, and the hash limit is stated with
 both values published. **It was left in the queue rather than cancelled and resubmitted a second time:
 churning the queue to improve a provenance field is cost without content.**
+
+### PARTIAL and SELECTED are different defects, and one symbol carrying both explains the wrong one (2026-12-27)
+
+A frozen arm's reasoning coherence reads **79.5% against a trained arm's 38.8%** and looks like the
+best reasoning in the table. Marking it PARTIAL -- the panel was 8 of 12 shards -- would tell a
+reader the number is UNSTABLE, when the real problem is that it is NOT COMPARABLE AT ALL. The arm
+closes a tag on 5.6% of attempts and is scored only on the few it closed, **so it looks best on
+"empty rationale" precisely because it emitted least.**
+
+    *  PARTIAL   the panel is incomplete; the number is real on the subset shown and its
+                 denominator is still GROWING. Not quotable as a panel rate.
+    †  SELECTED  the scored attempts are a subset chosen by the arm's OWN output-format success,
+                 so its RATES do not transfer. The counts stand; the percentages do not.
+
+**Neither implies the other**, and the notes are written so that they cannot be read as the same
+thing -- the word "comparable" does not appear in the PARTIAL note. **Both ANNOTATE a real number
+rather than replacing it, which is what separates them from the six markers: a marker replaces a
+number that cannot exist; these qualify one that does.** An annotated number must never render as
+`pending_gen`, and a test asserts the measured value is still shown with both symbols and each
+annotation's own supplied reason.
+
+This is the same object as the parent null needing to sit inside a MaxTan cell: **a figure that
+looks like merit and is produced by the denominator.** Reached independently by two owners on the
+same arm, which is the argument for putting it in the instrument rather than in prose.
+
+**Three fixes to the table itself, all found by RENDERING it rather than reading it:**
+
+- An absent restriction printed `panel None  n=None  query_ids_sha256 None`, which reads as an
+  artifact that failed to record its own scope -- **the absent-as-measurement shape in a header.**
+  Now "ALL QUERIES of the supplied panel -- no frozen subset applied (not a missing restriction)",
+  with a non-vacuity test that a PRESENT restriction still prints its hash.
+- The structural cell is **settled/attempts and never a rate**, with the refutation-only note in the
+  table body rather than in the surrounding prose, where it would not travel with the number.
+- **UNITS DIFFER BY ARM, now stated in the header.** A chain arm's reasoning unit is a PLAN (5 per
+  query) and a direct arm's is an ATTEMPT (K per query), so one arm's `0/230` and another's
+  `0/2300` are not the same denominator. Without that line a reader would read 230 as a tenth of
+  the evidence. The counts within an arm are comparable; across those two shapes they are not.
+
+**And a stale artifact under the most obvious path is a hazard on its own.** The unsuffixed
+`REASONING_EVAL_TABLE.txt` is the file anyone opens first, and it held the superseded single-arm
+table with no annotations at all. It is now a POINTER to the two current per-panel tables with the
+reason, kept rather than deleted so that anyone holding the old path is redirected instead of
+reading a stale result; the original content stays in git history.
