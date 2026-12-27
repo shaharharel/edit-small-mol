@@ -12935,3 +12935,55 @@ position beside the LoRA arms and the M5-H scaling experiment.
 
 **The 585-step repetition probe is DEFERRED and was not run: repetition causing deterioration remains a
 hypothesis, and promoting it to an experiment ahead of the agreed matrix was premature.**
+
+### THE `--arms` DEFAULT DISCARDED THE ENTIRE POINT OF THE EXPERIMENT (2026-12-27)
+
+    cli.py:3820  --arms default=None, 'an episode is kept only if EVERY ONE of them can train
+                 on it. Default: all four.'
+    the launcher NEVER PASSED --arms at any call site
+
+All four production arms require a PRODUCT and a STRATEGY, **so the default discards every hypothesis-only
+record -- which is the entire point of a hypothesis-only task. And the run's own log said so:**
+
+    [episodes] 1007 episodes eligible for all of M1,M2,M3-R,M3-M; keeping 1007 (7344 rows)
+    [train] 18945 records -> 7344 rows on the shared panel, task P-H (arms M1,M2,M3-R,M3-M)
+
+    panel rows                      18,945      prompt groups, full panel     5,475
+    product AND strategy             7,344      complete-only subset          1,836  <- the anomaly
+    HYPOTHESIS-ONLY (the point)     11,601      unique hyp, full panel        2,977
+                                  DISCARDED     complete-only                   987  <- REAL denominator
+
+**Mechanism confirmed: 0 consumed rows outside the all-arms eligible set over the whole log.**
+
+**And the coverage-asymmetry finding is WITHDRAWN IN FULL:**
+
+    M3-R minimum step 80   758 of 983 = 77.1%
+    M5-H minimum step 90   829 of 987 = 84.0%   <- NOT 27.8% of 2,977
+    M5-H step 170          981 of 987 = 99.4%   <- NOT 33.0%
+
+**Both arms turn at 77-84% of the pool they ACTUALLY have. The 2.8x gap was entirely a wrong denominator, and
+fractional exhaustion is not refuted -- it is CONSISTENT with both arms.** The retraction was volunteered by the
+finding's own author.
+
+**Two routes converged to two decimals with no shared inputs: one owner predicted 84.2% of a 987 pool by
+re-basing the 27.9%-of-2,977 figure; the other measured 829/987 = 84.0% directly from consumed `example_ids`.**
+
+**Three hypotheses were refuted before the right one landed, each by a different instrument:** a wrong task name
+(refuted by reading `command.txt`: `--tasks P-H` is correct), the sampler's group key (refuted by running
+`prompt_group_key` through production code on the real panel: 5,475, matching the raw count exactly), and only
+then the load-time filter. **Narrowing by elimination, with each step measured rather than argued, is what
+localised it to a flag nobody had passed.**
+
+**FOURTH default in this campaign to silently select a regime**, after `GATE_PANEL_MAX_QUERIES`, `--budget-k`
+and `--steps`. **Fixed at the SCOPE: `--arms` is now DERIVED FROM THE TASK, a partial-supervision task passing
+only itself, both call sites passing it, and the derived value logged.**
+
+**And `resolved_config` recorded `arms: None` rather than the four arms it resolved to, so the artifact could
+not show what was applied and the log line was the only evidence** -- the same provenance gap as a recorded
+`steps: 20` being indistinguishable from a chosen 20.
+
+**B was NOT killed, deliberately: it is a legitimate P-H measurement on a 987-hypothesis pool, only mislabelled,
+and ~35 steps from stopping. Relabelled as the 987 rung of the M5-H scaling curve -- a pool size the curve
+wanted anyway and now gets free.** Killing it would have discarded a valid measurement to correct a name.
+**Consequence for the queue: all three M5-H pools would have been reduced the same way; they now have the fix,
+and the curve becomes 987 / 744 / 1,488 / 2,977.**
