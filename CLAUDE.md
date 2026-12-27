@@ -13862,3 +13862,59 @@ incomplete, and they land LAST.
 shell variable arrived as a single argv and every run failed. **Fixed structurally by moving the shard
 selection into Python rather than by quoting more carefully** -- the quoting is the part that keeps
 failing.
+
+### A STEPS-PER-EPOCH FIGURE IS MEANINGLESS WITHOUT ITS TASK AND ROW SET (2026-12-28)
+
+    P-H on m5h safe, arms=P-H -- the arm cap-1 is actually compared against
+      GROUPED  5,475 prompt groups  -> 343 steps/epoch -> 1,715 steps at --epochs 5
+      CAP-1    2,977 distinct texts -> 187 steps/epoch ->   935 steps at --epochs 5
+      ratio 0.544x -- cap-1's epoch is SMALLER
+
+**The reported 1.58x compared cap-1's 2,977 against 1,874, and that 1,874 is a DIFFERENT TASK's prompt-group
+count on a DIFFERENT 7,344-row subset** -- M5-S's prompt carries the hypothesis and P-H's does not. **Both
+figures were correct and the COMPARISON was between two tasks.** It reached a docstring, a commit message and a
+launch requirement the coordinator built on it.
+
+**One panel yields 343, 187 and 118 steps per epoch depending which task and which subset.** This is the
+coverage-percentage-needs-its-panel rule arriving in a new field, **and the coordinator was on both sides of it
+within one night** -- having measured a hypothesis pool from the contaminated panel by filename, then accepted a
+steps-per-epoch ratio across two tasks.
+
+### Matching on STEPS forces exactly the re-presentation cap-1 removes -- and needs no extra arm
+
+    matched EPOCHS   cap-1 935 steps vs grouped 1,715      FEWER
+    matched STEPS    cap-1 at 1,715 = 9.17 of ITS OWN epochs -- nine passes over 2,977 texts
+
+**So a matched-step row is not a free second view: it makes the intervention do the thing it prevents, and a poor
+result there reads as cap-1 failing rather than as cap-1 being mis-budgeted.**
+
+**The remedy is cheaper than either option and was missed by treating "matched steps" as a BUDGET TO MATCH rather
+than an AXIS TO PLOT AGAINST: the reference arm already ran to step 520 with evaluations every 10, so the
+matched-step comparison is available at EVERY step up to 520 from curves that already exist** -- including
+grouped's own minimum at 260. **Neither arm is forced into anything, and the epoch asymmetry at a quoted step
+(1.39 cap-1 epochs against 0.76 grouped) IS the measurement, provided the row names both.**
+
+**And "matching on examples" is not a third axis: the directive already names UNIQUE EXPOSURE as its own axis**,
+which is how examples are matched and the axis cap-1 should win on if it works at all.
+
+### DATA SCALING: the first intervention to LOWER the floor rather than delay it
+
+    pool            best      step   epoch
+    2,977 hyp FULL  1.1501     260    0.76
+      987 hyp       1.2009      90    0.77
+
+**-4.2% on the same monitor with the hypothesis pool the only difference, and BOTH arms turn at ~0.77 epochs.**
+So 3x the unique supervision **lowered the attainable minimum without delaying the turn** -- the opposite profile
+to every capacity arm, which delayed the turn and did not lower the floor.
+
+### An E1Dev artifact rendered inside an E2Dev table, picked alphabetically
+
+`ls | head -1` selected a 46-query specificity artifact into a 100-query table **with no complaint, visible only
+to a reader who checked the SOURCES block.** The table now reads identity from each artifact's OWN DECLARED
+RESTRICTION and refuses a mismatch naming both sides -- **proven in four directions including a file NAMED E2DEV
+that declares an E1Dev panel being refused, and an absent identity kept as a third state that neither blocks a
+matched pair nor launders a mismatch.**
+
+**And the generalisable half: the defect was in the TABLE, so catching it never needed the final shard.** Same
+reason the K-above-budget defect was caught on nine partial queries rather than after a 3.4-hour run --
+**dry-run the consumer while the producer is still running.**
