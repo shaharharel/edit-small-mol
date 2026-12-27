@@ -1,0 +1,44 @@
+REASONING EVALUATION -- E1Dev, ALL 46 queries, THREE ARMS at K=50
+  scope ALL QUERIES of the supplied panel -- no frozen subset applied (not a missing restriction)
+  parse policy: the arm's own generation-time policy; class assignment uses LEXICAL rules + canonical-SMILES EQUALITY and reads no fingerprint.
+  fingerprint (representative-case selection ONLY): RDKFingerprint topological
+  UNITS DIFFER BY ARM and that is the task, not an error: a CHAIN arm's reasoning unit is a plan
+  (5 per query) and a DIRECT arm's is an attempt (K per query), so the specificity and diversity
+  denominators are not comparable across those two shapes. The COUNTS within an arm are.
+
+  arm             attempts  coherence(2or3)  implemented  struct settled     diversity                specificity
+  ---------------------------------------------------------------------------------------------------------------
+  M0-HSY               145   113/145 77.9%†      100.0%†          2/145† 40.5/40.5 distinct†  cross-paper reuse 0/1857†
+  M2                  2157   905/2157 42.0%        93.7%         68/2157 50.0/50.0 distinct   cross-paper reuse 0/2300
+  M3                  2146   797/2146 37.1%        97.8%         22/2146 5.0/5.0 distinct    cross-paper reuse 0/230
+
+  STRUCTURAL IMPLEMENTATION is REFUTATION-ONLY and reports no rate. A global atom count can refute
+  a claim and never confirm one, so the cell is settled/attempts. CONSISTENT_NOT_ESTABLISHED is not
+  a success and NOT_SETTLED is not a failure; pooling either into a rate would manufacture one.
+  REASONING DIVERSITY reports the verbatim-distinct COUNT, not a similarity ranking: the Jaccard
+  medians are MARGINAL and a marginal median ranked five arms backwards on MaxTan here.
+  † SELECTED DENOMINATOR -- this arm's scored attempts are a subset chosen by its own output-format success, so its RATES are not comparable with an arm that parses nearly everything. The counts stand; the percentages do not transfer.
+    M0-HSY: 145 parseable of 2,300 generated (6.3%); scored only where it closed a tag
+
+  METRICS REQUIRING A JUDGE (data present, no judge-free instrument):
+    plausibility               JUDGE_REQ   is the proposed edit chemically sensible
+    objective_alignment        JUDGE_REQ   does the rationale address the stated objective
+    literature_grounding       JUDGE_REQ   does it agree with the chemist's own hypothesis
+    proposed_edit_performed    JUDGE_REQ   class 2 vs 3: was THE PROPOSED edit the one made
+
+  INTERVENTIONS (prepared, NOT generated):
+    not_exam -- no manifest supplied
+
+  MARKERS:
+    UNOBTAIN     the field does not exist; the quantity cannot be defined
+    not_exam     defined, but this population cannot support it
+    INELIG       the ARM structurally cannot exhibit this property
+    pending_gen  the arm's generations do not exist yet (mid-campaign)
+    JUDGE_REQ    defined, data present, no judge-free instrument exists
+    ord          an ordinary metric on this population's ids, not a filtered one
+
+SOURCES (this table recomputes nothing):
+  consistency   data/e2dev_reasoning_panel/E1DEV_REASONING_CONSISTENCY_3ARM.json
+  specificity   data/e2dev_reasoning_panel/E1DEV_REASONING_SPECIFICITY_3ARM.json
+  interventions None
+  structural    data/e2dev_reasoning_panel/E1DEV_STRUCTURAL_STRATEGY_3ARM.json

@@ -163,3 +163,111 @@ def test_packet_REFUSES_an_arm_whose_review_sample_is_EMPTY():
                            capture_output=True, text=True, cwd=ROOT)
         assert p.returncode == 4
         assert "EMPTY" in p.stderr and "keys present" in p.stderr
+
+
+# ------------------------------------------- PARTIAL and SELECTED are DIFFERENT defects
+
+STRUCT_E2 = os.path.join(ROOT, "data", "e2dev_reasoning_panel",
+                         "E2DEV_STRUCTURAL_STRATEGY_100.json")
+needs_struct = pytest.mark.skipif(not (HAVE and os.path.exists(STRUCT_E2)),
+                                  reason="reasoning artifacts are gitignored data")
+
+
+def test_partial_and_selected_are_distinct_symbols_with_distinct_notes():
+    """One symbol carrying both would explain the wrong caveat on a frozen arm's rate."""
+    assert tbl.PARTIAL_SUFFIX != tbl.SELECTED_SUFFIX
+    assert "denominator is still growing" in tbl.PARTIAL_NOTE
+    assert "own output-format success" in tbl.SELECTED_NOTE
+    assert "not comparable" in tbl.SELECTED_NOTE
+    # PARTIAL is about instability; SELECTED is about comparability. Neither implies the other.
+    assert "comparable" not in tbl.PARTIAL_NOTE
+
+
+@needs_struct
+def test_both_annotations_ATTACH_to_a_real_number_rather_than_replacing_it():
+    cons, spec = json.load(open(CONS)), json.load(open(SPEC))
+    st = json.load(open(STRUCT_E2))
+    lines = tbl.render(cons, spec, None, set(), [], structural=st,
+                       partial={"M3": "half the shards"},
+                       selected={"M3": "parse-selected"})
+    row = [l for l in lines if l.strip().startswith("M3 ")][0]
+    assert "38.8%" in row, "the measured number must still be shown"
+    assert tbl.PARTIAL_SUFFIX in row and tbl.SELECTED_SUFFIX in row
+    assert "pending_gen" not in row, "an annotated number is not an absence"
+    text = "\n".join(lines)
+    assert "half the shards" in text and "parse-selected" in text, \
+        "each annotation must print its own supplied reason"
+
+
+@needs_struct
+def test_the_structural_cell_is_settled_over_attempts_and_NEVER_a_rate():
+    cons, spec = json.load(open(CONS)), json.load(open(SPEC))
+    st = json.load(open(STRUCT_E2))
+    lines = tbl.render(cons, spec, None, set(), [], structural=st)
+    row = [l for l in lines if l.strip().startswith("M3 ")][0]
+    assert "19/939" in row, "the cell is settled/attempts"
+    text = "\n".join(lines)
+    assert "REFUTATION-ONLY" in text and "never confirm one" in text
+    assert "manufacture one" in text
+
+
+@needs_struct
+def test_the_diversity_cell_reports_a_COUNT_and_disclaims_the_medians():
+    lines = tbl.render(json.load(open(CONS)), json.load(open(SPEC)), None, set(), [])
+    text = "\n".join(lines)
+    if "distinct" in text:
+        assert "verbatim-distinct COUNT" in text
+        assert "marginal median ranked five arms backwards" in text
+
+
+def test_an_ABSENT_restriction_renders_as_ALL_QUERIES_not_None():
+    """`panel None n=None` reads as an artifact that failed to record its scope."""
+    lines = tbl.render({"classes": {}, "row_accounting": {}}, {"arms": {}}, None, set(), [])
+    text = "\n".join(lines)
+    assert "ALL QUERIES" in text and "not a missing restriction" in text
+    assert "panel None" not in text
+
+
+@needs_struct
+def test_a_PRESENT_restriction_still_prints_its_hash():
+    """NON-VACUITY for the branch above."""
+    lines = tbl.render(json.load(open(CONS)), json.load(open(SPEC)), None, set(), [])
+    text = "\n".join(lines)
+    assert "E2Dev_REASONING_100_v1" in text and "ddbe10b2dc13b7cc" in text
+
+
+def test_the_table_states_that_UNITS_DIFFER_BY_ARM():
+    lines = tbl.render({"classes": {}, "row_accounting": {}}, {"arms": {}}, None, set(), [])
+    text = "\n".join(lines)
+    assert "UNITS DIFFER BY ARM" in text
+    assert "plan" in text and "attempt" in text
+
+
+@needs_struct
+def test_partial_without_a_reason_is_REFUSED():
+    with tempfile.TemporaryDirectory() as td:
+        p = subprocess.run([sys.executable, TABLE, "--consistency", CONS, "--specificity", SPEC,
+                            "--partial", "M3", "--out", os.path.join(td, "o.txt")],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 2 and "ARM=WHY" in p.stderr
+
+
+@needs_struct
+def test_selected_without_a_reason_is_REFUSED():
+    with tempfile.TemporaryDirectory() as td:
+        p = subprocess.run([sys.executable, TABLE, "--consistency", CONS, "--specificity", SPEC,
+                            "--selected", "M3", "--out", os.path.join(td, "o.txt")],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 2
+        assert "without its reason" in p.stderr
+
+
+@needs_struct
+def test_an_explicitly_passed_but_ABSENT_structural_artifact_is_REFUSED():
+    """Passing a path that does not exist is a different state from not passing one."""
+    with tempfile.TemporaryDirectory() as td:
+        p = subprocess.run([sys.executable, TABLE, "--consistency", CONS, "--specificity", SPEC,
+                            "--structural", os.path.join(td, "nope.json"),
+                            "--out", os.path.join(td, "o.txt")],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert p.returncode == 3 and "does not exist" in p.stderr

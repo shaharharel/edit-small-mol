@@ -1,0 +1,53 @@
+REASONING EVALUATION -- E2Dev frozen reasoning panel (100 queries)
+  panel E2Dev_REASONING_100_v1  n=100  query_ids_sha256 ddbe10b2dc13b7cc
+  parse policy: the arm's own generation-time policy; class assignment uses LEXICAL rules + canonical-SMILES EQUALITY and reads no fingerprint.
+  fingerprint (representative-case selection ONLY): RDKFingerprint topological
+  UNITS DIFFER BY ARM and that is the task, not an error: a CHAIN arm's reasoning unit is a plan
+  (5 per query) and a DIRECT arm's is an attempt (K per query), so the specificity and diversity
+  denominators are not comparable across those two shapes. The COUNTS within an arm are.
+
+  arm             attempts  coherence(2or3)  implemented  struct settled     diversity                specificity
+  ---------------------------------------------------------------------------------------------------------------
+  M0-HSY               185  147/185 79.5%*†      98.7%*†         2/185*† 41.0/41.0 distinct*† cross-paper reuse 0/2687*†
+  M2             pending_gen      pending_gen  pending_gen     pending_gen   pending_gen                pending_gen
+  M3                   939    364/939 38.8%        96.6%          19/939 5.0/5.0 distinct    cross-paper reuse 0/500
+
+  STRUCTURAL IMPLEMENTATION is REFUTATION-ONLY and reports no rate. A global atom count can refute
+  a claim and never confirm one, so the cell is settled/attempts. CONSISTENT_NOT_ESTABLISHED is not
+  a success and NOT_SETTLED is not a failure; pooling either into a rate would manufacture one.
+  REASONING DIVERSITY reports the verbatim-distinct COUNT, not a similarity ranking: the Jaccard
+  medians are MARGINAL and a marginal median ranked five arms backwards on MaxTan here.
+  * PARTIAL -- this arm's panel is incomplete; the number is real on the subset shown and its denominator is still growing. NOT quotable as a panel rate.
+    M0-HSY: 8 of 12 shards; 66 of the frozen 100 queries arrived
+  † SELECTED DENOMINATOR -- this arm's scored attempts are a subset chosen by its own output-format success, so its RATES are not comparable with an arm that parses nearly everything. The counts stand; the percentages do not transfer.
+    M0-HSY: 185 parseable of 3,300 generated (5.6%); scored only where it closed a tag
+
+  METRICS REQUIRING A JUDGE (data present, no judge-free instrument):
+    plausibility               JUDGE_REQ   is the proposed edit chemically sensible
+    objective_alignment        JUDGE_REQ   does the rationale address the stated objective
+    literature_grounding       JUDGE_REQ   does it agree with the chemist's own hypothesis
+    proposed_edit_performed    JUDGE_REQ   class 2 vs 3: was THE PROPOSED edit the one made
+
+  INTERVENTIONS (prepared, NOT generated):
+    conflicting_premise       100 arms available
+    control                   100 arms available
+    hypothesis_replacement    100 arms available
+    objective_replacement     100 arms available
+    paraphrase                 28 arms available
+      paraphrase: 72 unavailable -- no deterministic paraphrase available
+    queries with a COMPLETE paired set (all four): 28 of 100
+    NOTE: paraphrase is the CONTROL that makes the other three interpretable, so its count is the experiment's ceiling.
+
+  MARKERS:
+    UNOBTAIN     the field does not exist; the quantity cannot be defined
+    not_exam     defined, but this population cannot support it
+    INELIG       the ARM structurally cannot exhibit this property
+    pending_gen  the arm's generations do not exist yet (mid-campaign)
+    JUDGE_REQ    defined, data present, no judge-free instrument exists
+    ord          an ordinary metric on this population's ids, not a filtered one
+
+SOURCES (this table recomputes nothing):
+  consistency   data/e2dev_reasoning_panel/E2DEV_REASONING_CONSISTENCY_100_withM0HSY_PARTIAL.json
+  specificity   data/e2dev_reasoning_panel/E2DEV_REASONING_SPECIFICITY_100_withM0HSY_PARTIAL.json
+  interventions data/e2dev_reasoning_panel/E2DEV_INTERVENTIONS_n100_v1.json
+  structural    data/e2dev_reasoning_panel/E2DEV_STRUCTURAL_STRATEGY_100_withM0HSY_PARTIAL.json
