@@ -3531,7 +3531,16 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'method', 'frozen', 'decoding', 'structure_weight',
             'no_early_stop', 'eval_every', 'data_seed',
             'reasoning_multiplicity_alpha', 'reasoning_repetition_mode',
-            'reasoning_text_cap', 'normalization')
+            'reasoning_text_cap', 'normalization',
+            # TARGET_MODULES WAS ABSENT ENTIRELY, not present-with-None. A Q/V-only arm's whole
+            # identity is WHICH MODULES IT ADAPTS, and its artifact recorded nothing about that:
+            # `--target-modules q_proj v_proj` was on the command line and `target_modules`
+            # appeared 0 times in resolved_config.json. A .get() on it returns None, which reads
+            # as "recorded as None" and is in fact "never recorded" -- the absent-versus-
+            # present-with-None distinction, in the one field that distinguishes the arm.
+            # train_diagnostic is here for the same reason: an arm whose gap column exists only
+            # because that flag was passed must record that it was passed.
+            'target_modules', 'train_diagnostic')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -3616,7 +3625,7 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             else 'parser_default_not_passed')
         for k in ('k', 'budget_k', 'seed', 'dtype', 'device_map', 'decoding',
                   'steps', 'epochs', 'accum', 'lr', 'warmup_frac', 'sampler',
-                  'arms', 'max_episodes')}
+                  'arms', 'max_episodes', 'target_modules', 'train_diagnostic')}
     out['flag_provenance']['_note'] = (
         'a value marked parser_default_not_passed was NOT chosen for this run. For a direct '
         'arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.')
