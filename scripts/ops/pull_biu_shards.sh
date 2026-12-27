@@ -43,7 +43,8 @@ LIST=$(ssh -o BatchMode=yes -o ConnectTimeout=30 "$H" "
       case \"\$(basename \$s)\" in predictions.jsonl) continue;; esac
       [ -f \"\$s\" ] && tot=\$((tot+\$(wc -l < \$s)))
     done
-    [ \"\$tot\" -eq \"\$exp\" ] && echo \"\$n \$exp\"
+    rp=\$(ls \$d/*.predictions.jsonl 2>/dev/null | grep -v '/predictions.jsonl\$' | head -1)
+    [ \"\$tot\" -eq \"\$exp\" ] && echo \"\$n \$exp \$rp\"
   done") || { echo "REFUSING: could not reach the host; this is NOT a statement that no shard is complete"; exit 3; }
 
 if [ -z "$LIST" ]; then
@@ -51,7 +52,7 @@ if [ -z "$LIST" ]; then
 fi
 
 NEW=0
-while read -r name exp; do
+while read -r name exp rp; do
   [ -n "$name" ] || continue
   for f in traces.jsonl raw_log.jsonl accounting.json; do
     out="$DEST/${name}__${f}"
@@ -65,7 +66,6 @@ while read -r name exp; do
   # the scoreable stream keeps its own run-id name; pull it under the shard prefix
   out="$DEST/${name}__run_id.predictions.jsonl"
   if [ ! -e "$out" ]; then
-    rp=$(ssh -o BatchMode=yes "$H" "ls $RUNS/$name/*.predictions.jsonl 2>/dev/null | grep -v '/predictions.jsonl$' | head -1")
     if [ -n "$rp" ] && scp -q -o BatchMode=yes "$H:$rp" "$out" 2>/dev/null; then
       got=$(wc -l < "$out" | tr -d ' ')
       if [ "$got" -ne "$exp" ]; then
