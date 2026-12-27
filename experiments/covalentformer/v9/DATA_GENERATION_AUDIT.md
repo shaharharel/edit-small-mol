@@ -11135,3 +11135,49 @@ the coincidence is a property of the 192 budget and must not be stated as a gene
 
 **The original 381-query evaluation is preserved intact; the small-molecule-only analysis is an
 ADDITION with both denominators carried.**
+
+### Finding 58 — Small-molecule-only re-scoring: every numerator is UNCHANGED
+
+**Date**: 2026-12-27 · The approved peptide rule applied to E2Dev. **Both denominators carried;
+the original panel preserved intact and the small-molecule analysis ADDED beside it.**
+
+```
+ORIGINAL (preserved)          381 queries, 1,379 references
+SMALL-MOLECULE-ONLY (added)   353 queries, 1,292 references
+excluded by the approved rule  28 queries,    87 references
+```
+
+#### Not one arm recovered a reference on any excluded query
+
+```
+arm              hits on the 28 EXCLUDED    rate /381        rate /353
+mol2mol               0 of 28               42 = 11.02%      42 = 11.90%
+M1                    0 of 28               15 =  3.94%      15 =  4.25%
+rules_frequent        0 of 28               12 =  3.15%      12 =  3.40%
+rules_random          0 of 28               10 =  2.62%      10 =  2.83%
+drugassist            0 of 28                2 =  0.52%       2 =  0.57%
+```
+
+**Every numerator is identical. The exclusion moves only the denominator**, so every rate rises
+proportionally and **no ranking changes at any K**.
+
+**That zero is the independence requirement coming out right, and it is worth stating as
+evidence rather than as a convenience.** The partition was derived from the references and the
+tokenizer alone with no generation involved; it then turns out to remove only queries on which
+every arm already scored zero. **Had the exclusion removed HITS, that would be the signature of
+selecting the benchmark on the outcome** — the failure mode the independence rule exists to
+prevent. It removed none.
+
+It also corroborates the representability result from the other direction: **0 of 87 peptide
+references are expressible at 192 tokens, and 0 of 87 were recovered.** An arm cannot recover
+what its budget cannot emit, and both measurements — one structural, one observed — agree.
+
+**The two peptide counts in circulation are DIFFERENT CRITERIA and both ship, each labelled:**
+
+```
+31 queries   parent/reference at >= 150 CHARACTERS       (length proxy)
+28 queries   product at >= 10 BACKBONE AMIDE BONDS       (the APPROVED rule, applied here)
+```
+
+Neither is wrong; they measure different things, and a reader seeing two counts without their
+criteria will assume one is a mistake.
