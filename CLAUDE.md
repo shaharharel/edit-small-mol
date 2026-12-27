@@ -10795,3 +10795,25 @@ hashes for one row count, which is what it looks like from outside.** A file has
 bytes*; it does not answer *are these the same rows*, and only the second is the question a population
 comparison asks. Compare populations by a canonical content digest -- sorted, normalised rows -- and keep the
 file hash for transfer verification, where it is the right instrument. (2026-12-27)
+
+### Test that the WEAKER instrument could not have caught it (2026-12-27)
+
+The historical assignment is committed (`data/covf_v93_panels_historical/`, blob
+`fad535588f312a56f2c08c9db29cc1ccb2affae06be5a5a8aea41d5b08f0cbd6`, verified on the remote after the fact),
+with a `PROVENANCE.md` carrying the three archive paths **beside the bytes rather than in a message** -- and
+**0 skipped on a fresh clone, which was the whole point: a guard whose reference lives on one machine refuses
+everywhere else.** The build gate is now provable in both directions; 6 tests became 9.
+
+**The third test is what makes the accept case mean anything.** It asserts the IN-TREE assignment is refused by
+the same loader, **then, with the hash check waived, shows that file carries IDENTICAL marginals, the same seed
+and a comparable size while 1,681 publications differ.** So it is now a TEST rather than anyone's assertion
+that **nothing a path-based check could observe would reveal it opening the wrong file.**
+
+**That is the strongest form of a design argument: test that the WEAKER instrument could NOT have caught it,
+rather than only that the stronger one does.** A non-vacuity pair shows a guard fires and does not over-fire;
+this shows the alternative guard would have been blind -- **which is the claim a reviewer actually doubts.**
+
+**Third variant of the zsh-expansion trap in one day: an unquoted `?ref=` in a `gh api` URL was glob-expanded
+and printed `no matches found`, which reads as "the file is not on the remote."** After `--include=*.py` and
+`set -- $H`. **Each time an empty or failed result that looks like a finding** -- and each time the command
+never ran at all.
