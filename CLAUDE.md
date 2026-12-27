@@ -11230,3 +11230,35 @@ presence check can count it**, and the retry verified 4 files / 4 distinct hashe
 answers "same bytes" and only a row comparison answers "same population"; and ONE PARTY TO A TRANSFER CANNOT
 VERIFY IT**, which is the source-side reconciliation rule arriving at the transfer layer rather than the survey
 layer.
+
+### A HASH CHECK THAT PASSED BY COMPARING EMPTY AGAINST EMPTY (2026-12-27)
+
+The panel-hash verification protecting an M5-H submission **printed `OK` twice while comparing two absences.**
+`set -- $f` was used to split a line into path / hash / rows -- **and zsh does not word-split**, so `$1` held the
+whole string, `$2` and `$3` were empty, `shasum` received a nonexistent path, and `[ "" = "" ]` passed.
+
+**A verification that passes by comparing two absences, on the exact check protecting us from training on
+historically held-out publications.** Same trap as `set -- $H`, which this record already carries, and as the
+watcher blinded by it an hour earlier -- **three times in one session by one owner, which argues for the
+mechanical control rather than for care.** The corrected check ships **with its non-vacuity proof: it returns 1
+on a wrong hash AND on an absent file.**
+
+**And `--monitor-records` does not exist; the flag is `--monitor`.** Caught by checking every flag against
+`train --help` in the DEPLOYED tree before submitting. **It would have died at argparse after waiting behind 395
+jobs -- losing the queue position rather than failing fast**, which on a contended cluster is a far worse failure
+than a crash. Verifying every flag in the deployed tree is now standing practice for each submission.
+
+**M5-H submitted as `41803427` on the cleared panel, with non-displacement COMPUTED rather than asserted:** its
+priority `0.00000464147888` is numerically below the frozen array's `0.00000475789420`, so a freeing GPU goes to
+the frozen arm first. Peak concurrency 6 of 8. **The job re-verifies the panel hash and row count ITSELF before
+training and exits 84 on either mismatch** -- the `train_frac025`-at-0-rows case made mechanical, since a panel
+swapped or truncated between submission and execution cannot then train -- **and exits 83 if the placed GPU
+reports under 45 GB, read from the DEVICE because `A100-4h`'s GRES carries no memory field.** Budget derived by
+the preflight from `--epochs 5`; no step count carried.
+
+**Two configuration decisions were answerable from the user's own words rather than from our measurements:**
+"normalized reasoning cap of two" IS `text_cap` keyed on normalized text at cap 2, **and our measurement agreeing
+with it is reassuring rather than authorizing**; and "M2 expanded reference" is the last entry on the authorized
+queue, which its reader had taken as absent. **A coverage arm's explicit `--steps` must be derived from its own
+round structure rather than scaled from a grouped arm's** -- the rounds shrink, so three of them is 1,551
+examples rather than 2,547 and M3-R exhausts after two.
