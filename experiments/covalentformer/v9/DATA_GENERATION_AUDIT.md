@@ -13252,3 +13252,80 @@ an objective-less panel is legitimate and must not be refused.**
 - And the probe panel was a bare LIST where the loader wants `{"queries": [...]}`, which produced
   `TypeError: list indices must be integers` — **my fixture was wrong, not the code**, and reading the
   real `QUERIES_E2Dev.json` shape settled it in one command.
+
+### Finding 94 — The two FROZEN arms are different objects: the frozen-parity result is M0-Y's alone, and M0-HSY sits BELOW the parent null
+
+**Date**: 2026-12-27 · M0-HSY scored as a PARTIAL column from the 8 shards biu-owner placed in
+`data/baselines/e2dev_m0hsy/` at reasoning-owner's request. **8 of 12 shards · 12,800 attempts · 256
+of 381 queries · 50 attempts per query on all of them · 256 of 256 on the panel.**
+
+**Its denominator is 66, NOT 100.** It covers 66 of the frozen 100, so it is scored on that
+intersection and reported beside the arms that ran the same 66 — **scoring the 34 queries it never
+ran as misses would report 66 queries of performance over a denominator of 100.** The intersection
+is a SYSTEMATIC sample rather than a prefix, because the shards are strided over panel positions.
+
+```
+n=66, K=10                 valid    U_K  divers  parcpy  scafALL  NOVEL  recall  maxTan vs NULL
+M0-HSY frozen reasoning † 0.0561      0  0.4535  0.0000     9/66   0/45  0.0033  0.7451 vs 0.7460
+M0-HSY permissive       † 0.0561      0  0.4535  0.0000     9/66   0/45  0.0033  0.7451 vs 0.7460
+mol2mol                   0.9324      8  0.3526  0.0045    39/66   4/45  0.0300  0.8039 vs 0.7460
+M3                        0.9485      9  0.5662  0.0379    35/66   3/45  0.0100  0.8085 vs 0.7460
+M1                        0.9348      9  0.5901  0.0182    33/66   2/45  0.0000  0.8043 vs 0.7460
+M0-Y frozen               0.9615      6  0.4540  0.0742    38/66   3/45  0.0100  0.8103 vs 0.7460
+```
+
+#### The headline: "frozen" is not one arm
+
+**M0-Y and M0-HSY are both the frozen backbone and they are not comparable objects.** M0-Y runs the
+M1 prompt at 192 tokens; M0-HSY runs the M2 reasoning contract at 384. On the same 66 queries:
+
+```
+M0-Y    validity 0.9615 · U_K 6 · scaffold 38/66 -- statistically alongside mol2mol's 39/66
+M0-HSY  validity 0.0561 · U_K 0 · scaffold  9/66 -- maxTan BELOW its own parent null
+```
+
+**So the repeated finding that the untrained backbone performs level with the trained arms is M0-Y's
+ALONE and does NOT generalise to the frozen model as such.** Asked for the reasoning contract, the
+same weights produce a molecule in 5.6% of attempts and a median of ZERO unique non-parent molecules
+per query. **The frozen backbone's competitiveness is a property of the PROMPT it is given**, which
+is a sharper claim than "frozen does as well" and cuts against the flattering reading in both
+directions.
+
+**M0-HSY is the only arm in the table below its own parent null (0.7451 vs 0.7460)** — printed in the
+same cell, as the standing rule requires, because 0.7451 read alone says nothing.
+
+#### Policy-invariance confirmed MECHANICALLY, not inferred
+
+**Contract and permissive are identical at every K, to the last query** — and the field census says
+why rather than leaving it to be assumed:
+
+```
+FIELD CENSUS, 12,800 attempts
+   product_canonical  non-empty   658   (a CLOSED tag)
+   untagged_canonical non-empty     0   (NO tag at all -- what sole-candidate recovery reads)
+   both                             0
+```
+
+**M0-HSY's failures are UNCLOSED tags, which are neither field: recovery has nothing to recover.**
+This now holds at eight times the denominator at which it was first reported.
+
+#### A zero I manufactured in the exact cell under test
+
+**My first build read `untagged_canonical` ALONE for the permissive stream and produced 0 molecules
+of 12,800** — in the cell whose entire purpose is to compare the two policies. A clean, well-formed,
+plausible zero for an arm that produces 658 molecules. **Permissive is the UNION** (`product_canonical
+or untagged_canonical`), and the census now prints beside every count so the next reader cannot
+repeat it. **Tenth instance of this shape in the campaign and the second of mine inside an instrument
+built to measure the very thing the zero concerned.**
+
+#### Two annotations, because they are two defects
+
+M0-HSY's column carries **both** `*` PARTIAL (8 of 12 shards; the denominator is still growing, so no
+figure is a panel rate) and **`†` SELECTED** (any rate computed over the molecules it DID emit is
+conditioned on its own 5.6% format success). **Neither implies the other**, and **no zero of its is
+characterised** — `NOVEL 0/45` and `parcpy 0.0000` are reported with their denominators and nothing
+more, because four zeros in this campaign have stopped being zero once their denominator grew.
+
+**Stream provenance**: the in-repo copy is biu-owner's, placed before they knew the directory was my
+claim; my durable copy is out-of-repo at `~/Documents/SARsmith_artifacts_20261227/biu_m0y/`. **8 of 8
+reconciled against the SOURCE**, which is the only check that detects an omission.
