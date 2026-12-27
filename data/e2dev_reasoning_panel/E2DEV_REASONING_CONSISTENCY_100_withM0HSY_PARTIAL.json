@@ -3,19 +3,19 @@
     "M0-HSY": {
       "1_unchanged_despite_proposal": {
         "n": 3,
-        "pct_of_parseable": 1.2552301255230125
+        "pct_of_parseable": 1.1764705882352942
       },
       "2or3_changed_edit_described": {
-        "n": 195,
-        "pct_of_parseable": 81.58995815899581
+        "n": 206,
+        "pct_of_parseable": 80.7843137254902
       },
       "4_generic_or_unsupported_rationale": {
-        "n": 28,
-        "pct_of_parseable": 11.715481171548117
+        "n": 30,
+        "pct_of_parseable": 11.764705882352942
       },
       "5_design_without_adequate_reasoning": {
-        "n": 12,
-        "pct_of_parseable": 5.02092050209205
+        "n": 15,
+        "pct_of_parseable": 5.882352941176471
       },
       "no_reasoning_emitted": {
         "n": 0,
@@ -23,9 +23,9 @@
       },
       "other": {
         "n": 1,
-        "pct_of_parseable": 0.41841004184100417
+        "pct_of_parseable": 0.39215686274509803
       },
-      "pct_of_proposals_implemented": 98.48484848484848
+      "pct_of_proposals_implemented": 98.56459330143541
     },
     "M3": {
       "1_unchanged_despite_proposal": {
@@ -63,7 +63,7 @@
   "product_field_provenance": {
     "M0-HSY": {
       "counts": {
-        "product_canonical": 239
+        "product_canonical": 255
       },
       "note": "which trace field supplied the molecule. M0-HSY is scored from product_canonical and M0-Y only from untagged_canonical; a scorer reading one field returns a clean zero on the other arm."
     },
@@ -122,6 +122,13 @@
           "tanimoto": 0.9708302169035153
         },
         {
+          "parent": "Cc1cn2c3c(cccc13)C(=O)NCC2",
+          "product": "CC1CN(C(=O)OC(C)(C)C)c2cccc3c2N1CCC3=O",
+          "query_id": "e2_379ff84c101ed985",
+          "reasoning": "Simultaneously substituting at both active-site regions of interest will result in an increase in PARP inhibition compared to single site substitutions. Design and test analogues with substitutions at both active-site regions and compare their inhibitory effects on PARP to those of single site substituted analogues.",
+          "tanimoto": 0.32945205479452055
+        },
+        {
           "parent": "COc1cc(C(=O)c2csc(-c3ccccc3)n2)cc(OC)c1OC",
           "product": "COc1cc(C(=O)c2nc(-c3ccccc3)sc2C(C)(C)O)cc(OC)c1OC",
           "query_id": "e2_75251726352349c7",
@@ -148,64 +155,57 @@
           "query_id": "e2_3a421788e7c20712",
           "reasoning": "Substituting the 1H-tetrazol-5-yl group of the input ligand with a 4-(trifluoromethoxy)phenyl group may optimize the biological activity. Synthesize and test the activity of the proposed analog in the same assay as the input ligand and compare the results to the input ligand and literature values for biological activity of similar compounds. The activity should be compared by measuring IC50 or EC50 values as appropriate for each compound. If the proposed analog shows improved activity over the input ligand, further modifications can be made based on the structure of the proposed analog. If the proposed analog shows decreased activity, other substitution patterns should be explored.",
           "tanimoto": 0.6773648648648649
-        },
-        {
-          "parent": "CN1CCC[C@@H]1[C@@H]1CS[C@](c2ccccc2)(C2CCCCC2)O1",
-          "product": "O[C@@H]1SC[C@@H]([C@@H]2CCCO2)O[C@]1(c1ccccc1)C1CCCCC1",
-          "query_id": "e2_8b3e47f7a753c986",
-          "reasoning": "Substituting the piperidine ring in the input ligand with a morpholine ring will increase selectivity among muscarinic receptor subtypes. Synthesize the morpholine analogue and compare its selectivity profile with the input ligand using radioligand binding assays and functional assays on muscarinic receptor subtypes. Additionally, perform computational docking studies to predict binding interactions and rank selectivity. If the analogue shows improved selectivity, further optimize it by making additional modifications to the structure.",
-          "tanimoto": 0.5060240963855421
         }
       ],
       "2or3_changed_edit_described": {
-        "n_in_class": 195,
+        "n_in_class": 206,
         "representative": {
-          "parent": "CCOc1cccnc1Oc1cncc(-c2ncc(C(=O)NC(C)(C)CO)cn2)c1",
-          "product": "CCOc1cccnc1Oc1cncc(-c2ncc(C(=O)NC(C)(C)CO)cn2)c1Cl",
-          "query_id": "e2_62440d8379b37c8f",
-          "reasoning": "A hypothesis is that increasing the lipophilicity of the lead through the introduction of a halogen atom will improve the permeability across the cellular membrane, reducing the intrinsic clearance and thereby achieving a projected human half-life of more than 4 hours without compromising the other pharmacological properties of the lead compound. A strategy to test this hypothesis is to synthesize several analogues of the lead compound with varying halogen substituents (fluorine, chlorine, bromine, or iodine) at different positions of the pyridine ring. Then, perform metabolic stability assays in human hepatocytes to determine the intrinsic clearance of each analogue. Finally, evaluate the pharmacokinetics of the most promising analogues in animal models to confirm the projected human half-life of more than 4 hours.",
-          "tanimoto": 0.8633603238866396
+          "parent": "Cn1nc(C(C)(C)C)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
+          "product": "Cn1nc(C(C)(C)c2cccc(F)c2)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
+          "query_id": "e2_d5f7e5ff18c4a4c8",
+          "reasoning": "Designing a compound to enhance the activity against both wild-type kinases and resistant mutants by modifying the portion interacting with the large hydrophobic pocket could lead to increased potency. Synthesis of the proposed analogue and evaluation of its potency against the target kinases in comparison to the initial hit. Use IC50 values to assess the effectiveness. Additionally, investigate the binding interactions through molecular dynamics simulations or crystallography to confirm the hypothesis regarding the hydrophobic pocket engagement.",
+          "tanimoto": 0.8503597122302158
         },
         "tanimoto_quartiles": {
           "max": 1.0,
-          "median": 0.8633603238866396,
+          "median": 0.8503597122302158,
           "min": 0.10177705977382875,
-          "p25": 0.7079796264855688,
-          "p75": 0.9355495251017639
+          "p25": 0.6823793490460157,
+          "p75": 0.9337016574585635
         }
       },
       "4_generic_or_unsupported_rationale": {
-        "n_in_class": 28,
+        "n_in_class": 30,
         "representative": {
-          "parent": "C#CCOC1=C/C(=N\\c2ccc(Cl)cc2)c2ccccc2C1=O",
-          "product": "O=C1C(OCC#Cc2ccc(S(=O)(=O)O)cc2)=C/C(=N\\c2ccc(Cl)cc2)c2ccccc21",
-          "query_id": "e2_0f72b89b08608a5e",
-          "reasoning": "The presence of redox centers may enhance the biological activity of the compound. Synthesize an analog of the input ligand with an additional redox center and evaluate its biological activity compared to the original compound.",
-          "tanimoto": 0.8776493256262042
+          "parent": "Cc1ccccc1N(C)C(=O)c1ccc(-c2ccc(O)c(F)c2)o1",
+          "product": "Cc1ccccc1N(C)C(=O)c1ccc(-c2ccc(OCCN3CCCCC3)c(F)c2)o1",
+          "query_id": "e2_94ba913e940bbb74",
+          "reasoning": "Hypothesis: A compound with an additional electron-donating group on the phenyl ring of the input ligand may increase its ability to inhibit both steroid sulfatase and 17beta-hydroxysteroid dehydrogenase type 1, resulting in enhanced efficacy in treating endometriosis and other estrogen-dependent diseases. Strategy: Synthesize and test the proposed analogue against both steroid sulfatase and 17beta-hydroxysteroid dehydrogenase type 1, comparing the results with those obtained from the input ligand. Additionally, evaluate the biological effects of the analogue in relevant cellular and animal models to confirm its potential therapeutic efficacy for endometriosis and other estrogen-dependent diseases.",
+          "tanimoto": 0.8920792079207921
         },
         "tanimoto_quartiles": {
           "max": 1.0,
-          "median": 0.8776493256262042,
+          "median": 0.8920792079207921,
           "min": 0.025289017341040464,
           "p25": 0.797427652733119,
           "p75": 0.927710843373494
         }
       },
       "5_design_without_adequate_reasoning": {
-        "n_in_class": 12,
+        "n_in_class": 15,
         "representative": {
-          "parent": "Cc1cc(F)ccc1N(C)C(=O)c1ccc(-c2ccc(O)cc2)o1",
-          "product": "Cc1cc(F)ccc1N(C)C(=O)c1ccc(-c2ccc(OC(=O)c3ccc(Cl)cc3)cc2)o1",
-          "query_id": "e2_374a5bad4646d4fe",
-          "reasoning": "Estrogen levels can be lowered to treat endometriosis and other estrogen-dependent diseases by inhibiting steroid sulfatase and 17\u03b2-hydroxysteroid dehydrogenase type 1 using the compound with the structure provided. A clinical trial can be conducted in which subjects with endometriosis or other estrogen-dependent diseases are treated with the compound. The estrogen levels before and after treatment can be measured to determine if they were lowered and if the symptoms of the disease improved. Additionally, the activity of steroid sulfatase and 17\u03b2-hydroxysteroid dehydrogenase type 1 can be measured to determine if they were inhibited by the compound.",
-          "tanimoto": 0.8572844400396432
+          "parent": "Cc1ccc2c(c1C)N(S(=O)(=O)c1ccc(C(C)(C)C)cc1)Cc1cccnc1N2",
+          "product": "Cc1ccc2c(c1C)NCc1cccnc1N2S(=O)(=O)c1ccc(C(C)(C)C)cc1",
+          "query_id": "e2_b11bce5f0ca6f368",
+          "reasoning": "A third chromatographic peak may be due to a byproduct or metabolite resulting from an alternative pathway in the reaction mechanism. Synthesize and analyze the proposed byproduct or metabolite using chromatography and mass spectrometry techniques to confirm its presence and structure.",
+          "tanimoto": 0.7334669338677354
         },
         "tanimoto_quartiles": {
           "max": 0.9873817034700315,
-          "median": 0.8572844400396432,
+          "median": 0.7334669338677354,
           "min": 0.29320388349514565,
-          "p25": 0.6617647058823529,
-          "p75": 0.9298642533936652
+          "p25": 0.5697865353037767,
+          "p75": 0.9267782426778243
         }
       }
     },
@@ -340,9 +340,9 @@
   },
   "row_accounting": {
     "M0-HSY": {
-      "parseable_attempts": 239,
-      "rows_in_artifact": 319,
-      "rows_scored": 86
+      "parseable_attempts": 255,
+      "rows_in_artifact": 350,
+      "rows_scored": 93
     },
     "M3": {
       "parseable_attempts": 939,

@@ -259,6 +259,38 @@ def main() -> int:
               f"print markers for results that were never computed.", file=sys.stderr)
         return 3
     interventions = load(a.interventions) if a.interventions else None
+    structural_pre = load(a.structural) if a.structural else None
+
+    # CROSS-INPUT PANEL IDENTITY. An E1Dev specificity artifact in an E2Dev table renders perfectly
+    # and is a cross-panel mix; this project has already been bitten by a FILENAME asserting the
+    # wrong panel (a 46-query E1Dev run named PANEL_M2_complete.json). Checked by the artifacts' own
+    # declared identity, never by their names.
+    #
+    # An ABSENT identity is a THIRD STATE -- uncheckable -- and must never read as agreement. That
+    # inversion (unknown collapsing into uniform) has already shipped once in this lane.
+    declared, unchecked = {}, []
+    for label, obj, path in (("consistency", consistency, a.consistency),
+                             ("specificity", specificity, a.specificity),
+                             ("interventions", interventions, a.interventions),
+                             ("structural", structural_pre, a.structural)):
+        if obj is None:
+            continue
+        r = obj.get("restriction") if isinstance(obj.get("restriction"), dict) else {}
+        ident = r.get("query_ids_sha256") or r.get("panel_id")
+        if ident:
+            declared[label] = (ident, r.get("n_query_ids"), path)
+        else:
+            unchecked.append(label)
+    if len(set(v[0] for v in declared.values())) > 1:
+        print("REFUSED: these inputs declare DIFFERENT panels, so the table would mix panels:",
+              file=sys.stderr)
+        for lab, (ident, n, path) in sorted(declared.items()):
+            print(f"    {lab:14s} n={n} id={str(ident)[:24]} {path}", file=sys.stderr)
+        print("  A filename is not a panel identity -- these were read from each artifact's own "
+              "declared restriction.", file=sys.stderr)
+        return 5
+    panel_identity_checked = sorted(declared)
+
 
     partial = {}
     for spec in a.partial:
