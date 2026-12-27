@@ -9904,3 +9904,30 @@ rollup has now paid twice.
 
 The probe stays at `1950Z` by both owners' agreement, **with the observation that the two `cli.py` files differ
 in exactly the file that COMPUTES the fingerprint named as the self-consistency argument that closes it.**
+
+### The merge was ALREADY MADE, and a `git status` in a shared tree is a snapshot (2026-12-27)
+
+The Mode A/B merge was authorized and **already existed, committed and pushed at `6e0dbd1`.** Verified by
+reading the file rather than by the commit subject:
+
+    535  g.add_argument("--mode", required=True, choices=("A","B"))   generate, REQUIRED
+    550  s.add_argument("--mode", required=True, choices=("A","B"))   score, ALSO required
+    197  _MODE = {"A": Mode.A, "B": Mode.B}[a.mode]                   read, not hardcoded
+    348  _mode = _mode_checked_against_prompts(a.mode, atts)          checked AGAINST the prompts
+    171  isinstance(payload, dict) ... 179 "queries arrived as a bare list"   refusal SURVIVED
+    253  "mode_provenance": "declared_on_command_line"
+
+**It goes further than specified in two ways: `--mode` is required on SCORE as well, so the flag cannot be
+accepted-and-ignored on either subcommand; and `_mode_checked_against_prompts` REFUSES Mode B against a panel
+whose queries carry no objective -- so the goal-blind-stream-under-a-goal-conditioned-name defect is refused
+by MECHANISM rather than prevented by the flag alone.**
+
+**And the process finding: the first read showed the file staged-and-uncommitted (`M `), which in this shared
+checkout is the exact shape of the work lost on 2026-12-25 -- and one call later the staged diff was empty
+and the commit was on the remote, because another owner committed it mid-read.** Same family as an
+instance-status query being evidence about the instant it ran: **a `git status` in a shared tree is a
+SNAPSHOT, and reading it twice is what separates "someone has uncommitted work" from "someone is committing
+right now."** The first reading was nearly escalated.
+
+**The halt is what produced this: the merge exists because the deploying owner refused to deploy either file,
+and the result is better than either option it offered.**
