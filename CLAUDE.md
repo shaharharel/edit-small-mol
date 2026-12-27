@@ -8394,3 +8394,131 @@ look.** The record quotes the 16-character form; it was written from memory at t
 
 **Stated, not reconciled: the G/H/S structural pre-proxy branch lands at 15,444 against the recorded 15,504 --
 a different branch from 12,489 rather than a stage above it.**
+
+### Specific in VOCABULARY, empty in CONTENT: activating the reasoning framework (2026-12-27)
+
+The reasoning evaluation framework existed and had never been run. `interventions/reasoning.py`
+holds all four named interventions, seeded and tested, with **no production caller** -- grep for
+the module returns only its own tests. `baselines/reasoning_report.py` is scoped to exactly the
+three reasoning-bearing arms and likewise has none. The five-class scheme HAD been run, on E1Dev,
+for all four arms, and that result was sitting committed while the same table on E2Dev did not
+exist. **Activating beat building, and the check that established it was reading the proposal
+document, which pre-refutes the cheap proxies a fresh start would have reached for.**
+
+**THE THREE-ARM COMPARISON HAS NO PANEL.** Verified by probing the files rather than inferred:
+
+    M2      E1Dev 46 q / K=50 / 2,300 attempts, 2300/2300 raw_text carry reasoning tags
+            E2Dev ABSENT  (`_incoming_m2/PANEL_M2_complete.json` is named "complete" and is E1Dev)
+    M0-HSY  E1Dev 46 / K=50 / 2,300; 1857/2300 reasoning tags, 342/2300 closed product tags
+            E2Dev ABSENT
+    M3      E2Dev 381 / K=10 / 3,810, reasoning in rows[].plans (1,905 = 381x5), 0/3,810 in raw_text
+            E1Dev ABSENT locally -- and absent from the review ARCHIVE too, which was checked
+    M1      E2Dev 381 / K=10, 0/3,810 reasoning -- structurally ineligible, by recomputation
+
+E1Dev has M2+M0-HSY, E2Dev has M3. **A "complete" in a filename is not a panel identity: 46 rows
+is E1Dev whatever the name says.**
+
+**The frozen 100 (`query_ids_sha256 ddbe10b2dc13b7cc`, 66 papers, max 5 per paper) was committed
+BEFORE any arm was scored, and the two missing arms are the strongest reason to freeze rather than
+a reason to wait**: the selection is provably independent of M2's and M0-HSY's results because
+those results did not exist when it was made, and the pinned input hashes make that checkable.
+Stratified on exposure x objective-category COUNT (categories are multi-label, 370 labels + 84
+uncategorised over 353, so any single-category key needs an arbitrary tie-break); NOT stratified on
+anything arm-derived, enforced structurally -- `build()` has no parameter that can take a
+generation stream. The 28 peptide queries are excluded as a SCOPE decision, safe in the only
+direction that matters: panel-wide that exclusion removed every denominator and no numerator.
+
+**THE RESULT, and the two instruments disagree in the informative direction.** M3 on the frozen
+100, 939 parseable of 1,000:
+
+    class 1  unchanged despite proposal        13   1.4%
+    class 2or3 changed, edit described        364  38.8%
+    class 4  generic / unsupported            227  24.2%
+    class 5  design without adequate reasoning 320  34.1%
+    of attempts PROPOSING an edit, 96.6% changed the molecule (364 of 377)
+
+    500 plan-level hypotheses, ALL 500 verbatim-distinct, zero reuse of any kind
+    near-duplicate Jaccard  CROSS-paper n=122,375  med 0.061  p99 0.207  max 0.462
+                            SAME-paper  n=  2,375  med 0.083  p99 0.304  max 0.529
+
+**So M3's reasoning is query-specific in VOCABULARY and operationally empty in 58.3% of attempts
+(classes 4 + 5).** Reporting the reuse zero alone would read as specificity; reporting the classes
+alone would miss that the text genuinely tracks the query. The dominant failure is a rationale
+stating a GOAL and no OPERATION -- 34.1% here against 33.2% on E1Dev, and the whole class profile
+replicates closely on two independently built panels. **A replication across PANELS, not across
+instruments: same arm, same classifier, so it says the profile is a property of the arm and nothing
+about whether the classifier is right.**
+
+**The class counts are FINGERPRINT-INDEPENDENT**, which is worth stating where an undeclared
+fingerprint has reversed a conclusion three times: `classify` reads lexical regexes and
+canonical-SMILES EQUALITY, and the RDKFingerprint Tanimoto in that script selects the
+representative CASE and enters no count. The table is robust to the policy; the illustrative cases
+are not, and only they need it named.
+
+**THE SAME-PAPER NULL IS THE POSITIVE CONTROL, NOT A SECOND RESULT**, and it is why the cross-paper
+zero means anything: same-paper overlap exceeds cross-paper at every quantile, which is what
+genuine query-dependence produces and what a copy-paste generator could not. Had they coincided the
+measure would have no resolution. **And the sweep is proven able to FIRE** -- on the real arm it
+returns 0 at every threshold, so a wrong token regex or a cross/same mix-up would be
+byte-indistinguishable from this result; a planted identical hypothesis under two papers registers
+at 1.0. No p-value: each hypothesis sits in many pairs, so the 122,375 pairs are not independent.
+
+**THE CONTROL IS THE CEILING: paraphrase runs at 28 of 100.** control, hypothesis_replacement,
+objective_replacement and conflicting_premise are each 100/100 available; `paraphrase()` is a narrow
+lexical rule firing on 64 of 200 panel field-texts (32%), swapping "analogues"->"analogs". The
+module's own docstring calls it the control without which "a score change could just mean the text
+changed", so **three interventions can run at n=100 and the control that interprets them runs at
+n=28** -- a property of the paraphraser, not of the panel. A second weakness travels with it: a
+one-word swap barely changes the surface, so this control may fail to detect surface-form keying
+for the same reason it preserves meaning.
+
+**Three of the four interventions are M3-M-ONLY, derived rather than assumed**: paraphrase,
+conflicting_premise and hypothesis_replacement all write the HYPOTHESIS slot, every E2Dev query
+carries a hypothesis so the builder's else-branch to objective never fires, and `task_accepts_plan`
+over `TASK_SPECS` returns True for M3-M and False for the other nine. Only objective_replacement
+reaches M1, M2 and M3-R. Running the others on an arm that cannot see the field returns a clean null
+reading as "reasoning does nothing" -- the answer a sceptic already expects, so the one nobody checks.
+
+**SIX MARKERS, BECAUSE FOUR COULD NOT CARRY IT.** Reusing the cumulative table's convention and
+adding two kinds of absence it did not need:
+
+    INELIG       the ARM cannot exhibit the property. NOT not_exam -- there the POPULATION is
+                 missing, here the arm is. M1: 929 of 929 parseable attempts silent. Collapsed
+                 into not_exam it reads as unmeasured; collapsed into 0 it reads as perfectly
+                 specific, which is the flattering direction.
+    pending_gen  the generations do not exist YET. NOT input_absent, which is a corpus elsewhere;
+                 for M2 and M0-HSY on E2Dev nothing is computable on any machine today.
+    JUDGE_REQ   defined, data present, no judge-free instrument. The missing thing is the JUDGE.
+
+**Four of the six requested metrics are JUDGE_REQ and stay that way**: plausibility, objective
+alignment, literature grounding, and the class 2-vs-3 split. All need a sentence read against a
+transformation, which is why the prior work kept 2 and 3 in one bucket. A proxy is already refuted
+here -- a content-free length oracle beat the best arm on the hard null and 85.4% of an apparent
+specificity gap was paper identification -- so any specificity figure clears the same-doc null first.
+
+**Blinding is MECHANICAL and the packet DISCLAIMS what it cannot support**: no arm label and no
+query_id in its bytes, key in a separate artifact, asserted by test; and with one arm every code
+maps to the same arm, so `blinding_effective` is false with the reason, while a two-arm packet sets
+it true. An unconditional disclaimer would be worthless. The parent-copy calibration item comes from
+the class-1 sample, **not** the 2-vs-3 pool -- that pool holds only cases where the molecule
+changed, so searching it for a parent copy would have planted nothing and reported success.
+
+**Four instrument failures of mine in one session, three of them the project's own documented
+shapes:**
+
+- **`nested_subset` computed a per-cell allocation and DISCARDED it**, returning a sorted prefix
+  while its docstring claimed stratification. A claim the mechanism does not implement. The test
+  that separates the two implementations asserts the subset differs from the prefix.
+- **`--include=*.py` unquoted is glob-expanded by zsh and the grep NEVER RUNS**, printing
+  `no matches found` that reads as "the string is absent". An empty result that was not a
+  measurement -- the PIPESTATUS family, in a search.
+- **`gh api repos/:owner/:repo/commits/HEAD` resolves to the DEFAULT BRANCH**, not the branch just
+  pushed; it returned a sha from `main` as a verification of my own commit. A verification whose
+  scope is not the thing being verified.
+- **A blinding test asserted `"expected" not in json.dumps(packet)`** and caught the packet's own
+  note saying expected answers are withheld. True predicate, wrong property -- fixed to check the
+  cases structurally.
+
+And **`.get("n_exposed", 0)` over the exposure artifact put all 381 queries in `unexposed_only`**,
+because exposure lives in `references[].exposed`. Caught in one command by printing the entry's keys
+beside the count, which is the control this file already prescribes and the reason it was cheap.
