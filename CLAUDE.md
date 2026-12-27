@@ -12638,3 +12638,27 @@ times larger.** And read from its second point the series is "flat then rising";
 **By the stop the arm had seen 99.3% of distinct hypotheses: it ran out of unique reasoning, which is a different
 limit from running out of steps** -- and on this panel there is almost none left to add. **This is the expanded
 arm's own confirmation of the saturation measured independently on the production arms at 462-463 of 463.**
+
+### CORRECTED SCOPE: the backtick trap is ANY double-quoted shell string, not a commit-message rule (2026-12-27)
+
+This record files the backtick trap under commit messages and prescribes `-F` with a quoted heredoc. **That is
+the right fix filed under the wrong scope.** An owner followed the `-F` rule, then used
+`python3 -c "...text with \`fit_only_v3\`..."` for an unrelated edit, **and zsh substituted it: the sentence
+landed as "M3-R trained on , which holds..."** -- the backticked token deleted from a committed finding.
+
+**The mechanism is zsh command substitution inside ANY double-quoted string, so the rule is: write
+backtick-bearing text to a file with a QUOTED heredoc whatever the consumer is** -- git, python, a report
+generator. **A rule filed under one consumer gets obeyed for that consumer and bypassed everywhere else**, which
+is the same shape as a guard present in two scorers and absent from the third.
+
+**And a push error is as unreliable as a push success: `git push` reported failure on a commit that had
+landed, settled by `--is-ancestor` with a zero ahead-count.** Second time today the independent query has saved
+a re-push after an apparent FAILURE rather than an apparent success -- **the standing rule's usual direction is
+the less common one in a shared tree.**
+
+**The corrected exposure reading also RELOCATES the open question rather than closing it: saturating 463 unique
+hypotheses says nothing about 983 or 3,744.** M5-H carries 5,562 distinct P-H combinations against the core
+panel's 1,896, and the three arms now span 463 -> ~983 -> several thousand, **which is a ladder rather than
+three separate runs.** The prediction is recorded before M5-H finishes: **if diversity is the constraint, M5-H's
+minimum falls at HIGHER coverage and LATER in exposure, and its gap at matched coverage is smaller; if its
+minimum also lands near full coverage of its OWN pool, diversity is not the axis at this scale either.**
