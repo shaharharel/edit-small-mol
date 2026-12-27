@@ -12855,3 +12855,54 @@ scaffold ships ALL and NOVEL together; maxTan never appears without the parent n
 and ranks nothing; the four populations carry their definitions, are never pooled, and
 exposure-filtered metrics are distinguished from ordinary metrics on the same ids by `ord` /
 `not_exam` / `input_absent` / `*`.
+
+### Finding 87 — Representative chemical examples, selected by a rule frozen BEFORE selection
+
+**Date**: 2026-12-27 · `representative_examples.py`, implementing
+`EXAMPLE_SELECTION_RULE.v1.frozen.md` (**committed at `e0ff376` before any example was chosen**).
+Seven cases, each the **MEDIAN** of its candidate set, with the set size, chosen index, sort axis and
+axis value printed beside the molecule.
+
+```
+case                                      n_cands  idx  axis value   range
+1 trained-arm recovery (M3)                   52    26    0.8219   0.6250..1.0000
+2 FROZEN-arm recovery (M0-Y permissive)       33    16    0.8169   0.6250..1.0000
+3 mol2mol recovery, EXPOSED reference         59    29    0.6939   0.5357..1.0000
+4 mol2mol recovery, unexposed reference       35    17    0.7586   0.5000..0.8182
+5 parent copy                                463   231  453.52 Da  186.26..1079.32
+6 peptide query                                2     1   134 heavy atoms   THIN
+7 near-miss (clears the null, matched none) 1207   603    0.7703   0.7172..1.0000
+```
+
+**The rule demonstrably did its job, and case 7 is the proof: the near-miss set's MAXIMUM is Tanimoto
+1.0000** — products fingerprint-indistinguishable from a reference that are nonetheless not a
+canonical match. **That is precisely the "4 of 617 at exactly 1.000" population a descending sort
+reached last time.** The median rule returned 0.7703 instead. The tail still exists; it was simply
+not selected.
+
+**Case 6 is reported THIN (2 candidates, both 134 heavy atoms) rather than dropped** — a median over
+2 is not a median, and the peptide population rarely yields a recovery, copy or near-miss at all.
+
+#### Two defects in my own renderer, caught before shipping
+
+- **A manufactured `nan`.** Case 5 printed "best similarity to any reference nan" because a parent
+  copy is not a near-miss candidate and never had that quantity computed. **A `float('nan')` in the
+  cell is the absent-presenting-as-a-measurement pattern inside the examples script itself.** It now
+  says the quantity was NOT COMPUTED for that case, with the reason.
+- **A SMILES printed under a `RATIONALE` heading.** The first version fell back to `raw_text`, so the
+  frozen arm's bare untagged SMILES, and the parent copy's own product, appeared as though they were
+  reasoning. **Printing a molecule under a reasoning heading would read as reasoning the arm never
+  produced.** Each arm now states what it actually emits: M1 is product-only (**a zero there is
+  SILENCE, not incoherence**), mol2mol is goal-blind by its own recorded field and emits no text, and
+  the frozen arm's `raw_text` is a bare SMILES.
+- **And M3's reasoning was nearly under-reported the same way**: it is a chain, so its hypothesis and
+  strategy live in `rows[].plans[]` joined through `plan_index`, not on the attempt. The loader now
+  performs that join, with the reason in its docstring — **the error that once reported a chain arm
+  at 100% `no_reasoning_emitted` over 2,146 attempts.**
+
+**NO RATIONALE IS ADJUDICATED AGAINST ITS MOLECULE.** Case 1's plan text and its edit are both shown;
+whether the implemented edit is the proposed one needs a chemist and stays in `reasoning-owner`'s
+lane. Every case carries its parse policy, its exposure label and its populations.
+
+**These are ILLUSTRATIONS, NOT EVIDENCE** — stated in the script, the frozen rule and the artifact. No
+rate, ranking or conclusion is drawn from seven molecules.
