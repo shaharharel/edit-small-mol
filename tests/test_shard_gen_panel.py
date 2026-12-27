@@ -310,3 +310,76 @@ def test_shards_under_two_parse_policies_are_not_pooled(tmp_path):
     doc = S.concat(panel, [a, b], str(tmp_path / "m.json"), k=3)
     assert doc["truncated_by_our_token_budget"]["abort"] is None
     assert "parse_policy" in doc["truncated_by_our_token_budget"]["verdict"]
+
+
+# ---- partial progress: NOT STARTED and PARTIALLY DONE are different states ---------------
+
+def _partial(dirpath, ids, truncate_last=False):
+    """Write a queries_partial.jsonl as the per-query flush does."""
+    p = os.path.join(str(dirpath), "queries_partial.jsonl")
+    lines = [json.dumps({"query_id": i, "prompt": "p", "attempts": []}) for i in ids]
+    text = "\n".join(lines) + ("\n" if not truncate_last else "")
+    if truncate_last:
+        text = text[:-12]          # a process killed mid-write leaves a half line
+    open(p, "w").write(text)
+    return p
+
+
+def test_a_flushed_shard_reports_what_to_resume_instead_of_not_yet_run(tmp_path):
+    """A killed shard that flushed 4 of 6 queries must say so, so a resume redoes 2 not 6."""
+    panel = _panel(tmp_path, 6)
+    rd = tmp_path / "shard00"
+    rd.mkdir()
+    _partial(rd, [f"q{i}" for i in range(4)])
+    ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
+    assert ok is False
+    assert "4 of 6" in why and "resume the remaining 2" in why, why
+
+
+def test_every_query_flushed_is_STILL_NOT_COMPLETE_without_the_artifact(tmp_path):
+    """THE HAZARD. queries_partial.jsonl is present and short for the whole shard, so nothing
+    may key completeness on it. Even 6 of 6 flushed is NOT complete while the terminal
+    artifact is absent: the artifact is the only completion marker, written last. Keying on
+    the partial file would read a killed shard as a finished one -- the ignored --out defect
+    with the file present rather than absent.
+    """
+    panel = _panel(tmp_path, 6)
+    rd = tmp_path / "shard00"
+    rd.mkdir()
+    _partial(rd, [f"q{i}" for i in range(6)])          # ALL of them
+    ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
+    assert ok is False, "a full partial file must never read as complete"
+    assert "artifact not written" in why, why
+
+
+def test_a_truncated_final_flush_line_keeps_the_rows_before_it(tmp_path):
+    """The last line is EXPECTED to be half-written -- that is what being killed looks like.
+    The queries before it really did finish, so the scan stops rather than raising."""
+    panel = _panel(tmp_path, 6)
+    rd = tmp_path / "shard00"
+    rd.mkdir()
+    _partial(rd, [f"q{i}" for i in range(4)], truncate_last=True)
+    ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
+    assert ok is False
+    assert "3 of 6" in why, why      # 3 intact, the 4th was cut mid-write
+
+
+def test_no_partial_file_still_reports_plain_not_yet_run(tmp_path):
+    """The common case must not change wording just because the feature exists."""
+    panel = _panel(tmp_path, 6)
+    rd = tmp_path / "shard00"
+    rd.mkdir()
+    ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
+    assert ok is False and "not yet run" in why, why
+
+
+def test_a_complete_artifact_is_still_complete_when_a_partial_file_sits_beside_it(tmp_path):
+    """NON-VACUITY: the accept path must survive the new branch. A finished shard leaves both
+    files behind, and the partial one must not demote it."""
+    panel = _panel(tmp_path, 6)
+    rd = tmp_path / "shard00"
+    rd.mkdir()
+    _partial(rd, [f"q{i}" for i in range(6)])
+    _out(str(rd / "infer_M1.json"), [f"q{i}" for i in range(6)], k=3)
+    ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
+    assert ok is True, why

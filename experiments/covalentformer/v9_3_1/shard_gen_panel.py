@@ -122,6 +122,34 @@ def split(panel: str, out_dir: str, n_shards: int) -> List[str]:
     return paths
 
 
+def _flushed_ids(path: str) -> set:
+    """query_ids already flushed by a shard that did not reach its terminal write.
+
+    A truncated final line is EXPECTED -- the process died mid-write -- so a line that does
+    not parse ends the scan rather than raising: the queries before it are still real. An
+    absent file is an empty set and never an error, because not-started is the common case.
+    """
+    out = set()
+    if not os.path.exists(path):
+        return out
+    try:
+        with open(path) as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    row = json.loads(line)
+                except json.JSONDecodeError:
+                    break   # killed mid-write: earlier rows stand, this one never finished
+                qid = row.get("query_id")
+                if qid:
+                    out.add(str(qid))
+    except OSError:
+        return set()
+    return out
+
+
 # ---- check: is a shard's OUTPUT complete -------------------------------------------------
 
 def check(shard_in: str, shard_out: str, k: int) -> Tuple[bool, str]:
@@ -133,6 +161,18 @@ def check(shard_in: str, shard_out: str, k: int) -> Tuple[bool, str]:
     recs, _ = load_panel(shard_in)
     want = set(panel_ids(recs))
     if not os.path.exists(shard_out):
+        # NOT STARTED and PARTIALLY DONE are both "not complete" and are NOT the same state.
+        # With per-query flushing a killed shard leaves queries_partial.jsonl holding the
+        # queries that finished, so a resume can ask for the OUTSTANDING ids instead of
+        # redoing the shard. Reported as a count, never as completeness: this file is present
+        # and short for the whole shard, so keying completeness on it would read 19 flushed
+        # queries as a finished 32.
+        done = _flushed_ids(os.path.join(os.path.dirname(shard_out), "queries_partial.jsonl"))
+        inside = done & want
+        if inside:
+            return False, (f"absent: artifact not written, but {len(inside)} of {len(want)} "
+                           f"queries were flushed -- resume the remaining "
+                           f"{len(want - inside)}")
         return False, f"absent: not yet run ({len(want)} queries pending)"
     try:
         with open(shard_out) as fh:
