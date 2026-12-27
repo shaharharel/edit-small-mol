@@ -8522,3 +8522,89 @@ shapes:**
 And **`.get("n_exposed", 0)` over the exposure artifact put all 381 queries in `unexposed_only`**,
 because exposure lives in `references[].exposed`. Caught in one command by printing the entry's keys
 beside the count, which is the control this file already prescribes and the reason it was cheap.
+
+### Specific in VOCABULARY, empty in CONTENT: two instruments that do not conflict (2026-12-27)
+
+Reasoning evaluation activated end-to-end on the frozen 100 (`ddbe10b2dc13b7cc`). Class assignment uses
+lexical rules plus canonical-SMILES EQUALITY and **reads no fingerprint**, so the counts are
+fingerprint-independent; a Tanimoto appears only to select the representative case.
+
+    arm       attempts   coherence(2or3)   implemented   specificity
+    M3             939    364/939 38.8%          96.6%   cross-paper reuse 0/500
+    M1             929           INELIG         INELIG   INELIG
+    M2       pending_gen     pending_gen    pending_gen  pending_gen
+    M0-HSY   pending_gen     pending_gen    pending_gen  pending_gen
+
+M3, 939 parseable of 1,000: class 1 unchanged-despite-proposal 13 (1.4%), **class 2or3 changed-and-described
+364 (38.8%)**, class 4 generic-or-unsupported 227 (24.2%), **class 5 design-without-adequate-reasoning 320
+(34.1%)**, other 15.
+
+**THE HEADLINE: classes 4 and 5 together are 58.3% of parseable attempts. The dominant reasoning failure is
+not incoherence -- it is a rationale that states a GOAL and no OPERATION**, 34.1% here against 33.2% on
+E1Dev. **That implies a different remedy from the one the parent-copy figures suggest.**
+
+**The profile REPLICATES on a second, independently built panel** -- every class agrees closely with M3's
+committed E1Dev figures over 2,146 attempts. **Across PANELS, not instruments: same arm, same classifier**, so
+it establishes the profile as a property of the arm rather than of E1Dev, **and nothing about whether the
+classifier is right.**
+
+### The specificity zero, with the positive control that licenses it
+
+500 plan-level hypotheses over 66 papers, **all 500 verbatim-distinct, zero reuse of any kind.** Near-duplicate
+token Jaccard: cross-paper n=122,375 med 0.061 p99 0.207 max 0.462; same-paper n=2,375 med 0.083 p99 0.304
+max 0.529. At >=0.5: cross 0, same 3.
+
+**The SAME-PAPER null is the positive control and it PASSES -- same-paper overlap exceeds cross-paper at every
+quantile. Had they coincided the measure would have no resolution and the cross-paper zero would be
+uninformative.** No p-value, because each hypothesis appears in many pairs and the 122,375 are not
+independent. **And the sweep is proven able to fire: a planted identical hypothesis under two papers registers
+at 1.0**, without which a wrong regex or a cross/same mix-up would be byte-indistinguishable from this result.
+
+**What it does NOT establish, and the five-class table says so from the other side: two rationales can share
+no vocabulary and both be empty. 24.2% of M3's attempts are class 4.** So the two instruments do not conflict
+-- **specific in vocabulary, frequently empty in content** -- and **reporting the zero alone would read as
+specificity the arm has not demonstrated.**
+
+### The paraphrase CONTROL caps the intervention experiment at 28 of 100
+
+    control / hypothesis_replacement / objective_replacement / conflicting_premise   100/100 each
+    PARAPHRASE                                                                        28/100
+    queries with a COMPLETE paired set                                                28 of 100
+
+**Paraphrase is not one arm among four -- the module's own docstring calls it the control without which "a
+score change could just mean the text changed".** It is a narrow lexical rule firing on 64 of 200 panel field
+texts, swapping "analogues"->"analogs". **So three interventions run at n=100 and the control that interprets
+them runs at n=28.**
+
+**And the second weakness is sharper than the coverage one: a one-word swap barely changes the surface, so
+this control may fail to detect surface-form keying for the same reason it preserves meaning.** That is a
+limit on what a PASSING control can establish, and reaching more queries does not fix it.
+
+**Three of the four interventions are M3-M-only, DERIVED not assumed:** paraphrase, conflicting_premise and
+hypothesis_replacement all write the HYPOTHESIS slot, every E2Dev query carries one so the builder's
+else-branch never fires, and per TASK_SPECS only M3-M receives a hypothesis. **Only objective_replacement
+reaches M1, M2 and M3-R.** So the intervention suite and the plan diagnostic are the same arm and share a slot.
+
+**`empty` was DROPPED on its own confound rather than implemented**: M3-M is trained always to receive a plan,
+so an empty-plan prompt is out of distribution and a degradation there confounds "the plan matters" with "the
+prompt is malformed". **M1 is the in-distribution no-plan reference, trained for exactly that input shape,
+already on disk, free -- and it is a different ARM rather than a fifth condition, which has to be explicit.**
+
+**A bug caught in the subset builder: `nested_subset` computed a per-cell allocation and DISCARDED it,
+returning a sorted PREFIX while its docstring claimed stratification.** Now recomputed through the freeze
+module's own `cell_of`, with a test asserting the subset DIFFERS from the prefix. The full-100 hash is
+unchanged by the fix.
+
+### The newest card is the slowest and the oldest is the fastest
+
+    dice2     RTX PRO 6000 Blackwell   3:20:33   n=1
+    quantum5  L40S                     2:21-2:57 n=6
+    dsiaw15   RTX 6000 Ada             2:12:28   n=1   <- FASTEST
+
+**On card class alone that ordering makes no sense, which is the strongest evidence yet that dice2's 3:20:33
+is CONTENTION rather than silicon** -- it ran on a 158-job node. **Both extremes are n=1, so this is not a
+card-class ranking and none is offered**; what it does is make the contention account hard to avoid for the
+one shard that came near the wall. Worst observed remains 83.6% of wall.
+
+**M0-HSY policy-invariance now holds EXACTLY at 256 queries -- eight times the denominator where it was first
+reported** -- contract and permissive identical at every K, both hit counts included.
