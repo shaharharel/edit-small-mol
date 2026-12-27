@@ -6958,3 +6958,45 @@ vindication yet of refusing to quote them.
 **And the truncation trap again, caught before it became a disagreement: a `head -40` cut the shard listing
 at shard08, giving 9 where the other owner had 12.** Checking precisely before reporting a conflict is what
 meant no conflict was ever raised.
+
+### TWO P0 LAUNCH BLOCKERS, found by EXECUTING the shipped invocation (2026-12-27)
+
+An independent review ran the documented commands through the actual parser rather than reading them.
+
+    cli.py:3374          --steps DEFAULTS to 20
+    cli.py:2311-2320     the epoch-derived budget requires a.steps <= 0 to fire
+    cli.py:3448          the automatic reset is nested inside `if a.config`
+    documented M2 invocation  supplies NO --config
+    -> executed result:  steps=20, epochs=5, eval_every=0
+
+**A run that finishes before its first trained evaluation.** And the second:
+
+    early_stopping.py:72   max_epochs DEFAULTS to 3.0
+    cli.py:2396            EarlyStopConfig is constructed WITHOUT synchronizing its horizon
+    -> the shipped stopper, fed strictly IMPROVING losses, reports max_epochs_reached at epoch 3
+
+**Both defects produce a run that completes, logs cleanly, writes checkpoints and reports success.** A
+20-step run with zero evaluations looks exactly like a short healthy run; a stopper halting at epoch three on
+improving losses reports `max_epochs_reached`, which reads as a legitimate terminal state. **Neither raises
+anything.** This is the lying-instrument pattern at the level of a LAUNCH COMMAND rather than a field.
+
+**The check that found them is the one this project keeps rediscovering: EXECUTE the documented invocation
+through the real parser, do not reason about it.** The same move that caught `--out` being ignored, the
+`__`-placeholder grep that was true and useless, and the README that carried its own unstated selection.
+
+**Consequences being worked rather than assumed.** The shipped configs A-E are affected -- config B is 1,520
+steps and ten grouped epochs, and under both defects it would have run 20 steps and could not have exceeded
+three epochs regardless -- **so v4's budget table is a statement about intent rather than about what would
+have run.** Every config is to be re-derived through the fixed parser with a before-and-after. And the
+completed arms must be shown to have received their budgets through a path that is not this one: **if they
+got it via `--config` while the documented invocation omits `--config`, then the production and diagnostic
+paths differ in exactly the place the defect lives.**
+
+**Required controls, as directed:** report the resolved configuration and the full evaluation schedule
+BEFORE model loading, and **reject zero trained evaluation points** -- the control that would have caught
+both without a reviewer. Regression evidence in all three directions: improving validation reaches five and
+ten authorized epochs, deteriorating validation still stops early, **and a resumed run reproduces
+uninterrupted stopping and selection** -- the third being the one that matters for chained allocations and
+the one most likely to be skipped.
+
+**No completed measurement is withdrawn.** This is about what would have launched next.
