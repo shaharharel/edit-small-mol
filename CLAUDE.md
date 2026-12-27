@@ -5437,3 +5437,50 @@ was the MATCHED rate (5.6875%, base 1,600) attached to the FULL-STREAM count.** 
 own base. **Reconciling the bases rather than replacing one with the other revealed something new: parent
 copies are FRONT-LOADED, so the rate RISES in the K=10 prefix.** A wrong number fixed by substitution
 would have hidden that.
+
+### Recomputing on IDENTICAL BYTES is the same measurement twice, not two measurements (2026-12-27)
+
+An adapter snapshot's `n_consumed = 0` and empty `consumed_example_ids` sat beside a 1,299-entry sampler
+cursor, reported UNEXPLAINED rather than given a mechanism. Resolved from the local tarball in one
+command:
+
+    comp 432 | paper 432 | plan 432 | raw 3  = 1299   every value exactly 1
+    comp-key distinct doc ids                  272
+    seen_groups with M1| prefix                432
+
+**432 is exactly M1's consumed-record count at step 27 and 272 exactly its consumed-paper count**, both
+matched against the production record on quantities not being looked for. So 1,299 was never comparable
+to 849 prompt groups and nothing was inconsistent: **the counters are stripped while the sampler state is
+preserved**, which is what an adapter-only snapshot that refuses resume but must not silently re-present
+data looks like. "Cannot support exposure reconstruction" was too strong; **"cannot support PER-EXAMPLE-ID
+reconstruction" is right** -- record and paper level come off the cursor.
+
+**And the second party to compute it refused to call it corroboration, which is the finding.** It
+recomputed from bytes hashing identically to the first, so it is **the same parse run twice**. This
+file's rule is to count the thing a different WAY; re-running the same parse on the same bytes confirms
+the arithmetic and nothing about the claim. Three confirmations once agreed in this project because they
+shared a defect, and identical bytes guarantee a shared defect rather than merely risking one.
+
+**The check that IS a different route, with its control:**
+
+    POSITIVE CONTROL   snapshot comp-key doc ids found in the training panel   272/272 = 100.0%
+    THE QUESTION       E2Dev publications appearing in those 272                 0 of 124
+
+**272 of 272 resolve and 0 of 124 overlap.** The control is what makes the zero worth anything -- without
+it a zero cannot be told from a join that cannot match, which is how six clean zeros have been
+manufactured here. **What it rules out precisely is a mis-parse of `example_ids`: a different field in a
+different file yields the same 272 papers and the same zero.** Both artifacts come from one training run,
+so this is a cross-check on OUR RECORD-KEEPING rather than two independent measurements of the world --
+a smaller claim than "independently confirmed", and stated as the smaller one.
+
+### The partial-panel warning came true at 1.6 points on one extra sixth (2026-12-27)
+
+    M0-Y permissive Hit@50    10/128 = 7.8%   ->   18/192 = 9.4%
+
+**Not theoretical.** The shards are strided rather than a prefix, and the strided-coverage finding is
+precisely that a stride guarantees coverage of the index space and nothing about the difficulty
+distribution along it. **No partial figure is quotable as a panel rate until the panel completes.**
+
+The contract row remains silence rather than chemistry throughout: **5 of 192 queries produced a single
+scoreable molecule**, so 0/192 printed without that column reads as a crushing chemistry result and is
+nothing of the kind.
