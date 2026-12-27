@@ -11953,3 +11953,30 @@ every figure that used the checker re-run.** 52 of 100 rejections turned on them
 fixed by vocabulary -- the hypothesis field states a BELIEF, not an operation -- so hypothesis and strategy
 decidability are reported separately after the fix rather than pooled**, or the correction looks larger than it
 is on the field where it does not apply.
+
+### EVERY M3-R FIGURE WAS A MEAN OVER 39 PROMPTS: `dedupe_plans` fires for M3-R and only M3-R (2026-12-27)
+
+    monitor                    dedupe   rows_in   dropped   prompts   papers
+    OLD monitor_only_v3        True         240       201        39       24
+    OLD monitor_only_v3        False        240         0        39       24
+    NEW reasoning_monitor_v1   True         240         0       234      100
+
+`cli.py:2668` sets `dedupe_plans = (task == 'M3-R')`, **so M3-R and only M3-R drops 201 of 240 rows before the
+value is computed. Every M3-R figure in this campaign -- 2.1524, 1.5626, 1.5723, 1.6585, 1.6161 -- is a mean over
+39 prompts across 24 publications, not 240 rows.**
+
+**And turning dedupe OFF would not have rescued it: the nesting reaches 39 prompts either way, because the old
+monitor carries only 39 distinct (parent, objective) pairs. The degeneracy is in the PANEL; the dedupe merely
+makes it explicit.** The new monitor reaches 234 prompts over 100 publications with 0 duplicate plans dropped even
+with dedupe ON -- **so M3-R now scores the same population as every other arm, where before it alone was scored on
+a 6x-collapsed one.**
+
+**FIFTH accepted-and-ignored flag in this codebase: `--eval-every` was silently dropped on the first relaunch**,
+because the launcher's derived-budget path did not pass it, and the schedule came back as `[58, 117, ...]`.
+**Caught by reading the resolved schedule rather than the exit code.** After `--out`, `--budget-k`, `stop_strings`
+and `--restrict`. **It now passes it, with `--patience-epochs` made MANDATORY whenever a dense cadence is set** --
+because patience counts EVALUATIONS and 10-step evals with patience 2 would stop every run at step 40.
+
+Both arms restarted with 59 evaluation points, `max_steps` preserved so the cosine is intact, **and the new
+monitor's frozen references arriving free from the step-0 diagnostic as predicted** (M3-R 2.0415, M5-H 1.7795).
+Old-monitor values kept under `OLDMONITOR_*` names -- **a different ruler, never restated against the new one.**
