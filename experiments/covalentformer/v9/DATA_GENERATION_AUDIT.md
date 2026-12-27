@@ -14083,3 +14083,64 @@ was right. The mechanism already encodes the exact distinction this project has 
 error message. **Checked by rendering rather than by reading the stop rule**, and
 `collate.py:152` independently refuses a zero-width span with `field %r matched no tokens`, so there
 are two layers and neither one silently accepts an empty target.
+
+### Finding 106 — The counterfactual table beside the hypothesis result, and a gap I reported as unavailable that one `find` closed
+
+**Date**: 2026-12-27 · Two artifacts, and one correction to my own reporting.
+
+#### The counterfactual table, RECOMPUTED rather than quoted
+
+```
+arm    ACTUAL (aggregate)   equal-field   content-only   product-only   hypothesis-only
+M1     best_027             best_027      best_027       best_027       n/a
+M2     best_054             best_054      best_054       best_054       ck_040
+M3-M   best_054             best_054      best_054       best_054       n/a
+M3-R   best_054             best_054      best_054       n/a            ck_040
+
+criteria that CHANGE the selected checkpoint: 2 -- hypothesis-only, in BOTH arms that have the field
+```
+
+**This reproduces the recorded counterfactual result for M3-R and extends it to M2**, so it is a
+pattern across both arms carrying a hypothesis field rather than one arm's quirk. **It is printed
+BESIDE the hypothesis finding deliberately: three plausible criteria change nothing and one changes
+something, and a reader given only the changing column would take "selection is wrong" from it.**
+
+**The actionable form: the aggregate selects a checkpoint at which the hypothesis field has already
+begun deteriorating, in both arms where it could be checked. That is about checkpoint CHOICE, not run
+LENGTH** — and hypothesis-only is the ONLY criterion among those examined that would have changed
+anything.
+
+#### Unique supervision consumed AT THE SELECTED CHECKPOINT
+
+```
+arm   step  records  prompts  papers  distinct hyp  distinct strat  distinct products
+m1      27      432      432     272           289             289                419
+m2      54      849      849     408           462             462                805
+m3r     54      849      849     408           462             462                803
+m3m     54      861      849     408           463             464                817
+```
+
+**The records / prompts / papers / products columns reproduce the project's recorded exposure figures
+exactly**, which makes this a cross-check on the join rather than a new assertion. The distinct
+hypothesis and strategy columns are new.
+
+**The figure that bears on premature convergence: M3-R's selected checkpoint has seen 462 distinct
+hypotheses of the 1,239 in the panel — 37%.** Its target is reasoning only, so that is the whole of
+what it was trained on, and it is selected at the point where its hypothesis field has already turned.
+
+#### The correction: I reported a gap that one `find` closed
+
+I told team-lead that "unique supervision at the minimum" was **unavailable for any arm whose training
+log lives only on a GPU host**, and they offered to `scp` them. **The production logs were already in
+the repository** at `review_packages/training_review_v5.1/runs/{m1,m2,m3r,m3m}/train_log.jsonl`. I
+checked `data/covf_v93_runs/` — where the other runs live — found them absent, and declared the gap.
+
+**Fifth instance in this campaign of pricing the absence of something we had**, after the ChEMBL
+SQLite, the per-paper re-score, the train-only vocabulary and the Mode B generator. **The standing rule
+is "list the directory before you price the build", and it needs one more clause: the review packages
+are a directory too.** A deliverable assembled for someone else is exactly where a canonical artifact
+gets a second home, and it is not the place anyone looks for an input.
+
+**Nobody spent anything on it** — team-lead offered the transfer and I found the files before taking
+it — but a gap reported as structural when it is a search failure is the same defect as a zero
+reported as a property when it is a denominator.
