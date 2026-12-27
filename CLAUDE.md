@@ -9496,3 +9496,39 @@ Also: this is the second pushed message in one session carrying a wrong suite co
 said 92 where the truth was 90. The first was COMPUTED instead of read; the second was read
 correctly and then destroyed by the shell. **Same symptom, two unrelated causes, and only the second
 is fixed by the heredoc rule.**
+
+### A fingerprint whose glob may be NON-RECURSIVE reports "unchanged" about a changed tree (2026-12-27)
+
+    .py files NON-RECURSIVE   18        <- the count quoted with the revision
+    .py files RECURSIVE       29, with 11 under sarsmith_model/data/
+    those 11 hold             preflight.py and the peptide rule
+
+**If `code_sha256` globs non-recursively, those 11 are OUTSIDE the fingerprint and it would report
+"unchanged" truthfully about a changed tree** -- a lying instrument in the one field that exists to answer
+which-tree-is-this, and worse than no fingerprint, because the hash is what every deployment question was
+settled with. **The fix, if it applies, is the SCOPE rather than the value**, and the control is to print the
+resolved FILE LIST the hash consumes beside the hash, the way a presence count carries its pattern.
+
+**Raised as arithmetic plus a question rather than as a defect**, because the difference is fully explained
+by scope and the recipe cannot be read from the other host. Open at the time of writing.
+
+### A rollup disagreement that was correctly NOT reported as a mismatch
+
+The receiving owner's independently computed rollup differs from the deploying owner's, **and it deliberately
+did not report a mismatch: a rollup computed a different way is not a comparable instrument** -- this project's
+own finding about directory rollups across macOS and Linux, applied BEFORE it could produce a false alarm.
+**The per-file join on path is the instrument, and 7 of 7 identical settles it.**
+
+The resubmitted probe refuses on a pre-fix tree at exit 76 if `resolved_budget` is absent or `flag_provenance`
+lacks `steps`, **because that check had been living in its owner's head and the whole point was that it should
+be a mechanism** -- and it prints the resolved-budget artifact, or says to report its absence rather than infer
+the schedule.
+
+### `sarsmith_eval` is absent from the fix revision, so the LM baselines run on the OLDER tree
+
+58 `.py` files under `sarsmith_eval` in the old revision, **absent from the budgetfix one.** Immaterial for
+training, **but the Qwen3 and MolOptAgent baselines live in `sarsmith_eval.baselines.lm`.** Decision: run those
+arms against the older revision **with the revision and its `code_sha256` declared in each artifact**, rather
+than idling two verified 40 GB models for a fix they cannot use. **What is not acceptable is leaving it
+implicit** -- the M0-Y prompt-version question had to be settled from file times precisely because no artifact
+recorded its tree.
