@@ -4871,3 +4871,55 @@ are comparable to mol2mol and rules at K=50.** The asymmetry is deliberate -- K=
 K=1 for free, while extending K=10 needs RNG state that is not checkpointed -- and it belongs in the
 registry as a field rather than in a footnote, because the ragged-K grid already produced one table where
 blanks beside a real number read as dominance.
+
+### Two frozen arms, two failure MODES, and only one of them moves under policy (2026-12-27)
+
+E2Dev, direct level, parent excluded, stereo preserved, all K <= budget 50 so no cell is UNAVAILABLE.
+
+    M0-Y   128 queries / 6,400 attempts      K=1      K=10     K=50    queries with >=1 molecule
+      contract                               0/128    0/128    0/128          3/128
+      permissive                             2/128    5/128   10/128        126/128
+      U_K median (permissive) 1 / 6 / 18 | parent copies 348/6,400 = 5.4%
+
+    M0-HSY  32 queries / 1,600 attempts
+      contract                               0/32     0/32     0/32          25/32
+      permissive                             0/32     0/32     0/32          25/32
+      U_K median K=50: 2 | parent copies 0/1,600
+
+**M0-Y's contract row is SILENCE: 3 of 128 queries produced a single scoreable molecule.** Printed without
+that column, 0/128 reads as a chemistry result and is the historical "M0-Y 46/0" object at a larger
+denominator. **M0-HSY's 0/32 IS a chemistry statement** -- 25 of 32 produced molecules and none matched --
+though U_K median 2 is very thin exploration and n=32 is one shard.
+
+**The new finding is MECHANICAL, and it explains why the parse-policy effect is arm-specific rather than
+universal.** M0-HSY is identical under both policies to the last query at every K because its failures are
+UNCLOSED tags (64.2% hypothesis, 22.8% product), while sole-candidate recovery fires only on output
+carrying NO tag at all. **An unclosed tag is not an untagged one, so permissive recovery has nothing to
+recover.** M0-Y moves under policy (0 -> 10) because its failure mode is untagged-valid-SMILES. So "the
+frozen arm's score is a property of the parse policy" holds for M0-Y and is FALSE for M0-HSY, for a
+reason readable off the failure-mode table rather than from the scores.
+
+### The file named `predictions.jsonl` contains no molecules (2026-12-27)
+
+    predictions.jsonl              1,600 well-formed rows; .get("smiles") is None on EVERY row
+    <run_id>.predictions.jsonl     the scoreable stream: smiles, native_status, prompt
+    traces.jsonl                   product_canonical, untagged_canonical, hit_token_limit,
+                                   parse_reason, is_parent_copy
+
+**A glob on the obvious filename returns a clean zero from a file that is real, complete and the wrong
+one.** This is the DrugAssist two-file trap in a new costume -- there the two files needed a parsed join,
+here one of them simply is not the stream. Neither raises anything.
+
+Two instrument notes from the same scoring, both self-reported:
+
+- **A truncation PROXY was checked against the authoritative field instead of being trusted**: `tokens >=
+  budget` versus `hit_token_limit` gave **649 vs 649 and 108 vs 108, zero disagreement in either
+  direction**. The cross-tab conclusion now stands on the real field. Checking a proxy and finding it
+  exact is what licenses using it; assuming it is the defect.
+- **A subset script printed "shards are CONTIGUOUS SLICES, so this subset is a prefix" on the line
+  directly below its own `contiguous 0..127? False`.** Pre-written verdict again, caught only because the
+  evidence printed beside it -- and the true finding is the OPPOSITE and better: panel positions run
+  0 to 375, so the shards are STRIDED and the partial is a systematic sample rather than a prefix.
+  Reference-count profile confirms it (scored 128: mean 3.50, 50% singletons; full 381: mean 3.62, 51%),
+  which makes the partial numbers more trustworthy than a prefix would be. **A partial panel's
+  SAMPLING STRUCTURE is part of its result**, the same way a count carries its denominator.
