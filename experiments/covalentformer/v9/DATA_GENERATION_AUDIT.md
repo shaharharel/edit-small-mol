@@ -11993,3 +11993,64 @@ DrugAssist is omitted: at 2 of 381 every cell is below `MIN_N` by construction.
 **Claim level is PUBLISHED-CORPUS OVERLAP, never verified checkpoint membership, and the unexposed
 column is a LOWER BOUND on contamination removal rather than a clean room** — exposure is measured
 against the corpus we can read.
+
+### Finding 72 — Per-reference attribution: F71's conclusion holds, its NUMBERS were wrong, and one sub-claim FLIPS
+
+**Date**: 2026-12-27 · infer-owner's reference-level labels (`fa41e79`), re-run with
+`--ref-split`. Tally recomputed independently and matched before use: **1,379 references,
+`exact_directed` 139 / `both_molecules` 93 / `parent_only` 159 / `product_only` 24 / `neither`
+964.** Per-reference attribution removes the unattributable column entirely.
+
+```
+group                                  n   Tanim  dHeavy       dMW   scfRet   MMPlk
+LITERATURE all refs                 1379   0.652    +3.0    +33.03   0.337   0.521
+mol2mol UNEXPOSED hits                20   0.731    +3.0    +44.02   0.400   0.800
+mol2mol EXPOSED hits                  44   0.693    +1.0    +19.00   0.659   0.864
+M1      UNEXPOSED hits                13   0.850    +0.0     +0.00   0.308   1.000
+rules_f UNEXPOSED hits                11   0.765    +0.0    +15.01   0.545   0.727
+```
+
+#### What changed in my own F71
+
+```
+mol2mol per-QUERY      unexp n=18 dMW +35.24 | exp n=19 dMW +30.03 | mixed n=27 dMW +15.02
+mol2mol per-REFERENCE  unexp n=20 dMW +44.02 | exp n=44 dMW +19.00 | mixed GONE
+```
+
+**The 27 unattributable molecules redistributed overwhelmingly to EXPOSED — 19 to 44 — while
+unexposed moved only 18 to 20. So 44 of 64 hit molecules (68.8%) recover an exposed reference**,
+above what the 26-of-42 query figure implied.
+
+**F71's conclusion survives and is STRENGTHENED. Its sub-claim is REFUTED.**
+
+- **SURVIVES, more sharply**: F66 is not explained by retrieval. mol2mol's unexposed hits match the
+  literature's heavy-atom change **exactly (+3.0 against +3.0)** and overshoot on mass (+44.02
+  against +33.03). M1's unexposed hits remain exactly **+0.00**, and `rules_frequent` — goal-blind —
+  also **+0.0**, so "swaps rather than extends" is still not something training installed.
+- **REFUTED**: I wrote that mol2mol's exposed and unexposed hits look alike (+30.03 against +35.24).
+  **Per-reference they differ sharply: +1.0 heavy atoms and +19.00 Da exposed against +3.0 and
+  +44.02 unexposed, with scaffold retention 0.659 against 0.400.** The exposed recoveries are far
+  more conservative.
+
+**And that difference is PREDICTED by my own 2.51x / 1.81x result rather than being a new puzzle**:
+exposed references are MMP-like by construction, so the hits that recover them must be conservative.
+The two findings agree, and the query-level attribution had blurred both by averaging the mixed
+column across them.
+
+**The lesson is about the instrument, not the chemistry: a coarser attribution did not merely widen
+the error bars, it moved a median by 15 Da and inverted a comparison.** Averaging an unattributable
+third of the data across two cells is not a conservative choice — it manufactured an apparent
+agreement between columns that genuinely differ.
+
+#### Two controls worth keeping
+
+**`reference_canonical` is the declared join key and the raw panel SMILES is not** — on this panel
+they coincide on **0 of 1,379 differing**, so either key works HERE. **Checked rather than assumed,
+which is what licenses using it**; the warning remains correct in general.
+
+**The script's header is now mode-aware.** It had announced "mixed-stratum hits are NOT ATTRIBUTABLE
+and are reported apart" directly above output with no such column — a printed claim contradicting
+the result beneath it, which is the pre-written-verdict failure in a banner.
+
+Unchanged: n=20/44/13/11 are point estimates, not rates; claim level is **published-corpus
+overlap**; the unexposed column is a **lower bound**, not a clean room.

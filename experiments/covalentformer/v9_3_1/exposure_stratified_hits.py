@@ -114,6 +114,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--panel", required=True)
     ap.add_argument("--split", required=True)
+    ap.add_argument("--ref-split", help="reference-level exposure labels; when given, every hit is "
+                    "attributed by its OWN recovered reference rather than by its query's stratum, "
+                    "which removes the mixed-query unattributable column entirely")
     ap.add_argument("--arm", action="append", required=True, help="LABEL=path[#method_id]")
     ap.add_argument("--k", type=int, required=True)
     ap.add_argument("--out")
@@ -133,8 +136,12 @@ def main():
     print("EXPOSURE-STRATIFIED HIT PROFILE -- does the literature match survive removing exposed refs?")
     print("   fingerprint: %s · claim level: PUBLISHED-CORPUS OVERLAP, not checkpoint membership" % FP_POLICY)
     print("   the UNEXPOSED column is a LOWER BOUND on contamination removal, not a clean room")
-    print("   K=%d · mixed-stratum hits are NOT ATTRIBUTABLE at reference level and are reported apart"
-          % a.k)
+    if a.ref_split:
+        print("   K=%d · attribution is PER-REFERENCE: every hit is classed by the exposure of the "
+              "reference it recovered" % a.k)
+    else:
+        print("   K=%d · attribution is PER-QUERY: mixed-stratum hits are NOT ATTRIBUTABLE and are "
+              "reported apart" % a.k)
     print("=" * 104)
     print("   %-34s %5s  %6s  %6s  %8s   %5s   %5s"
           % ("group", "n", "Tanim", "dHeavy", "dMW", "scfRet", "MMPlk"))
@@ -161,36 +168,69 @@ def main():
                           "exposed_queries": summarise(lit["exposed"])},
            "arms": {}}
 
+    # Per-reference exposure, when supplied. `reference_canonical` is the join key the labels
+    # declare; the raw panel SMILES is NOT it. On this panel the two coincide on all 1,379
+    # references -- CHECKED rather than assumed, which is what licenses joining on either.
+    refexp = None
+    if a.ref_split:
+        rs = json.load(open(a.ref_split))
+        refexp = {}
+        for q, v in rs["per_query"].items():
+            for r in v["references"]:
+                refexp[(q, r["reference_canonical"])] = bool(r["exposed"])
+        tal = collections.Counter(
+            r["category"] for v in rs["per_query"].values() for r in v["references"])
+        print("   reference-level labels: %d refs, tally %s"
+              % (len(refexp), dict(sorted(tal.items()))))
+        if dict(tal) != rs["reference_tally"]:
+            raise SystemExit("REFUSED: recomputed reference tally disagrees with the file's own")
+        print("   -> every hit is attributed by its OWN reference; no unattributable column\n")
+
     for spec in a.arm:
         lab, path = spec.split("=", 1)
         st = load(path)
         groups = {"unexposed": [], "exposed": [], "mixed": []}
         nq = {"unexposed": 0, "exposed": 0, "mixed": 0}
+        unresolved = 0
         for q in panel:
             if q not in st or pmol[q] is None:
                 continue
-            got = {c for c in (canon(s) for s in st[q][:a.k]) if c}
+            got = {c for c in (canon(x) for x in st[q][:a.k]) if c}
             got.discard(pcan[q])
             m = got & refs[q]
             if not m:
                 continue
-            s = split[q]["stratum"]
-            nq[s] += 1
+            nq[split[q]["stratum"]] += 1
             for x in m:
                 xm = mol(x)
-                if xm is not None:
-                    groups[s].append(char(pmol[q], xm))
+                if xm is None:
+                    continue
+                if refexp is not None:
+                    e = refexp.get((q, x))
+                    if e is None:
+                        unresolved += 1
+                        continue
+                    groups["exposed" if e else "unexposed"].append(char(pmol[q], xm))
+                else:
+                    groups[split[q]["stratum"]].append(char(pmol[q], xm))
         tot = sum(len(v) for v in groups.values())
-        print("   %s -- %d hit molecules over %d queries (unexp %d / exp %d / mixed %d queries)"
-              % (lab, tot, sum(nq.values()), nq["unexposed"], nq["exposed"], nq["mixed"]))
-        print(row("  %s UNEXPOSED-query hits" % lab, summarise(groups["unexposed"])))
-        print(row("  %s EXPOSED-query hits" % lab, summarise(groups["exposed"])))
-        print(row("  %s MIXED (unattributable)" % lab, summarise(groups["mixed"])))
+        mode = "per-REFERENCE" if refexp is not None else "per-QUERY stratum"
+        print("   %s -- %d hit molecules over %d queries, attributed %s"
+              % (lab, tot, sum(nq.values()), mode))
+        if unresolved:
+            print("      %d recovered molecules did NOT resolve to a labelled reference -- "
+                  "reported, not dropped silently" % unresolved)
+        print(row("  %s UNEXPOSED hits" % lab, summarise(groups["unexposed"])))
+        print(row("  %s EXPOSED hits" % lab, summarise(groups["exposed"])))
+        if refexp is None:
+            print(row("  %s MIXED (unattributable)" % lab, summarise(groups["mixed"])))
         print()
         doc["arms"][lab] = {"n_hit_molecules": tot, "queries_by_stratum": nq,
+                            "attribution": mode, "unresolved": unresolved,
                             "unexposed": summarise(groups["unexposed"]),
                             "exposed": summarise(groups["exposed"]),
-                            "mixed_unattributable": summarise(groups["mixed"])}
+                            "mixed_unattributable": (None if refexp is not None
+                                                     else summarise(groups["mixed"]))}
 
     if a.out:
         json.dump(doc, open(a.out, "w"), indent=1)
