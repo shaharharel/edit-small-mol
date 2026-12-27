@@ -38,6 +38,17 @@ SRC="${SRC:?SRC (deployed source revision dir) is required}"
 #    run at step 40. --patience-epochs is therefore MANDATORY whenever EVAL_EVERY is set, and
 #    `max_steps` stays at the intended budget so the cosine schedule is preserved -- shortening
 #    the run would change the LR at every step and the arm would stop being comparable.
+# LoRA CAPACITY ARMS. Every value is passed EXPLICITLY even when it equals the parser default,
+# because a default cannot be told from a chosen value in the artifact -- the same property that
+# let five arms run at lr 1e-4 with flag_provenance correctly recording them as declared.
+# TARGET_MODULES is NOT a pure capacity knob: restricting to Q/V changes the trainable count AND
+# which layers adapt, so both must be reported for the two factors to stay separable.
+LORA_ARGS=""
+[ -n "${RANK:-}" ]    && LORA_ARGS="$LORA_ARGS --rank ${RANK}"
+[ -n "${ALPHA:-}" ]   && LORA_ARGS="$LORA_ARGS --alpha ${ALPHA}"
+[ -n "${DROPOUT:-}" ] && LORA_ARGS="$LORA_ARGS --dropout ${DROPOUT}"
+[ -n "${TARGET_MODULES:-}" ] && LORA_ARGS="$LORA_ARGS --target-modules ${TARGET_MODULES}"
+
 DENSE_EVAL=""
 PATIENCE_ARG=""
 if [ -n "${EVAL_EVERY:-}" ]; then
@@ -280,7 +291,7 @@ run_stage() {
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
         --tasks "$task" --sampler grouped --seed "$SEED" \
         --epochs "$EPOCHS" --accum 16 --lr "$LR" \
-        $DENSE_EVAL $PATIENCE_ARG \
+        $DENSE_EVAL $PATIENCE_ARG $LORA_ARGS \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
         >"$rd/train.out" 2>"$rd/train.err"
   else
