@@ -29,7 +29,7 @@ MONITOR="${MONITOR:?MONITOR is required}"
 MODEL="${MODEL:?MODEL is required}"
 QUARANTINE="${QUARANTINE:?QUARANTINE (M4 publication quarantine json) is required}"
 SEED="${SEED:-20261222}"
-STAGES="${STAGES:-m2}"          # m2 | m2,m4a | m4a
+STAGES="${STAGES:-m2}"          # m2 | m1 | m2,m1   (m4a REFUSES -- see below)
 DRY="${DRY:-0}"
 
 log() { echo "[chain $(date -u +%H:%M:%SZ)] $*"; }
@@ -42,7 +42,36 @@ for v in SRC PANEL MONITOR MODEL QUARANTINE; do
   eval "p=\$$v"
   case "$p" in /*) ;; *) log "REFUSING: $v must be an absolute path, got '$p'"; exit 64;; esac
 done
-case "$STAGES" in m2|m2,m4a|m4a) ;; *) log "REFUSING: STAGES must be m2, m2,m4a or m4a"; exit 64;; esac
+# M4-A IS REFUSED RATHER THAN RUN AS A PLACEHOLDER.
+#
+# This stage was written as `--tasks M2`, which is NOT M4 Stage A. It would have trained M2's
+# reasoning task, written a clean log and a complete artifact, and been read as Stage A --
+# a healthy log of the wrong experiment, which is the exact failure the weighting ablation
+# was caught by before launch.
+#
+# Stage A is broad transformation supervision: X->Y with no objective, and X/G->Y where a
+# legitimate objective exists. Both tasks EXIST (P-XY and M1 respectively). What does not
+# exist is a population for the first branch: MEASURED, 9,271 of 9,271 rows on the scoped
+# panel carry an objective, and 9,659 of 9,659 on v1 before scoping -- so the objective is a
+# PRECONDITION OF THE BUILD, not a property of the corpus. The X->Y branch cannot be
+# populated from this panel at all.
+#
+# That leaves a scope decision with scientific content, which is not a launcher's to make:
+#   (a) Stage A = M1 only, which is the SAME TASK ON THE SAME DATA as the expanded M1
+#       control, differing only in what follows it; or
+#   (b) Stage A = P-XY, deliberately withholding an objective that is present, which is a
+#       different supervision signal and not "when no objective is available"; or
+#   (c) a population built WITHOUT the objective precondition, which is a different build.
+# Until that is settled, m4a refuses at argument validation so it cannot consume a GPU.
+case "$STAGES" in
+  m2|m1|m2,m1) ;;
+  *m4a*) log "REFUSING: the M4 Stage A task composition is not settled -- see the comment in"
+         log "  this script. 9271/9271 panel rows carry an objective, so Stage A's X->Y branch"
+         log "  has NO population here, and running it as --tasks M2 would be a clean log of"
+         log "  the wrong experiment. Use STAGES=m2,m1 and settle Stage A separately."
+         exit 64;;
+  *) log "REFUSING: STAGES must be m2, m1 or m2,m1"; exit 64;;
+esac
 
 [ -d "$SRC" ]        || { log "REFUSING: deployed source $SRC is absent";     exit 77; }
 [ -f "$PANEL" ]      || { log "REFUSING: panel $PANEL is absent";             exit 77; }
@@ -143,8 +172,11 @@ PYC
   return 70
 }
 
+# M1 is the MATCHED CONTROL for the arm this chain starts with, on the same panel and the
+# same horizon, so it is the natural tail. The sequencing exists so a finished M2 does not
+# leave A idle waiting on a message.
 case "$STAGES" in
-  m2)      run_stage m2  M2 720 72 ;;
-  m4a)     run_stage m4a M2 720 72 ;;
-  m2,m4a)  run_stage m2 M2 720 72 && { log "M2 gate passed -- sequencing M4-A with NO human step"; run_stage m4a M2 720 72; } ;;
+  m2)     run_stage m2 M2 720 72 ;;
+  m1)     run_stage m1 M1 720 72 ;;
+  m2,m1)  run_stage m2 M2 720 72 && { log "M2 gate PASSED -- sequencing expanded M1 (the matched control) with NO human step"; run_stage m1 M1 720 72; } ;;
 esac
