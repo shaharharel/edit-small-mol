@@ -1,0 +1,149 @@
+{
+  "arms": {
+    "M3": {
+      "also_under_claim_source_both": {
+        "unambiguously_settled": 28,
+        "verdicts": {
+          "CONSISTENT_NOT_ESTABLISHED": 84,
+          "CONTRADICTED_UNAMBIGUOUS": 28,
+          "NOT_DECIDABLE": 769,
+          "NOT_SETTLED": 58
+        },
+        "why_secondary": "reading hypothesis+strategy scores a DESCRIPTION of the parent as an unfulfilled proposal; reported so the inflation is measured"
+      },
+      "arm": "M3",
+      "claim_source": "strategy",
+      "claim_types_seen": {
+        "nitrogen_introduced": 47,
+        "ring_count_decrease": 2,
+        "ring_count_increase": 21,
+        "saturate_aromatic": 16,
+        "size_decrease": 4,
+        "size_increase": 40
+      },
+      "examples": {
+        "CONSISTENT_NOT_ESTABLISHED": [
+          {
+            "claims": [
+              "nitrogen_introduced"
+            ],
+            "parent": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccnc(C(F)(F)F)c3)C1)C2",
+            "per_claim": {
+              "nitrogen_introduced": true
+            },
+            "product": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccc4nc(C(F)(F)F)ncc4c3)C1)C2",
+            "query_id": "e2_2beca5e14cfc9c1d",
+            "reasoning": "Lower the side-chain basicity and mask the ring nitrogen with a substituent."
+          },
+          {
+            "claims": [
+              "size_increase"
+            ],
+            "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+            "per_claim": {
+              "size_increase": true
+            },
+            "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](CNCc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+            "query_id": "e2_a7131b94bca30e68",
+            "reasoning": "Extend the P1 position through a flexible linker to reach S3."
+          },
+          {
+            "claims": [
+              "size_increase"
+            ],
+            "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+            "per_claim": {
+              "size_increase": true
+            },
+            "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cn3ccc4cc(C5=CCCC5)ccc43)[C@@H]2O)c1",
+            "query_id": "e2_a7131b94bca30e68",
+            "reasoning": "Extend one methylene from the bicyclic N-alkyl groups on the P1 residue."
+          }
+        ],
+        "CONTRADICTED_UNAMBIGUOUS": [
+          {
+            "claims": [
+              "size_increase"
+            ],
+            "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+            "per_claim": {
+              "size_increase": false
+            },
+            "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](CCn3cccn3)[C@@H]2O)c1",
+            "query_id": "e2_a7131b94bca30e68",
+            "reasoning": "Extend the P1 position through a flexible linker to reach S3."
+          },
+          {
+            "claims": [
+              "size_increase"
+            ],
+            "parent": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@H](Nc2ccc3c(c2)C(=O)NCC3)c2ccc(OC)c(OC)c2)c1",
+            "per_claim": {
+              "size_increase": false
+            },
+            "product": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@@H](NC(=O)c2cc(N)ncc2F)c2ccc(OC)c(OC)c2)c1",
+            "query_id": "e2_ae52c85119e728d6",
+            "reasoning": "Extend a group from the amide nitrogen toward the conserved water site, using a small bioisostere of the existing linker to keep the size manageable."
+          },
+          {
+            "claims": [
+              "saturate_aromatic"
+            ],
+            "parent": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+            "per_claim": {
+              "saturate_aromatic": false
+            },
+            "product": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+            "query_id": "e2_0b1ac12bbb90e6d5",
+            "reasoning": "Across the entire series, replace the central ring with a saturated bioisostere of it, holding the two flanking rings and the substituents on them fixed."
+          }
+        ]
+      },
+      "implementation_rate": null,
+      "n_attempts_with_reasoning_and_product": 939,
+      "n_rows_with_unresolved_parent": 0,
+      "rate_note": "NO IMPLEMENTATION RATE IS REPORTED, and that is the result rather than a gap. A rate needs a denominator of attempts the instrument can decide in BOTH directions, and a global atom count decides only refutation. CONSISTENT_NOT_ESTABLISHED is not a success and NOT_SETTLED is not a failure; pooling either into a rate would manufacture one.",
+      "structural_claim_present": 127,
+      "unambiguously_settled": 19,
+      "unambiguously_settled_fraction": 0.02023429179978701,
+      "undecidable_markers": {
+        "activity_property": 23,
+        "ambiguous_scaffold_referent": 6,
+        "bioisosterism": 116,
+        "electronic_property": 13,
+        "physchem_property": 41,
+        "vague_position": 462
+      },
+      "verdicts": {
+        "CONSISTENT_NOT_ESTABLISHED": 68,
+        "CONTRADICTED_UNAMBIGUOUS": 19,
+        "NOT_DECIDABLE": 812,
+        "NOT_SETTLED": 40
+      }
+    }
+  },
+  "claim_source_note": "The claim is read from the STRATEGY, which proposes the change. The HYPOTHESIS describes why the PARENT behaves as it does, so a claim found there is a description and not a promise. Both readings ship.",
+  "claim_source_primary": "strategy",
+  "decidable_claim_types": [
+    "ring_count_increase",
+    "ring_count_decrease",
+    "nitrogen_introduced",
+    "halogen_introduced",
+    "size_increase",
+    "size_decrease",
+    "saturate_aromatic"
+  ],
+  "n_queries_in_scope": 100,
+  "panel_id": "E2Dev_REASONING_100_v1",
+  "parents_resolved_in_panel": "381 of 381",
+  "scope": "data/e2dev_reasoning_panel/E2Dev_REASONING_100_v1.json",
+  "undecidable_marker_types": [
+    "bioisosterism",
+    "electronic_property",
+    "physchem_property",
+    "activity_property",
+    "vague_position",
+    "ambiguous_scaffold_referent"
+  ],
+  "what_this_does_not_do": "It does not adjudicate whether a rationale is chemically sensible, whether a bioisosteric replacement is genuinely bioisosteric, or whether a property claim came true. Those need a chemist or a judge. NOT_DECIDABLE is never CONTRADICTED."
+}
