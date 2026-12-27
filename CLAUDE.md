@@ -7423,3 +7423,23 @@ exact failure identified that morning, arriving last as predicted, and passing o
 came from the shard's own panel rather than from a constant.
 
 Campaign terminal states: **17 COMPLETED, 0 FAILED, 0 TIMEOUT, 0 CANCELLED.**
+
+### A watch keyed on BOTH arrays goes blind the moment ONE finishes (2026-12-27)
+
+The campaign's failure watch fired on a failure or on **both** arrays reaching a terminal state. **M0-Y went
+terminal while M0-HSY did not, so from that moment an individual M0-HSY shard landing would have notified
+nobody** -- the shards would have been discovered at the end of the run rather than pulled as they completed.
+**A condition over a conjunction of jobs degrades silently when one member finishes, and finishing is the
+expected outcome.** Re-armed on the COMPLETED count rising above its current value, or any terminal failure,
+with the same three-state discipline: **a failed probe counts toward a cap and never breaks the loop, because
+a probe failure and a finished shard must not be the same event.**
+
+Third instance of a watcher aimed at the previous hour's question: the gate watch that announced a terminal
+state on a failed probe, the one that pooled shard indices across two arms and worked only because one set
+was a subset of the other, and now a conjunction that expires when half of it succeeds.
+
+**And the zero rule sharpened by use: all four of the day's broken zeros were reported WITH their
+denominators, so the denominator rule caught none of them. What they shared was the LABEL** -- "genuine
+chemistry", "a property of the model", "a real denominator". **The number with its denominator is safe to
+report at any n; the characterisation is not.** Adopted in place of "do not characterise a zero until the
+panel is complete", which it supersedes by naming what actually fails.
