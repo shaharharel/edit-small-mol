@@ -1,0 +1,208 @@
+{
+  "classes": {
+    "M1": {
+      "1_unchanged_despite_proposal": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "2or3_changed_edit_described": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "5_design_without_adequate_reasoning": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "no_reasoning_emitted": {
+        "n": 929,
+        "pct_of_parseable": 100.0
+      },
+      "other": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      }
+    },
+    "M3": {
+      "1_unchanged_despite_proposal": {
+        "n": 13,
+        "pct_of_parseable": 1.384451544195953
+      },
+      "2or3_changed_edit_described": {
+        "n": 364,
+        "pct_of_parseable": 38.76464323748669
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n": 227,
+        "pct_of_parseable": 24.17465388711395
+      },
+      "5_design_without_adequate_reasoning": {
+        "n": 320,
+        "pct_of_parseable": 34.07880724174654
+      },
+      "no_reasoning_emitted": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "other": {
+        "n": 15,
+        "pct_of_parseable": 1.597444089456869
+      },
+      "pct_of_proposals_implemented": 96.55172413793103
+    }
+  },
+  "note_2or3": "classes 2 and 3 are ONE deterministic bucket: whether the implemented edit is the PROPOSED edit is not decidable from the artifact and is split only over the printed review sample",
+  "restriction": {
+    "n_query_ids": 100,
+    "panel_id": "E2Dev_REASONING_100_v1",
+    "path": "data/e2dev_reasoning_panel/E2Dev_REASONING_100_v1.json",
+    "query_ids_sha256": "ddbe10b2dc13b7ccb2aa5b645ca182bb2b5609ef92f99ad5a46ed6ea61aedcb5"
+  },
+  "review_sample": {
+    "M1": {},
+    "M3": {
+      "1_unchanged_despite_proposal": {
+        "n_in_class": 13,
+        "representative": {
+          "parent": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+          "product": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+          "query_id": "e2_0b1ac12bbb90e6d5",
+          "reasoning": "Lowering the aromatic character of the naphthyl ring may reduce cytotoxicity. Replace the naphthyl ring with another ring of similar size and electron-donating character.",
+          "tanimoto": 1.0
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "p25": 1.0,
+          "p75": 1.0
+        }
+      },
+      "2_vs_3_manual_split_sample": [
+        {
+          "parent": "O=S(=O)(c1ccc(F)cc1)[C@@]1(c2ccc(C(O)(C(F)(F)F)C(F)(F)F)cc2)CCNC1",
+          "product": "C[C@@H](c1ccccc1)N1CC[C@@](c2ccc(C(O)(C(F)(F)F)C(F)(F)F)cc2)(S(=O)(=O)c2ccc(F)cc2)C1",
+          "query_id": "e2_b565b512941fa986",
+          "reasoning": "The sulfone series had shown that the substituent at the 3-position can be tolerated by the receptor, so varying that position is one route to selectivity. Extend the chain carried at the 3-position of the lead and change the character of its terminal group.",
+          "tanimoto": 0.8582028029678483
+        },
+        {
+          "parent": "Cn1ccc2cc3c(cc21)CCN3C(=O)Nc1cccnc1",
+          "product": "Cc1cccc(C)n1",
+          "query_id": "e2_bb37d8b6e846ae4d",
+          "reasoning": "Analogues at the 1- and 2-positions may have improved metabolic stability and potency. Vary the substitution pattern at the 1- and 2-positions of the lead.",
+          "tanimoto": 0.07211028632025451
+        },
+        {
+          "parent": "CCCCNC(=O)C[C@H](O)[C@H](COCc1ccc(Br)cc1)NC(=O)[C@@H](NC(=O)c1ccccn1)C(C)C",
+          "product": "CCCCNC(=O)C[C@H](O)[C@H](COCc1ccc(Br)cc1)NC(=O)[C@@H](NC(=O)c1ccccn1)C(C)(C)C",
+          "query_id": "e2_c38ef5e29a978b8d",
+          "reasoning": "The poor inhibition of plasmepsin I and plasmepsin II by this series was suspected to be caused by the substrate specificity of these enzymes, which has been reported to prefer aromatic amino acid residues at the P3 position. Extend the binding interactions of the central amide carbonyl oxygen with the residues of the S2 pocket by placing a larger side chain on the residue at the P3 position.",
+          "tanimoto": 0.9792147806004619
+        },
+        {
+          "parent": "CC(=O)c1ccc2[nH]c(-c3ccccc3)nc2c1",
+          "product": "CC(=O)c1ccc2c(c1)nc(-c1ccccc1)n2C",
+          "query_id": "e2_c4ca206c216eddab",
+          "reasoning": "Exploit the ability of hydrophobic residues to interact with the lipophilic benzene ring that occupies the Phe-465 pocket. Modify the 5-position of the indole ring by bioisosterism.",
+          "tanimoto": 0.7435158501440923
+        },
+        {
+          "parent": "Cc1cc(Cn2c(N3CCNCC3)nc3c(N4CCN(C)CC4)cc(Cl)cc32)cc(C)c1F",
+          "product": "COc1cc(-c2cc(Cl)cc3[nH]c(-c4cccc(F)c4)nc23)cc(C)n1",
+          "query_id": "e2_8ff9292456276a5a",
+          "reasoning": "The authors' model, which they do not show, is that the central aromatic ring of this class lies flat against the benzene ring of Tyr-1159 and stacks against the 6-benzyl group of Phe-1165, so a heterocycle carried at that position should still make that stacking interaction while introducing polarity. Use bioisosteres to replace the central ring of the biaryl series with heterocycles that carry polarity while matching its geometry.",
+          "tanimoto": 0.41939890710382516
+        },
+        {
+          "parent": "Oc1ccc(C(Cn2ccnc2)=C(c2ccc(O)cc2)c2ccc(O)cc2)cc1",
+          "product": "Oc1ccc(C(Cn2ccnc2)=C(c2ccc(F)cc2)c2ccc(F)cc2)cc1",
+          "query_id": "e2_a88400974025609a",
+          "reasoning": "Stronger binding could be achieved by improving the interaction of that ring with the receptor. Introduce polarity or hydrogen-bonding ability at the 4-position of the A ring.",
+          "tanimoto": 0.9255813953488372
+        },
+        {
+          "parent": "CCCCCCC(CN)N1CCc2c(-c3cccnc3)csc2C1=O",
+          "product": "CCCCCC(CN)N1CCc2c(-c3ccccn3)csc2C1=O",
+          "query_id": "e2_5b1c7c25459eadd3",
+          "reasoning": "Lowering the lipophilicity of the compound was expected to restore its microsomal stability. Vary the left-hand alkyl chain, and also introduce polarity into the right-hand ring system, so that the two sides of the molecule are varied separately rather than together.",
+          "tanimoto": 0.8501189532117367
+        },
+        {
+          "parent": "Cn1ccc2cc3c(cc21)CCN3C(=O)Nc1cccnc1",
+          "product": "Cc1cn(C(=O)Nc2cccnc2)c(-c2ccccc2)n1",
+          "query_id": "e2_bb37d8b6e846ae4d",
+          "reasoning": "Analogues at the 1- and 2-positions may have improved metabolic stability and potency. Vary the substitution pattern at the 1- and 2-positions of the lead.",
+          "tanimoto": 0.32337164750957853
+        }
+      ],
+      "2or3_changed_edit_described": {
+        "n_in_class": 364,
+        "representative": {
+          "parent": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@H](Nc2ccc3c(c2)C(=O)NCC3)c2ccc(OC)c(OC)c2)c1",
+          "product": "COc1ccc([C@@H](Nc2ccc3c(c2)C(=O)NCC3)C(=O)N2CCC[C@@H]2c2cc(NC(=O)N[C@H](OC)c3cccnc3)ccc2O)cc1OC",
+          "query_id": "e2_ae52c85119e728d6",
+          "reasoning": "Two hydrogen bonds are thought to be formed between the conserved water molecule and the phenolic hydroxyl of Tyr228, which is what makes the water so stable. The authors speculated that a ligand could potentially occupy the same position and make those hydrogen bonds directly, strengthening binding. Extend a group from the amide nitrogen toward the conserved water site, using a small bioisostere of the existing linker to keep the size manageable.",
+          "tanimoto": 0.7703379224030038
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.7703379224030038,
+          "min": 0.07211028632025451,
+          "p25": 0.5847750865051903,
+          "p75": 0.8770226537216829
+        }
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n_in_class": 227,
+        "representative": {
+          "parent": "Cc1cc(F)ccc1N(C)C(=O)c1ccc(-c2ccc(O)cc2)o1",
+          "product": "CCCCCCCCCCCCCCCCCOc1ccc(S(=O)(=O)Oc2ccc(-c3ccc(C(=O)N(C)c4ccc(F)cc4C)o3)cc2)cc1",
+          "query_id": "e2_374a5bad4646d4fe",
+          "reasoning": "A single agent that inhibits both steroid sulfatase and 17beta-hydroxysteroid dehydrogenase type 1 should achieve better inhibition of estradiol formation than either enzyme class acting alone. Combine the structural features of the two types of steroid sulfatase inhibitors into a single molecule.",
+          "tanimoto": 0.7906764168190128
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.7906764168190128,
+          "min": 0.0893854748603352,
+          "p25": 0.579971181556196,
+          "p75": 0.9216867469879518
+        }
+      },
+      "5_design_without_adequate_reasoning": {
+        "n_in_class": 320,
+        "representative": {
+          "parent": "C#CCOC1=C/C(=N\\c2ccc(Cl)cc2)c2ccccc2C1=O",
+          "product": "CCOC1=C/C(=N\\c2ccc(OCC3CCN(Cc4cccc(C#N)c4)CC3)cc2)c2ccccc2C1=O",
+          "query_id": "e2_0f72b89b08608a5e",
+          "reasoning": "Molecules that carry two electron-rich redox centres joined by a conjugated spacer are expected to show pronounced biological activity. Link two electron-rich redox centres through an electron-withdrawing spacer.",
+          "tanimoto": 0.7764915405164737
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.7764915405164737,
+          "min": 0.024734982332155476,
+          "p25": 0.5857267188859878,
+          "p75": 0.8854489164086687
+        }
+      }
+    }
+  },
+  "row_accounting": {
+    "M1": {
+      "parseable_attempts": 929,
+      "rows_in_artifact": 381,
+      "rows_scored": 100
+    },
+    "M3": {
+      "parseable_attempts": 939,
+      "rows_in_artifact": 381,
+      "rows_scored": 100
+    }
+  },
+  "selection_rule": "representative case = MEDIAN Tanimoto(product,parent) within class, never a tail"
+}

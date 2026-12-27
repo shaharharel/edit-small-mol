@@ -120,10 +120,36 @@ def main():
     ap.add_argument("--arm", action="append", required=True, metavar="LABEL=PATH")
     ap.add_argument("--out", required=True)
     ap.add_argument("--review-sample", type=int, default=8)
+    ap.add_argument("--restrict-to", default=None, metavar="FROZEN_PANEL_JSON",
+                    help="restrict scoring to the query_ids of a frozen panel manifest. "
+                         "Absent, every query in --panel is scored, byte-identically to "
+                         "before this flag existed. Present, every reported denominator is "
+                         "over the restricted set and the manifest is named in the output.")
     a = ap.parse_args()
 
     panel = json.load(open(a.panel))
     inputs = {r["join_keys"]["query_id"]: r["inputs"]["parent_smiles"] for r in panel}
+
+    restrict = None
+    restrict_meta = None
+    if a.restrict_to:
+        man = json.load(open(a.restrict_to))
+        if "query_ids" not in man:
+            raise SystemExit("REFUSED: %s carries no 'query_ids'; keys present: %s"
+                             % (a.restrict_to, sorted(man.keys())))
+        restrict = set(man["query_ids"])
+        missing = sorted(restrict - set(inputs))
+        if missing:
+            raise SystemExit("REFUSED: %d of %d frozen query_ids are absent from --panel, so "
+                             "the restricted denominator would be silently short: %s"
+                             % (len(missing), len(restrict), missing[:3]))
+        restrict_meta = {"path": a.restrict_to, "panel_id": man.get("panel_id"),
+                         "n_query_ids": len(restrict),
+                         "query_ids_sha256": man.get("query_ids_sha256")}
+        print("RESTRICTED to %s: %d query_ids (sha %s)"
+              % (restrict_meta["panel_id"], len(restrict),
+                 str(restrict_meta["query_ids_sha256"])[:16]))
+    out_restriction = restrict_meta
     rng = random.Random(20261226)
     out = {"classes": {}, "review_sample": {}, "selection_rule":
            "representative case = MEDIAN Tanimoto(product,parent) within class, never a tail",
@@ -141,6 +167,10 @@ def main():
             rows.extend(json.load(open(h))["rows"])
         buckets = {k: [] for k in ORDER}
         n_ok = 0
+        n_rows_seen = len(rows)
+        if restrict is not None:
+            rows = [r for r in rows if r["query_id"] in restrict]
+        n_rows_scored = len(rows)
         for r in rows:
             parent = canon(inputs[r["query_id"]])
             for att in r["attempts"]:
@@ -159,7 +189,12 @@ def main():
                 buckets[k].append({"query_id": r["query_id"], "reasoning": rt,
                                    "product": prod, "parent": parent,
                                    "tanimoto": tan(prod, parent)})
-        print("=== %s : %d parseable attempts ===" % (label, n_ok))
+        print("=== %s : %d parseable attempts over %d of %d rows ==="
+              % (label, n_ok, n_rows_scored, n_rows_seen))
+        out.setdefault("restriction", out_restriction)
+        out.setdefault("row_accounting", {})[label] = {
+            "rows_in_artifact": n_rows_seen, "rows_scored": n_rows_scored,
+            "parseable_attempts": n_ok}
         out["classes"][label] = {}
         for k in ORDER:
             v = buckets[k]
