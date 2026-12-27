@@ -12026,3 +12026,36 @@ hypothesis and costs nothing to test, because the dense schedule already produce
 the control's PER-PARAMETER update is large and rank-8's is small. If all four move by similar per-parameter
 amounts, capacity is not the axis.** The raw norm is the figure that will look like a result and is not -- rank-8
 has fewer parameters by construction, so a smaller raw norm is expected and says nothing.
+
+### THE AGGREGATE DOES CUT OFF A COMPONENT, and it is FORMATTING -- never content (2026-12-27)
+
+    arm    aggregate min   field        own min at   verdict
+    M2     best_054        _structure   ck_108       CUT OFF by 25.24%
+    M3-R   best_054        _structure   ck_108       CUT OFF by 14.35%
+    M2 / M3-R  hypothesis   own min at ck_040        NOT cut off -- its minimum is EARLIER
+    all arms   product / strategy        own minimum at or before the aggregate's
+    CUT OFF: 2 of 12 components examined. BOTH `_structure`.
+
+**The feared defect runs the other way.** The concern was a product field still falling being truncated by a
+saturated formatting field; **measured, formatting is the ONLY thing still improving when the aggregate stops,
+and every content field has already bottomed out. So the aggregate stop is not costing us chemistry** -- it
+truncates continued gains in tag formatting, which is not a capability worth more steps. The 95.1%-of-loss-
+reduction finding is the same observation from the other side.
+
+**And a second pattern, sharper and partly on the record already: `hypothesis` reaches its own minimum at step 40
+in BOTH M2 and M3-R -- EARLIER than the aggregate's 54. So the aggregate does not cut hypothesis off; it selects a
+checkpoint at which hypothesis has already begun deteriorating.** The counterfactual-selection work had recorded
+that equal-field, content-only and product-only selection all pick the SAME checkpoints -- zero changes -- **and
+that `hypothesis`-only alone picks ck040 for M3-R. This extends it to M2**, making it a pattern across two arms.
+
+**That bears on checkpoint CHOICE rather than run LENGTH, and it is the only selection criterion that would have
+changed anything** -- which is why it must be reported beside the counterfactual table rather than alone, or
+"selection is wrong" will be read from a single column.
+
+**Bounded by its author: evaluation points are sparse (27/40/54/80/108), so a component improving between them is
+invisible here. This is about the checkpoints that exist, not every step.**
+
+**The null-strategy question was settled a second time from the opposite direction -- by RENDERING rather than by
+reading the stop rule -- and found a second independent refusing layer in `collate.py`'s zero-width-span check.
+So an M3-R re-score against the 240-row v1 would CRASH rather than silently mis-score**, which closes the
+"if nulls are skipped, v1 gives more power" branch for good.
