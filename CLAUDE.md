@@ -4756,3 +4756,58 @@ budget with a single point. The second shard, on different silicon, is the secon
 carries 24 GB cards that cannot hold a 14B model. **A shard that hits the wall fails LOUDLY rather than
 silently** -- a TIMEOUT leaves a directory with no `predictions.jsonl`, which refusal 79 reports and
 refuses to overwrite.
+
+### A budget that arrives from a DEFAULT is incomparable, and the artifact will not say so (2026-12-27)
+
+The generation runner carried `K="${3:-10}"`. **An arm whose attempt budget comes from a shell default is
+not comparable to the arms it is placed beside, and nothing in the artifact records that the value was
+defaulted rather than chosen.** This is `GATE_PANEL_MAX_QUERIES` and `budget_k: 50` for the third time:
+a default silently selecting a regime, readable afterwards as a decision.
+
+K is now REQUIRED and its absence refuses, proven by omitting it. **And each shard is verified at the
+moment it is written** (exit 82, `state=shard_failed_verification`) rather than at a resume hours later,
+because `check` requires exactly k attempts per row and so **re-asserts the budget from the artifact
+itself** rather than from the variable that produced it.
+
+Flushing was then verified on a REAL shard instead of in the schema: `queries_partial.jsonl` 6,750 bytes,
+one row written DURING the shard, carrying `prompt` (611 chars, non-empty), `prompt_sha256`, `pair_uid`
+and exactly 10 attempts. **A preemption now costs one query rather than a whole shard, and the flushed
+row is scoreable rather than merely countable.**
+
+### A decomposition that fails its own cross-check is reported as uncorroborated, not as a figure (2026-12-27)
+
+    total wall   26,530 s = 7.37 h over 12 shards and 12 model loads
+    attempts     3,810
+    GROSS        6.963 s/attempt          <- total over total, robust
+
+    two-point solve (337 s / 30 att probe vs mean 32-query shard 2,208.7 s / 320 att)
+      -> 6.454 s/attempt + 143.4 s model load per shard
+    CROSS-CHECK FAILS: the 31-query shards averaged 2,217.3 s, LONGER than the
+      32-query shards' 2,208.7 s -- ten fewer attempts taking more time, implying
+      t = -0.867 s/attempt, THE WRONG SIGN
+
+**Shard-to-shard spread is 1,863-2,674 s, 37% of the mean, so a 3% difference in shard size sits far
+inside the noise.** The two-point figure rests on a single 30-attempt probe against one mean, and the one
+independent check available contradicts its sign.
+
+**So the gross rate ships and the decomposition does not.** The load term is consistent with the probe
+and uncorroborated, and **must not be used to choose a shard count** -- which is exactly what it would
+have been used for. `tokens/s` stays UNDERIVABLE: `runtime` and `tokens` are not serialized on the
+attempt record, and no estimate is offered in their place.
+
+**M3 is not comparable on this figure**: ~480 generations per shard against the direct arms' 320, so its
+wall time is structurally larger and its own total is the measurement.
+
+### The same level error, in both directions, in one night (2026-12-27)
+
+    coordinator   read `prompt` at the ATTEMPT level; it is a ROW key   -> "EMPTY on 3,810 attempts"
+    infer-owner   read `streams[].parse_policy`, then `man["method_specs"]`,
+                  when the data sits under `generation_record.method_specs`
+
+**Right artifact, wrong level, and in every case a clean, well-formed answer about nothing.** Neither
+raised an error, because asking a JSON object for a key it lacks is not an error -- the project's
+oldest trap, now observed twice in one night by two people in opposite directions.
+
+The control is unchanged and cheap: **print the keys beside the count.** The coordinator's reading was
+corrected within one probe by dumping `ROW keys` and `ATTEMPT keys` together, which is the same control
+that settled the `attempt_uid` mispairing.
