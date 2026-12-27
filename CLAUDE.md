@@ -13167,3 +13167,60 @@ onset-coverage are different columns and one was quoted as settling both.
 
 **Full-data arm now running with its population verified in the stream itself: `plans=16/2995` and
 `prod=16/17696` on B, against the defective run's 987-hypothesis reachable pool.**
+
+### THE GAP IS NEGATIVE ON THE SMALLER ADAPTER, and "no traceback" was a statement about one FILE (2026-12-27)
+
+    arm                 step   content train   content val      gap
+    A  M3-R rank-8        60          2.4527        2.3469   -0.1058
+    A  M3-R rank-8        70          2.3961        2.2969   -0.0992
+    B  M5-H full data     10          3.2627        3.3344   +0.0716
+
+**The first generalization gaps this campaign has been able to measure at all** -- `--train-diagnostic` reaches
+the render path only from the fixed revision -- **and the rank-8 arm's gap is NEGATIVE and narrowing toward
+zero: its training loss sits ABOVE its validation loss.** Same sign as M3-M's early checkpoints, and it means
+**any gap-based onset rule is UNDEFINED until the crossing, while a magnitudes-only column would hide it
+entirely.**
+
+### The post-minimum deterioration costs a small fraction of what training buys
+
+Read from the preserved control artifacts (23 and 20 trained evaluations), per field, frozen -> minimum -> final:
+
+    M3-R control (983)   hypothesis  3.0426 -> 2.2431 -> 2.2854    learned 26.3%, gave back 1.9%
+                         strategy    2.9063 -> 2.1297 -> 2.2092    learned 26.7%, gave back 3.7%
+                         _structure  0.1849 -> 0.0190 -> 0.0267    learned 89.7%
+    M5-H (987 pool)      hypothesis  3.3509 -> 2.3907 -> 2.5248    learned 28.7%, gave back 5.6%
+                         _structure  0.2081 -> 0.0111 -> 0.0087    learned 94.7%
+
+**The content fields learn 26-29% and give back 2-6%. The arms are not unlearning; they drift slightly off a
+shallow optimum** -- which reframes the entire plateau discussion in proportion rather than in direction.
+
+### Three arms died on one loader defect, and my diagnosis of it was wrong
+
+`--train-diagnostic` loaded raw dicts with `json.loads` where the monitor side has always used `load_records`.
+**A list of raw dicts parses, prints a plausible row count, and then raises `AttributeError: 'dict' object has
+no attribute 'get_field'` AT THE FIRST EVALUATION -- after the backbone is loaded and the first steps are
+spent.** Three arms across two hosts died identically. Its author reported it as theirs, having shipped it with
+847 tests green and **no test reaching the render path -- a pass count carrying an unstated selection, with the
+selection being the code just written.** Fixed with `load_records` on both sides, verified on each host's own
+deployed tree, three new tests exercising the RENDER including a negative case pinning raw dicts.
+
+**And my own contribution was a confident wrong diagnosis: I read a clean `[step 9]` followed by silence and
+concluded the run was KILLED rather than crashed.** The launcher writes `> train.out 2> train.err` as separate
+streams and **the traceback was in the file I did not read.** My own relaunch used `2>&1` into one file, which is
+why its traceback was visible to me and the other arm's was not.
+
+**The transferable form: with a two-stream launcher, "no traceback" is a statement about ONE FILE, not about the
+run. A clean last line with no process is the signature of a kill AND of a crash whose stderr went elsewhere,
+and only reading the other stream separates them.** I chased a `setsid` hypothesis that did not exist.
+
+### The ragged-tail guard fired in production, on schedule
+
+    shard09  rows=1550 == expected 1550   PASS
+    reconciliation 22 complete at source, 22 at destination · 22 traces, 22 distinct hashes
+
+**The first 31-query shard of the campaign, and the check built for it that morning read it correctly. A
+hardcoded 1,600 would have read it as short and re-pulled it indefinitely** -- the defect identified in advance,
+arriving last as predicted because the ragged tail lands last. Two shards remain, both the same shape.
+
+**And no rate is claimed at 319 of 381 queries: the arm's own history is the argument, M0-Y's partial sequence
+having run 7.8% -> 9.4% -> 8.9% -> 9.4% -> 10.1% and closed BELOW its last tick at 9.7%.**
