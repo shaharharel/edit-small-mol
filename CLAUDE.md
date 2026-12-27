@@ -6915,3 +6915,46 @@ that distinguishes a working preflight from one that refuses everything:
 **The launcher is staged and hash-verified** (`517ed14a622b0264` local == remote, `bash -n` clean on the
 host), **so the release window is spent generating rather than debugging** -- the same discipline as running
 `--help` in a deployed tree before a 28 G load.
+
+### M3 FULL PANEL: the baseline's ENTIRE advantage is exposed-stratum (2026-12-27)
+
+M3's 381-query E2Dev panel complete and scored. Verified independently on A: **12 of 12 shards,
+9x32 + 3x31 = 381, pulled as 12 files with 12 distinct hashes, concatenated with an exact-cover check --
+381 rows, 0 duplicated, 0 missing, 0 extra, all 256 partial queries contained.** Reference-level exposure,
+K=10, Morgan r=2/2048 chirality ON, Bemis-Murcko stereo preserved.
+
+    arm                         ALL      UNEXPOSED(360)   EXPOSED(44)
+    mol2mol          42/381 (11.0%)    17/360  (4.7%)   26/44 (59.1%)
+    M3                19/381  (5.0%)   19/360  (5.3%)    0/44  (0.0%)
+    M1                15/381  (3.9%)   13/360  (3.6%)    2/44  (4.5%)
+    rules_frequent    12/381  (3.1%)   11/360  (3.1%)    1/44  (2.3%)
+
+    mol2mol - M1   all       +0.0709 [+0.0108, +0.1344]  EXCLUDES 0
+    mol2mol - M1   unexposed +0.0111 [-0.0319, +0.0534]  spans 0
+    mol2mol - M3   all       +0.0604 [+0.0023, +0.1253]  EXCLUDES 0
+    mol2mol - M3   unexposed -0.0056 [-0.0484, +0.0383]  spans 0
+
+**59.1% recovery on exposed references against 4.7% on the rest -- a 12.6x gap. Panel-wide it beats both
+trained arms; on unexposed references alone BOTH contrasts span zero.** The 2.8x gap this project has been
+quoting is an exposed-stratum effect.
+
+**Both halves of the pre-registration held.** Predicted that stratification would barely move M3-vs-M1:
+confirmed, **M3 19 -> 19 and M1 15 -> 13**, spanning zero on ALL and unexposed alike. **So the contamination
+finding reshapes the BASELINE comparison and is nearly a no-op for the trained-arm contrast**, exactly as
+registered. **And the caution landed, constraining the good news: M3 recovers 0 of 44 exposed queries.**
+Exposed references are MMP-like by construction and M3 explores hardest, so **its unexposed parity with
+mol2mol is partly PREDICTED BY THE CONSTRUCTION rather than earned** -- registered beforehand precisely so
+it could not be read as chemistry afterwards.
+
+**Not claimed: that M3 beats mol2mol.** `mol2mol - M3` on unexposed is -0.0056 with 13 wins against 15 --
+**indistinguishable, not a reversal.** And **`M3 - rules_frequent` spans zero in EVERY stratum**, so M3 is
+still not separable from a goal-blind vocabulary sampler. **M3 vs M1 on the full panel is 19/381 vs 15/381,
++0.0105 [-0.0145, +0.0384], spanning zero at every K.**
+
+**The near-disjointness reported from the strided 256 (12 vs 7, only 2 shared) is MILDER on the full panel:
+19 and 15 with 5 shared. Third time a partial-panel figure has not survived completion** -- the clearest
+vindication yet of refusing to quote them.
+
+**And the truncation trap again, caught before it became a disagreement: a `head -40` cut the shard listing
+at shard08, giving 9 where the other owner had 12.** Checking precisely before reporting a conflict is what
+meant no conflict was ever raised.
