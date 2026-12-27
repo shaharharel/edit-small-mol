@@ -13963,3 +13963,61 @@ one parent are legitimate. **But for the reasoning tasks conflicts are RARE (1.3
 duplication is HIGH (3.41x presented).** So the reasoning arms' problem is **repetition of the SAME
 text, not contradiction between different texts** — and those have different remedies: a repetition
 cap addresses the first and adjudication would address the second, which is largely absent here.
+
+### Finding 104 — My own monitor shipped 141 of 240 rows with a NULL TARGET, and the distinct-combination test passed anyway
+
+**Date**: 2026-12-27 · **A defect in the instrument I built as the fix, found by checking a colleague's
+figure against my own artifact instead of inheriting it.**
+
+team-lead reported the new monitor as **157 distinct hypotheses and 61 distinct strategies**. I measured
+**62**. Chasing the one-off difference:
+
+```
+strategy value counts, reasoning_monitor_v1
+   141 rows   None          <- 58.75% of the monitor
+     5 rows   "Replace the lead's original core heterocyclic ring with larger fused h..."
+     5 rows   "Scan the whole sequence, placing the two anchoring residues at each ca..."
+   distinct strategies EXCLUDING the sentinel: 61   <- team-lead's figure was right; mine counted None
+```
+
+**141 of 240 rows have `strategy = None`. For M3-R, whose target is (hypothesis, strategy), that is
+58.75% of the monitor supervised toward a NULL TARGET** — the absence-rendering-as-a-value defect,
+**in the TARGET rather than in the prompt**, where `OBJECTIVE: None` was the same shape in the input.
+
+**And my acceptance test passed anyway: 240 distinct (parent, objective, hypothesis, strategy)
+combinations, 1.00x duplication.** It passed BECAUSE the hypothesis varies — the tuple is distinct even
+when one of its members is uniformly null. **My builder checked that the fields were PRESENT AS KEYS
+and never that they held a VALUE**, which is the distinction this project already has a rule for and I
+re-broke in the builder written to enforce rigour.
+
+**A distinct-combination count cannot detect a uniformly-null member. The check had to be per field.**
+Non-emptiness is now an ACCEPTANCE TEST — printed per field and refusing on any non-zero count — rather
+than a filter whose effect goes unreported.
+
+#### The rebuild, and the trade-off it exposes is real rather than a cost
+
+```
+                    rows   pubs   distinct hypotheses   hypothesis non-empty   strategy non-empty
+v1  (shipped)        240    100           157                   240                    99
+v2  (non-empty)      117     46            60                   117                   117
+```
+
+**Requiring a non-empty strategy costs more than half the panel**, because most eligible validation rows
+carry a hypothesis and no strategy.
+
+**So the honest resolution is per TASK, not one compromise monitor** — the two arms have different
+target field sets and therefore different eligibility:
+
+```
+M5-H   target (hypothesis)             v1 is VALID: 0 empty hypotheses in 240 rows, 100 publications
+M3-R   target (hypothesis, strategy)   v1 is INVALID: 141 of 240 rows have a null target
+                                       v2 is VALID at 117 rows / 46 publications
+```
+
+**v1 is not withdrawn and v2 does not replace it**: v1 remains the larger, better-powered instrument
+for the hypothesis-only task and is unusable for the pair task. **Both ship with their eligibility
+stated per task, because a single monitor that satisfied both would be the smaller one imposed on the
+arm that does not need it.**
+
+**The original 240-row monitor remains untouched throughout** — `d3c1750940e8385c`, matching the value
+already on the record.

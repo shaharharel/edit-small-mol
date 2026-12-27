@@ -87,6 +87,14 @@ def main():
                 raise SystemExit("REFUSED: %s lacks %s. Reading a row for a field it does not have "
                                  "returns None and would build a monitor whose targets are the "
                                  "string 'None'." % (p, miss))
+            # KEY PRESENCE IS NOT THE SAME AS A VALUE. v1 of this monitor checked only that the
+            # fields EXISTED and shipped 141 of 240 rows with strategy=None: the distinct-combination
+            # test passed anyway, because the HYPOTHESIS varies. For an arm whose target is
+            # (hypothesis, strategy) that is 59% of rows supervised toward a null target -- the
+            # absence-rendering-as-a-value defect, in the TARGET rather than in the prompt.
+            if any(not str(r.get(f) or "").strip()
+                   or str(r.get(f)).strip() in ("None", "nan") for f in FIELDS):
+                continue
             if r["paper_id"] not in HV:
                 continue
             if r["pair_uid"] in seen:
@@ -150,6 +158,15 @@ def main():
     print("   largest publication is %d of %d rows (%.1f%%)   (existing: 48 of 240 = 20.0%%)"
           % (counts[-1], len(picked), 100.0 * counts[-1] / len(picked)))
     print("   PREFLIGHT: %s" % aud["publications"])
+    # Non-emptiness is an ACCEPTANCE TEST, not a filter whose effect goes unreported.
+    for f in FIELDS:
+        bad = sum(1 for r in picked
+                  if not str(r.get(f) or "").strip() or str(r.get(f)).strip() in ("None", "nan"))
+        print("   field %-14s empty/None rows: %d" % (f, bad))
+        if bad:
+            raise SystemExit("REFUSED: %d of %d rows have an empty %s. A monitor row whose TARGET is "
+                             "null supervises nothing, and the distinct-combination test does not "
+                             "catch it because the other fields still vary." % (bad, len(picked), f))
     if dup > 1.0:
         raise SystemExit("REFUSED: duplication %.2fx > 1.00. The unit is the distinct combination, "
                          "so a built monitor must have exactly one row per combination." % dup)
