@@ -5574,3 +5574,51 @@ refusing a `snapshot_best_*` as a resume source. And **A100 is EXCLUDED from Sta
 memory field, so 40-vs-80 GB is UNMEASURED**, and 31 GiB of measured peak on a 40 GB card leaves ~9 GB
 with training less forgiving than inference. Every other eligible card is measured by `nvidia-smi` and
 fits.
+
+### The prediction held by an independent route, and a GOAL-BLIND arm wins the stratum it held in (2026-12-27)
+
+"M1 swaps where chemists extend" -- median dHeavy 0 against the literature's +3 -- predicts M1 lands on
+same-size swaps and misses on extensions. Tested paired, paper-clustered, 10,000 resamples, K=10:
+
+    mol2mol - M1   retained     +0.1081 [+0.0462, +0.1852]  24/4   EXCLUDES 0
+                   grow         +0.0857 [+0.0330, +0.1418]  28/4   EXCLUDES 0
+                   shrink       +0.0891 [+0.0233, +0.1604]   9/0   EXCLUDES 0
+                   dHeavy_6+    +0.0820 [+0.0198, +0.1631]  10/0   EXCLUDES 0
+                   sim_0.6-0.8  +0.1121 [+0.0388, +0.1909]  26/2   EXCLUDES 0
+                   isosteric    +0.0000 [-0.1529, +0.1327]   7/7   EXACT TIE
+                   sim>=0.8     -0.0275 [-0.1351, +0.0714]   6/9   M1 LEADS ON POINTS
+
+**Excludes zero in 9 of 15 strata, and the two exceptions are exactly the isosteric and high-similarity
+ones the edit-size finding named.** Two measurements of different quantities agreeing, the second
+PREDICTED by the first rather than fitted to it.
+
+**And the deflation sits in the same column: `rules_frequent` -- goal-blind by construction -- is the BEST
+arm in the isosteric stratum, 10/85 = 11.8% against M1's and mol2mol's 9.4%.** The one stratum where the
+trained arm reaches parity with an off-the-shelf MMP model is one a vocabulary sampler wins outright, so
+**the parity cannot be read as competence.** `M1 - rules_frequent` spans zero in ALL 15 strata; `M3 - M1`
+is separable in NONE. M1 recovers nothing in `not_mmp_like` (0/186), `dHeavy_6+` (0/122) and
+`sim_0.4-0.6` (0/125).
+
+**Stated so the 9 exclusions are not over-read: `isosteric` and `dHeavy_0` are the SAME SET by
+construction** -- one observation printed twice -- the strata overlap heavily, so these are not 9
+independent tests; exploratory, 45 tests, chance expectation ~2.25.
+
+**Multi-reference handled explicitly rather than collapsed:** 185 of 381 queries (48.6%) carry several
+references, max 54. A query scores in a stratum iff it recovered a reference LYING IN that stratum, with
+the denominator the queries holding at least one reference there, and all-in/mixed composition printed
+per stratum.
+
+### mol2mol's advantage is finding what nobody else finds (2026-12-27)
+
+**34 of its 42 direct recoveries (81.0%) are unique to it** -- no other arm recovered those queries. So the
+advantage is not doing the same thing better.
+
+**Concentration was measured and survived:** `doc_111516` is 5.0% of queries and 21.4% of its hits, a
+47.4% rate; **excluding that publication entirely leaves 33/362 = 9.1%, still 2.3x M1.** `doc_71824` at
+4/4 and `doc_105119` at 4/6 are congeneric series -- also the shape memorised pairs would take, so they
+are flagged for targeted overlap checking rather than explained either way.
+
+**And the budget does not flatter it, refuted by its own curve: 9 of 42 hits (21.4%) arrive at attempts
+6-10**, so a K=5 budget would cost it a fifth. The query IDs are the SHARED definition of the set across
+the recovery and overlap analyses, so neither side defines it separately -- and the result is read as
+overlap, never as membership, because that prior ships no pair list.
