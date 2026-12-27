@@ -5484,3 +5484,45 @@ distribution along it. **No partial figure is quotable as a panel rate until the
 The contract row remains silence rather than chemistry throughout: **5 of 192 queries produced a single
 scoreable molecule**, so 0/192 printed without that column reads as a crushing chemistry result and is
 nothing of the kind.
+
+### The shuffled-query control PASSES for every arm, and a GOAL-BLIND arm passes it hardest (2026-12-27)
+
+20 derangements, equal query weighting, `perm p = 0.048` being the FLOOR at 20 (1/21) -- zero of 20 beat
+the real pairing on any axis for any arm:
+
+    arm              axis        REAL     DERANGED (mean of 20)   ratio
+    M1               tanimoto   0.1182    0.5683 +/- 0.0048       4.81x
+                     d_heavy    3.0000    7.6250 +/- 0.4220       2.54x
+                     d_mw      46.0082  114.4518 +/- 7.1185       2.49x
+    mol2mol          tanimoto   0.1205    0.5719 +/- 0.0056       4.75x
+    rules_frequent   tanimoto   0.0888    0.5780 +/- 0.0043       6.51x
+                     d_heavy    3.0000    9.9000 +/- 0.6245       3.30x
+
+**`rules_frequent` scores HIGHEST at 6.51x against M1's 4.81x -- and it is GOAL-BLIND BY CONSTRUCTION**,
+read from the source rather than inferred: `rules.py generate(vocab, parent_smiles, *, query_id, method,
+condition, seed, k)` takes **no objective parameter of any kind**, and its own docstring says it exists to
+measure "what a method with NO understanding of the objective recovers from the same parent".
+
+**So this control measures PARENT-ANCHORING, which every parent-conditioned editor passes trivially, and
+not OBJECTIVE-CONDITIONING.** It rules out one failure mode -- edits unrelated to the input molecule --
+and leaves the actual question open. **M1's near-exact marginal match to the literature therefore remains
+UNESTABLISHED as evidence of conditional competence**, exactly as the instruction that commissioned it
+warned.
+
+**The control that would answer it: derange the OBJECTIVE with the parent held FIXED.** Only meaningful
+for arms that read the objective, so `rules` is structurally ineligible and must be reported as such
+rather than scored 0 -- the same shape as the plan intervention, where only M3-M takes the plan as an
+input and running it on the others would have returned a clean null that read as "reasoning does
+nothing".
+
+**A control can pass, on every arm, at the significance floor, and still be the wrong instrument.** The
+diagnostic that caught it was not the statistic but asking what the BEST-SCORING arm is capable of: an
+arm that cannot see the objective cannot be demonstrating objective-conditioning, so whatever the axis
+ranks, it is not that.
+
+**And an instrument-manufactured zero inside the control built to validate the other measurements.**
+`scaffold_retained` returned DERANGED = 0.0000 exactly, reading as a perfect match. The literature's
+per-query retention is **exactly 0 on 196 of 381 queries (51.4%)**, so under derangement |0 - 0| = 0 and
+the median distance is 0 -- **a degenerate agreement between two zeros.** Axis reported uninformative;
+its 0.00x ratio must never be read as the derangement winning. Seventh instance of this shape, and the
+first inside a control.
