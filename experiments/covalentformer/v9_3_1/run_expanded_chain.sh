@@ -208,10 +208,31 @@ run_stage() {
   if [ "$DRY" = "1" ]; then log "DRY=1: not launching, and NOT creating $rd"; return 0; fi
   mkdir -p "$rd"
 
+  # --patience-epochs 1.0 IS REQUIRED HERE AND IS A TRANSLATION, NOT A CHANGE.
+  #
+  # The first launch died at argparse, rc=2, before a single weight was read: cli refuses
+  # --eval-every without --patience-epochs or --no-early-stop, because patience counted in
+  # EVALUATIONS makes a denser cadence silently shorten training. That guard is ours and it
+  # fired correctly on its author.
+  #
+  # --no-early-stop is NOT available: early stopping is mandatory for this campaign. So the
+  # patience has to be restated in epochs, and 1.0 is the value that REPRODUCES the approved
+  # production rule rather than inventing one:
+  #
+  #   EarlyStopConfig.patience = 2 consecutive non-improving EVALUATIONS   (the default the
+  #     four production arms stopped under)
+  #   production evaluated at HALF-EPOCH cadence (162 steps, 54/epoch, evals at 27/54/81/108)
+  #   -> 2 evaluations = 1.0 epoch
+  #   this campaign also evaluates at half-epoch (720 steps, 144/epoch, eval_every 72)
+  #   -> 1.0 epoch = 2 evaluations, IDENTICAL to production in both units
+  #
+  # Had the cadences differed, the epoch figure would have had to follow the epochs and not
+  # the evaluation count, which is the whole reason the flag is expressed this way.
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
       --tasks "$task" --sampler grouped --seed "$SEED" \
       --steps "$steps" --eval-every "$evry" --accum 16 --lr 1e-4 \
+      --patience-epochs 1.0 \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
       >"$rd/train.out" 2>"$rd/train.err"
   local rc=$?
