@@ -1,5 +1,17 @@
 # SARsmith training-half review — what is here, and what is NOT
 
+> **v5 — THREE P0 LAUNCH BLOCKERS FIXED SINCE v4. Do not launch from v4.**
+> 1. The documented invocation resolved to a **20-step run with ZERO trained evaluations**.
+> 2. The stopper **ceilinged at 3 epochs** on improving losses, and truncated the schedule too.
+> 3. The monitor is **contaminated against every expanded population** — 18 of its 24
+>    publications are in the uncapped train panel. Its held-out status was a property of the
+>    512-episode cap, not of the partition: every monitor row carries `partition: train`.
+>
+> All three produced runs that complete, log cleanly and report success. All three are fixed,
+> each with a mechanical guard and no override flag. **No completed run is affected and no
+> measurement is withdrawn** — `run_carry_to_162.sh` passes an explicit `--steps 0`, and the
+> capped arms genuinely were monitor-disjoint.
+
 Pairs the evaluation half (`SARsmith_E1_E2_review_v3.zip`). **Shipped now, with gaps stated,
 rather than held for completion**: the next available A100 transitions to improved training on
 your approval, so the hours this sits unreviewed are GPU hours that cannot be re-tasked.
@@ -16,10 +28,13 @@ your approval, so the hours this sits unreviewed are GPU hours that cannot be re
   pinned at the reference configuration), per-field validation logging, `selection.py`
   (smoothed selection), `plan_intervention.py`, and `early_stopping.py` with cadence-invariant
   patience and threshold calibration.
-- `tests/` — **794 passed, 9 skipped, 0 failed** with the tokenizer resolvable, MEASURED at the
+- `tests/` — **806 passed, 9 skipped, 0 failed** with the tokenizer resolvable, MEASURED at the
   shipped commit, not quoted from an earlier run. On a fresh clone where the tokenizer resolves
   at none of three candidate paths, 68 guards skip and the count becomes ~726 passed / 77
   skipped — that figure is INFERRED from the known skip count and is not a measurement.
+- `extended_e2/scope_and_budget/` — the peptide rule applied (177 rows / 15 papers), rendered-
+  target representability with tags and reasoning counted, the before/after budget table, and
+  the scoped-panel budgets.
   **Run it with the invocation in `analysis/README_RUNNING_THE_SUITE.md`**; a pass count without
   its skip count is a rate without its denominator.
 
