@@ -6860,3 +6860,34 @@ median.**
 completeness checker and the per-query flush both key on. **Building before measuring the prize would be the
 "approved a course without its magnitude" error for the fourth time in two days, and the last three all
 reversed on the magnitude.**
+
+### The LOAD figure is portable and the s/attempt figure is NOT (2026-12-27)
+
+A carries only the `m3r` and `m3m` adapters, so the load-separation probe runs **task M3-R at its own
+256-token budget**. **The load figure is the portable quantity** -- a 28 G backbone dominates a 526 M adapter
+-- **but s/attempt and tokens/s will be for the M3-R condition and are NOT comparable to the M1/M2 arms at
+192 tokens.** Stated before the numbers arrive rather than after the per-attempt figure gets quoted against
+the campaign's 6.963 s/attempt. **Moving an M1 adapter cross-zone to fix comparability would be cost with no
+scientific content for a discardable probe.**
+
+**The query slice is at prompt-length OCTILES of the 381-query panel, not its middle**, so the spread is
+representative rather than flattering: `438 490 520 538 560 585 621 1224` chars, the last being the panel
+max. **Uploaded and verified BY HASH** -- `02b9e269986d71af` local == remote, read back through `json` on the
+host -- **rather than by `scp`'s exit code, which has already collapsed five identically-named files into one
+at exit 0 in this campaign.**
+
+**The analyzer refuses rather than producing a confident meaningless number, demonstrated in BOTH
+directions on fixtures:** an artifact predating the instrumentation is REFUSED naming the reason, and one
+carrying the fields ACCEPTS with `wall 155.5 - stepping 5.5 = load 150.0`, **null tokens COUNTED in their own
+column rather than summed as zero.** The accept case is the non-vacuity half; without it an analyzer that
+refused everything would pass its own test.
+
+**And the self-correction that matters more than the result: the arms' own design FORECLOSES batched
+equivalence, and `decode_direct`'s docstring says so in advance.** The CPU run verified a claim the code
+already made. **So the finding was available for the cost of reading, and the code was read only after the
+measurement was proposed** -- sixth instance in this campaign of the record existing and not being read
+first.
+
+Paths were read **from the running job's own command line rather than assumed**, which independently
+confirmed the campaign's reported state: `--queries .../shard11_of12.json`, GPU 29,968 MiB at 37%, read
+09:29:48Z.
