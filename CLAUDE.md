@@ -6651,3 +6651,34 @@ explanation. **No BIU deployment change needed:** read `monitor_weights_follow_t
 probe's `early_stopping.json` detail; `False` there means that deployment's monitor is decoupled. **The
 hash difference is a dirty working tree and an advanced HEAD, not a missing file -- 18 top-level files on
 both.**
+
+### The only instrument that detects OMISSION counts against the SOURCE, from the other side (2026-12-27)
+
+The general form of the pull defect, mechanized rather than left as a lesson. **Both guards passed while 22
+files were missing, and each answered a question that could not have detected the failure:**
+
+    per-file hash check   proved the files that ARRIVED were distinct
+    row-count check       proved each stream EXAMINED held its expected rows
+
+**Both are guards on the SURVEY, and the survey was the thing that was truncated.** Neither could see a
+shard never looked at. **The only instrument that detects an omission is a count taken against the SOURCE
+rather than against your own pass over it -- and that count has to come from the OTHER SIDE of the
+connection, because anything derived locally inherits whatever the local pass missed.** Same object as a
+comparison tool's scope being part of its result: **the number is uninterpretable without the denominator it
+was taken over, and here that denominator was only available remotely.**
+
+The reconciliation runs **AFTER the collapse check rather than instead of it, because duplication and
+omission are independent failures and neither guard implies the other** -- which is exactly why having one
+made its author believe they had both.
+
+    accept   9 complete at the source, 9 at the destination   -> PASS
+    refuse   9 at the source, 8 at the destination            -> exit 7, NAMING the gap:
+               complete at the source but ABSENT here: e2dev_k50_M0-Y_shard06
+
+**The refusal test was built by reconstructing the ACTUAL failure, so it names the exact shard the original
+bug dropped rather than a generic shortfall**, and it prints the set difference because "one fewer" sends
+someone counting by hand when the difference is already computed.
+
+**A process note of the same shape: the suite moving 794 -> 796 was CHECKED rather than attributed** -- it
+is 796 with the checker's own change stashed, so the two tests came from another owner's commit. **Crediting
+your own change for someone else's tests is a pass count carrying an unstated author.**
