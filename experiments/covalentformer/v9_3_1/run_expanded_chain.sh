@@ -40,7 +40,7 @@ SEED="${SEED:-20261222}"
 SAVE_EVERY="${SAVE_EVERY:-50}"
 # seeded from the real figure at start-up; only consumed under DRY
 DRY_FREE_MB=0
-STAGES="${STAGES:-m2}"          # comma order from: m2 m3r m3m m1  (m4a REFUSES)
+STAGES="${STAGES:-m2}"          # comma order from: m2 m3r m3m m1 m5h m5s  (m4a REFUSES)
 DRY="${DRY:-0}"
 
 log() { echo "[chain $(date -u +%H:%M:%SZ)] $*"; }
@@ -87,7 +87,7 @@ done
 # STAGES is a comma-separated ORDER validated member by member. The queue has already been
 # reordered once (M1 moved behind M3), so this is generic rather than a case arm per
 # permutation.
-VALID_STAGES="m2 m3r m3m m1"
+VALID_STAGES="m2 m3r m3m m1 m5h m5s"
 IFS=',' read -r -a _stages <<< "$STAGES"
 # NOTE: this cannot fire, and it is kept as a bound rather than as a guard. `${STAGES:-m2}`
 # substitutes the default on an EMPTY value as well as an unset one, so STAGES="" resolves to
@@ -324,8 +324,13 @@ PYC
 # M1 is the MATCHED CONTROL for the arm this chain starts with, on the same panel and the
 # same horizon, so it is the natural tail. The sequencing exists so a finished M2 does not
 # leave A idle waiting on a message.
-stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; esac; }
-stage_steps() { case "$1" in m3m) echo 735;; *) echo 720;; esac; }
+# m5h -> P-H and m5s -> M5-S. M5-H's contract (X,G -> H) is IDENTICAL to the existing P-H
+# task, verified by comparing the rendered prompt AND completion rather than the field tuple
+# alone, so it reuses P-H rather than adding a duplicate contract. M5-S (X,G,H -> S) had no
+# existing task -- P-S is X,G -> S and does NOT take the hypothesis as an input, which is the
+# whole point of M5-S -- so it was added to TASK_SPECS.
+stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; m5h) echo P-H;; m5s) echo M5-S;; esac; }
+stage_steps() { case "$1" in m3m) echo 735;; *) echo 720;; esac; }   # legacy explicit-steps path only
 stage_every() { case "$1" in m3m) echo 73;; *) echo 72;; esac; }
 
 prev=""
