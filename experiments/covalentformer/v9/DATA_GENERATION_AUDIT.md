@@ -11659,3 +11659,63 @@ reproducing Finding 60 on an independent panel.
 STRUCTURAL property of the construction rather than an E2Dev accident.** An artifact that appears
 on both panels is a property of the instrument, which is a stronger statement than the one-panel
 observation it replaces.
+
+### Finding 66 — The trained arms succeed ONLY on zero-size edits; mol2mol's successes look like published ones
+
+**Date**: 2026-12-27 · E2Dev n=381, K=10, per-MOLECULE hit/miss split, parent copies excluded from
+both groups. Morgan r=2/2048/chirality ON; Bemis-Murcko stereo preserved. **This is the
+measurement Finding 59 named as its own missing piece** — F59 compared whole proposal
+distributions and stated that nothing in it established the size gap as a CAUSE.
+
+```
+group                     n    Tanim  dHeavy     dMW   scafRet  MMPlike
+LITERATURE (target)    1379     0.65   +3.00  +33.03    0.337    0.521
+mol2mol HIT              94     0.72   +1.50  +30.03    0.521    0.894
+mol2mol MISS           3184     0.69    0.00  -11.48    0.559    0.771
+M1      HIT              20     0.78    0.00    0.00    0.450    1.000
+M1      MISS           3195     0.62    0.00   +0.99    0.306    0.511
+M3      HIT              20     0.82    0.00    0.00    0.350    1.000
+M3      MISS           2057     0.62   +1.00  +16.00    0.232    0.493
+rules_frequent HIT       16     0.72    0.00  +15.01    0.625    0.812
+rules_frequent MISS    3422     0.75   +2.00  +28.05    0.400    0.821
+```
+
+#### This resolves the Finding 59 paradox
+
+F59 established that **M1's whole proposal distribution matches the literature better than
+mol2mol's**. Conditioning on success inverts the picture:
+
+```
+                        literature    mol2mol HIT    M1 HIT    M3 HIT
+d MW                      +33.03        +30.03        0.00      0.00
+d heavy atoms              +3.00         +1.50        0.00      0.00
+MMP-like                   0.521         0.894        1.000     1.000
+```
+
+**mol2mol's SUCCESSFUL edits reproduce the literature's size change almost exactly (+30.03 against
++33.03 Da). M1's and M3's successful edits sit at exactly zero.** And **100% of both trained arms'
+hits are MMP-like**, against the literature's 52.1%.
+
+**So matching the MARGINAL distribution and matching the distribution of WHAT ACTUALLY WORKS are
+different things, and the two arms each do one of them.** M1 proposes a literature-like spread of
+edits and converts only the zero-size corner of it; mol2mol proposes a narrower, more conservative
+spread and converts the part that looks like a published edit. **That is the mechanism behind the
+stratified pattern** (F61/F65: M1 at or ahead of mol2mol only on `isosteric` and `sim>=0.8`), now
+visible inside each arm's own output rather than inferred from recovery counts.
+
+**Within-arm separation is large for the trained arms and small for mol2mol**: M1's hits are at
+Tanimoto 0.78 against its misses' 0.62, where mol2mol's are 0.72 against 0.69. **mol2mol succeeds
+across a wide band of its own output; the trained arms succeed in a narrow corner of theirs.**
+
+Also notable and against the obvious reading: **mol2mol's MISSES shrink the molecule (−11.48 Da)
+while its hits grow it (+30.03)** — so its whole-distribution median of −10.00 Da reported in F59
+is driven by the part of its output that fails.
+
+#### Limits, stated rather than attached
+
+- **Hit counts are small by construction**: 94, 20, 20, 16. A floor of n=8 was declared in source
+  before any result; below it medians are **WITHHELD rather than printed as zero**.
+- **The hit group is SELECTED by having matched**, so every difference is a property of what this
+  panel rewards as much as of what the arm does. These are descriptive medians, **not a causal
+  claim**, and the direction of the F59 correction does not change that.
+- `MMP-like = 1.000` on 20 molecules is a real constraint on a small sample, not a rate to quote.
