@@ -8651,3 +8651,49 @@ what separates "correctly routed" from "quietly dropped".
 
 **This is the row-coverage-versus-prompt-coverage distinction for the fourth time in this project**, now
 deciding a branch mixture rather than a coverage percentage.
+
+### A length confound would have manufactured a 35x, and matching it DISQUALIFIED the arm it favoured (2026-12-27)
+
+The raw cross-arm specificity comparison on E1Dev read as a clean trained-vs-frozen result: the
+frozen M0-HSY reused hypothesis vocabulary across unrelated papers on 0.0122% of cross-paper pairs
+against trained M2's 0.00035% -- **35x**. It is confounded, and the confound was found by measuring
+the thing that would cause it rather than by reasoning about it.
+
+**A SHORT token set inflates Jaccard mechanically, and the arms' hypothesis lengths differ because
+their EXTRACTION differs** -- a frozen arm's text is recovered from UNCLOSED tags by a tolerant
+reader, so it carries a long left tail:
+
+    token-set size   M2      med 22  mean 22.9  p10 14  min 5
+                     M0-HSY  med 19  mean 22.8  p10  8  min 1  max 108
+                     M3      med 15  mean 16.2
+
+Length-matched to band [14, 34] -- M2's own p10-p90, declared before the comparison and applied
+unchanged to every arm -- the direction SURVIVES and the figure is smaller and better controlled:
+
+    arm      units  cross-paper >=0.5             same-paper control          verdict
+    M2        1892      0 / 1,750,449  0.000/10k   148 / 38,437  38.50/10k    examinable
+    M0-HSY     917     12 /   410,561  0.292/10k    79 /  9,425  83.82/10k    examinable
+    M3 (E2Dev) 299      0 /    43,554  0.000/10k     0 /    997   0.00/10k    NOT_EXAMINABLE
+
+**THE MATCHING DISQUALIFIED THE ARM IT WOULD OTHERWISE HAVE FLATTERED.** Banding removes units, and
+with 997 same-paper pairs left M3's control collapses to zero -- at which point BOTH rates are zero,
+the measure has no resolution, and a cross-paper zero carries no information. It renders as
+`not_examinable` with the verdict saying outright that it must never be read as the best arm,
+because **an arm whose control collapsed would otherwise rank FIRST for having no measurable
+reuse**. That is the absent-versus-zero failure arriving through a CONTROL rather than through a
+field, and it is new: the control's own collapse, not the metric's.
+
+**The confound runs AGAINST M3's full-sample zero rather than toward it**: M3 has the shortest
+hypotheses of the three, so if short text manufactured overlap M3 should show the most and it shows
+none. **A confound pointing the wrong way cannot have produced the result** -- which is what lets
+the full-sample zero stand while the banded one does not.
+
+**A scope flag must not have a default.** `--restrict-to | --all-queries` is now mutually exclusive
+and REQUIRED, exit 2 on omission, because a scope arriving by omission is how a default silently
+selects a regime and this one changes every denominator in the output.
+
+**And a test-fixture failure in the inverse of the usual direction.** The band tests built token
+strings as `tok001`/`tok002`; `[a-z]{3,}` matches LETTERS only, so every fixture collapsed to the
+single token `tok` and reported 0 units in band. **The implementation was right and the fixture was
+wrong**, and it was visible only because the test asserted a specific COUNT rather than merely that
+the function ran. A fixture is an instrument too.
