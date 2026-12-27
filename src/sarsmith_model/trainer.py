@@ -422,6 +422,66 @@ def multiplicity_weights(base: Dict[str, float], m: int, alpha: float) -> Dict[s
     return out
 
 
+def assert_task_inputs_present(rec: Record, task: str) -> None:
+    """Refuse an example whose task requires an input field the record does not have.
+
+    WHY THIS EXISTS, measured rather than supposed. `render_prompt_body(rec, 'M1')` on an
+    objective-free record emits
+
+        OBJECTIVE: None
+
+    -- the literal string. Nothing raises, the prompt is well formed, the example trains, and
+    the model learns to condition on "None" as a design objective. M4 Stage A trains ONE
+    adapter on a mixed stream of 82,814 objective-bearing and 19,758 genuinely objective-free
+    rows, so without this guard the objective-free branch would be routed through M1 and
+    19,758 rows would carry that string.
+
+    This is the absent-value-presenting-as-a-measurement failure IN THE PROMPT, which is the
+    one place it cannot be caught downstream: a prompt is not a count, so no denominator
+    discipline reaches it, and `tasks.py` already records for P-XY that "an absent objective
+    must not be read as a blank one".
+
+    The correct routing is P-XY for objective-free rows and M1 for objective-bearing ones.
+    This refuses the mis-route rather than repairing it, because repairing it silently would
+    move a row between branches and change what each branch measures.
+    """
+    missing = [f for f in TASK_SPECS[task][0] if rec.get_field(f) is None]
+    if missing:
+        raise ValueError(
+            'task %s requires input field(s) %s which this record does not carry '
+            '(pair_uid=%s). An absent input renders as the literal string "None" in the '
+            'prompt rather than raising, so it must be refused here. An objective-free '
+            'record belongs in the P-XY branch, not %s.'
+            % (task, ','.join(missing), rec.pair_uid, task))
+
+
+def route_stage_a(recs, *, objective_task: str = 'M1',
+                  objective_free_task: str = 'P-XY'):
+    """Partition a Stage A population into its two branches by objective PRESENCE.
+
+    Returns (pairs, counts) where pairs is [(record, task)]. Both branches train the SAME
+    adapter; the task decides only what enters the prompt and what is supervised.
+
+    The partition is on `get_field('objective') is None`, which normalizes NaN, pandas.NA
+    and None to absent -- so a float('nan') objective is routed to the objective-FREE
+    branch rather than becoming the supervised string 'nan'.
+    """
+    pairs = []
+    n_obj = n_free = 0
+    for r in recs:
+        if r.get_field('objective') is None:
+            pairs.append((r, objective_free_task))
+            n_free += 1
+        else:
+            pairs.append((r, objective_task))
+            n_obj += 1
+    for r, t in pairs:                       # the routing must satisfy its own guard
+        assert_task_inputs_present(r, t)
+    return pairs, {'objective_bearing': n_obj, 'objective_free': n_free,
+                   'objective_bearing_task': objective_task,
+                   'objective_free_task': objective_free_task}
+
+
 def example_id(rec: Record, task: str, row: int) -> str:
     """Stable per-example identity for the consumed list. Full IDs, never a prefix."""
     return '%s|%s|%s|%s|row%d' % (task, rec.paper_id or '_', rec.pair_uid or '_',
