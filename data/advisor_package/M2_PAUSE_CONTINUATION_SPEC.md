@@ -33,18 +33,33 @@ was inflated earlier today. Rows and attempts below are parsed from each artifac
 | shard04_of12 | 32 | 320 | 87edd0d8b102db5d |
 | shard05_of12 | 32 | 320 | c6795e0aad164dab |
 | shard06_of12 | 32 | 320 | b4f111cced74fb56 |
+| shard07_of12 | 32 | 320 | dfe7d60baa054e71 |
 
-**7 shards complete = 224 queries = 2,240 attempts.** Plus whatever shard07 completes before the
-boundary; its own artifact and hash are appended when it lands.
+**8 shards complete = 256 queries = 2,560 attempts.** shard07 landed and is included above.
 
-**Off-host verification:** 7 files pulled under distinct names, **7 files == 7 distinct hashes**
+**THE BOUNDARY WAS CLEAN AND IT IS RECORDED, which is a different claim from "the artifact
+looks complete" and is the one with a file behind it.** The loop's own worker record reads:
+
+    {"arm":"M2","k":10,"state":"stopped_between_shards_by_request","shards_done":8,
+     "next_shard":"shard08_of12","elapsed_s":39473,
+     "note":"cooperative stop at a shard boundary; no generation was interrupted and
+             no attempts were discarded"}
+
+and `M2_run.log` carries the verbatim sequence, in this order:
+
+    DONE shard07_of12 in 4352s
+    STOP requested: finishing cleanly before shard08_of12 (shards_done=8)
+
+The shard finished FIRST and the stop fired AFTER. The loop process has exited.
+
+**Off-host verification:** 8 files pulled under distinct names, **8 files == 8 distinct hashes**
 (a glob pull that collapses identically-named shard files into one has happened on this campaign
 and exits 0), and every local hash matched its source, joined on shard index.
 
 ## Outstanding
 
-**shard08, shard09, shard10, shard11** — plus shard07 if it did not finish before the stop was
-seen. **shard09–11 carry 31 queries, not 32** (381 = 9×32 + 3×31), so a completeness check
+**shard08, shard09, shard10, shard11.** shard07 DID finish before the stop was seen.
+**shard09–11 carry 31 queries, not 32** (381 = 9×32 + 3×31), so a completeness check
 keyed on a constant of 32 reports those three as permanently incomplete and re-dispatches
 finished work. Expected attempts at completion are **381 × K**, never `12 × 32 × K`.
 
@@ -82,3 +97,18 @@ described as outstanding shards rather than as a measurement. Four partial figur
 survive completion on this campaign, the last landing *below* its own final tick, and E2Dev
 shards are **strided rather than a prefix**, so coverage of the index space says nothing about
 the distribution of difficulty along it.
+
+## Omission check — counted from the SOURCE, not from my own pass
+
+A guard on duplication says nothing about omission, and a survey that truncates cannot tell
+"nothing more to do" from "I stopped looking": an `ssh` inside a `while read` loop silently ate
+a remote listing on this campaign and dropped 22 files while every local guard passed. So the
+denominator comes from the other side of the connection.
+
+    shards WITH an artifact at the SOURCE   8
+    files at the DESTINATION                8
+    joined on shard index                   8 of 8 MATCH, 0 absent, 0 differing
+    files == distinct hashes                8 == 8
+
+**M2 partial stands at 8 of 12 = 256 queries = 2,560 attempts at K=10, resume point
+`shard08_of12`.**

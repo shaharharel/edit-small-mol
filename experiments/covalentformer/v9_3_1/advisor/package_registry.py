@@ -70,11 +70,16 @@ ARM_COVERAGE_E2DEV = {
     "M0-Y":   dict(shards_complete=12, of=12, queries=381, complete=True,
                    read_at="2026-12-27T16:41Z",
                    note="9x1600 + 3x1550 = 19,050 rows = 381x50; nothing left in the queue"),
-    "M2":     dict(shards_complete=7, of=12, queries=224, complete=False,
-                   read_at="2026-12-27T17:27Z", status="PAUSED AT A SHARD BOUNDARY",
+    "M2":     dict(shards_complete=8, of=12, queries=256, complete=False,
+                   read_at="2026-12-27T18:21Z", status="PAUSED AT A SHARD BOUNDARY",
+                   boundary_recorded="stopped_between_shards_by_request, shards_done=8, "
+                                     "next_shard=shard08_of12 -- the loop's OWN record, which is "
+                                     "a different claim from 'the artifact looks complete'",
                    continuation_spec="data/advisor_package/M2_PAUSE_CONTINUATION_SPEC.md",
-                   note="7 artifacts = 224 queries = 2,240 attempts at K=10, each verified off-host "
-                        "by per-file hash (7 files == 7 distinct hashes). Paused by a COOPERATIVE "
+                   note="8 artifacts = 256 queries = 2,560 attempts at K=10, each verified off-host "
+                        "by per-file hash (8 files == 8 distinct hashes, and the SOURCE itself "
+                        "reports 8 shards with an artifact, so omission is checked from the other "
+                        "side of the connection rather than from our own pass). Paused by a COOPERATIVE "
                         "stop checked only between shards so the running shard finished untouched; "
                         "no kill, nothing deleted, nothing overwritten. Outstanding: shard08-11 "
                         "(shard09-11 carry 31 queries, not 32). THIS IS A PAUSE, NOT A RESULT: no "
