@@ -9331,3 +9331,66 @@ set rather than two independent runs.
 **A third test-versus-implementation error in one day, and again the implementation was the correct one:** a
 cost assertion demanded exactness and failed by 2.5e-05 against code that rounds to 4 dp, as is right for USD.
 **All three were visible only because the tests asserted specific VALUES rather than that the function ran.**
+
+### A guard written to prove another guard is not vacuous was ITSELF vacuous (2026-12-27)
+
+Adding the M5-S task entry, additivity was proven against git by loading the PRE-CHANGE `tasks.py` as a second
+module and rendering every task through both: **0 of 10 pre-existing tasks changed, M5-S added, none
+removed.** That half worked.
+
+**The non-vacuity half failed its own probe first.** The golden table pinned `render_prompt_body` and
+`render_completion` for all ten tasks. Perturbing M1's instruction, **the table still passed -- because
+`render_prompt_body` EXCLUDES the instruction**, so the table was blind to exactly the text the model is
+steered by, which is the one thing it was commissioned to catch. Extended to pin `instruction_for()`
+(instruction + output contract) and re-probed: the perturbation is now caught.
+
+**A guard written to prove another guard is not vacuous can itself be vacuous, and only RUNNING the
+perturbation separates them.** This is the non-vacuity rule applied recursively for the second time in this
+project -- the first was the `or True` assertion inside the non-vacuity work -- and both times the fix was to
+construct the failure rather than to reread the test.
+
+**M5-S is in neither `COMPLETE_TASKS` nor `PARTIAL_TASKS`, deliberately**: those tuples are defaults when
+`--tasks` is omitted while lookups go through `TASK_SPECS` directly, **so M5-S is reachable explicitly and can
+never become a default.** And a pre-existing `len(TASK_SPECS)==10` guard caught the addition -- updated to 11
+**with the name asserted beside it, because a bare number that moves tells the next reader nothing.**
+
+### The M5-H panel is a reviewable artifact, and two counts came from columns that do not exist
+
+    m5h_train_v1.jsonl · 23,561 rows · sha256 598774784465d796
+    complete 9,050 + hypothesis-only 14,511 · 2,016 publications · train only
+
+    all pairs, both cohorts          157,468    4,833 pubs
+    ...structural filters...         136,004    4,680
+    programme proxy filter            31,126    2,686
+    objective + hypothesis present    31,126    2,686
+    partition == train                23,805    2,034
+    publication quarantine            23,561    2,016
+
+    units  rows 23,561 | pubs 2,016 | prompts(X,G) 6,835 | plans 3,709
+           hypotheses 3,689 | strategies 1,220 | products 22,024
+    ratio  1,196 -> 3,689 = 3.08x, reproducing the inventory EXACTLY
+    mean presentations per hypothesis 7.75 -> 6.39, median 5 -> 3
+
+**Positive control: the quarantine matches 24 of 24 monitor publications in this namespace, and panel rows on
+monitor publications is 0.** The build REFUSES if either fails, **so a zero cannot be confused with a broken
+join.**
+
+**Two defects in the first build, both this project's signature shape: `plans: 0` counted from a column the
+pairs table does not have, and the programme proxy filter silently OMITTED for the same reason** (33,311 rows
+instead of ~24,637). Both now join from the manifest with the join's resolution printed beside the counts
+(94.02%), and `plans` renders `unavailable_column_absent` rather than 0. **`partition` is absent from that
+table too -- that one RAISED rather than defaulting, which is the right failure** -- and a publication absent
+from the assignment is a third state (268 rows excluded, never defaulted into train).
+
+**Stated, not reconciled: 23,561 against the inventory's 24,637, difference 1,076, with 8,130 pair_uids not
+resolving into the manifest at all.** Two routes over near-identical populations -- the same shape as 12,460
+against 12,489 -- **and the 3.08x ratio reproduces on both, which is the quantity the architecture rests on.**
+
+### An exclusion that silently stops working is worse than none
+
+`safe_deploy.sh` now sets `COPYFILE_DISABLE=1`, passes `--exclude='._*'`, **and takes a DESTINATION-SIDE count
+that refuses to report success if any AppleDouble file arrived** (exit 86, deleting nothing) -- because **a
+transfer tool reports on its invocation rather than on the bytes that arrived**, which is how 22 of them
+landed in a deployment today and how five identically-named shards once collapsed into one at exit 0. The
+revision-naming rule is recorded at the top of the script: **never name a deployment from `git rev-parse HEAD`
+in this shared checkout.**
