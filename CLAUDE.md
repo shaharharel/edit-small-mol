@@ -10322,3 +10322,72 @@ throttle-blocked from using, smokes at `--nice=8000` ranking 67-71% below both. 
 the ceiling.** Watch armed on every terminal state including OOM, TIMEOUT and NODE_FAIL, **a failed probe
 counting toward a cap and reporting `NOT a statement about job state` rather than breaking the loop**, and the
 stale watch on the cancelled probe stopped rather than left to report on a job that no longer exists.
+
+### THE 58.3% IS THE CORPUS, NOT THE MODEL -- and every such rate is an UPPER BOUND (2026-12-27)
+
+Scored the chemists' OWN recorded hypotheses and strategies with the **same classifier, imported rather than
+reimplemented, so the comparison cannot be a difference between two classifiers:**
+
+    source                              n_parseable   4+5 %   papers
+    REFERENCE training supervision             9271   55.7%     882
+    REFERENCE E2Dev validation                 1379   61.7%     124
+    generated M3 (E2Dev frozen 100)             939   58.3%       -
+    generated M3 (E1Dev all 46)                2146   58.4%       -
+    generated M2 (E1Dev all 46)                2157   52.1%       -
+
+**M3's 58.3% sits INSIDE the human reference range and M2's 52.1% is better than both. So "the model fails to
+learn to state operations" is REFUTED -- it reproduces its source's rate.** Of the user's three candidate
+causes -- weak source supervision, model learning, classifier limitations -- **the first is confirmed, the
+second is refuted, and the third is PARTLY CONFIRMED rather than bounded away.**
+
+**Hand-checking what the classifier calls empty in HUMAN EXPERT text refuted the comfortable reading**:
+*"Fill the hydrophobic cavity with a larger ring system"* and *"Constrain the conformation of the four-atom
+bridge"* are operations scored as inadequate. Measured against the lexicon rather than read off examples:
+**`vary`, `fill`, `constrain`, `use`, `select`, `rigidify` are absent from `EDIT_VERB`, and noun forms are
+admitted inconsistently (`substitutions` matches, `substituents` does not -- a different stem).**
+
+**So every 4+5 rate is an UPPER BOUND on emptiness.** It inflates the level for human and model alike, **which
+is exactly why it cannot explain a model-versus-human DIFFERENCE: the same lexicon scores both sides.** The
+audit prints above the rates in the script's own output.
+
+**This substantially retires that lane's own headline**: 58.3% was reported as the dominant reasoning failure;
+**the defensible statement is that the level is lexicon-inflated and that, whatever the level, the model
+matches its supervision.**
+
+**The near-miss is the lesson. `classify` returns a TUPLE; the Counter was keyed by the tuple while every class
+was looked up by string, so the first run reported an exact 0.0% on 9,271 and 1,379 records -- which reads as
+"the corpus states operations and the model does not", the OPPOSITE conclusion, from a zero manufactured
+entirely by the instrument in the one cell the comparison exists to measure.** Tenth instance here, **and the
+first caught by IMPLAUSIBILITY rather than by a crash.** The corrected run then put 100% into
+`no_reasoning_emitted`, because `classify` reads tagged blocks while the script synthesises them for the chain
+arm -- **so plain chemist text was never a matched treatment until the wrap was made identical. A source that
+parses nothing now refuses rather than reporting zeros.**
+
+### The calibration fix is a MECHANISM, and prose could not have supplied it
+
+Verified positives needed a new instrument, **because `CONSISTENT_NOT_ESTABLISHED` cannot supply them -- a
+global count moving the claimed way is necessary and not sufficient.** `verify_local_edit.py` localises the
+edit by MCS, **so a claim verifies only when the claimed feature is in the fragment that actually changed**: 18
+VERIFIED_POSITIVE, 35 blocked-by-marker, 8 not-localised, and **4 `VERIFIED_FEATURE_POSITION_UNVERIFIED`
+EXCLUDED -- feature verified, position not, and offering those as ground truth is the same error one level
+down.**
+
+    18 POSITIVE + 18 NEGATIVE + 9 ABSTENTION-CORRECT = 45 cases x 4 items = 180 judgments
+    135 calls, $2.0473 at an illustrative 15/75 USD per Mtok -- inside the $5 cap
+
+**Prose cannot distinguish a working judge from a stuck one, so `evaluate()` is EXECUTABLE and the tests assert
+the behaviour:**
+
+    stuck on NO       bal_acc 0.50  sens 0.00  spec 1.00   PASS False   <- the refuted design's defect
+    stuck on YES      bal_acc 0.50  sens 1.00  spec 0.00   PASS False
+    always ABSTAINS   abstention on known 1.00             PASS False
+    CORRECT judge     bal_acc 1.00  sens 1.00  spec 1.00   PASS True    <- non-vacuity
+
+**Sensitivity and specificity carry INDEPENDENT 0.70 floors, because balanced accuracy alone can be met by a
+judge excellent on one class and near-chance on the other. No single accuracy figure is returned at all -- on
+an unbalanced set accuracy is reported by the majority class, which is HOW THE REFUTED DESIGN PASSED A STUCK
+JUDGE.** A shortfall in any class refuses and names it rather than shrinking that class.
+
+**`implemented` is now EDIT ACCOMPANIMENT in both tables**, with the note in the table body that the column
+counts proposals accompanied by ANY molecular change and that correspondence is settled on ~2% of attempts and
+only by refutation. **The word "implemented" appears in neither table.**
