@@ -12987,3 +12987,30 @@ and ~35 steps from stopping. Relabelled as the 987 rung of the M5-H scaling curv
 wanted anyway and now gets free.** Killing it would have discarded a valid measurement to correct a name.
 **Consequence for the queue: all three M5-H pools would have been reduced the same way; they now have the fix,
 and the curve becomes 987 / 744 / 1,488 / 2,977.**
+
+### UNCORRECTED IT WOULD STILL HAVE LOOKED LIKE A SCALING CURVE (2026-12-27)
+
+`shared_episodes()` run both ways on every pool, through the production function rather than reimplemented:
+
+    panel                 rows arms=4   rows arms=P-H   uniq hyp 4 -> P-H
+    m5h safe (B running)      7,344        18,945          987 -> 2,977
+    m5h_pool_025              1,769         4,878          259 ->   744
+    m5h_pool_050              3,476         9,843          496 -> 1,488
+    m5h_pool_100              7,344        18,945          987 -> 2,977
+
+**Every pool recovers its full nominal hypothesis count exactly, so the rungs did not need re-deriving -- they
+needed the fix, which they have.**
+
+**And this is the worst available form of the failure: each rung reduces by 2.87-3.02x, NEARLY UNIFORMLY, so the
+experiment would STILL HAVE LOOKED LIKE A SCALING CURVE. 259 -> 496 -> 987 is also roughly 2x per step.** A clean
+monotone result at a third of its intended scale with every denominator wrong, answering a question nobody asked
+-- **and nothing in the curve's shape would have exposed it.** The fourth instrument in this campaign that would
+have produced a clean monotone result by construction.
+
+**The distinction that decided the remedy: a hardcoded complete-record rule needs a code change, a flag never
+passed needs the flag.** It was the second, which is why the fix is `--arms` derived from the task rather than an
+edit to the filter.
+
+**And the LoRA arms were checked rather than assumed unaffected: on the core panel P-H and all-four eligibility
+COINCIDE, which is exactly why 983 groups and 117 steps/epoch were internally consistent there and no discrepancy
+appeared.** An experiment can sit next to a defect and be untouched by it, and only the check says which.
