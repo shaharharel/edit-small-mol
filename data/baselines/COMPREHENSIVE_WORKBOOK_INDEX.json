@@ -1,0 +1,154 @@
+{
+ "sources": {
+  "recovery_381": {
+   "path": "data/baselines/E2DEV_PAPER_RECOVERY_ALLARMS.json",
+   "present": true
+  },
+  "recovery_100": {
+   "path": "data/baselines/E2DEV100_SECTION_A.json",
+   "present": true
+  },
+  "gen_381": {
+   "path": "data/baselines/E2DEV_POP_full_381.json",
+   "present": true
+  },
+  "gen_353": {
+   "path": "data/baselines/E2DEV_POP_small_molecule_353.json",
+   "present": true
+  },
+  "gen_360": {
+   "path": "data/baselines/E2DEV_POP_ref_filtered_360.json",
+   "present": true
+  },
+  "gen_337": {
+   "path": "data/baselines/E2DEV_POP_strict_337.json",
+   "present": true
+  },
+  "gen_100": {
+   "path": "data/baselines/E2DEV100_SECTION_B_BASE.json",
+   "present": true
+  },
+  "phase_b_100": {
+   "path": "data/baselines/E2DEV100_PHASE_B_WORKBOOK.json",
+   "present": true
+  },
+  "m0hsy_66": {
+   "path": "data/baselines/E2DEV_R100X66_WITH_M0HSY.json",
+   "present": true
+  },
+  "series_surrogate_100": {
+   "path": "data/baselines/E2DEV100_SERIES_SURROGATE.json",
+   "present": true
+  },
+  "scaffold_381": {
+   "path": "data/baselines/E2DEV_SCAFFOLD_STRATA.json",
+   "present": true
+  },
+  "clustered": {
+   "path": "data/baselines/E2DEV_CLUSTERED_UNCERTAINTY.json",
+   "present": true
+  },
+  "stratified_paired": {
+   "path": "data/baselines/E2DEV_STRATIFIED_PAIRED.json",
+   "present": true
+  },
+  "exposure_reflevel": {
+   "path": "data/baselines/E2DEV_EXPOSURE_REFERENCE_LEVEL.json",
+   "present": true
+  },
+  "examples": {
+   "path": "data/baselines/E2DEV_REPRESENTATIVE_EXAMPLES.json",
+   "present": true
+  },
+  "reasoning_e1": {
+   "path": "data/baselines/E1_REASONING_CONSISTENCY.json",
+   "present": true
+  },
+  "e1_consolidated": {
+   "path": "data/baselines/E1_CONSOLIDATED.json",
+   "present": true
+  },
+  "e1_scaffold": {
+   "path": "data/baselines/E1DEV_SCAFFOLD_STRATA.json",
+   "present": true
+  }
+ },
+ "gaps": [
+  {
+   "metric": "verified series recovery (S)",
+   "marker": "UNOBTAIN",
+   "reason": "no series field exists in any panel-side table. Upstream must emit a `series_id` per pair, author-stated, scoped within a publication, with the naming quote -- AND propagate it into the panel build, since `pair_basis` reaches no panel-side table either. A fix at one end only leaves the metric unobtainable.",
+   "owner": "upstream extraction"
+  },
+  {
+   "metric": "reasoning quality / plausibility",
+   "marker": "pending_reasoning_owner",
+   "reason": "judge-required: needs a chemist or a validated model judge reading a rationale against a transformation. A structural rule settles only 2.0% of attempts and ONLY BY REFUTATION.",
+   "owner": "reasoning-owner"
+  },
+  {
+   "metric": "reasoning execution (the 2-vs-3 split)",
+   "marker": "pending_reasoning_owner",
+   "reason": "deliberately ONE bucket: whether the implemented edit is THE PROPOSED edit needs a chemist. A global atom count can REFUTE a claim and never CONFIRM one, so no implementation RATE is reportable.",
+   "owner": "reasoning-owner"
+  },
+  {
+   "metric": "intervention results",
+   "marker": "pending_reasoning_owner",
+   "reason": "four interventions are built and seeded; three are M3-M-only (they write the HYPOTHESIS slot) and the paraphrase CONTROL reaches only 28 of 100 queries, so the control that interprets the others is the binding constraint.",
+   "owner": "reasoning-owner"
+  },
+  {
+   "metric": "product likelihood vs matched frozen",
+   "marker": "pending_gpu",
+   "reason": "harness built, tested against a stub with the real tokenizer, and REFUSING its real backend: teacher-forced scoring of a 14B backbone needs a GPU and there is no CPU route.",
+   "owner": "base-owner"
+  },
+  {
+   "metric": "M2 on E2Dev",
+   "marker": "input_absent",
+   "reason": "no E2Dev stream exists: the only M2 panel file is E1Dev (46 queries, K=50, ZERO overlap with the E2Dev panel) despite being named PANEL_M2_complete.json.",
+   "owner": "infer-owner"
+  },
+  {
+   "metric": "M4 / M5 arms",
+   "marker": "pending_training",
+   "reason": "the runs do not exist yet.",
+   "owner": "train-owner"
+  },
+  {
+   "metric": "MolOptAgent-7B / Qwen3-8B",
+   "marker": "pending_gen",
+   "reason": "weights verified (9 of 9 files by size and sha256) and prompts proven byte-identical to the publishers' templates on CPU; no generations yet.",
+   "owner": "base-owner"
+  }
+ ],
+ "sections": [
+  {
+   "n": 1,
+   "title": "recovery ordinary full panel",
+   "source": "data/baselines/E2DEV_PAPER_RECOVERY_ALLARMS.json",
+   "rendered": true
+  },
+  {
+   "n": 2,
+   "population": "full_381  (MAIN)",
+   "source": "data/baselines/E2DEV_POP_full_381.json"
+  },
+  {
+   "n": 2,
+   "population": "sens: small_molecule_353",
+   "source": "data/baselines/E2DEV_POP_small_molecule_353.json"
+  },
+  {
+   "n": 2,
+   "population": "sens: ref_filtered_360",
+   "source": "data/baselines/E2DEV_POP_ref_filtered_360.json"
+  },
+  {
+   "n": 2,
+   "population": "sens: strict_337",
+   "source": "data/baselines/E2DEV_POP_strict_337.json"
+  }
+ ]
+}
