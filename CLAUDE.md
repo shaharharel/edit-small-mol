@@ -5757,3 +5757,43 @@ objective at all -- opposite to conditioning, and equally inside the limit.
 similar edits.** The decisive test remains objective-derangement with the parent held FIXED, which needs
 GPU re-generation and is **structurally meaningless for the two goal-blind arms** -- running it on them
 would return a clean null reading as "the objective does nothing".
+
+### The sharper instrument AGREED with the proxy, and that was reported as a negative (2026-12-27)
+
+Per-compound earliest-ChEMBL-document year on all 42 direct recoveries:
+
+    recovered molecules identified   42 of 42   (38 distinct -- 4 recovered twice)
+    earliest doc year resolved       38 of 38 distinct InChIKeys
+    earliest doc <  2021  COULD be in ChEMBL 28    37 of 42
+    earliest doc >= 2021  CANNOT be in ChEMBL 28    5 of 42
+    absent from ChEMBL 36 entirely                  0 of 42
+    compound year range 1995-2024
+
+**Five of 42 provably post-date the corpus: positive evidence of generation rather than retrieval for
+those five.** And **the 37 is an UPPER BOUND, never overlap** -- "could be in ChEMBL 28" is not "is in the
+2.29 M training pairs", since that prior trained on a filtered pair subset of a corpus holding millions of
+compounds. The honest statement until the corpus lands is at most 37 could have been seen and at least 5
+could not.
+
+**The second finding is about the instrument and was volunteered as a negative:**
+
+    by PAPER year >= 2021      5
+    by COMPOUND year >= 2021   5
+    agree 5 | proxy over-credits 0 | proxy misses 0
+
+**Zero disagreements on 42 queries.** The per-compound test was right to build -- on E1Dev the paper-year
+proxy DID misattribute 1 of 5 -- **and on this set it changes nothing, which its author refused to present
+as the instrument earning its keep.** What it establishes is narrower and still worth having: the earlier
+paper-year stratification is VALIDATED at compound level rather than assumed, so the 12.2%-vs-6.5% figures
+stand on both instruments. **The proxy CAN misattribute and here it did not; both statements are needed,
+and only the pair of them is honest.**
+
+**And a checksum is not extraction verification.** A resumed 3.2 GB download will be checked against the
+published MD5 AND its extracted pair count against the published 2,287,588: **the checksum confirms the
+bytes, the row count confirms the thing extracted is what the paper describes.** A resumed file is
+precisely where a silent corruption is most plausible.
+
+**Host state gets read at quote time or carries a timestamp.** A stale 7-of-12 shard figure was carried
+into a report that dated every other number -- the same shape as an instance-status `RUNNING` that was
+correct when read and wrong as a conclusion thirty minutes later. **Infrastructure state goes stale faster
+than scientific results**, and a figure in a report is one somebody will act on.
