@@ -38,10 +38,30 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "..", "..", "sr
 #: Verbs that assert a structural change. Deliberately narrow: these are change CLAIMS, not
 #: chemistry vocabulary, so "the aniline ring is important" does not match while "replace the
 #: aniline ring" does.
-EDIT_VERB = re.compile(
-    r"\b(replac\w*|substitut\w*|introduc\w*|add(?:ing|ed|s)?|remov\w*|swap\w*|convert\w*|"
-    r"modif\w*|install\w*|extend\w*|cyclis\w*|cycliz\w*|fluorinat\w*|methylat\w*|"
-    r"truncat\w*|shorten\w*|lengthen\w*|append\w*)\b", re.I)
+#: TWO LEXICON VERSIONS, published side by side, because they are two INSTRUMENTS and not two
+#: readings. v1 produced every emptiness figure reported before 2026-12-27; v2 adds operation verbs
+#: that a hand inspection of 100 rejected targets found the corpus actually uses -- 52 of those 100
+#: turned on this gap.
+#:
+#: REJECTED CANDIDATES, with the measurement that rejected them, because "considered and rejected"
+#: is more useful than silence:
+#:   select  -> `select\w*` matches "selectivity" and "selective", which are PROPERTIES (82 hits)
+#:   use     -> generic; "use substituents", "using an appropriate linker" (99 strategy hits)
+#:   occupy  -> a POSE statement: "occupies the S1 pocket" (46 hypothesis hits)
+#:   fill    -> mostly "solvent-filled"; this COSTS the genuine "Fill the hydrophobic cavity with a
+#:              larger ring system" case, which stays rejected. Stated rather than hidden.
+LEXICON_V1 = (r"\b(replac\w*|substitut\w*|introduc\w*|add(?:ing|ed|s)?|remov\w*|swap\w*|convert\w*"
+              r"|modif\w*|install\w*|extend\w*|cyclis\w*|cycliz\w*|fluorinat\w*|methylat\w*"
+              r"|truncat\w*|shorten\w*|lengthen\w*|append\w*)\b")
+LEXICON_V2 = (LEXICON_V1[:-3]
+              + r"|rigidif\w*|vary|varied|varying|variation\w*|constrain\w*|restrain\w*"
+              + r"|fus(?:e|es|ed|ing|ion)|exchang\w*|alkylat\w*|mask\w*|block\w*"
+              + r"|drop|dropp\w+|lose|losing|cut|cutting)\b")
+LEXICONS = {"v1": LEXICON_V1, "v2": LEXICON_V2}
+LEXICON_VERSION = os.environ.get("REASONING_LEXICON", "v2")
+if LEXICON_VERSION not in LEXICONS:
+    raise SystemExit(f"REFUSED: REASONING_LEXICON={LEXICON_VERSION!r} is not one of {sorted(LEXICONS)}")
+EDIT_VERB = re.compile(LEXICONS[LEXICON_VERSION], re.I)
 
 #: A rationale that states a goal but no structural operation.
 GENERIC = re.compile(r"\b(improve|increase|reduce|optimi[sz]e|enhance|better|affinity|potency|"

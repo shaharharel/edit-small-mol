@@ -87,15 +87,38 @@ def test_an_unknown_class_REFUSES_rather_than_counting_as_zero_everywhere():
 
 @needs
 def test_the_lexicon_audit_reports_the_operation_verbs_it_CANNOT_see():
-    aud = srr.audit_lexicon()
-    absent = set(aud["operation_verbs_ABSENT"])
-    assert {"vary", "fill", "constrain"} <= absent, (
-        "these are genuine operation verbs the classifier misses; the audit exists so every rate "
-        "ships as an upper bound rather than as a measurement of emptiness")
-    assert {"replace", "introduce"} <= set(aud["operation_verbs_present"])
-    assert "UPPER BOUND" in aud["consequence"]
+    """VERSION-AWARE. This test used to assert that vary/fill/constrain are all absent, which
+    encoded the v1 GAP as a specification -- so it failed when the gap was closed, which is a test
+    behaving correctly rather than a regression. It now pins BOTH sides: v2 sees the verbs the hand
+    inspection evidenced, and STILL cannot see `fill`, which was rejected on measurement because it
+    mostly matches "solvent-filled". The upper-bound consequence therefore survives the fix."""
+    import importlib.util as _iu
+
+    def _aud(ver):
+        os.environ["REASONING_LEXICON"] = ver
+        sp = _iu.spec_from_file_location("srr_" + ver, SCRIPT)
+        m = _iu.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        return m.audit_lexicon()
+
+    try:
+        a1, a2 = _aud("v1"), _aud("v2")
+    finally:
+        os.environ["REASONING_LEXICON"] = "v2"
+
+    # v1: the gap the hand inspection measured.
+    assert {"vary", "fill", "constrain"} <= set(a1["operation_verbs_ABSENT"])
+    # v2: the evidenced verbs are now visible.
+    assert {"vary", "constrain"} <= set(a2["operation_verbs_present"])
+    # v2: `fill` is STILL absent, by decision rather than by oversight.
+    assert "fill" in set(a2["operation_verbs_ABSENT"]), (
+        "fill was rejected on measurement -- it mostly matches 'solvent-filled' -- so the one "
+        "genuine 'Fill the hydrophobic cavity' case stays rejected and the rate stays an upper bound")
+    for a in (a1, a2):
+        assert {"replace", "introduce"} <= set(a["operation_verbs_present"])
+        assert "UPPER BOUND" in a["consequence"]
     # The inconsistency is a measurement, not a remark: one noun form matches and one does not.
-    ni = aud["noun_form_inconsistency"]
+    ni = a1["noun_form_inconsistency"]
     assert ni["substitutions"] is True and ni["substituents"] is False
 
 

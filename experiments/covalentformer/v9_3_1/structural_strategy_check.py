@@ -54,6 +54,14 @@ _spec.loader.exec_module(_rc)
 
 #: Claims whose truth a parent/product pair can settle. Each is (regex, predicate-name).
 #: The regexes were written AFTER measuring the corpus vocabulary, not before.
+#: The CLAIM lexicon is versioned separately from EDIT_VERB because they feed DIFFERENT published
+#: figures: EDIT_VERB -> the emptiness rates (55.7% / 58.3%), DECIDABLE_CLAIMS -> the decidability
+#: rates (7.1% / 9.9%) and the structural settled/refuted verdicts. Both are published side by side
+#: with the version that produced them.
+CLAIM_LEXICON_VERSION = os.environ.get("CLAIM_LEXICON", "v2")
+if CLAIM_LEXICON_VERSION not in ("v1", "v2"):
+    raise SystemExit(f"REFUSED: CLAIM_LEXICON={CLAIM_LEXICON_VERSION!r} is not v1 or v2")
+
 DECIDABLE_CLAIMS = [
     # The negative lookahead is load-bearing: "introduce a ring NITROGEN" is a heteroatom placed
     # INSIDE an existing ring, not a new ring, and without it that phrase matched both this claim
@@ -62,7 +70,13 @@ DECIDABLE_CLAIMS = [
     ("ring_count_increase",
      r"\b(add|introduc\w+|append|install|form\w*|close|cycliz\w+)\b[^.]{0,30}"
      r"\bring\b(?!\s*(nitrogen|heteroatom|oxygen|sulfur|sulphur|carbon|atom|n\b|o\b|s\b))"
-     r"|\bring (closure|formation|annulation)\b|\badditional ring\b|\bfus\w+ ring\b"),
+     r"|\bring (closure|formation|annulation)\b|\badditional ring\b|\bfus\w+ ring\b"
+     # v2: cyclisation STANDALONE. v1 required "ring" within 30 chars of the verb, so
+     # "cyclizing the amino group to the carbon backbone" was missed -- a cyclisation creates a
+     # ring whether or not the sentence uses the word. Conservative on purpose: "constrain the
+     # linker into a ring" stays UNDECIDABLE here, because `constrain\w*.{0,30}ring` would also
+     # match "constrain the ring geometry", where no ring is created.
+     + (r"|\bcycli[sz]\w*\b|\bannulat\w*\b" if CLAIM_LEXICON_VERSION == "v2" else "")),
     ("ring_count_decrease",
      r"\bring[- ]open\w*\b|\bopen\w*\b[^.]{0,20}\bring\b|\b(remov\w+|delet\w+|excis\w+)\b[^.]{0,30}\bring\b"),
     ("nitrogen_introduced",

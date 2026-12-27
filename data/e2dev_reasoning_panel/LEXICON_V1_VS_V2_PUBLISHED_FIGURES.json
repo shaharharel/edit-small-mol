@@ -1,0 +1,125 @@
+{
+  "decidability_DECIDABLE_CLAIMS": {
+    "monitor/hypothesis": {
+      "move": 0.0,
+      "n": 240,
+      "unit": "texts",
+      "v1_count": 72,
+      "v1_pct": 30.0,
+      "v2_count": 72,
+      "v2_pct": 30.0
+    },
+    "monitor/strategy": {
+      "move": 0.0,
+      "n": 240,
+      "unit": "texts",
+      "v1_count": 7,
+      "v1_pct": 2.9,
+      "v2_count": 7,
+      "v2_pct": 2.9
+    },
+    "training/hypothesis": {
+      "move": 0.1,
+      "n": 9271,
+      "unit": "texts",
+      "v1_count": 656,
+      "v1_pct": 7.1,
+      "v2_count": 664,
+      "v2_pct": 7.2
+    },
+    "training/strategy": {
+      "move": 1.2,
+      "n": 9271,
+      "unit": "texts",
+      "v1_count": 922,
+      "v1_pct": 9.9,
+      "v2_count": 1029,
+      "v2_pct": 11.1
+    }
+  },
+  "emptiness_EDIT_VERB": {
+    "generated:M0-HSY/E1Dev_all46": {
+      "move": -3.5,
+      "n": 145,
+      "recomputed_not_read_from_a_v1_artifact": true,
+      "unit": "parseable attempts",
+      "v1_pct": 22.1,
+      "v2_pct": 18.6
+    },
+    "generated:M2/E1Dev_all46": {
+      "move": -20.3,
+      "n": 2157,
+      "recomputed_not_read_from_a_v1_artifact": true,
+      "unit": "parseable attempts",
+      "v1_pct": 52.1,
+      "v2_pct": 31.8
+    },
+    "generated:M3/E1Dev_all46": {
+      "move": -28.9,
+      "n": 2146,
+      "recomputed_not_read_from_a_v1_artifact": true,
+      "unit": "parseable attempts",
+      "v1_pct": 58.4,
+      "v2_pct": 29.5
+    },
+    "generated:M3/E2Dev_frozen100": {
+      "move": -23.8,
+      "n": 939,
+      "recomputed_not_read_from_a_v1_artifact": true,
+      "unit": "parseable attempts",
+      "v1_pct": 58.3,
+      "v2_pct": 34.5
+    },
+    "source:E2Dev_validation": {
+      "move": -21.4,
+      "n": 1379,
+      "unit": "records, hypothesis+strategy combined",
+      "v1_pct": 61.7,
+      "v2_pct": 40.3
+    },
+    "source:train": {
+      "move": -24.1,
+      "n": 9271,
+      "unit": "records, hypothesis+strategy combined",
+      "v1_pct": 55.7,
+      "v2_pct": 31.6
+    }
+  },
+  "fields_are_never_pooled": "the hypothesis field states a BELIEF, not an operation, so scoring it for an operation is wrong in KIND and no vocabulary fixes that",
+  "headline": {
+    "M0-HSY_moves_least": "22.1 -> 18.6, a -3.4 move against -20 to -29 for the trained arms. Its 145 attempts are PARTIAL and SELECTED by its own tag closure, so no comparison is drawn from the difference.",
+    "the_COMPARISON_survives_the_LEVEL_moves": "Under v1 the model sat inside the human reference band (M3 58.3%% within 55.7-61.7%%). Under v2 it still does (M3 34.5%% within 31.6-40.3%%). Source and generated moved by comparable amounts, -21 to -29 points, because ONE lexicon scores both sides. The finding that the model reproduces its source's rate is robust to the lexicon; the absolute level is not.",
+    "the_retraction_STANDS_and_is_not_rehabilitated_by_the_lexicon": "'over 93%% on both sides of the loss' goes 92.9 -> 92.8 (hypothesis) and 90.1 -> 88.9 (strategy). It was retracted on the hand inspection, not on vocabulary, and the lexicon fix moves it by about a point. Both corrections are owed; neither substitutes for the other.",
+    "the_two_corrections_are_INDEPENDENT": "52 of 100 hand-inspected rejections were category 1 (the checker missed a real operation), yet fixing the vocabulary moves DECIDABILITY by only +0.1 and +1.2 points while moving EMPTINESS by ~24. Those category-1 items are operations that are MEANINGFUL but still NOT STRUCTURALLY DECIDABLE: a rigidification cannot be checked from atom counts. So the vocabulary fix lands almost entirely on one metric, and the hand inspection's conclusion rests on category 4 -- which no vocabulary can fix."
+  },
+  "structural_verdicts": {
+    "arm": "M3 / E2Dev frozen-100",
+    "denominator": 939,
+    "v1_unambiguously_settled": 19,
+    "v2_unambiguously_settled": 20
+  },
+  "two_lexicons_different_figures": {
+    "DECIDABLE_CLAIMS": "the decidability family (7.1 / 9.9) and the structural settled verdicts",
+    "EDIT_VERB": "the emptiness family (classes 4+5): 55.7 / 61.7 / 58.3 / 52.1"
+  },
+  "v2_additions": [
+    "rigidify",
+    "vary/varied/varying/variation",
+    "constrain/restrain",
+    "fuse/fused/fusing/fusion",
+    "exchange",
+    "alkylate",
+    "mask",
+    "block",
+    "drop/lose/cut",
+    "CLAIM: standalone cyclisation and annulation (v1 required 'ring' within 30 chars)"
+  ],
+  "v2_rejected_with_the_measurement_that_rejected_them": {
+    "constrain_into_a_ring_as_a_CLAIM": "left undecidable: `constrain\\w*.{0,30}ring` would also match 'constrain the ring geometry', where no ring is made",
+    "fill": "mostly 'solvent-filled'. This COSTS the genuine 'Fill the hydrophobic cavity with a larger ring system' case, which stays rejected -- stated rather than hidden.",
+    "occupy": "a POSE statement: 'occupies the S1 pocket' (46 hypothesis hits)",
+    "select": "matches selectivity / selective, which are PROPERTIES (82 hypothesis hits)",
+    "use": "generic: 'use substituents', 'using an appropriate linker' (99 strategy hits)"
+  },
+  "what_this_is": "Every published figure that used a lexicon, recomputed under BOTH versions IN ITS OWN UNIT. v1 and v2 are two INSTRUMENTS, not two readings: v1 produced every figure published before 2026-12-27."
+}
