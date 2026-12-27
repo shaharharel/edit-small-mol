@@ -34,6 +34,12 @@ ADAPTER="${ADAPTER:?ADAPTER must be passed explicitly}"
 TASK="${TASK:?TASK must be passed explicitly}"
 QUERIES="${QUERIES:?QUERIES must be passed explicitly}"
 K="${K:?K must be passed explicitly -- a default budget is not comparable to anything}"
+# WHICH flag carries K is TASK-DEPENDENT and cli.py refuses the wrong one (verified: passing
+# --budget-k for task M3-R was REFUSED in 4 s, before any weight was read, because it "would be
+# silently ignored and the evidence would record the DEFAULT as though it were your budget").
+# So the flag is REQUIRED here too: --k for the direct arms, --budget-k for the M3 chain.
+KFLAG="${KFLAG:?KFLAG must be passed explicitly: --k for direct arms, --budget-k for the M3 chain}"
+case "$KFLAG" in --k|--budget-k) ;; *) echo "REFUSED: KFLAG must be --k or --budget-k, got $KFLAG" >&2; exit 81;; esac
 PY="${PY:-/home/shaharh_quris_ai/miniconda3/envs/quris/bin/python}"
 
 [ -d "$SRC" ] || { echo "REFUSED: deployed revision absent: $SRC" >&2; exit 75; }
@@ -60,7 +66,7 @@ TXT
   T0=$(date -u +%s)
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli infer \
       --model "$MODEL" --adapter "$ADAPTER" --tasks "$TASK" \
-      --queries "$QUERIES" --budget-k "$K" --run-dir "$RD" \
+      --queries "$QUERIES" "$KFLAG" "$K" --run-dir "$RD" \
       > "$RD/infer.log" 2>&1
   RC=$?                                  # NOT piped: $? after a pipe is the pipe's, not ours
   T1=$(date -u +%s)
