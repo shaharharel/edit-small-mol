@@ -9423,3 +9423,76 @@ prompt contract file would be exactly the unidentifiable tree the two-owner rule
 eval points from epoch fractions and **`--eval-every` REPLACES that schedule rather than enabling it.** The
 historical `eval at []` was a property of a 20-step budget falling below the first eval point at step 27, not
 of the flag -- **which matters for anyone sizing a short run on a 4-hour wall.**
+
+### The frozen arm talks about OUTCOMES and the trained arms talk about EDITS (2026-12-27)
+
+The structural check's "why is this rationale out of reach" markers measure something the metric was
+not built for: WHAT KIND of thing a rationale talks about. On E1Dev, where **M2 and M0-HSY share the
+SAME PROMPT** (M2 prompt, 384 tokens), so a register difference between them is not a prompt
+artifact:
+
+    marker                 M2 trained    M0-HSY frozen    M3 chain (also trained)
+    activity_property      608  28.2%      116  80.0%       59   2.7%
+    physchem_property      402  18.6%       34  23.4%      126   5.9%
+    electronic_property     66   3.1%       16  11.0%       10   0.5%
+    vague_position        1251  58.0%       42  29.0%     1104  51.4%
+    bioisosterism          266  12.3%        0   0.0%      238  11.1%
+    denominators          2,157 attempts   145 attempts   2,146 attempts
+
+**Both TRAINED arms carry medicinal-chemistry edit vocabulary -- bioisostere 12.3% and 11.1%,
+position 58.0% and 51.4% -- and the frozen arm under the same prompt does not, while the frozen arm
+is dominated by activity language at 80.0% against 28.2%.** It replicates across M2 (direct) and M3
+(chain), two different architectures, which is what makes TRAINING the attribution rather than one
+arm's quirk. **This is the first thing measured in this lane that training installs BEYOND the
+output contract.**
+
+Three limits travel with it. **These are LEXICAL markers: vocabulary, not semantics.** The frozen
+arm's 145 parseable attempts are a subset SELECTED BY ITS OWN TAG CLOSURE, so every comparison sets
+the trained arms' whole output against the frozen arm's parseable minority. And **bioisosterism is
+0 of 145**, reported with its denominator and NOT characterised, because three zeros on this
+campaign stopped being zero once their denominator grew. **No ratio against that zero is quoted:**
+the first rendering printed "246.6x", which is an artifact of a divide-by-zero floor and not a
+number -- the same shape as a rate computed over an empty denominator.
+
+**The same caveat kills the obvious reading of the five-class table.** Three arms, E1Dev, 46
+queries, K=50, one invocation:
+
+    arm       parseable  cls1  2or3  cls4  cls5  impl%   4+5%
+    M2             2157    61   905   482   642  93.7%  52.1%
+    M0-HSY          145     0   113    24     8 100.0%  22.1%
+    M3             2146    18   797   542   712  97.8%  58.4%
+
+**The frozen arm's 22.1% class-4+5 looks like the best reasoning in the table and is not comparable:
+its denominator is FIFTEEN TIMES smaller and parse-selected.** The clean contrast is M2 vs M3 at
+2,157 and 2,146, where M3 performs its proposals more often (97.8% vs 93.7%) and returns the parent
+far less (18 vs 61) while carrying MORE operationally empty rationales (58.4% vs 52.1%) -- they move
+in opposite directions and neither arm is simply better.
+
+**And the parent guard fired on its author, which is why two panel shapes are now handled.** E2Dev's
+scoring panel is a DICT keyed by query_id carrying `parent_smiles`; E1Dev's scoring panel has NO
+parent at all (keys direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, a LIST of
+`{join_keys:{query_id}, inputs:{parent_smiles}}`. Calling `.items()` on that list raises, and
+guessing one shape would have scored the other with no parents -- the manufactured zero the guard
+exists for. The refusal now names where the parent lives.
+
+### A quoted heredoc is the only commit message a shell cannot eat (2026-12-27)
+
+Two defects in one pushed commit MESSAGE, opposite errors made in a single command: `$C` was escaped
+so the suite count read literally `$C passed`, and backticks were NOT escaped so
+`adapt_traces_to_panel.py` and `parent_smiles` ran as commands and their empty output replaced them
+-- one line lost its script name entirely.
+
+**This file already records the backtick half ("use -F for every commit message containing
+backticks") and `-F` WAS used.** The gap is that `-F -` with an UNQUOTED heredoc still expands,
+because expansion happens in the shell before git ever sees the bytes. A disposition about which
+flag to use cannot cover it.
+
+**The mechanical replacement: write the message to a FILE with a QUOTED heredoc, inject any dynamic
+value into that file afterwards, then `git commit -F <file>`.** A quoted heredoc cannot eat a
+backtick and cannot drop a variable, and the injection step is visible and checkable -- assert the
+placeholder was present before substituting and absent after.
+
+Also: this is the second pushed message in one session carrying a wrong suite count, after one that
+said 92 where the truth was 90. The first was COMPUTED instead of read; the second was read
+correctly and then destroyed by the shell. **Same symptom, two unrelated causes, and only the second
+is fixed by the heredoc rule.**
