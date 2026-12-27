@@ -13088,3 +13088,37 @@ the whole argument.** Raised by its owner rather than taken unilaterally.
 
 **And a `Reason` field that gave three different answers in one day is a statement about the instant it was read,
 never a carried verdict** -- the same class as an instance status or an idle check.
+
+### PHASE 1 AUDIT COMPLETE: the loss mechanism verified by EXERCISING it, each check with its non-vacuity pair (2026-12-27)
+
+    MASKING        corrupted position OUTSIDE every span moves NO field loss          OK
+    NORMALIZATION  uniform rescale 1.0 -> 5.0 is a NO-OP            10.000 -> 10.000  OK
+                   NON-uniform (A 1.0, B 0.1) DOES move it          10.000 ->  1.818  OK
+    NO DILUTION    IGNORE_INDEX inside a span excluded                                OK
+    DIFFERENTIABLE gradient reaches supervised positions, ZERO elsewhere    0.00e+00  OK
+    CAUSAL SHIFT   logit t1-1 MOVES field A · logit t1 does NOT                       OK
+
+**Every check ships with its NON-VACUITY PAIR** -- the uniform no-op paired with a non-uniform move, because an
+implementation ignoring weights entirely would pass the first alone; gradient-reaches paired with
+gradient-is-zero-elsewhere; the causal shift tested in both directions. **The normalization trap is now measured
+rather than cited: `field_losses` divides by the weight sum, so a uniform reweighting is a knob that appears to
+work while doing nothing, and `10.000 -> 1.818` under `(1.0, 0.1)` is exactly `(1.0x0 + 0.1x20)/1.1`.**
+
+**One gap named rather than papered over: `_counts` is not exposed, so per-field supervised token counts are
+verified only indirectly, via the dilution test.**
+
+    item                            result
+    1 the 1,836 anomaly             cause found: shared_episodes intersects across `arms`;
+                                    `--arms` defaulted to all four production arms
+    2 duplicates / near-duplicates  near-dups ~zero ON THE STREAM; repetition at the
+                                    PUBLICATION level, max 56 presentations from one paper
+    3 per-checkpoint coverage       done per arm, each against its own panel NAMED IN THE ROW
+    4 loss mechanism                all checks pass with non-vacuity pairs; one named gap
+
+### 77-84% and 99% are coverage at the MINIMUM and at ONSET -- not a disagreement
+
+Flagged before it could become a false conflict between two owners' figures. **Coverage at the minimum (where
+validation is best) and coverage at onset (where the gap begins widening) are different definitions, both ours,
+and neither contradicts the other.** Every coverage figure now states WHICH, alongside the panel it is measured
+against -- **two qualifiers on one number, because the campaign has already lost time to each of them
+separately.**
