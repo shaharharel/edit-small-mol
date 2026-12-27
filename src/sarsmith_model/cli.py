@@ -1539,9 +1539,37 @@ def op_infer(a):
                               'product_raw': at.product_smiles_raw,
                               'product_canonical': at.product_canonical,
                               'parse_reason': at.parse_reason,
+                              # ADDITIVE. `tokens` is the count of token IDS THE MODEL
+                              # GENERATED (out[0][n_prompt:].shape[0]), NOT a re-encode of
+                              # the decoded string -- the two differ and only the generated
+                              # count answers throughput. ABSENT on shards produced before
+                              # this revision; absent is not zero.
+                              'tokens_generated': at.tokens,
+                              'runtime_s': at.runtime,
                               'raw_text': at.raw_text} for at in attempts],
             })
         out = {'mode': 'M3_autonomous', 'decoder': 'inference.decode_chain',
+               'timing_fields': {
+                   'added_revision': 'per-attempt timing serialized from this revision onward',
+                   'tokens_generated': ("count of token IDs THE MODEL GENERATED, "
+                                        "out[0][n_prompt:].shape[0]. NOT a tokenizer re-encode "
+                                        "of the decoded string -- the two differ and only the "
+                                        "generated count answers the throughput question."),
+                   'runtime_s': 'wall seconds for this attempt, model load EXCLUDED',
+                   'absent_is_not_zero': ("these keys are ABSENT from every artifact produced "
+                                          "before this revision. A reader must treat a missing "
+                                          "key as NOT MEASURED, never as 0."),
+                   'null_is_ambiguous': ("inference.py populates Attempt with "
+                                         "`tokens=(gen.n_new_tokens or None)`, so a GENUINE "
+                                         "zero-token completion is stored as null and is "
+                                         "indistinguishable from a backend error. null means "
+                                         "'no measurement OR zero', and the two cannot be "
+                                         "separated from this field alone -- use `status` and "
+                                         "`raw_text` to tell them apart. Reported rather than "
+                                         "silently changed, because altering the existing "
+                                         "population would not be additive."),
+                   'derivable': 'attempts/s and tokens/s are now derivable per shard and per arm',
+               },
                'n_queries': len(recs), 'shape': [a.n_plans, a.n_products],
                'budget_k': a.budget_k, 'allocation': 'round_robin_across_plans',
                'backfill_failed_plans': False,
@@ -1613,6 +1641,11 @@ def op_infer(a):
                                        'product_raw': at.product_smiles_raw,
                                        'product_canonical': at.product_canonical,
                                        'parse_reason': at.parse_reason,
+                                       # ADDITIVE, see the note in the artifact's
+                                       # `timing_fields` block. Generated-token count, not
+                                       # a re-encode; absent on earlier shards.
+                                       'tokens_generated': at.tokens,
+                                       'runtime_s': at.runtime,
                                        'raw_text': at.raw_text} for at in attempts]})
             # FLUSH THIS QUERY NOW. The final artifact is written only after the whole
             # shard, so a preemption mid-shard loses every completed attempt: 35 minutes
@@ -1641,6 +1674,27 @@ def op_infer(a):
         # because in the chain each one would spend n_products slots.
         planner = task == 'M3-R'
         out = {'mode': task, 'decoder': 'inference.decode_direct', 'n_queries': len(recs),
+               'timing_fields': {
+                   'added_revision': 'per-attempt timing serialized from this revision onward',
+                   'tokens_generated': ("count of token IDs THE MODEL GENERATED, "
+                                        "out[0][n_prompt:].shape[0]. NOT a tokenizer re-encode "
+                                        "of the decoded string -- the two differ and only the "
+                                        "generated count answers the throughput question."),
+                   'runtime_s': 'wall seconds for this attempt, model load EXCLUDED',
+                   'absent_is_not_zero': ("these keys are ABSENT from every artifact produced "
+                                          "before this revision. A reader must treat a missing "
+                                          "key as NOT MEASURED, never as 0."),
+                   'null_is_ambiguous': ("inference.py populates Attempt with "
+                                         "`tokens=(gen.n_new_tokens or None)`, so a GENUINE "
+                                         "zero-token completion is stored as null and is "
+                                         "indistinguishable from a backend error. null means "
+                                         "'no measurement OR zero', and the two cannot be "
+                                         "separated from this field alone -- use `status` and "
+                                         "`raw_text` to tell them apart. Reported rather than "
+                                         "silently changed, because altering the existing "
+                                         "population would not be additive."),
+                   'derivable': 'attempts/s and tokens/s are now derivable per shard and per arm',
+               },
                # Shards generated before and after this change differ in WHEN bytes reached
                # disk. Not a scientific difference, but an artifact that cannot say how it was
                # written invites the wrong reconstruction later -- the M0-Y prompt-version

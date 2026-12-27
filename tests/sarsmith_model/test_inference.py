@@ -1633,3 +1633,68 @@ def test_a_string_or_empty_expected_is_refused_not_parsed():
     # And the correct call is untouched.
     ok = parse_completion(text, ("hypothesis", "strategy"), policy="strict_tags")
     assert ok.ok is True, ok
+
+
+class _TimedBackend:
+    """Returns known timing so PROPAGATION can be asserted.
+
+    Tests the plumbing from GenerationResult to Attempt and nothing else: **no number produced
+    under a fake backend is a result about any model.** The point is that per-attempt timing
+    reaches the record, not that any arm is fast.
+    """
+    is_stand_in = True
+    checkpoint_id = "timed-fake@0"
+
+    def __init__(self, n_new_tokens=37, runtime_s=1.25):
+        self._n, self._r = n_new_tokens, runtime_s
+
+    def checkpoint_for(self, adapter):
+        return f"{self.checkpoint_id}+{adapter or 'frozen'}"
+
+    def generate(self, prompt, *, decoding, seed, adapter=None, task=None):
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
+        return GenerationResult(text="<product>CCO</product>", n_prompt_tokens=11,
+                                n_new_tokens=self._n, runtime_s=self._r)
+
+
+def _timed_attempts(backend, k=2):
+    from sarsmith_model.inference import METHODS, PromptRenderer, Query, decode_direct
+    from sarsmith_eval.baselines.lm.decoding import BY_METHOD
+
+    class _Tok:
+        chat_template = "x"
+
+        def apply_chat_template(self, msgs, tokenize=False, add_generation_prompt=True):
+            return str(msgs)
+
+    q = Query(query_id="q1", parent_smiles="CCO", objective="increase potency")
+    spec = METHODS["M1"]
+    return decode_direct(backend, q, renderer=PromptRenderer(_Tok()), spec=spec,
+                         decoding=BY_METHOD["chemdfm_base"], budget=k, root_seed=7,
+                         condition_id="timing-plumbing")
+
+
+def test_per_attempt_tokens_and_runtime_reach_the_attempt_record():
+    """Without this, tokens/s stays underivable and no throughput change can be verified."""
+    attempts = _timed_attempts(_TimedBackend(n_new_tokens=37, runtime_s=1.25))
+    assert attempts, "non-vacuity: the stub must actually produce attempts"
+    for at in attempts:
+        assert at.tokens == 37, at.tokens
+        assert at.runtime == 1.25, at.runtime
+        d = at.as_trace()
+        assert d["tokens"] == 37 and d["runtime"] == 1.25
+
+
+def test_a_genuine_zero_token_completion_is_stored_as_null_and_is_AMBIGUOUS():
+    """The quirk is documented by a test rather than only by a comment.
+
+    `tokens=(gen.n_new_tokens or None)` turns a real zero into null, so null means "no
+    measurement OR zero" and cannot be read as either on its own. Left as-is deliberately:
+    changing the population would not be additive. A consumer separates the cases with
+    `status` and `raw_text`, and this test exists so the behaviour cannot change silently.
+    """
+    attempts = _timed_attempts(_TimedBackend(n_new_tokens=0, runtime_s=0.4))
+    assert attempts
+    for at in attempts:
+        assert at.tokens is None, "a zero is stored as null -- see the artifact's timing_fields"
+        assert at.runtime == 0.4, "runtime is unaffected, so the two are not both ambiguous"
