@@ -12794,3 +12794,48 @@ the same STEP, coverage is not the mechanism and the exhaustion story fails.**
 
 **And M5-M will be confirmed against the rendered PROMPT AND COMPLETION before any reuse of M3-M, not the field
 tuple alone** -- which is how M5-S turned out to need its own entry while looking close to an existing task.
+
+### EXHAUSTION MARKS WHERE THE TURN HAPPENS; REPETITION DRIVES WHAT FOLLOWS (2026-12-27)
+
+    historical M3-R   steps  54 -> 108
+        unique hypotheses       462 -> 463        +1   (+0.2%)
+        repeated presentations  387 -> 1235     +848   (3.19x)
+        validation           2.5544 -> 2.7068  +0.1524  WORSENS
+
+    expanded M3-R     steps 144 -> 216   *** CONTAMINATED PANEL ***
+        unique hypotheses      1184 -> 1189       +5   (+0.4%)
+        repeated presentations 1107 -> 2254    +1147   (2.04x)
+        validation           2.4802 -> 2.6188  +0.1386  WORSENS
+
+**Validation worsens while unique exposure is FLAT BY CONSTRUCTION, so the degradation after the turn cannot be
+attributed to loss of fresh supply.** Both halves must travel together: **exhaustion marks WHERE the turn happens
+(onset at 99.8% / 99.0%); what drives the degradation AFTER it is REPETITION.** The onset finding established
+only the first and was open to being read as the second.
+
+**Outside the saturated region the three axes are indistinguishable** -- "ran out of new hypotheses", "repeated
+the old ones more" and "took more steps" are the same event, and at 3-5 points with all three rising together
+no rank correlation can separate them (Spearman +0.46/+0.60/+0.60 and +1.00/+1.00/+1.00). **Reported as a
+description, not a verdict. The saturated region is the ONLY segment where the axes disagree, which is what
+makes it the informative one.**
+
+### The nested rungs give a 9.5x ladder where the panel step offers 2.12x
+
+    subset     rows   uniq hyp (M3-R)   % of 983
+    frac010     675               103      10.5%
+    frac025    1809               236      24.0%
+    frac050    3673               499      50.8%
+    frac100    7569               983     100.0%
+    nesting by pair_uid: 010 subset-of 025 subset-of 050 subset-of 100, 0 rows absent at every step
+
+**103 -> 983 is 9.5x INSIDE M3-R's own task, against the 2.12x the panel step offers, and the rungs already
+exist.** So **"M3-R is capped out of the diversity test" was true at the PANEL level and false at the SUBSET
+level** -- the test is available with no new data and no task change.
+
+**And a property stated rather than assumed: the rungs are ROW-nested and their hypothesis counts come out almost
+exactly proportional (10.5 / 24.0 / 50.8 / 100.0%). A row-nested ladder could easily have been
+hypothesis-skewed, so that proportionality is a property of THIS panel and not a guarantee -- the M5-H pools
+must still be nested by unique hypothesis.**
+
+**The deciding instrument for the panel question was the run's own `command.txt`, not either owner's
+measurement** -- the same class of evidence as identifying a panel by `pair_uid` resolution rather than by a
+directory name.
