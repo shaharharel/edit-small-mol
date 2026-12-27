@@ -56,7 +56,11 @@ rsync -az --exclude='__pycache__' --exclude='.git' --exclude='._*' \
 # AND VERIFY IT, because an exclusion that silently stops working is worse than none: a
 # transfer tool reports on its own invocation, never on the bytes that arrived.
 _host="${DEST%%:*}"; _path="${DEST#*:}"
-_ad=$(ssh $SSH_OPTS "$_host" "find '$_path' -name '._*' 2>/dev/null | wc -l" 2>/dev/null || echo unknown)
+# $SSH_CMD, not $SSH_OPTS: the latter is never defined, and under `set -u` this line aborted
+# the script AFTER a successful transfer -- so the AppleDouble verification below has never
+# executed, and a deploy that worked reported failure. A guard that cannot run is worse than a
+# missing one, because the comment above claims it is there.
+_ad=$($SSH_CMD "$_host" "find '$_path' -name '._*' 2>/dev/null | wc -l" 2>/dev/null || echo unknown)
 if [ "$_ad" = "unknown" ]; then
   echo "WARNING: could not count AppleDouble files at the destination -- NOT a clean result"
 elif [ "$_ad" -gt 0 ] 2>/dev/null; then
