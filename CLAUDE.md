@@ -11089,3 +11089,45 @@ watchers failed in ways that produced a perfectly healthy-looking stream.
 
 The blind window cost nothing and that was luck: no state changed in it. **A shard completing or a smoke failing
 would have gone unreported for half an hour with no way to know.**
+
+### An ESCAPE HATCH takes a reason, not a flag -- and BOTH expanded arms degrade at their second eval (2026-12-27)
+
+Both `data/cli.py` call sites now audit by default, **so an exposed population is refused at BUILD time rather
+than audited afterwards.** The line that matters more than the two: **`--allow-exposed` takes a REASON STRING,
+not a bare flag.** The unsafe panel is preserved on purpose -- the comparison against what the stopped arms
+consumed needs it -- **so a rebuild path must exist; but a bare switch would be reached for in exactly the
+hurried circumstances that cause the mistake, and would leave no record of why.** That is
+`GATE_PANEL_MAX_QUERIES` applied to an ESCAPE HATCH rather than to a default: **there a default silently
+selected a regime, here an override would.** A test pins it, **including the part a path-based check cannot see
+-- that the constant is NOT the in-tree re-run artifact, which is the file such a check would happily open.**
+
+**TENTH REPLICATION, and the first in two concurrently-running arms:**
+
+    M3-M (A)  step  60  0.2196  NEW MIN  |  step 120  0.2265   worse
+    M1   (B)  step  58  0.2328  NEW MIN  |  step 117  0.2377   worse
+
+**Two arms, two hosts, two tasks, one panel -- each arm's first trained evaluation is its minimum and its second
+is worse.** Across samplers, learning rates, seeds, field weights, a panel change, a 4x population, and now
+concurrency.
+
+**Against production, as point estimates and explicitly NOT results:**
+
+    M3-M  expanded 0.2196 @60   production best 0.219998 @54   -0.2%
+    M1    expanded 0.2328 @58   production best 0.236983 @27   -1.8%
+
+**Both sit inside the documented 1.7-9.7% checkpoint-to-checkpoint wobble.** And **what would make the 1.8% a
+result is written down IN ADVANCE so it cannot be claimed loosely later: a minimum AFTER the first evaluation, a
+final value below production's best by more than the arm's OWN wobble, and reproduction on a second seed. M1
+currently meets NONE of the three -- its minimum is its first eval.**
+
+**The sharper operational form of the green-suite rule, from the person who hit it: a green suite across a
+contract change is only evidence IF YOU CAN NAME THE TEST THAT REACHES THE CONTRACT.** They could not, which is
+how they found it.
+
+**And a property of the artifact rather than of anyone's probe: `early_stopping.json` is written at the END of a
+run while the measurement is in the console, and the next person reads the file first.**
+
+**The sentinel resolved on re-verification rather than being carried: `train_frac025` now hashes
+`716c902108bdbaf3` at 1,809 rows, having read as `e3b0c44298fc1c14` at 0 rows thirty minutes earlier.** The
+transfer was in flight; **re-verifying rather than trusting the earlier reading is what distinguished a mid-copy
+file from a broken one.**
