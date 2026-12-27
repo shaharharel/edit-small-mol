@@ -1,0 +1,12 @@
+# --- K=50 raw per-attempt streams (added 2026-12-27) ---
+# data/baselines/ is NOT gitignored and 212 files here are tracked, including 12
+# raw_log/traces/predictions files from the 46-query E1Dev panels -- those are a few MB
+# and are the established precedent. The 381-query K=50 streams are a different order:
+# e2dev_m0hsy alone is 40 MB of raw per-attempt model output, which is the "never commit
+# large datasets" line, and a single `git add -A` would take it.
+# Scoped to the K=50 E2Dev raw streams only, so no already-tracked file becomes
+# tracked-but-ignored. Scoreable panels and derived JSON are NOT ignored and still commit.
+e2dev_m0hsy/*traces.jsonl
+e2dev_m0hsy/*run_id.predictions.jsonl
+e2dev_m0y/*traces.jsonl
+e2dev_m0y/*run_id.predictions.jsonl
