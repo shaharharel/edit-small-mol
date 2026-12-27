@@ -10109,3 +10109,52 @@ seen 99.4% at a mean of 2.90, with the once-only share collapsing 70.2% -> 31.5%
 those two points.** That is the repetition mechanism and the degradation on one axis within a single run --
 **a stronger form of the reviewer's hypothesis than the epoch-to-epoch version, because nothing here is
 inferred from epoch structure.**
+
+### SPLIT RESOLVED: the splitter was RE-RUN WITHOUT ITS FORCED RESERVATIONS (2026-12-27)
+
+**It was never a 311-row disagreement. 35.7% of publications moved.** Historical artifact sha256-verified on
+arrival against three named packages, and **the copy already in our tree is byte-identical to it.**
+
+    positive control: 4,705 of 4,705 matched, 0 only-either-side
+                         current: train  validation  test
+    historical train             2839         247    443
+    historical validation         170         111    189
+    historical test               520         112     74
+    MOVED: 1,681 of 4,705 = 35.7%
+
+**Only 74 of 706 historical TEST publications are still test. 520 are current TRAIN.**
+
+**Cause, measured rather than inferred: seed identical (20261222), marginals identical (3529/470/706), and
+`forced_reservations` went from 188 entries to `{}`.** All 188 were historically TEST -- **175 "W4 calibration
+/ adjudication evidence" and 13 "FRESH_50 external production-readiness cohort"** -- and 142 are now TRAIN.
+**An identical seed over different publications is a RE-RUN, and 1,522 non-reserved publications also moved,
+so dropping the reserve cascaded through the whole stream.**
+
+**Our own record documents the mechanism: `build_reserve` raised and the handler wrote `[]`, noted at the time
+as "an empty reserve is never an all-clear."** It then propagated into the split. **Nothing records a
+deliberate re-split, so the historical assignment governs.**
+
+**THE COMPLETED RUNS ARE CLEAN, and this is the strongest provenance result of the campaign:**
+
+    fit_only_v3     3,647 rows · 408 pubs · matched 408 · hist TEST 0 · hist VAL 0 · reserved 0
+    monitor_only_v3   240 rows ·  24 pubs · matched  24 · hist TEST 0 · hist VAL 0 · reserved 0
+
+**At a 75% historical-train base rate, 408 of 408 clean cannot be chance -- so the capped panel was built under
+the historical assignment, established by MEASUREMENT rather than by file dates.** M1, M2, M3-R and M3-M's
+original checkpoints and every result measured on them stand.
+
+**And the 512-episode cap was PROTECTIVE. Contamination enters only with the UNCAPPED EXPANSION -- the one
+change this campaign exists to make:**
+
+    expanded scoped v2 (9,271)  132 test pubs / 1,345 rows   (36 reserved pubs /   458 rows)
+    M5-H (23,561)               314 test pubs / 3,797 rows   (97 reserved pubs / 1,401 rows)
+    M4 frac010...100             19 -> 132 test pubs
+
+**So the running expanded M3-R trained on 132 historical TEST publications including the W4 adjudication
+evidence -- the blind chemist panel's own calibration set.** Training on that does not merely touch a holdout;
+**it consumes the material that calibrates our own human evaluation.**
+
+**Safe sets built and verified non-vacuously**: keep iff historically TRAIN, **a publication absent from the
+assignment excluded as a THIRD STATE rather than defaulted** -- 9,271 -> 7,569 (81.6%), 23,561 -> 18,945
+(80.4%), M4 subsets 72.3-81.6%, **namespace matched == pubs on every set and historical test/validation
+remaining 0 on every set.** Both assignments preserved, neither replaced.
