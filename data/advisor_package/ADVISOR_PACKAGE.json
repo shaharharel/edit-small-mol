@@ -65,10 +65,38 @@
    "read_at": "2026-12-27"
   }
  },
- "gap_count": 2,
+ "gap_count": 4,
  "gaps": [
   "contract_installed: provenance field 'parse_policy' not recorded in E2DEV_M0Y_VS_M1_FULL381.json",
+  "zero_of_36_intervals: provenance field 'budget' not recorded in E2DEV_DEP_FOUR_POPULATIONS.json",
+  "representative_examples: provenance field 'denominator' not recorded in E2DEV_REPRESENTATIVE_EXAMPLES.json",
   "exposure_unexposed_split: provenance field 'parse_policy' not recorded in E2DEV_EXPOSURE_STRATIFIED_RECOVERY.json"
+ ],
+ "pending_from_owners": [
+  {
+   "column": "C: rationale-class table (goal-vs-operation shares)",
+   "owner": "reasoning-owner",
+   "section": "reasoning_quality",
+   "status": "PENDING -- owner's deliverable, not computed here"
+  },
+  {
+   "column": "D: strategy-implementation adjudication",
+   "owner": "reasoning-owner",
+   "section": "reasoning_quality",
+   "status": "PENDING -- owner's deliverable; the structural-rule finding above is CITED from their committed artifact"
+  },
+  {
+   "column": "E: expanded-training curves",
+   "owner": "train-owner",
+   "section": "training_optimization",
+   "status": "LIVE, not pending -- M3-R training with resolved budgets, first optimizer updates recorded and a step-0 frozen monitor reproducing the production value to four decimals. Curves hand over when the run reaches its evaluation points."
+  },
+  {
+   "column": "twelve-metric recovery table",
+   "owner": "base-owner",
+   "section": "baseline_comparison",
+   "status": "PENDING -- owner's deliverable, not computed here"
+  }
  ],
  "populations": {
   "e1dev_46": {
@@ -91,6 +119,10 @@
    "desc": "E2Dev full panel, all queries",
    "n": 381
   },
+  "frozen_100": {
+   "desc": "E2Dev reasoning panel, 100 queries in scope (reasoning-owner's structural-strategy population; parents resolved 381 of 381)",
+   "n": 100
+  },
   "probe_8": {
    "desc": "load-separation probe slice, prompt-length octiles -- a TIMING measurement, never a scientific result",
    "n": 8
@@ -112,6 +144,7 @@
     "claim": "Whether reasoning improves molecular design is NOT established. On contamination-free references five arms sit within 2.2 points and one of them is an untrained frozen backbone.",
     "figures": {},
     "id": "reasoning_improves_design",
+    "leads_section": false,
     "population": {
      "desc": "E2Dev reference-level unexposed subset (23 mixed queries sit in BOTH strata; the query-level rule would give 337)",
      "key": "e2dev_360",
@@ -137,6 +170,7 @@
     "claim": "Whether the 512-episode cap limited the trained arms is not established.",
     "figures": {},
     "id": "capped_exposure_control",
+    "leads_section": false,
     "population": {
      "desc": "E2Dev full panel, all queries",
      "key": "e2dev_381",
@@ -175,6 +209,7 @@
      "queries compared": 381
     },
     "id": "contract_installed",
+    "leads_section": false,
     "population": {
      "desc": "E2Dev full panel, all queries",
      "key": "e2dev_381",
@@ -198,6 +233,7 @@
     "claim": "The decode path is seed-deterministic: two independent runs over the same 8 queries produced byte-identical generations, differing only in wall clock.",
     "figures": {},
     "id": "seed_determinism",
+    "leads_section": false,
     "population": {
      "desc": "load-separation probe slice, prompt-length octiles -- a TIMING measurement, never a scientific result",
      "key": "probe_8",
@@ -222,6 +258,7 @@
     "claim": "Model load is 22-23 s, 2.5% of wall, so backbone residency across shards is not worth restructuring the write loop: 60 loads total 0.38 GPU-hours.",
     "figures": {},
     "id": "backbone_load",
+    "leads_section": false,
     "population": {
      "desc": "load-separation probe slice, prompt-length octiles -- a TIMING measurement, never a scientific result",
      "key": "probe_8",
@@ -238,9 +275,312 @@
     "source_notes": [
      "provenance 'denominator' read from nested depth 1 in 'runs'[0], not the top level"
     ]
+   },
+   {
+    "caveats": [
+     "The frozen arm's figures are under the PERMISSIVE policy; its CONTRACT-policy row is near-silence and no zero in it may be characterised.",
+     "mol2mol still leads reference recovery by a wide margin; this finding is about TRAINED-versus-FROZEN, not about who wins the panel.",
+     "Scaffold ALL must never be read alone -- the aggregate rewards conservatism; NOVEL is the parent-copy-proof column and is the one that separates."
+    ],
+    "claim": "THE HEADLINE RESULT, not a caveat: the frozen UNTRAINED backbone is level with or above both trained arms on independent measurements at K=10 on the full panel. It ties the best scaffold-ALL column, BEATS both trained arms on the parent-copy-proof NOVEL stratum, and is second on same-paper recovery. Training's demonstrated benefit on this panel is a parseable output contract, not better design.",
+    "figures": {
+     "M0-Y frozen: NOVEL": 19,
+     "M0-Y frozen: scaffold ALL": 173,
+     "M1 trained: NOVEL": 18,
+     "M1 trained: scaffold ALL": 173,
+     "M3 trained: NOVEL": 13,
+     "M3 trained: scaffold ALL": 157,
+     "NOVEL denominator": 256,
+     "mol2mol: NOVEL": 29,
+     "series recovery": "UNOBTAINABLE"
+    },
+    "id": "frozen_backbone_parity",
+    "leads_section": true,
+    "population": {
+     "desc": "E2Dev full panel, all queries",
+     "key": "e2dev_381",
+     "n": 381
+    },
+    "provenance": {
+     "budget": {
+      "M0-Y_contract": 50,
+      "M0-Y_perm": 50,
+      "M1": 10,
+      "M3": 10,
+      "mol2mol": 50,
+      "rules_frequent": 50
+     },
+     "denominator": 381,
+     "fingerprint": "Morgan r=2, 2048 bits, chirality ON",
+     "parse_policy": "not_applicable"
+    },
+    "section": "baseline_comparison",
+    "source": "data/baselines/E2DEV_FULL_TABLE_WITH_M0Y.json",
+    "source_notes": [
+     "provenance 'fingerprint' read from nested depth 1 under 'policies', not the top level"
+    ]
+   },
+   {
+    "caveats": [
+     "THE 36 ARE NOT INDEPENDENT: four populations are nested subsets and the K values are nested prefixes of one ordered stream, so the family-wise expectation (~1.80 at alpha 0.05) is an UPPER bound on what chance would give and the tests cannot be treated as 36 trials.",
+     "claim_level in the artifact is published_corpus_overlap; checkpoint membership is recorded as UNKNOWN because the prior ships no pair list."
+    ],
+    "claim": "No paired interval separates any trained arm from the untrained backbone on contamination-free references, across every K and every population tested.",
+    "figures": {
+     "counting note": "counted from the artifact's own lo/hi entries; no interval was recomputed here",
+     "intervals EXCLUDING zero": 0,
+     "paired intervals in the artifact": 36
+    },
+    "id": "zero_of_36_intervals",
+    "leads_section": false,
+    "population": {
+     "desc": "E2Dev reference-level unexposed subset (23 mixed queries sit in BOTH strata; the query-level rule would give 337)",
+     "key": "e2dev_360",
+     "n": 360
+    },
+    "provenance": {
+     "budget": "not_recorded",
+     "denominator": 381,
+     "fingerprint": "not_applicable",
+     "parse_policy": "not_applicable"
+    },
+    "section": "baseline_comparison",
+    "source": "data/baselines/E2DEV_DEP_FOUR_POPULATIONS.json",
+    "source_notes": [
+     "provenance 'denominator' read from nested depth 3 under 'K1_full' under 'M1:M0-Y_perm' under 'pairs', not the top level"
+    ],
+    "spans_note": "reported SEPARATELY for each population; spanning is not pooling and these counts are never added",
+    "spans_populations": {
+     "e2dev_337": 337,
+     "e2dev_353": 353,
+     "e2dev_360": 360,
+     "e2dev_381": 381
+    }
+   },
+   {
+    "caveats": [
+     "Internal diversity must be read beside parent-copy rate: handing back the input is not exploration.",
+     "The rationale-class share that states a goal and no operation is reasoning-owner's measurement and is cited, never recomputed here."
+    ],
+    "claim": "Exploration is NOT the trained arms' binding constraint: they yield the most unique non-parent molecules and carry the highest internal diversity while sitting below both the frozen arm and mol2mol on recovery. So the remedy is operation specificity, not more search -- which is where reasoning-owner's rationale classes point as well.",
+    "figures": {
+     "M1 internal diversity": 0.5917,
+     "M1 references recovered": 15,
+     "M1 unique non-parent (median)": 9,
+     "M3 unique non-parent (median)": 9,
+     "mol2mol internal diversity": 0.3736,
+     "mol2mol references recovered": 64,
+     "mol2mol unique non-parent (median)": 8
+    },
+    "id": "exploration_not_binding",
+    "leads_section": false,
+    "population": {
+     "desc": "E2Dev full panel, all queries",
+     "key": "e2dev_381",
+     "n": 381
+    },
+    "provenance": {
+     "budget": {
+      "M0-Y_contract": 50,
+      "M0-Y_perm": 50,
+      "M1": 10,
+      "M3": 10,
+      "mol2mol": 50,
+      "rules_frequent": 50
+     },
+     "denominator": 381,
+     "fingerprint": "Morgan r=2, 2048 bits, chirality ON",
+     "parse_policy": "not_applicable"
+    },
+    "section": "reasoning_quality",
+    "source": "data/baselines/E2DEV_FULL_TABLE_WITH_M0Y.json",
+    "source_notes": [
+     "provenance 'fingerprint' read from nested depth 1 under 'policies', not the top level"
+    ]
+   },
+   {
+    "caveats": [
+     "This is reasoning-owner's artifact, CITED not recomputed. The full reasoning tables are their deliverable and appear here as pending columns.",
+     "A chemist reading the sentence against the transformation is what a confirmation would require; a deterministic split would invent a measurement."
+    ],
+    "claim": "Structure alone CANNOT adjudicate whether a stated strategy was implemented. A structural rule settles only a small minority of attempts unambiguously and every one of those is a REFUTATION, because a global atom count can refute a claim and never confirm one. NO IMPLEMENTATION RATE EXISTS, and that absence is a finding rather than a gap: a rate computed from refutations alone would be an artefact of what the rule can see.",
+    "figures": {
+     "arms covered": {
+      "M3": {
+       "also_under_claim_source_both": {
+        "unambiguously_settled": 28,
+        "verdicts": {
+         "CONSISTENT_NOT_ESTABLISHED": 84,
+         "CONTRADICTED_UNAMBIGUOUS": 28,
+         "NOT_DECIDABLE": 769,
+         "NOT_SETTLED": 58
+        },
+        "why_secondary": "reading hypothesis+strategy scores a DESCRIPTION of the parent as an unfulfilled proposal; reported so the inflation is measured"
+       },
+       "arm": "M3",
+       "claim_source": "strategy",
+       "claim_types_seen": {
+        "nitrogen_introduced": 47,
+        "ring_count_decrease": 2,
+        "ring_count_increase": 21,
+        "saturate_aromatic": 16,
+        "size_decrease": 4,
+        "size_increase": 40
+       },
+       "examples": {
+        "CONSISTENT_NOT_ESTABLISHED": [
+         {
+          "claims": [
+           "nitrogen_introduced"
+          ],
+          "parent": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccnc(C(F)(F)F)c3)C1)C2",
+          "per_claim": {
+           "nitrogen_introduced": true
+          },
+          "product": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccc4nc(C(F)(F)F)ncc4c3)C1)C2",
+          "query_id": "e2_2beca5e14cfc9c1d",
+          "reasoning": "Lower the side-chain basicity and mask the ring nitrogen with a substituent."
+         },
+         {
+          "claims": [
+           "size_increase"
+          ],
+          "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+          "per_claim": {
+           "size_increase": true
+          },
+          "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](CNCc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+          "query_id": "e2_a7131b94bca30e68",
+          "reasoning": "Extend the P1 position through a flexible linker to reach S3."
+         },
+         {
+          "claims": [
+           "size_increase"
+          ],
+          "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+          "per_claim": {
+           "size_increase": true
+          },
+          "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cn3ccc4cc(C5=CCCC5)ccc43)[C@@H]2O)c1",
+          "query_id": "e2_a7131b94bca30e68",
+          "reasoning": "Extend one methylene from the bicyclic N-alkyl groups on the P1 residue."
+         }
+        ],
+        "CONTRADICTED_UNAMBIGUOUS": [
+         {
+          "claims": [
+           "size_increase"
+          ],
+          "parent": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](Cc3ccc4[nH]ccc4c3)[C@@H]2O)c1",
+          "per_claim": {
+           "size_increase": false
+          },
+          "product": "CC(C)(C)c1cccc(CN[C@H]2CS(=O)(=O)C[C@@H](CCn3cccn3)[C@@H]2O)c1",
+          "query_id": "e2_a7131b94bca30e68",
+          "reasoning": "Extend the P1 position through a flexible linker to reach S3."
+         },
+         {
+          "claims": [
+           "size_increase"
+          ],
+          "parent": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@H](Nc2ccc3c(c2)C(=O)NCC3)c2ccc(OC)c(OC)c2)c1",
+          "per_claim": {
+           "size_increase": false
+          },
+          "product": "COC(=O)Nc1ccc(S(=O)(=O)C(C)C)c([C@H]2CCCN2C(=O)[C@@H](NC(=O)c2cc(N)ncc2F)c2ccc(OC)c(OC)c2)c1",
+          "query_id": "e2_ae52c85119e728d6",
+          "reasoning": "Extend a group from the amide nitrogen toward the conserved water site, using a small bioisostere of the existing linker to keep the size manageable."
+         },
+         {
+          "claims": [
+           "saturate_aromatic"
+          ],
+          "parent": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+          "per_claim": {
+           "saturate_aromatic": false
+          },
+          "product": "COc1cc2cc(C#N)ccc2c(OC)c1Oc1cc(N)nc(Nc2ccc(C#N)cc2)n1",
+          "query_id": "e2_0b1ac12bbb90e6d5",
+          "reasoning": "Across the entire series, replace the central ring with a saturated bioisostere of it, holding the two flanking rings and the substituents on them fixed."
+         }
+        ]
+       },
+       "implementation_rate": null,
+       "n_attempts_with_reasoning_and_product": 939,
+       "n_rows_with_unresolved_parent": 0,
+       "rate_note": "NO IMPLEMENTATION RATE IS REPORTED, and that is the result rather than a gap. A rate needs a denominator of attempts the instrument can decide in BOTH directions, and a global atom count decides only refutation. CONSISTENT_NOT_ESTABLISHED is not a success and NOT_SETTLED is not a failure; pooling either into a rate would manufacture one.",
+       "structural_claim_present": 127,
+       "unambiguously_settled": 19,
+       "unambiguously_settled_fraction": 0.02023429179978701,
+       "undecidable_markers": {
+        "activity_property": 23,
+        "ambiguous_scaffold_referent": 6,
+        "bioisosterism": 116,
+        "electronic_property": 13,
+        "physchem_property": 41,
+        "vague_position": 462
+       },
+       "verdicts": {
+        "CONSISTENT_NOT_ESTABLISHED": 68,
+        "CONTRADICTED_UNAMBIGUOUS": 19,
+        "NOT_DECIDABLE": 812,
+        "NOT_SETTLED": 40
+       }
+      }
+     },
+     "claim read from": "strategy",
+     "parents resolved": "381 of 381",
+     "queries in scope": 100
+    },
+    "id": "structure_cannot_adjudicate",
+    "leads_section": false,
+    "population": {
+     "desc": "E2Dev reasoning panel, 100 queries in scope (reasoning-owner's structural-strategy population; parents resolved 381 of 381)",
+     "key": "frozen_100",
+     "n": 100
+    },
+    "provenance": {
+     "budget": "not_applicable",
+     "denominator": 100,
+     "fingerprint": "not_applicable",
+     "parse_policy": "not_applicable"
+    },
+    "section": "reasoning_quality",
+    "source": "data/e2dev_reasoning_panel/E2DEV_STRUCTURAL_STRATEGY_100.json",
+    "source_notes": []
    }
   ],
   "exploratory": [
+   {
+    "caveats": [
+     "EXPLORATORY: examples illustrate, they do not measure. No rate, ranking or claim may rest on a case.",
+     "The parent null travels in the same cell as any similarity figure, because an arm earns roughly the null simply by returning its input."
+    ],
+    "claim": "Representative chemical examples are selected by a FROZEN, seeded rule committed before the cases were drawn, so the illustrative case is the MEDIAN of its category rather than a tail. This exists because selecting an example by sorting descending on similarity twice picked a fingerprint-indistinguishable pair and presented it as typical.",
+    "figures": {
+     "cases": "ILLUSTRATIONS_NOT_EVIDENCE",
+     "parent null in the same cell": 0.717,
+     "rule commit": "e0ff376",
+     "seed": 20261227,
+     "selection rule": "EXAMPLE_SELECTION_RULE.v1.frozen.md"
+    },
+    "id": "representative_examples",
+    "leads_section": false,
+    "population": {
+     "desc": "E2Dev full panel, all queries",
+     "key": "e2dev_381",
+     "n": 381
+    },
+    "provenance": {
+     "budget": 10,
+     "denominator": "not_recorded",
+     "fingerprint": "not_applicable",
+     "parse_policy": "not_applicable"
+    },
+    "section": "chemical_examples",
+    "source": "data/baselines/E2DEV_REPRESENTATIVE_EXAMPLES.json",
+    "source_notes": []
+   },
    {
     "caveats": [
      "EXPLORATORY because our own training population overlaps the same published corpus at 11.4% (415 of 3,647 pairs); only the chain to the EVALUATION distinguishes the arms, and ours does not reach either panel (0 of 1,379).",
@@ -250,6 +590,7 @@
     "claim": "On contamination-free references the arms are mutually indistinguishable: every paired publication-clustered interval spans zero.",
     "figures": {},
     "id": "exposure_unexposed_split",
+    "leads_section": false,
     "population": {
      "desc": "E2Dev reference-level unexposed subset (23 mixed queries sit in BOTH strata; the query-level rule would give 337)",
      "key": "e2dev_360",
@@ -277,6 +618,7 @@
     "claim": "Scaffold Hit@K must never be reported as a single number: the aggregate column ranks a trained arm and DrugAssist first while they recover 15 and 2 of 381, because 85% of trivial-pass queries are hit by every arm.",
     "figures": {},
     "id": "scaffold_strata",
+    "leads_section": false,
     "population": {
      "desc": "E2Dev full panel, all queries",
      "key": "e2dev_381",

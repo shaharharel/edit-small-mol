@@ -32,13 +32,17 @@ PROV_KEYS = {
     # nested inside runs[0]. Right artifact, wrong level: the project's oldest reading defect,
     # reproduced in the instrument built to audit provenance.
     "denominator": ("n_queries", "n_queries_panel", "n_common_queries", "n_common", "n_scored",
-                    "n_pair", "denominators", "denominator"),
+                    "n_pair", "denominators", "denominator", "n_queries_in_scope",
+                    "n_queries_panel"),
     "parse_policy": ("parse_policy", "policy", "policies", "parse_policies"),
     "fingerprint": ("fingerprint", "fingerprint_policy", "fp", "scaffold_policy"),
     "budget": ("k", "budget", "generated_budget", "k_values", "budgets",
                "budget_max_new_tokens"),
 }
-MAX_DEPTH = 2  # top level, plus one level of nesting (and the first row of a row-list)
+MAX_DEPTH = 3  # raised from 2 after the DEP artifact was found to carry its
+# denominator at pairs/<pair>/<population>/n_queries. The `where` string is printed
+# beside every value precisely because a deeper search can pick up a key from the
+# wrong place, and a wrong value read confidently is worse than a reported absence.
 
 
 def _find(doc, candidates, depth=0):
@@ -107,6 +111,7 @@ def main(argv=None):
 
     pkg = {"populations": R.POPULATIONS, "arm_coverage_e2dev": R.ARM_COVERAGE_E2DEV,
            "prominent": R.PROMINENT, "unobtainable": R.UNOBTAINABLE,
+           "pending_from_owners": getattr(R, "PENDING_FROM_OWNERS", []),
            "tiers": {"established": [], "exploratory": [], "awaiting_experiments": []}}
     gaps, refusals = [], []
 
@@ -136,8 +141,40 @@ def main(argv=None):
                 else:
                     figures[label] = "NOT FOUND IN ARTIFACT"
                     fig_gaps.append(f"{f['id']}: figure {label!r} not at path {'/'.join(map(str, path))}")
+        if f.get("count_intervals"):
+            # COUNTS the intervals the artifact already contains; it does not recompute any
+            # interval. A lo/hi pair that is strictly one side of zero "excludes zero".
+            try:
+                doc_i = json.load(open(f["source"]))
+            except Exception:
+                doc_i = None
+            tot = excl = 0
+
+            def _walk(node):
+                nonlocal tot, excl
+                if isinstance(node, dict):
+                    if "lo" in node and "hi" in node:
+                        tot += 1
+                        if (node["lo"] > 0 and node["hi"] > 0) or (node["lo"] < 0 and node["hi"] < 0):
+                            excl += 1
+                        return
+                    for v in node.values():
+                        _walk(v)
+                elif isinstance(node, list):
+                    for v in node:
+                        _walk(v)
+
+            if doc_i is None:
+                gaps.append(f"{f['id']}: cannot read source to count intervals")
+            else:
+                _walk(doc_i)
+                figures["paired intervals in the artifact"] = tot
+                figures["intervals EXCLUDING zero"] = excl
+                figures["counting note"] = ("counted from the artifact's own lo/hi entries; no "
+                                            "interval was recomputed here")
         gaps.extend(fig_gaps)
         entry = {"id": f["id"], "section": f["section"], "claim": f["claim"], "figures": figures,
+                 "leads_section": bool(f.get("leads_section")),
                  "population": {"key": pop, **R.POPULATIONS[pop]},
                  "source": f.get("source"), "provenance": prov,
                  "caveats": list(f.get("caveats", [])), "source_notes": notes}
@@ -169,6 +206,29 @@ def main(argv=None):
                        else f"UPSTREAM SOURCE MISSING: {src}")
             if not up_ok:
                 gaps.append(f"{f['id']}: upstream provenance source absent: {src}")
+        # CROSS-CHECK: a denominator read from a nested entry can come from the WRONG entry.
+        # The widened search immediately read 381 (the full population) for a finding that
+        # declares the 360 reference-filtered population. A mismatch is reported rather than
+        # published, because a confident wrong denominator is worse than a reported absence.
+        spans = f.get("spans_populations")
+        if spans:
+            unknown = [x for x in spans if x not in R.POPULATIONS]
+            if unknown:
+                refusals.append(f"{f['id']}: undeclared population(s) in spans: {unknown}")
+            entry["spans_populations"] = {x: R.POPULATIONS[x]["n"] for x in spans if x in R.POPULATIONS}
+            entry["spans_note"] = ("reported SEPARATELY for each population; spanning is not "
+                                   "pooling and these counts are never added")
+        dn = prov.get("denominator")
+        pop_n = R.POPULATIONS[pop]["n"]
+        if spans and isinstance(dn, int) and dn in [R.POPULATIONS[x]["n"] for x in spans
+                                                    if x in R.POPULATIONS]:
+            pop_n = dn  # a spanning finding may legitimately read any of its populations' n
+        if isinstance(dn, int) and dn != pop_n:
+            gaps.append(f"{f['id']}: denominator read as {dn} but the declared population "
+                        f"{pop!r} is n={pop_n} -- the value was read from the wrong entry, or the "
+                        f"declared population is wrong. NOT published as a denominator.")
+            prov["denominator"] = (f"MISMATCH: artifact gave {dn}, declared population {pop} is "
+                                   f"n={pop_n}")
         for k, v in prov.items():
             if v == "not_recorded" and f.get("source"):  # applicable AND absent
                 gaps.append(f"{f['id']}: provenance field {k!r} not recorded in "
@@ -200,7 +260,8 @@ def main(argv=None):
     for tier, label in (("established", "ESTABLISHED"), ("exploratory", "EXPLORATORY"),
                         ("awaiting_experiments", "HYPOTHESES AWAITING EXPERIMENTS")):
         L.append(f"\n## {label}\n")
-        for e in pkg["tiers"][tier]:
+        ordered = sorted(pkg["tiers"][tier], key=lambda e: (not e.get("leads_section"), e["id"]))
+        for e in ordered:
             L.append(f"### {e['id']}  ({e['section']})\n")
             L.append(e["claim"] + "\n")
             L.append(f"- population: `{e['population']['key']}` n={e['population']['n']}")
@@ -210,11 +271,17 @@ def main(argv=None):
                      f"fingerprint {pr['fingerprint']} | budget {pr['budget']}")
             for lab, val in (e.get("figures") or {}).items():
                 L.append(f"- **{lab}: {val}**  _(extracted from the artifact, not transcribed)_")
+            if e.get("spans_populations"):
+                L.append(f"- spans populations (reported separately, NEVER pooled): "
+                         + ", ".join(f"{k}={v}" for k, v in e["spans_populations"].items()))
             if e.get("PARTIAL"):
                 L.append(f"- **PARTIAL: {'; '.join(e['PARTIAL'])}**")
             for c in e["caveats"]:
                 L.append(f"- {c}")
             L.append("")
+    L.append("\n## Columns PENDING from their owners -- named, not missing, and not computed here\n")
+    for pc in getattr(R, "PENDING_FROM_OWNERS", []):
+        L.append(f"- **{pc['column']}** ({pc['section']}) — owner `{pc['owner']}`: {pc['status']}")
     L.append("\n## GAPS -- visible now rather than at handover\n")
     for g in gaps:
         L.append(f"- {g}")

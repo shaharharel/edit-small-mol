@@ -33,6 +33,8 @@ POPULATIONS = {
     "e2dev_337": dict(n=337, desc="E2Dev strict unexposed subset (query-level rule: any exposed "
                                   "reference marks the whole query exposed)"),
     "e1dev_46":  dict(n=46,  desc="E1Dev panel, all queries"),
+    "frozen_100": dict(n=100, desc="E2Dev reasoning panel, 100 queries in scope (reasoning-owner's "
+                                   "structural-strategy population; parents resolved 381 of 381)"),
     "probe_8":   dict(n=8,   desc="load-separation probe slice, prompt-length octiles -- "
                                   "a TIMING measurement, never a scientific result"),
 }
@@ -131,6 +133,109 @@ FINDINGS = [
                   "for 58 of 60 loads; a COLD first load is NOT measured and may be far larger "
                   "(331 s on the V100)."]),
 
+
+    # ------------------------------------------------- increment 2: established
+    dict(applies=("denominator", "fingerprint", "budget"), id="frozen_backbone_parity",
+         tier="established", section="baseline_comparison", leads_section=True,
+         claim="THE HEADLINE RESULT, not a caveat: the frozen UNTRAINED backbone is level with or "
+               "above both trained arms on independent measurements at K=10 on the full panel. It "
+               "ties the best scaffold-ALL column, BEATS both trained arms on the parent-copy-proof "
+               "NOVEL stratum, and is second on same-paper recovery. Training's demonstrated "
+               "benefit on this panel is a parseable output contract, not better design.",
+         source="data/baselines/E2DEV_FULL_TABLE_WITH_M0Y.json",
+         population="e2dev_381", arms=["M1", "M3", "mol2mol", "rules_frequent"],
+         figures=[("M0-Y frozen: scaffold ALL", ["arms", "M0-Y_perm", "k", "10", "scaffold_hits"]),
+                  ("M1 trained: scaffold ALL", ["arms", "M1", "k", "10", "scaffold_hits"]),
+                  ("M3 trained: scaffold ALL", ["arms", "M3", "k", "10", "scaffold_hits"]),
+                  ("M0-Y frozen: NOVEL", ["arms", "M0-Y_perm", "k", "10", "novel_scaffold_hits"]),
+                  ("M1 trained: NOVEL", ["arms", "M1", "k", "10", "novel_scaffold_hits"]),
+                  ("M3 trained: NOVEL", ["arms", "M3", "k", "10", "novel_scaffold_hits"]),
+                  ("mol2mol: NOVEL", ["arms", "mol2mol", "k", "10", "novel_scaffold_hits"]),
+                  ("NOVEL denominator", ["arms", "M1", "k", "10", "novel_n"]),
+                  ("series recovery", ["arms", "M1", "k", "10", "series_recovery"])],
+         caveats=["The frozen arm's figures are under the PERMISSIVE policy; its CONTRACT-policy "
+                  "row is near-silence and no zero in it may be characterised.",
+                  "mol2mol still leads reference recovery by a wide margin; this finding is about "
+                  "TRAINED-versus-FROZEN, not about who wins the panel.",
+                  "Scaffold ALL must never be read alone -- the aggregate rewards conservatism; "
+                  "NOVEL is the parent-copy-proof column and is the one that separates."]),
+
+    dict(applies=("denominator", "budget"), id="zero_of_36_intervals", tier="established",
+         section="baseline_comparison",
+         claim="No paired interval separates any trained arm from the untrained backbone on "
+               "contamination-free references, across every K and every population tested.",
+         source="data/baselines/E2DEV_DEP_FOUR_POPULATIONS.json",
+         # This finding genuinely SPANS the four populations -- that is its point, since the
+         # verdict is unchanged across all of them. Declaring one was my error. Spanning is not
+         # POOLING: each population is reported separately and none is added to another.
+         population="e2dev_360",
+         spans_populations=["e2dev_381", "e2dev_353", "e2dev_360", "e2dev_337"],
+         arms=["M1", "M3"],
+         count_intervals=True,
+         caveats=["THE 36 ARE NOT INDEPENDENT: four populations are nested subsets and the K "
+                  "values are nested prefixes of one ordered stream, so the family-wise "
+                  "expectation (~1.80 at alpha 0.05) is an UPPER bound on what chance would give "
+                  "and the tests cannot be treated as 36 trials.",
+                  "claim_level in the artifact is published_corpus_overlap; checkpoint membership "
+                  "is recorded as UNKNOWN because the prior ships no pair list."]),
+
+    dict(applies=("denominator", "fingerprint", "budget"), id="exploration_not_binding",
+         tier="established", section="reasoning_quality",
+         claim="Exploration is NOT the trained arms' binding constraint: they yield the most "
+               "unique non-parent molecules and carry the highest internal diversity while sitting "
+               "below both the frozen arm and mol2mol on recovery. So the remedy is operation "
+               "specificity, not more search -- which is where reasoning-owner's rationale "
+               "classes point as well.",
+         source="data/baselines/E2DEV_FULL_TABLE_WITH_M0Y.json",
+         population="e2dev_381", arms=["M1", "M3", "mol2mol"],
+         figures=[("M1 unique non-parent (median)", ["arms", "M1", "k", "10", "unique_non_parent_median"]),
+                  ("M3 unique non-parent (median)", ["arms", "M3", "k", "10", "unique_non_parent_median"]),
+                  ("mol2mol unique non-parent (median)", ["arms", "mol2mol", "k", "10", "unique_non_parent_median"]),
+                  ("M1 internal diversity", ["arms", "M1", "k", "10", "internal_diversity_median"]),
+                  ("mol2mol internal diversity", ["arms", "mol2mol", "k", "10", "internal_diversity_median"]),
+                  ("M1 references recovered", ["arms", "M1", "k", "10", "references_recovered"]),
+                  ("mol2mol references recovered", ["arms", "mol2mol", "k", "10", "references_recovered"])],
+         caveats=["Internal diversity must be read beside parent-copy rate: handing back the input "
+                  "is not exploration.",
+                  "The rationale-class share that states a goal and no operation is "
+                  "reasoning-owner's measurement and is cited, never recomputed here."]),
+
+    dict(applies=("denominator",), id="structure_cannot_adjudicate", tier="established",
+         section="reasoning_quality",
+         claim="Structure alone CANNOT adjudicate whether a stated strategy was implemented. A "
+               "structural rule settles only a small minority of attempts unambiguously and every "
+               "one of those is a REFUTATION, because a global atom count can refute a claim and "
+               "never confirm one. NO IMPLEMENTATION RATE EXISTS, and that absence is a finding "
+               "rather than a gap: a rate computed from refutations alone would be an artefact of "
+               "what the rule can see.",
+         source="data/e2dev_reasoning_panel/E2DEV_STRUCTURAL_STRATEGY_100.json",
+         population="frozen_100", arms=[],
+         figures=[("queries in scope", ["n_queries_in_scope"]),
+                  ("claim read from", ["claim_source_primary"]),
+                  ("parents resolved", ["parents_resolved_in_panel"]),
+                  ("arms covered", ["arms"])],
+         caveats=["This is reasoning-owner's artifact, CITED not recomputed. The full reasoning "
+                  "tables are their deliverable and appear here as pending columns.",
+                  "A chemist reading the sentence against the transformation is what a "
+                  "confirmation would require; a deterministic split would invent a measurement."]),
+
+    dict(applies=("denominator", "budget"), id="representative_examples", tier="exploratory",
+         section="chemical_examples",
+         claim="Representative chemical examples are selected by a FROZEN, seeded rule committed "
+               "before the cases were drawn, so the illustrative case is the MEDIAN of its "
+               "category rather than a tail. This exists because selecting an example by sorting "
+               "descending on similarity twice picked a fingerprint-indistinguishable pair and "
+               "presented it as typical.",
+         source="data/baselines/E2DEV_REPRESENTATIVE_EXAMPLES.json",
+         population="e2dev_381", arms=[],
+         figures=[("cases", ["status"]), ("selection rule", ["rule"]),
+                  ("rule commit", ["rule_commit"]), ("seed", ["seed"]),
+                  ("parent null in the same cell", ["parent_null"])],
+         caveats=["EXPLORATORY: examples illustrate, they do not measure. No rate, ranking or "
+                  "claim may rest on a case.",
+                  "The parent null travels in the same cell as any similarity figure, because an "
+                  "arm earns roughly the null simply by returning its input."]),
+
     # ---------------------------------------------------------------- exploratory
     dict(applies=("denominator", "parse_policy"),
      upstream_provenance={"fingerprint": "data/baselines/E2DEV_EXPOSURE_SPLIT.json"},
@@ -191,6 +296,24 @@ PROMINENT = [
     "Our own corpus exposure is the LEAST bounded of any arm. ChemDFM v2.0 publishes no cutoff "
     "across 12M documents and 30M molecules, where mol2mol's corpus is pinned to ChEMBL 28. A "
     "package that reports a baseline's contamination without this sentence is partisan.",
+]
+
+# Columns this package DISPLAYS but does not produce. Named with their owner so a reader knows
+# the column is pending rather than missing, and so nobody here is tempted to compute it: a
+# second implementation of someone else's metric can disagree with the finding it displays.
+PENDING_FROM_OWNERS = [
+    dict(section="reasoning_quality", column="C: rationale-class table (goal-vs-operation shares)",
+         owner="reasoning-owner", status="PENDING -- owner's deliverable, not computed here"),
+    dict(section="reasoning_quality", column="D: strategy-implementation adjudication",
+         owner="reasoning-owner", status="PENDING -- owner's deliverable; the structural-rule "
+                                        "finding above is CITED from their committed artifact"),
+    dict(section="training_optimization", column="E: expanded-training curves",
+         owner="train-owner",
+         status="LIVE, not pending -- M3-R training with resolved budgets, first optimizer "
+                "updates recorded and a step-0 frozen monitor reproducing the production value "
+                "to four decimals. Curves hand over when the run reaches its evaluation points."),
+    dict(section="baseline_comparison", column="twelve-metric recovery table",
+         owner="base-owner", status="PENDING -- owner's deliverable, not computed here"),
 ]
 
 UNOBTAINABLE = {
