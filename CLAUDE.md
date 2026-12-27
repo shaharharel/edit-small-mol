@@ -10391,3 +10391,35 @@ JUDGE.** A shortfall in any class refuses and names it rather than shrinking tha
 **`implemented` is now EDIT ACCOMPANIMENT in both tables**, with the note in the table body that the column
 counts proposals accompanied by ANY molecular change and that correspondence is settled on ~2% of attempts and
 only by refutation. **The word "implemented" appears in neither table.**
+
+### `nvidia-smi memory.used` is NOT peak allocation, and I quoted it as one twice (2026-12-27)
+
+    torch cuda_max_mem_gib (peak ALLOCATION)   30.83 GiB of 40
+    nvidia-smi memory.used (RESERVED pool)     37,948 MiB concurrently
+
+**The 39,410 MiB I reported twice as peak VRAM with "~600 MB of headroom" was `memory.used`, which includes the
+caching allocator's reserved pool and fragmentation, not live tensors.** Peak allocation is 30.83 GiB, in line
+with every arm; the headroom holds and no batch-size change was needed. **Reporting the driver's figure as peak
+usage makes a healthy run look one step from OOM, and the two must never be quoted as one quantity** -- the
+same family as a build property and an executed capability, in memory accounting.
+
+### A derived budget, and why a step count must never be carried through a panel change
+
+    budget_source   derived_from_epochs    max_steps 600    steps_per_epoch 120
+    per_epoch_units 1,909 prompt groups    trained evals 10  ceiling 5.0
+    eval_at [60, 120, 180, 240, 300, 360, 420, 480, 540, 600]
+
+**600 is the preflight's own value -- not 720 carried across, and not the ~590 that two of us estimated.** At
+81.6% retention **a hardcoded 720 silently becomes a DIFFERENT NUMBER OF EPOCHS on the new population**, which
+is why the chain now derives from `--epochs` and refuses to carry a step count. Patience stays at 2 evaluations
+= 1.0 epoch, **identical in both units to the contaminated panel and to the four production arms**, so the stop
+rule is unchanged by the population change.
+
+**And a lying log line caught in passing: the stage header printed `steps=735 eval_every=73` above a run that
+resolved to 600, because those variables are not passed at all in derived mode. A log line asserting a figure
+the run contradicts is the cheapest kind of lying instrument and the most likely to be quoted later.** It now
+names the budget SOURCE rather than a number it did not set.
+
+**A third free provenance check: the frozen step-0 monitor reads 0.5818 against the recorded production M3-M
+value of 0.581791**, after M3-R's 2.1524 against 2.152441. **Same backbone, same monitor panel, at zero cost --
+the cheapest instrument in the campaign, now covering both relaunched arms.**
