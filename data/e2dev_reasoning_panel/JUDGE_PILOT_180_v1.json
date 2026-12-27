@@ -1,0 +1,58 @@
+{
+  "api_calls": 135,
+  "arms": {
+    "pilot_arm": "M3",
+    "why_single_arm": "the pilot measures JUDGE RELIABILITY, not arm performance. Arm identity is irrelevant to whether a judge agrees with ground truth and with itself, and splitting 180 across three arms would halve the calibration set for coverage the pilot does not need. Cross-arm blinding is the FOLLOW-ON, which the three-arm E1Dev packet enables."
+  },
+  "blinding": "the packet carries no arm label and no query_id in its bytes, asserted by test; the code->arm key is a separate artifact",
+  "case_composition": {
+    "available_calibration": 19,
+    "available_undecidable": 920,
+    "calibration_known_answer": 19,
+    "calibration_source": "structural_strategy_check CONTRADICTED_UNAMBIGUOUS -- the transformation moves OPPOSITE to the stated claim, settled by the molecules with no judgement involved",
+    "test_source": "structurally undecidable attempts (the population a judge must decide)",
+    "test_unknown_answer": 26
+  },
+  "cost": {
+    "reason": "no rate supplied. Pass --input-price and --output-price in USD per million tokens from the CURRENT rate card. A price recalled from memory is an invented number.",
+    "status": "NOT COMPUTED"
+  },
+  "measured_tokens": {
+    "case_payload_chars_max": 546,
+    "case_payload_chars_median": 308,
+    "input_tokens_per_call": 411,
+    "instructions_chars": 234,
+    "note": "one CALL carries all four rubric items for one case, so calls = cases x samples, not cases x items x samples",
+    "output_tokens_per_call": 120,
+    "rubric_chars": 1103
+  },
+  "model": {
+    "follow_on": "If Opus clears the 19 calibration cases, re-run the full set on claude-sonnet-5-5 and compare on those SAME 19. That is a matched comparison over one fixed calibration set rather than two independent runs.",
+    "name": "claude-opus-5",
+    "why": "The pilot asks whether a judge CAN do this at all. A cheaper model failing would not distinguish 'not judgeable' from 'wrong model', so the pilot must run on the most capable model available and the cost question comes afterwards."
+  },
+  "n_cases": 45,
+  "n_judgments": 180,
+  "n_rubric_items": 4,
+  "pass_criteria_fixed_before_collection": {
+    "explicitly_not_a_criterion": "the DISTRIBUTION of verdicts on the 26 undecidable cases. The pilot does not know the answer there, so any distribution is consistent with a working judge and with a broken one. Reading it as a result would be the pre-written-verdict failure.",
+    "if_it_fails": "report the four metrics as permanently JUDGE_REQ under a model judge and escalate to a human panel, rather than lowering the bar and rerunning",
+    "primary": "the judge labels >= 17 of the 19 calibration cases as edit_performed = no. These are settled by the molecules; a judge below that is not measuring the transformation.",
+    "secondary": "self-consistency across the 3 samples >= 0.80 exact agreement per item. A judge that disagrees with ITSELF cannot adjudicate a 920-attempt population."
+  },
+  "proposal": "external_judge_pilot_180",
+  "rubric_items": [
+    "plausibility",
+    "edit_performed",
+    "objective_alignment",
+    "specificity"
+  ],
+  "samples_per_case": 3,
+  "state": "PROPOSED -- NOTHING INCURRED, NO API CALL MADE",
+  "token_budget": {
+    "input": 55485,
+    "output": 16200,
+    "total": 71685
+  },
+  "what_this_cannot_establish": "agreement with a MODEL judge is not agreement with a chemist. The 19 calibration cases are ground truth about the TRANSFORMATION only, so clearing them shows competence on ONE of the four items; plausibility, objective alignment and literature grounding stay unvalidated by this pilot and would need a human panel."
+}
