@@ -11040,3 +11040,81 @@ Sixth instance of an absence rendering as a measurement, and the first where the
 is a **boolean** rather than a count: `False` has no denominator to print beside it, so the
 cheap control that has caught the others — count it a different way and print both — is the only
 one available.
+
+### Finding 57 — The peptide scope rule exists, is reasoned, and has NO CALLER anywhere
+
+**Date**: 2026-12-27. The approved rule was RECOVERED, not invented:
+
+```
+src/sarsmith_model/data/preflight.py
+  SMARTS      [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3]        backbone amide bonds
+  threshold   PEPTIDE_BACKBONE_BOND_THRESHOLD = 10        >= 10 is OUT OF SCOPE
+  subject     the PRODUCT
+  unparseable -> None (UNKNOWN), never 0
+  action      QUARANTINE, never delete
+```
+
+Its own comment records why 10 and not 12: at >=12 the catch happens to equal exactly the 19
+rows that failed a token budget, **"a criterion whose catch happens to equal the rows that failed
+a different test is a list wearing a rule's clothes"**, and `doc_125277` splits 6/3 under it.
+`PEPTIDE_SCOPE_NOT_TAKEN` records broader readings (>=3: 183 rows/23 papers; >=5: 87/15) as
+measured but deliberately NOT applied.
+
+**The criterion reads the reference STRUCTURE and never any model output**, so applying it cannot
+select the benchmark on the outcome.
+
+#### How the peptides got in: nothing calls the rule
+
+```
+build_e2dev.py                           references to the rule:  0   (printed, not assumed)
+src/sarsmith_model/data/panels.py                                 0
+src/sarsmith_model/data/cli.py                                    0
+any caller outside preflight.py                                   NONE
+```
+
+**A documented constraint with no mechanism** — the shape this project has recorded three times
+before, now holding the scope boundary of a small-molecule experiment.
+
+#### The leak is in TRAINING as well as dev, which is the consequential half
+
+```
+population                      rows   caught   rate    papers
+matched_core_train_v1.jsonl     9,659     177   1.83%      15
+matched_core_dev_v1.jsonl         447      21   4.70%       1
+dev_regression_v1.jsonl            24       0   0.00%       0
+overfit_v1.jsonl                   12       0   0.00%       0
+E2Dev panel (queries)             381      28   7.35%       4
+```
+
+**177 out-of-scope rows over 15 papers are in the uncapped E2 training population.** 0 unparseable
+anywhere, so no row is being silently treated as a small molecule.
+
+#### Representability: the scope rule and the 192-token budget coincide EXACTLY
+
+Reference PRODUCTS tokenized with the pinned `ChemDFM-v2.0-14B` tokenizer. **This measures whether
+a budget could ever EXPRESS the answer, separately from whether a model found it. No budget was
+changed.**
+
+```
+budget                   subset       refs expressible     queries fully expressible
+192 (M1 / M0-Y)          small-mol    1292/1292 = 100.0%    353/353 = 100.0%
+192 (M1 / M0-Y)          peptide         0/87  =   0.0%      0/28  =   0.0%
+384 (M2 / M0-HSY)        small-mol    1292/1292 = 100.0%    353/353 = 100.0%
+384 (M2 / M0-HSY)        peptide        40/87  =  46.0%      4/28  =  14.3%
+
+reference product tokens   small-mol  median  37, p90  69, max 135
+                           peptide    median 415, p90 557, max 583
+```
+
+**At 192 tokens the approved scope rule and the representability boundary are the SAME
+partition**: every one of the 353 non-peptide queries is fully expressible and not one of the 28
+peptide queries is. **The rule is therefore not only a scope choice at this budget — it coincides
+exactly with "could this question be answered at all".**
+
+That the two agree is what makes the 192-token exclusions defensible **without** selecting on the
+outcome: the partition is derivable from the references and the tokenizer alone, with no
+generation involved. **At 384 they come apart** (46% of peptide references become expressible), so
+the coincidence is a property of the 192 budget and must not be stated as a general identity.
+
+**The original 381-query evaluation is preserved intact; the small-molecule-only analysis is an
+ADDITION with both denominators carried.**
