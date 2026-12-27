@@ -705,7 +705,12 @@ def _train_argv(run_dir, *extra):
             '--records', 'data/covf_v93_panels/fit_only_v3.jsonl',
             '--monitor', 'data/covf_v93_panels/monitor_only_v3.jsonl',
             '--tasks', 'M1', '--run-dir', str(run_dir),
-            '--model', '/nonexistent-model-path', '--steps', '1'] + list(extra)
+            '--model', '/nonexistent-model-path', '--steps', '1',
+            # --lr is REQUIRED since the LR defect: without it the run refuses in the
+            # preflight and never reaches the loader, which is precisely what these
+            # tests judge by. Supplying it keeps them testing the run-dir guard rather
+            # than accidentally testing the LR guard.
+            '--lr', '1e-3'] + list(extra)
 
 
 @pytest.mark.parametrize('marker,is_dir', [

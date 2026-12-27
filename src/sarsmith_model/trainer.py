@@ -782,6 +782,7 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     # configured weight says what was asked for; this says what each field actually got.
     _eff_sum: Dict[str, float] = {}
     _eff_n = 0
+    _skipped_no_content = 0   # rows skipped: the cap left no CONTENT supervision
     _ref_tot = sum(weights.values())
 
     def _example_weights(rec):
@@ -863,9 +864,20 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             while got < budget:
                 tries += 1
                 if tries > budget * 20 + 20:
-                    raise RuntimeError('could not assemble %d microbatches for step %d; '
-                                       '%d consecutive examples were unencodable'
-                                       % (budget, step, tries))
+                    # TWO CAUSES, NAMED SEPARATELY. A row skipped by the content-supervision
+                    # guard ENCODED FINE -- calling it "unencodable" would send the next reader
+                    # after a tokenizer problem that does not exist. The abort itself is the
+                    # right behaviour: if no content-bearing example can be assembled, the
+                    # alternative is a step that teaches tag shape while being counted as a
+                    # reasoning exposure, which is the clean-log-of-the-wrong-experiment case
+                    # this guard exists to prevent. Loud beats quiet here.
+                    raise RuntimeError(
+                        'could not assemble %d microbatches for step %d after %d tries: '
+                        '%d row(s) skipped because the repetition cap left NO CONTENT '
+                        'supervision (they encoded fine), the remainder unencodable. If the '
+                        'first number dominates, the cap is too tight for this population '
+                        'rather than the data being malformed.'
+                        % (budget, step, tries, _skipped_no_content))
                 row, task = next_example()
                 rec = records[row]
                 try:
@@ -884,6 +896,32 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 # unencodable was never presented to the model, so counting it would
                 # down-weight the next genuine presentation of that prompt-plan.
                 _ex_w, _ex_fix = _example_weights(rec)
+                # ---- CONTENT-SUPERVISION GUARD: the caller `content_supervision_survives`
+                # documents and which did not exist until now. On a reasoning-only task the
+                # supervised spans are ('hypothesis','strategy'), so a fully-capped row keeps
+                # non-zero weight ONLY on `_structure` -- a formatting-only optimizer step
+                # wearing a reasoning example's name, corrupting the gradient and the exposure
+                # accounting at once, and producing a clean log of the wrong experiment.
+                #
+                # The counter has already advanced, and that is correct rather than tolerated:
+                # once a normalized text is at cap, every later row carrying it is also at cap,
+                # so skipping without un-bumping leaves the counter state unchanged in effect.
+                _spans = batch['field_spans']
+                _flat = []
+                for _s in (_spans if isinstance(_spans, (list, tuple)) else [_spans]):
+                    if isinstance(_s, (list, tuple)) and _s and isinstance(_s[0], str):
+                        _flat.append(tuple(_s))
+                    elif isinstance(_s, (list, tuple)):
+                        _flat.extend(tuple(x) for x in _s
+                                     if isinstance(x, (list, tuple)) and len(x) >= 3)
+                if _flat and not content_supervision_survives(_ex_w, _flat):
+                    _skipped_no_content += 1
+                    exclf.write(json.dumps(
+                        {'step': step, 'row': row, 'task': task,
+                         'reason': 'no_content_supervision_survives_repetition_cap',
+                         'pair_uid': rec.pair_uid, 'paper_id': rec.paper_id}) + '\n')
+                    exclf.flush()
+                    continue
                 out = model(input_ids=batch['input_ids'],
                             attention_mask=batch['attention_mask'], use_cache=False)
                 fl = field_losses(out.logits.float(), batch['labels'],
