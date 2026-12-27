@@ -12423,3 +12423,60 @@ comparison is not available and was not made.** It becomes available only when s
 **The 38% adapter-growth inference was withdrawn by its author**, with the numbers kept as descriptive and the
 norm column repurposed to the cross-arm comparison at matched held-out loss -- **which a within-arm time series
 cannot supply.**
+
+### PUBLICATION MEMORIZATION IS NOT DEMONSTRATED: the FROZEN backbone shows the same effect (2026-12-27)
+
+The user required this be demonstrated experimentally rather than assumed. It was attempted, and **the control
+refutes it:**
+
+    arm                        units   A_own   A_null   A-null  ratio  B_train  verdict
+    M3 (trained chain)           500  0.0677   0.0476  +0.0201  1.42x   0.1962  A_above_null
+    M0-HSY (FROZEN, untrained)  3134  0.0638   0.0463  +0.0175  1.38x   0.1562  A_above_null
+    M1 (no reasoning)             --  INELIG       --       --     --       --  INELIG, never 0
+
+**M3's within-publication vocabulary agreement is 1.42x its deranged null and 2.3x the null's OWN spread, so it
+is not noise -- and the FROZEN backbone shows the same shape at 1.38x. An arm that learned nothing from these
+texts exhibits it, so A > null is NOT evidence of learned publication identity.** The scope stated that limit in
+advance; the frozen arm converts it from a caveat into a measurement.
+
+**And it withdraws the author's own reading of the second distance: B was framed as "reproduces training
+phrasing", and a frozen model that never saw those texts scores 0.1562, so B measures shared chemistry
+vocabulary in general.** The B >> A ordering survives as description and attributes nothing.
+
+**So the 85.7x source-side publication-vocabulary finding stands as a property of the SUPERVISION and does NOT
+transfer to a claim about the model.** Two scales kept apart in the artifact: 85.7x is a nearest-neighbour
+agreement rate against a base rate; 1.42x is a median Jaccard against a deranged null. **Never subtract or plot
+them together. A third coincidence is live and flagged: this +0.0201 and the plan-conditioned clustering's
++0.0199 are different quantities.**
+
+### The lexicon fix and the hand inspection are INDEPENDENT corrections, not substitutes
+
+    EMPTINESS (EDIT_VERB)                 n       v1       v2     move
+      source: train                    9271    55.7%    31.6%    -24.1
+      source: E2Dev validation         1379    61.7%    40.3%    -21.4
+      generated M3  / E2Dev-100         939    58.3%    34.5%    -23.8
+      generated M2  / E1Dev-46         2157    52.1%    31.8%    -20.3
+      generated M3  / E1Dev-46         2146    58.4%    29.5%    -28.9
+      generated M0-HSY / E1Dev-46       145    22.1%    18.6%     -3.5
+
+    DECIDABILITY (DECIDABLE_CLAIMS)        n       v1       v2     move
+      training / hypothesis            9271     7.1%     7.2%     +0.1
+      training / strategy              9271     9.9%    11.1%     +1.2
+
+**52 of 100 hand-inspected rejections were category 1, yet vocabulary moves DECIDABILITY by ~1 point and
+EMPTINESS by ~24.** Those category-1 items are operations that are meaningful and still not STRUCTURALLY
+DECIDABLE -- a rigidification cannot be checked from atom counts. **So the retracted ">93% on both sides" is NOT
+rehabilitated by the lexicon (92.9 -> 92.8 and 90.1 -> 88.9): it was retracted on the INSPECTION, which rests on
+category 4, and no vocabulary can fix that. Both corrections are owed and neither substitutes for the other.**
+
+**The comparison survives while the level moves: M3 sat inside the human band under v1 (58.3% within 55.7-61.7)
+and still does under v2 (34.5% within 31.6-40.3), because one lexicon scores both sides.**
+
+Rejections ship with their measurement rather than as judgement calls: `select` matches "selectivity" (82 hits),
+`use` is generic (99), `occupy` is a pose statement (46), and **`fill` mostly matches "solvent-filled", which
+costs the genuine "Fill the hydrophobic cavity" case -- stated rather than hidden.**
+
+**A near-miss that would have REVERSED the headline: the first run reported the generated side at +0.0, because
+`--compare-to` reads a PRE-COMPUTED v1 artifact and the regex is read at import time. A +0.0 beside -24 on the
+source side would have made the model look far worse than its supervision, from a cached file.** Recomputed per
+version with a fresh import, **and the script now REFUSES if no figure moves.**
