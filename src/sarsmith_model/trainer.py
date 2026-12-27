@@ -536,6 +536,15 @@ def build_optimizer(model, cfg: TrainConfig):
                            'backbone freeze also froze the LoRA')
     opt = torch.optim.AdamW(params, lr=cfg.lr, weight_decay=cfg.weight_decay,
                             betas=(0.9, 0.999), eps=1e-8)
+    # OPTIMIZER-LEVEL VERIFICATION. A config value and what the optimizer HOLDS are
+    # different facts, and only the second governs the update. Checked after
+    # construction and before the first step, because every LR defect in this
+    # campaign was found by a human reading an artifact rather than by a guard.
+    _bad = [g.get('lr') for g in opt.param_groups if float(g.get('lr', -1)) != float(cfg.lr)]
+    if _bad:
+        raise ValueError(
+            'optimizer param_groups carry lr %r, not the configured %r -- refusing '
+            'before the first step' % (_bad, cfg.lr))
     total = max(cfg.max_steps, 1)
     warm = max(1, int(round(cfg.warmup_frac * total)))
 

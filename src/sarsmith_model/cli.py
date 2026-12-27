@@ -2492,6 +2492,24 @@ def op_train(a):
     # documented invocation found them. Printing the resolved horizon and the full
     # evaluation schedule -- and REFUSING a schedule with no trained point -- is the
     # control that would have caught both without one.
+    # ------------------------- LR PREFLIGHT, BEFORE THE MODEL LOADS -------------------------
+    # Five expanded arms ran at 1e-4 against a requested 3e-5, and flag_provenance recorded
+    # `lr: declared_on_command_line` on every one of them -- the launcher passed the wrong value
+    # EXPLICITLY, so a check against parser defaults could never have caught it. Two arms in
+    # forty minutes then started with a wrong resolved value, and BOTH were caught by a human
+    # reading the resolved artifact rather than by any guard. A control that exists only in a
+    # status probe is not a control.
+    if a.lr is None:
+        print('REFUSING: --lr is required and has no default. A default cannot be told from a '
+              'chosen value in the artifact, which is how five arms ran at 1e-4.',
+              file=sys.stderr)
+        return 71
+    _requested_lr = float(a.lr)
+    # The resolved-vs-requested comparison happens right after cfg is CONSTRUCTED, below --
+    # it cannot happen here, because cfg does not exist yet. (It was placed here first and
+    # raised UnboundLocalError on the real launch, before the model loaded: the preflight
+    # failing loudly in 4 seconds rather than a wrong LR training quietly for hours.)
+
     _budget = _resolve_budget(a, eligible, task, sampler)
     if a.run_dir:
         os.makedirs(a.run_dir, exist_ok=True)
@@ -2579,6 +2597,14 @@ def op_train(a):
                           getattr(a, 'normalization', 'fixed_reference')
                           or 'fixed_reference'),
                       data_seed=getattr(a, 'data_seed', None))
+    # PRE-LOAD LR ASSERTION: resolved == requested, before the model loads.
+    if float(cfg.lr) != _requested_lr:
+        print('REFUSING: resolved lr %r != requested --lr %r -- the config the '
+              'trainer will use disagrees with the command line.'
+              % (cfg.lr, _requested_lr), file=sys.stderr)
+        return 72
+    print('[lr] requested=%g resolved=%g  MATCH (asserted before the model loads)'
+          % (_requested_lr, float(cfg.lr)))
 
     start_step, consumed, extra = 0, [], {}
     opt = sched = None
@@ -3625,7 +3651,9 @@ def main(argv=None):
     p.add_argument('--rank', type=int, default=32)
     p.add_argument('--alpha', type=int, default=64)
     p.add_argument('--dropout', type=float, default=0.05)
-    p.add_argument('--lr', type=float, default=1e-4)
+    p.add_argument('--lr', type=float, default=None,
+                   help='REQUIRED. No default: a default here cannot be told from a '
+                        'chosen value in the artifact, and five arms ran at 1e-4.')
     p.add_argument('--accum', type=int, default=16)
     # ITEM E(a): the mechanism test for early stopping. The monitored value is the
     # UNWEIGHTED mean of the per-field losses, and _structure is 50% of M1's and M3-M's

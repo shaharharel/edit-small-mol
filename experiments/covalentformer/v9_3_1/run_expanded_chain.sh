@@ -23,6 +23,14 @@ set -uo pipefail
 
 PY="${PY:-$HOME/miniconda3/envs/quris/bin/python}"
 SRC="${SRC:?SRC (deployed source revision dir) is required}"
+# LR IS REQUIRED WITH NO DEFAULT, at the LAUNCHER level and not only at the parser.
+# Five expanded arms ran at 1e-4 with flag_provenance recording
+# `lr: declared_on_command_line` -- the launcher PASSED the wrong value explicitly, so a check
+# against parser defaults could not have caught it. A hardcoded literal here is the same
+# defect wearing a different hat, which is why this reads from the environment and refuses.
+LR="${LR:?LR is required -- no default at the launcher level. Five arms ran at 1e-4 because a
+literal was carried here, and flag_provenance correctly recorded it as declared rather than
+defaulted. State the learning rate for every arm.}"
 SCRATCH="${SCRATCH:-/mnt/covfout/sarsmith}"
 PANEL="${PANEL:?PANEL is required}"
 MONITOR="${MONITOR:?MONITOR is required}"
@@ -254,14 +262,14 @@ run_stage() {
     PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
         --tasks "$task" --sampler grouped --seed "$SEED" \
-        --epochs "$EPOCHS" --accum 16 --lr 1e-4 \
+        --epochs "$EPOCHS" --accum 16 --lr "$LR" \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
         >"$rd/train.out" 2>"$rd/train.err"
   else
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
       --tasks "$task" --sampler grouped --seed "$SEED" \
-      --steps "$steps" --eval-every "$evry" --accum 16 --lr 1e-4 \
+      --steps "$steps" --eval-every "$evry" --accum 16 --lr "$LR" \
       --patience-epochs 1.0 \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
       >"$rd/train.out" 2>"$rd/train.err"
