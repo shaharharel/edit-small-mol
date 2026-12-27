@@ -12255,3 +12255,50 @@ prompts, so every M3-R per-field validation figure is an average over 39 prompts
 did not surface: `only-in-v1 145`, and all 95 shared rows sit inside v1's 99 strategy-bearing rows -- so 4 of
 those 99 are NOT in v2.** Matched comparison file built at 95 rows / 46 publications with both fields non-empty
 on all 95.
+
+### TWO OWNERS, DIFFERENT RUNS, SAME RATIOS -- a cross-check nobody arranged (2026-12-27)
+
+    field        EXPANDED arms (steps 60/120/180)   PRODUCTION arms (27/40/54/80/108)
+    reasoning    +0.456 -> +1.467   3.2x            quadruples (4.2-4.3x)
+    product      +0.107 -> +0.200   1.9x            1.6x or less
+    formatting   +0.013 -> +0.019   flat            flat
+
+**Two owners, different runs, different step grids, no shared inputs, same ratios.** That is a genuine
+cross-check rather than one measurement restated -- the thing this project has repeatedly failed to get, after
+three confirmations that once agreed because they shared a defect.
+
+**And the claim "the answer is BOTH" was withdrawn by its own author against the ratio: product's gap does widen,
+at 1.6-1.9x against reasoning's 3-4x. "Both overfit" and "overfitting is field-specific and it is the reasoning
+fields" describe the SAME table and only the second survives.** One author emphasised product's doubling, the
+other the contrast; **the contrast is the finding.**
+
+**What survives independently: the FORMATTING gap is near zero and flat in every arm either owner measured -- so
+saturation is about formatting and overfitting is about content.**
+
+**And it sharpens the capacity prediction into something testable rather than directional: if overfitting is
+concentrated in the reasoning fields, a capacity remedy should show MOST in M3-R and M5-H and LEAST in M1.**
+That is a per-arm prediction across the four LoRA arms and is checkable, where "a smaller adapter helps" is not.
+
+### CORRECTED: the training drop is -43%, not -61%
+
+    hypothesis  2.0226 (s58) -> 1.1517 (s176)   = -43.1%
+    strategy    1.7920 (s58) -> 1.0057 (s176)   = -43.9%
+
+**The window was labelled s58-s176 and the arithmetic was computed from s10 (2.7286 -> 1.0689 = -60.8%): the
+label and the computation were different windows, and the figure was overstated by half again.** Caught by the
+user. **Every percentage now prints its ENDPOINTS beside it, so the window is checkable from the row** -- the
+same discipline as a count carrying its denominator, applied to a ratio's interval.
+
+### A fixed training diagnostic subset replaces single-batch training loss as the gap instrument
+
+Ordered by the user. **Single-batch training losses conflate learning with batch variation, which is exactly the
+caveat that had to be attached to every gap figure above.** A fixed subset scored in EVAL MODE makes the gap a
+matched measurement: fixed membership across every checkpoint and arm, no dropout, drawn from training rows the
+arm actually consumed, **size and hash recorded, and reported as its own column rather than folded into the
+gap.**
+
+**Two time figures are also now required separately: estimated time to EARLY STOPPING and MAXIMUM runtime are
+different numbers and only one is a prediction. While every evaluation is a new minimum the early-stop estimate
+is NOT ESTIMABLE, and that is to be said rather than quoting the max.** Same family as an absent
+`early_stopping.json` reporting as NOT YET WRITTEN rather than as a flat curve -- **a live arm has a training
+half and no gap, which is not a gap of zero.**
