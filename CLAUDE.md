@@ -6349,3 +6349,45 @@ announced an unattributable column directly above output that had none was fixed
 BY CONSTRUCTION, M3 -- which explores hardest of any arm -- may look relatively better on the unexposed
 column for a STRUCTURAL rather than a chemical reason.** And M3 will be run through the split by both owners
 independently: **if the unexposed counts disagree, that is worth more than either number alone.**
+
+### No 2-4x exists on this path, and the binding gap is INSTRUMENTATION (2026-12-27)
+
+Seven-item inference-optimization investigation, code read rather than benchmarked, no GPU touched.
+
+**`use_cache` is ACTIVE for two independent reasons, and the audit field for it is a LIAR.**
+`inference.py:633` sets it explicitly, and separately `build_arm` sets `model.config.use_cache = False`
+-- **but that post-construction mutation does not propagate to `model.generation_config`, which is what
+`generate` actually reads.** Proven on CPU with a tiny Llama: after the mutation, `config=False` while
+`generation_config=True`. **And `past_key_values is not None` is NOT a valid audit field: in the default
+configuration a cache object comes back either way, so an audit using it would have "confirmed" the cache
+in a run where it was off.** Nearly shipped.
+
+**Already optimal, measured not assumed:** the M3 chain activates **2 adapters per query, not 10** --
+`decode_chain` runs all planner calls then the product loop, stage-grouped rather than interleaved, and
+peft's `set_adapter` copies no weights. **And generation does not meaningfully continue past a complete
+answer: 92.8% of M1 attempts stop before the 192 ceiling at a completion mean of ~25 tokens**, so an early
+stop on the closing tag buys ~0 -- and the 7.2% at the ceiling never close a tag, so it would not fire
+there either.
+
+**Not in use:** `torch.inference_mode` (`:636` uses `no_grad`), a one-line change **whose gain was NOT
+estimated without a GPU** -- for a memory-bandwidth-bound 14B decode it is plausibly near zero.
+
+**Backbone loads: count measured at 60 for the campaign** (GCP 12x3 + BIU 12x2), **per-load cost still not
+separable** -- the two-point solve's cross-check returned the wrong sign and the 37% shard spread exceeds
+the quantity estimated.
+
+**A declared setting with no mechanism, flagged across an ownership boundary rather than touched:
+`stop_strings` is declared in every decoding profile and is NEVER passed to `generate`.** Redundant rather
+than harmful, because the tokenizer's EOS is that same token for this backbone -- **but it should be wired
+or deleted so it cannot later be read as active.**
+
+**Merged LoRA is structurally INCOMPATIBLE with M3:** the chain switches between two adapters per query and
+a merged model has none, so M3 would need two merged copies at ~28 GB each against a 40 GB card already at
+30.6 GB peak. **Does not fit.** An M1/M2-only change at best.
+
+**The real finding, and it is not a speedup: three of the seven items bottom out in "the artifacts do not
+record it".** Per-attempt `runtime` and `tokens` are not serialized, so **tokens/s and the prefill share are
+underivable and NO optimization on this path can be verified -- including any batching result.** A
+7.7-to-1 prompt-to-completion CHARACTER ratio was measured and **explicitly not presented as a time ratio**,
+because prefill is one parallel forward over ~168 positions while decode is ~25 sequential forwards each
+re-reading all weights. **The highest-value change is instrumentation, not optimization.**
