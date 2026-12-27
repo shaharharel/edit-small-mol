@@ -12,7 +12,12 @@
 # generation is in flight and stopping costs nothing. It is never consulted mid-shard: a
 # cooperative stop that could fire during generation would be the same defect wearing a flag.
 set -euo pipefail
-ARM="${1:?arm}"; SNAP="${2:?snapshot dir}"; K="${3:-10}"
+ARM="${1:?arm}"; SNAP="${2:?snapshot dir}"
+# K IS DECLARED, NEVER DEFAULTED. `${3:-10}` would silently supply a budget nobody chose, and
+# a budget that arrives from a default is how an arm ends up incomparable to the arms it is
+# meant to be compared with. The BIU scripts refuse anything but their declared budget; this
+# refuses the absence of one.
+K="${3:?K must be passed explicitly: a generation budget must never come from a default}"
 P=$HOME/miniconda3/envs/quris/bin/python
 SRC=/mnt/covfout/sarsmith/src/8e5a309/src          # per-query flushing
 SH=/mnt/covfout/sarsmith/shards                    # NOT bescratch: another project's disk
@@ -52,7 +57,16 @@ for f in "$SH"/shard*.json; do
      --tasks $ARM --adapter $ARM --adapter-path $ARM=$SNAP \
      --queries "$f" --method $ARM --k $K --dtype bfloat16 --device-map cuda:0 \
      --run-dir "$RD" >> "$OUT/$s.log" 2>&1
-  en=$(date +%s); done_n=$((done_n+1))
+  en=$(date +%s)
+  # VERIFY THE SHARD WE JUST WROTE, immediately, rather than discovering a short artifact at
+  # a resume hours later. This also re-asserts K from the artifact: `check` requires every row
+  # to carry exactly k attempts, so a budget that drifted from the declared one fails here.
+  if ! $P /mnt/covfout/sarsmith/shard_gen_panel.py check --shard-in "$f" --shard-out "$O" --k "$K"; then
+    atomic "{\"arm\":\"$ARM\",\"k\":$K,\"state\":\"shard_failed_verification\",\"shard\":\"$s\",\"shards_done\":$done_n,\"elapsed_s\":$(( $(date +%s)-t0 ))}"
+    echo "ABORT: $s did not verify at k=$K -- refusing to continue onto the next shard" >&2
+    exit 82
+  fi
+  done_n=$((done_n+1))
   echo "DONE $s in $((en-st))s"
 done
 atomic "{\"arm\":\"$ARM\",\"k\":$K,\"state\":\"all_shards_complete\",\"shards_done\":$done_n,\"elapsed_s\":$(( $(date +%s)-t0 ))}"
