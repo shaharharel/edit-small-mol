@@ -3265,8 +3265,35 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             for t in _tasks}
         out['monitor_reference_weights'] = {t: _monitor_reference_weights(t)
                                             for t in _tasks}
-        out['monitor_is_decoupled_from_training_weights'] = (
+        # RENAMED, because the old name asserted a property this comparison cannot test.
+        #
+        # It was `monitor_is_decoupled_from_training_weights`, and it reads as a verdict on
+        # the ARCHITECTURE. It is not one: it compares two weight dicts, so a run at the
+        # reference configuration -- where training and monitor weights coincide
+        # numerically -- reported False while the monitor was fully decoupled. A BIU probe
+        # at structure_weight 1.0 was read that way and escalated as a possible regression.
+        #
+        # Worse, it cannot detect the defect it appears to guard. It re-derives the pinned
+        # weights by calling _monitor_reference_weights() itself, instead of reading what
+        # the monitor call site actually passes, so regressing that call site back to
+        # cfg.field_weights() would leave this value completely unchanged.
+        #
+        # The authoritative field is `monitor_weights_follow_training_weights` in the
+        # early-stopping report's per-evaluation detail, which is recorded FROM the monitor
+        # path, and whose decisive assertion is that the monitored value equals the
+        # UNWEIGHTED aggregate of the per-field values.
+        out['monitor_weights_differ_from_training_numerically'] = (
             out['resolved_field_weights'] != out['monitor_reference_weights'])
+        out['monitor_weight_source'] = (
+            'pinned_reference_configuration (TrainConfig defaults); the monitor NEVER '
+            'reads the run weighting. This states the MECHANISM; it is not a measurement '
+            'of it -- for that read monitor_weights_follow_training_weights in the '
+            'early-stopping report detail.')
+        out['monitor_is_decoupled_from_training_weights'] = (
+            'RENAMED: this key asserted an architectural property that its computation '
+            '(a numeric comparison of two weight dicts) could not test, and reported '
+            'False on every run at the reference weights. See '
+            'monitor_weights_differ_from_training_numerically and monitor_weight_source.')
     except Exception as exc:
         out['resolved_field_weights'] = None
         out['resolved_field_weights_error'] = '%s: %s' % (type(exc).__name__, exc)
