@@ -6754,3 +6754,47 @@ deliverable and the quantity a 20-step run could not settle.** The decoupling qu
 on the owning tree by a two-weighting test **that a reference-weights probe could never have produced.**
 Getting that field from BIU wants its own short run with evaluations enabled and **no timing claim
 attached** -- a different job, not a modification of this one.
+
+### A zero stopped being zero for a third time, at 0.04% (2026-12-27)
+
+**M0-HSY parent copies went from 0/3,200 to 2/4,800.** The zero was reported twice, at 1,600 and at 3,200
+attempts. **It was a property of the DENOMINATOR, not of the arm** -- after M0-Y's "3,200 of 3,200 invalid"
+becoming 0.11% and the rules baseline's 0/46 becoming 5.2% on 381 queries.
+
+It is 0.04% and changes nothing substantive. **Flagged because "this frozen arm never returns the parent" is
+exactly the kind of clean statement that gets quoted as a property**, and the honest form is 2 of 4,800 with
+the denominator attached. **A zero needs its denominator more than any other value, because zero is the one
+that reads as a fact about the thing rather than about the sample.**
+
+    M0-Y | 8 shards | 256 of 381 queries | 12,800 attempts
+      contract    K=1 0/256   K=10 0/256   K=50 0/256     only 10/256 produce ANY molecule
+      permissive  K=1 3/256   K=10 11/256  K=50 24/256    253/256 produce a molecule
+      U_K median 18 at K=50 | parent copies 707/12,800 = 5.5%
+
+    M0-HSY | 3 shards | 96 queries | 4,800 attempts
+      contract and permissive IDENTICAL at every K: 0/96, 0/96, 0/96
+      71/96 produce >=1 molecule at K=50 | U_K median 1
+
+**The sequence is the finding, never the latest value: 7.8% (128q) -> 9.4% (192q) -> 8.9% (224q) ->
+9.4% (256q).** Still oscillating, still not converging, still unquotable.
+
+**And the two contract zeros are DIVERGING in exactly the way that makes the distinction matter:** M0-HSY is
+now **71 of 96 producing molecules with 0 hits -- a chemistry result at a real denominator** -- while M0-Y is
+**10 of 256 producing anything at all**, which is silence. **Both render as 0/N.** M0-HSY's policy-invariance
+now holds at triple the denominator where it was first reported, exact to the last query at every K, and the
+mechanical account stands: **its failures are UNCLOSED tags and sole-candidate recovery fires only on output
+carrying no tag at all, so permissive has nothing to recover**, where M0-Y moves 0 -> 24 because its failure
+mode is untagged-valid-SMILES.
+
+**The source-side reconciliation passed on live data rather than on a fixture: 11 complete at the source, 11
+present at the destination, 11 distinct hashes** -- two shards that the broken loop would have taken one of
+while reporting success. **And both watchers were verified ALIVE by their live sleeps under the correct
+parents rather than inferred from their empty output files**, which `tail` buffering makes unreadable in
+either direction.
+
+**And the instrument that nearly dropped this entry: the idempotency guard for this very append matched a
+sentence written months earlier** -- `the contract_strict 0.000 object for the THIRD time in this project`
+at line 1115 -- **so the append was skipped, `git add` found nothing, and the commit would have been reported
+as made.** Caught only by printing the matching LINE rather than trusting `grep -c`'s 1. **A guard keyed on a
+phrase generic enough to recur is a guard on the wrong thing**, and this file already records that a count
+cannot tell a command from the comment about it.
