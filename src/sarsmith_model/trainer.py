@@ -46,6 +46,8 @@ class TrainConfig:
     dropout: float = 0.05
     lr: float = 1e-4
     warmup_frac: float = 0.03
+    lr_decay_steps: int = 0      # 0 = cosine spans the whole run, the pre-existing behaviour
+    lr_floor_frac: float = 0.0   # 0.0 = cosine to zero, the pre-existing behaviour
     clip: float = 1.0
     microbatch: int = 1
     accum: int = 16
@@ -547,12 +549,33 @@ def build_optimizer(model, cfg: TrainConfig):
             'before the first step' % (_bad, cfg.lr))
     total = max(cfg.max_steps, 1)
     warm = max(1, int(round(cfg.warmup_frac * total)))
+    # DECAY HORIZON AND FLOOR, both decoupled from max_steps.
+    #
+    # The only schedule that existed was warmup -> cosine from peak to ZERO over max_steps. A
+    # schedule that "reaches 10% of peak after one epoch and then holds a low tail" was therefore
+    # NOT EXPRESSIBLE: the decay always spanned the whole run and always ended at zero. Running it
+    # anyway would have reproduced the reference arm under a different arm's name -- a clean log of
+    # the wrong experiment, which is the shape that has already cost this campaign a weighting
+    # ablation and three arms.
+    #
+    # decay_steps: the step at which the cosine reaches its floor, counted from the END of warmup.
+    #   Default 0 means "span the whole run", so every completed arm's schedule is unchanged.
+    # floor_frac: the multiplier the cosine decays TO, and holds thereafter. Default 0.0 is the
+    #   existing cosine-to-zero, so this is additive rather than a change to the reference.
+    decay = int(getattr(cfg, 'lr_decay_steps', 0) or 0)
+    floor = float(getattr(cfg, 'lr_floor_frac', 0.0) or 0.0)
+    if not 0.0 <= floor <= 1.0:
+        raise ValueError('lr_floor_frac must be in [0, 1], got %r' % floor)
+    if decay < 0:
+        raise ValueError('lr_decay_steps must be >= 0, got %r' % decay)
+    span = (decay if decay > 0 else max(1, total - warm))
 
     def lr_lambda(step):
         if step < warm:
             return (step + 1) / warm
-        prog = (step - warm) / max(1, total - warm)
-        return 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
+        prog = (step - warm) / max(1, span)
+        cos = 0.5 * (1.0 + math.cos(math.pi * min(1.0, prog)))
+        return floor + (1.0 - floor) * cos
 
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lr_lambda)
     return opt, sched

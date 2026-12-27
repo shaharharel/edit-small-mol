@@ -2439,6 +2439,8 @@ def _resolve_budget(a, eligible, task, sampler) -> dict:
         'accum': int(a.accum),
         'sampler': a.sampler,
         'warmup_frac': float(a.warmup_frac),
+        'lr_decay_steps': int(getattr(a, 'lr_decay_steps', 0) or 0),
+        'lr_floor_frac': float(getattr(a, 'lr_floor_frac', 0.0) or 0.0),
         'warmup_steps': warm,
         'planned_examples': per_epoch_units * int(a.epochs) if source ==
             'derived_from_epochs' else max_steps * int(a.accum),
@@ -2584,6 +2586,8 @@ def op_train(a):
     cfg = TrainConfig(task=task, adapter_name=task, pocket_mode=a.pocket_mode,
                       rank=a.rank, alpha=a.alpha, dropout=a.dropout, lr=a.lr,
                       warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
+                      lr_decay_steps=int(getattr(a, 'lr_decay_steps', 0) or 0),
+                      lr_floor_frac=float(getattr(a, 'lr_floor_frac', 0.0) or 0.0),
                       max_steps=steps, max_len=a.max_len, seed=a.seed,
                       sampler=a.sampler, save_every=a.save_every or 0,
                       structure_weight=getattr(a, 'structure_weight', 1.0),
