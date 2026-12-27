@@ -39,6 +39,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument('--episodes-dir', default='data/v93_recovered_episodes')
     ap.add_argument('--quarantine', default='data/covf_v93_runs/M4_PUBLICATION_QUARANTINE.json')
+    ap.add_argument('--historical-assignment',
+                    default='data/covf_v93_panels/SPLIT_ASSIGNMENT_HISTORICAL.json',
+                    help='the HISTORICAL assignment, verified BY HASH. Not the in-tree '
+                         'SPLIT_ASSIGNMENT.json, which is the re-run artifact.')
     ap.add_argument('--manifest',
                     default='data/covf_v93_panels_uncapped/pair_level/manifest.csv')
     ap.add_argument('--split-assignment',
@@ -166,6 +170,37 @@ def main(argv=None):
     print()
     print('SUB-POPULATIONS: complete %d + hypothesis-only %d = %d'
           % (rep['populations']['complete'], rep['populations']['hypothesis_only'], len(df)))
+
+    # ---- HISTORICAL-ASSIGNMENT PREFLIGHT, as a BUILD GATE rather than a later audit ----
+    #
+    # Twice in this campaign a verified-clean property turned out to be a side effect of the
+    # 512-episode cap we were removing: the completed panels' zero holdout exposure and the
+    # monitor's disjointness were both correctly verified, correctly reported, and both stopped
+    # being true the moment the cap lifted. A clean property that is a side effect has no
+    # mechanism keeping it clean, so the check runs on EVERY build and not once.
+    #
+    # IT REFUSES WHEN IT CANNOT AUDIT. An absent reference artifact is NOT a pass: a builder
+    # that skips the check when the file is missing reports a clean population while having
+    # tested nothing, which is the absent-presenting-as-a-measurement failure at build level.
+    from sarsmith_eval.splits.historical_assignment import (load_historical, assert_clean,
+                                                            SplitAuditError)
+    pubs = sorted({str(x) for x in df['paper_id']})
+    if not os.path.exists(a.historical_assignment):
+        print('REFUSING: the historical assignment is not at %s, so this population CANNOT be '
+              'audited against it. An absent reference is not a clean result. Supply the '
+              'artifact (verified by hash, sha256 fad535588f312a56...) and re-run.'
+              % a.historical_assignment, file=sys.stderr)
+        return 8
+    try:
+        hist = load_historical(a.historical_assignment)          # verified BY HASH, not path
+        rep['historical_preflight'] = assert_clean(pubs, hist, label='m5h panel')
+        print()
+        print('HISTORICAL-ASSIGNMENT PREFLIGHT: clean (%d publications audited)' % len(pubs))
+    except SplitAuditError as err:
+        print()
+        print('HISTORICAL-ASSIGNMENT PREFLIGHT REFUSED:', file=sys.stderr)
+        print('  %s' % err, file=sys.stderr)
+        return 9
 
     # ---- write ---------------------------------------------------------------------
     rows = []
