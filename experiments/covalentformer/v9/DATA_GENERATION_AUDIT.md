@@ -12237,3 +12237,65 @@ when it arrives.
 all spanning zero. **Formatting advantage, chemistry indistinguishable** — unchanged across 128, 160,
 192, 224 and 256 queries. 12 of 256 saturate the ceiling; reduced n=244 changes no verdict. **Not
 panel rates: 256 of 381, strided.**
+
+### Finding 76 — mol2mol's entire advantage over the trained arms lives in the EXPOSED stratum
+
+**Date**: 2026-12-27 · **M3's full 381-query panel landed**; verified independently on A (12 of 12
+shards, 9x32 + 3x31 = 381), pulled as 12 files with **12 distinct hashes**, concatenated with an
+exact-cover check — **381 rows, 0 duplicated, 0 missing, 0 extra, all 256 partial queries contained.**
+K=10, Morgan r=2/2048/chirality ON. **My prediction in Finding 73 was recorded before this data
+existed and it HELD.**
+
+```
+arm                         ALL      UNEXPOSED(360)   EXPOSED(44)
+mol2mol          42/381 (11.0%)    17/360  (4.7%)   26/44 (59.1%)
+M3                19/381  (5.0%)   19/360  (5.3%)    0/44  (0.0%)
+M1                15/381  (3.9%)   13/360  (3.6%)    2/44  (4.5%)
+rules_frequent    12/381  (3.1%)   11/360  (3.1%)    1/44  (2.3%)
+
+PAIRED, publication-clustered, 10,000 resamples
+mol2mol - M1   all       +0.0709 [+0.0108, +0.1344]  38/11  EXCLUDES 0
+mol2mol - M1   unexposed +0.0111 [-0.0319, +0.0534]  14/10  spans 0
+mol2mol - M1   exposed   +0.5455 [+0.3947, +0.6667]  25/1   EXCLUDES 0
+mol2mol - M3   all       +0.0604 [+0.0023, +0.1253]  38/15  EXCLUDES 0
+mol2mol - M3   unexposed -0.0056 [-0.0484, +0.0383]  13/15  spans 0
+mol2mol - M3   exposed   +0.5909 [+0.4706, +0.7143]  26/0   EXCLUDES 0
+```
+
+**mol2mol recovers 59.1% of queries whose reference is an exact directed pair in its published
+corpus and 4.7% of the rest — a 12.6x gap. Its panel-wide advantage over BOTH trained arms excludes
+zero; on unexposed references alone BOTH contrasts span zero, and against M3 the point estimate is
+NEGATIVE.** The 2.8x gap this project has been reporting is an exposed-stratum effect.
+
+#### The pre-registered prediction held, and so did its caution
+
+**Predicted (F73, before the panel): exposure stratification barely moves M3-vs-M1, because exposure
+is a mol2mol phenomenon.** Confirmed — M3 19 -> 19 and M1 15 -> 13 queries, and the paired interval
+spans zero on ALL (+0.0105) and on unexposed (+0.0167) alike. **The contamination finding reshapes
+the baseline comparison and is nearly a no-op for the trained-arm contrast**, which is what was
+registered and is now measured.
+
+**The structural caution also landed, and it constrains the good news: M3 recovers 0 of 44 exposed
+queries.** Exposed references are MMP-like by construction (2.51x retention, 1.81x MMP-like) and M3
+explores hardest of any arm, so **its unexposed-column parity with mol2mol is partly predicted by the
+construction rather than earned.** Registered before the numbers precisely so this could not be read
+as chemistry afterwards.
+
+**Not claimed: that M3 beats mol2mol.** `mol2mol - M3` on unexposed is −0.0056 with 13 wins against
+15 — **indistinguishable, not a reversal.** And `M3 - rules_frequent` spans zero in every stratum, so
+**M3 is still not separable from a goal-blind vocabulary sampler.**
+
+#### M3 versus M1 on the full panel
+
+```
+K=10   M3 19/381 · M1 15/381 · paired +0.0105 [-0.0145, +0.0384]  W/L/T 14/10/357  spans 0
+       DISTINCT products M3 20 · M1 15 · both 5 · only M3 15 · only M1 10
+```
+
+**The near-disjointness reported from the strided 256 (12 vs 7, only 2 shared) is milder on the full
+panel: 19 and 15 queries with 5 shared, 20 and 15 distinct products.** The strided subset overstated
+it, which is the third time a partial-panel figure has not survived completion. **M3 is not separable
+from M1 at any K.**
+
+**Claim level: PUBLISHED-CORPUS OVERLAP, never verified checkpoint membership. The unexposed column
+is a LOWER BOUND on contamination removal, not a clean room.**
