@@ -8039,3 +8039,49 @@ substitutes the default on an empty value too. A branch that cannot be reached i
 **And the disk arithmetic itself is a scope correction: `--save-every 50` came from a SINGLE 760-step run
 against a 150 GB ceiling. It was right there and does not survive four stages on a 43 GB disk** -- 92.5 GB
 needed against 43 GB free, refusing at stage 2 of 4.
+
+### One marker could not carry it: FOUR distinct non-numbers in one table (2026-12-27)
+
+The cumulative table -- 12 metrics x K=1/5/10 x 4 populations x 6 arms -- **recomputes nothing**: the
+population columns run the SAME metric code as the full panel through a `--restrict`, so a column cannot
+drift from the one beside it. Reporting the absences took four markers, not one:
+
+    UNOBTAIN      verified series recovery; no series field exists. Never 0, never blank.
+    not_exam      the EXPOSURE-FILTERED metric. E's labels cover 1379/4213 (32.7%); the other 2834
+                  are BORROWED from siblings that ALL have a different parent. P has no labels at all.
+    ord           an ORDINARY metric on that population's ids -- NOT exposure-filtered.
+    input_absent  ordinary same-paper recovery, computable in principle, corpus not on this machine.
+    *             computed on the FULL panel: denominator 381, NOT this population's n.
+
+**D's labels cover 1,379 of 1,379 (100%), so filtered D is examinable everywhere while E and P are not** --
+and that asymmetry is why one marker could not carry it. **`ord` against `not_exam` is the conflation that
+would otherwise have been lost**: an ordinary metric on a population's ids and an exposure-filtered one are
+different quantities that would both have printed as a number.
+
+    K=10 direct       full_381  small_mol_353  ref_filt_360  strict_337
+    mol2mol            42/381     42/353        17/360        15/337
+    M3                 19/381     19/353        19/360        19/337
+    M0-Y frozen        17/381     17/353        16/360        16/337
+    M1                 15/381     15/353        13/360        13/337
+    rules_frequent     12/381     12/353        11/360        11/337
+
+**M3 is invariant across all four columns because it recovers no exposed reference, while mol2mol falls
+42 -> 17 -> 15. In the strict column M3 is the highest arm, 19 against 15 -- and every paired interval
+there still spans zero, so it is NOT a lead and must not be written as one.**
+
+### Removing 28 peptide parents raises validity for every GENERATIVE arm and not the rule arm
+
+    validity K=10     full_381  small_molecule_353
+    mol2mol            0.8616       0.9093
+    M3                 0.8483       0.9136
+    M1                 0.8640       0.9289
+    M0-Y frozen        0.8799       0.9291
+    rules_frequent     0.8996       0.9005      <- the control, barely moves
+
+**A 4.5-6.5 point rise for every generative arm and ~0 for the rule baseline, which applies a stored
+transformation and never emits a long SMILES. So this is about GENERATION LENGTH, not about those queries
+being intrinsically harder** -- and the rule arm is the control that separates the two, present in the table
+rather than argued.
+
+**It fell out of reporting the population as a NAMED COLUMN rather than as a note**, which is the argument
+for the four-population instruction: a figure carried as a caveat is a figure nobody cross-tabulates.
