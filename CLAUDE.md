@@ -6278,3 +6278,43 @@ travel beside the 13.8x rather than as a footnote.
 molecules sit in the MIXED stratum and are NOT ATTRIBUTABLE**, because the split carries per-query counts
 rather than per-reference labels -- **reported apart rather than folded into whichever column improves the
 story.**
+
+### We cannot claim cleaner provenance: our own training pairs sit in that corpus at 11.4% (2026-12-27)
+
+The symmetric check, asked of our own population, and it does not flatter us.
+SARsmith `fit_only_v3`, 3,647 directed training pairs, against mol2mol's published MMP corpus:
+
+    exact_directed    415   11.4%        parent_only       510   14.0%
+    reverse_pair        0    0.0%        product_only      138    3.8%
+    both_molecules    248    6.8%        neither         2,336   64.1%
+    954 of our 4,108 training molecules appear in that corpus
+
+**So we cannot claim cleaner corpus provenance than mol2mol.** Our training pairs sit in its published
+corpus at 11.4%, close to the 10.1% at which E2Dev's own references do. **Both populations are drawn from
+ChEMBL matched pairs, so this is shared provenance and exactly what one should expect -- not a finding
+about either method.**
+
+**What separates the two is the chain that reaches the EVALUATION, and only one arm has it:**
+
+    our training   INTERSECT  E2Dev references    0 of 1,379   (and 0 of 295 on E1Dev)
+    our training   INTERSECT  mol2mol corpus      415 of 3,647 = 11.4%
+    mol2mol corpus INTERSECT  E2Dev references    139 of 1,379 = 10.1%
+                              and 26 of its 42 recoveries at K=10
+
+**Overlapping a corpus is not the defect; overlapping the corpus that supplies the evaluation's answers
+is.** Our panel-side figure is zero at every category with its controls passing -- parents 381/381 and
+46/46, self-join 200/200, 0 unparseable -- so the corpus-to-eval path exists for mol2mol and not for us.
+
+**And the flattering reading is closed off explicitly by its author: this does NOT clear us in general.**
+ChemDFM v2.0 is our backbone, publishes no cutoff, and spans 12M papers and 30M molecules. **Our least
+bounded exposure remains unmeasured and unmeasurable from these artifacts.** What is established is
+narrower: our supervised fine-tuning population does not reach either panel.
+
+**Reference-level exposure labels now ship for all 1,379 references**, so a hit on one of the 23 mixed
+queries is ATTRIBUTABLE rather than dropped or folded into whichever side improves the story. The tally
+reproduces the six-category table exactly, computed independently, **and the join key ships beside the raw
+panel string because the two differ and only the canonical one joins.**
+
+**And the ragged-shard warning was verified rather than inherited: `check_stream` reads each shard's own
+input panel, so a 31-query shard reports complete at 1,550 rows and a 32-query shard at 1,600 -- both RUN
+rather than concluded from the code.** Full-panel attempts are 19,050.
