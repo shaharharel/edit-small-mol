@@ -10018,3 +10018,38 @@ mode logic at all, so they exercised nothing. An accept case that fails earlier 
 not a weaker test, it is **no test** -- and its output looks the same as the refusal being verified. The
 non-vacuity half of a guard test must be shown to REACH the guard, which here meant reaching the weights
 loader. (2026-12-27)
+
+### The AppleDouble verification in `safe_deploy.sh` COULD NEVER RUN (2026-12-27)
+
+Line 59 referenced `$SSH_OPTS`; the script defines `$SSH_CMD` and nothing else. **Under `set -euo pipefail`
+that aborted AFTER rsync had completed -- so the transfer landed, the verification never executed, and the
+caller saw a non-zero exit.** The comment directly above it reads *"AND VERIFY IT, because an exclusion that
+silently stops working is worse than none."*
+
+**The check added because the AppleDouble trap had been hit twice has never once executed.** A guard whose
+failing branch is unreachable, in the deploy script every revision in this campaign went through. Fixed at
+`ad28b65`, **proven in BOTH directions**: a clean destination prints `verified: 0 AppleDouble` and exits 0; one
+planted `._planted.py` prints `REFUSING TO REPORT SUCCESS` and exits 86. The planted file was removed by exact
+name, never with `rm -rf` on a variable path.
+
+**And the test of that exit code went through a pipe and printed `exit=0` for the REFUSING case -- `tail`'s
+status. Fifth PIPESTATUS instance in this project**, and the second today by the same owner.
+
+### Both "is it committed" answers were right about different instants
+
+    when the deploying owner measured   HEAD 1ccb8b6  blob ade490ae  generate --mode 0, Mode.A 1
+    when the coordinator measured       working tree = that owner's UNCOMMITTED patch
+    now                                 HEAD 4fbbd16  blob 2e53ba3134b538ce, tree CLEAN
+
+**`4fbbd16` is byte-identical to the patch, so the claim-holder took it from the tree and committed it under
+its own claim -- and it landed BETWEEN the two readings.** So "the merge is not in the repository" was true of
+`1ccb8b6` and false by the time it was sent. **Neither reading was wrong: a shared tree makes "is it
+committed" a question about an INSTANT, and both answers needed a timestamp** -- the host-state correction
+from earlier the same day, not carried across to the repository.
+
+Deployment verified from the committed blob rather than the working file: **staged with `git show HEAD:<path>`,
+sha256 identical, 0 AppleDouble, and the three directions re-run against the DEPLOYED tree** -- no `--mode`
+exits 2; `--mode B` on objective-less queries exits 1 with **0 model-load lines in the output, so the refusal
+is verified by BEHAVIOUR rather than by line order**; `--mode B` with objectives passes. `--weights` pointed at
+a nonexistent path on purpose so nothing could load on a login node. **The committed version uses the ROW key
+`objective`**, which was the detail two independent implementations were expected to diverge on.
