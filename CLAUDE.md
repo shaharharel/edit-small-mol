@@ -13734,3 +13734,78 @@ invents its own directory cannot resume from its predecessor, and that defect su
 batch_script` shows 0 occurrences of the sentinel in link 1's stored copy, **read from the authoritative stored
 script rather than from the file on disk.** This project overwrote a script while a job was executing it, so the
 check is not theoretical.
+
+### A COUNT CANNOT TELL A DECLARATION FROM A REFERENCE TO IT (2026-12-28)
+
+    coordinator reported   "local repo HAS both (cli.py 2 hits of lr_decay_steps)"
+    the 2 hits were        the TrainConfig construction and the budget echo
+    add_argument           NEVER WRITTEN, locally or anywhere
+
+**Count-versus-presence, INSIDE the diagnosis of a missing capability** -- and it sent the owner looking for a
+stale tarball when the flags had never been written at all. **A count cannot tell a declaration from a reference
+to it**, the same shape as a count that cannot tell a command from the comment about it.
+
+**The cause, in the patch script rather than the transfer:** it asserted on a later anchor AFTER replacing the
+argparse block and BEFORE writing the file, so the assertion failed, **the file was never written, and
+`print('cli patched')` had already gone out.** `ast.parse` then passed because an unchanged file is valid Python.
+**Every signal said success.**
+
+**And 855 green tests did not notice, which is the part that generalises: every LR test exercised `TrainConfig`
+and `build_optimizer` DIRECTLY, so the suite proved the schedule WORKS and never that it can be ASKED FOR.** A
+green suite across an interface change, with the selection being the interface itself. Third instance this
+session.
+
+### The three-step deployment ladder, each step with a documented failure behind it HERE
+
+    1  grep INSIDE the archive              PASSED on the tree whose flags were never written
+    2  train --help on the EXTRACTED archive  CAUGHT that
+    3  the VALUES actually parse            the ONLY step covering a listed-but-rejected value
+         --sampler reasoning_cap1 --lr-decay-steps 292 --lr-floor-frac 0.10
+         -> 0 invalid-choice, 0 unrecognized-argument, on BOTH deployed trees
+
+**Step 3 exists because of the flag-name-versus-flag-value finding: `--help` lists a NAME and says nothing about
+whether a VALUE is legal where the dispatch reads it.** Step 2 must run against the EXTRACTED ARCHIVE rather than
+the repository -- **those two have already differed once in this campaign, which is the half-deployed `cli.py`.**
+
+**And verifying one capability in a tree says nothing about ANOTHER capability in the same tree:** the first
+rebuilt tarball carried both LR flags and NOT cap-1, whose sampler choices listed four rather than five.
+**Checked rather than assumed, and cap-1 would otherwise have launched against a tree without it** -- the
+flag-value lesson one level up.
+
+### CAPACITY DIMENSION CLOSED: both reductions are worse AND later, monotone
+
+    r32 control  1.4639 @110
+    rank-8       1.4671 @180   +0.0032
+    Q/V-only     1.4793 @220   +0.0154  (10% of its own 0.1518 band)
+
+**Monotone in the restriction on BOTH axes -- value and step.** Neither capacity reduction cleared the control's
+floor, and each reached its own minimum later than the less-restricted arm.
+
+**Stated beside the earlier finding rather than against it: rank-8's early gap was 27x its final one, so the
+EARLY ordering was uninformative while the FINAL ordering is monotone.** The curve shape misled and the endpoints
+did not -- which is the argument for running an arm to its own stopping condition rather than calling it from the
+descent.
+
+### cap-1 built, and a figure that looked like a failure reconciled rather than accepted
+
+    epoch 0..3   2,977 rows each | 2,977 DISTINCT | 187 steps at accum 16
+    epoch 0 row set == epoch 1?  False        parents rotate
+    deterministic rebuild?       True         resume-safe, no cursor
+    765 of 2,977 rows appear in ALL FOUR epochs
+      -> EXACTLY 765 texts have EXACTLY ONE eligible row: no alternative parent to rotate to
+      765 == 765
+
+**Dropping them would violate "preserve all 2,977", so the figure is a property rather than a defect** -- and the
+reconciliation against the panel's own count is what separates those.
+
+**The key is PER FIELD and a TUPLE for multi-output tasks**: a two-field task collapses rows only when every
+supervised text matches, since a shared key would cap a field that had not repeated. **Tested in both directions.**
+
+### A strategy-only arm's gap at step 80 is where the joint arm's was at step 140
+
+    M5-S (strategy only)   gap +0.137   at step 80
+    joint arm, same field  gap -0.0352  at step 80 · +0.1378 at step 140
+
+**The cleanest form the field-specific overfitting hypothesis has had, because it is the SAME FIELD measured in a
+strategy-only arm and a joint one at matched steps.** Three points, pre-registered killing branch first, and no
+turn read from it.
