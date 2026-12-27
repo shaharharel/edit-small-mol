@@ -5666,3 +5666,46 @@ class from `nvidia-smi` rather than the GRES label, and queue wait. **Timings pr
 30-minute wall hit still yields data instead of losing the summary.** The adapter it writes is discarded
 as a model -- never promoted, never scored, never used downstream -- **and the job script says so in its
 own header**, so the directory cannot later be mistaken for a trained checkpoint.
+
+### An arm with NO pretraining shows the same year gradient, so the gradient is the PANEL (2026-12-27)
+
+The better-powered version of the E1Dev year test. ChEMBL 28 was released 2021-03, so publications from
+2022 on cannot be in it or in its mmpdb pairs:
+
+    E2Dev K=10 | pre-2022 n=304 | 2022+ n=77 | years resolved 124 of 124 from the local ChEMBL 36 SQLite
+
+    arm              pre_2022        2022_plus       Fisher p
+    mol2mol          37/304  12.2%   5/77   6.5%      0.220
+    rules_frequent   10/304   3.3%   2/77   2.6%      1.000
+    rules_random      9/304   3.0%   1/77   1.3%      0.694
+    drugassist        2/304   0.7%   0/77   0.0%      1.000
+
+**12.2% against 6.5% reads as a 2x advantage on the contaminable subset and is p=0.220.** More telling
+than the p-value: **all four arms point the same way, including `rules`, which has no pretraining at all
+and cannot be corpus-contaminated. A gradient shared by an arm with no corpus is a property of the PANEL,
+not of anyone's training data.**
+
+**And the two tests disagree in SIGN while both are non-significant** -- E1Dev had mol2mol slightly better
+post-cutoff at n=10, E2Dev has it worse at n=77. **Two under-powered tests pointing opposite ways is the
+signature of no effect**, not a finding in either direction, and neither ratio is quotable without its
+p-value.
+
+**The limit stated rather than buried: 77 queries and 5 hits cannot detect a halved rate.** This rules out
+a LARGE exposure effect and cannot rule out a modest one. **Paper year is also a proxy** -- `paper_id` is
+the extraction document, not the compound's first report, and one E1Dev case had a 2024 paper whose
+compound first appears in ChEMBL in 2011. The per-compound earliest-document-year version is the sharper
+instrument.
+
+### Two routes wrote the same 42-query set with no shared code (2026-12-27)
+
+    route A (stratification)  42      route B (raw stream)  42
+    intersection              42      only A 0      only B 0
+
+**Identical to the query.** So the overlap audit and the stratified recovery are measuring the same
+object, established by independent agreement rather than by one side adopting the other's list -- the
+cross-check this project asks for and rarely gets. No redefinition is needed at K=50 either: K=10 is the
+shared budget and its prefix is contained in the K=50 stream, so the larger set stays available for free.
+
+**Also: `--retry` does not cover a mid-stream timeout.** A 3.2 GB download died at 1,614 MB with
+`curl: (56) Recv failure` despite `--retry`, and resumes with `-C -` rather than restarting. A retry flag
+that covers connection failures and not stalled streams is a guarantee narrower than it reads.
