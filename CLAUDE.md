@@ -9742,3 +9742,39 @@ AppleDouble, hash identical local and deployed, `train --help` rc=0. **So the LM
 tree with ONE declared hash rather than a pre-fix revision plus a caveat.** The instruction was sound when
 given and is now unnecessary -- **recorded that way rather than quietly replaced, because a superseded
 decision and a wrong one are different things.**
+
+### A deploy HALTED because the hash, not the filename, said the runner was goal-blind (2026-12-27)
+
+    run_end_to_end_drugassist.py                  ade490ae0057ffcf  533 lines
+      line 220  mode=Mode.A HARDCODED | --mode on generate 0, on score 1
+      HAS the provenance fix: isinstance(payload, dict) guard, explicit refusal of a bare list
+    run_end_to_end_drugassist.MODE_B_recovered.py 4c11869e33e5582e  585 lines
+      lines 294-299 branch Mode.B/Mode.A on a.mode | --mode on generate 1, on score 0
+      provenance handling is the PRE-FIX permissive form
+
+**The CANONICAL filename carries the Mode-A-only version.** Qwen3 and MolOptAgent are goal-conditioned arms
+placed beside M1/M2/M3 -- the whole reason they are not mol2mol or rules -- **so generating them through it
+would have emitted prompts with no objective, completed cleanly, parsed cleanly, scored cleanly, and produced
+a well-formed GOAL-BLIND stream under a goal-conditioned arm's name. Nothing would have raised.**
+
+**It was caught because the staged file's sha256 is `ade490ae…`, which this file records BY HASH as the version
+that lost the Mode B branch. The record was read before the deploy rather than after -- and it was the HASH
+that triggered the check, not the filename, which is what a deployer looks at.** First time in this campaign a
+provenance defect has been stopped before the bytes moved rather than reconstructed from file times.
+
+**DECISION: Option A -- merge `--mode` into the canonical runner, REQUIRED, no default on generate.** The
+argument that settles it is that **the cited provenance command is ALREADY wrong by our own record**: the
+recorded `generator` sha256 matches a `Mode.A`-hardcoded file for a stream that is Mode B on 2,300 of 2,300
+attempts, **so `--mode A` does not damage a correct citation -- it makes an already-broken one explicit.**
+That is an improvement to the citation rather than a documented regression of it.
+
+**And reproduction does not rest on the command line: all 46 E1Dev Mode B prompts rebuild BYTE-IDENTICAL from
+the current tree, on CPU, against a stub backend. That demonstration -- not a command string -- is the
+regression test, and it is to be re-run after the merge.**
+
+Three requirements, mechanism rather than discipline: **`--mode` required on generate and refused on score if
+score does not read it** (an accepted-and-ignored MODE flag would be the fourth in this codebase and the worst
+place for one); **keep the canonical file's bare-list provenance refusal**, because that defect destroyed a
+completed 2,300-attempt run record once and reintroducing it to save a merge pays the same bill twice; and
+**record the resolved mode as a READ value rather than a default**, which is the whole reason this nearly went
+wrong. The recovered variant is RENAMED to state why it must not be launched, never deleted.
