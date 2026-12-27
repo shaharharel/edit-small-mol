@@ -12370,3 +12370,62 @@ compresses the difference, which is the standing warning that D and P are not co
 
 **The production-reference substitution stays refused**, as instructed: using the 91,073-row corpus
 to manufacture an exposure-filtered P would silently redefine the level.
+
+### Finding 78 — The matched-budget mixture is indistinguishable from M3: the null held
+
+**Date**: 2026-12-27 · Rule frozen and committed at `1488874` **before any scoring**;
+`mixture_and_exclusives.py` implements it. **Plan diversity asserted, not assumed: prefix(5) covers
+5 distinct plans on 381 of 381 queries**, and the script REFUSES if it does not.
+
+```
+K=10                   full(381)      ref_level(360)   strict(337)
+M1                   15/381 (3.9%)    13/360 (3.6%)    13/337 (3.9%)
+M3                   19/381 (5.0%)    19/360 (5.3%)    19/337 (5.6%)
+MIX(M1+M3 5+5)       20/381 (5.2%)    19/360 (5.3%)    19/337 (5.6%)
+
+MIX - M3   K=10 full      +0.0026 [-0.0133, +0.0184]  mix-only 6 · M3-only 5  spans 0
+MIX - M3   K=10 ref_level +0.0000 [-0.0157, +0.0153]  mix-only 5 · M3-only 5  spans 0
+MIX - M1   K=5  ref_level +0.0139 [+0.0029, +0.0276]  mix-only 5 · M1-only 0  EXCLUDES 0
+MIX - M1   K=10 full      +0.0131 [-0.0048, +0.0331]  mix-only 9 · M1-only 4  spans 0
+```
+
+**The mixture does not beat its better parent. The pre-stated null — a mixture of two arms each
+recovering ~4-5% recovers ~4-5% — is what happened**, and it was written into the frozen rule before
+the numbers existed.
+
+**The one thing worth noting, and it is modest: halving M3's budget and filling the other half with
+M1 costs nothing** — 19/360 either way on the reference-level stratum. So M3's recoveries are
+concentrated in its first five attempts, which is consistent with the round-robin slot map giving one
+product per plan there. **It beats M1 only where M1 is weakest (K=5), and the single interval
+excluding zero is a comparison against the WORSE parent, not evidence that mixing helps.**
+
+**A mixture is not an architecture**: complementarity on this panel is not a prediction about a
+combined model, and nothing here tests whether reasoning caused any gap.
+
+### Finding 79 — The exclusive recoveries differ in DIRECTION of edit, and M1's sit on easier queries
+
+**Descriptive only.** Both sets are small and **selected by having matched**, so every statistic is
+conditioned on success and is not evidence about generation in general.
+
+```
+set                n mols  Tanim  dHeavy     dMW   scafRet  med refs/query  fully-unexposed
+M3-exclusive          14   0.814   -1.0   -14.99    0.71          1              100%
+M1-exclusive          10   0.779   +0.5    +8.02    0.60          2               80%
+both (M3 side)         6   0.947   +0.0    +0.00    0.00          2              100%
+```
+
+**M3's exclusive recoveries SHRINK the molecule (−1.0 heavy atoms, −14.99 Da) while M1's grow it
+slightly (+0.5, +8.02).** Against the literature's +3.0 / +33.03, **neither is close, and they miss in
+opposite directions** — so "M1 swaps where chemists extend" and "M3 trims" are both departures from
+the target rather than one arm being nearer.
+
+**The confound that runs in M1's favour and must travel with its row: M1's exclusive wins sit on
+queries with a median of 2 references against M3's 1.** More references is an easier query, so part of
+M1's exclusive set is reference multiplicity rather than capability.
+
+**M3's exclusive recoveries are 100% on fully-unexposed queries** against M1's 80% — consistent with
+M3 recovering no exposed references at all.
+
+**The `both` row is strange and is reported rather than explained: Tanimoto 0.947 and dHeavy 0 with
+scaffold retention 0.00** — near-identical molecules whose Murcko scaffold nonetheless differs, which
+a ring-position change produces. n=6; no interpretation offered.
