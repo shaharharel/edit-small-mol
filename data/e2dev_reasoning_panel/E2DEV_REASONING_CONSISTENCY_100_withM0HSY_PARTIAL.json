@@ -3,19 +3,19 @@
     "M0-HSY": {
       "1_unchanged_despite_proposal": {
         "n": 2,
-        "pct_of_parseable": 1.0810810810810811
+        "pct_of_parseable": 0.9900990099009901
       },
       "2or3_changed_edit_described": {
-        "n": 147,
-        "pct_of_parseable": 79.45945945945945
+        "n": 158,
+        "pct_of_parseable": 78.21782178217822
       },
       "4_generic_or_unsupported_rationale": {
-        "n": 24,
-        "pct_of_parseable": 12.972972972972974
+        "n": 30,
+        "pct_of_parseable": 14.851485148514852
       },
       "5_design_without_adequate_reasoning": {
         "n": 12,
-        "pct_of_parseable": 6.486486486486487
+        "pct_of_parseable": 5.9405940594059405
       },
       "no_reasoning_emitted": {
         "n": 0,
@@ -25,7 +25,7 @@
         "n": 0,
         "pct_of_parseable": 0.0
       },
-      "pct_of_proposals_implemented": 98.65771812080537
+      "pct_of_proposals_implemented": 98.75
     },
     "M3": {
       "1_unchanged_despite_proposal": {
@@ -56,6 +56,20 @@
     }
   },
   "note_2or3": "classes 2 and 3 are ONE deterministic bucket: whether the implemented edit is the PROPOSED edit is not decidable from the artifact and is split only over the printed review sample",
+  "product_field_provenance": {
+    "M0-HSY": {
+      "counts": {
+        "product_canonical": 202
+      },
+      "note": "which trace field supplied the molecule. M0-HSY is scored from product_canonical and M0-Y only from untagged_canonical; a scorer reading one field returns a clean zero on the other arm."
+    },
+    "M3": {
+      "counts": {
+        "product_canonical": 939
+      },
+      "note": "which trace field supplied the molecule. M0-HSY is scored from product_canonical and M0-Y only from untagged_canonical; a scorer reading one field returns a clean zero on the other arm."
+    }
+  },
   "restriction": {
     "n_query_ids": 100,
     "panel_id": "E2Dev_REASONING_100_v1",
@@ -118,6 +132,13 @@
           "tanimoto": 0.9455399061032864
         },
         {
+          "parent": "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1c1cccc(Br)c1)C1CC1",
+          "product": "COc1ccc(C2C(C(=O)C3CC3)=C(O)C(=O)N2c2ccc(Br)cc2F)cc1",
+          "query_id": "e2_b1cd6f21230a0937",
+          "reasoning": "By replacing the bromo atom on the 3-phenyl ring with an electron-donating group such as methoxy, we can potentially improve the selectivity towards the primary receptor while maintaining the overall affinity. Synthesize the analogue with the methoxy substituent and compare its binding affinity and selectivity towards the primary receptor with the original ligand through receptor-ligand binding assays.",
+          "tanimoto": 0.9527720739219713
+        },
+        {
           "parent": "COc1cc(C(=O)c2csc(-c3ccccc3)n2)cc(OC)c1OC",
           "product": "COc1cc(C(=O)c2nc(-c3ccccc3)sc2C(C)(C)O)cc(OC)c1OC",
           "query_id": "e2_75251726352349c7",
@@ -125,51 +146,44 @@
           "tanimoto": 0.7085811384876806
         },
         {
-          "parent": "COc1cccc2c1-c1c(c3ccc([N+](=O)[O-])cc3c(=O)n1CCCN)C2=O",
-          "product": "COc1cccc2c1C(=O)c1c(n(CCCN)c(=O)c3ccc([N+](=O)[O-])cc13)C2",
-          "query_id": "e2_063c1709d20c4712",
-          "reasoning": "Modifying the length of the alkyl chain connecting the aromatic ring and the amine group in the input ligand may influence its ability to inhibit Top1 and TDP1, potentially enhancing its anticancer activity and selectivity. Synthesize analogues with different alkyl chain lengths (e.g., ethyl, propyl, butyl) and evaluate their inhibitory effects on Top1 and TDP1 as well as their anticancer activity in vitro and in vivo.",
-          "tanimoto": 0.6764539808018069
-        },
-        {
-          "parent": "CC(C)C[C@@H](C=O)NC(=O)[C@@H](NS(=O)(=O)c1ccc(F)cc1)C(C)C",
-          "product": "CC(C)C[C@H](NC(=O)[C@@H](NS(=O)(=O)c1ccc(F)cc1)C(C)C)C(O)COc1ccc(Cl)cc1",
-          "query_id": "e2_3f0f74a928ba3283",
-          "reasoning": "By making modifications to the structure of the calpain inhibitor, such as altering functional groups or adding moieties that interact with metabolic enzymes, it may be possible to reduce its metabolism and improve its pharmacokinetic properties, including oral bioavailability and total clearance in rats. Test different structural modifications to the calpain inhibitor and assess their impact on pharmacokinetic parameters through in vitro and in vivo studies in rats.",
-          "tanimoto": 0.703125
+          "parent": "CN1CCC[C@@H]1[C@@H]1CSC(c2ccccc2)(c2ccccc2)O1",
+          "product": "CN1CC[C@H]2C[C@H]1[C@H](C1CCCCC1)CSC(c1ccccc1)(c1ccccc1)O2",
+          "query_id": "e2_a433b64c07974758",
+          "reasoning": "Modifying the piperidine ring size may affect the binding affinity and selectivity among muscarinic receptor subtypes. Synthesize and test analogues with different ring sizes and compare their binding affinities to the muscarinic receptors M1-M5 using radioligand binding assays.",
+          "tanimoto": 0.6583011583011583
         }
       ],
       "2or3_changed_edit_described": {
-        "n_in_class": 147,
+        "n_in_class": 158,
         "representative": {
-          "parent": "Cn1nc(C(C)(C)C)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
-          "product": "Cn1nc(C(C)(C)c2cccc(F)c2)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
-          "query_id": "e2_d5f7e5ff18c4a4c8",
-          "reasoning": "Designing a compound to enhance the activity against both wild-type kinases and resistant mutants by modifying the portion interacting with the large hydrophobic pocket could lead to increased potency. Synthesis of the proposed analogue and evaluation of its potency against the target kinases in comparison to the initial hit. Use IC50 values to assess the effectiveness. Additionally, investigate the binding interactions through molecular dynamics simulations or crystallography to confirm the hypothesis regarding the hydrophobic pocket engagement.",
-          "tanimoto": 0.8503597122302158
+          "parent": "Cc1nsc(NC(=O)CN2CCC(c3nc(-c4cc5ccccc5o4)cs3)CC2)c1Cl",
+          "product": "Cc1nsc(NC(=O)CN2CCC(c3nc(-c4cc5ccccc5o4)cs3)CC2)c1Br",
+          "query_id": "e2_c7c3673e0604d33a",
+          "reasoning": "One hypothesis is to replace the 5-methyl-4-chlorothiazole group with a more stable and lipophilic moiety to enhance metabolic stability and improve the pharmacokinetic profile. A strategy to test this hypothesis would involve synthesizing analogues with various lipophilic groups and evaluating their metabolic stability and pharmacokinetic properties in vitro and in vivo. The most promising candidates could then be further optimized for physicochemical properties such as solubility and permeability.",
+          "tanimoto": 0.868959868959869
         },
         "tanimoto_quartiles": {
-          "max": 0.9945909398242055,
-          "median": 0.8503597122302158,
+          "max": 0.9982502187226596,
+          "median": 0.868959868959869,
           "min": 0.10177705977382875,
-          "p25": 0.7110036275695284,
-          "p75": 0.9355495251017639
+          "p25": 0.7159533073929961,
+          "p75": 0.9399538106235565
         }
       },
       "4_generic_or_unsupported_rationale": {
-        "n_in_class": 24,
+        "n_in_class": 30,
         "representative": {
-          "parent": "C#CCOC1=C/C(=N\\c2ccc(Cl)cc2)c2ccccc2C1=O",
-          "product": "O=C1C(OCC#Cc2ccc(S(=O)(=O)O)cc2)=C/C(=N\\c2ccc(Cl)cc2)c2ccccc21",
-          "query_id": "e2_0f72b89b08608a5e",
-          "reasoning": "The presence of redox centers may enhance the biological activity of the compound. Synthesize an analog of the input ligand with an additional redox center and evaluate its biological activity compared to the original compound.",
-          "tanimoto": 0.8776493256262042
+          "parent": "O=C(C1=C(O)C(=O)N(c2ccc(Br)cc2F)C1c1cccc(Br)c1)C1CC1",
+          "product": "O=C1C(O)=C(C2CCC(CC(F)(F)F)C2)C(c2cccc(Br)c2)N1c1ccc(Br)cc1F",
+          "query_id": "e2_b1cd6f21230a0937",
+          "reasoning": "One possible hypothesis is that the affinity and selectivity for the primary receptor can be improved by incorporating the best substituents from different compounds at each of the three variable positions of the input ligand. A strategy to test this hypothesis would be to synthesize analogues of the input ligand with the desired substituents at each variable position and evaluate their binding affinity and selectivity for the primary receptor through experimental assays or computational methods.",
+          "tanimoto": 0.875
         },
         "tanimoto_quartiles": {
           "max": 1.0,
-          "median": 0.8776493256262042,
+          "median": 0.875,
           "min": 0.025289017341040464,
-          "p25": 0.573208722741433,
+          "p25": 0.6823793490460157,
           "p75": 0.9314442413162706
         }
       },
@@ -322,9 +336,9 @@
   },
   "row_accounting": {
     "M0-HSY": {
-      "parseable_attempts": 185,
-      "rows_in_artifact": 256,
-      "rows_scored": 66
+      "parseable_attempts": 202,
+      "rows_in_artifact": 288,
+      "rows_scored": 77
     },
     "M3": {
       "parseable_attempts": 939,

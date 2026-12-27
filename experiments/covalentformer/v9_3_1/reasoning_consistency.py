@@ -65,6 +65,49 @@ def tan(a, b):
     return DataStructs.TanimotoSimilarity(Chem.RDKFingerprint(ma), Chem.RDKFingerprint(mb))
 
 
+#: WHERE THE MOLECULE LIVES IS ARM-DEPENDENT, and reading one field scores the other arm as empty.
+#: Measured on the E2Dev streams: M0-HSY has product_canonical 658 non-empty and untagged_canonical
+#: 0; M0-Y has product_canonical 0 of 1600 and untagged_canonical 1382. So a scorer reading
+#: `product_canonical` alone returns a clean ZERO for every molecule-dependent cell on M0-Y -- the
+#: absent-field-as-zero trap, armed in three scorers for an arm already on disk. The two fields are
+#: never both non-empty on these streams (measured: 0 rows), so the precedence below is a tie-break
+#: that does not fire rather than a choice between competing values.
+PRODUCT_FIELDS = ("product_canonical", "untagged_canonical", "product_raw")
+
+
+def parents_from_panel(obj):
+    """query_id -> parent SMILES, for BOTH panel shapes. MODULE-LEVEL so other scripts share it.
+
+    E2Dev's scoring panel is a DICT carrying parent_smiles. E1Dev's scoring panel has NO parent at
+    all (direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, a LIST of
+    {join_keys:{query_id}, inputs:{parent_smiles}}. Calling .items() on that list raises, and
+    guessing one shape scores the other with no parents -- the manufactured zero this guard exists
+    for, which fired on its own author once already. A second copy of this logic in another script
+    is the same risk again, so there is exactly one.
+    """
+    if isinstance(obj, dict):
+        return {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
+                for q, v in obj.items()}
+    out = {}
+    for e in obj:
+        q = (e.get("join_keys") or {}).get("query_id") or e.get("query_id")
+        pa = (e.get("inputs") or {}).get("parent_smiles") or e.get("parent_smiles")
+        if q:
+            out[q] = pa
+    return out
+
+
+def product_of(attempt):
+    """-> (smiles_or_empty, which_field_supplied_it). The FIELD is returned so an artifact can
+    record that one arm was scored from the tagged product and another from untagged recovery,
+    rather than leaving a reader to assume both came from the same place."""
+    for f in PRODUCT_FIELDS:
+        v = (attempt.get(f) or "").strip()
+        if v:
+            return v, f
+    return "", None
+
+
 def reasoning_text(raw):
     return " ".join(m.group(2).strip() for m in REASONING_BLOCK.finditer(raw or ""))
 
@@ -128,7 +171,14 @@ def main():
     a = ap.parse_args()
 
     panel = json.load(open(a.panel))
-    inputs = {r["join_keys"]["query_id"]: r["inputs"]["parent_smiles"] for r in panel}
+    # BOTH panel shapes. E2Dev's scoring panel is a DICT carrying parent_smiles; E1Dev's is a LIST
+    # of {join_keys, inputs}. This scorer indexed the list form unconditionally and raised
+    # "string indices must be integers" on an E2Dev dict -- the same two-shape trap the structural
+    # check already guards, in the one scorer that never got the shared resolver.
+    inputs = {q: p for q, p in parents_from_panel(panel).items() if p}
+    if not inputs:
+        raise SystemExit("REFUSED: the panel yielded no parent SMILES. E1Dev keeps the parent in "
+                         "its INPUTS file, not its scoring panel -- pass that one.")
 
     restrict = None
     restrict_meta = None
@@ -166,6 +216,7 @@ def main():
         for h in hits:
             rows.extend(json.load(open(h))["rows"])
         buckets = {k: [] for k in ORDER}
+        field_src = {}
         n_ok = 0
         n_rows_seen = len(rows)
         if restrict is not None:
@@ -177,7 +228,10 @@ def main():
                 if att.get("status") != "ok":
                     continue
                 n_ok += 1
-                prod = canon(att.get("product_canonical") or att.get("product_raw") or "")
+                raw_prod, prod_field = product_of(att)
+                prod = canon(raw_prod)
+                if prod_field:
+                    field_src[prod_field] = field_src.get(prod_field, 0) + 1
                 if prod is None:
                     continue
                 raw = str(att.get("raw_text") or "")
@@ -192,6 +246,12 @@ def main():
         print("=== %s : %d parseable attempts over %d of %d rows ==="
               % (label, n_ok, n_rows_scored, n_rows_seen))
         out.setdefault("restriction", out_restriction)
+        out.setdefault("product_field_provenance", {})[label] = {
+            "counts": dict(field_src),
+            "note": ("which trace field supplied the molecule. M0-HSY is scored from "
+                     "product_canonical and M0-Y only from untagged_canonical; a scorer reading "
+                     "one field returns a clean zero on the other arm."),
+        }
         out.setdefault("row_accounting", {})[label] = {
             "rows_in_artifact": n_rows_seen, "rows_scored": n_rows_scored,
             "parseable_attempts": n_ok}

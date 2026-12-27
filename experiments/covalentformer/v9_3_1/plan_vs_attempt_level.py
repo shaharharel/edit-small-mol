@@ -57,7 +57,9 @@ def analyse(rows, label, parent_of, keep=None):
         for att in (r.get("attempts") or []):
             n_attempts += 1
             # ---- ATTEMPT level: the molecules only.
-            prod = att.get("product_canonical") or att.get("product_raw")
+            # Shared reader: reading product_canonical alone returns a clean ZERO on an arm whose
+            # molecules live in untagged_canonical (M0-Y: 0 of 1600 tagged, 1382 untagged).
+            prod, _prod_field = _rc.product_of(att)
             if not parent or not prod:
                 unknown_parent += 1
             elif prod == parent:

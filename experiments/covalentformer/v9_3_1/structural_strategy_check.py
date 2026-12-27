@@ -117,26 +117,10 @@ def _mol(smi):
     return Chem.MolFromSmiles(smi) if smi else None
 
 
-def parents_from_panel(obj):
-    """query_id -> parent SMILES, for BOTH panel shapes. MODULE-LEVEL so other scripts share it.
-
-    E2Dev's scoring panel is a DICT carrying parent_smiles. E1Dev's scoring panel has NO parent at
-    all (direct/engine/pair_uids/paper_id) and keeps it in its INPUTS file, a LIST of
-    {join_keys:{query_id}, inputs:{parent_smiles}}. Calling .items() on that list raises, and
-    guessing one shape scores the other with no parents -- the manufactured zero this guard exists
-    for, which fired on its own author once already. A second copy of this logic in another script
-    is the same risk again, so there is exactly one.
-    """
-    if isinstance(obj, dict):
-        return {q: (v.get("parent_smiles") or (v.get("inputs") or {}).get("parent_smiles"))
-                for q, v in obj.items()}
-    out = {}
-    for e in obj:
-        q = (e.get("join_keys") or {}).get("query_id") or e.get("query_id")
-        pa = (e.get("inputs") or {}).get("parent_smiles") or e.get("parent_smiles")
-        if q:
-            out[q] = pa
-    return out
+#: ALIASED to the hub's definition. It lived here first; moving it to reasoning_consistency means
+#: every scorer shares ONE resolver for the two panel shapes rather than the hub carrying its own
+#: inline copy -- which is what let the hub choke on an E2Dev dict after this guard was written.
+parents_from_panel = _rc.parents_from_panel
 
 
 def _facts(parent, product):
@@ -274,7 +258,9 @@ def analyse(rows, label, parent_of, source="strategy"):
             n_unresolved_parent += 1
             continue
         for a in r.get("attempts", []):
-            prod = a.get("product_canonical") or a.get("product_raw")
+            # Shared reader: reading product_canonical alone returns a clean ZERO on an arm whose
+            # molecules live in untagged_canonical (M0-Y: 0 of 1600 tagged, 1382 untagged).
+            prod, _prod_field = _rc.product_of(a)
             if not prod:
                 continue
             text = _claim_text(r, a, source)
