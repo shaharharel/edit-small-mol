@@ -9843,3 +9843,41 @@ same arm, which is the argument for putting it in the instrument rather than in 
 table with no annotations at all. It is now a POINTER to the two current per-panel tables with the
 reason, kept rather than deleted so that anyone holding the old path is redirected instead of
 reading a stale result; the original content stays in git history.
+
+### PARTIAL and SELECTED are TWO defects, and neither implies the other (2026-12-27)
+
+M0-HSY's coherence reads **79.5% against M3's 38.8%** and looks like the best reasoning in the table.
+**Marking it only PARTIAL would tell a reader the number is UNSTABLE, when the real problem is that it is NOT
+COMPARABLE AT ALL.** So two annotations, because they are two defects:
+
+    *  PARTIAL    the panel is incomplete; the number is real on the subset and its denominator is
+                  still GROWING. Not quotable as a panel rate.
+    †  SELECTED   the scored attempts are a subset chosen by the arm's OWN format success, so its
+                  RATES do not transfer. The counts stand; the percentages do not.
+
+**Neither implies the other, and the notes say so -- the word "comparable" does not appear in the PARTIAL
+note.** And both **attach to a real number rather than replacing it**, which is the distinction from the six
+markers: **a MARKER replaces a number that cannot exist; an ANNOTATION qualifies one that does.** Two owners
+reached the selection conclusion independently, so it is not living in one table.
+
+    E1Dev, 46 queries, K=50
+    arm        attempts  coherence(2or3)  implemented  struct settled  diversity      cross-paper
+    M0-HSY          145   113/145 77.9%†      100.0%†         2/145†   40/40 distinct   0/1857†
+    M2             2157  905/2157 42.0%        93.7%         68/2157   50/50 distinct   0/2300
+    M3             2146  797/2146 37.1%        97.8%         22/2146     5/5 distinct   0/230
+
+**"No arm emits one idea K times" now holds on a THIRD arm-panel combination** (41 of 41 verbatim-distinct at
+the median for M0-HSY on E2Dev).
+
+**Three fixes found by RENDERING the table rather than reading it.** An absent restriction printed
+`panel None  n=None  query_ids_sha256 None`, **which reads as an artifact that failed to record its own scope
+-- the absent-as-measurement shape in a HEADER**; now "ALL QUERIES … (not a missing restriction)" with a
+non-vacuity test that a PRESENT restriction still prints its hash. The structural cell is **settled/attempts
+and never a rate**, with the refutation-only note in the table body rather than in prose. And **"UNITS DIFFER
+BY ARM" is now in the header: a chain arm's reasoning unit is a PLAN (5/query) and a direct arm's is an
+ATTEMPT (K/query), so M3's `0/230` and M2's `0/2300` are not the same denominator** -- without that line a
+reader takes 230 for a tenth of the evidence.
+
+**And `REASONING_EVAL_TABLE.txt` -- the unsuffixed name, the file anyone opens first -- held the STALE
+single-arm table. It is now a POINTER to the two current tables with the reason, kept rather than deleted so
+anyone holding the old path is redirected instead of reading a stale result.**
