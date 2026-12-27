@@ -10550,3 +10550,32 @@ rate**, and an absent parent or product is its own cell, never counted as unchan
 last being an assertion of mine that the `not_combined` key exists and that no key contains
 "combined". All five were visible only because the tests asserted specific VALUES rather than that
 the function ran.
+
+### NAMED: 23 of the 175 W4 adjudication publications were CONSUMED (2026-12-27)
+
+    run                  W4 adjudication          FRESH_50
+    M3-R @72 SELECTED    23 pubs /  39 records    4 pubs /  6 records
+    M3-R @216 STOP       31 pubs /  83 records    5 pubs / 14 records
+    M3-M stopped @45     17 pubs /  28 records    3 pubs /  5 records
+
+**M3-R's selected checkpoint -- the one that would have been promoted -- consumed 23 of the 175 W4 adjudication
+publications, named in the artifact, plus 4 of the 13 FRESH_50.** The two reasons stay separate **because they
+are different exposures to different audiences**: the W4 set bears on whether our human evaluation is still
+independent of the model it evaluates, FRESH_50 on an external readiness claim.
+
+**The distinction that made it worth computing: 36 reserved publications sit in the panel and 23 were
+consumed**, with M3-M at 17 of 36 by step 45. **Panel membership and consumption are different measurements and
+only the second is a fact about a model.** And stated so the exposure is not over-read: **144 of the 175 W4
+publications were never in this panel at all.**
+
+### An instrument that truncates its own output returned a figure wrong by 32x
+
+`git ls-files -z | xargs -0 du -ch | tail -1` **splits 20,766 paths across several `du` invocations, so
+`tail -1` captured only the LAST BATCH's total** -- reported as 12 M against a real 383 M. **Same family as
+`find | head -6`: an instrument that truncates its own output and returns a confident SMALL number.** And the
+20,765-vs-20,766 off-by-one is **accounted for exactly** by one tracked symlink that `find -type f` excludes by
+definition -- **not a dropped file.**
+
+**A fourth test direction worth keeping, which the original author's own set lacked: Mode A on an
+objective-less panel is LEGITIMATE and must not be refused.** A guard tested only against the case it exists to
+block cannot show it is not over-blocking.
