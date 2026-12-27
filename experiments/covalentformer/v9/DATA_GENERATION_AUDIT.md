@@ -12473,3 +12473,77 @@ analyses identified, now visible on the contamination-free references.
 
 **Claim level: published-corpus overlap. Checkpoint membership is UNKNOWN — the prior ships no pair
 list, so membership is not available at any confidence and is reported nowhere in this table.**
+
+### Finding 81 — M0-Y COMPLETE at 381 queries, and my own prediction was overstated at K=1
+
+**Date**: 2026-12-27 · **12 of 12 shards, 19,050 attempts = 381 x 50.** Reconciled **against
+source-side counts taken on BIU**, not locally: the source held 12 and **my local copy held 9 — the
+three ragged 31-query shards were missing.** A local pass would have scored 288 queries as a complete
+panel. Per-shard counts now match the source on all 12 (9x1600 + 3x1550 = 19,050), 12 distinct hashes.
+**Only a count taken from the other side of the connection detects an omission.**
+
+#### The full-panel figure, superseding all five partials
+
+```
+M0-Y permissive Hit@K, 381 queries
+  K=1  5/381 (1.3%) · K=5 12/381 (3.1%) · K=10 17/381 (4.5%) · K=25 29/381 (7.6%) · K=50 37/381 (9.7%)
+partial sequence at K=50:  7.8% (128q) -> 9.4% (192q) -> 8.9% (224q) -> 9.4% (256q) -> 10.1% (288q)
+FINAL                      9.7% (381q)
+```
+
+**The partials went up, down, up, and the last one overstated the final value.** They were never
+converging estimates — the shards are strided, not a prefix — and the full panel is the only quotable
+figure.
+
+#### The contract column is SILENCE, with its census in the same cell
+
+```
+MOLECULE CENSUS                                     queries producing >=1 molecule
+  contract    K=10     19 molecules                  10 of 381
+  contract    K=50     71 molecules                  14 of 381
+  permissive  K=10   3352 molecules                 369 of 381
+  permissive  K=50  16762 molecules                 378 of 381
+
+contract recovery: 0/381 at K=1, 5, 10, 25 AND 50
+```
+
+**367 of 381 queries produced no scoreable molecule under contract. The 0/381 is not poor chemistry.**
+Formatting 2x2: M0-Y closes a tag on **71 of 19,050 attempts** with **16,762 unclosed-but-valid**,
+against M1's 3,292 closed-and-valid and **zero** unclosed-but-valid.
+
+#### My pre-registered prediction, scored honestly — it was OVERSTATED
+
+**Predicted (F75a, at 256 queries): "by 12 of 12 the contract column will look strongly significant at
+every K and will still be measuring tag closure."**
+
+```
+M1 - M0Y contract   K=1   +0.0052 [+0.0000, +0.0136]  W/L/T  2/0/379  spans 0      <- PREDICTION WRONG
+M1 - M0Y contract   K=5   +0.0236 [+0.0091, +0.0401]  W/L/T  9/0/372  EXCLUDES 0
+M1 - M0Y contract   K=10  +0.0394 [+0.0158, +0.0714]  W/L/T 15/0/366  EXCLUDES 0
+```
+
+**The second half held and the first half did not: K=1 spans zero.** The magnitude at K=10 grew as
+predicted (+0.0273 at 256q -> +0.0394 at 381q), and the cells that do exclude zero are still measuring
+tag closure, which was the substantive point. **But "at every K" was an overstatement and is corrected
+here rather than quietly dropped.** The reason is visible in the census: at K=1 M1 itself recovers only
+2 of 381, so there is too little on either side to separate.
+
+#### Where both arms produce molecules, M1 is still behind
+
+```
+M1 - M0Y permissive  K=1  -0.0079 [-0.0193, +0.0029]  W/L/T 1/4/376   spans 0
+M1 - M0Y permissive  K=5  -0.0079 [-0.0310, +0.0113]  W/L/T 7/10/364  spans 0
+M1 - M0Y permissive  K=10 -0.0052 [-0.0238, +0.0125]  W/L/T 9/11/361  spans 0
+```
+
+**M1 behind on points at every K, every interval spanning zero — the formatting advantage is real and
+the chemistry is indistinguishable, now on the complete panel.** Prompt equality verified against
+stored text, **381 of 381 byte-identical**. 15 of 381 queries saturate the 192-token ceiling and are
+structurally unscoreable; the reduced n=366 column changes no verdict.
+
+**M0-HSY is a DIFFERENT OBJECT and is not pooled with this.** At its last read 71 of 96 queries
+produced molecules, so its contract zero is a genuine chemistry zero while M0-Y's is silence. **The two
+arms' zeros must never share a sentence.**
+
+**Ragged-K: both frozen arms are K=50 and the trained arms K=10, so trained-vs-frozen runs on the K=10
+prefix and only the frozen arms compare to mol2mol and rules at K=50.**
