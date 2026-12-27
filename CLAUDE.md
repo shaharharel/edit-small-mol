@@ -11755,3 +11755,54 @@ rather than establishing zero -- four zeros have stopped being zero here when th
 **What survives:** templates-negative (it never used the claim checker), publication-vocabulary 85.7x
 (vocabulary overlap, not claim detection), and the source-versus-model emptiness comparison AS A COMPARISON,
 since the same lexicon scores both sides. **What does not: the absolute level, and the mechanism I built on it.**
+
+### 94 of 100 "non-actionable" targets are real reasoning: the checker's REACH is not the corpus's QUALITY (2026-12-27)
+
+I reported that **over 90% of training targets state no structurally checkable operation** (7.1% of
+hypotheses and 9.9% of strategies carry a decidable claim). Hand-inspecting 50 rejected hypotheses
+and 50 rejected strategies, sampled at seed 20261227 from the 1,126 and 1,085 distinct rejected
+texts, **refutes the reading that figure invited**:
+
+    category                                              hyp  strat  total
+    1 meaningful -- the checker MISSED a real operation    13     39     52
+    2 generic -- states a goal, no operation                4      2      6
+    3 annotation error                                      0      0      0
+    4 checker limitation -- undecidable by ANY global check 33      9     42
+
+**CATEGORIES 1 + 4 = 94 of 100. GENUINELY EMPTY = 6. ANNOTATION ERRORS = 0.** The filtering
+intervention built on that figure is WITHDRAWN. **"Not structurally decidable" and "not meaningful"
+are different properties, and the rate I published conflated them.**
+
+**Category 1 is the lexicon gap, and it is the LARGER half on strategies**: `rigidify`, `vary`,
+`constrain`, `fuse`, `exchange` and `alkylate` are absent from `EDIT_VERB`, and `cycliz` is present
+but counts only when "ring" sits within 30 characters -- so *"Constrain the propyl linker into a
+ring"* is caught and *"Cyclizing the amino group to the carbon backbone"* is not. **Some of the most
+specific targets in the corpus sit in this bucket**, including a four-step simplification ladder
+naming every atom removed.
+
+**Category 4 dominating the HYPOTHESES exposes a category error rather than a lexicon one: the
+hypothesis field states a BELIEF, not an operation**, so scoring it for an operation was wrong in
+KIND. *"An additional electrostatic interaction ... with Lys89 may give higher affinity"* and *"the
+substituent ... may clash sterically with Val863"* are real, specific and undecidable by any global
+atom count. **The checker was right to refuse them and never claimed they were empty** -- it settles
+~2% of generations and only by refutation, which was already recorded.
+
+**What survives and what does not.** Templates-negative survives (it never used the claim checker).
+Publication-vocabulary 85.7x survives (vocabulary overlap, not claim detection). The source-vs-model
+emptiness comparison survives AS A COMPARISON, since one lexicon scores both sides -- **but its
+absolute level is now bounded far more tightly than "upper bound": on this sample ~94% of the
+checker's rejections are real reasoning.**
+
+**Limits that bound the conclusion.** Single annotator, no second rater, inter-rater agreement NOT
+measured -- this project recorded 62.5% exact agreement between two raters on a chemistry judgement,
+so these are estimates rather than labels. **The 1-versus-4 boundary is mine, and a different
+boundary moves items between 1 and 4 without moving the 1+4 total, which is what the conclusion rests
+on.** And 0 of 100 annotation errors bounds that rate loosely rather than establishing zero -- four
+zeros have stopped being zero here once the denominator grew.
+
+**The general form, and it is the one to carry: a checker's REJECTION RATE is a property of the
+checker, and reporting it as a property of the data is the lying-instrument shape with the instrument
+working correctly.** Nothing in the checker was broken; the number was simply answering "what can I
+decide?" and was read as "what is there?". **The cheap control is to hand-inspect a seeded sample of
+the rejections before any decision rests on the rate** -- which costs an hour and, here, reversed a
+proposal to discard 90% of the supervision.
