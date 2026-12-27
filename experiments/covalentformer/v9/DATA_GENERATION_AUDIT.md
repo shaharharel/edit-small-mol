@@ -13499,3 +13499,62 @@ drew, and at step 45 M3-M had reached 69 of its 132.
 train-owner used the `__HISTORICAL_SAFE` panel itself as the instrument — kept means historically
 train, dropped means not — rather than rebuilding the assignment, and it cross-checks against
 `hist_test_pub_ids` exactly. **Two artifacts, one join, independent construction.**
+
+### Finding 97 — EXPLORATORY structure-defined series surrogate: it does NOT collapse, and it separates arms that exact recovery ties
+
+**Date**: 2026-12-27 · `series_structural_surrogate.py`, frozen 100, K=1/5/10/20. **This is NOT
+verified series recovery and level S remains UNOBTAINABLE** — no series field exists in any panel-side
+table, and `pair_basis == 'stated_series'` is a BASIS FLAG without a series IDENTITY.
+
+```
+S_struct(query) = references in the SAME PUBLICATION sharing a Bemis-Murcko scaffold with at least
+                  one of that query's own direct references
+```
+
+A structural widening of D, not a bibliographic one. Scaffold policy in the header: Bemis-Murcko via
+`MolToSmiles`, **stereo PRESERVED**; ring-free yields the EMPTY STRING, kept distinct from `None`.
+
+#### The controls, which are the reason the numbers mean anything
+
+```
+publication join        66 of 66 panel publications matched   (zero would REFUSE: every S_struct
+                        would be empty, indistinguishable from a surrogate that adds nothing)
+containment             D subset S_struct subset P ASSERTED per query, and D <= S <= P asserted on
+                        every recovery count -- not assumed
+group size median/max   D 2/54      S_struct 8/55      P 32/76
+COLLAPSE CHECK          S_struct == P on 5 of 100 queries
+ring-free 0 · unparseable 0, counted separately and never merged
+```
+
+**The collapse check is the one that had to pass**: a surrogate that drifts into P is same-paper
+recovery wearing a new name and says nothing new. **Median 8 against D's 2 and P's 32 puts it
+genuinely between them** on 95 of 100 queries.
+
+#### Result, K=10, counts over 100 queries
+
+```
+arm              D exact   S_struct   P paper
+mol2mol            10/100     20/100    31/100
+M0-Y frozen         3/100     16/100    23/100
+M3                  3/100     12/100    21/100
+M1                  1/100     10/100    17/100
+rules_frequent      2/100      6/100     7/100
+```
+
+**S_struct separates arms that D ties.** At K=10 exact recovery puts M0-Y and M3 level at 3 and ranks
+`rules_frequent` (2) above M1 (1); the surrogate orders them 16 > 12 > 10 > 6. **Three recoveries is
+too few to rank arms, and D at this n cannot — the widening buys resolution that the exact column does
+not have at 100 queries.**
+
+**And the frozen arm is SECOND again**, consistent with its second place on same-paper recovery
+(61/381). That is now the sixth measurement placing the untrained backbone above both trained arms —
+**and per Finding 94 it is specifically M0-Y, the frozen arm under the M1 prompt, not "the frozen
+model".**
+
+#### What this metric cannot do, stated in its own output rather than as a caveat
+
+**No agreement figure against an author-stated series is offered in either direction**, because the
+identity that would check it is exactly what the panel lacks. The surrogate can **over-group** (two
+distinct series on one scaffold merge) and **under-group** (an author-stated series whose members
+change scaffold splits apart), and **neither error is estimable here.** It is reported as a structural
+widening of D and must never be printed in the S column.
