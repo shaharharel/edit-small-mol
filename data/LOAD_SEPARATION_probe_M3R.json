@@ -1,0 +1,79 @@
+{
+ "identity": "load + fixed overhead = wall_seconds - SUM(per-attempt runtime_s)",
+ "load_reproducibility": {
+  "loads_s": [
+   23.0,
+   22.1
+  ],
+  "note": "one load is one observation; two give a spread and nothing more",
+  "spread_s": 0.9,
+  "spread_share_of_min": 0.0407
+ },
+ "runs": [
+  {
+   "attempts_per_s_stepping_only": 0.0923,
+   "budget_max_new_tokens": 256,
+   "dir": "run1",
+   "load_plus_overhead_s": 23.0,
+   "load_share_of_wall": 0.0258,
+   "n_attempts": 80,
+   "n_queries": 8,
+   "null_note": "null = genuine zero OR backend error; counted, never summed as zero",
+   "null_runtime_attempts": 0,
+   "null_tokens_attempts": 0,
+   "s_per_attempt_first5": [
+    12.521,
+    10.068,
+    9.198,
+    11.74,
+    7.922
+   ],
+   "s_per_attempt_last5": [
+    6.393,
+    17.835,
+    11.17,
+    10.539,
+    7.645
+   ],
+   "s_per_attempt_series": "n=80 min=6.393 q1=8.373 med=10.491 q3=12.412 max=20.176 mean=10.838",
+   "stepping_s_sum_of_attempts": 867.0,
+   "task": "M3-R",
+   "tokens_generated_total": 7032,
+   "tokens_per_s_stepping_only": 8.11,
+   "wall_s": 890.0
+  },
+  {
+   "attempts_per_s_stepping_only": 0.091,
+   "budget_max_new_tokens": 256,
+   "dir": "run2",
+   "load_plus_overhead_s": 22.1,
+   "load_share_of_wall": 0.0245,
+   "n_attempts": 80,
+   "n_queries": 8,
+   "null_note": "null = genuine zero OR backend error; counted, never summed as zero",
+   "null_runtime_attempts": 0,
+   "null_tokens_attempts": 0,
+   "s_per_attempt_first5": [
+    12.622,
+    10.131,
+    9.168,
+    11.818,
+    8.059
+   ],
+   "s_per_attempt_last5": [
+    6.534,
+    18.128,
+    11.399,
+    10.782,
+    7.766
+   ],
+   "s_per_attempt_series": "n=80 min=6.534 q1=8.467 med=10.555 q3=12.519 max=20.495 mean=10.986",
+   "stepping_s_sum_of_attempts": 878.9,
+   "task": "M3-R",
+   "tokens_generated_total": 7032,
+   "tokens_per_s_stepping_only": 8.0,
+   "wall_s": 901.0
+  }
+ ],
+ "series_not_median": "a median is not the headline: the BIU probe descended 50.09s -> ~11.3s over 20 steps and its median overstated the cost twofold"
+}
