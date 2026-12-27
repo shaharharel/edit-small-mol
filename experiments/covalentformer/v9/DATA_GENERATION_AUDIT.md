@@ -11719,3 +11719,71 @@ is driven by the part of its output that fails.
   panel rewards as much as of what the arm does. These are descriptive medians, **not a causal
   claim**, and the direction of the F59 correction does not change that.
 - `MMP-like = 1.000` on 20 molecules is a real constraint on a small sample, not a rate to quote.
+
+### Finding 67 — Objective-derangement spec, and the matched-seed guarantee was already there
+
+**Date**: 2026-12-27 · `experiments/covalentformer/v9_3_1/OBJECTIVE_DERANGEMENT_SPEC.md`. **Spec
+only; nothing run, no GPU consumed.** It is the decisive test the four retrospective findings
+could not substitute for.
+
+**Eligibility is DERIVED, not listed**: `'objective' in TASK_SPECS[task][0]`. Eligible M1, M2,
+M3-R, M3-M; **structurally ineligible** mol2mol (`goal_blind: True`, `discarded_input_fields:
+['objective']` on 19,050 of 19,050 rows), both rule arms (no objective parameter in `generate()`),
+and P-XY (`tasks.py`: *"an absent objective must not be read as a blank one"*). **The driver
+REFUSES an ineligible arm with no override**, because running it returns a clean null reading as
+"the objective does nothing" — the manufactured-zero failure in the one cell the experiment tests.
+
+**The M3 chain has TWO objective consumers**, so "derange the objective" is ambiguous and
+`--derange-at {planner,generator,end_to_end}` is required. **`generator` mode — plan held fixed,
+objective substituted — is the informative one**: if the product does not move, the objective's
+whole contribution is mediated by the plan, which is a positive architectural result rather than a
+null.
+
+#### The correction, and it is the claim-versus-decision rule catching the spec's author
+
+My first draft **required a change to seed derivation** so that real and deranged conditions share
+their draws. **That change already exists, deliberately, documented twice:**
+
+```
+inference.py derive_seed  "``condition_id`` is NOT a part: matched arms must differ by
+                           their prompt and by nothing else."
+module docstring          "deliberately OUT of the derivation (the same choice
+                           baselines.lm.backends.attempt_seed makes and for the same reason)"
+```
+
+**I read `attempt_rng_seed` in `src/sarsmith_eval/baselines/ids.py`, which DOES put `condition_id`
+in its payload, and generalised it to the trained arms.** Two seed functions exist in this codebase
+with opposite choices, and the one I read governs the baseline arms — **every one of which is
+structurally ineligible for this experiment.** Measured side by side rather than asserted:
+
+```
+baselines attempt_rng_seed, real vs deranged : 4260289437 vs 1338475708   DIFFER
+inference  derive_seed, no condition at all  : 4225097510 vs 4225097510   IDENTICAL
+```
+
+**A spec is a claim about a mechanism, so every mechanism it asserts must be read, not recalled.**
+
+#### The addition the brief did not name: a REAL-vs-REAL replicate
+
+The between-null spread from F63 is the floor for the **unpaired across-category family** I used
+there. It is **not** the floor here, because this design is **paired and within-query** and so is a
+more sensitive instrument; importing the unpaired floor would set the bar wrongly high.
+
+**So the experiment must establish its own noise floor, as a REQUIRED arm**: real vs real, same
+objective, **different seed**. A real-vs-deranged difference is evidence only insofar as it exceeds
+real-vs-real on the same queries. **Without it a difference has no bar at all** — which is F63's
+lesson (a single null gives a ratio with no error bar) applied to the experiment that replaces it.
+Absence of the replicate is exit code 6.
+
+**Reading pre-registered before any result**, including that `real-vs-deranged < real-vs-real`
+means instrument failure and must be investigated rather than reported, and that **a null is a real
+result** — the first direct evidence on the question rather than another bound.
+
+**Cost from measured throughput** (M1 6.963 s/attempt, M2 ≈15.7): M1 at K=10 over all 381 queries
+is **22.1 h for three generated conditions, or 14.7 h if the existing stream serves as the real
+arm** — the latter conditional on re-deriving its root seed and verifying, never assumed from the
+docstring. Recommendation: M1 first, then M3-M in `generator` mode.
+
+Eight refusals, **no override flag for any of them**, each because its failure mode produces a
+clean well-formed wrong number rather than an error. **No budget raised, no parse policy tuned, no
+eligibility altered.**
