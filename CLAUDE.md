@@ -5947,3 +5947,47 @@ property of the 192 budget and not a general one.**
 of the 28 excluded queries.** Had it removed hits, that would have been the signature of selecting on the
 outcome. Both peptide counts ship labelled by criterion -- 31 by character length, 28 by the approved
 backbone-bond rule -- because they are different criteria and neither is the other.
+
+### An UNPAIRED noise floor imported into a PAIRED design sets the bar wrongly high (2026-12-27)
+
+I specified the objective-derangement experiment and told its author to use the between-null spread as the
+resolution bar any claimed effect must clear. **That was wrong and was corrected against me.** The
+between-null spread is the floor for the UNPAIRED across-category family it was measured in; this design
+is **paired and within-query, hence more sensitive**, so importing the unpaired floor sets the bar wrongly
+high and would reject a real effect.
+
+**The correct floor is an arm, not a number: real versus real, same objective, different seed, on the same
+queries.** A real-versus-deranged difference is evidence only insofar as it exceeds real-versus-real.
+**Without that replicate a difference has no bar at all** -- which is the earlier finding's own lesson
+applied to the experiment that replaces it. Absent replicate is a refusal, exit 6.
+
+**And a second correction, self-caught, about a mechanism the spec asserted.** Matched seeds were specified
+as a change to make; they already exist, deliberately:
+
+    derive_seed   "condition_id is NOT a part: matched arms must differ by their prompt
+                   and by nothing else."
+    measured      baselines  attempt_rng_seed  4260289437 vs 1338475708   DIFFER
+                  inference  derive_seed       4225097510 vs 4225097510   IDENTICAL
+
+**Two seed functions with opposite choices, and the one read governs the arms that are all ineligible
+anyway.** The draft read `attempt_rng_seed` in the baselines tree -- which DOES put the condition in the
+seed -- and generalised it to the trained arms. **A spec is a claim about a mechanism, so every mechanism
+it asserts has to be READ, not recalled.** Corrected in place with both functions named and the comparison
+run.
+
+**Eligibility is DERIVED rather than listed:** `'objective' in TASK_SPECS[task][0]`. Eligible M1, M2, M3-R,
+M3-M; structurally ineligible mol2mol, both rule arms, **and P-XY** -- which no earlier finding had
+flagged, and whose own `tasks.py` records that *"an absent objective must not be read as a blank one."*
+Refusal, no override. **A derived rule catches the arm nobody remembered; a hand-written list would have
+scored it zero.**
+
+**The M3 chain has TWO objective consumers**, so the instruction as I gave it was ambiguous and
+`--derange-at {planner,generator,end_to_end}` is required. **`generator` mode -- plan held fixed,
+objective substituted -- is the one worth running: if the product does not move, the objective's
+contribution is ENTIRELY MEDIATED BY THE PLAN, which is a positive architectural result rather than a
+null.**
+
+Cost from measured throughput: **M1 at K=10 over all 381 queries is 22.1 h for three generated conditions,
+or 14.7 h if the existing stream serves as the real arm** -- and that reuse must be verified by
+re-deriving seeds rather than taken from the docstring. M2 33-50 h, M3 22-33 h. Recommended order: M1
+first, M3-M `generator` second.
