@@ -11262,3 +11262,43 @@ with it is reassuring rather than authorizing**; and "M2 expanded reference" is 
 queue, which its reader had taken as absent. **A coverage arm's explicit `--steps` must be derived from its own
 round structure rather than scaled from a grouped arm's** -- the rounds shrink, so three of them is 1,551
 examples rather than 2,547 and M3-R exhausts after two.
+
+### THE CAP GUARD HAS NO PRODUCTION CALLER, and the rollup reproduction is RETRACTED (2026-12-27)
+
+**`content_supervision_survives()` is defined, tested four times, and called NOWHERE in production.** Verified
+against the deployed tree and the whole repository because it had been made a non-optional prerequisite:
+
+    DEPLOYED tree, whole package:  trainer.py:425: def content_supervision_survives(...)   <- that is ALL
+    LOCAL repo, outside the definition: tests x4; src/ experiments/ scripts/ -> NONE
+    its own docstring: "The caller SKIPS these rather than presenting them."
+
+The commit that added it touched a launcher only for an unrelated gate fix, **checked rather than assumed to be
+the wiring.** So running `text_cap` on M3-R would do exactly what that function documents as a defect: **the
+supervised spans are `('hypothesis','strategy')`, so a fully-capped row keeps non-zero weight only on
+`_structure` -- a formatting-only optimizer step wearing a reasoning example's name, corrupting the gradient and
+the exposure accounting at once.** A clean log of the wrong experiment.
+
+**Fourth instance of the documented-constraint-with-no-mechanism pattern here**, after the peptide rule, the
+150 GB ceiling and the group-writable-parent warning. **A guard that is tested and unwired is a policy nobody
+has** -- and this one was found only because its activation was required before a submission, not by any test.
+
+**And the optimizer-level LR assertion does not exist either**, reported by its would-be user against its own
+interest: what a job can verify today is `resolved_config.lr` and `flag_provenance.lr` -- **real, and weaker than
+an assertion on `param_groups[*]['lr']` after optimizer construction.** Two arms in forty minutes started with a
+wrong resolved value and **both were caught by a human reading an artifact rather than by any guard.**
+
+### RETRACTED: "the published recipe reproduced from an independent implementation"
+
+This record states that `sarsmith_model 0db7f4ad77619bca` was recomputed by a second owner's independent
+implementation and matched. **That is withdrawn by its author: their method now gives `e89f42e2858621c8` over the
+same 29 files, so the earlier agreement came from a method they did not record.** Same files, different hash --
+**a different RECIPE rather than different content**, which is precisely why a rollup whose recipe is unwritten
+is not a comparable instrument. **The authoritative value is the one the code computes into
+`resolved_config.json`.**
+
+**The lesson is the one the rollup rule already carried and did not enforce: a recipe has to be WRITTEN DOWN,
+not remembered** -- publishing the recipe was the fix for the cross-host rollup problem, and an agreement
+reproduced from memory is the same defect wearing the fix's clothes. **And `code_sha256` revealed a stale
+deployed tree in the same check** (`budgetfix-20261227T2020Z` has zero occurrences of the guard where HEAD's
+committed blob has it), with the fresh revision verified from the COMMITTED blob rather than the working tree.
+`sarsmith_eval` is now 59 files, so `d12c678db1096a4c` no longer describes it.
