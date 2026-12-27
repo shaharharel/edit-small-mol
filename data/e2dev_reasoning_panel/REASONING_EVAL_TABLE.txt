@@ -1,40 +1,17 @@
-REASONING EVALUATION TABLE -- E2Dev frozen reasoning panel
-  panel E2Dev_REASONING_100_v1  n=100  query_ids_sha256 ddbe10b2dc13b7cc
-  parse policy: the arm's own generation-time policy; class assignment uses LEXICAL rules + canonical-SMILES EQUALITY and reads no fingerprint.
-  fingerprint (representative-case selection ONLY): RDKFingerprint topological
+SUPERSEDED -- DO NOT READ THIS FILE AS A RESULT.
 
-  arm             attempts  coherence(2or3)  implemented                specificity
-  ---------------------------------------------------------------------------------
-  M0-HSY         pending_gen      pending_gen  pending_gen                pending_gen
-  M1                   929           INELIG       INELIG                     INELIG
-  M2             pending_gen      pending_gen  pending_gen                pending_gen
-  M3                   939    364/939 38.8%        96.6%    cross-paper reuse 0/500
+This was the single-panel, single-arm (M3) reasoning evaluation table. It has been replaced by two
+per-panel tables, because E1Dev and E2Dev are different panels at different attempt budgets and
+their denominators are never merged:
 
-  METRICS REQUIRING A JUDGE (data present, no judge-free instrument):
-    plausibility               JUDGE_REQ   is the proposed edit chemically sensible
-    objective_alignment        JUDGE_REQ   does the rationale address the stated objective
-    literature_grounding       JUDGE_REQ   does it agree with the chemist's own hypothesis
-    proposed_edit_performed    JUDGE_REQ   class 2 vs 3: was THE PROPOSED edit the one made
+    REASONING_EVAL_TABLE_E1DEV.txt   all 46 queries, THREE arms at K=50 (M2, M0-HSY, M3)
+    REASONING_EVAL_TABLE_E2DEV.txt   frozen 100-query panel, K=10 (M3 complete; M0-HSY partial;
+                                     M2 pending generation)
 
-  INTERVENTIONS (prepared, NOT generated):
-    conflicting_premise       100 arms available
-    control                   100 arms available
-    hypothesis_replacement    100 arms available
-    objective_replacement     100 arms available
-    paraphrase                 28 arms available
-      paraphrase: 72 unavailable -- no deterministic paraphrase available
-    queries with a COMPLETE paired set (all four): 28 of 100
-    NOTE: paraphrase is the CONTROL that makes the other three interpretable, so its count is the experiment's ceiling.
+This file is kept as a pointer rather than deleted so that anyone holding its path is sent to the
+current artifact instead of reading a stale table. Its original content remains in git history.
 
-  MARKERS:
-    UNOBTAIN     the field does not exist; the quantity cannot be defined
-    not_exam     defined, but this population cannot support it
-    INELIG       the ARM structurally cannot exhibit this property
-    pending_gen  the arm's generations do not exist yet (mid-campaign)
-    JUDGE_REQ    defined, data present, no judge-free instrument exists
-    ord          an ordinary metric on this population's ids, not a filtered one
-
-SOURCES (this table recomputes nothing):
-  consistency   data/e2dev_reasoning_panel/E2DEV_REASONING_CONSISTENCY_100.json
-  specificity   data/e2dev_reasoning_panel/E2DEV_REASONING_SPECIFICITY_100.json
-  interventions data/e2dev_reasoning_panel/E2DEV_INTERVENTIONS_n100_v1.json
+Why it was superseded rather than extended in place: it carried no PARTIAL or SELECTED annotation,
+so a frozen arm's parse-selected rate would have sat beside a trained arm's whole-output rate with
+nothing marking them as non-comparable. On this panel that difference is 79.5% against 38.8% and it
+points the wrong way.
