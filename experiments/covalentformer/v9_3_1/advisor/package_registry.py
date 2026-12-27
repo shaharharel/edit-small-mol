@@ -1,0 +1,192 @@
+"""Registry of findings for the consolidated advisor package.
+
+ONE ENTRY PER CLAIM. The registry declares WHERE a number comes from; it never holds the
+number itself, so the package cannot drift from the artifact the way a hand-copied table does.
+The assembler reads the artifacts and refuses to publish a figure it cannot source.
+
+TIERS, as scoped by the user:
+  established          measured, with its controls, on a complete population
+  exploratory          measured but under-powered, policy-dependent, or confounded
+  awaiting_experiments the experiment that would settle it has not been run
+
+MECHANICAL RULES the assembler enforces rather than trusting an author to honour:
+  * every figure carries denominator, population, parse policy and fingerprint, or the field
+    reads `not_recorded` -- never a guess, and `not_recorded` is listed as a gap
+  * the four populations (381 panel / 353 small-molecule / 360 reference-filtered / 337 strict)
+    are NEVER pooled; an entry declares exactly one
+  * a source resting on a PARTIAL panel is excluded unless explicitly labelled partial, because
+    four partial figures failed to survive completion on 2026-12-27, the last landing BELOW its
+    own final tick (M0-Y permissive Hit@50 went 7.8% -> 9.4% -> 8.9% -> 9.4% across 128/192/
+    224/256 queries and the shards are STRIDED, not a prefix)
+  * series recovery is UNOBTAINABLE and may never render as 0
+  * nothing may be sourced from the sealed final test set
+"""
+
+# Panel populations. An entry names one key; the assembler refuses an unknown one and refuses
+# to add two together.
+POPULATIONS = {
+    "e2dev_381": dict(n=381, desc="E2Dev full panel, all queries"),
+    "e2dev_353": dict(n=353, desc="E2Dev small-molecule subset (28 peptide-scale queries excluded "
+                                 "by the approved backbone-bond rule)"),
+    "e2dev_360": dict(n=360, desc="E2Dev reference-level unexposed subset (23 mixed queries sit in "
+                                  "BOTH strata; the query-level rule would give 337)"),
+    "e2dev_337": dict(n=337, desc="E2Dev strict unexposed subset (query-level rule: any exposed "
+                                  "reference marks the whole query exposed)"),
+    "e1dev_46":  dict(n=46,  desc="E1Dev panel, all queries"),
+    "probe_8":   dict(n=8,   desc="load-separation probe slice, prompt-length octiles -- "
+                                  "a TIMING measurement, never a scientific result"),
+}
+
+# Arms whose E2Dev generation is INCOMPLETE as of the stated read. Any figure involving one of
+# these on E2Dev is partial. Verified per shard from the scoreable stream, never from a
+# directory listing: a running shard has a directory from the moment it starts.
+ARM_COVERAGE_E2DEV = {
+    "M0-HSY": dict(shards_complete=7, of=12, queries=224, complete=False,
+                   read_at="2026-12-27T16:41Z", note="7x1600 rows; shard07 RUNNING, 5 PENDING"),
+    "M0-Y":   dict(shards_complete=12, of=12, queries=381, complete=True,
+                   read_at="2026-12-27T16:41Z",
+                   note="9x1600 + 3x1550 = 19,050 rows = 381x50; nothing left in the queue"),
+    "M2":     dict(shards_complete=5, of=12, queries=160, complete=False,
+                   read_at="2026-12-27T15:17Z",
+                   note="5 artifacts + 15 flushed on shard05 = 175 distinct; ETA ~00:56Z Dec 28"),
+    "M1":     dict(shards_complete=12, of=12, queries=381, complete=True, read_at="2026-12-27"),
+    "M3":     dict(shards_complete=12, of=12, queries=381, complete=True,
+                   read_at="2026-12-27T11:22Z", note="32x9 + 31x3 = 381"),
+    "mol2mol": dict(shards_complete=None, of=None, queries=381, complete=True, read_at="2026-12-27"),
+    "rules_frequent": dict(queries=381, complete=True, read_at="2026-12-27"),
+    "rules_random":   dict(queries=381, complete=True, read_at="2026-12-27"),
+    "drugassist":     dict(queries=381, complete=True, read_at="2026-12-27",
+                           note="3,810 rows = 381 x exactly 10"),
+}
+
+# A claim's `source` is a repo-relative artifact path. `arms` lets the assembler check
+# completeness itself. `applies` names the provenance fields that are MEANINGFUL for this
+# finding: a TIMING probe has no fingerprint and no parse policy, so reporting those as
+# "not_recorded" would be an absence presented as a gap and would send a reader hunting for a
+# field that does not exist. Three states, not two: recorded / not_recorded / not_applicable.
+ALL_PROV = ("denominator", "parse_policy", "fingerprint", "budget")
+# A FINGERPRINT IS NOT UNIVERSAL. Exact recovery and tag closure are string comparisons on
+# canonical SMILES and use no fingerprint at all, so demanding one of them is the same error as
+# demanding a parse policy from a timing probe. Similarity-based metrics (MaxTan, diversity,
+# scaffold strata) DO use one and must declare it: an undeclared fingerprint already reversed a
+# stratified conclusion in this project rather than moving a decimal.
+TIMING_PROV = ("denominator",)   # a timing probe: no parse policy, no fingerprint, no budget
+FINDINGS = [
+    # ---------------------------------------------------------------- established
+    dict(applies=("denominator", "parse_policy"), id="contract_installed", tier="established", section="baseline_comparison",
+         # NO NUMBERS IN THIS TEXT. The first version of this entry carried "2,132 scorable
+         # molecules against 0", written from memory, while its source artifact -- the FULL 381
+         # panel -- says 3,292 against 19. The "against 0" came from the 160/224/256-query
+         # partials: a zero that stopped being zero when the denominator grew, for the fourth
+         # time in this project. Figures are now EXTRACTED from the artifact (see `figures`), so
+         # the prose cannot drift from the number.
+         claim="Training installs the output contract: the trained arm emits a closed, parseable "
+               "product tag where the matched frozen control essentially does not, so its score "
+               "is parser-invariant while the frozen arm's is not.",
+         figures=[("queries compared", ["n_common"]),
+                  ("prompts byte-identical", ["prompt_identical"]),
+                  ("M1 molecules, contract policy", ["molecules", "m1_contract"]),
+                  ("M0-Y molecules, contract policy", ["molecules", "m0y_contract"]),
+                  ("M0-Y molecules, permissive policy", ["molecules", "m0y_permissive"]),
+                  ("Hit@10 M1 contract", ["k", "FULL intersection", "10", "m1_contract"]),
+                  ("Hit@10 M0-Y contract", ["k", "FULL intersection", "10", "m0y_contract"]),
+                  ("Hit@10 M0-Y permissive", ["k", "FULL intersection", "10", "m0y_permissive"])],
+         source="data/baselines/E2DEV_M0Y_VS_M1_FULL381.json",
+         population="e2dev_381", arms=["M1", "M0-Y"],
+         caveats=["Closure and molecular validity are DIFFERENT quantities and must be reported "
+                  "as a 2x2, not as two marginal rates that happen to round alike.",
+                  "This is an ENGINEERING result about parseability, not a chemistry result.",
+                  "ON THE FULL PANEL THE FROZEN ARM OUTSCORES THE TRAINED ONE UNDER RECOVERY: "
+                  "M0-Y permissive beats M1 at K=10 on the figures extracted below. The contract "
+                  "result is about PARSEABILITY and must never be read as a chemistry win.",
+                  "M0-Y's contract-policy molecule count is small but NOT zero on 381 queries, so "
+                  "a contract-policy comparison is near-silence rather than silence, and a "
+                  "paired test over it carries almost no population."]),
+
+    dict(applies=TIMING_PROV, id="seed_determinism", tier="established", section="training_optimization",
+         claim="The decode path is seed-deterministic: two independent runs over the same 8 "
+               "queries produced byte-identical generations, differing only in wall clock.",
+         source="data/LOAD_SEPARATION_probe_M3R.json",
+         population="probe_8", arms=[],
+         caveats=["Measured on task M3-R at a 256-token budget.",
+                  "This is the property per-attempt reseeding buys and exactly what batching "
+                  "destroys; it is why batched equivalence was declined rather than tuned."]),
+
+    dict(applies=TIMING_PROV, id="backbone_load", tier="established", section="training_optimization",
+         claim="Model load is 22-23 s, 2.5% of wall, so backbone residency across shards is not "
+               "worth restructuring the write loop: 60 loads total 0.38 GPU-hours.",
+         source="data/LOAD_SEPARATION_probe_M3R.json",
+         population="probe_8", arms=[],
+         caveats=["WARM page cache. buff/cache was 33 G against a 28 G backbone and a sibling "
+                  "shard had just read the same file. Warm IS the campaign's operating condition "
+                  "for 58 of 60 loads; a COLD first load is NOT measured and may be far larger "
+                  "(331 s on the V100)."]),
+
+    # ---------------------------------------------------------------- exploratory
+    dict(applies=("denominator", "parse_policy"),
+     upstream_provenance={"fingerprint": "data/baselines/E2DEV_EXPOSURE_SPLIT.json"},
+     id="exposure_unexposed_split", tier="exploratory", section="baseline_comparison",
+         claim="On contamination-free references the arms are mutually indistinguishable: every "
+               "paired publication-clustered interval spans zero.",
+         source="data/baselines/E2DEV_EXPOSURE_STRATIFIED_RECOVERY.json",
+         population="e2dev_360", arms=["mol2mol", "M1", "rules_frequent", "drugassist"],
+         caveats=["EXPLORATORY because our own training population overlaps the same published "
+                  "corpus at 11.4% (415 of 3,647 pairs); only the chain to the EVALUATION "
+                  "distinguishes the arms, and ours does not reach either panel (0 of 1,379).",
+                  "The claim level is PUBLISHED-CORPUS OVERLAP, never verified checkpoint "
+                  "membership: that prior ships no pair list.",
+                  "The unexposed subset is a LOWER BOUND on contamination removal, not a clean "
+                  "room -- an arm may be exposed through a source we cannot see."]),
+
+    dict(applies=("denominator", "fingerprint", "budget"), id="scaffold_strata", tier="exploratory", section="benchmark_construction",
+         claim="Scaffold Hit@K must never be reported as a single number: the aggregate column "
+               "ranks a trained arm and DrugAssist first while they recover 15 and 2 of 381, "
+               "because 85% of trivial-pass queries are hit by every arm.",
+         source="data/baselines/E2DEV_SCAFFOLD_STRATA.json",
+         population="e2dev_381", arms=["mol2mol", "M1", "rules_frequent", "drugassist"],
+         caveats=["The NOVEL stratum is parent-copy-proof BY CONSTRUCTION and is the only column "
+                  "that tracks recovery.",
+                  "Per-stratum counts are small; no ranking is claimed from them."]),
+
+    # ---------------------------------------------------- awaiting experiments
+    dict(applies=ALL_PROV, id="reasoning_improves_design", tier="awaiting_experiments",
+         section="reasoning_quality",
+         claim="Whether reasoning improves molecular design is NOT established. On "
+               "contamination-free references five arms sit within 2.2 points and one of them is "
+               "an untrained frozen backbone.",
+         source=None, population="e2dev_360", arms=[],
+         caveats=["The objective-derangement experiment is the test and is eligible for M1, M2, "
+                  "M3-R and M3-M only; mol2mol, both rule arms and P-XY are structurally "
+                  "ineligible because they never receive an objective.",
+                  "A real-vs-real same-objective different-seed replicate is REQUIRED as the "
+                  "floor: without it a real-vs-deranged difference has no bar at all.",
+                  "The shuffled-QUERY control passes for every arm and hardest for a GOAL-BLIND "
+                  "one, so it measures parent-anchoring and NOT objective-conditioning."]),
+
+    dict(applies=ALL_PROV, id="capped_exposure_control", tier="awaiting_experiments",
+         section="dataset_scale",
+         claim="Whether the 512-episode cap limited the trained arms is not established.",
+         source=None, population="e2dev_381", arms=[],
+         caveats=["The matched evidence inside a single arm points the other way: M1's exposure "
+                  "doubled between its selected and next checkpoint (432 -> 849 records, 419 -> "
+                  "805 products) and held-out loss got WORSE, 0.2370 -> 0.2410.",
+                  "A fresh-data learning curve is the experiment; the 12,489-record archive is "
+                  "an untested extrapolation, not a demonstrated cause."]),
+]
+
+# Figures that MUST carry a prominent framing rather than a footnote, per the user's scope.
+PROMINENT = [
+    "The frozen untrained backbone is doing more analytic work than any trained arm: three "
+    "apparent trained-arm advantages dissolved against it in a single day. That is a RESULT, "
+    "not a caveat.",
+    "Our own corpus exposure is the LEAST bounded of any arm. ChemDFM v2.0 publishes no cutoff "
+    "across 12M documents and 30M molecules, where mol2mol's corpus is pinned to ChEMBL 28. A "
+    "package that reports a baseline's contamination without this sentence is partisan.",
+]
+
+UNOBTAINABLE = {
+    "series_recovery": "No series field exists in the authoritative panel. Series-level recovery "
+                       "is UNOBTAINABLE and must never render as 0.",
+    "same_target_recovery": "target_chembl_id, target, assay_id and uniprot are each present on "
+                            "0 of 381 queries: there is no attribution to group by.",
+}
