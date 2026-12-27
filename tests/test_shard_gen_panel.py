@@ -383,3 +383,85 @@ def test_a_complete_artifact_is_still_complete_when_a_partial_file_sits_beside_i
     _out(str(rd / "infer_M1.json"), [f"q{i}" for i in range(6)], k=3)
     ok, why = S.check(panel, str(rd / "infer_M1.json"), 3)
     assert ok is True, why
+
+
+# ---------------------------------------------------------------------------
+# check_stream: completeness for a SCORED-PATH shard, which carries no marker.
+#
+# These use CONSTRUCTED fixtures. They test the PARSE AND COMPLETENESS PLUMBING
+# only and are not evidence that any model ran or that any real shard is
+# complete; the check must be exercised against a real shard artifact before it
+# is trusted for a dispatch decision.
+# ---------------------------------------------------------------------------
+
+def _stream_panel(tmp_path, n=3):
+    panel = [{'inputs': {'parent_smiles': 'CCO', 'objective': 'x'},
+              'join_keys': {'query_id': 'q%d' % i}} for i in range(n)]
+    p = tmp_path / 'shard.json'
+    p.write_text(json.dumps(panel))
+    return str(p)
+
+
+def _write_stream(tmp_path, name, rows):
+    p = tmp_path / name
+    p.write_text(''.join(json.dumps(r) + '\n' for r in rows))
+    return str(p)
+
+
+def _rows(nq=3, k=2, product='CCN', key='product_smiles_raw'):
+    return [{'query_id': 'q%d' % i, 'attempt_index': a, key: product}
+            for i in range(nq) for a in range(k)]
+
+
+def test_a_finished_scored_shard_is_COMPLETE_though_it_has_no_marker(tmp_path):
+    """NON-VACUITY. A checker that refused everything would pass every other test here."""
+    pin = _stream_panel(tmp_path)
+    ok, why = S.check_stream(
+        pin, _write_stream(tmp_path, 'a.jsonl', _rows()), 2)
+    assert ok, why
+    assert '6 of 6 rows carry a product' in why
+
+
+def test_the_empty_product_stream_is_REFUSED_not_counted_as_complete(tmp_path):
+    """A shard dir can hold two streams where one has an empty product on every row.
+
+    Row counts pass identically on both, so counting rows alone accepts the wrong
+    file. This is the accept-count-is-not-a-presence-count rule in a checker.
+    """
+    pin = _stream_panel(tmp_path)
+    rows = _rows(key='smiles', product='')
+    ok, why = S.check_stream(
+        pin, _write_stream(tmp_path, 'b.jsonl', rows), 2)
+    assert not ok
+    assert 'NOT ONE carries a product' in why
+    assert '0 of 6 rows carry a product' in why
+
+
+def test_a_missing_query_is_incomplete_and_says_which(tmp_path):
+    pin = _stream_panel(tmp_path)
+    ok, why = S.check_stream(
+        pin, _write_stream(tmp_path, 'c.jsonl', _rows()[:4]), 2)
+    assert not ok and '1 of 3 queries absent' in why
+
+
+def test_a_query_short_of_k_attempts_is_incomplete(tmp_path):
+    pin = _stream_panel(tmp_path)
+    rows = [r for r in _rows() if r['attempt_index'] == 0]
+    ok, why = S.check_stream(
+        pin, _write_stream(tmp_path, 'd.jsonl', rows), 2)
+    assert not ok and 'do not carry 2 attempts' in why
+
+
+def test_an_absent_stream_reports_not_yet_run_rather_than_failing(tmp_path):
+    pin = _stream_panel(tmp_path)
+    ok, why = S.check_stream(pin, str(tmp_path / 'nope.jsonl'), 2)
+    assert not ok and 'not yet run' in why
+
+
+def test_a_stream_killed_mid_write_is_incomplete_not_a_crash(tmp_path):
+    pin = _stream_panel(tmp_path)
+    p = _write_stream(tmp_path, 'e.jsonl', _rows())
+    with open(p, 'a') as fh:
+        fh.write('{"query_id": "q2", "att')
+    ok, why = S.check_stream(pin, p, 2)
+    assert not ok and 'truncated' in why

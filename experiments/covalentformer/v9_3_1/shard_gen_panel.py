@@ -150,6 +150,71 @@ def _flushed_ids(path: str) -> set:
     return out
 
 
+def check_stream(shard_in: str, stream_path: str, k: int) -> Tuple[bool, str]:
+    """COMPLETE for a SCORED-PATH shard, which has no ``infer_<TASK>.json`` and no marker at all.
+
+    The gate path writes one terminal artifact whose existence means "finished". The scored
+    path writes a per-attempt JSONL stream and nothing else, so a checker keyed on the gate's
+    marker reads a FINISHED scored shard as incomplete and can re-dispatch completed work.
+    The two conventions fail in opposite directions: the gate's run directory exists from the
+    start, while a scored shard's directory does not exist until its first write, so directory
+    existence reads a running shard as not started.
+
+    COUNTING ROWS IS NOT ENOUGH, and this is the part that bites. A shard directory can hold
+    two similarly-named streams where one carries the products and the other has an EMPTY
+    product field on every row. Row counts pass identically on both. So the product-bearing
+    count is measured and REPORTED BESIDE the verdict, and a stream whose rows carry no
+    product at all is refused as empty rather than accepted as complete -- an accept count is
+    not a presence count.
+    """
+    recs, _ = load_panel(shard_in)
+    want = set(panel_ids(recs))
+    if not os.path.exists(stream_path):
+        return False, f"absent: not yet run ({len(want)} queries pending)"
+    seen: dict = {}
+    with_product = 0
+    n_rows = 0
+    try:
+        with open(stream_path) as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    r = json.loads(line)
+                except json.JSONDecodeError:
+                    # a stream killed mid-write ends on a half line; rows before it are real
+                    return False, (f"INCOMPLETE: stream truncated after {n_rows} rows -- "
+                                   "killed mid-write")
+                n_rows += 1
+                qid = str(r.get("query_id"))
+                seen.setdefault(qid, set()).add(r.get("attempt_index"))
+                for key in ("product_smiles_raw", "product_canonical", "smiles"):
+                    v = r.get(key)
+                    if isinstance(v, str) and v.strip():
+                        with_product += 1
+                        break
+    except OSError as e:
+        raise PanelError(f"cannot read {stream_path}: {e}")
+    missing = want - set(seen)
+    extra = set(seen) - want
+    short = {q: len(a) for q, a in seen.items() if q in want and len(a) != k}
+    tail = (f" [{with_product} of {n_rows} rows carry a product]")
+    if with_product == 0:
+        return False, (f"REFUSED: {n_rows} rows and NOT ONE carries a product field -- this is "
+                       "the empty-product stream, not the scoreable one; a row count alone "
+                       "passes both" + tail)
+    if missing:
+        return False, (f"INCOMPLETE: {len(missing)} of {len(want)} queries absent "
+                       f"(e.g. {sorted(missing)[:3]})" + tail)
+    if extra:
+        return False, f"INCOMPLETE: {len(extra)} query_id(s) not in the input panel" + tail
+    if short:
+        ex = list(short.items())[:3]
+        return False, f"INCOMPLETE: {len(short)} queries do not carry {k} attempts ({ex})" + tail
+    return True, (f"complete: {len(want)} queries x {k} attempts, {n_rows} rows" + tail)
+
+
 # ---- check: is a shard's OUTPUT complete -------------------------------------------------
 
 def check(shard_in: str, shard_out: str, k: int) -> Tuple[bool, str]:
@@ -345,7 +410,10 @@ def main(argv=None) -> int:
     sp.add_argument("--out-dir", required=True); sp.add_argument("--n-shards", type=int, required=True)
 
     ck = sub.add_parser("check"); ck.add_argument("--shard-in", required=True)
-    ck.add_argument("--shard-out", required=True); ck.add_argument("--k", type=int, required=True)
+    ck.add_argument("--shard-out", required=False, help="gate-path artifact infer_<TASK>.json")
+    ck.add_argument("--stream", required=False,
+                    help="scored-path per-attempt JSONL, which has NO completion marker at all")
+    ck.add_argument("--k", type=int, required=True)
 
     cc = sub.add_parser("concat"); cc.add_argument("--panel", required=True)
     cc.add_argument("--shard-out", nargs="+", required=True)
@@ -356,7 +424,16 @@ def main(argv=None) -> int:
         if a.op == "split":
             split(a.panel, a.out_dir, a.n_shards)
         elif a.op == "check":
-            ok, reason = check(a.shard_in, a.shard_out, a.k)
+            # One of the two, never both and never neither: the gate path and the scored path
+            # mean different things by "complete", and guessing which the caller meant is how
+            # a finished shard reads as pending.
+            if bool(a.shard_out) == bool(a.stream):
+                raise PanelError("pass exactly one of --shard-out (gate path, a terminal "
+                                 "infer_<TASK>.json) or --stream (scored path, a per-attempt "
+                                 "JSONL with no marker). They are different completion "
+                                 "conventions and they fail in opposite directions.")
+            ok, reason = (check_stream(a.shard_in, a.stream, a.k) if a.stream
+                          else check(a.shard_in, a.shard_out, a.k))
             print(f"[check] {'COMPLETE' if ok else 'NOT COMPLETE'}: {reason}", flush=True)
             # exit 0 ONLY for complete. The queue runner's skip must key on this, and a checker
             # that returns 0 when it could not decide would reproduce the bug one level up.
