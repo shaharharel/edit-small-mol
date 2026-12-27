@@ -10579,3 +10579,40 @@ definition -- **not a dropped file.**
 **A fourth test direction worth keeping, which the original author's own set lacked: Mode A on an
 objective-less panel is LEGITIMATE and must not be refused.** A guard tested only against the case it exists to
 block cannot show it is not over-blocking.
+
+### The frozen arm's flattering rate was SELECTED TWICE, and only one selection was annotated (2026-12-27)
+
+    arm      units  states an operation  attempts  changed        att/unit
+    M3         500      202/500  40.4%       1000  902/939  96.1%      2.0
+    M0-HSY    2687     1578/2687 58.7%       3300  183/185  98.9%     1.23
+
+**M0-HSY's plan-level rate is 41.3% empty against the 19.5% its per-attempt classes reported -- a 2.1x change.
+The cause is in the denominators: its reasoning is recoverable on 2,687 units while its product is present on
+only 185 of 3,300 attempts.** So the flattering 19.5% **was selected TWICE: by tag closure, which the SELECTED
+annotation already records, and additionally by PRODUCT AVAILABILITY, which it did not.**
+
+**Plan-level reasoning quality never consults the molecules, so it removes the second selection entirely --
+which is what makes it the right UNIT for that arm rather than merely a cleaner one.** At plan level the frozen
+arm still leads, **by 1.4x rather than 3x. Both ship.**
+
+**M3 CONFIRMS its per-attempt figure rather than correcting it** -- 59.6% of unique plans state no operation
+against 58.3% of attempts -- **because amplification is only 2.0 at K=10. The distortion is small HERE and
+structurally present: at K=50, the budget the E1Dev arms ran at, it would be 10x.** The figure survives for this
+arm at this budget and **must not be assumed to survive at another.**
+
+The operation count declares itself a **LOWER bound** (the lexicon omits vary/fill/constrain/use/select/
+rigidify), **the unit is stated per arm rather than assumed, the two levels are never multiplied or averaged,
+and an absent parent or product is its own cell rather than counted as unchanged.**
+
+### THREE headline numbers revised by a CONTROL rather than by new data
+
+Belongs in a methods section, not a footnote. In this lane alone:
+
+    the frozen arm's apparent chemistry advantage   revised by measuring the OTHER frozen arm
+    the 58.3% reasoning failure                     revised by measuring the SOURCE supervision
+    the frozen arm's reasoning-quality rate         revised by measuring the right UNIT
+
+**In every case the correction came from measuring a DENOMINATOR or a REFERENCE, not from measuring an arm.**
+No new generation, no new training, no additional GPU time produced any of the three. **That is the strongest
+available argument for spending measurement effort on controls rather than on arms** -- and it is this
+campaign's own experience rather than a methodological preference.
