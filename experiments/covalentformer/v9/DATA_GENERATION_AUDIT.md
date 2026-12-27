@@ -13635,3 +13635,69 @@ fixture default that makes a guard skip everywhere.
 
 **Every stub artifact carries `IS_STUB: true` and a disclaimer stating that no number in it is a
 result about any model.** A stand-in backend may never produce a reported result.
+
+### Finding 99 — CONSUMED reserved publications, NAMED and split by reason: 36 were in the panel, 23 were drawn
+
+**Date**: 2026-12-27 · train-owner's one-pass computation on the IDs from Finding 96, `1683bb0ac163`,
+with the two reservation reasons kept separate because they are two different exposures.
+
+```
+run                  W4 adjudication            FRESH_50
+M3-R @72 SELECTED    23 pubs /  39 records      4 pubs /  6 records
+M3-R @216 STOP       31 pubs /  83 records      5 pubs / 14 records
+M3-M stopped @45     17 pubs /  28 records      3 pubs /  5 records
+```
+
+**The checkpoint that would have been promoted — M3-R step 72 — consumed these 23 of the 175 W4
+adjudication publications:**
+
+```
+doc_103769 doc_103970 doc_112719 doc_113658 doc_114119 doc_116452 doc_12041  doc_121054
+doc_126781 doc_126786 doc_126961 doc_12926  doc_129296 doc_12957  doc_13977  doc_15540
+doc_17521  doc_36138  doc_54803  doc_7318   doc_74131  doc_91522  doc_97579
+```
+
+and 4 of the 13 FRESH_50: `doc_104323 doc_12021 doc_53989 doc_93181`.
+
+**36 reserved publications are IN the panel and 23 were CONSUMED by the selected checkpoint; M3-M at
+step 45 had reached 17 of 36 rather than all.** Panel membership is a property of the FILE and
+consumption is a property of the RUN, and only the second is a fact about a model. **This is the
+distinction that justified computing it at all** rather than reporting the panel's 36 as the exposure.
+
+**Bounding it from the other side, which keeps the finding from being over-read: of the 175 W4
+publications, 144 were never in this panel at all.** The exposure is 23 of 175 at the selected step
+and 31 by the stop — serious, and not the whole calibration set.
+
+#### What the count-without-IDs defect actually was
+
+train-owner's reading is sharper than mine and is the one to keep. **The count was CORRECT and
+carried the right control** — each ID list is asserted against the count it explains, so a silently
+disagreeing list refuses. **The failure was that a right number can be unusable: a reader cannot tell
+a count that answers their question from one that cannot, by looking at it.** That is strictly
+different from `quarantined_pair_uids`, where the count was WRONG (2 keys against 23 uids): **there
+the number was false, here it was true and not joinable.**
+
+**The step most tempting to skip was verifying per-ID that all 188 are `test` in the assignment rather
+than trusting the `forced_reservations` label** — and that is what makes the reason-split trustworthy
+rather than nominal, since the whole finding rests on those two reasons being real categories.
+
+#### Relaunch provenance, verified by the receiving owner rather than inherited
+
+**train-owner verified `dad618c8784aa13a…` on A themselves rather than inheriting my check of my own
+upload**, which is the right instrument: a transfer tool reports on its invocation, and an uploader
+confirming their own upload is one party to the transfer.
+
+```
+M3-M relaunched on matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl · 7,569 rows
+budget RE-DERIVED by the preflight: 600 steps · 120/epoch · 1,909 prompt groups · eval_at [60..600]
+   not the 720 carried across, and not my ~590 estimate either
+frozen step-0 monitor 0.5818 against the recorded production M3-M value 0.581791
+peak VRAM 30.83 GiB   (the 39,410 MiB figure was nvidia-smi memory.used -- the allocator's RESERVED
+                       pool, not live tensors)
+```
+
+**The frozen monitor reproducing to four decimals is a provenance check the safe panel passes**: the
+backbone and monitor are the same objects the production arms were measured against, established by
+measurement rather than by assertion. **And my own ~590-step estimate was wrong** — the preflight
+derived 600 from the panel's own prompt-group count, which is why the standing instruction was to
+re-derive rather than carry a figure across.
