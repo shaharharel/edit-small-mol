@@ -7300,3 +7300,35 @@ author did not write: the parser derives whenever `--epochs` is given without `-
 `--config`; a grouped run giving BOTH horizons is refused as ambiguous; and the preflight refuses any
 schedule with **zero trained evaluation points**, printing the resolved horizon before the model loads.
 **biu-owner's standing rule is the right local defence and explicitly not treated as a substitute.**
+
+### A SUFFIX MATCH IS NOT A NAME, in the instrument built to settle a counting question (2026-12-27)
+
+A 136-versus-138 file-count gap in a deliverable resolved as **convention, not evidence gap**:
+
+    manifest entries            136   all with bytes_match AND sha_match true
+    + MANIFEST.json, SHA256SUMS   2   self-describing, unverifiable against themselves
+    = zip file members          138
+    directory entries            22   not files; counted separately, each one WALKED
+
+**The two extra members cannot appear in their own verification set -- each would have to contain its own
+hash -- so the difference is two BY CONSTRUCTION.**
+
+**But the first instrument reported "CASE TWO -- EVIDENCE GAP", and it was wrong.** It located the manifest
+with `endswith('MANIFEST.json')`, which matched **`extended_e2/data/DEV_PROBE_MANIFEST.json`** -- the dev
+probe's manifest, carrying probe keys and no `entries`. **The defaulted empty entry set made all 138 members
+look unverified and it printed a confident gap verdict.** Reading the ROOT manifest by its exact name gives
+the correct answer. **A suffix match is not a name: the wrong-artifact-with-the-right-looking-name failure,
+inside the instrument built to settle a counting question, and it would have reported a fabricated gap.**
+
+**Now stated where it is COMPUTED rather than in a message:** the builder prints the reconciliation and names
+the two extra members, **warns if the extra members are anything else** -- any other difference being an
+evidence gap rather than a convention -- and `MANIFEST.json` carries a `COUNTING_RULE` block with the
+numbers, the reason and what a reviewer should see. **Proven to discriminate: a copy with one stowaway file
+added yields three extras and the rule reports an evidence gap.** A rule that only ever confirms the expected
+case would be the unreachable-failing-branch guard again.
+
+**And the coordinator's own verification of v5.1 reproduced the same class of error before getting it
+right:** a first set-difference guessed the manifest's entry key as `path`/`as` and printed four extras
+instead of two. The entries are keyed on `dest`. **Reading the key list before differencing is the same
+discipline as printing a JSON row's keys beside a count** -- the project's oldest trap, hit twice in one
+reconciliation by two people.
