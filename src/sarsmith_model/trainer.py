@@ -77,6 +77,10 @@ class TrainConfig:
     #   'exposure_decay'  1.0 / 0.5 / 0.25 / 0.1 by presentation count of a prompt-plan
     #   'first_only'      direct reasoning supervision on the FIRST presentation only
     reasoning_repetition_mode: str = 'none'
+    #: 'text_cap' keeps this many supervised exposures of one normalized
+    #: reasoning text, then zeroes that field's weight. Product supervision is
+    #: never touched by any mode.
+    reasoning_text_cap: int = 2
     # FIXED-REFERENCE normalization is the default and is REQUIRED for the comparisons:
     # with variable normalization, reducing reasoning coefficients implicitly RAISES
     # product's share (measured x1.47 to x1.92 across the three modes). The variable
@@ -109,7 +113,49 @@ REASONING_FIELDS = ('hypothesis', 'strategy')
 # 1st, 2nd, 3rd, 4th-and-later presentation of one prompt-plan combination.
 EXPOSURE_DECAY_SCHEDULE = (1.0, 0.5, 0.25, 0.1)
 
-REPETITION_MODES = ('none', 'inv_sqrt', 'exposure_decay', 'first_only')
+REPETITION_MODES = ('none', 'inv_sqrt', 'exposure_decay', 'first_only', 'text_cap')
+
+_REASONING_WS = __import__('re').compile(r'\s+')
+
+
+def reasoning_text_key(rec: Record, field: str) -> Optional[Tuple[str, str]]:
+    """The NORMALIZED REASONING TEXT itself, per field -- the 'text_cap' key.
+
+    WHY THIS IS A DIFFERENT KEY FROM ``repetition_key`` AND NOT A REFINEMENT OF IT.
+    ``repetition_key`` is (prompt_group, plan_id) and its docstring is right that both
+    halves are load-bearing for PROMPT-PLAN repetition. But "how often is this prompt-plan
+    combination presented" and "how often has the model been shown this hypothesis text"
+    are different quantities, and on this panel they come apart by a factor of two:
+
+        hypothesis, normalized      1,196 distinct texts over 9,271 rows
+                                    mean 7.75 presentations, median 5, MAX 106
+        (prompt_group, plan_id)     2,346 distinct keys
+                                    mean 3.95, median 1
+        440 of 1,196 texts appear under MORE THAN ONE PARENT, max 24 parents
+        -> 3,739 rows (40.3%) carry text the prompt-plan key does NOT correct as a repeat
+
+    Repetition here is ENTIRELY WITHIN PAPER, ACROSS PARENTS: 0 hypothesis texts and 1
+    strategy text appear under more than one paper. One hypothesis is attached to many
+    parents of the same publication, and the prompt-plan key hands each (parent, plan) a
+    fresh counter, so a text repeated across 24 parents counts as 24 first presentations.
+
+    PER FIELD, NOT ONE KEY FOR BOTH. A hypothesis may recur while its strategy does not:
+    440 hypothesis texts span parents against 443 strategy texts, and they are not the same
+    rows. One shared counter would cap a field that had not repeated.
+
+    NORMALIZATION, stated because a presence count carries its pattern: casefold, collapse
+    whitespace runs, strip. Nothing else -- no punctuation stripping, no stemming. A
+    stricter rule would merge MORE text and cap MORE rows, so this is the CONSERVATIVE
+    choice and the measured repetition is a lower bound.
+
+    Returns None when the field is absent, so an absent field is never counted as an
+    exposure of the empty string -- that would merge every reasoning-free row into one key.
+    """
+    raw = rec.get_field(field)
+    if raw is None:
+        return None
+    norm = _REASONING_WS.sub(' ', str(raw)).strip().casefold()
+    return (field, norm) if norm else None
 
 
 def repetition_key(rec: Record, task: str, pocket_mode: str,
@@ -140,7 +186,9 @@ def exposure_decay_weight(n_prior: int) -> float:
 
 
 def repetition_weights(base: Dict[str, float], mode: str, *, n_prior: int,
-                       multiplicity: int) -> Dict[str, float]:
+                       multiplicity: int,
+                       n_prior_by_field: Optional[Dict[str, int]] = None,
+                       text_cap: int = 2) -> Dict[str, float]:
     """`base` with the REASONING fields scaled per the repetition mode. Never mutates.
 
     PRODUCT WEIGHTS ARE NEVER TOUCHED by any mode -- a required property, and asserted in
@@ -150,6 +198,12 @@ def repetition_weights(base: Dict[str, float], mode: str, *, n_prior: int,
     removes direct reasoning SUPERVISION while the reasoning text remains in the sequence
     as context and the output contract is unchanged: reasoning stays a compulsory
     generated output at inference.
+
+    'text_cap' keeps `text_cap` supervised exposures of each normalized reasoning TEXT and
+    zeroes that field afterwards, PER FIELD, from `n_prior_by_field`. A field missing from
+    that dict is left ALONE rather than defaulted to 0 priors: a default would read "never
+    seen" for a field whose counter simply was not supplied, which is the absent-as-a-
+    measurement failure in the one place it would silently un-cap supervision.
     """
     if mode == 'none' or mode not in REPETITION_MODES:
         return dict(base)
@@ -169,6 +223,14 @@ def repetition_weights(base: Dict[str, float], mode: str, *, n_prior: int,
         if n_prior > 0:
             for f in REASONING_FIELDS:
                 if f in out:
+                    out[f] = 0.0
+    elif mode == 'text_cap':
+        if n_prior_by_field is None:
+            raise ValueError("mode 'text_cap' requires n_prior_by_field; defaulting it "
+                             "would un-cap supervision for every field silently")
+        for f in REASONING_FIELDS:
+            if f in out and f in n_prior_by_field:
+                if n_prior_by_field[f] >= int(text_cap):
                     out[f] = 0.0
     return out
 
@@ -550,6 +612,10 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
     # there is no second copy of the state to fall out of step with the first.
     _by_pair = {r.pair_uid: r for r in records if r.pair_uid}
     _exposure: Dict[Tuple[str, str], int] = {}
+    # SEPARATE, PER-FIELD counters for the text key. Kept beside the prompt-plan counters
+    # rather than replacing them, so 'text_cap' can be compared against exposure_decay on
+    # the same run state instead of against a differently-counted one.
+    _text_exposure: Dict[Tuple[str, str], int] = {}
 
     def _bump(rec) -> int:
         """Record one presentation; return how many came BEFORE it."""
@@ -557,6 +623,23 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
         n_prior = _exposure.get(k, 0)
         _exposure[k] = n_prior + 1
         return n_prior
+
+    def _bump_text(rec) -> Dict[str, int]:
+        """Record one presentation of each reasoning TEXT; return priors PER FIELD.
+
+        A field whose text is absent is OMITTED from the returned dict rather than given
+        0, so repetition_weights leaves it alone instead of reading an absence as "never
+        seen". Both halves of that are deliberate.
+        """
+        out: Dict[str, int] = {}
+        for f in REASONING_FIELDS:
+            k = reasoning_text_key(rec, f)
+            if k is None:
+                continue
+            n_prior = _text_exposure.get(k, 0)
+            _text_exposure[k] = n_prior + 1
+            out[f] = n_prior
+        return out
 
     _repetition_on = cfg.reasoning_repetition_mode != 'none'
     _replayed = 0
@@ -570,10 +653,18 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             _rec = _by_pair.get(_parts[2])
             if _rec is not None:
                 _bump(_rec)
+                # THE TEXT COUNTERS MUST BE REPLAYED TOO. Replaying only the prompt-plan
+                # counters would leave a resumed text_cap run with empty text counters,
+                # silently restoring full reasoning supervision mid-run -- the exact
+                # failure the derive-from-consumed design exists to prevent, reintroduced
+                # by adding a second counter and not replaying it.
+                _bump_text(_rec)
                 _replayed += 1
         print('[repetition] mode=%s, replayed %d of %d consumed ids into the exposure '
-              'counters (%d distinct prompt-plan combinations)'
-              % (cfg.reasoning_repetition_mode, _replayed, len(consumed), len(_exposure)),
+              'counters (%d distinct prompt-plan combinations, %d distinct reasoning '
+              'texts)'
+              % (cfg.reasoning_repetition_mode, _replayed, len(consumed), len(_exposure),
+                 len(_text_exposure)),
               flush=True)
 
     # CUMULATIVE EFFECTIVE WEIGHTS, which are NOT the configured ones.
@@ -598,8 +689,12 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
             if cfg.reasoning_multiplicity_alpha > 0:
                 w = multiplicity_weights(w, m, cfg.reasoning_multiplicity_alpha)
             if _repetition_on:
+                _np_field = _bump_text(rec) if cfg.reasoning_repetition_mode == 'text_cap' \
+                    else None
                 w = repetition_weights(w, cfg.reasoning_repetition_mode,
-                                       n_prior=_bump(rec), multiplicity=m)
+                                       n_prior=_bump(rec), multiplicity=m,
+                                       n_prior_by_field=_np_field,
+                                       text_cap=cfg.reasoning_text_cap)
         # THE FIXED-DENOMINATOR CORRECTION, and it is not cosmetic.
         #
         # field_losses returns sum(w*means)/sum(w). Down-weighting reasoning shrinks that

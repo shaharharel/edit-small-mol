@@ -3129,3 +3129,155 @@ def test_coverage_is_keyed_on_the_TASK_TARGET_not_on_product():
     _, outs = TASK_SPECS['M3-R']
     assert 'product' not in outs
     assert _target_key(recs[0], outs) == ('H1', 'S1')
+
+
+# ---------------------------------------------------------------------------
+# text_cap: the cap must change the OPTIMIZATION, not the printed loss.
+#
+# A reweighting routed through field weights has already been a knob that appeared to work
+# while doing nothing: field_losses divides by sum(weights), so scaling every weight is a
+# no-op, and down-weighting reasoning RAISES product's share instead of removing reasoning's
+# contribution. A test asserting a different PRINTED LOSS cannot tell a working cap from
+# either of those. These assert the gradient.
+# ---------------------------------------------------------------------------
+
+def _grad_under(weights, *, seed=7):
+    """d(loss)/d(logits) under `weights`, with the FIXED-REFERENCE denominator applied.
+
+    Returns the gradient tensor and the scalar loss. The rescale by sum(w)/sum(w_ref) is the
+    same compensation trainer.py applies, reproduced here because masking.py owns the
+    division and is not ours to change.
+    """
+    import torch
+    from sarsmith_model.masking import field_losses, IGNORE_INDEX
+    torch.manual_seed(seed)
+    V, T = 11, 24
+    logits = torch.randn(1, T, V, requires_grad=True)
+    labels = torch.randint(0, V, (1, T))
+    labels[0, :2] = IGNORE_INDEX
+    spans = [[('hypothesis', 2, 8), ('strategy', 8, 14), ('product', 14, 20),
+              ('_structure', 20, 24)]]
+    fl = field_losses(logits, labels, spans, weights=weights)
+    present = list(fl['_token_counts'])
+    ref = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    tot_ref = sum(ref[k] for k in present)
+    tot_act = sum(weights[k] for k in present)
+    loss = fl['_weighted_mean'] * (tot_act / tot_ref)
+    loss.backward()
+    return logits.grad.clone(), float(loss.detach())
+
+
+def test_text_cap_changes_the_GRADIENT_not_just_the_printed_loss():
+    """The capped field's gradient contribution must actually disappear."""
+    import torch
+    from sarsmith_model.trainer import repetition_weights
+
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    uncapped = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                                  n_prior_by_field={'hypothesis': 0, 'strategy': 0},
+                                  text_cap=2)
+    capped = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                                n_prior_by_field={'hypothesis': 5, 'strategy': 5},
+                                text_cap=2)
+    assert capped['hypothesis'] == 0.0 and capped['strategy'] == 0.0
+    # PRODUCT IS NEVER TOUCHED -- required property, asserted rather than inspected.
+    assert capped['product'] == base['product']
+    assert capped['_structure'] == base['_structure']
+
+    g_un, l_un = _grad_under(uncapped)
+    g_cap, l_cap = _grad_under(capped)
+
+    # THE OPTIMIZATION CHANGED: the gradient is different, not merely the scalar.
+    assert not torch.allclose(g_un, g_cap), 'the cap did not change the gradient'
+
+    # AND IT CHANGED IN THE RIGHT PLACE. The hypothesis span [2,8) is scored from logit
+    # positions [1,7); with its weight at zero those positions must carry NO gradient,
+    # while the product span must still carry some. A cap that merely rescaled everything
+    # would fail this even though it passed the allclose check above.
+    assert torch.allclose(g_cap[0, 1:7], torch.zeros_like(g_cap[0, 1:7])), \
+        'capped hypothesis positions still receive gradient'
+    assert g_cap[0, 13:19].abs().sum() > 0, 'product positions lost their gradient'
+    assert g_un[0, 1:7].abs().sum() > 0, 'uncapped hypothesis had no gradient to begin with'
+
+
+def test_text_cap_below_the_cap_is_BYTE_IDENTICAL_to_no_correction():
+    """NON-VACUITY, the half that a refuse-everything implementation would fail.
+
+    Under the cap the weights, the loss and the gradient must match mode='none' exactly. A
+    cap that zeroed something on every example would pass the test above and fail here.
+    """
+    import torch
+    from sarsmith_model.trainer import repetition_weights
+
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    none_w = repetition_weights(base, 'none', n_prior=0, multiplicity=1)
+    under = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                               n_prior_by_field={'hypothesis': 1, 'strategy': 0},
+                               text_cap=2)
+    assert under == none_w, under
+
+    g_none, l_none = _grad_under(none_w)
+    g_under, l_under = _grad_under(under)
+    assert torch.equal(g_none, g_under)
+    assert l_none == l_under
+
+
+def test_fixed_reference_keeps_PRODUCTS_effective_share_at_reference():
+    """Capping reasoning must not up-weight product -- the 1.5-1.9x trap, for this mode.
+
+    Without the fixed denominator, zeroing hypothesis and strategy takes sum(w) from 4 to 2
+    and DOUBLES product's share of the mean while its configured weight never moves.
+    """
+    from sarsmith_model.trainer import repetition_weights
+
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0, '_structure': 1.0}
+    capped = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                                n_prior_by_field={'hypothesis': 9, 'strategy': 9},
+                                text_cap=2)
+    ref_tot = sum(base.values())
+    act_tot = sum(capped.values())
+    # what field_losses alone would give product
+    naive_share = capped['product'] / act_tot
+    # what the fixed-reference rescale gives it
+    fixed_share = (capped['product'] / act_tot) * (act_tot / ref_tot)
+    assert abs(naive_share - 0.5) < 1e-9, naive_share          # the trap: 1/4 -> 1/2
+    assert abs(fixed_share - 0.25) < 1e-9, fixed_share         # the fix: stays at 1/4
+    assert abs(fixed_share - base['product'] / ref_tot) < 1e-9
+
+
+def test_text_cap_REFUSES_rather_than_defaulting_an_absent_counter():
+    """An absent per-field counter must not read as 'never seen'."""
+    import pytest
+    from sarsmith_model.trainer import repetition_weights
+    base = {'hypothesis': 1.0, 'strategy': 1.0, 'product': 1.0}
+    with pytest.raises(ValueError):
+        repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1)
+    # a field MISSING from a supplied dict is left alone, not capped and not zeroed
+    w = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                           n_prior_by_field={'hypothesis': 9}, text_cap=2)
+    assert w['hypothesis'] == 0.0
+    assert w['strategy'] == 1.0
+
+
+def test_reasoning_text_key_is_per_field_and_normalized():
+    """The key is the normalized TEXT, per field, and absent text yields None."""
+    from sarsmith_model.trainer import reasoning_text_key
+
+    class _R:
+        def __init__(self, h, s):
+            self._f = {'hypothesis': h, 'strategy': s}
+
+        def get_field(self, f):
+            return self._f.get(f)
+
+    a = _R('  Increase   POTENCY\nby adding F ', 'add fluorine')
+    b = _R('increase potency by adding f', 'add fluorine')
+    assert reasoning_text_key(a, 'hypothesis') == reasoning_text_key(b, 'hypothesis')
+    # PER FIELD: the same string under two field names is two different keys, so a
+    # hypothesis cannot consume a strategy's exposure budget.
+    same = _R('add fluorine', 'add fluorine')
+    assert reasoning_text_key(same, 'hypothesis') != reasoning_text_key(same, 'strategy')
+    # absent and whitespace-only yield None rather than an empty-string key, which would
+    # merge every reasoning-free row into one counter
+    assert reasoning_text_key(_R(None, '   '), 'hypothesis') is None
+    assert reasoning_text_key(_R(None, '   '), 'strategy') is None

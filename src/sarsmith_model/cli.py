@@ -1839,16 +1839,39 @@ def matched_exposure_report(recs: List[Record], consumed_ids: Sequence[str], tas
     # imbalance being measured, and keying on the record alone would erase it.
     by_id = {example_id(r, task, i): r for i, r in enumerate(recs)}
     presented = [by_id[i] for i in consumed_ids if i in by_id]
+    # SIX AND SEVEN: normalized HYPOTHESIS and STRATEGY text as consumption units.
+    #
+    # Rows, prompts, plans, products and papers were the five units, and none of them
+    # answers "how much distinct reasoning has the model been shown". They cannot: measured
+    # on the scoped panel, 1,196 distinct hypothesis texts carry 9,271 rows at a mean of
+    # 7.75 presentations and a MAX OF 106, while the prompt-plan key sees 2,346 keys at a
+    # mean of 3.95 -- so a plan count reports roughly half the reasoning repetition. 440 of
+    # those texts appear under MORE THAN ONE PARENT (max 24), which no prompt-keyed unit can
+    # see at all.
+    #
+    # Normalization is the SAME rule the text_cap key uses -- casefold, collapse whitespace,
+    # strip -- and the two must not drift, or a consumption report and the cap that acts on
+    # it would be counting different things.
+    from .trainer import reasoning_text_key as _rtk
     prods, groups, seen = set(), set(), {}
+    hyps, strats = set(), set()
     for r in presented:
         cp = canonical_product(r.product) if r.product else None
         if cp:
             prods.add(cp)
         groups.add(prompt_group_key(r, task, pocket_mode, TEMPLATE_VERSION))
+        kh = _rtk(r, 'hypothesis')
+        if kh is not None:
+            hyps.add(kh)
+        ks = _rtk(r, 'strategy')
+        if ks is not None:
+            strats.add(ks)
     for i in consumed_ids:
         seen[i] = seen.get(i, 0) + 1
     all_groups = {prompt_group_key(r, task, pocket_mode, TEMPLATE_VERSION) for r in recs}
     all_prods = {canonical_product(r.product) for r in recs if r.product}
+    all_hyps = {k for k in (_rtk(r, 'hypothesis') for r in recs) if k is not None}
+    all_strats = {k for k in (_rtk(r, 'strategy') for r in recs) if k is not None}
     counts = sorted(seen.values())
     return {
         'n_examples_presented': len(presented),
@@ -1856,6 +1879,15 @@ def matched_exposure_report(recs: List[Record], consumed_ids: Sequence[str], tas
         'n_distinct_products_presented': len(prods),
         'n_distinct_products_available': len(all_prods),
         'product_coverage': (len(prods) / len(all_prods)) if all_prods else None,
+        'n_distinct_hypotheses_presented': len(hyps),
+        'n_distinct_hypotheses_available': len(all_hyps),
+        'hypothesis_coverage': (len(hyps) / len(all_hyps)) if all_hyps else None,
+        'n_distinct_strategies_presented': len(strats),
+        'n_distinct_strategies_available': len(all_strats),
+        'strategy_coverage': (len(strats) / len(all_strats)) if all_strats else None,
+        'reasoning_text_normalization': 'casefold + collapse whitespace + strip (same rule '
+                                        'as trainer.reasoning_text_key, deliberately shared '
+                                        'so a count and the cap acting on it cannot drift)',
         'n_prompt_groups_touched': len(groups),
         'n_prompt_groups_available': len(all_groups),
         'prompt_coverage': (len(groups) / len(all_groups)) if all_groups else None,
@@ -2542,6 +2574,7 @@ def op_train(a):
                           getattr(a, 'reasoning_multiplicity_alpha', 0.0) or 0.0),
                       reasoning_repetition_mode=str(
                           getattr(a, 'reasoning_repetition_mode', 'none') or 'none'),
+                      reasoning_text_cap=int(getattr(a, 'reasoning_text_cap', 2) or 2),
                       normalization=str(
                           getattr(a, 'normalization', 'fixed_reference')
                           or 'fixed_reference'),
@@ -3398,7 +3431,7 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
             'method', 'frozen', 'decoding', 'structure_weight',
             'no_early_stop', 'eval_every', 'data_seed',
             'reasoning_multiplicity_alpha', 'reasoning_repetition_mode',
-            'normalization')
+            'reasoning_text_cap', 'normalization')
     out = {k: getattr(a, k, None) for k in keys}
     # ABSENT AND PRESENT-WITH-NONE ARE DIFFERENT STATES, and the v9.3 production runs
     # show why: `structure_weight` is not a key in their resolved_config at all, so a
@@ -3613,14 +3646,26 @@ def main(argv=None):
                         'inflates product share 1.47x-1.92x, and exists only so the '
                         'difference can be measured.')
     p.add_argument('--reasoning-repetition-mode', default='none',
-                   choices=('none', 'inv_sqrt', 'exposure_decay', 'first_only'),
+                   choices=('none', 'inv_sqrt', 'exposure_decay', 'first_only',
+                            'text_cap'),
                    help='repetition-aware reasoning supervision. THREE INDEPENDENT '
                         'configurations, never combined: inv_sqrt = 1/sqrt(m) frequency '
                         'correction; exposure_decay = 1.0/0.5/0.25/0.1 by presentation '
                         'count of a prompt-plan combination; first_only = direct '
-                        'reasoning supervision on the first presentation only. Product '
+                        'reasoning supervision on the first presentation only; text_cap = keep '
+                        '--reasoning-text-cap exposures of one NORMALIZED REASONING TEXT, keyed on '
+                        'the text per field rather than on (prompt_group, plan_id). Product '
                         'weights are never touched, and the output contract is unchanged '
                         '-- reasoning stays a compulsory generated output at inference.')
+    p.add_argument('--reasoning-text-cap', type=int, default=2,
+                   help='for --reasoning-repetition-mode text_cap: how many supervised '
+                        'exposures of ONE NORMALIZED reasoning text to keep before zeroing '
+                        "that field's weight. Keyed on the TEXT, per field, NOT on "
+                        '(prompt_group, plan_id): measured on this panel the text repeats '
+                        '7.75 times on average against the prompt-plan key\'s 3.95, and 440 '
+                        'of 1,196 hypothesis texts appear under more than one parent (max '
+                        '24), so 40.3%% of rows carry text the prompt-plan key never '
+                        'corrects. Product supervision is never affected.')
     p.add_argument('--reasoning-multiplicity-alpha', type=float, default=0.0,
                    help='correct reasoning over-representation: a prompt carrying m '
                         'products presents its hypothesis and strategy m times per epoch, '
