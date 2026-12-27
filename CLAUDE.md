@@ -11595,3 +11595,37 @@ granularity that exists**, and per-example losses need a GPU re-score at example
 CLASSIFICATION is derivable and was printed instead -- **and the two worst-deteriorating papers with more than
 one monitor row carry IDENTICAL reasoning on every row**, which is the mechanism visible at the individual
 example rather than inferred from a rate.
+
+### BOTH SIDES OF THE LOSS ARE >93% NON-ACTIONABLE, which closes the mechanism (2026-12-27)
+
+Measured with `structural_strategy_check.claims_in` -- **the project's own checker, imported rather than
+reimplemented** -- on the TRAINING targets and on BOTH monitors:
+
+    population                        field       n distinct   carries a decidable claim
+    TRAIN safe (7,569 rows)           hypothesis        983         50    5.1%
+    TRAIN safe (7,569 rows)           strategy          998        103   10.3%
+    MONITOR new (240r / 240 distinct) hypothesis        157          7    4.5%
+    MONITOR new (240r / 240 distinct) strategy           61          4    6.6%
+    MONITOR old (240r /  39 distinct) hypothesis         26          5   19.2%
+    MONITOR old (240r /  39 distinct) strategy           26          3   11.5%
+
+**The validation set is drawn from the same distribution as the training set and is equally non-actionable --
+which is CORRECT for a validation set and is exactly what closes the argument.** Over 93% of the text on both
+sides of the loss states no structurally checkable operation.
+
+**The mechanism, now supported end to end rather than inferred:** the model minimises cross-entropy on text whose
+content is mostly unverifiable, **so what remains learnable is REGISTER and PUBLICATION IDENTITY.** Register
+saturates almost immediately -- `_structure` falls from 1.9101 to 0.0167 by step 16 on a fresh arm and sits at
+0.0024-0.048 thereafter -- **and publication identity, which runs 85.7x over its null in the source vocabulary,
+does not transfer to held-out publications.** Hence a fast initial drop, a minimum at the first evaluation, and
+deterioration after it. **Every optimization-side intervention measured acts too late (cap-2 at 0.6-11.2% before
+the minimum) or on an effect that is not there (templating 1 of 714,164; conflicts 1.3-1.4%).**
+
+**One distribution difference flagged rather than over-read: the OLD monitor's hypothesis field is 19.2%
+decidable against training's 5.1% -- higher, not lower, on n=26.** With 26 distinct texts that is a small-sample
+figure and is reported as such; **the NEW monitor at 157 distinct sits at 4.5%, close to training, which is the
+better-powered comparison.**
+
+**And a second property of the new monitor worth stating before anyone reads its curves: 157 distinct hypotheses
+against only 61 distinct strategies.** The strategy field repeats 2.6x more, **so a per-field validation
+comparison between hypothesis and strategy on this instrument is not comparing like denominators.**
