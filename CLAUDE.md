@@ -7750,3 +7750,44 @@ the reversibility was.
 **And on the read-loop defect reproduced four hours after being documented, the harsher reading is the useful
 one: what caught it was noticing ONE line where FOUR were expected -- the count, not the recollection.**
 Writing a lesson down does not install it; a count does.
+
+### M4 Stage A's objective-free branch has NO POPULATION, because the objective is a build PRECONDITION (2026-12-27)
+
+The `m4a` launcher stage was written as **`--tasks M2`**, which is not Stage A. **It would have trained M2's
+reasoning task, written a clean log and a complete artifact, and been read as Stage A** -- a healthy log of
+the wrong experiment, the same shape as the weighting ablation that was "prepared" and not expressible.
+Caught while appending another stage, not by a test.
+
+Stage A is specified as X->Y where no objective is available and X/G->Y where one is. Both tasks exist
+(`P-XY` is `(parent)->(product)`, `M1` is `(parent, objective)->(product)`). **What does not exist is a
+population for the first branch:**
+
+    scoped panel v2   9,271 of 9,271 rows carry an objective   100.0%
+    uncapped v1       9,659 of 9,659                           100.0%
+
+**100% on BOTH means the objective is a precondition of the BUILD rather than a property of the corpus**, so
+Stage A's objective-free branch has no population on this panel at all. The three readings, none of which a
+launcher may choose between:
+
+    (a) Stage A = M1 only        -- the SAME task on the SAME data as the expanded M1 control,
+                                    so Stage A and the control become the same run
+    (b) Stage A = P-XY           -- deliberately WITHHOLDING an objective that IS present;
+                                    a different supervision signal, and not "when none is available"
+    (c) a population built WITHOUT the objective precondition -- a different build, and the
+                                    one matching the brief's wording
+
+**And the likely resolution is upstream of all three: this 9,271-row panel is the reasoning-complete panel,
+not the "broad structurally eligible training population" Stage A was specified over.** The broad population
+is the 12,489-record / 97,588-mineable-pair scale object, where rows lacking an objective plausibly do exist.
+**So the question may not be which branch to drop but which population Stage A is built from** -- and reading
+a 100% rate off the wrong population is how the branch came to look empty rather than unbuilt.
+
+`m4a` refuses at argument validation (exit 64, naming the reason) **so it cannot consume a GPU**, and the
+owner stated it would rather sit idle than train M2 under Stage A's name.
+
+**Both representability columns now ship in the artifact with their own denominators**, and M3-R's 1,215
+targets against M3-M's 8,666 on IDENTICAL row and prompt counts ships with the sentence explaining it --
+**on rows alone the arms read as comparably sized.** The positive control is permanent and the builder
+**refuses if it fails** (monitor 24/24, dev 54/54 in the same namespace beside the panel's 0 overlap), and it
+**refuses without a real tokenizer, since token counts from a stand-in are not counts of what the model will
+see.**
