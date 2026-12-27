@@ -1,0 +1,28 @@
+{
+  "chemistry_within_paper": {
+    "design": "same-publication pairs ONLY, which holds paper identity fixed by construction; pairs split at the MEDIAN parent similarity",
+    "difference_high_minus_low": 0.01585236793368021,
+    "examinable": true,
+    "fingerprint": "Morgan r=2, 2048 bits, chirality ON",
+    "interpretation": "a positive difference means that WITHIN one publication, rationales about more similar molecules share more vocabulary -- the reasoning tracks chemistry beyond paper identity. A difference near zero means the wording is a property of the publication, not of the molecule.",
+    "n_pairs": 480,
+    "no_significance_test": "each text appears in many pairs, so the pairs are not independent and any p-value over them would be manufactured",
+    "parent_similarity_median": 0.6666666666666666,
+    "unparseable_parents": 0,
+    "vocab_overlap_median_HIGH_parent_similarity": 0.10344827586206896,
+    "vocab_overlap_median_LOW_parent_similarity": 0.08759590792838876
+  },
+  "field": "strategy",
+  "publication_vocabulary": {
+    "base_rate_null": 0.0006516315275385741,
+    "interpretation": "agreement far above the base rate means the WORDING carries publication identity. The base rate is low by construction here because most publications contribute one or two distinct texts.",
+    "lift_over_null": 56.931106471816285,
+    "n_texts": 1213,
+    "nearest_neighbour_same_paper": 45,
+    "nearest_neighbour_same_paper_rate": 0.03709810387469085,
+    "ties_counted_as_agreement_if_any_neighbour_matches": 164,
+    "token_policy": "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard"
+  },
+  "reported_separately": "templates, publication vocabulary and chemistry are THREE instruments; a single memorization verdict over them would collapse three different answers",
+  "scope": "the SOURCE SUPERVISION, not the model"
+}
