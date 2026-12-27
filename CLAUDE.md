@@ -11387,3 +11387,45 @@ remove and is not the duplicate supervision reaching the optimizer.
 comparable to itself, the two are reported side by side with their own denominators, and the frozen step-0
 diagnostic must be recomputed on the new one or the provenance check that has validated three relaunched arms
 stops working.**
+
+### A WRONG INSTRUMENT THAT AGREED WITH THE RIGHT ONE (2026-12-27)
+
+Reproducing the monitor-degeneracy figures, base-owner read `hypothesis_text` and `product_smiles` -- **keys this
+schema does not have.** Every field resolved to `None` uniformly, **so the duplication looked identical across
+all three arms and returned 39/240 for ALL of them -- AGREEING with the independently measured figure.**
+
+**The agreement is what would have made it convincing.** With the real keys (`hypothesis`, `product`) the
+product arms are 240/240 and the original figures reproduce exactly. **So the measurement was right and its
+confirmation was briefly worthless** -- the three-confirmations-sharing-a-defect pattern in its sharpest form
+yet, because here the defect produced the *same number* as the correct method rather than a different one.
+**A confirmation that reproduces the expected value is not thereby a confirmation: it can reproduce it by
+collapsing every input to the same absence.**
+
+### The replacement monitor, with the distinct-combination count as its ACCEPTANCE TEST
+
+                              existing          new
+    rows                        240             240
+    DISTINCT COMBINATIONS        39             240      <- the unit, never the row
+    duplication                6.15x           1.00x
+    distinct hypotheses          26             157
+    max hypothesis repeats       48               5
+    publications                 24             100
+    largest publication    48 of 240 = 20.0%   5 of 240 = 2.1%
+    preflight                                  {'validation': 100}
+    reasoning_monitor_v1.jsonl  sha256 11a92b9a039f9b76
+
+**The builder REFUSES above 1.00x duplication, refuses any partition but historical validation, and refuses to
+overwrite an existing monitor at all** -- the acceptance test is the mechanism rather than a diagnostic run
+afterwards. **Old monitor provably unchanged at `d3c1750940e8385c`, matching the value already on the record.**
+
+**And it changes in KIND rather than only in diversity: the existing monitor's 24 publications are ALL historical
+TRAIN -- 0 test, 0 validation. It was a held-out SELECTION, not a held-out PARTITION.** The new one is held out
+BY PARTITION. **So every published M3-R monitor value was measured against a train-partition instrument**, which
+must be stated when the two tables sit side by side rather than inherited silently. This is the third time the
+selection-versus-partition distinction has bitten this campaign, **and the first time it has been a property of
+the measuring instrument rather than of a training population.**
+
+**Owed and flagged rather than left to surface: the frozen step-0 diagnostic must be recomputed on the new
+monitor and needs a GPU. Until it exists the new monitor has NO FROZEN REFERENCE, so no value measured on it can
+be checked against the production arms' backbone** -- which is the check that has validated three relaunched arms
+at zero cost.
