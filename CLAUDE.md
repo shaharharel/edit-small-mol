@@ -8085,3 +8085,40 @@ rather than argued.
 
 **It fell out of reporting the population as a NAMED COLUMN rather than as a note**, which is the argument
 for the four-population instruction: a figure carried as a caveat is a figure nobody cross-tabulates.
+
+### ZERO of 36 intervals exclude zero, against 1.80 expected by chance (2026-12-27)
+
+The family-wise reading of the trained-versus-frozen question, with the discipline inherited from
+`widened_k_table.py` rather than reinvented:
+
+    intervals computed                         36
+    intervals EXCLUDING zero                    0
+    expected to exclude by chance at 95%        1.80
+    Bonferroni-equivalent level for the grid   0.0014
+
+**Across every trained-vs-frozen and M3-vs-M1 contrast, at every K, on all four populations, nothing
+separates -- and that is STRONGER than the same sentence from a small grid, because here a chance exclusion
+was the EXPECTED outcome and none appeared.**
+
+**The non-independence prints WITH the threshold rather than being hidden by it**: the populations are nested
+subsets (337 within 360 within 381) and K is nested on one ordered stream, so 36 is an UPPER BOUND on
+independent tests and the correction is conservative. **Without that sentence the level would be a ritual
+rather than a correction.**
+
+### Equal aggregate, differing molecules -- confirmed at the level where the claim lives
+
+    HIGH-SIM UNEXPOSED, Morgan r=2/2048 chirality ON, cut 0.8, n=101, K=10
+    QUERY level     M3 12/101 · M0-Y frozen 12/101 · both 6 · M3-only 6 · frozen-only 6
+    MOLECULE level  M3 13     · M0-Y frozen 13     · both 7 · M3-only 6 · frozen-only 6
+    OVERLAP         of the union of 19 molecules, 12 (63%) are found by ONE arm only
+
+**Identical counts at both levels -- 12/12 queries and 13/13 molecules -- with 63% of the union exclusive to
+one arm.** The user's framing is the correct one and "refuted" was too blunt: **both halves travel together.
+Finding different molecules at the same rate is a real property, AND an untrained backbone reaching that
+rate by a different route is still an untrained backbone reaching it.** Replaced in place rather than
+appended as a correction.
+
+**And the reasoning columns print as `pending` on every row** -- plausibility, coherence, strategy
+implementation -- **so the gap is visible in the table itself and joins the reasoning owner's half on a named
+column rather than being discovered as an absence later.** The absent-versus-zero rule applied to a column
+that does not exist yet.
