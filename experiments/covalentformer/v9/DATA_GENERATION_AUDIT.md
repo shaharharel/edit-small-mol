@@ -10856,8 +10856,41 @@ rules_frequent  100/256    2/170    0.0042  0.891   0.000    8   0.348   0.836  
 
 **M3 has ~2x M1's direct recovery and reference recall while scoring BELOW M1 on both scaffold
 columns** — 104 against 118 overall and **7 against 9 on NOVEL**. It also copies the parent **2.4x
-more often** (4.45% against 1.84%). Recovering more references and reaching fewer novel scaffolds
-are not in tension once the parent-copy column is read beside them.
+more often** (4.45% against 1.84%).
+
+**~~Recovering more references and reaching fewer novel scaffolds are not in tension once the
+parent-copy column is read beside them.~~ WITHDRAWN -- the direction runs BACKWARDS.** Parent
+copies are COUNTED in scaffold recovery (Finding 52), so parent copying INFLATES scaffold ALL. M3
+copies 2.4x MORE than M1, so that column pushes M3 **UP**, and it is still 14 below. **The
+parent-copy column does not dissolve the tension, it DEEPENS it**: whatever produces the gap must
+be large enough to overcome M3's own parent-copy surplus, making the effect bigger than the raw
+gap suggests rather than smaller.
+
+**Measured on the same 256 intersection rather than argued:**
+
+```
+arm          scaff INCL   scaff EXCL   delta   parcopy
+M3            104/256      101/256      -3     0.0445
+M1            118/256      113/256      -5     0.0184
+mol2mol       115/256      115/256      +0     0.0047
+drugassist    118/256      101/256     -17     0.1437
+
+M3 - M1 gap INCLUDING parents  -14  (104 vs 118)
+M3 - M1 gap EXCLUDING parents  -12  (101 vs 113)
+```
+
+**The gap SURVIVES parent exclusion**, narrowing only from -14 to -12, so parent copying accounts
+for at most 2 of the 14 hits. **M1 loses MORE hits to exclusion than M3 in absolute terms (-5
+against -3) despite copying less than half as often** -- the binding quantity is whether a parent
+copy was the ONLY molecule scoring that query's scaffold, not the copy rate.
+
+**The gap is therefore REAL, about the chemistry, and UNEXPLAINED.** It is recorded as unexplained
+rather than given an account composed to dissolve it.
+
+**The shape of the error, since it is this project's most persistent one**: an explanation written
+to resolve a tension arrives already feeling checked. This one was better disguised than most
+because the number it appealed to was real and sitting in the printed table -- it simply pointed
+the other way, and reading the direction took one subtraction that was never done.
 
 **Partial-population caveat in every cell: n=256 of 381, strided, M3 still running.** No
 final-superiority claim is made from it.
