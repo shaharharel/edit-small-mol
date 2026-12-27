@@ -7906,3 +7906,43 @@ of the same partial correction.**
 This is the quantitative form of the reviewer's memorization mechanism -- reasoning re-presented almost
 unchanged while products keep arriving, training reasoning loss halving while held-out reasoning
 deteriorates -- **now with the repetition measured on the text rather than inferred from epoch structure.**
+
+### A newer library VOIDS a recorded gotcha, and that is a new risk rather than a relief (2026-12-27)
+
+Preparing two additional baselines, the revisions were **already pinned** in
+`src/sarsmith_eval/baselines/lm/checkpoints.py` -- a registry carrying revisions, per-file sizes, sha256,
+licences and fetch commands -- and **both pinned revisions match the local HF tokenizer caches exactly**, so
+the revision question is settled by **agreement between two artifacts rather than one asserting it.**
+`checkpoint_id` is `repo_id@revision[:12]` and is written into every prediction row, **so two streams from
+different revisions cannot be pooled by accident.**
+
+**The local caches are 15 MB each -- TOKENIZER ONLY, no safetensors, not even `config.json`. That is the
+DrugAssist 504 KB shape exactly**: a model cache that looks like having the weights and is metadata. ~31.6 GB
+must be fetched.
+
+**And the recorded blocker does not apply on the new host, which is a RISK rather than a relief.** The
+registry records, verified 2026-12-24, that MolOptAgent's chat template ships as a standalone
+`chat_template.jinja` that transformers reads only from 4.49; under the recorded 4.46.3 the tokenizer loads
+with `chat_template=None`, so `apply_chat_template` would raise or silently fall back **and the prompt would
+stop being the one the model was trained on.** A pinned CHATML string is used instead, described as
+byte-identical for a system+user turn.
+
+    measured on the new host rather than inherited
+      transformers 5.9.0   reads standalone chat_template.jinja (>=4.49)?   True
+
+**So there are now TWO renderings available where the note's environment had one, and the byte-identity claim
+becomes CHECKABLE -- and it is currently asserted and untested**, because the pinned-template test is
+parametrized over the other two models and **excludes MolOptAgent necessarily, since the template could not be
+loaded in the environment where the test was written.** **If the pinned string diverges from the shipped
+template, the baseline is prompted with something the model was not trained on -- the M0-Y failure
+repeating** -- so the CPU-only prompt-evidence comparison runs BEFORE any fetch or smoke.
+
+**Decoding is the INVERSE of DrugAssist: Qwen3's publisher DOES recommend settings and they are
+mode-dependent**, with thinking mode ON by default in the chat template, so which mode is used changes both
+the prompt and the recommended sampling. **And the repo had already caught the defect that would otherwise
+have been introduced: `QWEN3_DECODING` carried `enable_thinking=False` while NOTHING READ THE FLAG and the
+renderer emitted the THINKING-mode string.** Verify the rendered TEXT, never the flag -- a declared setting
+with no mechanism, for the second time today after `stop_strings`.
+
+**An agent-named model run single-turn is a DECLARED CONDITION**, recorded beside the arm the way
+goal-blindness is for the matched-pair and rules baselines, rather than a detail.
