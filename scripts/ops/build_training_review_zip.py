@@ -92,7 +92,8 @@ def plan(repo):
             P.append(('runs/%s/%s' % (lab, suf),
                       os.path.join(ART, 'weighting', '%s_%s' % (pre, nm)), True))
     # --- the consolidation and its tool (REQUIRED) ------------------------------------
-    for rel in ('data/covf_v93_runs/CONSOLIDATED_TRAINING_RUNS.md',
+    for rel in ('data/covf_v93_runs/TRAINING_REVIEW_README.md',
+                'data/covf_v93_runs/CONSOLIDATED_TRAINING_RUNS.md',
                 'scripts/ops/consolidate_training_runs.py',
                 'scripts/ops/paired_paper_bootstrap.py',
                 'scripts/ops/quarantine_fallback.py',
@@ -102,6 +103,30 @@ def plan(repo):
                 'data/covf_v93_runs/PAIRED_BOOTSTRAP_WEIGHTING.json'):
         P.append((os.path.join('analysis', os.path.basename(rel)),
                   os.path.join(repo, rel), True))
+    # --- EXTENDED E2 PREPARATION: configs, budgets, subsets, probe (REQUIRED) ---------
+    for rel in ('experiments/covalentformer/v9_3_1/E2_REFERENCE_CONFIGS_M1_M2_M3.md',
+                'experiments/covalentformer/v9_3_1/E2_EXTENDED_CONFIGS_A_TO_E.md',
+                'experiments/covalentformer/v9_3_1/run_dev_generation_probe.sh'):
+        P.append((os.path.join('extended_e2', os.path.basename(rel)),
+                  os.path.join(repo, rel), True))
+    for rel in ('scripts/ops/e2_config_budgets.py',
+                'scripts/ops/build_scaling_subsets.py',
+                'scripts/ops/build_dev_generation_probe.py',
+                'scripts/ops/plan_conditioning_nll.py',
+                'scripts/ops/calibrate_early_stop_threshold.py',
+                'scripts/ops/replay_calibrated_stopping.py'):
+        P.append((os.path.join('extended_e2/tools', os.path.basename(rel)),
+                  os.path.join(repo, rel), True))
+    for rel in ('data/covf_v93_scaling_subsets/README.md',
+                'data/covf_v93_scaling_subsets/SCALING_SUBSETS.json',
+                'data/covf_v93_scaling_subsets/SUBSET_DENOMINATORS.json',
+                'data/covf_v93_dev_probe/DEV_PROBE_MANIFEST.json',
+                'data/covf_v93_dev_probe/dev_probe_queries_v1.jsonl'):
+        P.append((os.path.join('extended_e2/data', os.path.basename(rel)),
+                  os.path.join(repo, rel), True))
+    # The probe's frozen query file travels WITH its manifest, so a reviewer can re-verify the
+    # sha256 the driver checks rather than taking the manifest's word for it.
+
     # --- tests a reviewer can run (REQUIRED) ------------------------------------------
     for root, _d, files in os.walk(os.path.join(repo, 'tests/sarsmith_model')):
         if '__pycache__' in root or '/artifacts' in root or '/fixtures' in root:
