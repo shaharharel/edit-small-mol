@@ -7791,3 +7791,51 @@ targets against M3-M's 8,666 on IDENTICAL row and prompt counts ships with the s
 **refuses if it fails** (monitor 24/24, dev 54/54 in the same namespace beside the panel's 0 overlap), and it
 **refuses without a real tokenizer, since token counts from a stand-in are not counts of what the model will
 see.**
+
+### The branch was UNBUILT, not empty: 19.3% of the broad population has no objective (2026-12-27)
+
+The 100%-objective reading was a property of the panel's own build gate. **The 9,271-row panel is gated on
+hypothesis AND strategy being present, and an episode carrying reasoning text overwhelmingly carries an
+objective too.** Removing the reasoning gate and keeping only the structural one:
+
+    STRUCTURAL ELIGIBILITY WATERFALL, both cohorts, no reasoning gate at any step
+      all pairs                       157,468 rows   4,833 publications
+      parent AND product non-empty    151,250        4,794
+      + structures_resolved == 1      151,250        4,794
+      + null_edit == 0                150,677        4,785
+      + use_structural == 1           141,125        4,681
+      + duplicate_status == first     136,004        4,680
+
+                                        unquarantined    POST-QUARANTINE
+      rows                                  136,004          102,572
+      publications                            4,680            3,488
+      WITH an objective    (X/G->Y = M1)    110,014 80.9%    82,814  80.7%
+      WITHOUT an objective (X->Y = P-XY)     25,990 19.1%    19,758  19.3%
+      reasoning-complete (obj+hyp+strat)     16,505 12.1%    12,460  12.1%
+
+**The branch is UNBUILT, not empty: Stage A has the population the brief assumed, and the remaining question
+is only which build feeds it.** This also **takes option (b) off the table** -- withholding an objective that
+is present was only ever a workaround for the branch having no rows, and **19,758 genuinely objective-free
+rows exist over 2,225 publications.**
+
+    Stage A sizing, post-quarantine
+      X->Y   = P-XY   19,758 rows | 2,225 pubs |  9,879 parents | 17,398 products
+      X/G->Y = M1     82,814 rows | 3,235 pubs | 18,388 parents | 69,350 products
+      COMBINED       102,572 rows | 3,488 pubs | 25,951 parents
+
+**What the quarantine costs at this scale: 136,004 -> 102,572 rows, -24.6%, and 4,680 -> 3,488
+publications.** Nearly a quarter. Both figures ship; **the unquarantined one is not a count of what Stage A
+could train on.**
+
+**Controls printed beside the counts, and the first one is why the zeros mean anything: the episode join
+resolves 136,004 of 136,004 (100.0%) with 0 duplicate `episode_uid`s, and the script REFUSES if nothing
+resolves -- a broken key would have made every count above a clean zero.** The quarantine **matches 1,192 of
+4,680 broad publications**, so the 24.6% exclusion is a measurement rather than two namespaces failing to
+join. Emptiness is tested explicitly rather than with `notna()`, which inflated strategy 2.5x on the manifest.
+
+**Two things stated rather than smoothed.** Reasoning-complete lands at **12,460 against the recorded 12,489**
+for "complete AND proxy-filtered" -- the structural gate and quarantine were applied but **not** the programme
+proxy filter, **so these are different populations that happen to land near each other, and they are not
+reconciled by picking a side.** And **the skew is WORSE at this scale, not better: 3.63 products per group,
+median 1, MAX 122, against the panel's 64** -- so the brief's required diversity-aware sampling order matters
+more here, not less.
