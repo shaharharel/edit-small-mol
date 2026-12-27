@@ -109,3 +109,23 @@ def test_a_TEST_publication_is_REFUSED_against_the_committed_artifact():
     ann['paper_id'] = [held[0]]
     with pytest.raises(SplitAuditError):
         panels.to_records(ann, MASK, historical_assignment=HISTORICAL)
+
+
+def test_the_data_CLI_defaults_to_the_GOVERNING_assignment_not_to_unaudited():
+    """The build driver must audit by DEFAULT and expose a REASON-bearing escape, not a flag.
+
+    `--allow-exposed` takes a REASON string rather than being a bare switch, so rebuilding a
+    known-exposed population records why at the point of the decision. The unsafe panel is
+    preserved deliberately -- the comparison against what the stopped arms consumed needs it --
+    so this path must exist, but it must never be reachable by omission.
+    """
+    import os
+    from sarsmith_model.data import cli as data_cli
+    assert data_cli.GOVERNING_ASSIGNMENT.endswith(
+        'covf_v93_panels_historical/SPLIT_ASSIGNMENT.json')
+    # and it must NOT be the re-run artifact, which is the file a path-based check would take
+    assert 'covf_v93_panels/SPLIT_ASSIGNMENT.json' not in data_cli.GOVERNING_ASSIGNMENT
+    src = open(os.path.join(os.path.dirname(data_cli.__file__), 'cli.py')).read()
+    # both call sites pass the path; neither defaults to a silenced check
+    assert src.count('historical_assignment=GOVERNING_ASSIGNMENT') == 2
+    assert "unaudited_reason='historical artifact not in tree" not in src

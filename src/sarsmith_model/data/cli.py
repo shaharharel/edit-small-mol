@@ -31,6 +31,11 @@ import sys
 import time
 from typing import Dict
 
+# The GOVERNING assignment, verified BY HASH inside load_historical -- never by path. The
+# in-tree SPLIT_ASSIGNMENT.json is the RE-RUN artifact and differs in 35.7% of publications
+# while carrying the same seed and the same marginals, so the two cannot be told apart by shape.
+GOVERNING_ASSIGNMENT = 'data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json'
+
 import pandas as pd
 
 from . import loader, manifest as manifest_mod, panels, splits as splits_mod
@@ -46,11 +51,17 @@ def _git_rev() -> str:
 
 
 def _records_for_fanout(ann: pd.DataFrame, mask):
-    # The historical-assignment artifact is not yet in the tree (requested; it is verified BY
-    # HASH, so no fixture can stand in for it). Declared rather than defaulted, so the absence
-    # is visible at the call site instead of being the silent case.
-    return panels.to_records(ann, mask,
-                             unaudited_reason='historical artifact not in tree (requested)')
+    # The GOVERNING assignment, verified BY HASH (committed 2026-12-27). A population that
+    # touches historical test, validation or absent is REFUSED here rather than built and
+    # audited afterwards -- the 9,271-row panel was built and verified under the assignment
+    # live at the time, and what was missing was a mechanism, not care.
+    #
+    # To rebuild a KNOWN-EXPOSED population deliberately -- base-owner preserved the unsafe
+    # panel precisely so the comparison against what the stopped arms consumed stays possible
+    # -- pass --allow-exposed, which states the reason instead of silencing the check.
+    if getattr(a, 'allow_exposed', False):
+        return panels.to_records(ann, mask, unaudited_reason=a.allow_exposed)
+    return panels.to_records(ann, mask, historical_assignment=GOVERNING_ASSIGNMENT)
 
 
 def main(argv=None) -> int:
@@ -58,6 +69,13 @@ def main(argv=None) -> int:
     ap.add_argument('--fast', action='store_true',
                     help='skip the fanout report and token percentiles')
     ap.add_argument('--out', default=OUT_DIR)
+    ap.add_argument('--allow-exposed', default=None, metavar='REASON',
+                    help='rebuild a KNOWN-EXPOSED population, stating why. Takes a REASON '
+                         'string rather than being a bare flag, so the exposure is recorded '
+                         'at the point of the decision instead of silencing the check. The '
+                         'unsafe panel is preserved deliberately -- the comparison against '
+                         'what the stopped arms consumed needs it -- so this path must exist, '
+                         'but it must never be reachable by omission.')
     # THE CAP IS NOW REACHABLE FROM THE COMMAND LINE.
     #
     # CONFIG_CONTRACT['max_train_episodes'] = 512 existed while this function called
@@ -312,7 +330,9 @@ def main(argv=None) -> int:
         print('\n=== fanout report (prompt-group level, real tokenizer) ===')
         recs = panels.to_records(
             ann, pops.proxy_filtered,
-            unaudited_reason='historical artifact not in tree (requested)')
+            unaudited_reason=a.allow_exposed) if getattr(a, 'allow_exposed', False) else \
+            panels.to_records(ann, pops.proxy_filtered,
+                              historical_assignment=GOVERNING_ASSIGNMENT)
         clean = panels.assert_prompt_clean(recs)
         print('   prompt-cleanliness: %d prompts rendered and checked'
               % clean['prompts_rendered_and_checked'])
