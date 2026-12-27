@@ -6451,3 +6451,42 @@ Every earlier instance ran the other way.
 and a useless median, and the two were being governed by one rule. **The exposed counts it had been hiding
 are precisely the evidence the no-op prediction rests on** -- a withholding rule aimed at the wrong field
 suppressed the argument's own evidence. Empty cells now render as a distinct third state.
+
+### The missing timing was ONE artifact, not the measurement (2026-12-27)
+
+`inference.py:798` **already** populated `Attempt` with `tokens=(gen.n_new_tokens or None)` and
+`runtime=(gen.runtime_s or None)`, and `as_trace()` already carried both -- **so the scored path's
+`traces.jsonl` has had them all along and only the GATE-path artifact omitted them.** That is exactly why
+the GCP arms read UNDERIVABLE while the BIU arms did not: **two entry points, one instrumented, and the
+difference read as a missing measurement.** The fix was two keys on two dicts, not new measurement.
+
+**A disclosure that was volunteered rather than asked for: a NULL in these fields is AMBIGUOUS.** The
+existing `or None` turns a genuine zero-token completion into null, **so null means "not measured OR zero"
+and the field alone cannot separate them** -- `status` and `raw_text` can. **Left as-is deliberately,
+because changing the population would not be additive, and PINNED WITH A TEST so it cannot change
+silently.** Ninth instance of this confusion in the campaign and **the first shipped LABELLED rather than
+found later.**
+
+**And shared-prefill is not an unexplored optimization -- it was already decided against with its reason
+recorded.** `decode_direct`'s own docstring: one backend call per attempt is deliberate, because
+`num_return_sequences=k` makes the generation shape a function of K, so "the first ten of a batch of fifty
+are then not the ten a K=10 run would draw -- precisely why Mol2Mol was not prefix-stable." **The record
+existed and had not been read: fifth time in this campaign.**
+
+**Deployment, and the identity check earned its keep: BOTH hosts' SSH config IPs were STALE.**
+
+    live   A 35.188.29.93      B 34.16.99.209
+    config A 136.115.207.187   B 34.31.239.170     <- both wrong
+    resolved instead by hostname and by which scratch mount each carries
+
+New revision `src/229d4e3/src` beside the three earlier ones, nothing overwritten, `safe_deploy.sh` with no
+`--delete`, **verified PER FILE by hash rather than by a directory rollup** (`cli.py` d921237f69e2f86e,
+`inference.py` 2ddd59d0df8facb1, local == A == B), and `infer --help` run in the deployed tree so it cannot
+die at argparse after loading 28 GB. **The running loops hold their revision in a shell variable read at
+start, so the current arms finish on the OLD schema** -- the intended outcome, since a mid-shard switch is
+the incident that cost 35 minutes earlier today.
+
+Suite with its invocation and condition: `SARSMITH_CHEMDFM_TOKENIZER=<staged copy> CUDA_VISIBLE_DEVICES=""
+PYTHONPATH=src python -m pytest tests/sarsmith_model/ -q` -> **796 passed, 9 skipped, 0 failed**, up from
+794 by exactly the two new tests. **Both test docstrings state that no number produced under the stand-in
+backend is a result about any model.**
