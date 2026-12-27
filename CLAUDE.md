@@ -4582,3 +4582,41 @@ repeat the last measured snapshot as if it were current.**
 start and the first shards proceed without anyone having read 4C's log verdict.** Since `afterok` cannot
 see that verdict either, the practical difference is only WHEN it can be reported -- **but a failed 4C
 would then be discovered after shard 0 rather than before.**
+
+### A cooperative stop that could fire mid-shard is the same defect wearing a flag (2026-12-27)
+
+The finish-and-stop mechanism that makes "relocate between shards" achievable rather than merely
+intended. **`STOP_FILE` is checked ONLY at the top of the loop**, strictly between shards, because a
+cooperative stop able to fire during generation would destroy the same in-flight shard a `kill` does --
+with a friendlier name.
+
+**Tested on all three branches, on a path-rewritten copy with a stub interpreter so the LOGIC is what is
+exercised:**
+
+    stop file present at START   -> exit 81, nothing started
+    NO stop file                 -> run dir created, worker record "running",
+                                    generation reached              <- NON-VACUOUS
+    stop raised during shard 0   -> "DONE shard00_of3"
+                                    "STOP requested: finishing cleanly before shard01_of3"
+                                    exit 0, stopped_between_shards_by_request,
+                                    shards_done 1, next_shard shard01_of3,
+                                    shard01 and shard02 NEVER STARTED
+
+**The accept case is deliberate: a guard tested only in the direction that refuses cannot distinguish
+working from refusing everything** -- and this project has shipped an unreachable accept path before, so
+a stop flag that silently halted every run would look exactly like a quiet night.
+
+**Starting with a stop request outstanding is REFUSED rather than started-then-halted, because in the
+worker record a halt at the first boundary is byte-identical to a crash.** Exit 0 for a cooperative stop,
+since it is a success and not a failure, with `next_shard` telling a resume where to continue.
+
+**And a counting trap worth the line: the only `rm -rf` in either script is inside a comment explaining
+its absence, verified by PRINTING the matching line rather than trusting `grep -c` returning 1.** **A
+count cannot tell a command from the comment about it** -- the same family as a presence count needing its
+pattern and a grep needing its files.
+
+**Three states, one signature: an auth-blocked probe, a preempted host and a transient SSH failure are
+indistinguishable from outside**, and only a query that actually reaches the provider separates them.
+**The artifact that dates an event nobody could watch is `compute.instances.preempted` in the operation
+log** -- which is why the first action on restored access is to look for a new entry inside the blackout
+window, rather than to read a current status and infer backwards.
