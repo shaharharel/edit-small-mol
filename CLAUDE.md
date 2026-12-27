@@ -8840,3 +8840,55 @@ honest thing to put in front of the person deciding.
 **And a shared-tree note: `SHA=$(git rev-parse HEAD)` after a push is not reliably your own commit** -- another
 owner's commit landed between a push and the verification, so the check briefly captured the wrong sha. Both
 were on the remote; confirm by ancestor check rather than by reading HEAD.
+
+### Improvement-over-parent is NEGATIVE for every arm, and the range explains it (2026-12-27)
+
+Phase B workbook on the frozen 100, panel **verified by RECOMPUTATION** (`ddbe10b2dc13b7cc` reproduces from the
+sorted ids) rather than rebuilt, containment in the 353 population 100 of 100, **both new metric definitions
+frozen and committed BEFORE computation.**
+
+    K=10, n=100      impr_rate  impr_med   tdiv | P paper  D exact
+    mol2mol            0.0999   -0.1437    3.0  | 31/100   10/100
+    M0-Y frozen        0.0916   -0.1628    4.0  | 15/100    3/100
+    M3                 0.0488   -0.1892    5.0  |  9/100    3/100
+    M1                 0.0451   -0.1984    5.0  |  9/100    1/100
+    rules_frequent     0.0263   -0.1518    3.0  |  7/100    2/100
+    drugassist         0.0069   -0.1685    2.0  |  0/100    0/100
+
+**The median proposed edit moves the molecule FURTHER from the published compound than the parent already was,
+and under 10% of products move toward it.**
+
+**The metric's dynamic range is why, and it belongs in the cell rather than after it: the parent null is
+0.7368, so there is 0.263 of headroom above and 0.737 below -- an edit that is not the RIGHT edit must move
+away.** So `impr_*` is largely "did the edit happen to be correct" in a continuous coat, **and it ranks the
+arms nearly identically to exact recovery.** Reported as a structural proxy with no potency content, as the
+frozen definition required.
+
+**mol2mol leads it and the FROZEN arm is second, above both trained arms -- the FIFTH independent measurement
+placing the untrained backbone level with or above them.**
+
+### Transformation diversity inverts the remedy a low recovery number would suggest
+
+**M1 and M3 apply the MOST distinct edit kinds (5 signatures per query) and sit BELOW mol2mol and the frozen
+arm on every recovery column**, with higher internal diversity too (0.588 / 0.557 against 0.365). **So
+exploration is not these arms' binding constraint** -- the opposite of what a low recovery figure alone
+implies, and the second measurement to say so. `tdiv` ships as a LOWER BOUND and explicitly not a chemical
+taxonomy.
+
+**K=20 is a free prefix for the K=50 arms and UNAVAIL with its reason for M1, M3 and DrugAssist** -- never 0,
+never repeated from K=10.
+
+**A filename asserting what its contents do not support: `PANEL_M2_complete.json` is the E1Dev run -- 46
+queries, ZERO overlap with the panel -- so M2 has no E2Dev stream at all.** Caught by intersecting query ids
+rather than reading the name, which is the third artifact this campaign has had to identify by contents over
+filename.
+
+**DrugAssist's 0/100 IS characterised and M0-HSY's is not**: DrugAssist's panel is complete and it produced
+molecules, so that is a chemistry zero; M0-HSY is PARTIAL at 8 of 12 and unscored. **Same rendering, different
+objects.**
+
+**Two defects in the plumbing, neither raising an error. `--restrict` was ACCEPTED AND IGNORED** -- a patch
+asserted mid-way and never wrote the application code -- **so a run printed `/381` denominators UNDER THE
+REASONING_100 PANEL NAME.** Caught by reading the denominator, **hours after `--out` was committed to this file
+as the canonical instance of exactly that trap.** And a stale artifact rendered a present arm as `UNAVAIL`:
+an absent input presenting as an unavailable metric.
