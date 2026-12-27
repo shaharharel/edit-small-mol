@@ -7507,3 +7507,48 @@ idle check.
 **The first M0-HSY shard on RTX 6000 Ada is a new data point on new silicon**, every prior observation being
 dice2 Blackwell (3:20:33) or quantum5 L40S (2:29-2:57) -- **out of band by hardware, not by fault, and
 reported as its own observation rather than pooled.**
+
+### A shard DIRECTORY is not a completed shard, and a filename search pools two campaigns (2026-12-27)
+
+**Every M2 completed-query count I reported for several hours was inflated by 32**, because I counted shard
+DIRECTORIES as completed shards and a running shard has a directory from the moment it starts. The user
+caught it from the arithmetic -- shard04 finishing with shard05 at four queries implies 164, not 196.
+Verified from the artifacts and confirmed independently by a second owner:
+
+    shard00-04   infer_M2.json present    = 5 complete = 160 queries
+    shard05      NO artifact, 15 flushed
+    distinct query_ids across partials    175
+
+**The counting method now reads the artifact, not the directory, and so cannot repeat the error: a running
+shard has a directory and no artifact.** Same object as the ZIP that shipped a directory entry with no file
+under it, in a progress counter rather than a deliverable.
+
+**And the trap sitting next to it, which would have inflated the count a different way:**
+`find /mnt -name infer_M2.json` returns **SEVEN** artifacts on B -- six in `/mnt/bescratch/covf_v93_runs/`
+from the OLD v9.3 campaign, with 8/7/16 rows. **A filename search across a whole mount pools two campaigns**;
+the E2Dev shards live only under `/mnt/covfout/sarsmith/runs/M2/`. A search carries its scope the way a
+comparison does.
+
+**The ETA I had been reporting was wrong by four hours, and the right instrument was artifact WRITE TIMES:**
+
+    shard00 08:49:41  01 10:14:08  02 11:42:58  03 13:17:26  04 14:41:44
+    per-shard 84.5 / 88.8 / 94.5 / 84.3 min   mean 88.0, spread 10.2 = 12% of the minimum
+    M2 COMPLETE ~00:56Z on Dec 28, not the ~20:30Z I had been publishing
+
+**The quarantine decision does NOT gate expanded training, measured on the staged bytes rather than argued:**
+
+    matched_core_train_v1.jsonl   pair_level == publication_level   IDENTICAL, 9,659 rows
+    matched_core_dev_v1.jsonl     447 vs 428                        differs by 19 records
+
+**The 23-vs-797 choice changes the DEV set by 19 records and the TRAIN input by nothing**, because the 797
+rows and 11 publications fall on the TEST split this entry point does not build -- **and that is exactly why
+"the modes barely differ" must not be read off a train-side comparison.**
+
+**A dependency flagged rather than resolved: B reads its backbone and tokenizer from `/mnt/bescratch`, the
+other project's disk at 99% full with 12 G free.** Reads consume no space, but a training job that writes must
+write to covfout.
+
+**And the `ssh`-inside-`while read` defect was reproduced by the person who had documented it four hours
+earlier** -- 1 of 4 files checked while reporting success, caught only because one line printed where four
+were expected. **Writing the lesson down does not install it; the corrected form takes all 52 hashes in one
+call and joins locally**, which is the structural fix rather than a flag someone later drops.
