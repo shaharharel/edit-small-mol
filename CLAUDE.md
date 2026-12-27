@@ -11716,3 +11716,42 @@ Two caveats stated before discovery: exact field-wise duplicate matching is a **
 reasoning collapses further; and **a deduplicated arm presents fewer examples per epoch, so the matched comparison
 must be on OPTIMIZER STEPS with the budget re-derived from the deduplicated population** rather than carried --
 the 4.2x `--epochs` trap.
+
+### RETRACTED: "both sides of the loss are >93% non-actionable" measured the CHECKER'S REACH (2026-12-27)
+
+**The user refused to let 90% of the supervision be discarded on the checker's verdict and ordered it inspected.
+The inspection refutes the finding.** 50 rejected hypotheses + 50 rejected strategies, seed 20261227, frames of
+1,126 and 1,085 distinct rejected texts:
+
+    category                                              hyp  strat  total
+    1 meaningful -- the checker MISSED a real operation     13     39     52
+    2 generic -- states a goal, no operation                 4      2      6
+    3 annotation error                                       0      0      0
+    4 checker limitation -- undecidable by ANY global check  33      9     42
+
+    CATEGORIES 1 + 4 = 94 of 100.   GENUINELY EMPTY = 6.   ANNOTATION ERRORS = 0.
+
+**So the 7.1% / 9.9% / 4.5% / 5.1% figures measure THE CHECKER'S REACH, not the supervision's quality, and my
+"over 93% of the text on both sides of the loss states no structurally checkable operation" must not be read as
+"over 93% is non-actionable". The filtering intervention I proposed is WITHDRAWN.**
+
+**Category 1 is the lexicon gap, and it is the LARGER half on strategies:** `rigidify`, `vary`, `constrain`,
+`fuse`, `exchange`, `alkylate` are absent from `EDIT_VERB`, and `cycliz` counts only when "ring" sits within 30
+characters -- so "constrain the linker into a ring" is caught and "cyclizing the amino group to the carbon
+backbone" is not. **Some of the most specific targets in the corpus sit in this bucket**, including a four-step
+ladder naming every atom removed.
+
+**Category 4 dominates hypotheses and exposes a CATEGORY ERROR: the hypothesis field states a BELIEF, not an
+operation, so scoring it for an operation was wrong IN KIND rather than in lexicon.** An electrostatic
+interaction with a named residue, a steric clash, occupying a cavity a water molecule holds -- **the checker is
+right to refuse these and never claimed they were empty: it settles ~2% of generations and only by refutation.**
+
+**Limits that bound the conclusion rather than decorate it:** single annotator, no second rater, **and this
+project measured 62.5% exact agreement between two raters on a chemistry judgement**, so these are estimates.
+The 1-versus-4 boundary is the annotator's own and **moving it shifts items between 1 and 4 without moving the
+1+4 total, which is what the conclusion rests on.** And **0 of 100 annotation errors bounds that rate loosely
+rather than establishing zero -- four zeros have stopped being zero here when the denominator grew.**
+
+**What survives:** templates-negative (it never used the claim checker), publication-vocabulary 85.7x
+(vocabulary overlap, not claim detection), and the source-versus-model emptiness comparison AS A COMPARISON,
+since the same lexicon scores both sides. **What does not: the absolute level, and the mechanism I built on it.**
