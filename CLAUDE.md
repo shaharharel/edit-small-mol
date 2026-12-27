@@ -4692,3 +4692,67 @@ change. UNKNOWN, with the last measured snapshot explicitly labelled stale and t
 anyway (exit 0 regardless), and with the operator disconnected that is discovered after shard 0 rather
 than before.** Not preventable from a blind session, and **pre-emptively cancelling a user-gated array on
 a hypothetical is not the remedy.**
+
+### The missing prompt line was REAL and it was not the whole explanation (2026-12-27)
+
+M0-Y's historical 0/46 was traced to a prompt that predated the output contract -- established from three
+independent instruments and correct. **The record then treated the missing line as the EXPLANATION. With
+the corrected contract in the prompt, verified byte-for-byte, M0-Y still scores zero:**
+
+    M0-Y, contract in prompt   3,200 of 3,200 attempts `invalid`, ZERO `ok`   (2 shards, K=50)
+      untagged_valid_smiles    1382 and 1443 per shard = 86-90%
+      missing_tag:product      the remainder
+
+**So the frozen model emits valid chemistry in ~88% of attempts and adopts the contract in none of them,
+when instructed.** The provenance finding stands; the inference drawn from it does not. **"Training
+installs the output contract" comes out STRONGER, not weaker** -- the frozen model does not adopt the
+format even when told, so the contrast with 99.5% closure on the trained arms is a fact about training
+rather than about our prompt pipeline.
+
+**This is the n=20 smoke's prediction confirmed with a denominator**, and it was recorded as a prediction
+BEFORE the run -- which is what makes it a test rather than a story fitted afterwards.
+
+**M0-HSY reproduces its historical profile on a different panel, cluster and GPU:**
+
+    status ok                 5.4% here (n=1600)   vs  6.3% historical (n=2300)
+    unclosed_tag:hypothesis  68.4%                 vs 69.4%
+    unclosed_tag:product     25.3%                 vs 23.7%
+
+Agreement that close across a panel change, a cluster change and a GPU change is a stronger replication
+than a repeat on the same inputs would have been.
+
+**And these runs are auditable in the way the historical ones were not: prompt, `attempt_uid` and
+`raw_text` are populated on 1600 of 1600 rows per shard, with 32 distinct prompts = one per query**,
+checked in the artifacts rather than in the schema.
+
+### A capability a gate CLAIMS and a capability it EXECUTES (2026-12-27)
+
+    4C on generic-48G   gpu.capability 8.9   sm_120_in_build True   T4C_ALL_PASS
+    dice1 earlier       capability 12.0 = sm_120, bf16 EXECUTED on that silicon
+
+**4C confirms the build claims sm_120 while running on sm_89 hardware; it cannot execute it.** The
+earlier probe executed it. Both are needed and neither substitutes for the other -- and the weaker one
+was briefly proposed as sufficient. Also measured rather than inferred: `capability 8.9` had been read
+off the GRES name, and the gate reports it directly.
+
+**The exit code was `COMPLETED 0:0`, which it would have been either way.** The verdict came from
+`T4C_ALL_PASS` in the log, with `LoRA_params_CHANGED 56/56`, `FROZEN_params_moved 0`, and
+`logits_max_abs_diff_after_reload 0.0` bitwise identical after an adapter save/reload round trip.
+
+### A per-attempt rate measured on one config does not bound a different config (2026-12-27)
+
+    M0-Y    192 tokens   1.961 / 2.132 / 2.197 s/attempt   ~57 min/shard   on RTX 6000 Ada
+    M0-HSY  384 tokens   7.520 s/attempt                   3:20:33 = 83.5% OF A 4-HOUR WALL
+
+The projected ~24h for both arms came from a 4.20 s/attempt upper bound measured on an M0-Y-shaped
+config. **M0-HSY is 3.5x M0-Y per attempt, not the 2x its token budget suggests**, so the real schedule
+is ~8h for M0-Y and ~37h for M0-HSY.
+
+**The 7.52 s is ONE shard on a contended node and is explicitly not over-read**: the linear expectation
+from the 192-token rate is ~4.3 s, so 7.52 is 1.75x above it, and contention cannot be separated from the
+budget with a single point. The second shard, on different silicon, is the second point.
+
+**The wall cannot be raised**: all four authorized partitions cap at 4:00:00, and the 12-hour partition
+carries 24 GB cards that cannot hold a 14B model. **A shard that hits the wall fails LOUDLY rather than
+silently** -- a TIMEOUT leaves a directory with no `predictions.jsonl`, which refusal 79 reports and
+refuses to overwrite.
