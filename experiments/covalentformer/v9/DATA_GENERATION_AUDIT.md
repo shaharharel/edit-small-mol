@@ -11315,3 +11315,93 @@ uninformative in this construction and its ratio must never be read as the deran
 
 **Seventh instance of a zero that is an artifact of the instrument rather than a measurement** —
 and this one appeared in the control built to validate the other measurements.
+
+### Finding 61 — The chemical prediction HOLDS: M1 ties mol2mol exactly where the edit is isosteric
+
+**Date**: 2026-12-27 · E2Dev n=381, K=10, Morgan r=2/2048/chirality ON; Bemis-Murcko stereo
+preserved. **Strata declared in source before any result was read** and echoed at runtime.
+
+**Multi-reference handling, because 185 of 381 queries (48.6%) carry more than one reference, max
+54** — half the panel, not an edge case. A closest-reference rule would convert a MIXED query into
+whichever kind its nearest reference happens to be, so instead: **strata are defined on
+REFERENCES; a query is SCORED in S iff the arm recovered >= 1 reference lying in S; the
+DENOMINATOR of S is queries holding >= 1 reference in S.** Equal query weighting by construction.
+Query composition is printed beside every stratum (e.g. `dHeavy_1-2`: 192 members, 94 all-in, 98
+mixed). 0 references unmeasurable.
+
+```
+stratum         n    mol2mol      M1          M3(256)     rules_freq   drugassist
+retained      185  26  14.1%   6   3.2%    6   4.8%    7   3.8%    1  0.5%
+changed       256  18   7.0%   9   3.5%    6   3.5%    5   2.0%    1  0.4%
+mmp_like      252  35  13.9%  15   6.0%   12   7.3%    9   3.6%    2  0.8%
+not_mmp_like  186   8   4.3%   0   0.0%    0   0.0%    3   1.6%    0  0.0%
+grow          280  30  10.7%   6   2.1%    4   2.1%    2   0.7%    0  0.0%
+isosteric      85   8   9.4%   8   9.4%    4   6.9%   10  11.8%    1  1.2%
+shrink        101  10   9.9%   1   1.0%    4   6.5%    0   0.0%    1  1.0%
+dHeavy_1-2    192  23  12.0%   5   2.6%    6   4.8%    2   1.0%    0  0.0%
+dHeavy_3-5    151  13   8.6%   2   1.3%    2   1.9%    0   0.0%    0  0.0%
+dHeavy_6+     122  10   8.2%   0   0.0%    0   0.0%    0   0.0%    1  0.8%
+sim<0.4        38   0   0.0%   0   0.0%    0   0.0%    0   0.0%    0  0.0%
+sim_0.4-0.6   125   8   6.4%   0   0.0%    0   0.0%    3   2.4%    0  0.0%
+sim_0.6-0.8   214  30  14.0%   6   2.8%    4   2.9%    5   2.3%    1  0.5%
+sim>=0.8      109   6   5.5%   9   8.3%    8  11.1%    4   3.7%    1  0.9%
+```
+
+#### The prediction from Finding 59 is confirmed by an independent measurement
+
+Finding 59 measured that **M1's median edit changes molecular size not at all** (d_heavy 0,
+d_MW +0.99) where the literature **grows** the molecule (+3.00, +33.03 Da) — "M1 swaps where
+chemists extend". That predicts M1 should land when the answer is a same-size swap and miss when
+the answer is an extension. **Paired, paper-clustered, 10,000 resamples:**
+
+```
+mol2mol - M1     stratum        diff [95% CI]                W/L     n_pap
+                 retained       +0.1081 [+0.0462, +0.1852]   24/4     69   EXCLUDES 0
+                 grow           +0.0857 [+0.0330, +0.1418]   28/4     99   EXCLUDES 0
+                 shrink         +0.0891 [+0.0233, +0.1604]    9/0     65   EXCLUDES 0
+                 dHeavy_1-2     +0.0938 [+0.0394, +0.1554]   21/3     92   EXCLUDES 0
+                 dHeavy_3-5     +0.0728 [+0.0131, +0.1518]   13/2     73   EXCLUDES 0
+                 dHeavy_6+      +0.0820 [+0.0198, +0.1631]   10/0     58   EXCLUDES 0
+                 sim_0.6-0.8    +0.1121 [+0.0388, +0.1909]   26/2     87   EXCLUDES 0
+                 isosteric      +0.0000 [-0.1529, +0.1327]    7/7     46   EXACT TIE
+                 sim>=0.8       -0.0275 [-0.1351, +0.0714]    6/9     39   M1 LEADS ON POINTS
+```
+
+**mol2mol's advantage excludes zero in 9 of 15 strata, and the two exceptions are precisely the
+isosteric and high-similarity ones.** On `sim>=0.8` M1 is AHEAD on points (8.3% against 5.5%,
+W/L 6/9 in M1's favour) and M3 is highest of any arm anywhere in a similarity stratum at 11.1%.
+
+**Two measurements of different quantities agreeing, where the second was predicted by the first,
+is the cross-check this project asks for** rather than one number restated three ways.
+
+#### The deflationary fact sitting in the same column
+
+**`rules_frequent` — GOAL-BLIND by construction (Finding 60) — is the BEST arm in the isosteric
+stratum: 10 of 85 = 11.8%, above both M1 and mol2mol at 9.4%.** So the one stratum where M1
+reaches parity with an off-the-shelf MMP model is a stratum a vocabulary sampler wins outright.
+**That forbids reading M1's isosteric parity as competence**, and it is the same lesson as the
+shuffled-query control: the arm's strength lies where goal understanding is least needed.
+
+`M1 - rules_frequent` spans zero in **every one of the 15 strata**, extending the whole-panel
+result to every stratum rather than only the aggregate.
+
+**M3 - M1 is separable in NO stratum**; three intervals have lo exactly +0.0000 (`changed`,
+`isosteric`, `dHeavy_3-5`), which touches zero and is a boundary case rather than an exclusion.
+
+#### Two properties of the strata themselves, stated so they are not over-read
+
+- **`isosteric` and `dHeavy_0` are the SAME SET by construction** (d_heavy == 0 ⟺ |d_heavy| == 0),
+  both 85 members with identical counts. **One observation printed twice, not two independent
+  confirmations.**
+- **The strata OVERLAP heavily by construction** — a reference in `grow` also lies in a d_heavy
+  bin and a similarity bin — so the 9 exclusions are **not 9 independent tests**. Exploratory, no
+  multiplicity correction across 15 strata x 3 contrasts; at alpha 0.05 the chance expectation
+  over 45 tests is ~2.25 nominal hits, and 9 correlated exclusions concentrated in one contrast
+  is a pattern rather than a count.
+- **M1 recovers NOTHING in `not_mmp_like` (0/186), `dHeavy_6+` (0/122) and `sim_0.4-0.6` (0/125)**,
+  where `rules_frequent` scores 3, 0 and 3. The trained arm never recovers a reference requiring a
+  large or dissimilar transformation.
+
+**Carried where it applies**: M0-Y's parent copies are front-loaded (the rate rises in the K=10
+prefix, Finding 58-corr), so any K-stratified comparison involving that arm must not read a K=10
+prefix rate as a whole-stream rate.

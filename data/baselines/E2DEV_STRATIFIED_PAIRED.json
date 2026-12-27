@@ -1,0 +1,834 @@
+{
+ "panel": "E2Dev n=381",
+ "policies": {
+  "fingerprint": "Morgan radius 2 / 2048 bits / chirality ON",
+  "scaffold": "Bemis-Murcko via MolToSmiles, stereochemistry PRESERVED"
+ },
+ "strata_declared": "\n  scaffold        retained        reference shares the parent's Murcko scaffold\n                  changed         it does not\n  mmp             mmp_like        Tanimoto >= 0.6 AND |d_heavy| <= 8\n                  not_mmp_like    otherwise\n  growth          grow            d_heavy > 0        (signed, not absolute)\n                  isosteric       d_heavy == 0\n                  shrink          d_heavy < 0\n  heavy_change    dHeavy_0        |d_heavy| == 0\n                  dHeavy_1-2      1-2\n                  dHeavy_3-5      3-5\n                  dHeavy_6+       >= 6\n  similarity      sim<0.4 / sim_0.4-0.6 / sim_0.6-0.8 / sim>=0.8\n",
+ "composition": {
+  "retained": {
+   "members": 185,
+   "all_in": 125,
+   "mixed": 60
+  },
+  "changed": {
+   "members": 256,
+   "all_in": 196,
+   "mixed": 60
+  },
+  "mmp_like": {
+   "members": 252,
+   "all_in": 195,
+   "mixed": 57
+  },
+  "not_mmp_like": {
+   "members": 186,
+   "all_in": 129,
+   "mixed": 57
+  },
+  "grow": {
+   "members": 280,
+   "all_in": 218,
+   "mixed": 62
+  },
+  "isosteric": {
+   "members": 85,
+   "all_in": 43,
+   "mixed": 42
+  },
+  "shrink": {
+   "members": 101,
+   "all_in": 52,
+   "mixed": 49
+  },
+  "dHeavy_0": {
+   "members": 85,
+   "all_in": 43,
+   "mixed": 42
+  },
+  "dHeavy_1-2": {
+   "members": 192,
+   "all_in": 94,
+   "mixed": 98
+  },
+  "dHeavy_3-5": {
+   "members": 151,
+   "all_in": 60,
+   "mixed": 91
+  },
+  "dHeavy_6+": {
+   "members": 122,
+   "all_in": 64,
+   "mixed": 58
+  },
+  "sim<0.4": {
+   "members": 38,
+   "all_in": 20,
+   "mixed": 18
+  },
+  "sim_0.4-0.6": {
+   "members": 125,
+   "all_in": 75,
+   "mixed": 50
+  },
+  "sim_0.6-0.8": {
+   "members": 214,
+   "all_in": 133,
+   "mixed": 81
+  },
+  "sim>=0.8": {
+   "members": 109,
+   "all_in": 61,
+   "mixed": 48
+  }
+ },
+ "multi_reference_queries": 185,
+ "unmeasurable_references": 0,
+ "recovery": {
+  "K10": {
+   "retained": {
+    "mol2mol": {
+     "hits": 26,
+     "n": 185
+    },
+    "M1": {
+     "hits": 6,
+     "n": 185
+    },
+    "M3": {
+     "hits": 6,
+     "n": 126
+    },
+    "rules_frequent": {
+     "hits": 7,
+     "n": 185
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 185
+    }
+   },
+   "changed": {
+    "mol2mol": {
+     "hits": 18,
+     "n": 256
+    },
+    "M1": {
+     "hits": 9,
+     "n": 256
+    },
+    "M3": {
+     "hits": 6,
+     "n": 170
+    },
+    "rules_frequent": {
+     "hits": 5,
+     "n": 256
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 256
+    }
+   },
+   "mmp_like": {
+    "mol2mol": {
+     "hits": 35,
+     "n": 252
+    },
+    "M1": {
+     "hits": 15,
+     "n": 252
+    },
+    "M3": {
+     "hits": 12,
+     "n": 164
+    },
+    "rules_frequent": {
+     "hits": 9,
+     "n": 252
+    },
+    "drugassist": {
+     "hits": 2,
+     "n": 252
+    }
+   },
+   "not_mmp_like": {
+    "mol2mol": {
+     "hits": 8,
+     "n": 186
+    },
+    "M1": {
+     "hits": 0,
+     "n": 186
+    },
+    "M3": {
+     "hits": 0,
+     "n": 127
+    },
+    "rules_frequent": {
+     "hits": 3,
+     "n": 186
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 186
+    }
+   },
+   "grow": {
+    "mol2mol": {
+     "hits": 30,
+     "n": 280
+    },
+    "M1": {
+     "hits": 6,
+     "n": 280
+    },
+    "M3": {
+     "hits": 4,
+     "n": 194
+    },
+    "rules_frequent": {
+     "hits": 2,
+     "n": 280
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 280
+    }
+   },
+   "isosteric": {
+    "mol2mol": {
+     "hits": 8,
+     "n": 85
+    },
+    "M1": {
+     "hits": 8,
+     "n": 85
+    },
+    "M3": {
+     "hits": 4,
+     "n": 58
+    },
+    "rules_frequent": {
+     "hits": 10,
+     "n": 85
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 85
+    }
+   },
+   "shrink": {
+    "mol2mol": {
+     "hits": 10,
+     "n": 101
+    },
+    "M1": {
+     "hits": 1,
+     "n": 101
+    },
+    "M3": {
+     "hits": 4,
+     "n": 62
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 101
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 101
+    }
+   },
+   "dHeavy_0": {
+    "mol2mol": {
+     "hits": 8,
+     "n": 85
+    },
+    "M1": {
+     "hits": 8,
+     "n": 85
+    },
+    "M3": {
+     "hits": 4,
+     "n": 58
+    },
+    "rules_frequent": {
+     "hits": 10,
+     "n": 85
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 85
+    }
+   },
+   "dHeavy_1-2": {
+    "mol2mol": {
+     "hits": 23,
+     "n": 192
+    },
+    "M1": {
+     "hits": 5,
+     "n": 192
+    },
+    "M3": {
+     "hits": 6,
+     "n": 125
+    },
+    "rules_frequent": {
+     "hits": 2,
+     "n": 192
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 192
+    }
+   },
+   "dHeavy_3-5": {
+    "mol2mol": {
+     "hits": 13,
+     "n": 151
+    },
+    "M1": {
+     "hits": 2,
+     "n": 151
+    },
+    "M3": {
+     "hits": 2,
+     "n": 106
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 151
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 151
+    }
+   },
+   "dHeavy_6+": {
+    "mol2mol": {
+     "hits": 10,
+     "n": 122
+    },
+    "M1": {
+     "hits": 0,
+     "n": 122
+    },
+    "M3": {
+     "hits": 0,
+     "n": 83
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 122
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 122
+    }
+   },
+   "sim<0.4": {
+    "mol2mol": {
+     "hits": 0,
+     "n": 38
+    },
+    "M1": {
+     "hits": 0,
+     "n": 38
+    },
+    "M3": {
+     "hits": 0,
+     "n": 28
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 38
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 38
+    }
+   },
+   "sim_0.4-0.6": {
+    "mol2mol": {
+     "hits": 8,
+     "n": 125
+    },
+    "M1": {
+     "hits": 0,
+     "n": 125
+    },
+    "M3": {
+     "hits": 0,
+     "n": 87
+    },
+    "rules_frequent": {
+     "hits": 3,
+     "n": 125
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 125
+    }
+   },
+   "sim_0.6-0.8": {
+    "mol2mol": {
+     "hits": 30,
+     "n": 214
+    },
+    "M1": {
+     "hits": 6,
+     "n": 214
+    },
+    "M3": {
+     "hits": 4,
+     "n": 140
+    },
+    "rules_frequent": {
+     "hits": 5,
+     "n": 214
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 214
+    }
+   },
+   "sim>=0.8": {
+    "mol2mol": {
+     "hits": 6,
+     "n": 109
+    },
+    "M1": {
+     "hits": 9,
+     "n": 109
+    },
+    "M3": {
+     "hits": 8,
+     "n": 72
+    },
+    "rules_frequent": {
+     "hits": 4,
+     "n": 109
+    },
+    "drugassist": {
+     "hits": 1,
+     "n": 109
+    }
+   }
+  }
+ },
+ "paired": {
+  "M1-rules_frequent": {
+   "retained": {
+    "point": -0.005405405405405406,
+    "lo": -0.06923076923076923,
+    "hi": 0.044444444444444446,
+    "n_papers": 69,
+    "n_queries": 185,
+    "wins": 5,
+    "losses": 6
+   },
+   "changed": {
+    "point": 0.015625,
+    "lo": -0.0297029702970297,
+    "hi": 0.06802721088435375,
+    "n_papers": 105,
+    "n_queries": 256,
+    "wins": 9,
+    "losses": 5
+   },
+   "mmp_like": {
+    "point": 0.023809523809523808,
+    "lo": -0.03643724696356275,
+    "hi": 0.08450704225352113,
+    "n_papers": 90,
+    "n_queries": 252,
+    "wins": 14,
+    "losses": 8
+   },
+   "not_mmp_like": {
+    "point": -0.016129032258064516,
+    "lo": -0.04945054945054945,
+    "hi": 0.0,
+    "n_papers": 93,
+    "n_queries": 186,
+    "wins": 0,
+    "losses": 3
+   },
+   "grow": {
+    "point": 0.014285714285714285,
+    "lo": 0.0,
+    "hi": 0.031914893617021274,
+    "n_papers": 99,
+    "n_queries": 280,
+    "wins": 6,
+    "losses": 2
+   },
+   "isosteric": {
+    "point": -0.023529411764705882,
+    "lo": -0.1951219512195122,
+    "hi": 0.15294117647058825,
+    "n_papers": 46,
+    "n_queries": 85,
+    "wins": 7,
+    "losses": 9
+   },
+   "shrink": {
+    "point": 0.009900990099009901,
+    "lo": 0.0,
+    "hi": 0.03418803418803419,
+    "n_papers": 65,
+    "n_queries": 101,
+    "wins": 1,
+    "losses": 0
+   },
+   "dHeavy_0": {
+    "point": -0.023529411764705882,
+    "lo": -0.1951219512195122,
+    "hi": 0.15294117647058825,
+    "n_papers": 46,
+    "n_queries": 85,
+    "wins": 7,
+    "losses": 9
+   },
+   "dHeavy_1-2": {
+    "point": 0.015625,
+    "lo": -0.00558659217877095,
+    "hi": 0.03763440860215054,
+    "n_papers": 92,
+    "n_queries": 192,
+    "wins": 5,
+    "losses": 2
+   },
+   "dHeavy_3-5": {
+    "point": 0.013245033112582781,
+    "lo": 0.0,
+    "hi": 0.03289473684210526,
+    "n_papers": 73,
+    "n_queries": 151,
+    "wins": 2,
+    "losses": 0
+   },
+   "dHeavy_6+": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 58,
+    "n_queries": 122,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim<0.4": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 29,
+    "n_queries": 38,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.4-0.6": {
+    "point": -0.024,
+    "lo": -0.07142857142857142,
+    "hi": 0.0,
+    "n_papers": 73,
+    "n_queries": 125,
+    "wins": 0,
+    "losses": 3
+   },
+   "sim_0.6-0.8": {
+    "point": 0.004672897196261682,
+    "lo": -0.027624309392265192,
+    "hi": 0.03409090909090909,
+    "n_papers": 87,
+    "n_queries": 214,
+    "wins": 5,
+    "losses": 4
+   },
+   "sim>=0.8": {
+    "point": 0.045871559633027525,
+    "lo": -0.05714285714285714,
+    "hi": 0.15384615384615385,
+    "n_papers": 39,
+    "n_queries": 109,
+    "wins": 9,
+    "losses": 4
+   }
+  },
+  "mol2mol-M1": {
+   "retained": {
+    "point": 0.10810810810810811,
+    "lo": 0.046242774566473986,
+    "hi": 0.18518518518518517,
+    "n_papers": 69,
+    "n_queries": 185,
+    "wins": 24,
+    "losses": 4
+   },
+   "changed": {
+    "point": 0.03515625,
+    "lo": -0.03333333333333333,
+    "hi": 0.10852713178294573,
+    "n_papers": 105,
+    "n_queries": 256,
+    "wins": 17,
+    "losses": 8
+   },
+   "mmp_like": {
+    "point": 0.07936507936507936,
+    "lo": -0.008032128514056224,
+    "hi": 0.16129032258064516,
+    "n_papers": 90,
+    "n_queries": 252,
+    "wins": 31,
+    "losses": 11
+   },
+   "not_mmp_like": {
+    "point": 0.043010752688172046,
+    "lo": 0.011363636363636364,
+    "hi": 0.08333333333333333,
+    "n_papers": 93,
+    "n_queries": 186,
+    "wins": 8,
+    "losses": 0
+   },
+   "grow": {
+    "point": 0.08571428571428572,
+    "lo": 0.03296703296703297,
+    "hi": 0.14184397163120568,
+    "n_papers": 99,
+    "n_queries": 280,
+    "wins": 28,
+    "losses": 4
+   },
+   "isosteric": {
+    "point": 0.0,
+    "lo": -0.15294117647058825,
+    "hi": 0.1326530612244898,
+    "n_papers": 46,
+    "n_queries": 85,
+    "wins": 7,
+    "losses": 7
+   },
+   "shrink": {
+    "point": 0.0891089108910891,
+    "lo": 0.023255813953488372,
+    "hi": 0.16037735849056603,
+    "n_papers": 65,
+    "n_queries": 101,
+    "wins": 9,
+    "losses": 0
+   },
+   "dHeavy_0": {
+    "point": 0.0,
+    "lo": -0.15294117647058825,
+    "hi": 0.1326530612244898,
+    "n_papers": 46,
+    "n_queries": 85,
+    "wins": 7,
+    "losses": 7
+   },
+   "dHeavy_1-2": {
+    "point": 0.09375,
+    "lo": 0.03940886699507389,
+    "hi": 0.15544041450777202,
+    "n_papers": 92,
+    "n_queries": 192,
+    "wins": 21,
+    "losses": 3
+   },
+   "dHeavy_3-5": {
+    "point": 0.0728476821192053,
+    "lo": 0.013071895424836602,
+    "hi": 0.15178571428571427,
+    "n_papers": 73,
+    "n_queries": 151,
+    "wins": 13,
+    "losses": 2
+   },
+   "dHeavy_6+": {
+    "point": 0.08196721311475409,
+    "lo": 0.019801980198019802,
+    "hi": 0.16312056737588654,
+    "n_papers": 58,
+    "n_queries": 122,
+    "wins": 10,
+    "losses": 0
+   },
+   "sim<0.4": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 29,
+    "n_queries": 38,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.4-0.6": {
+    "point": 0.064,
+    "lo": 0.017857142857142856,
+    "hi": 0.11811023622047244,
+    "n_papers": 73,
+    "n_queries": 125,
+    "wins": 8,
+    "losses": 0
+   },
+   "sim_0.6-0.8": {
+    "point": 0.11214953271028037,
+    "lo": 0.038834951456310676,
+    "hi": 0.19093851132686085,
+    "n_papers": 87,
+    "n_queries": 214,
+    "wins": 26,
+    "losses": 2
+   },
+   "sim>=0.8": {
+    "point": -0.027522935779816515,
+    "lo": -0.13513513513513514,
+    "hi": 0.07142857142857142,
+    "n_papers": 39,
+    "n_queries": 109,
+    "wins": 6,
+    "losses": 9
+   }
+  },
+  "M3-M1": {
+   "retained": {
+    "point": 0.015873015873015872,
+    "lo": -0.02654867256637168,
+    "hi": 0.064,
+    "n_papers": 57,
+    "n_queries": 126,
+    "wins": 6,
+    "losses": 4
+   },
+   "changed": {
+    "point": 0.01764705882352941,
+    "lo": 0.0,
+    "hi": 0.04,
+    "n_papers": 87,
+    "n_queries": 170,
+    "wins": 4,
+    "losses": 1
+   },
+   "mmp_like": {
+    "point": 0.03048780487804878,
+    "lo": -0.006289308176100629,
+    "hi": 0.07407407407407407,
+    "n_papers": 70,
+    "n_queries": 164,
+    "wins": 10,
+    "losses": 5
+   },
+   "not_mmp_like": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 76,
+    "n_queries": 127,
+    "wins": 0,
+    "losses": 0
+   },
+   "grow": {
+    "point": 0.005154639175257732,
+    "lo": -0.0213903743315508,
+    "hi": 0.032432432432432434,
+    "n_papers": 87,
+    "n_queries": 194,
+    "wins": 4,
+    "losses": 3
+   },
+   "isosteric": {
+    "point": 0.017241379310344827,
+    "lo": 0.0,
+    "hi": 0.05172413793103448,
+    "n_papers": 39,
+    "n_queries": 58,
+    "wins": 2,
+    "losses": 1
+   },
+   "shrink": {
+    "point": 0.04838709677419355,
+    "lo": -0.017857142857142856,
+    "hi": 0.11475409836065574,
+    "n_papers": 43,
+    "n_queries": 62,
+    "wins": 4,
+    "losses": 1
+   },
+   "dHeavy_0": {
+    "point": 0.017241379310344827,
+    "lo": 0.0,
+    "hi": 0.05172413793103448,
+    "n_papers": 39,
+    "n_queries": 58,
+    "wins": 2,
+    "losses": 1
+   },
+   "dHeavy_1-2": {
+    "point": 0.016,
+    "lo": -0.024390243902439025,
+    "hi": 0.06451612903225806,
+    "n_papers": 73,
+    "n_queries": 125,
+    "wins": 6,
+    "losses": 4
+   },
+   "dHeavy_3-5": {
+    "point": 0.018867924528301886,
+    "lo": 0.0,
+    "hi": 0.047619047619047616,
+    "n_papers": 61,
+    "n_queries": 106,
+    "wins": 2,
+    "losses": 0
+   },
+   "dHeavy_6+": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 46,
+    "n_queries": 83,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim<0.4": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 24,
+    "n_queries": 28,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.4-0.6": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 58,
+    "n_queries": 87,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.6-0.8": {
+    "point": 0.014285714285714285,
+    "lo": -0.013605442176870748,
+    "hi": 0.04504504504504504,
+    "n_papers": 67,
+    "n_queries": 140,
+    "wins": 4,
+    "losses": 2
+   },
+   "sim>=0.8": {
+    "point": 0.041666666666666664,
+    "lo": -0.03296703296703297,
+    "hi": 0.1323529411764706,
+    "n_papers": 35,
+    "n_queries": 72,
+    "wins": 6,
+    "losses": 3
+   }
+  }
+ }
+}
