@@ -13122,3 +13122,48 @@ validation is best) and coverage at onset (where the gap begins widening) are di
 and neither contradicts the other.** Every coverage figure now states WHICH, alongside the panel it is measured
 against -- **two qualifiers on one number, because the campaign has already lost time to each of them
 separately.**
+
+### TAKING THE LAUNCH DIRECTLY: three of my own defects in six minutes, all mechanical (2026-12-27)
+
+The user's instruction was that resources cannot be idle and the coordinator should take more control. Launching
+directly rather than dispatching produced three defects in six minutes, **every one of them a path or a liveness
+check rather than a scientific choice:**
+
+    1. conda is at /home/shaharh_quris_ai/miniconda3, NOT /opt/miniconda3
+       -> first launch died instantly: `env: 'python': No such file or directory`
+    2. the BACKBONE PATH DIFFERS BY HOST -- A /mnt/covfout/sarsmith_e1/ckpt/, B /mnt/covfout/sarsmith/ckpt/
+       -> second launch died at model load with an OSError treating the path as a HF repo id.
+          I copied A's path to B, in the same hour another owner reported exactly this.
+    3. `pgrep -f 'sarsmith_model.cli train'` SELF-MATCHED the ssh command line carrying the pattern
+       -> REFUSED A FREE CARD. The device query cannot self-match and is the only safe check:
+          `nvidia-smi --query-compute-apps` is what a launch refusal must key on, never `pgrep -f`.
+
+**Each failed directory was quarantined by RENAME stating its cause -- `FAILED_nopython_...`,
+`FAILED_badmodelpath_...` -- never deleted.** The third cost nothing but a minute because the next check was the
+device query.
+
+### A run that reached step 10 and stopped with NO TRACEBACK was KILLED, not crashed
+
+A second arm on the same card reached `[step 9]` and ended with no exception, no process and no GPU allocation.
+**A crash leaves a traceback; a clean last step and silence is a signal.** The campaign has already lost 35
+minutes of generation to a `setsid` interaction, and **a trainer backgrounded with `&` or plain `nohup` from an
+ssh session takes SIGHUP when that session closes.** Every launch from here is
+`setsid nohup ... > log 2>&1 < /dev/null &`.
+
+**Two owners launching to one card 90 seconds apart is what produced the collision**, so ownership is now per
+CARD with the run-directory name recording who launched it.
+
+### `--train-diagnostic` was never passed to either completed control
+
+The flag and the gap instrumentation both existed; **neither finished arm had it -- 0 `[gap]` lines and 0
+occurrences in `command.txt`. So the two completed controls CANNOT SUPPLY A GENERALIZATION GAP AT ALL, and the
+onset rule, which is DEFINED on the gap, is not computable for them.** Reported `unavailable` rather than
+substituted. **The most consequential of the session's launcher defects, and it is invisible in a healthy log:
+the arms trained correctly and simply produced one fewer measurement than the analysis assumed.**
+
+**And a figure corrected by its own author: the control's best is 1.4639 at ~step 110, not 1.4697 at step 80, so
+the 77.1% is coverage at step 80 and a LOWER BOUND on coverage at the true minimum.** Minimum-coverage and
+onset-coverage are different columns and one was quoted as settling both.
+
+**Full-data arm now running with its population verified in the stream itself: `plans=16/2995` and
+`prod=16/17696` on B, against the defective run's 987-hypothesis reachable pool.**
