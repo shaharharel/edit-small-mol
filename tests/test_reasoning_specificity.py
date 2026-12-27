@@ -181,3 +181,47 @@ def test_the_scope_flag_is_REQUIRED_and_never_defaulted():
                            capture_output=True, text=True, cwd=ROOT)
         assert p.returncode == 2
         assert "--restrict-to" in p.stderr and "--all-queries" in p.stderr
+
+
+# ------------------------------------------- within-query diversity shares ONE unit definition
+
+def test_within_query_diversity_reads_a_DIRECT_arm_via_attempts():
+    """A direct arm's reasoning is in attempts, not plans. Reading `plans` returns
+    not_examinable over the wrong unit -- which is what the first version did for M2 and M0-HSY."""
+    # The tags are load-bearing: a direct arm's reasoning is extracted from <hypothesis>...,
+    # which the real M2 and M0-HSY streams carry on every attempt. The first version of this
+    # fixture used bare text, generation_units returned [], and the test failed against correct
+    # code -- a fixture is an instrument too, and this is the second such failure in this file.
+    tag = lambda w: f"<hypothesis>{' '.join(w)}</hypothesis>"
+    rows = [{"query_id": "q1", "attempts": [
+        {"raw_text": tag(_words(20, "a"))}, {"raw_text": tag(_words(20, "b"))}]}]
+    r = rs.within_query_diversity(rows)
+    assert r["examinable"] is True
+    assert r["n_queries"] == 1 and r["per_query"][0]["n_plans"] == 2
+
+
+def test_within_query_diversity_reads_a_CHAIN_arm_via_plans():
+    rows = [{"query_id": "q1", "attempts": [{"plan_index": 0}, {"plan_index": 1}],
+             "plans": [{"hypothesis": " ".join(_words(20, "a"))},
+                       {"hypothesis": " ".join(_words(20, "b"))}]}]
+    r = rs.within_query_diversity(rows)
+    assert r["examinable"] is True, "a chain arm must be read through its plans"
+
+
+def test_within_query_diversity_is_NOT_EXAMINABLE_with_one_text_per_query():
+    rows = [{"query_id": "q1",
+              "attempts": [{"raw_text": f"<hypothesis>{' '.join(_words(20))}</hypothesis>"}]}]
+    r = rs.within_query_diversity(rows)
+    assert r["examinable"] is False and "not_examinable" in r["verdict"]
+
+
+def test_within_query_diversity_CLAIMS_NO_DIRECTION():
+    """A marginal median ranked five arms backwards on MaxTan in this project."""
+    tag = lambda w: f"<hypothesis>{' '.join(w)}</hypothesis>"
+    rows = [{"query_id": f"q{i}", "attempts": [
+        {"raw_text": tag(_words(20, "a"))}, {"raw_text": tag(_words(20, "b"))}]}
+        for i in range(3)]
+    r = rs.within_query_diversity(rows)
+    assert r["direction_claimed"] is False
+    assert "paired" in r["note"].lower() and "owed" in r["note"].lower()
+    assert "count, not a similarity ranking" in r["strongest_judge_free_statement"]

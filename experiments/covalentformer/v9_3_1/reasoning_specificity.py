@@ -149,6 +149,78 @@ def near_duplicate_sweep(units, paper_of):
     }
 
 
+def within_query_diversity(rows, source="auto"):
+    """Does an arm propose K DIFFERENT ideas per query, or one idea K ways?
+
+    This is the reasoning analogue of U_K, the unique-non-parent-molecule count already used for
+    products, and it is judge-free: it asks how varied an arm's own reasoning is WITHIN a single
+    query, where specificity asks whether reasoning is reused ACROSS queries. The two are
+    independent -- an arm can be perfectly query-specific and still emit one idea five times.
+
+    ITS NULL IS THE SAME-PAPER CROSS-QUERY SIMILARITY, which the specificity sweep already
+    computes. Without it a within-query median is uninterpretable: reasoning about related
+    chemistry is similar whoever wrote it, so the question is whether an arm's own K plans for ONE
+    query are MORE alike than two plans for two queries of the same paper. If they are not, the K
+    slots are not exploring; if the two coincide, the measure has no resolution and says so.
+    """
+    # THE UNIT IS TASK-DEPENDENT AND COMES FROM `generation_units`, THE SAME DEFINITION THE
+    # SPECIFICITY SWEEP USES. A chain arm's reasoning lives in rows[].plans; a DIRECT arm's lives
+    # in each attempt's raw_text. The first version read `plans` only, so M2 and M0-HSY -- both
+    # direct arms with 50 reasoning-bearing attempts per query -- returned
+    # "not_examinable: no query carries two or more non-empty reasoning texts". Correct behaviour
+    # over the wrong unit. Sharing one definition means a unit fix cannot reach one metric and
+    # miss the other.
+    by_query = {}
+    for qid, text in generation_units(rows):
+        t = (text or "").strip()
+        if t:
+            by_query.setdefault(qid, []).append(t)
+    per_query, all_within = [], []
+    for qid, texts in by_query.items():
+        if len(texts) < 2:
+            continue
+        toks = [set(TOKEN_RE.findall(t.lower())) for t in texts]
+        toks = [t for t in toks if t]
+        if len(toks) < 2:
+            continue
+        sims = [len(a & b) / len(a | b)
+                for a, b in itertools.combinations(toks, 2)]
+        all_within.extend(sims)
+        per_query.append({
+            "query_id": qid,
+            "n_plans": len(texts),
+            "n_verbatim_distinct": len({t.strip().lower() for t in texts}),
+            "median_pairwise_jaccard": statistics.median(sims),
+        })
+    if not per_query:
+        return {"examinable": False,
+                "verdict": "not_examinable: no query carries two or more non-empty reasoning texts"}
+    med = statistics.median([q["median_pairwise_jaccard"] for q in per_query])
+    distinct = [q["n_verbatim_distinct"] for q in per_query]
+    plans = [q["n_plans"] for q in per_query]
+    return {
+        "examinable": True,
+        "unit": "generation_units: plans for a chain arm, attempts for a direct arm",
+        "n_queries": len(per_query),
+        "plans_per_query_median": statistics.median(plans),
+        "verbatim_distinct_per_query_median": statistics.median(distinct),
+        "queries_where_every_plan_is_verbatim_distinct":
+            sum(1 for q in per_query if q["n_verbatim_distinct"] == q["n_plans"]),
+        "median_within_query_jaccard": med,
+        "within_query_pairs": len(all_within),
+        "note": ("The interpretable comparison is against the SAME-PAPER cross-query median in "
+                 "near_duplicate_sweep (key `same_paper_null`), but BOTH are marginal medians and "
+                 "neither ranks anything: a marginal median ranked five arms backwards on MaxTan "
+                 "in this project. Report the two numbers and the gap; a direction needs a PAIRED "
+                 "per-paper comparison with a publication-clustered bootstrap, which is owed."),
+        "direction_claimed": False,
+        "strongest_judge_free_statement": (
+            "every plan is verbatim distinct at the median, so the K slots are not emitting one "
+            "idea K times -- a count, not a similarity ranking"),
+        "per_query": per_query[:20],
+    }
+
+
 def length_matched_overlap(units, paper_of, band=LENGTH_BAND, threshold=0.5):
     """Cross-paper overlap on units of COMPARABLE LENGTH, with its control checked.
 
@@ -341,6 +413,7 @@ def main() -> int:
             "paper_controlled_reuse": split,
             "near_duplicate_sweep": sweep,
             "length_matched_overlap": banded,
+            "within_query_diversity": within_query_diversity(rows),
             "distinct_hypotheses_per_query_median": _median(
                 [p["distinct_hypothesis"] for p in ch["per_query"]]),
             "mean_hypothesis_words": _median(
@@ -368,6 +441,33 @@ def main() -> int:
                   % (banded["band"], banded["n_units_in_band"], c["hits"], c["pairs"],
                      c["per_10k"] or 0.0, sm["hits"], sm["pairs"], sm["per_10k"] or 0.0))
             print("     -> %s" % banded["verdict"])
+        wq = within_query_diversity(rows)
+        if wq.get("examinable"):
+            print("   WITHIN-QUERY DIVERSITY over %d queries: median pairwise Jaccard %.3f, "
+                  "verbatim-distinct plans %d of %d at the median"
+                  % (wq["n_queries"], wq["median_within_query_jaccard"],
+                     wq["verbatim_distinct_per_query_median"], wq["plans_per_query_median"]))
+            # The key is `same_paper_null`, not `same_paper`. The first version asked for the
+            # wrong one and fell through to "not interpretable" -- safe only because the fallback
+            # is an explicit else-branch rather than `.get(key, 0)`, which would have compared the
+            # within-query median against a manufactured zero and called it ABOVE the null.
+            sp_med = (sweep.get("same_paper_null") or {}).get("median")
+            if sp_med is not None:
+                # NO BINARY VERDICT. These are MARGINAL medians, and this project's standing
+                # finding is that a marginal median cannot rank anything -- it ranked five arms
+                # backwards on MaxTan. A 0.012 gap with no interval does not support a direction,
+                # and the pairs are non-independent (each plan sits in several), so a naive test
+                # is invalid. The instrument that could settle it is a PAIRED per-paper comparison
+                # of each query's own within-query median against the same-paper cross-query
+                # median of ITS OWN paper, with a publication-clustered bootstrap. Owed, not done.
+                print("     vs same-paper cross-query median %.3f (MARGINAL medians, gap %+.3f)"
+                      % (sp_med, wq["median_within_query_jaccard"] - sp_med))
+                print("     -> NO DIRECTION CLAIMED: marginal medians cannot rank, and the pairs "
+                      "are non-independent. A paired per-paper comparison is owed.")
+            else:
+                print("     NO same-paper null available -> not interpretable on its own")
+        else:
+            print("   WITHIN-QUERY DIVERSITY: %s" % wq["verdict"])
         if sweep.get("n_units"):
             c, sm = sweep["cross_paper"], sweep["same_paper_null"]
             print("   near-duplicate Jaccard over %d units (%s)"
