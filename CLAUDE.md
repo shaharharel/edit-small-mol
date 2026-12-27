@@ -9532,3 +9532,75 @@ arms against the older revision **with the revision and its `code_sha256` declar
 than idling two verified 40 GB models for a fix they cannot use. **What is not acceptable is leaving it
 implicit** -- the M0-Y prompt-version question had to be settled from file times precisely because no artifact
 recorded its tree.
+
+### The frozen arm talks about OUTCOMES, both trained arms talk about EDITS (2026-12-27)
+
+**The first thing measured in this campaign that training installs BEYOND the output contract**, and it fell
+out of the structural check's "why is this rationale out of reach" markers, which turn out to measure what KIND
+of thing a rationale talks about. On E1Dev, where **M2 and M0-HSY share the SAME prompt** (M2 prompt, 384 tok),
+so a difference between them is not a prompt artifact:
+
+    marker                 M2 trained    M0-HSY frozen    M3 chain (also trained)
+    activity_property      608  28.2%      116  80.0%       59   2.7%
+    physchem_property      402  18.6%       34  23.4%      126   5.9%
+    electronic_property     66   3.1%       16  11.0%       10   0.5%
+    vague_position        1251  58.0%       42  29.0%     1104  51.4%
+    bioisosterism          266  12.3%        0   0.0%      238  11.1%
+    denominators          2,157 attempts   145 attempts   2,146 attempts
+
+**The frozen arm is dominated by ACTIVITY language (80.0% against 28.2%); both trained arms carry
+medicinal-chemistry EDIT vocabulary -- bioisostere 12.3% and 11.1%, position 58.0% and 51.4% -- and the frozen
+arm under the SAME PROMPT does not. It replicates across M2 (direct) and M3 (chain), which is what makes
+TRAINING the attribution rather than one arm's quirk.**
+
+Three qualifications travel with it. **These are LEXICAL markers: vocabulary, not semantics.** The frozen
+arm's 145 parseable attempts are a subset selected by its own tag closure, **so every comparison sets the
+trained arms' whole output against the frozen arm's parseable minority.** And **bioisosterism is 0 of 145,
+reported with its denominator and NOT characterised, because three zeros on this campaign stopped being zero
+when their denominator grew** -- and **no ratio is quoted against that zero: the first rendering printed
+"246.6x", which is a divide-by-zero floor artifact rather than a number.**
+
+### Three arms on one panel, and the frozen arm's percentages are NOT comparable
+
+All three E1Dev arms carry identical 46-query id sets, intersection with the scoring panel 46 of 46, **checked
+by intersecting ids rather than trusting names. M2 and M0-HSY reproduce their committed five-class values
+exactly, all six classes each**, so the third arm changed nothing about the first two.
+
+    arm       parseable  cls1  2or3  cls4  cls5  impl%   4+5%
+    M2             2157    61   905   482   642  93.7%  52.1%
+    M0-HSY          145     0   113    24     8 100.0%  22.1%
+    M3             2146    18   797   542   712  97.8%  58.4%
+
+**The frozen arm's denominator is 145 against ~2,150 -- fifteen times smaller -- and those 145 are selected by
+the arm's own formatting success. Reading its 22.1% class-4+5 as better reasoning than M3's 58.4% is selection
+on the outcome.**
+
+**The clean contrast is M2 vs M3** (2,157 vs 2,146): **M3 performs its proposals more often (97.8% vs 93.7%)
+and returns the parent far less (18 vs 61) while carrying MORE operationally empty rationales (58.4% vs
+52.1%). They move in opposite directions; neither is simply better.**
+
+Packet: 11 cases, no arm name in its bytes, **`blinding_effective` now TRUE rather than disclaimed.** M0-HSY
+on E2Dev is PARTIAL -- 8 shards, 256 queries, uniform at 50/query, shards asserted disjoint -- **intersecting
+the frozen reasoning panel at 66 queries, reported explicitly rather than scoring whatever overlapped.**
+
+### `-F -` with an UNQUOTED heredoc still expands before git sees the bytes
+
+A commit message lost text two ways in one command: `$C` escaped so the count read literally `$C passed`, and
+backticks left unescaped so two filenames **ran as commands and were deleted from the text.** The record says
+to use `-F` rather than `-m` for messages containing backticks, and `-F` WAS used -- **the gap is that `-F -`
+reading an unquoted heredoc expands the body before git ever sees it.** The content is unaffected; the true
+count is 121 passed, 0 skipped, 0 failed.
+
+**Mechanical fix: write the message to a file with a QUOTED heredoc, inject any dynamic value into the file
+afterwards, then `git commit -F <file>`.**
+
+### A parent guard that fired on its author, because the two panels disagree on shape
+
+**E2Dev's scoring panel is a DICT carrying `parent_smiles`; E1Dev's scoring panel has no parent at all and
+keeps it in its INPUTS file as a LIST.** Calling `.items()` on that list raises, **and guessing one shape would
+have scored the other with no parents -- the manufactured zero the guard was added for.** It now handles both
+and the refusal says where the parent lives.
+
+And one adapter rather than a second format in every scorer: it groups by `query_id` from a single stream with
+**no positional join anywhere**, names `traces.jsonl` in its own report, and **refuses on overlapping shards --
+two shards sharing a query would silently concatenate and hand it twice its budget while reading as one row.**
