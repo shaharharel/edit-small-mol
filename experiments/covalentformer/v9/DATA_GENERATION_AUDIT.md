@@ -14663,9 +14663,10 @@ arm approaching exhaustion of 987, not an arm a quarter of the way through 2,977
 quantities — a unit count and a coverage figure — both point at the same gate, which is what makes this
 a measurement rather than a conjecture.**
 
-**So the 3x diversity test may not be running, and the arm may be training M3-R under M5-H's name: a
-healthy log of the wrong experiment.** That class of failure already has four instances in this
-campaign (`--tasks M2` under Stage A's name, the stale-launcher 720-step arm, the weighting arms that
+~~**So the 3x diversity test may not be running, and the arm may be training M3-R under M5-H's name: a
+healthy log of the wrong experiment.**~~ **REFUTED in Finding 115: B's `command.txt` reads `--tasks
+P-H`. The task and the panel are both correct; the restriction is `shared_episodes`.** That class of
+failure already has four instances in this campaign (`--tasks M2` under Stage A's name, the stale-launcher 720-step arm, the weighting arms that
 were "prepared" and not expressible, the rules vocabulary that was priced and already built).
 
 #### What is NOT established
@@ -14687,3 +14688,77 @@ instrument against both owners' measurements**, which is why it is the right one
 **A unit count that no grouping reproduces is not a curiosity to note and move past.** It was the
 cheapest available signal that a run was configured against a different task than its name, and the
 check cost one CPU pass over panels already on disk.
+
+### Finding 115 — `shared_episodes` intersects across ARMS, not the trained task, and silently caps a single-arm diversity experiment
+
+**Date**: 2026-12-27 · `arms_union_restriction.py`, `sampler_group_count.py`. **Finding 114's
+identification of 1,836 was right and its inferred CAUSE was wrong; the correct cause is here and the
+wrong one is struck in place above.**
+
+`cli.py:2357` builds the sampler from `eligible = shared_episodes(recs, arms, a.max_episodes, a.seed)`
+— **not from the panel.** `shared_episodes` keeps a row only if it carries every field required OR
+output by **every arm in `arms`**, a UNION across arms rather than the fields of the task being trained.
+
+Measured on the running host's own panel, byte-identical to the local copy:
+
+```
+arms                      rows kept   P-H groups   uniq hypotheses
+P-H                           18945         5475             2977
+P-H,M3-R                       7344         1836              987   <-- 1836
+M1,M2,M3-R,M3-M                7344         1836              987   <-- 1836
+M3-R                           7344         1836              987   <-- 1836
+M2                             7344         1836              987   <-- 1836
+```
+
+**Any `arms` value whose union requires `strategy` yields exactly 1,836 groups and 987 unique
+hypotheses. Only `arms = ('P-H',)` alone yields 5,475 / 2,977.** So the stream is restricted to 33.2% of
+the intended pool and **no amount of training can exceed it.**
+
+#### THIS IS NOT A BUG IN `shared_episodes`, AND THAT IS THE POINT
+
+Its docstring states the intent: *"a reduced panel that all four arms share is a valid comparison; a
+larger panel that only some arms complete is not."* **That reasoning is correct for the matched
+four-arm comparison it was written for. Its SCOPE does not cover a single-arm diversity experiment**,
+where intersecting across arms caps the pool at the intersection and the coverage ceiling becomes a
+property of the OTHER arms' field requirements.
+
+**A documented decision whose scope does not cover the current use is a different object from a defect,
+and the claim-versus-decision rule says to read the record** — which here explains exactly why the
+mechanism does what it does, and does not license using it for this.
+
+#### What was ruled out first, and in what order
+
+```
+panel          host copy BYTE-IDENTICAL to local: 18,945 rows, sha 9bf3751e5e9bc6a1   NOT a stale upload
+--tasks        command.txt reads `P-H`                                                 NOT a wrong task
+prompt_group_key  hashes the rendered BODY, but for P-H gives 5,475 == the tuple count NOT a collapse
+shared_episodes   union across `arms` requires strategy -> 1,836                        <-- THE CAUSE
+```
+
+**Candidate 1 was mine and plausible — `prompt_group_key` really does hash the rendered prompt body
+rather than an identifier tuple — and it is refuted by measurement: for P-H on this panel the sampler's
+own key returns 5,475, equal to the `(parent, objective)` count.** A mechanism that COULD explain an
+anomaly is not the one that does.
+
+#### The correction to Finding 114, and why the order of checks mattered
+
+I inferred from "1,836 is M3-R's unit count" that the arm was training M3-R, and proposed a relaunch.
+**`--tasks P-H` refutes it, and the proposed relaunch was what was already running.** The evidence was
+already on disk when I sent the theory.
+
+**What makes this recoverable rather than costly is that the message demanded the `command.txt` read
+BEFORE acting, and named it as the check that settles it.** The arithmetic was sound, uniquely
+consistent, and corroborated by a second independent quantity — and still identified the wrong cause.
+**A number reproduced exactly and uniquely by one hypothesis is evidence for that hypothesis and not
+proof of it**, which is the same shape as three confirmations agreeing because they shared a defect:
+here one figure agreed with a mechanism that was not operating.
+
+#### What survives
+
+- **1,836, 987 and 33.2% all stand**, and the coverage cross-check (27.9% of 2,977 = 831 = 84.2% of
+  987) stands as the second quantity that pointed here.
+- **The run is VALID and is measuring a 987-hypothesis pool.** It is a measurement-scope problem, not a
+  wrong experiment.
+- **The onset-at-~99% result is untouched**, measured on two M3-R arms against their own correct pools.
+- **The nested-subset ladder remains the only diversity ladder currently available** — and being
+  single-task and row-nested, it is not subject to this restriction.
