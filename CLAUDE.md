@@ -5080,3 +5080,61 @@ present, prints the reference census beside the results, and ABORTS if 0 of 381 
 reference -- because in that state every cell is 0 and **a zero from a missing key is indistinguishable
 from an arm that recovered nothing.** Correcting the key alone would have left the next wrong key free to
 produce the same table.
+
+### The token ceiling is PEPTIDE LENGTH, and ~6% of the panel is structurally unscoreable (2026-12-27)
+
+The decomposition the ceiling rates were owed, and it closes the budget question in the opposite
+direction from the artifact's demand:
+
+                                   M0-Y (192)          M0-HSY (384)
+    attempts                       6,400               1,600
+    ceiling attempts               649  (10.14%)       108  (6.75%)
+    tokens in ceiling attempts     124,608 (35.0%)     41,472 (19.1%)
+    parent SMILES chars, ceiling   median 594          median 522
+    parent SMILES chars, panel     median  52
+    genuine molecular length       644  99.2%          105  97.2%
+    repetitive generation            3   0.5%            0
+    whitespace padding               0                   2   1.9%
+
+**Tokens recoverable WITHOUT touching the scoring or generation contracts: under 1%** -- 0.27% and 0.53%.
+**There is no waste to reclaim: the budget is being spent on molecules that genuinely need it.**
+
+**The structural finding underneath matters for SCORING, not for cost:**
+
+    M0-Y  @192  8 of 128 queries hit the ceiling on 100% of 50 attempts, parents 296-694 chars
+                -- the molecule CANNOT BE EMITTED AT ALL
+    M0-HSY @384 0 queries saturate; worst is 78%
+    panel-wide  31 of 381 (8.1%) have a parent >=150 chars; 25 (6.6%) exceed 500
+
+So **~6-8% of E2Dev is peptide-scale, and at 192 tokens a slice of it is structurally UNSCOREABLE rather
+than badly answered.** For M0-Y the honest denominator moves from 128 to 120 and permissive Hit@50 from
+7.8% to 8.3%. Small, and **it must be stated rather than absorbed, because those 8 queries are not
+evidence about the model.** This is a third species beside "the molecules were poor" and "nothing was
+scored": the task was not expressible in the budget given.
+
+**None of this licenses raising a budget.** Raising it would not fix contract non-compliance, which is
+84% untruncated, and the ceiling is not waste. The only thing a larger budget buys is REPRESENTABILITY
+for ~6% of the panel, which is a contract decision rather than a tuning one.
+
+### I contaminated my own instrument between predicting and measuring (2026-12-27)
+
+A prediction was recorded before the result -- that contention on a 158-job node, not the 2x token
+budget, explained M0-HSY's 3:20:33 -- with the L40S shard as its test. **Raising that array's throttle
+to 2 then placed shards 01 and 02 on the SAME 2-GPU node**, so the arm's own second shard became its
+first shard's neighbour.
+
+**The prediction stands as recorded and its instrument is now weaker than when it was recorded**, which
+is the honest statement and was volunteered rather than found. A scheduling change made for throughput
+reasons silently altered the conditions of an open measurement; neither decision was wrong on its own
+terms, and nothing connected them. **An open prediction is a constraint on unrelated operational
+changes, and nothing in a queue system will tell you that.**
+
+Also settled by measurement rather than by label: `nvidia-smi` at shard start records each shard's own
+GPU identity, confirming `dice2` is genuinely an RTX PRO 6000 Blackwell (97,887 MiB), `quantum5` an L40S
+(46,068 MiB), `dsiaw15` an RTX 6000 Ada (49,140 MiB). **A GRES string is a claim; the device query is the
+measurement.**
+
+And a third pre-written verdict in one day, self-caught: a script printed "queries where EVERY attempt
+hits the ceiling: 0 of 32" and then, unconditionally on the next line, "these queries cannot emit a
+complete molecule at all" -- **a conclusion about an empty set**, true and load-bearing for the other arm,
+vacuous here.
