@@ -422,6 +422,36 @@ def multiplicity_weights(base: Dict[str, float], m: int, alpha: float) -> Dict[s
     return out
 
 
+def content_supervision_survives(weights: Dict[str, float],
+                                 spans: Sequence[Tuple[str, int, int]]) -> bool:
+    """Does this example still supervise any CONTENT field, or only formatting?
+
+    MEASURED, NOT ASSUMED, AND IT IS A REAL DEFECT ON THE REASONING-ONLY ARMS. Under
+    `text_cap`, a row whose reasoning fields have all reached the cap keeps a non-zero weight
+    only on `_structure`. For M1, M2 and M3-M that is harmless -- `product` is never capped,
+    so a content span always survives. For the tasks whose supervised outputs are REASONING
+    ONLY it is not:
+
+        M3-R  spans ('hypothesis', 'strategy')  -> live content spans NONE
+        M5-S  spans ('strategy',)               -> live content spans NONE
+
+    Such an update is a FORMATTING-ONLY optimizer step wearing a reasoning example's name: it
+    teaches tag shape while being counted as a reasoning exposure, which corrupts both the
+    gradient and the exposure accounting at once. The caller SKIPS these rather than presenting
+    them, because presenting one is strictly worse than omitting it.
+
+    A field with no SPAN cannot make an update whatever its weight, which is why this reads the
+    spans rather than the weight dict -- a first version of this check read the weights alone
+    and reported `product` surviving for M3-R, a task that emits no product at all.
+    """
+    for field, start, end in spans:
+        if field.startswith('_'):
+            continue
+        if end > start and weights.get(field, 0.0) > 0.0:
+            return True
+    return False
+
+
 def assert_task_inputs_present(rec: Record, task: str) -> None:
     """Refuse an example whose task requires an input field the record does not have.
 

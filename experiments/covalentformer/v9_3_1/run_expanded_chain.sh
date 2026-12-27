@@ -246,10 +246,33 @@ es = os.path.join(rd, 'early_stopping.json')
 if not os.path.exists(es):
     print('  gate: NO early_stopping.json -> not complete'); sys.exit(1)
 d = json.load(open(es))
-ev = [e for e in (d.get('evaluations') or []) if e.get('is_trained')]
-cks = glob.glob(os.path.join(rd, 'ck_step_*'))
-print('  gate: trained evaluations=%d checkpoints=%d' % (len(ev), len(cks)))
-sys.exit(0 if (ev and cks) else 1)
+
+# THE KEY IS `n_trained_evals`, NOT `evaluations`.
+#
+# This gate used to read `d.get('evaluations') or []`, A KEY THIS ARTIFACT DOES NOT HAVE, and
+# so reported `trained evaluations=0` for a run that had completed 4 evaluations and written
+# 3 checkpoints. It failed CLOSED, which is the safe direction, but it stopped the chain after
+# M3-R and left A100-A idle for 40 minutes -- and it would have blocked EVERY stage transition
+# for the whole campaign, because the key is absent from every run's artifact, not just this
+# one. Asking a JSON object for a key it lacks is not an error: the project's oldest trap, in
+# the mechanism that sequences the campaign.
+#
+# The authoritative count is `n_trained_evals`; the list is `history`. An ABSENT key is now a
+# THIRD STATE and refuses with a distinct message rather than counting as zero -- otherwise a
+# future schema change silently reinstates exactly this failure.
+keys = sorted(d)
+if 'n_trained_evals' not in d and 'history' not in d:
+    print('  gate: NEITHER n_trained_evals NOR history present. Keys: %s' % keys)
+    print('  gate: this is an ABSENT MEASUREMENT, not zero evaluations -- refusing to judge')
+    sys.exit(1)
+n_trained = d.get('n_trained_evals')
+if n_trained is None:
+    n_trained = len([e for e in (d.get('history') or []) if e.get('is_trained')])
+cks = sorted(glob.glob(os.path.join(rd, 'ck_step_*')))
+# print the EVIDENCE beside the verdict, so a wrong key announces itself next time
+print('  gate: n_trained_evals=%s n_evals=%s checkpoints=%d stopped_reason=%s'
+      % (n_trained, d.get('n_evals'), len(cks), d.get('stopped_reason')))
+sys.exit(0 if (n_trained and cks) else 1)
 PYC
   then
     date -u +%Y-%m-%dT%H:%M:%SZ > "$done_marker"; echo "$rd" >> "$done_marker"

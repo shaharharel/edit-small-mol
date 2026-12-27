@@ -3281,3 +3281,54 @@ def test_reasoning_text_key_is_per_field_and_normalized():
     # merge every reasoning-free row into one counter
     assert reasoning_text_key(_R(None, '   '), 'hypothesis') is None
     assert reasoning_text_key(_R(None, '   '), 'strategy') is None
+
+
+def test_a_capped_REASONING_ONLY_row_has_no_content_supervision_left():
+    """The check the user asked for: a capped row must not become a formatting-only update.
+
+    MEASURED on the real path. Under `text_cap`, a row whose reasoning fields have all reached
+    the cap keeps a non-zero weight only on `_structure`. On the reasoning-only arms that
+    leaves NO content span at all, so the optimizer step would teach tag shape while being
+    counted as a reasoning exposure -- corrupting the gradient and the exposure accounting
+    together.
+    """
+    from sarsmith_model.trainer import (content_supervision_survives, repetition_weights,
+                                        TrainConfig)
+    from sarsmith_model.tasks import TASK_SPECS, render_completion, Record
+
+    cfg = TrainConfig()
+    rec = Record(parent_smiles='CCO', objective='o', hypothesis='h text', strategy='s text',
+                 product='CCCO', paper_id='d', pair_uid='u')
+
+    def _survives(task):
+        text, spans = render_completion(rec, task)
+        base = dict(cfg.field_weights())
+        base.update({f: 1.0 for f in TASK_SPECS[task][1]})
+        prior = {f: 5 for f in TASK_SPECS[task][1] if f in ('hypothesis', 'strategy')}
+        w = repetition_weights(base, 'text_cap', n_prior=0, multiplicity=1,
+                               n_prior_by_field=prior, text_cap=2)
+        return content_supervision_survives(w, spans)
+
+    # THE ARMS AT RISK: supervised outputs are reasoning only
+    assert not _survives('M3-R'), 'M3-R should have no content supervision once capped'
+    assert not _survives('M5-S'), 'M5-S should have no content supervision once capped'
+    # THE NON-VACUITY HALF: product is never capped, so these must still be supervised
+    for task in ('M1', 'M2', 'M3-M'):
+        assert _survives(task), '%s lost content supervision; product must never be capped' % task
+
+
+def test_content_supervision_reads_SPANS_not_just_weights():
+    """A field with no span cannot make an update whatever its weight.
+
+    The first version of this check read the weight dict alone and reported `product`
+    surviving for M3-R -- a task that emits no product at all -- because field_weights()
+    carries a product entry for every task.
+    """
+    from sarsmith_model.trainer import content_supervision_survives
+    w = {'product': 1.0, 'hypothesis': 0.0, '_structure': 1.0}
+    # product is weighted but has NO span -> no content supervision
+    assert not content_supervision_survives(w, [('hypothesis', 0, 5), ('_structure', 5, 7)])
+    # an EMPTY span is not supervision either
+    assert not content_supervision_survives(w, [('product', 3, 3)])
+    # a real product span with weight IS supervision
+    assert content_supervision_survives(w, [('product', 0, 4)])
