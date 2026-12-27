@@ -7374,3 +7374,52 @@ reduced n=366 changes no verdict.
 
 **M0-HSY is NOT pooled with this: its contract zero is a genuine chemistry zero (71 of 96 queries produced
 molecules) where M0-Y's is silence.** Recorded so the two never share a sentence.
+
+### FOURTH zero to break in one day, and it was in the cell I had just committed (2026-12-27)
+
+    M0-HSY at  96 queries   contract K=10  0/96     <- committed as "a genuine chemistry zero"
+    M0-HSY at 160 queries   contract K=10  2/160 = 1.2%
+
+**I committed that zero one hour earlier, with its census, explicitly contrasted against M0-Y's silence.**
+The chemistry half was right -- 117 of 160 queries do produce molecules, so the arm is being scored rather
+than being silent -- **but "a genuine chemistry zero at a real denominator" was wrong about the denominator.**
+
+**Fourth zero in one day to stop being zero:** M0-Y's "3,200 of 3,200 invalid" became 0.11%, the rules
+baseline's 0/46 became 5.2% on 381 queries, M0-HSY's parent copies went 0 -> 2 -> 5, and now this.
+**At these denominators a zero is a statement about the sample, and four instances in four different cells in
+one day is a pattern rather than four slips.** The standing rule -- a zero needs its denominator more than
+any other value -- is not enough on its own, because every one of these zeros WAS reported with its
+denominator. **The operational version: do not CHARACTERISE a zero until the panel is complete.** Naming it
+"genuine chemistry" or "silence" is the characterisation, and that is the step that keeps turning out to be
+premature.
+
+**M0-Y, complete panel, directly comparable to the E2Dev arms at K=50:**
+
+    policy       K=1       K=10      K=50      queries producing >=1 molecule
+    contract    0/381     0/381     0/381            14/381
+    permissive  5/381    17/381    37/381           378/381
+      U_K median 18 at K=50 | parent copies 946/19,050 = 5.0%
+
+    mol2mol          69/381  18.1%
+    M0-Y permissive  37/381   9.7%   <- frozen backbone, M1 prompt, 192 tokens
+    rules_frequent   20/381   5.2%
+    rules_random     18/381   4.7%
+    M0-Y contract     0/381   0.0%
+
+**Under recovery the frozen model sits between the rule baselines and mol2mol -- roughly double the rules
+arms and roughly half mol2mol. Under the contract it produces nothing scoreable at all**, and that 0/381
+beside mol2mol's 69/381 reads as a crushing chemistry defeat while recording an arm that will not emit the
+format it was asked for **while emitting valid chemistry in 378 of 381 queries.**
+
+**M0-HSY's policy-invariance has now held EXACTLY at five times the denominator where it was first
+reported** -- contract and permissive identical at every K including the 2 hits, 117/160 producing a molecule.
+
+**And the ragged-tail guard proved itself in production, on schedule, at the end of the run:**
+
+    pulled e2dev_k50_M0-Y_shard11__run_id.predictions.jsonl   rows=1550 == expected 1550
+
+**shard11 holds 31 queries, so a hardcoded 1,600 would have refused the final shard of the campaign** -- the
+exact failure identified that morning, arriving last as predicted, and passing only because the expectation
+came from the shard's own panel rather than from a constant.
+
+Campaign terminal states: **17 COMPLETED, 0 FAILED, 0 TIMEOUT, 0 CANCELLED.**
