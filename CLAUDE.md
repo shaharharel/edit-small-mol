@@ -12180,3 +12180,47 @@ cross-check on the join rather than a new assertion.** The distinct hypothesis a
 **Recomputed rather than quoted, so it verifies the record instead of restating it** -- reproducing it for M3-R
 and extending it to M2. **Three plausible criteria change nothing; one changes something, and a reader given only
 the changing column would take "selection is wrong" from it.**
+
+### A NORM THAT GROWS BY CONSTRUCTION IS NOT EVIDENCE, and the discriminator that costs nothing (2026-12-27)
+
+    m3m_s100   r32/a64  137,625,600 trainable  fro  8.2590  per_param_rms 7.04e-04  val 0.2265
+    m3m_s180   r32/a64  137,625,600            fro 11.4213  per_param_rms 9.74e-04  val 0.2291
+
+The 38% growth was offered as predicted-by-overfitting. **An adapter's norm grows monotonically under continued
+training almost by construction -- it starts at zero and every step adds to it -- so "the adapter grew while
+validation worsened" is very close to "training continued while validation worsened", which the loss curves
+already said. The growth carries nearly no independent information, and presenting it as corroboration invites a
+reader to count a restatement twice.**
+
+**This is the user's correction arriving a second time from a new direction: the norm describes how far the
+adapter MOVED, not whether it GENERALISED.** Two arms can move identically and generalise differently, and a
+single arm moving while deteriorating is what any arm does. **Numbers kept as descriptive; the inference dropped.**
+
+**What WOULD make the norm informative is a CROSS-ARM comparison at MATCHED held-out loss rather than a
+within-arm time series: if rank-32 reaches the same validation value having moved much further per parameter,
+that is a capacity statement.** That comparison needs the arms and is what they are for.
+
+### The artifact-versus-real discriminator, pre-registered and free
+
+The live candidate is that the plateau is partly an artifact of never having measured before step 58. **The
+discriminating evidence costs nothing because both arms are already producing it:**
+
+    a SMOOTH approach to a minimum the half-epoch grid merely sampled badly   -> ARTIFACT
+    an ABRUPT flattening somewhere before step 58                            -> REAL
+    ambiguous                                                                -> report AMBIGUOUS
+
+**The third branch is written down because the hypothesis is the coordinator's own and therefore the one it is
+least able to judge** -- and this campaign's errors have run toward the bigger result often enough that a
+pre-committed null branch is cheaper than a later retraction.
+
+Dense curves at the time of writing, both arms still at a new minimum at every point measured:
+
+    A  M3-R @3e-5, v2 117 rows   2.0446 -> 1.9664 @10 -> 1.7132 @20 -> 1.6084 @30
+    B  M5-H @3e-5, v1 240 rows   1.7795 -> 1.6271 @10 -> 1.3930 @20 -> 1.3070 @30 -> 1.2676 @40
+
+**Under the old half-epoch schedule not one of these points would have been observed.**
+
+**And a refusal that fired on its own first invocation, catching a real path error rather than a constructed
+one: an absent adapter refuses -- "an absent adapter is not a zero update" -- which is how the per-task nesting
+at `ck_step_*/adapter/<TASK>/` was found.** The trainable count is read from the tensors rather than computed
+from the rank and a layer list, so a wrong layer list cannot silently produce a plausible parameter count.
