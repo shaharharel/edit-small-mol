@@ -7863,3 +7863,46 @@ than anything new.**
 time** -- `(Priority)` at 16:42, `(JobArrayTaskLimit)` at 17:18, `(Priority)` again at 17:41. **A verdict
 about which constraint binds is a statement about the instant it was read**, and neither owner now carries it
 between ticks.
+
+### The exposure-decay key sees HALF the repetition it corrects for (2026-12-27)
+
+The user suspected the decay key -- `(prompt_group, plan_id)` -- might permit identical reasoning text to
+recur across parents. **Confirmed and quantified.** Normalization stated with every count (casefold, collapse
+whitespace, strip, nothing else), so a stricter rule would merge MORE text and these are a **lower bound**.
+9,271 rows, 0 missing hypothesis or strategy.
+
+                         distinct  occurrences  mean  median  max   once   occ. in texts seen 3+
+    HYPOTHESIS global       1,196      9,271    7.75     5    106   19.6%        94.5%
+    within paper            1,196      9,271    7.75     5    106   19.6%        94.5%
+    within prompt           2,331      9,271    3.98     1    106   51.8%        79.7%
+    STRATEGY   global       1,213      9,271    7.64     5    106   19.6%        94.3%
+    CURRENT KEY (pg,plan)   2,346      9,271    3.95     1    106   51.7%        79.6%
+
+**3.95 mean presentations under the key against the text's own 7.75.** The key's docstring is right that both
+halves are load-bearing **for prompt-plan repetition** -- which is a different quantity from "how often has
+the model seen this hypothesis text".
+
+    440 of 1,196 distinct hypothesis texts appear under MORE THAN ONE PARENT, max 24 parents
+    3,739 rows = 40.33% of the panel carry such a text and are NOT corrected as repeats
+    strategy: 443 of 1,213, max 24, 3,682 rows = 39.72%
+
+**The mechanism, and it is the part nobody will expect: only 0 hypothesis texts and 1 strategy text appear
+under more than one PAPER. So reasoning repetition is entirely WITHIN paper, ACROSS parents** -- one
+hypothesis attached to many parents of the same publication -- **and the decay key hands each
+`(parent, plan)` its own counter, so a text repeated across 24 parents counts as 24 FIRST presentations.**
+That is also why global and within-paper are identical at 1,196 distinct both ways, **and a reader expecting
+those two columns to differ will misread the pair.**
+
+    what a cap at two would bite
+      hypothesis  keyed on TEXT            2,158 keep reasoning loss, 7,113 capped (76.7%)
+                  keyed on (prompt, plan)  3,479 keep,                5,792 capped (62.5%)
+      product supervision retained on all 9,271 rows in every case
+
+**94.5% of hypothesis occurrences sit in texts seen three or more times, so a text-keyed cap is a major
+intervention rather than a tweak.** And **the cap must key on the normalized TEXT: keyed on the current pair
+it would leave 40% of the repetition uncorrected, making the comparison against exposure-decay two variants
+of the same partial correction.**
+
+This is the quantitative form of the reviewer's memorization mechanism -- reasoning re-presented almost
+unchanged while products keep arriving, training reasoning loss halving while held-out reasoning
+deteriorates -- **now with the repetition measured on the text rather than inferred from epoch structure.**
