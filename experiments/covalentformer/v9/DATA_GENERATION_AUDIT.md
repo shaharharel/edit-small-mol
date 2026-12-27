@@ -12906,3 +12906,123 @@ lane. Every case carries its parse policy, its exposure label and its population
 
 **These are ILLUSTRATIONS, NOT EVIDENCE** — stated in the script, the frozen rule and the artifact. No
 rate, ranking or conclusion is drawn from seven molecules.
+
+### Finding 88 — WHICH identifier is missing for verified series, and exactly what an upstream build must emit
+
+**Date**: 2026-12-27 · The user asked not merely that series recovery is UNOBTAINABLE but **which
+identifiers are missing, which tables were checked, the key that would join, and what upstream would
+have to emit.** All four, measured.
+
+#### Tables checked, with their keys
+
+```
+matched_core_dev_v1.jsonl     n=  447  series-like keys: NONE
+  keys: engine, episode_uid, hypothesis, objective, pair_uid, paper_id, parent_smiles,
+        partition, plan_id, product, strategy
+matched_core_train_v1.jsonl   n=9,659  series-like keys: NONE   (same key set)
+dev_query_inputs_v1.jsonl     n=   16  series-like keys: NONE
+E2Dev_scoring_only.json       n=  381  series-like keys: NONE
+  keys: direct, engine, episode_uids, n_references, objective, pair_uids, paper_id,
+        parent_smiles, reasoning
+```
+
+Searched for `series, congener, chemotype, cluster, analog(ue), scaffold_id, set_id, family,
+group_id, sar_series, series_id, series_label`. **None present in any panel-side table.**
+
+#### The field that DOES exist upstream — and why it still cannot key a series
+
+`v9_2_all_pairs.csv` (3,021 pairs / 97 papers) carries a v9.3 field the checker hard-errors on:
+
+```
+pair_basis       explicit 1197 · systematic 941 · stated_series 883
+parent_basis     stated_series_parent 1245 · explicit_reference 1012 · sar_comparator 672
+relationship_type design_analogue 2064 · sar_comparison 790 · synthetic_relationship 90
+
+pair_basis == 'stated_series':  883 rows over 63 papers · median 10 per paper, MAX 77
+```
+
+**`stated_series` is a BASIS FLAG, not a series IDENTITY.** It records that a pair was formed on the
+basis of a series the authors stated; **it does not record WHICH series.** With a median of 10 and up
+to 77 such pairs in one publication, nothing distinguishes series A from series B. Candidate keys
+checked among those 883 rows:
+
+```
+episode_id          160 distinct   a design EPISODE, not a series: episodes can share a series and
+                                   one episode can span series
+table_ref           237 distinct   closest practical proxy -- papers often tabulate one series per
+                                   table -- but it is a LOCATION, and a series can span tables
+parent_label        121 distinct   a series is defined by a common core, not by one parent
+naming_convention     8 distinct   paper-level, far too coarse
+figure_scope          1 distinct   useless
+```
+
+**Using `table_ref` would MANUFACTURE a series rather than verify one**, which is the whole reason S
+stays UNOBTAINABLE instead of being approximated — the same refusal as declining to build a sampled
+rules vocabulary that would need a permanent caveat.
+
+#### What an upstream build must emit
+
+**A `series_id` per pair, author-stated, scoped within a publication, with the quote that names the
+series** — i.e. wherever the extractor already writes `pair_basis=stated_series` it must also write
+WHICH stated series, and the span of text that says so. The join would then be
+`(paper_id, series_id)`, and verified series recovery becomes computable without any new chemistry.
+
+**And the flag does not even reach the panel: `pair_basis` is absent from every panel-side table
+above.** So two things are needed, not one — emit the identity upstream, and propagate it into the
+panel build.
+
+### Finding 89 — Reporting reset: exact recovery is now a SECONDARY column
+
+**Date**: 2026-12-27 · `cumulative_table.py` reordered. **Everything built stays; the column order and
+the headline change, and the change is substantive rather than cosmetic.**
+
+The table now leads with **same-paper, series, episode, reference recall, scaffold, novel scaffold and
+chemical quality**, with **D exact at the right-hand end behind a `|`**.
+
+```
+K=10, MAIN population
+arm             P(paper)  S(series)  E(epis)  recall  scafALL   NOVEL   valid  parcpy  U_K  | D exact
+mol2mol          114/381   UNOBTAIN   61/381  0.0464  168/381  29/256  0.8616  0.0037   8  |  42/381
+M1                47/381   UNOBTAIN   23/381  0.0109  173/381  18/256  0.8640  0.0202   9  |  15/381
+rules_frequent    36/381   UNOBTAIN   19/381  0.0087  154/381   5/256  0.8996  0.0000   8  |  12/381
+M0-Y frozen     input_abs  UNOBTAIN   28/381  0.0138  173/381  19/256  0.8799  0.0525   6  |  17/381
+M3              input_abs  UNOBTAIN   24/381  0.0145  157/381  13/256  0.8483  0.0451   9  |  19/381
+```
+
+**The reorder matters because the arms rank differently in the leading columns than in exact
+recovery**: scaffold ALL puts M1 and the FROZEN arm joint first at 173/381 while mol2mol leads NOVEL
+29 to 19 and 18, and exact recovery puts mol2mol 42 against M1's 15. **A reader who saw exact recovery
+first read the whole matrix through it.**
+
+**Populations are now MAIN plus SENSITIVITY, not peers.** `full_381` **is** the canonical split's
+validation side — its 124 publications come from the 470 validation publications — so it is labelled
+`MAIN (canon. dev)` and the other three are labelled `sens:`. **They stop being presented as separate
+datasets. TEST OUTCOMES STAY SEALED: the canonical split's test side is counts only and is scored
+nowhere here.**
+
+**Ordinary metrics LEAD and exposure-adjusted figures are the sensitivity analysis.** The `ord` /
+`not_exam` / `input_absent` / `*` distinction already implemented this; the change is which one leads,
+and **the ordinary table was never delayed waiting for exposure labels.**
+
+### Finding 90 — The exclusive pair, as cases: equal aggregate, different molecules, made concrete
+
+Two cases added under the frozen rule, both medians of their sets:
+
+```
+8. Recovered by the FROZEN arm, NOT by M3   n=10  idx 5  Tanimoto 1.0000 (range 0.8000..1.0000)
+   parent  Cc1ccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCCC3)CC2)c(C)c1
+   product Cc1ccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCC3)CC2)c(C)c1     reference EXPOSED, matched
+   edit    d_heavy -1 · d_MW -14.03 · scaffold CHANGED
+
+9. Recovered by M3, NOT by the frozen arm   n=13  idx 6  Tanimoto 0.8219 (range 0.7500..1.0000)
+   edit    d_heavy -1 · d_MW -17.99 · scaffold RETAINED        reference unexposed, matched
+```
+
+**Case 8 is a cycloheptyl-to-cyclohexyl ring contraction with Tanimoto 1.0000 and a CHANGED Murcko
+scaffold** — fingerprint-identical, structurally different. It is a concrete demonstration that the
+similarity policy and the scaffold policy disagree **by design**, and that a reader comparing the two
+columns is comparing two different instruments.
+
+**The frozen arm's exclusive recoveries are concentrated at fingerprint-identical edits (median
+exactly 1.0000 over 10 candidates) while M3's sit at 0.8219.** Both are medians, not tails. **No
+conclusion is drawn from 10 and 13 candidates.**

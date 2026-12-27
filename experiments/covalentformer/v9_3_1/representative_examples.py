@@ -291,9 +291,26 @@ def main():
     cases.append(pick_median(pep, "parent heavy-atom count",
                              lambda c: pmol[c["query_id"]].GetNumHeavyAtoms(),
                              "6. PEPTIDE query (the population that depresses validity)"))
+    # ---- cases 8 and 9: the SHARPEST concrete form of equal-aggregate-differing-molecules.
+    # On the high-similarity unexposed population M3 and the frozen arm each recover 12 of 101
+    # queries with only 6 in common, and 63% of the union of recovered molecules is found by one
+    # arm only. A reader will ask to SEE that, so both directions ship as paired cases: a query the
+    # frozen arm recovered and M3 did not, and the reverse.
+    hit_q = {}
+    for lab in ("M3", "M0-Y frozen"):
+        hit_q[lab] = {c["query_id"] for c in recoveries[lab]}
+    frozen_only = [c for c in recoveries["M0-Y frozen"]
+                   if c["query_id"] not in hit_q["M3"]]
+    m3_only = [c for c in recoveries["M3"]
+               if c["query_id"] not in hit_q["M0-Y frozen"]]
+    cases.append(pick_median(frozen_only, "parent-product Tanimoto", tan,
+                             "8. Recovered by the FROZEN arm, NOT by M3 (same panel, same K)"))
+    cases.append(pick_median(m3_only, "parent-product Tanimoto", tan,
+                             "9. Recovered by M3, NOT by the frozen arm -- the REVERSE of case 8"))
+
     cases.append(pick_median(misses, "best similarity to any reference",
                              lambda c: c["best_sim"],
-                             "7. NEAR-MISS: clears the parent null (%.4f), matched nothing"
+                             "10. NEAR-MISS: clears the parent null (%.4f), matched nothing"
                              % PARENT_NULL))
 
     doc = {"rule": "EXAMPLE_SELECTION_RULE.v1.frozen.md", "rule_commit": "e0ff376", "seed": SEED,

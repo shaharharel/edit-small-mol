@@ -76,6 +76,15 @@ POP_TO_STRATUM = {"full_381": "full", "small_molecule_353": "small_mol",
                   "ref_filtered_360": "ref_level", "strict_337": "strict"}
 # populations whose definition is exposure-derived; only on these does the ord/not_exam split bite
 EXPOSURE_DERIVED = {"ref_filtered_360", "strict_337"}
+# The canonical train/validation/test split is the MAIN population. E2Dev's 381 queries ARE the
+# canonical split's validation side (built from the 470 validation publications), so full_381 is
+# labelled as the main population rather than as a peer of the exposure strata. The 360 and 337
+# populations are SENSITIVITY analyses and are labelled as such, not as separate datasets.
+# TEST OUTCOMES STAY SEALED: nothing here scores the canonical split's test side.
+POP_LABEL = {"full_381": "MAIN (canon. dev)",
+             "small_molecule_353": "sens: small-mol",
+             "ref_filtered_360": "sens: ref-filtered",
+             "strict_337": "sens: strict"}
 
 
 def goal_blind_map(arm_labels):
@@ -138,6 +147,14 @@ def main():
                                       if p in defs["definitions"] else defs["definitions"].get(p, "")))
     print("   strict_337 is CONSERVATIVE, not more correct. Do not read it as the truest column.")
     print()
+    print("   MAIN POPULATION vs SENSITIVITY ANALYSES -- they are NOT separate datasets.")
+    print("   full_381 IS the canonical split's validation side (its 124 publications come from the")
+    print("   470 validation publications), so it is the MAIN population. The other three are")
+    print("   SENSITIVITY columns on subsets of it. TEST OUTCOMES STAY SEALED: the canonical")
+    print("   split's test side is counts only and is scored nowhere in this table.")
+    print("   ORDINARY METRICS LEAD; exposure-adjusted figures are the sensitivity analysis. The")
+    print("   ordinary table was never delayed waiting for exposure labels.")
+    print()
     print("BUDGETS (ragged K grid -- a blank beside a real number is a DIFFERENT BUDGET)")
     for lab, b in sorted(pops["full_381"]["budgets"].items()):
         print("   %-16s K=%-3s %s" % (lab, b, "goal-blind by construction" if gb.get(lab) else ""))
@@ -159,9 +176,16 @@ def main():
         print("#" * 128)
         print("K=%d" % K)
         print("#" * 128)
-        hdr = ("   %-15s %-20s %7s %7s %9s %8s %8s %8s %7s %7s %6s %6s %16s"
-               % ("arm", "population", "D", "E", "S", "P", "scafALL", "NOVEL", "recall",
-                  "valid", "parcpy", "U_K", "maxTan vs NULL") + "  " + REASONING_HDR)
+        # COLUMN ORDER: same-paper, series, episode, recall, scaffold, novel scaffold and
+        # chemical quality LEAD. Exact recovery is a SECONDARY column at the right-hand end.
+        # This is substantive, not cosmetic: the arms rank differently in these columns than in
+        # exact recovery -- scaffold ALL puts M1 and the FROZEN arm joint first while mol2mol
+        # leads NOVEL, and exact recovery puts mol2mol 42 against M1's 15. A reader who sees
+        # exact recovery first reads the whole matrix through it.
+        hdr = ("   %-15s %-22s %8s %9s %7s %7s %8s %8s %7s %6s %6s %16s %8s"
+               % ("arm", "population", "P(paper)", "S(series)", "E(epis)", "recall",
+                  "scafALL", "NOVEL", "valid", "parcpy", "U_K", "maxTan vs NULL",
+                  "| D exact") + "  " + REASONING_HDR)
         print(hdr)
         print("   " + "-" * 124)
         for lab in arms:
@@ -222,13 +246,14 @@ def main():
                 mt = ("thin" if thin else "%.4f vs %.4f"
                       % (m["parent_rel_maxtan_median"], m["parent_null_median"]))
                 uk = "thin" if thin else str(m["unique_non_parent_median"])
-                print("   %-15s %-20s %7s %7s %9s %8s %7s %8s %7.4f %8.4f %6.4f %6s %16s  %s"
-                      % (lab, p, dcell, ecell, "UNOBTAIN", pcell,
+                print("   %-15s %-22s %8s %9s %7s %7.4f %8s %8s %7.4f %6.4f %6s %16s %8s  %s"
+                      % (lab, POP_LABEL.get(p, p), pcell, "UNOBTAIN", ecell,
+                         m["reference_recall"],
                          "%d/%d" % (m["scaffold_hits"], m["n"]),
                          "%d/%d" % (m["novel_scaffold_hits"], m["novel_n"]),
-                         m["reference_recall"],
                          pops[p]["arms"][lab]["validity"]["rate"],
-                         m["parent_copy_rate"], uk, mt, REASONING_PENDING))
+                         m["parent_copy_rate"], uk, mt,
+                         "| " + dcell, REASONING_PENDING))
                 doc["arms"].setdefault(lab, {}).setdefault(p, {})["K%d" % K] = {
                     "D": dcell, "E": ecell, "S": "UNOBTAINABLE", "P": pcell,
                     "scaffold_all": [m["scaffold_hits"], m["n"]],
