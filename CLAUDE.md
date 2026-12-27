@@ -10011,3 +10011,10 @@ than reimplementing it, and confirmed the other owner was right that it was outs
 touched only `CLAUDE.md`, so ITS OWN ENTRY PRESCRIBED A FIX THAT DID NOT EXIST IN THE CODE.** Verified in four
 directions, **with the two ACCEPT cases proving the gate by reaching the weights loader** -- without which a
 gate that refused everything would pass. 69 passed, 0 skipped, 0 failed.
+
+**A refusal for the WRONG REASON is indistinguishable from the one you are testing for.** The first
+attempt at the `--mode` gate's two ACCEPT cases was inconclusive: both died on `--weights` before reaching the
+mode logic at all, so they exercised nothing. An accept case that fails earlier than the guard under test is
+not a weaker test, it is **no test** -- and its output looks the same as the refusal being verified. The
+non-vacuity half of a guard test must be shown to REACH the guard, which here meant reaching the weights
+loader. (2026-12-27)
