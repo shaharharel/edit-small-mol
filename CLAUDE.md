@@ -12839,3 +12839,38 @@ must still be nested by unique hypothesis.**
 **The deciding instrument for the panel question was the run's own `command.txt`, not either owner's
 measurement** -- the same class of evidence as identifying a panel by `pair_uid` resolution rather than by a
 directory name.
+
+### THE DISCARDED MATCHING WAS A DIFFERENT EXPERIMENT, not a worse one (2026-12-27)
+
+The rung ladder cannot be matched on both axes:
+
+    rung      rows   uniq hyp   steps/epoch   5 epochs
+    frac010    675    103            12          60   <- BELOW the step-80 minimum
+    frac025   1809    236            28         140
+    frac050   3673    499            58         290
+    frac100   7569    983           117         585
+    matched STEPS (585 each) -> frac010 needs 49 epochs = 9.8x frac100's repetition
+
+**Matched steps moves REPETITION together with the x-axis, so it collides head-on with the finding that
+repetition rather than unique supply drives the post-turn degradation: no result could separate coverage from
+the suspected mechanism.** Decision: **matched EPOCHS**, each rung's minimum reported in COVERAGE with the step
+printed and labelled.
+
+**But the discarded option is a DIFFERENT EXPERIMENT and it is the one the repetition finding asks for:**
+
+    frac010 at matched EPOCHS (5)     103 hyp ·  60 steps · ~5 passes    <- ladder rung
+    frac010 at matched STEPS (585)    103 hyp · 585 steps · 49 passes    <- REPETITION PROBE
+
+**Same pool, same coverage, same unique supply, 9.8x the repetition -- which isolates repetition with coverage
+held FIXED, the axis nothing in this campaign has varied deliberately.** It runs as its own arm, labelled a
+repetition probe, and **is never plotted on the coverage axis**, where it would read as a coverage point with an
+anomalous value.
+
+**Stated in advance so it cannot later read as a failure: frac010 may exhibit NO MINIMUM AT ALL within its 60
+steps, which is a legitimate outcome for that rung.** And budgets are derived per rung from each one's own round
+structure -- a ~10x spread in steps per epoch means `--epochs 5` is five different step counts BY DESIGN, printed
+per rung so nobody later reads them as a matched-step grid.
+
+**And M5-M reuses M3-M, confirmed by rendering the PROMPT AND COMPLETION rather than comparing field tuples --
+the opposite outcome from M5-S, decided by the same check. A field-tuple comparison would have said "close
+enough" for one and "already exists" for the other, and been wrong once.**
