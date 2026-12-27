@@ -13745,3 +13745,70 @@ discriminator.
 is; this ADDS the historical one. Under the standing rule the historical assignment is presumptively
 canonical: nothing records a deliberate re-split, and the cause is a `build_reserve` failure whose
 handler wrote `[]`.
+
+### Finding 101 — A STALLED transfer caught by the documented instrument, with `sha256('')` as the tell, and byte-identity that confirms a FILTER rather than a population
+
+**Date**: 2026-12-27 · Three items, two of them corrections to things I said.
+
+#### The stalled transfer, separated from a slow one by measurement
+
+train-owner, verifying each M4 subset as it landed rather than waiting on my confirmation, read:
+
+```
+train_frac010   58f9b55c9f611818   675 rows   MATCHES
+train_frac025   e3b0c44298fc1c14     0 rows   <- sha256('') at 16 chars: the EMPTY-FILE SENTINEL
+```
+
+**`e3b0c44298fc1c14` is the same sentinel this project documents from the manifest's `strategy_hash`,
+here appearing in a FILE MID-TRANSFER rather than in a column** — and **a presence check would have
+counted it as landed.** Worth recognising by sight now in two unrelated contexts.
+
+**It was a genuine stall, not slowness, and only the documented instrument separates them**: take the
+SIZE TWICE with real time between the readings.
+
+```
+reading 1   0 bytes at 18:51:48Z
+reading 2   0 bytes at 18:52:33Z     45 s apart, scp process ALIVE throughout (PID 60199)
+```
+
+Two earlier panels of 6 MB and 13 MB had gone through in about a minute each; this 1.5 MB file moved
+**zero bytes in ~27 minutes while its process stayed healthy.** A single reading, however careful,
+cannot tell a wedged tunnel from a slow one.
+
+**Handling, in order**: stop the stuck task rather than launching a second copy alongside it; **rename
+the 0-byte file to `*.EMPTY_STALLED_TRANSFER_DO_NOT_USE` rather than deleting it**, so a presence check
+cannot count it and the sentinel stays visible; retry each remaining file under an `alarm` so a stall
+cannot hang again. All four then verified **on A**:
+
+```
+frac010  675 rows 58f9b55c9f611818 · frac025 1809 rows 716c902108bdbaf3
+frac050 3673 rows f5b277f2aef261bb · frac100 7569 rows 075966a83809ded6
+files 4 · DISTINCT HASHES 4   (catches the identically-named collapse recurring)
+```
+
+#### Byte-identity that confirms a FILTER, not a population — train-owner's correction, and it is right
+
+train-owner's `--historical-safe-only` produces a panel byte-identical to mine (`9bf3751e…`, 18,945
+rows) **and they declined to call it two independent routes.** Correct: **I filtered THEIR builder's
+output by the publication rule, and their safe-only mode applies that rule to the same dataframe — two
+implementations of one restriction over ONE SOURCE.** It confirms the filter and says nothing about the
+population. **A shared source is a shared defect waiting to happen**, and three confirmations once
+agreed in this project for exactly that reason.
+
+**What IS a real cross-check is the one they identified instead: the gate, reached through the builder,
+reproduces my standalone audit exactly** — 314 test publications, 83 validation, 97 forced-reserved on
+M5-H, exit 9, panel not rewritten. **Different code path, same figures.**
+
+#### Two of my own statements corrected
+
+- **`frac100` stays its own file.** Row-identical to the main safe panel and hash-different is a state
+  worth keeping on the record rather than collapsing; pointing it at the other file would delete the
+  example. **And train-owner verified the equivalence by comparing rows via `pair_uid`, not bytes: a
+  file hash answers "same bytes" and only a row comparison answers "same population"**, which is what
+  a population question asks.
+- **The ~590-step estimate was quoted by both of us** and the preflight's 600 corrected us both —
+  **the argument for deriving rather than estimating, landing on its two authors at once.**
+
+**The general form worth keeping, from their reading: one party to a transfer cannot verify it.** That
+is why the per-host checks are not duplication, and why an uploader confirming their own upload
+establishes less than it appears to.
