@@ -12224,3 +12224,34 @@ Dense curves at the time of writing, both arms still at a new minimum at every p
 one: an absent adapter refuses -- "an absent adapter is not a zero update" -- which is how the per-task nesting
 at `ck_step_*/adapter/<TASK>/` was found.** The trainable count is read from the tensors rather than computed
 from the rank and a layer list, so a wrong layer list cannot silently produce a plausible parameter count.
+
+### OVERFITTING IS FIELD-SPECIFIC, and the product field has a DIFFERENT problem (2026-12-27)
+
+Train-validation gap per component, across the four production arms' evaluation points:
+
+    M3-R  hypothesis  s27 +0.57  s40 +0.31  s54 +0.94  s80 +1.68  s108 +2.37    4.2x
+                      train 1.992 -> 0.336      validation 2.562 -> 2.707
+          strategy    s27 +0.46  s40 +0.50  s54 +1.00  s80 +1.60  s108 +1.96    4.3x
+    M2    hypothesis  s27 +0.54  s40 +0.27  s54 +0.86  s80 +1.61  s108 +2.29    4.2x
+          product     s27 +0.19  s40 +0.05  s54 +0.15  s80 +0.24  s108 +0.30    1.6x
+    M1    product     s27 +0.20  s40 +0.07            s80 +0.27  s81 +0.27
+    M3-M  product     s27 -0.07  s40 +0.10  s54 +0.15  s80 +0.24  s108 +0.15
+
+**The reasoning/product split is sharp: reasoning gaps QUADRUPLE while product gaps move 1.6x or less. Training
+reasoning loss collapses 1.5-1.9 nats while held-out reasoning is flat to rising** -- the mechanism visible in
+two series rather than inferred from one, and it answers the user's question directly: premature convergence
+affects REASONING, and the product field is a different story.
+
+**The product column is not reassuring, and the gap alone cannot say so. Held-out product loss is FLAT at ~0.43
+from the first trained checkpoint to the last, in ALL THREE arms that have it. It is not overfitting -- and it is
+not improving on held-out data either.** A field can fail to generalise WITHOUT overfitting, and only the
+validation series beside the gap separates those. **That is a SECOND problem, not the absence of the first.**
+
+**The denominator that must travel with the 4.2x: `dedupe_plans` collapses the monitor from 240 rows to 39
+prompts, so every M3-R per-field validation figure is an average over 39 prompts.** 39 points is thin for a
+4.2x claim and is to be stated alongside it rather than in a methods note.
+
+**And the non-subset correction confirmed from the other side's own ids, with one detail the coordinator's pass
+did not surface: `only-in-v1 145`, and all 95 shared rows sit inside v1's 99 strategy-bearing rows -- so 4 of
+those 99 are NOT in v2.** Matched comparison file built at 95 rows / 46 publications with both fields non-empty
+on all 95.
