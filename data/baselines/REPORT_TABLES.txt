@@ -105,9 +105,15 @@ REFERENCE LEVELS -- E2Dev, n=381 queries
    stream cannot be extended to K=50 -- that needs the RNG state at attempt 10, which the
    inference path does not checkpoint. So K=10 is THE COMPARISON, not a placeholder, and
    'pending K=50' would wrongly present a real measurement as incomplete.
-   measured budgets: drugassist K=10, mol2mol K=50, rules_frequent K=50, rules_random K=50
+   measured budgets: M1 K=10, drugassist K=10, mol2mol K=50, rules_frequent K=50, rules_random K=50
 ------------------------------------------------------------------------------------------------
    arm              K     D direct   E episode  S series    P paper    P-only beyond D,E
+   M1               K=1   2/381      2/381      UNOBTAIN.   5/381      3   
+   M1               K=5   9/381      13/381     UNOBTAIN.   26/381     13  
+   M1               K=10  15/381     23/381     UNOBTAIN.   47/381     24     <- PRIMARY
+   M1               K=25  UNAVAIL    UNAVAIL    UNAVAIL     UNAVAIL    --  
+   M1               K=50  UNAVAIL    UNAVAIL    UNAVAIL     UNAVAIL    --  
+                    generated budget K=10  (higher K is UNAVAILABLE, not repeated)
    drugassist       K=1   0/381      0/381      UNOBTAIN.   0/381      0   
    drugassist       K=5   2/381      2/381      UNOBTAIN.   2/381      0   
    drugassist       K=10  2/381      2/381      UNOBTAIN.   3/381      1      <- PRIMARY
@@ -142,6 +148,11 @@ SCAFFOLD RECOVERY BY STRATUM -- E2Dev, n=381
    by returning the input. NOVEL is the only stratum where it cannot. Read them, not ALL.
 ================================================================================================
    arm              K     ALL         trivial-pass  changing    NOVEL (earned)
+   M1               K=1   57/381      55/185        2/196       2/256
+   M1               K=5   148/381     142/185       6/196       8/256
+   M1               K=10  173/381     159/185       14/196      18/256
+   M1               K=25  UNAVAIL     UNAVAIL       UNAVAIL     UNAVAIL
+   M1               K=50  UNAVAIL     UNAVAIL       UNAVAIL     UNAVAIL
    drugassist       K=1   105/381     104/185       1/196       1/256
    drugassist       K=5   155/381     151/185       4/196       5/256
    drugassist       K=10  171/381     166/185       5/196       8/256

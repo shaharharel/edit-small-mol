@@ -10691,3 +10691,55 @@ Its K=25 and K=50 cells are **UNAVAILABLE** — a budget never generated, never 
 OURS, not upstream's, since `blazerye/DrugAssist-7B` publishes no recommended sampling
 configuration. **A weak DrugAssist result may be ours and not the model's**, and that sentence
 belongs in the same paragraph as the figures.
+
+### Finding 51 — The scaffold ALL column nearly INVERTS the recovery ranking on five arms
+
+**Date**: 2026-12-27 · E2Dev, n=381, **K=10 for every arm** — the trained arms generated K=10, and
+mol2mol/rules are TRUNCATED from their K=50 streams, which is the free direction. Morgan
+r=2/2048/chirality ON; Bemis-Murcko via `MolToSmiles`, stereo PRESERVED.
+
+M1: 12 shards concatenated, **381/381 queries, 0 missing / 0 extra / 0 duplicated**, exactly 10
+attempts each. **381 of 381 recomputed prompt sha256 match the stored field** — a hash-verified
+cross-check against a stored prompt, which is the stronger of the two provenance routes.
+
+```
+arm              D exact   E      P       | scaff ALL  trivial  changing  NOVEL | par.copy  U_K
+mol2mol          42/381    61    114      |  168 (3rd)   151      17       29   |   0.4%     8
+M1 (trained)     15/381    23     47      |  173 (1st)   159      14       18   |   2.0%     9
+rules_frequent   12/381    19     36      |  154 (5th)   150       4        5   |   0.0%     8
+rules_random     10/381    17     28      |  155 (4th)   151       4        5   |   0.0%     8
+drugassist        2/381     2      3      |  171 (2nd)   166       5        8   |  14.0%     4
+```
+
+**The two columns nearly invert.** Scaffold ALL ranks **M1 1st, DrugAssist 2nd, mol2mol 3rd**;
+exact recovery ranks **mol2mol 1st and DrugAssist LAST** — 2 of 381 against 42 of 381. DrugAssist
+reaches 2nd place in that column by **returning the parent 14.0% of the time**, 7x M1 and 35x
+mol2mol, and a returned parent retains the parent scaffold by construction.
+
+**The NOVEL stratum — the one that cannot be earned by conservatism — tracks recovery instead:**
+mol2mol 29 > M1 18 > drugassist 8 > rules 5. **That is the stratum doing the job it was specified
+for**, and it was specified before any of these arms were scored.
+
+#### The result on the trained arm, with clustered intervals
+
+Paper-clustered paired bootstrap, publication as the resample unit, 124 papers / 381 queries:
+
+```
+M1 - drugassist        D  +0.0341 [+0.0118, +0.0613]   excludes 0   M1 WINS
+M1 - mol2mol           D  -0.0709 [-0.1325, -0.0101]   excludes 0   M1 LOSES
+M1 - rules_frequent    D  +0.0079 [-0.0361, +0.0506]   SPANS 0      INDISTINGUISHABLE
+M1 - rules_frequent    P  +0.0289 [-0.0288, +0.0848]   SPANS 0      INDISTINGUISHABLE
+```
+
+**M1 is not separable from a rules baseline on exact recovery, and loses to an off-the-shelf MMP
+model.** This reproduces E1Dev's finding — mol2mol ahead of every trained arm — on a panel **8.3x
+larger**, with paired intervals clustered on the publication rather than a 46-query count, and it
+is the first time the trained-vs-rules contrast has had the power to return a real interval rather
+than a wide one.
+
+M1 status `ok` **86.4%**, parent copies **2.0%**, U_K median **9**.
+
+**Three things this is NOT.** It is not a K=50 result — M1's K=25/50 cells are **UNAVAILABLE**, a
+budget never generated. It is not an architecture comparison — M2 and M3 are still running. And
+DrugAssist's weak showing carries its decoding confound: temperature 0.7 / top_p 0.9 / top_k 40 are
+**ours**, not upstream's.
