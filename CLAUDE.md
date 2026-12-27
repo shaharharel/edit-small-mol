@@ -11923,3 +11923,33 @@ changed.** An exit code is not enough when the command's own error text is being
 whose scope is wrong, an `ssh` inside `while read` eating the listing -- arriving as a FILTER on the
 error stream rather than on the input. **An instrument that filters its own input cannot distinguish
 "nothing matched" from "the command failed."**
+
+### HASH THE OUTPUT ARTIFACT BEFORE AND AFTER A RUN, because exit-code discipline cannot tell you the work happened (2026-12-27)
+
+A 9-shard scoring run **failed at argparse, and the author's own `grep -A9 "M0-HSY"` filtered the usage message
+away -- so the artifact was never rewritten and the 8-shard values were read as the 9-shard result.** Caught only
+because two signals disagreed: `rows scored 66` against an intersection that had grown to 77, and a provenance
+block reading `None` where it should have been present.
+
+**The control adopted, and it is better than any exit-code rule: hash the output artifact before and after the
+run and print whether it CHANGED. That tests whether the work happened rather than whether the command claimed to
+succeed** -- and it survives the PIPESTATUS family entirely, since `$?` after a pipe is the filter's status.
+**Adopted campaign-wide.**
+
+**And a latent trap found from the union point, correctly characterised as latent rather than realised:** three
+scorers read `product_canonical or product_raw` and never `untagged_canonical`. **M0-HSY has
+`product_canonical` 658 / `untagged_canonical` 0, while M0-Y has 0 of 1,600 tagged and 1,382 untagged** -- so a
+single-field reader is safe on one arm and silently zero on the other. **No shipped figure is affected, checked
+rather than assumed.** Fixed as one shared reader returning the molecule AND the field that supplied it, **so the
+artifact records which field answered** -- the provenance is what lets the next reader check it.
+
+**The two-panel-shape trap came with it:** one scorer indexed the E1Dev LIST form unconditionally and raised on
+the E2Dev DICT. `parents_from_panel` now lives in the hub and the others alias it -- **a guard present in two
+scorers and absent from the third is how the defect returns.**
+
+**Scheduled with both lexicon versions published side by side: `rigidify`, `vary`, `constrain`, `fuse`,
+`exchange`, `alkylate` and the `cycliz`-needs-"ring"-within-30-chars rule are being added to `EDIT_VERB`, and
+every figure that used the checker re-run.** 52 of 100 rejections turned on them. **The CATEGORY ERROR is not
+fixed by vocabulary -- the hypothesis field states a BELIEF, not an operation -- so hypothesis and strategy
+decidability are reported separately after the fix rather than pooled**, or the correction looks larger than it
+is on the field where it does not apply.
