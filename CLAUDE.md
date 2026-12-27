@@ -7215,3 +7215,62 @@ state** rather than deleted.
 attempts per row. **A preemption now costs one query.** Separately, a first liveness check reported a live
 CLI process and **printing the match showed it was the author's own remote shell matching its own `pgrep -f`
 pattern -- counting rather than printing would have refused a free host.**
+
+### A THIRD P0: the monitor was a held-out SELECTION, not a held-out PARTITION (2026-12-27)
+
+The disjointness check against the ACTUAL expanded populations **fails**:
+
+    monitor publications                              24
+    in the uncapped train panel (913 papers)          18    CONTAMINATED
+    in frac010 / 025 / 050 / 100                3/4/11/18   CONTAMINATED
+
+**Every monitor row carries `partition: train`.** The monitor was never a held-out PARTITION -- it was a
+held-out SELECTION that happened to be disjoint **because the 512-episode cap never reached those papers.**
+**The verified "overlap 0 for M1 (272 papers) and M2 (408)" was TRUE, and it was a property of the CAP.**
+Expanded training would have selected checkpoints on 18 of the 24 publications it trained on, **and a
+contaminated monitor cannot be detected afterwards from the curve -- it just looks like a better run.**
+
+**This is the sharpest instance yet of a verified zero that was a property of the configuration rather than
+of the design.** The earlier check was correct, was reported correctly, and stopped being true the moment the
+cap was lifted -- which is the one change the expanded campaign exists to make.
+
+**Both remedies priced BEFORE choosing**, since approving a course without its magnitude has been reversed
+twice here:
+
+    A -- exclude the publications from TRAINING   211 rows = 2.2%, 18 of 913 papers;
+                                                  monitor unchanged, completed runs stay comparable
+    B -- rebuild the monitor                      loses 18 of 24 = 75% of it, and makes every
+                                                  historical monitor value incomparable
+
+**Option A, as a mechanical guard in the preflight with NO override flag.**
+
+**The peptide rule now has a caller: 177 rows / 15 papers on the uncapped panel, matching base-owner
+independently. Monitor: 0 caught, so monitor denominators are unchanged.** Originals untouched, exclusions as
+sidecars. **Two things the rule's own justification does NOT carry to this population, reported rather than
+silently extended: `complete_per_paper` is FALSE here** -- the threshold of 10 was chosen BECAUSE it was
+complete-per-paper on the capped panel, and on the uncapped one `doc_129144` splits 6/10 and `doc_35190`
+splits 5/10. **A complete-per-paper exclusion would take 9 more rows, and that is a scope decision nobody has
+made.**
+
+**Rendered-target representability, tags AND reasoning, on kept rows:** M1/M3-M 26 over 192 (0.27%), M2 5
+over 384 (0.05%), M3-R 0 over 256. **M2's contract overhead is 76 tokens at the median, so measuring the bare
+product would have been the wrong test. No budget raised**; the 26 rows ship as a denominator correction.
+
+**Scoped panel v2: 9,659 -> 9,271 rows (96.0%), 913 -> 882 publications, monitor overlap 0**, sha
+`23568edda9c2a3dc`, v1 preserved unchanged, subsets rebuilt with nesting re-verified by row membership.
+Budgets on v2: M1/M2/M3-R **720** steps at 5 epochs, M3-M **735**, M2 conservative **1,440** at 10.
+
+**K=3 probe as a NEW version** (117 attempts/checkpoint) with K=20 preserved as
+`DEV_PROBE_MANIFEST_k20_v1.json`, and **the query set byte-identical across both (`89b962ac2c0e86dd`)** so
+they sit on the same 39 queries. **M3-R/M3-M stopping is independent by construction** -- separate
+invocations, run dirs and stopper instances -- **and the ceiling is now PER RUN**, so 1,258 planner targets
+and 9,035 generator targets can no longer share a mistimed rule.
+
+**And one defect caught by printing two numbers together:** a filter read `ex.get('caught', [])` where
+`peptide_scope_exclusions` **has no `caught` key** and returns a count. **The default wrote a structurally
+valid EMPTY quarantine list and the panel build printed "0 rows across 15 papers".** The catch is now rebuilt
+from the same primitive the rule uses, **with its size asserted against the rule's own count (177 == 177),
+refusing rather than writing an unreconciled list.**
+
+**ZIP v5 verified independently by walking its members:** `416443a0dc4fb23d`, 3,901,493 B, **138 files + 22
+directory entries, 0 zero-byte files, 0 directory entries with no file under them.**
