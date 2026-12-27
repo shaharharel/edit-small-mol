@@ -177,6 +177,9 @@ busy=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l | tr -d
 [ "$busy" = "0" ] || { log "REFUSING: $busy compute process(es) already on the GPU"; exit 74; }
 
 run_stage() {
+
+  local arms; arms=$(stage_arms_for_task "$2")
+  log "  arms: $arms  (DERIVED from the task, not defaulted -- the default is all four production arms and would discard partial-supervision rows)"
   # ONE DECLARATION PER LINE, deliberately. A single `local a=.. b="${a}".." referenced an
   # earlier name in the same statement and died with `name: unbound variable` under set -u on
   # the host, while passing `bash -n` and running locally. A dry run on the real host is what
@@ -289,7 +292,7 @@ run_stage() {
     log "  budget: DERIVED from --epochs $EPOCHS (no --steps carried across the panel change)"
     PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
-        --tasks "$task" --sampler grouped --seed "$SEED" \
+        --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
         --epochs "$EPOCHS" --accum 16 --lr "$LR" \
         $DENSE_EVAL $PATIENCE_ARG $LORA_ARGS \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
@@ -297,7 +300,7 @@ run_stage() {
   else
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
-      --tasks "$task" --sampler grouped --seed "$SEED" \
+      --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
       --steps "$steps" --eval-every "$evry" --accum 16 --lr "$LR" \
       --patience-epochs 1.0 \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
@@ -359,6 +362,15 @@ PYC
 # existing task -- P-S is X,G -> S and does NOT take the hypothesis as an input, which is the
 # whole point of M5-S -- so it was added to TASK_SPECS.
 stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; m5h) echo P-H;; m5s) echo M5-S;; esac; }
+# --arms DEFAULTS TO ALL FOUR PRODUCTION ARMS, AND AN EPISODE IS KEPT ONLY IF EVERY ONE OF THEM CAN
+# TRAIN ON IT -- so the default requires a PRODUCT and a STRATEGY. For M5-H and M5-S, whose whole
+# purpose is partial supervision, that silently discarded 11,601 of 18,945 rows and 1,990 of 2,977
+# unique hypotheses: the arm trained P-H on the complete-records subset and reported it as the
+# 2,977-hypothesis experiment. A default selecting a regime, for the fourth time in this campaign
+# after GATE_PANEL_MAX_QUERIES, --budget-k and --steps. The arms are therefore DERIVED FROM THE
+# TASK rather than defaulted, and a partial-supervision task passes ONLY ITSELF.
+stage_arms()  { case "$1" in m5h) echo P-H;; m5s) echo M5-S;; *) echo "M1 M2 M3-R M3-M";; esac; }
+stage_arms_for_task() { case "$1" in P-H) echo P-H;; M5-S) echo M5-S;; *) echo "M1 M2 M3-R M3-M";; esac; }
 stage_steps() { case "$1" in m3m) echo 735;; *) echo 720;; esac; }   # legacy explicit-steps path only
 stage_every() { case "$1" in m3m) echo 73;; *) echo 72;; esac; }
 
