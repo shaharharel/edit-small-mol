@@ -11841,3 +11841,37 @@ never on the panel.** The panel bounds what COULD be duplicated; the sampler dec
 **One denominator note: this run trained on the 9,271-row contaminated panel, so its 2,308 distinct combinations
 by step 215 are not comparable to the 1,909 measured on the 7,569-row safe panel.** The 1.00x conclusion is
 internal to the stream and unaffected.
+
+### A DISTINCT-COMBINATION COUNT CANNOT DETECT A UNIFORMLY-NULL MEMBER OF THE TUPLE (2026-12-27)
+
+The replacement monitor shipped with **`strategy = None` on 141 of 240 rows (58.75%)**. For M3-R, whose target is
+(hypothesis, strategy), **that is a majority of the monitor supervised toward a NULL TARGET** -- the
+`OBJECTIVE: None` shape, in the TARGET rather than the input.
+
+**And the acceptance test passed anyway: 240 distinct combinations, 1.00x duplication -- because the HYPOTHESIS
+varies, so the combinations are genuinely distinct.** The builder checked the fields were present as KEYS and
+never that they held a VALUE. **A distinct-combination count is blind to a uniformly-null member of the tuple**,
+which is the project's own present-versus-present-with-None rule re-broken inside the builder written to enforce
+rigour. **Non-emptiness per field is now an acceptance test too, refusing on any non-zero count.**
+
+**Caught by an offhand observation -- 157 distinct hypotheses against 61 distinct strategies -- and by its author
+chasing a one-off difference against its own count of 62 rather than letting it go.** The discrepancy was the
+sentinel being counted as a value.
+
+**Eligibility is PER TASK and v1 is not withdrawn:**
+
+    reasoning_monitor_v1  11a92b9a039f9b76  240 rows / 100 pubs  hyp non-empty 240, strat 99
+    reasoning_monitor_v2  6f946f41f2467310  117 rows /  46 pubs  non-empty on BOTH
+
+    M5-H  target (hypothesis)             v1 VALID and better powered
+    M3-R  target (hypothesis, strategy)   v1 INVALID -> v2
+
+**Requiring a non-empty strategy costs more than half the panel, so a single monitor satisfying both would impose
+the smaller one on the arm that does not need it.** Both ship; the launcher takes the monitor and its hash as
+parameters, so it is two invocations rather than a code change.
+
+**And the re-score's control is a third state rather than a pass: `--expect` is `none` for every checkpoint by
+design, because the recorded values were measured on the OLD monitor, so passing them would fail the control
+everywhere and invite someone to loosen the tolerance.** It reports `not_applicable_new_instrument`. **The
+side-by-side reporter REFUSES to compute a delta between the old and new columns**, and the new column reads
+`pending_gpu` -- an absent measurement rather than a blank.
