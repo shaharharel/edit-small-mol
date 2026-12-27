@@ -5863,3 +5863,47 @@ every arm, hardest or equally for a goal-blind one; two goal-blind nulls bracket
 disagree by more than the effect; the arm closest to the literature recovers 0 of 46; and the trained arm's
 only competitive strata are those needing the least goal understanding. **M1 reproduces the literature's
 edit distribution and there is no evidence it is conditioning on the objective to do so.**
+
+### Conditioning on SUCCESS flips which arm matches the literature (2026-12-27)
+
+The hit-conditioned distribution the edit-character finding explicitly declared missing, and it inverts
+that finding's reading:
+
+    group                   n    Tanim  dHeavy     dMW   scafRet  MMPlike
+    LITERATURE (target)  1379     0.65   +3.00  +33.03    0.337    0.521
+    mol2mol HIT            94     0.72   +1.50  +30.03    0.521    0.894
+    mol2mol MISS         3184     0.69    0.00  -11.48    0.559    0.771
+    M1      HIT            20     0.78    0.00    0.00    0.450    1.000
+    M1      MISS         3195     0.62    0.00   +0.99    0.306    0.511
+    M3      HIT            20     0.82    0.00    0.00    0.350    1.000
+    M3      MISS         2057     0.62   +1.00  +16.00    0.232    0.493
+
+**mol2mol's SUCCESSFUL edits reproduce the literature's size change almost exactly -- +30.03 against
++33.03 Da -- while M1's and M3's successful edits sit at exactly zero.** And 100% of both trained arms'
+hits are MMP-like against the literature's 52.1%.
+
+**So the marginal finding and this one are both true and are DIFFERENT CLAIMS: matching the marginal
+distribution and matching the distribution of what actually WORKS are not the same thing, and each arm
+does one.** M1 proposes a literature-like spread and converts only the zero-size corner of it; mol2mol
+proposes a narrower spread and converts the part that looks published.
+
+**This is the mechanism behind the stratified result** -- M1 at or ahead only on `isosteric` and
+`sim>=0.8` -- now visible inside each arm's own output rather than inferred from recovery counts.
+Within-arm separation says the same: M1's hits are Tanimoto 0.78 against its misses' 0.62, mol2mol's 0.72
+against 0.69. **mol2mol succeeds across a wide band of its output; the trained arms succeed in a narrow
+corner of theirs.**
+
+**And it corrects the earlier marginal figure rather than merely adding to it: mol2mol's MISSES shrink the
+molecule (-11.48 Da) while its HITS grow it (+30.03)**, so the -10.00 Da median reported earlier is driven
+by the part of its output that fails.
+
+**Limits declared in source before any result, not attached afterwards:** hit counts are 94/20/20/16 with
+an n=8 floor below which medians are WITHHELD rather than printed as zero; **the hit group is selected by
+having matched**, so every difference is a property of what this panel rewards as much as of what the arm
+does -- descriptive, not causal; and `MMP-like = 1.000` on 20 molecules is a constraint on a small sample,
+not a rate to quote.
+
+**Operational note that would have manufactured a zero: BIU outputs land on the group share rather than
+home, and complete BIU shards carry NO `infer_*.json` marker** -- a completeness check keyed on that file,
+as the GCP checks are, would read all seven finished shards as incomplete. The same `--out`-versus-task
+naming trap, now differing between two clusters running the same code.
