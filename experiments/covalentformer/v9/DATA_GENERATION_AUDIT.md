@@ -14126,7 +14126,7 @@ hypothesis and strategy columns are new.
 
 ~~**The figure that bears on premature convergence: M3-R's selected checkpoint has seen 462 distinct
 hypotheses of the 1,239 in the panel — 37%.**~~ **CORRECTED in Finding 109: the denominator is from a
-DIFFERENT population. M3-R trained on , which holds 463 distinct hypotheses, so the figure
+DIFFERENT population. M3-R trained on `fit_only_v3`, which holds 463 distinct hypotheses, so the figure
 is 462 of 463 = 99.8%. 1,239 is the canonical train split over 9,659 rows.** Its target is reasoning only, so that is the whole of
 what it was trained on, and it is selected at the point where its hypothesis field has already turned.
 
@@ -14335,3 +14335,47 @@ my own output. Frozen is now the leftmost point of every series.
 **Two corrections in two hours, both about reading a series from the wrong starting point, both caught
 by someone else.** The cheap control is mechanical: **print the frozen/zero point in the row, so a
 trajectory cannot be read as flat when its drop preceded the window.**
+
+### Finding 110 — The backtick trap is not a commit-message problem, and a push error is as unreliable as a push success
+
+**Date**: 2026-12-27 · Two instrument notes, both of which have bitten this project before in a
+different costume.
+
+#### A backtick inside `python3 -c "..."` is command substitution
+
+Finding 109's strike-in-place was applied by a `python3 -c` with the replacement text in **double
+quotes**, containing `` `fit_only_v3` ``. zsh substituted it before Python ever saw the string, and
+the sentence landed as:
+
+```
+DIFFERENT population. M3-R trained on , which holds 463 distinct hypotheses, so the figure
+```
+
+**The project record says "use `-F` for every commit message containing backticks", and I did — this
+was not a commit message.** The rule had been filed as a COMMIT-MESSAGE rule and the mechanism is
+`zsh`: **any double-quoted shell string carrying backticks is substituted, whatever the string is for.**
+`-F` with a quoted heredoc fixes commit messages and does nothing for a `-c` argument.
+
+**The general form: write any text containing backticks to a FILE with a QUOTED heredoc, then have the
+tool read the file** — the same mechanical fix, now applied to script arguments rather than only to
+commit messages. The corrected script also asserts the placeholder is present and the fix is not
+already applied, so it refuses rather than writing blind or double-applying.
+
+It was caught because the shell printed `command not found: fit_only_v3` **beside** the success
+message — the evidence next to the conclusion, again.
+
+#### A push error is as unreliable as a push success
+
+```
+git push   ->  "failed to push some refs"
+gh api commits/eb3efaae1469           -> returns it
+git merge-base --is-ancestor <sha> origin/<branch>   -> YES
+git rev-list --count origin/<branch>..HEAD           -> 0
+```
+
+**The commit had landed.** A concurrent ref update from another agent in this shared checkout produced
+the error AFTER the push succeeded. The standing rule is to verify a push with an independent query
+rather than assuming success; **this is the second time today it has saved a re-push after an apparent
+FAILURE.** In a shared tree a push error and a push success are equally unreliable, and only the remote
+settles either — **and `--is-ancestor` plus a zero ahead-count is the stronger check than reading
+whether `gh api` returns the sha at all.**
