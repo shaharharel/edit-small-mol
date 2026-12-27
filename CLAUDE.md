@@ -4468,3 +4468,28 @@ Three states now, each demonstrated rather than asserted:
 the uniform branch trustworthy: it is now backed by recorded values rather than by an empty set.** A
 `min == max` over a set of one is not a finding about agreement, and nothing distinguishes it from
 agreement except counting the members.
+
+### `assert x not in out or True` -- a vacuous assertion inside the non-vacuity work (2026-12-27)
+
+Thirty minutes after writing the tests that prove other guards are not vacuous, their author shipped
+
+    assert bad not in out ... or True
+
+**which always passes.** The precise failure being flagged all night, in the work built to flag it. Self-
+caught and reported rather than found later.
+
+**The replacement is stronger in a way the original could not have been, and the reason is a scope
+argument:** it reads the S field **by column offset**, because **a whole-table scan cannot distinguish a
+legitimate `0` in the D column from an illegitimate `0` in the S column.** `or True` was not merely weak
+-- the predicate underneath it was also looking at the wrong thing.
+
+**And the replacement got its own probe: monkeypatch the renderer to emit a numeric S and assert the same
+inspection catches it.** Without it **the strengthened test could pass while inspecting the wrong
+columns** -- the same defect wearing a longer body. That is the non-vacuity rule applied recursively, to
+the fix for a non-vacuity failure.
+
+Six tests now lock the budget detector, including **the exact inversion it shipped with** (unknown must
+read UNKNOWN, never uniform), the one-directional prefix asymmetry, and the S column holding a marker
+rather than a number. Suite with its invocation and scope: `CUDA_VISIBLE_DEVICES="" python -m pytest
+tests/test_baseline_e2dev_metrics.py -q` over the four baseline/panel files -> **96 passed, 0 skipped,
+0 failed.**
