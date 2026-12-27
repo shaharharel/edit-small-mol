@@ -6560,3 +6560,57 @@ utilization from another tenant on dice2 is consistent with it.
 **But one shard each cannot separate GPU class from contention, and its author compromised the cleaner of
 the two measurements between predicting and measuring.** The honest statement: **no shard has hit the wall,
 the worst observed is 83.6%, and the margin on Blackwell is 39:27.**
+
+### `ssh` inside `while read` ate the listing, and a DUPLICATION guard says nothing about OMISSION (2026-12-27)
+
+`pull_biu_shards.sh` ran an `ssh` **inside** `while read -r name exp; do ... done <<< "$LIST"`. **`ssh` reads
+stdin, so inside that loop it consumed the remaining lines of the listing.** The loop processed roughly one
+shard per invocation and silently discarded the rest.
+
+    run 1 reported  "newly pulled files: 3"
+    run 2 reported  "newly pulled files: 4"
+    after the fix    22 MORE files on the same destination
+
+**Those counts were read as "only those were missing". They were reports on a truncated SURVEY, not on the
+destination.** The remote listing was correct throughout -- reproduced standalone, every complete shard
+including shard06 returned `tot=1600 exp=1600 match=yes`. **The local loop then threw most of it away.**
+
+Caught because a shard was `COMPLETED 00:42:54` with 1,600 rows on disk and had not been pulled, **then by
+reproducing the listing rather than guessing at a cause.** The fix **removes ssh from the loop entirely
+rather than adding `ssh -n`** -- the remote path is carried in the listing, which cannot be reintroduced the
+way a flag someone later drops can.
+
+**Two things to carry. This is `find | head -6` again: an instrument that truncates its own INPUT cannot
+distinguish "nothing more to do" from "I stopped looking".** And **the collapse check passed throughout** --
+every file that WAS pulled was distinct -- so **a guard on DUPLICATION says nothing about OMISSION.** It had
+been treated as validating the pull; it only ever validated the pull's uniqueness.
+
+### A partial rate that went UP then DOWN is not a converging estimate (2026-12-27)
+
+    M0-Y permissive Hit@50   7.8% (128q)  ->  9.4% (192q)  ->  8.9% (224q)
+
+**It moved up then down, which is the clearest demonstration yet that these partials are not converging
+estimates and none of them is quotable.** The shards are strided rather than a prefix, so coverage of the
+index space says nothing about the distribution of difficulty along it.
+
+At 7 shards / 224 queries / 11,200 attempts, all 224 carrying at least one non-parent reference:
+
+    policy       K=1      K=10     K=50     queries producing >=1 molecule
+    contract    0/224    0/224    0/224          7/224      <- SILENCE, not chemistry
+    permissive  3/224   11/224   20/224        222/224
+      U_K median at K=50: 18 | parent copies 626/11,200 = 5.6%
+
+    M0-HSY, 2 shards / 64 queries / 3,200 attempts
+    contract and permissive IDENTICAL at every K: 0/64, 0/64, 0/64
+      47/64 produced >=1 molecule at K=50 | U_K median 1 | parent copies 0
+
+**M0-HSY's policy-invariance holds at double the denominator, and its contract zero is now a GENUINE
+CHEMISTRY ZERO -- 47 of 64 queries produced molecules and none matched -- unlike M0-Y's, where only 7 of 224
+produce anything at all.** The two zeros look identical in the table and are different objects.
+
+**And the probe was sized to the WORST case rather than the expectation, by its own author applying the
+34.5% variance finding to their own job:** 100 steps at the 20-step mean of 22.43 s is 37.4 minutes of
+stepping before load and two checkpoint writes, **so a 35-minute wall would TIMEOUT if the descent does not
+continue -- and a TIMEOUT destroys the tail analysis, which is the entire deliverable.** Wall set to 1 hour.
+The tail analysis reports the longest suffix inside a 15% band **with its own n**, and prints explicitly
+that no steady state is established if no such window of n>=5 exists.
