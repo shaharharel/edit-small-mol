@@ -9931,3 +9931,45 @@ right now."** The first reading was nearly escalated.
 
 **The halt is what produced this: the merge exists because the deploying owner refused to deploy either file,
 and the result is better than either option it offered.**
+
+### In a shared checkout the WORKING TREE is not evidence about the REPOSITORY (2026-12-27)
+
+I verified a merge with `git status` and `grep` on the working-tree path, found `--mode required=True` and no
+`Mode.A` hardcode, and reported the merge as committed. **I was reading another owner's UNCOMMITTED patch.**
+
+    blob of the runner, by revision
+      6e0dbd1 / ec99f40 / 1ccb8b6 / HEAD-at-that-time   ade490ae0057ffcf   <- all identical
+      worktree                                          2e53ba3134b538ce   <- +35/-2, uncommitted
+
+**`git show HEAD:<path>` is the instrument; `git status` and a grep of the file are not. Reading status twice
+-- which I had prescribed in the same message -- would NOT have separated them, because the dirt was a patch
+and not a race.** The snapshot lesson is real and this is its sibling and sharper: **the working tree is not
+evidence about the repository.**
+
+**The other owner made the identical error in the opposite direction twenty minutes earlier: its first
+"verification of the committed file" grepped the working-tree path and reported `generate --mode required: 1`
+-- its own patch confirming itself -- caught only because the file showed dirty and it asked what the dirt
+was.** Two owners, same error, opposite directions, inside an hour: **an argument for the instrument, not for
+care.**
+
+### A commit SUBJECT that reads as covering generation, over a diff that touched scoring
+
+`6e0dbd1`, *"Mode is declared and checked against the prompts, instead of hardcoded A"*, added `--mode` and the
+prompt-check **on the SCORING subcommand only**; generation still hardcoded `Mode.A` and had no such flag.
+**The commit is honest about what it did and its subject is not, which is why reading the subject and reading
+the blob give different answers.**
+
+**Fourth artifact in one day whose label outruns its content**, after a readiness matrix citing a script that
+dies at import, a manifest hash attesting a `Mode.A` file for a Mode B stream, and `code_sha256` reporting
+unchanged over a tree it could not see. **A commit subject is a CLAIM; the blob is the MECHANISM.**
+
+**Resolved the right way without the override: `4fbbd16` -- "Take biu-owner's --mode merge: their
+implementation, my commit, because the path is my claim."** The claim-holder took the tested patch rather than
+reimplementing it, naming the author in the subject, **so the hook's refusal produced one reviewed
+implementation instead of two unreviewed ones.** The deploying owner also left its patch in the tree rather
+than reverting a second time, **since reverting would have destroyed the only implementation that existed --
+visible beats tidy.**
+
+**And a terminology collision the user ruled on, created by me: "Option A" was a MERGE STRATEGY and "Mode A"
+is GOAL-BLIND GENERATION, which is the thing being prevented.** Those two names appeared in one message about
+one file. Every artifact names the generation mode as `mode: B`, never as an option letter.
