@@ -5379,3 +5379,61 @@ that produced them -- otherwise it would be measuring the exposure of recoveries
 Also caught: **`data/mol2mol_exposure/` is NOT gitignored**, verified with `git check-ignore`. A 3.2 GB
 untrusted archive there would have been one `git add -A` from a disaster, so it was isolated OUTSIDE the
 repository instead. **An assumption that a `data/` subdirectory is ignored is not a property of `data/`.**
+
+### mol2mol wins by editing MORE CONSERVATIVELY than the chemists did (2026-12-27)
+
+The chemical error analysis, with the LITERATURE row as the target -- chemists' own parent->reference
+edits on these same parents. Morgan r=2/2048 chirality ON, Bemis-Murcko stereo preserved, medians over
+all valid non-parent products:
+
+    arm              n_mols  Tanim  dHeavy    dMW  scafRet  MMPlike  failed
+    LITERATURE         1379   0.64   +3.00  +33.03    0.337    0.521      --
+    mol2mol            3278   0.68    0.00  -10.00    0.558    0.775     518
+    M1                 3215   0.61    0.00   +0.99    0.307    0.514     518
+    M3                 2077   0.61   +1.00  +16.00    0.234    0.498     369
+    rules_frequent     3438   0.73   +2.00  +28.05    0.401    0.823     372
+    drugassist         2588   0.68   +4.00  +62.09    0.479    0.711     687
+
+**M1's edit distribution is the CLOSEST to the published literature of any arm** on the three axes
+describing the KIND of edit:
+
+                      literature     M1      mol2mol
+    Tanimoto             0.641      0.61      0.68      M1 |d| 0.031 vs 0.038
+    scaffold retained    0.337      0.307     0.558      M1 near-exact; mol2mol 1.66x
+    MMP-like             0.521      0.514     0.775      M1 near-exact; mol2mol 1.49x
+
+**mol2mol recovers 2.8x more while making edits MORE CONSERVATIVE than the chemists did** -- retaining
+the parent scaffold on 55.8% where the literature retains 33.7%, MMP-like on 77.5% against 52.1%. **It
+is not matching the literature better; it occupies a narrower, safer region that happens to contain the
+answers.**
+
+**So the excessive-deviation reading is REFUTED for M1 on edit kind.** The arm reproduces the space
+chemists work in almost exactly and still lands less often. That inverts the natural framing, in which a
+trained arm that recovers less is assumed to be wandering.
+
+**Where M1 genuinely differs is MAGNITUDE, not kind:**
+
+    d heavy atoms   literature +3.00   M1 0.00
+    d MW            literature +33.03  M1 +0.99
+
+**The literature GROWS the molecule; M1's median edit changes size not at all. M1 SWAPS where chemists
+EXTEND.** Specific and actionable, and the opposite of what was suspected.
+
+**Limits stated rather than glossed: these are medians over all PROPOSALS, not over hits.** They describe
+what each arm proposes, not why a proposal succeeds, and **nothing here shows the size gap CAUSES the
+recovery gap** -- that needs the hit-conditioned distribution, which is a different measurement.
+`d_rings` and `d_stereo` are 0 at the median for every arm including the literature, so neither
+separates anything.
+
+### The peptide exclusion changed every denominator and NO numerator (2026-12-27)
+
+**Not one arm recovered a reference on any of the 28 excluded queries**, so only denominators move and no
+ranking changes. **That zero is the independence requirement coming out right rather than a null result:
+had the exclusion removed hits, that would be the signature of selecting on the outcome.** Both peptide
+counts ship labelled by criterion -- 31 by character length, 28 by the approved backbone-bond rule.
+
+And the arithmetic correction was worse than its decimal: **407 of 8,000 is 5.0875%, and the 5.7% figure
+was the MATCHED rate (5.6875%, base 1,600) attached to the FULL-STREAM count.** Both are correct on their
+own base. **Reconciling the bases rather than replacing one with the other revealed something new: parent
+copies are FRONT-LOADED, so the rate RISES in the K=10 prefix.** A wrong number fixed by substitution
+would have hidden that.
