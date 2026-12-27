@@ -7443,3 +7443,34 @@ denominators, so the denominator rule caught none of them. What they shared was 
 chemistry", "a property of the model", "a real denominator". **The number with its denominator is safe to
 report at any n; the characterisation is not.** Adopted in place of "do not characterise a zero until the
 panel is complete", which it supersedes by naming what actually fails.
+
+### An ETA carries a CONCURRENCY assumption, and I quoted the optimistic branch as the figure (2026-12-27)
+
+    5 shards pending + one running (~1:20 remaining)
+    at TWO concurrent, ~2:45 each   ->  ~9.5 h  -> finishes ~02:00 IST
+    at ONE  concurrent, ~2:45 each  -> ~15.0 h  -> finishes ~08:00 IST
+    OBSERVED over the last interval: ONE concurrent -- the pessimistic branch
+
+**I reported "roughly 8-9 hours, ~01:00-02:00 IST" to the user. That is the optimistic branch quoted as a
+point figure**, and the arm had already been running one shard at a time for the preceding interval. The
+honest form is **01:00-08:00 IST depending on cluster capacity, which we do not control**, with the mechanism
+named -- a per-shard duration says nothing about completion time without the concurrency it will actually
+get, and that is the term nobody had measured.
+
+**And the capacity determination was made by READING the field rather than attributing it, with the
+discriminator being that the Reason string CHANGED between two reads:**
+
+    16:25, two shards running   (JobArrayTaskLimit)   <- the throttle
+    16:42, one shard running    (Priority)            <- NOT the throttle
+
+    ArrayTaskThrottle=2 confirmed slack; every GPU in all four authorized partitions ALLOCATED
+    quantum5 gpu:nvidia_l40s:2 -- our shard holds one, another tenant holds the second
+
+**So the unfilled slot is cluster capacity and not the re-evaluation lag seen that morning**, and the two
+look identical from a queue count alone. **The Reason string is the only field that separates them.**
+
+**A measured band is hardware-specific and must say so: the 2:29-2:57 range is SIX L40S observations**
+(2:29:41, 2:37:40, 2:46:04, 2:47:31, 2:56:33, one in flight), spread 27 min = 18% of the minimum. **The
+single Blackwell shard at 3:20:33 sits outside it, so a shard landing on another node class would exceed the
+band with nothing wrong.** Quoting a band without its hardware invites the next out-of-band shard to be read
+as a fault.
