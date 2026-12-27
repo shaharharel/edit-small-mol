@@ -8892,3 +8892,40 @@ asserted mid-way and never wrote the application code -- **so a run printed `/38
 REASONING_100 PANEL NAME.** Caught by reading the denominator, **hours after `--out` was committed to this file
 as the canonical instance of exactly that trap.** And a stale artifact rendered a present arm as `UNAVAIL`:
 an absent input presenting as an unavailable metric.
+
+### A resume on a NEWER revision makes the arm internally inconsistent (2026-12-27)
+
+M2 inference paused to free B for training, **by the cooperative mechanism rather than a kill.** The live loop's
+`STOP_FILE` is checked **only at the top of the loop**, so the request left the generating shard untouched and
+the loop exits between shards:
+
+    workers/ai-gpu-a100-b_M2.STOP written 17:27Z | loop pid 27463 alive 10h03m and WILL see it
+    shard07 still generating at 34% util | ~65 min to the boundary, B frees ~18:35Z
+
+**No kill was needed and none was issued** -- a kill cost 35 minutes of generation on this campaign, and
+`setsid` made the runner a session leader so killing the parent tore the session down. **Resume = remove the
+file by exact name; the runner REFUSES to start while it exists rather than starting and halting at the first
+boundary, because in the worker record a halt at the first boundary is byte-identical to a crash.**
+
+    PRESERVED, read from the scoreable stream and never a directory listing
+      shard00-06   7 x 32 rows x 320 attempts = 224 queries, 2,240 attempts at K=10
+      off-host     7 files under DISTINCT names, 7 files == 7 DISTINCT HASHES, each matched
+                   to its source joined on shard index
+    OUTSTANDING    shard08-11, and shard09-11 carry 31 queries not 32
+
+**The continuation spec was captured verbatim from `/proc/<pid>/cmdline` rather than reconstructed.**
+
+**And the constraint nobody had looked for: the loop runs revision `8e5a309`, which PREDATES `229d4e3`, so
+these artifacts carry no `tokens_generated` and no `runtime_s` -- absent, never measured, not zero. Resuming
+under `229d4e3` would give the remaining shards timing fields the first seven lack and make the arm
+INTERNALLY INCONSISTENT.** A resume either stays on `8e5a309` or records the split. Likewise, pointing a
+resume at the new covfout backbone copy would drop the bescratch dependency **but changes the model path
+recorded in the artifacts -- a declared change, not a free one.**
+
+**That is the inverse of the usual staleness problem: the risk is not an old revision running, it is a NEW one
+resuming.** A campaign's internal consistency is a property of the revision its artifacts were written under,
+so "deploy the newest everywhere" is wrong for a resume in a way it is not wrong for a fresh run.
+
+**The package records M2 as PARTIAL at 7/12 with the continuation spec beside it and says outright that this
+is a PAUSE, NOT A RESULT** -- no zero, rate or comparison involving M2 on E2Dev is a panel figure, and the gap
+is outstanding shards rather than a measurement.
