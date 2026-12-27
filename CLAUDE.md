@@ -11335,3 +11335,55 @@ nothing to undo." It had been submitted** -- the announcement crossed the withdr
 `Elapsed 00:00:00` and `CPUTimeRAW 0`, **read from `sacct` rather than inferred from its PENDING state**, along
 with two other deferred jobs, all **cancelled by job ID and never by pattern**. **A claim about what was
 submitted is a claim about an instant in a queue, and I asserted it without reading the queue.**
+
+### THE MONITOR IS DEGENERATE FOR EXACTLY THE TWO ARMS UNDER INVESTIGATION (2026-12-27)
+
+Measured on `monitor_only_v3.jsonl`, 240 rows / 24 publications. **The duplication is ARM-SPECIFIC:**
+
+    arm                              distinct combos / 240   effective duplication
+    M1   (parent,obj)->product              240 / 240                1.0x
+    M2   (parent,obj)->H,S,product          240 / 240                1.0x
+    M3-M (parent,obj,H,S)->product          240 / 240                1.0x
+    M3-R (parent,obj)->H,S                   39 / 240                6.2x   <-- DEGENERATE
+    M5-H (parent,obj)->H                     39 / 240                6.2x   <-- DEGENERATE
+
+    hypothesis 26 distinct, max repeats 48 | strategy 26 | objective 26 | parent 38 | product 238
+    rows per paper: min 1, median 4, MAX 48 -- ONE PUBLICATION IS 20% OF THE MONITOR
+
+**So every M3-R and M5-H validation figure in this campaign rests on 39 distinct examples carrying 26 distinct
+reasoning targets, with one target appearing 48 times** -- 2.1524, 1.5626, 1.5723, 1.6585 and every expanded
+M5-H figure to come. **The monitor is a valid instrument for M1, M2 and M3-M and is NOT one for M3-R or M5-H.**
+
+**Structural rather than a build defect: those arms' targets are reasoning only, and the panel carries ~4.3
+products per prompt, so the PRODUCT is what makes the other arms' rows distinct.**
+
+### Train-versus-validation distribution: the difference runs in the ADVERSE direction
+
+                                       TRAIN (7,569 / 721 papers)   MONITOR (240 / 24)
+    distinct M3-R combos                        1,909                      39
+    distinct hypothesis (normalized)              983                      26
+    distinct strategy                             998                      26
+    distinct parent                             1,718                      38
+    M3-R rows per distinct combo                 3.96x                   6.15x   <-- monitor WORSE
+    M1   rows per distinct combo                 1.01x                   1.00x
+    hypothesis repetition  mean / median / max   7.70 / 5 / 106        9.23 / 4 / 48
+    seen exactly ONCE                           199 (20.2%)             8 (30.8%)
+
+    monitor hypothesis texts ALSO IN train      0 of 26    <- NO TARGET LEAKAGE
+    monitor parents ALSO IN train               2 of 38    <- shared INPUTS, small and non-zero
+
+**The monitor is 1.55x MORE duplicated than the training panel for M3-R, so the distribution difference makes the
+instrument worse rather than merely different.** And **zero of 26 monitor hypothesis texts appear in training**,
+so the degeneracy is not leakage -- **it is a monitor that cannot resolve what it is being asked to measure.**
+
+**The training-side number that matters for the dedup intervention: M3-R's 7,569 rows carry 1,909 distinct
+input->target combinations, against 1,858 prompt groups.** Those two being nearly equal means grouped sampling
+already presents close to one row per distinct M3-R combination per epoch -- **so deduplication's effect depends
+on what the SAMPLER PRESENTED, not on what the panel contains, and must be measured from the logged
+`example_ids` rather than from the row counts.** The panel-level 3.96x is an upper bound on what dedup could
+remove and is not the duplicate supervision reaching the optimizer.
+
+**A new monitor is a NEW INSTRUMENT: the 240-row monitor stays unchanged so every historical figure remains
+comparable to itself, the two are reported side by side with their own denominators, and the frozen step-0
+diagnostic must be recomputed on the new one or the provenance check that has validated three relaunched arms
+stops working.**
