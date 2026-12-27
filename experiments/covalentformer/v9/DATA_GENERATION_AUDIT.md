@@ -11405,3 +11405,63 @@ result to every stratum rather than only the aggregate.
 **Carried where it applies**: M0-Y's parent copies are front-loaded (the rate rises in the K=10
 prefix, Finding 58-corr), so any K-stratified comparison involving that arm must not read a K=10
 prefix rate as a whole-stream rate.
+
+### Finding 62 — 81% of mol2mol's recoveries are UNIQUE to it, and the advantage survives the top publication
+
+**Date**: 2026-12-27 · All 42 mol2mol direct recoveries on E2Dev (n=381, K=10) examined
+individually. Morgan r=2/2048/chirality ON; Bemis-Murcko stereo preserved. Full per-query table in
+`data/baselines/E2DEV_MOL2MOL_42.json`.
+
+```
+mol2mol-UNIQUE (NO other arm recovered that query)   34 of 42 = 81.0%
+also recovered by  M1 4 · M3 3 · rules 1 · DrugAssist 1
+distinct publications carrying a recovery            21
+queries with exactly 1 reference                      8 of 42
+reference character found: scaffold retained 26/42, median Tanimoto 0.704, median d_heavy +1
+```
+
+**Its advantage is not doing the same things better — it is finding queries nobody else finds.**
+Only 8 of its 42 recoveries are shared with any other arm.
+
+#### Concentration measured, and the advantage survives it
+
+```
+paper          queries  hits    rate
+doc_111516          19     9   47.4%      5.0% of the panel, 21.4% of the hits
+doc_71824            4     4  100.0%
+doc_105119           6     4   66.7%
+doc_62414            7     3   42.9%
+panel-wide         381    42   11.0%
+
+EXCLUDING doc_111516:  33 hits / 362 queries = 9.1%   (against M1's 3.9%)
+```
+
+**`doc_111516` is genuinely over-represented — 4.3x the panel rate — but removing it entirely
+still leaves 9.1%, more than double M1's whole-panel figure.** So the advantage is concentrated
+and **not carried by one publication**, which is the distinction a raw top-paper count cannot
+make. `doc_71824` at 4 of 4 and `doc_105119` at 4 of 6 are the signature of congeneric series
+where enumerating the right position succeeds repeatedly.
+
+#### The attempt budget is NOT generous to mol2mol
+
+```
+K<=1   10      K<=4   27      K<=7   34      K<=10  42
+K<=2   18      K<=5   33      K<=8   37
+K<=3   22      K<=6   33      K<=9   40
+```
+
+**Hits accrue steadily all the way to K=10, with 9 of 42 (21.4%) arriving at attempts 6-10.** A
+K=5 budget would have cost mol2mol a fifth of its recoveries. Median first hit is attempt 3.
+**Stated because the obvious objection — that K=10 flatters the baseline — is refuted by its own
+curve**; the arm is still finding new references when the budget ends.
+
+#### Coordination with the overlap audit
+
+The 42 query IDs are published in the JSON and handed to infer-owner as the **shared** definition
+of the set, so the two halves of this question meet on the same queries rather than each side
+defining them. Its answer is to be read as **OVERLAP, not MEMBERSHIP**: the mol2mol prior ships no
+pair list, so any reconstruction yields eligibility and never inclusion.
+
+**Carried from Finding 61**: mol2mol's advantage excludes zero in 9 of 15 strata and vanishes on
+`isosteric` and `sim>=0.8`, so this per-query table and the stratified result describe the same
+arm from two directions.
