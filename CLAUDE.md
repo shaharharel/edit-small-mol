@@ -13337,3 +13337,51 @@ matched-target test. If M5-S ALSO keeps descending, then strategy's gap in a JOI
 objective rather than the field, and the account fails.** M5-S supervises strategy alone, and strategy is the
 field that crosses zero at ~step 100 and reaches +0.2556 against hypothesis's +0.0391 -- **so the prediction is
 directional and checkable rather than a hope.**
+
+### CAPACITY REDUCTION REFUTED, and a widening gap with a falling validation loss are not in conflict (2026-12-28)
+
+    r8   STOPPED @300 · best 1.4671 @180 · 30 trained evaluations
+    r32 control      · best 1.4639 @110
+    difference +0.0032 = 3% of r8's OWN 0.1034 post-descent band
+
+**Rank-8 did not improve validation, and the verdict rests on where the arm itself stopped rather than on a
+reading of two points. "Did not improve" is supportable; "is worse" is not.** The pre-registered capacity
+prediction is refuted, and `||dW||` at matched held-out loss becomes a description rather than a test.
+
+### The full-data arm improves WHILE its gap triples
+
+    step   monitor   content train   content val      gap
+     160    1.1650             --            --   +0.0859
+     230    1.1563         2.0814        2.2961   +0.2147
+     240    1.1517         2.0621        2.2845   +0.2224
+
+**Validation improved 1.1% while the gap tripled over 80 steps. A widening gap and a falling validation loss are
+not in conflict, and reading the gap alone would have called a turn that has not happened.** Against the
+987-pool arm's 1.2009 that is a 4.1% improvement on the same monitor with the POOL as the only difference --
+**at 2.7x that arm's step count, so still not a matched-budget comparison.**
+
+### M5-S needs no panel, and the core panel hands over a matched FIELD test
+
+    panel        rows    M5-S eligible   uniq STRATEGY   uniq hypothesis   pubs
+    core safe   7,569          7,569            998             983         721
+    m5h safe   18,945          7,344           1002             987         726
+
+**M5-S requires a strategy, which every hypothesis-only row lacks BY DEFINITION, so the larger panel buys it
+nothing (1,002 against 998, on fewer rows). M5-S therefore has a hard ~1,000-strategy ceiling that ships with
+any M5-S result.** And on the core panel the comparison is **M5-H 983 hypotheses against M5-S 998 strategies, on
+the same 7,569 rows and 721 publications -- pool size controlled BY CONSTRUCTION rather than matched afterwards,
+and nothing to build.** Eighth time in this campaign that listing what exists has replaced a build.
+
+**Raised before launch: there is no M5-H arm ON THE CORE PANEL, so M5-S's matched comparator either costs one
+extra arm or inherits the 987-pool arm's different panel, row count and arms filter.** The whole point is
+isolating the FIELD, so a comparator that differs in the arms filter -- which this campaign has already measured
+as changing the population threefold -- is not matched.
+
+### A reclamation done the way this project requires
+
+4.2 GB freed on A by removing **only resume-only `trainer_state.pt` from two explicitly-superseded runs, by
+exact absolute path, one `rm` per file, no globs, no `-rf`, nothing on a variable path, with records pulled
+off-host and hash-verified against source BEFORE removal.** All six adapters and both runs' logs, configs and
+`early_stopping.json` retained. **The first reclamation anybody has performed here, and the shape every later
+one should copy** -- including the detail that one run has no `early_stopping.json` because it never completed
+rather than because the pull missed it, a distinction that would otherwise read as a failed transfer.
