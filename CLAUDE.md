@@ -5833,3 +5833,33 @@ without `path#method_id`, **proven in four directions including ACCEPTING a sing
 would pass its own test by refusing everything.** It went into all four rather than only the one that hit
 it: **a guard present in three and absent from the fourth is how the defect returns.** E2Dev was verified
 unaffected **by counting `method_id` values rather than by trusting filenames.**
+
+### M1's only competitive strata are the ones needing the LEAST goal understanding (2026-12-27)
+
+The stratified pattern replicates on the independent panel, and so does the control's failure:
+
+                            E2Dev (n=381)              E1Dev (n=46)
+    isosteric    M1 vs mol2mol  8/85 vs 8/85  TIE    1/9  vs 0/9   M1 LEADS
+    sim>=0.8     M1 vs mol2mol  9/109 vs 6/109 M1+   2/13 vs 0/13  M1 LEADS
+    elsewhere          mol2mol, 9 strata excl 0      mol2mol, 2 strata excl 0
+
+**On both panels the only strata where M1 reaches or beats mol2mol are `isosteric`/`dHeavy_0` and
+`sim>=0.8`** -- the transformations requiring the least understanding of the objective. On E1Dev both
+intervals have hi exactly +0.0000, touching zero, on 9 and 13 queries. **Both of M1's two E1Dev K=10 hits
+fall in `sim>=0.8`; two hits is an observation, not a rate**, and is labelled so.
+
+**The 2-versus-9 exclusion count between panels is POWER (46 against 381), not disagreement** -- the same
+argument that made the larger panel worth building. Verified before anything was read off it: M1's E1Dev
+direct recovery is 0/1/2/6/7 of 46 at K=1/5/10/25/50, and the 7/46 at K=50 is the figure of record, so the
+merged panel and the stream are the objects the earlier work used.
+
+**And the degenerate `scaffold_retained` zero REPRODUCES on the second panel (0.00-0.07x), so it is a
+structural property of the construction rather than a one-panel accident** -- a stronger statement than the
+observation it replaces. On E2Dev the goal-blind arm scored highest on the shuffled control; on E1Dev all
+three tie (5.26x against M1's 5.43x). **Either way the control separates nothing.**
+
+**Four measurements, none a restatement of another, all pointing one way:** the shuffled control passes for
+every arm, hardest or equally for a goal-blind one; two goal-blind nulls bracket the trained arms and
+disagree by more than the effect; the arm closest to the literature recovers 0 of 46; and the trained arm's
+only competitive strata are those needing the least goal understanding. **M1 reproduces the literature's
+edit distribution and there is no evidence it is conditioning on the objective to do so.**
