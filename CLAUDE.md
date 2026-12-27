@@ -5326,3 +5326,56 @@ The table it replaces compared **8,000 frozen attempts (K=50, 160 queries) again
 attempts (K=10, 381 queries)** -- **the same unmatched-denominator defect that manufactured the 3.9%
 coincidence, inside the table built to analyse it.** Complete-panel measurements preserved separately
 rather than overwritten.
+
+### A zero manufactured in FOUR cells at once, and the control that refused it (2026-12-27)
+
+The mol2mol exposure tool's first E1Dev run reported `neither 295` with **parents resolved 0 of 46**.
+**E1Dev keeps the parent in `inputs`, nested under `{'inputs':..., 'join_keys':...}`, while E2Dev keeps
+it in `scoring`.** Four of the six exposure categories -- exact_directed, reverse_pair, both_molecules,
+parent_only -- **cannot fire without a parent**, so that run was a clean zero manufactured in four cells
+simultaneously. Reported as a finding it would have been the seventh instance of this shape.
+
+**The record already said where E1Dev's parents live; it was read after the bug was written.** Fifth
+time in this project that the record existed and nobody read it first.
+
+The tool now **REFUSES rather than reporting** when parents do not resolve, and ships three controls
+whose values are printed beside every result:
+
+    parents resolved          46/46 and 381/381
+    self-join                 200/200 training pairs match themselves
+    references unparseable    0 and 0
+
+**The self-join is the one that makes the zeros worth anything**: an exposure tool that finds no overlap
+is indistinguishable from one that cannot match anything at all, and only feeding it pairs that MUST
+match separates them.
+
+### SARsmith's own training population has ZERO overlap with either panel (2026-12-27)
+
+    training: fit_only_v3   3,647 records | 3,626 directed pairs | 4,108 molecules | 408 papers
+
+                      E1Dev (46 q, 295 refs)    E2Dev (381 q, 1,379 refs)
+    exact_directed            0                          0
+    reverse_pair              0                          0
+    both_molecules            0                          0
+    parent_only               0                          0
+    product_only              0                          0
+    neither                 295                      1,379
+    paper_id in train       0/46                      0/381
+
+**Not one molecule and not one publication is shared with either panel.** Measured FIRST, before the
+baseline's -- asking the exposure question only of the arm that beat us would be partisan, and this file
+already carries that warning.
+
+### Reproducing the published figure is what licenses measuring it (2026-12-27)
+
+    stereo PRESERVED   K=10 -> 42/381   K=50 -> 69/381    <- both match the record
+    stereo removed     K=10 -> 43/381   K=50 -> 70/381
+    policy: MolFromSmiles -> MolToSmiles, stereochemistry preserved
+
+**The stereo choice is worth exactly one query at each K**, so it travels with every figure. And
+reproducing BOTH published numbers is what establishes that the exposure pipeline is the same instrument
+that produced them -- otherwise it would be measuring the exposure of recoveries it could not re-derive.
+
+Also caught: **`data/mol2mol_exposure/` is NOT gitignored**, verified with `git check-ignore`. A 3.2 GB
+untrusted archive there would have been one `git add -A` from a disaster, so it was isolated OUTSIDE the
+repository instead. **An assumption that a `data/` subdirectory is ignored is not a property of `data/`.**
