@@ -7630,3 +7630,19 @@ four eval points and early stopping live. One refinement that matters: **Arm B's
 108-step horizon and is interrupted by a SHORT WALL rather than by a smaller `--steps`** -- declaring 54
 would change the cosine schedule, which spans `max_steps`, so Arm B would no longer be testing the same run.
 A wall-induced TIMEOUT is also the real failure mode `afterany` exists for.
+
+### The frozen control is doing more work than any arm, and it keeps landing on OUR side (2026-12-27)
+
+Flagged by the analysis owner about its own results, and it is the sentence the write-up has to carry:
+**the frozen untrained backbone is now doing more work than any other arm in the analysis, and three
+apparent trained-arm advantages dissolved against it in one day** -- M1 vs M0-Y on the matched 160 and then
+on the full 381, and now M3's high-similarity corner at a paired difference of exactly 0.0000.
+
+**A control that keeps deciding the question is not a caveat on the results, it IS the result.** The campaign
+has spent most of its measurement effort on trained arms and most of its conclusions now rest on the arm that
+was trained on nothing.
+
+**And the contract row's census must travel with it permanently: 0/381 beside mol2mol's 42/381 records a
+format refusal on 14 scoreable queries, not a chemistry defeat.** This file has now recorded that distinction
+being misread, correctly stated, and then needing restatement four times; it belongs in the cell rather than
+in the surrounding prose, every time.
