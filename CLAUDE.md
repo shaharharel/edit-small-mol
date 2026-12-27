@@ -5622,3 +5622,47 @@ are flagged for targeted overlap checking rather than explained either way.
 6-10**, so a K=5 budget would cost it a fifth. The query IDs are the SHARED definition of the set across
 the recovery and overlap analyses, so neither side defines it separately -- and the result is read as
 overlap, never as membership, because that prior ships no pair list.
+
+### Non-displacement enforced by the SCHEDULER, and a cross-cluster hash identity (2026-12-27)
+
+The M4 throughput probe was told to wait for a slot rather than compete with the frozen controls. That
+instruction became mechanical rather than intentional:
+
+    41794685 M0-Y array        priority 20126
+    41794687 M0-HSY array      priority 20126
+    41797591 m4_thruput_probe  priority  9931    <- less than half
+    Nice=10000 | TimeLimit=00:30:00 | A100 excluded by partition list
+
+**`--nice=10000` means it can only run when nothing else of ours can**, which is stricter than polling and
+submitting by hand -- the scheduler does the waiting, and a human cannot forget to. Same family as
+enforcing concurrency with an array throttle instead of bookkeeping.
+
+**And a provenance result nobody was looking for: the staged panels hash IDENTICALLY to the panels on both
+GCP hosts** -- `fit_only_v3` 7824b830dae6501c, `monitor_only_v3` d3c1750940e8385c. A transfer check was
+intended; a cross-cluster identity came back. **So the probe's s/step is comparable to GCP's 10.9-12.8
+against the same BYTES, not merely the same panel name.**
+
+Disjointness verified locally before upload, with the row counts matching the record exactly: fit 3,647
+rows / 408 papers, monitor 240 / 24, **fit INTERSECT monitor 0, monitor INTERSECT E2Dev 0, fit INTERSECT
+E2Dev 0 of 124 publications.** `E2Dev_scoring_only.json` has never been uploaded.
+
+**Three self-caught instrument errors from the same hour, each one command from being reported:**
+
+- **`sinfo` printed `dsiaw15 state=mix-` and the trailing dash was read as DRAINING** -- an alarm about the
+  node all six M0-Y shards ran on. `scontrol` says **`MIXED+PLANNED`**: the dash is PLANNED. **Reading the
+  authoritative field rather than the abbreviation is the whole difference**, and the abbreviation is what
+  a status command shows by default.
+- The real finding is duller and more useful: **every GPU in all four authorized partitions is allocated**
+  (dsiaw15 2/2, quantum5 2/2, dice1/dice2/mm-lab02 8/8). **That is why M0-Y pends with `Reason=None` --
+  waiting for a GPU, not blocked by a defect.**
+- **`python -I` ignores PYTHONPATH, because `-I` implies `-E`.** A `train --help` returned
+  `ModuleNotFoundError: No module named 'sarsmith_model'` and nearly became a broken-deployment report.
+  Worth knowing generally: sandbox guidance pushes `-I` for untrusted inputs while our own package needs
+  the path, so the two rules collide on any command that imports it.
+
+The probe reports s/step with its spread **explicitly as a point estimate rather than a rate**, peak VRAM
+from both the trainer log and the driver, checkpoint write cost per `ck_step_*` with bytes and mtime, GPU
+class from `nvidia-smi` rather than the GRES label, and queue wait. **Timings print incrementally, so a
+30-minute wall hit still yields data instead of losing the summary.** The adapter it writes is discarded
+as a model -- never promoted, never scored, never used downstream -- **and the job script says so in its
+own header**, so the directory cannot later be mistaken for a trained checkpoint.
