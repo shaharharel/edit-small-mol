@@ -1,0 +1,142 @@
+{
+  "field": "strategy",
+  "lexicon_bound": "UPPER BOUND on emptiness: EDIT_VERB omits vary/fill/constrain/use/select/rigidify, and 'substituents' does not match where 'substitutions' does. Inflates the level for human and model alike.",
+  "monitor": {
+    "actionability": {
+      "counts": {
+        "carries_a_structurally_decidable_claim": 7,
+        "marker:activity_property": 6,
+        "marker:bioisosterism": 1,
+        "marker:electronic_property": 43,
+        "marker:physchem_property": 10,
+        "marker:vague_position": 207,
+        "neither_a_claim_nor_a_known_marker": 28
+      },
+      "n_texts": 240,
+      "pct": {
+        "carries_a_structurally_decidable_claim": 2.9,
+        "marker:activity_property": 2.5,
+        "marker:bioisosterism": 0.4,
+        "marker:electronic_property": 17.9,
+        "marker:physchem_property": 4.2,
+        "marker:vague_position": 86.2,
+        "neither_a_claim_nor_a_known_marker": 11.7
+      }
+    },
+    "max_rows_from_one_paper": [
+      "doc_31236",
+      48
+    ],
+    "max_rows_sharing_one_text": 48,
+    "n_distinct_texts": 26,
+    "n_papers": 24,
+    "n_rows": 240
+  },
+  "monitor_vs_training": {
+    "median_best_jaccard_to_any_training_text": 0.2631578947368421,
+    "monitor_texts_EXACTLY_in_training": 0,
+    "monitor_texts_with_a_training_near_duplicate_at_0.5": 0,
+    "why_this_matters": "a model fitting targets it has seen VARIANTS of is a different finding from one memorising a corpus. Exact overlap would make the monitor partly a training measurement; high near-duplicate overlap with zero exact matches is the templated-language case."
+  },
+  "token_policy": "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard",
+  "training": {
+    "actionability": {
+      "counts": {
+        "carries_a_structurally_decidable_claim": 922,
+        "marker:activity_property": 379,
+        "marker:ambiguous_scaffold_referent": 151,
+        "marker:bioisosterism": 232,
+        "marker:electronic_property": 202,
+        "marker:physchem_property": 925,
+        "marker:vague_position": 3910,
+        "neither_a_claim_nor_a_known_marker": 3961
+      },
+      "n_texts": 9271,
+      "pct": {
+        "carries_a_structurally_decidable_claim": 9.9,
+        "marker:activity_property": 4.1,
+        "marker:ambiguous_scaffold_referent": 1.6,
+        "marker:bioisosterism": 2.5,
+        "marker:electronic_property": 2.2,
+        "marker:physchem_property": 10.0,
+        "marker:vague_position": 42.2,
+        "neither_a_claim_nor_a_known_marker": 42.7
+      }
+    },
+    "length_band_provenance": "M2's own p10-p90 token-set size on E1Dev, declared before the cross-arm comparison and applied unchanged to all arms",
+    "length_matched": {
+      "band": [
+        14,
+        34
+      ],
+      "band_provenance": "M2's own p10-p90 token-set size on E1Dev, declared before the cross-arm comparison and applied unchanged to all arms",
+      "control_passes": true,
+      "cross_paper": {
+        "hits": 0,
+        "pairs": 148090,
+        "per_10k": 0.0
+      },
+      "examinable": true,
+      "n_units_in_band": 545,
+      "same_paper_control": {
+        "hits": 1,
+        "pairs": 150,
+        "per_10k": 66.66666666666667
+      },
+      "threshold": 0.5,
+      "verdict": "examinable: the same-paper control registers reuse, so a cross-paper rate is readable"
+    },
+    "n_distinct_texts": 1213,
+    "n_papers": 882,
+    "n_rows": 9271,
+    "near_duplicate_sweep": {
+      "at_or_above_threshold": {
+        "0.5": {
+          "cross_paper": 27,
+          "same_paper": 8
+        },
+        "0.6": {
+          "cross_paper": 8,
+          "same_paper": 5
+        },
+        "0.7": {
+          "cross_paper": 2,
+          "same_paper": 5
+        },
+        "0.8": {
+          "cross_paper": 1,
+          "same_paper": 5
+        },
+        "0.9": {
+          "cross_paper": 0,
+          "same_paper": 3
+        },
+        "1.0": {
+          "cross_paper": 0,
+          "same_paper": 2
+        }
+      },
+      "control_note": "same_paper_null exceeding cross_paper at the quantiles is what gives a cross-paper zero its meaning; coinciding distributions would mean the measure has no resolution and the zero is uninformative",
+      "cross_paper": {
+        "max": 0.8333333333333334,
+        "median": 0.05714285714285714,
+        "n_pairs": 734599,
+        "p90": 0.11764705882352941,
+        "p99": 0.2
+      },
+      "limit": "this rules out verbatim AND near-verbatim genericness ONLY. Two rationales can share no vocabulary and both be operationally empty, which is what the five-class scheme's generic class measures instead.",
+      "n_units": 1213,
+      "same_paper_null": {
+        "max": 1.0,
+        "median": 0.09375,
+        "n_pairs": 479,
+        "p90": 0.23076923076923078,
+        "p99": 0.8125
+      },
+      "token_policy": "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard",
+      "unit": "one hypothesis per generation unit (plan for a chain arm)"
+    },
+    "positive_control_passes": true
+  },
+  "unit": "one entry per DISTINCT normalised text, not per row"
+}
