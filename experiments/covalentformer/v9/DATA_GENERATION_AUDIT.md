@@ -13558,3 +13558,80 @@ identity that would check it is exactly what the panel lacks. The surrogate can 
 distinct series on one scaffold merge) and **under-group** (an author-stated series whose members
 change scaffold splits apart), and **neither error is estimable here.** It is reported as a structural
 widening of D and must never be printed in the S column.
+
+### Finding 98 — The preflight is a MECHANISM in the builder, and a stub that cannot vary its token count cannot test the thing the metric turns on
+
+**Date**: 2026-12-27 · Two CPU deliverables, neither touching a GPU.
+
+#### 1. The historical-assignment preflight — `src/sarsmith_eval/splits/historical_assignment.py`
+
+**It is in the builder rather than in a checklist for the reason today demonstrated twice: a clean
+property that is a SIDE EFFECT has no mechanism keeping it clean.** The monitor's disjointness and
+`fit_only_v3`'s 408-of-408 were both consequences of the 512-episode cap, and both stopped holding the
+moment it was lifted.
+
+```
+load_historical()  verifies the artifact BY HASH, not by path -- a file at the expected path is not
+                   the right file, and the current in-tree assignment differs from the historical one
+                   in 35.7% of publications while carrying the SAME seed and the SAME marginals, so
+                   the two are INDISTINGUISHABLE BY SHAPE
+audit()            'absent' is a THIRD STATE, never defaulted into train
+                   POSITIVE CONTROL: 0 namespace matches REFUSES rather than reporting zero exposure
+                   every bucket ships its ID LIST, because a count is not a joinable fact
+assert_clean()     raises, naming test / validation / absent counts and the reserved reasons
+```
+
+**Verified against the real populations, and it reproduces the standalone audit exactly** — expanded
+scoped v2: `clean=False`, 132 test / 29 validation publications, 1,345 / 357 rows, 36 reserved;
+`__HISTORICAL_SAFE`: `clean=True`, 721 train publications, 7,569 rows, 0 reserved. **An independent
+reimplementation agreeing with the first audit on every figure is a genuine cross-check**, not the
+same measurement restated — the two share no code.
+
+Six guards, **each with its non-vacuity pair**, `PYTHONPATH=src python -m pytest
+tests/sarsmith_eval/test_historical_assignment_preflight.py -q` -> **6 passed, 0 skipped, 0 failed**.
+The hash test asserts the refusal AND that the same file loads with the check waived, so the refusal
+is demonstrably about the HASH and not about an unreadable file.
+
+#### 2. The likelihood harness — CPU-side, prepared not run
+
+Both design constraints are recorded **in the artifact** rather than in comments:
+
+```
+ELIGIBLE CHECKPOINTS   the four COMPLETED arms only; a tag matching expanded_ / _v2_scoped /
+                       uncapped is REFUSED, because those runs consumed publications the historical
+                       assignment reserved for test
+FROZEN REFERENCE       DERIVED from the shared prompt, never chosen:
+                         M1, M3-M -> M0-Y   (M1 task prompt, 192)
+                         M2       -> M0-HSY (M2 reasoning contract, 384)
+                         M3-R     -> M0-HSY (256)
+                       M0-Y and M0-HSY are the SAME WEIGHTS under different prompts, validity 0.9615
+                       against 0.0561 on a shared 66 queries, and are NOT interchangeable
+```
+
+Three directions proven: a contaminated tag refuses naming the matched marker; `--backend peft`
+refuses naming why it needs a GPU; the stub path runs (the accept case, without which a harness that
+refused everything would pass its own test).
+
+**The gap that mattered, found by reading the stub's own output rather than its code.** The first
+stub counted tokens with `len(completion.split())`, and a SMILES has no spaces — **so every product
+was exactly ONE token and `product tokens median 1 (min 1, max 1)`.** That leaves the span handling
+and the per-sequence-versus-per-token distinction **completely unexercised, in a harness whose entire
+point is that a per-sequence sum is confounded with product LENGTH.** A stub that cannot vary the
+token count cannot test the thing the metric turns on.
+
+Fixed by attaching the **real tokenizer — tokenizer only, no weights, no GPU**, the same move that
+made the prompt reconstruction checkable. Token counts are now genuine (**median 38, min 21, max
+133**), and the confound is then **demonstrated rather than asserted**:
+
+```
+a CONSTANT per-token difference of +0.25
+   per-token  median +0.2500      <- the figure to read
+   per-sequence median +9.5000    <- same effect, 21 to 133 tokens: a 6x range from LENGTH alone
+```
+
+**An absent tokenizer is reported in the header and recorded as `token_counts_are_real: false`**,
+never silently skipped — a fallback that quietly disables the length handling is the same shape as a
+fixture default that makes a guard skip everywhere.
+
+**Every stub artifact carries `IS_STUB: true` and a disclaimer stating that no number in it is a
+result about any model.** A stand-in backend may never produce a reported result.
