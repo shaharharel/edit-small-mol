@@ -11005,3 +11005,87 @@ misdescribes a CURRENT one.** The refused 18/18 judge design is kept under its o
 what it records -- design history. The unsuffixed `REASONING_EVAL_TABLE.txt` had to become a pointer because it
 held a superseded *current* result under the name anyone opens first. **Same word "superseded", opposite
 handling, and the discriminator is whether the name still tells the truth about what is inside.** (2026-12-27)
+
+### PARTITION DISPUTE RESOLVED: the reviewer was right to the ROW (2026-12-27)
+
+Restated by re-labelling every row from the governing assignment **BEFORE any count**, rather than computing over
+the re-run partition and footnoting it:
+
+    stage                           train  valid   test   total  reviewer  agrees
+    all five X/G/H/S/Y present      11727   1358   2377   15462     15462  EXACT
+    broad AND complete              10528   1179   2178   13885     13885  EXACT
+    proxy-filtered AND complete      9398   1124   1967   12489     12489  EXACT
+
+    ours, previously reported        9659   1174   1656
+    supervision events, cap 2: text-keyed 2,220 and prompt-plan-keyed 3,605 -- BOTH EXACT
+
+**Six apparent disagreements, one root cause, and the arithmetic was never in doubt. The published TOTALS are
+partition-independent and unchanged; only the BREAKDOWN moves** -- a correct number over the wrong population,
+which is the shape of the whole error.
+
+    unit                   train  validation   test    TOTAL
+    rows_pairs              9398        1124   1967    12489
+    publications             921         112    190     1223
+    prompts_M2              2372         308    520     3200
+    plans                   1251         145    252     1648
+    distinct_hypotheses     1233         142    252     1627
+    distinct_strategies     1249         145    252     1645
+    distinct_products       8795        1047   1868    11710
+
+Test counted from HASHES only; no test outcome read.
+
+### The byte-identical panel was the WEAKER agreement, and it looked like the stronger one
+
+**Panel pair_uids not in governing train: 1,702. base-owner's audit, reached through a PUBLICATION join rather
+than set arithmetic over pair_uids, gives 1,345 historical-test + 357 historical-validation = 1,702. Exact, from
+two routes sharing no code.**
+
+**And the comparison that corrects an earlier claim of ours: this morning's byte-identical safe panel is the
+WEAKER agreement, not the stronger.** base-owner FILTERED train-owner's builder output, **so byte-identity there
+confirmed the FILTER and not the POPULATION** -- one source, two names. The 1,702 agreement has no shared source.
+**Byte-identity between two artifacts is evidence about whatever step they share, and when one is derived from
+the other that step is the whole thing.** Reported as the weaker claim by the owner who would have benefited from
+the stronger reading.
+
+**And `--historical-safe-only` lets the builder PRODUCE the safe panel rather than only refuse one, with the
+filter applied before the gate and VERIFIED BY IT rather than trusted** (23,561 -> 18,945 rows, 2,016 -> 1,619
+publications). Against the real M5-H population the gate exits 9 naming 314 test / 83 validation / 97
+forced-reserved, **reproducing base-owner's standalone audit from a different code path**, panel unwritten. Suite
+844 passed, 9 skipped, 0 failed. **The hash check was not relaxed to manufacture an accept case.**
+
+### The empty-file sentinel caught MID-COPY, where a presence check would have passed it
+
+    train_frac025   sha256 e3b0c44298fc1c14   0 rows   <- sha256('') -- the file existed and was EMPTY
+
+**A presence check would have counted it as landed.** Nothing was wrong with the transfer; it was in flight.
+This project already knows that sentinel from the manifest's completeness test, where it passed all 138,904
+rows -- **it is now also worth recognising by sight in a transfer verification, where the file is real, present,
+and holds nothing.**
+
+### A WATCHER THAT REPORTS AN OUTAGE WHEN ITS OWN COMMAND IS BROKEN
+
+    the monitor emitted: "PROBE UNREACHABLE 20 consecutive times"
+    while, in that same window, its author ran FOUR successful ssh calls to that host
+
+**Two defects, and the second made the first invisible:** the ssh command lived in a SHELL VARIABLE and zsh does
+not word-split, so `$SSH 'script'` ran the entire string as a command name (`exit 127`); and **the probe's stderr
+went to `/dev/null`, so a BROKEN COMMAND and an UNREACHABLE HOST produced byte-identical empty output.**
+
+**The three-state logic keyed on EMPTINESS, and emptiness has at least three causes: unreachable host, broken
+command, genuinely empty result.** So *"NOT a statement about job state"* was correct and **insufficient -- it was
+also not a statement about reachability, which is what it asserted.** The `set -- $H` trap is already in this
+record and was reintroduced.
+
+**The part that earns its keep: a SECOND blindness, caught by testing the probe before arming the watch.** v2's
+first probe returned **exit 0 with empty output**, because `ssh -n ... "bash -s" < script` **forces stdin from
+`/dev/null`, so `bash -s` read an empty script, exited 0 and printed nothing.** **v2's own logic reads exit 0 plus
+no change as "success, nothing new" -- so it would have been blind in a NEW way, reporting health forever**, and
+undetectable from outside. It was caught only by running the probe once by hand, **and by requiring BOTH halves --
+exit 0 AND non-empty output -- where the exit code alone was precisely the defect.**
+
+**The rule: "test the probe before arming the watch" is not hygiene, it is the only control available, because a
+watcher's failure mode is SILENCE and silence is indistinguishable from a quiet night.** Both of that session's
+watchers failed in ways that produced a perfectly healthy-looking stream.
+
+The blind window cost nothing and that was luck: no state changed in it. **A shard completing or a smoke failing
+would have gone unreported for half an hour with no way to know.**
