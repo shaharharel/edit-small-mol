@@ -13489,3 +13489,48 @@ recorded from `/proc/<pid>/cmdline`.
 
 **Its trainable-parameter count is PENDING rather than derived**, because no snapshot exists to count tensors
 from and computing it from the rank and a layer list would be computing the number rather than measuring it.
+
+### THREE NEAR-VACUOUS DISCRIMINATORS IN ONE SESSION, ALL PROPOSED BY THE COORDINATOR (2026-12-28)
+
+    M5-S on m5h safe    7,344 rows · 1,002 strategies · 118 st/ep · 590 steps
+    M5-S on core safe   7,569 rows ·   998 strategies · 119 st/ep · 595 steps
+
+**The proposed discriminator was "595 steps means core safe, ~460 means m5h safe." It is 590 against 595 -- five
+steps, 0.8% apart -- so a step count read from the log could not have told the panels apart, and had the wrong
+panel been launched the check would have PASSED.** The strategy counts are no better at 1,002 against 998.
+**The only quantity that separates them is the ROW COUNT, 7,344 against 7,569.**
+
+    1. `per_epoch_units` against the group count, for M5-S on the core panel
+         -> identical whether `--arms` is right or wrong; "structurally immune", not checked
+    2. the `__`-placeholder grep                 -> returned 0 and passed, because the
+         placeholder genuinely was absent and the VALUE was wrong
+    3. the step count as a panel discriminator   -> 0.8% apart, proposed as the safeguard
+         against precisely the mistake it would have missed
+
+**All three were proposed by the coordinator as the instrument that would catch a specific error, and all three
+would have passed on that error.** The shape is constant: **a quantity that differs between the right and wrong
+state by less than its own noise, or not at all, cannot discriminate however carefully it is read.** Before
+prescribing a check, compute what it reads in BOTH states.
+
+**The M5-S launch check is therefore the ROW COUNT and nothing else available works.**
+
+### The panel contradiction, and where each half came from
+
+**The recommendation was (b) and the configuration line echoed the coordinator's earlier "core safe" without
+noticing it contradicted that recommendation.** Both owners had written both panels in adjacent messages.
+**Resolved: (b), m5h safe, 7,344 rows -- the IDENTICAL set the 987-pool comparator trained on, verified, with
+only the supervised field differing.** Budget derived by the preflight to 590 steps with no step count carried.
+
+### The full-data arm has TURNED, on five evaluations rather than two
+
+    260  1.1501 NEW MIN
+    270  1.1620 · 280  1.1601 · 290  1.1748 · 300  1.1685 · 310  1.1620
+
+**The minimum has stood for 50 steps with no new low.** Against the 987-pool arm's 1.2009 that is **4.2% better
+on the same monitor with the hypothesis pool as the only difference -- at 2.9x the steps.** So the honest
+statement is that **the larger pool reaches a LOWER MINIMUM and TAKES LONGER to get there**, which is the
+capacity result read in reverse: there, less capacity meant slower with the same floor; here, more data means
+slower with a lower floor.
+
+**And Q/V-only is reproducing rank-8's catch-up: 9.8% behind the control at step 60, 3.8% behind at step 120 and
+still descending.** Two arms now show it, which is why neither was called from early points.
