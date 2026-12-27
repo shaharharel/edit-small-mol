@@ -4923,3 +4923,53 @@ Two instrument notes from the same scoring, both self-reported:
   Reference-count profile confirms it (scored 128: mean 3.50, 50% singletons; full 381: mean 3.62, 51%),
   which makes the partial numbers more trustworthy than a prefix would be. **A partial panel's
   SAMPLING STRUCTURE is part of its result**, the same way a count carries its denominator.
+
+### The scaffold ALL column nearly INVERTS the recovery ranking across five arms (2026-12-27)
+
+E2Dev, n=381, K=10 for every arm (mol2mol and rules TRUNCATED from K=50, the free direction).
+Morgan r=2/2048 chirality ON; Bemis-Murcko via `MolToSmiles`, stereo preserved.
+
+    arm              D exact    E     P   | scaff ALL  trivial changing NOVEL | par.copy  U_K
+    mol2mol          42/381    61   114   |  168 (3rd)   151     17      29   |   0.4%     8
+    M1 (trained)     15/381    23    47   |  173 (1st)   159     14      18   |   2.0%     9
+    rules_frequent   12/381    19    36   |  154 (5th)   150      4       5   |   0.0%     8
+    rules_random     10/381    17    28   |  155 (4th)   151      4       5   |   0.0%     8
+    drugassist        2/381     2     3   |  171 (2nd)   166      5       8   |  14.0%     4
+
+**Scaffold ALL ranks M1 FIRST and DrugAssist SECOND; exact recovery ranks DrugAssist LAST, 2 of 381
+against mol2mol's 42.** DrugAssist buys second place by **returning the parent 14.0% of the time** --
+7x M1 and 35x mol2mol -- and a returned parent retains the parent scaffold by construction.
+
+**The NOVEL stratum tracks recovery instead** (29 > 18 > 8 > 5), which is exactly the job it was
+specified for, and it was specified BEFORE any of these arms were scored. **Had the ALL column shipped
+alone, a trained arm and DrugAssist would have led a table on which they recover 15 and 2 of 381.**
+This is the standing rule -- Scaffold Hit@K is never a single number -- demonstrated on five arms at once
+rather than two, and it is the second metric after MaxTan whose aggregate form rewards conservatism.
+
+### M1 is INDISTINGUISHABLE from a rules baseline, on a panel 8.3x larger (2026-12-27)
+
+Paper-clustered paired bootstrap, publication as resample unit, 124 papers / 381 queries:
+
+    M1 - drugassist        D  +0.0341 [+0.0118, +0.0613]   excludes 0   M1 WINS
+    M1 - mol2mol           D  -0.0709 [-0.1325, -0.0101]   excludes 0   M1 LOSES
+    M1 - rules_frequent    D  +0.0079 [-0.0361, +0.0506]   SPANS 0      INDISTINGUISHABLE
+    M1 - rules_frequent    P  +0.0289 [-0.0288, +0.0848]   SPANS 0      INDISTINGUISHABLE
+
+**The trained arm is not separable from a rules baseline on exact recovery and loses to an off-the-shelf
+MMP model.** This reproduces E1Dev's negative on 381 queries rather than 46 -- **the first time the
+contrast has had the power to return a REAL interval rather than a wide one**, which is E2Dev's second
+payoff after the rule-prior negative. E1Dev could not have separated a 0% arm from a 5% one; it equally
+could not have separated M1 from rules.
+
+**Three things this is not**, stated with the result rather than discovered later: not a K=50 result
+(M1's K=25/50 are UNAVAILABLE, a budget never generated); not an architecture comparison (M2 and M3
+pending); and **DrugAssist's weak showing carries OUR decoding confound** -- temperature 0.7, top_p 0.9,
+top_k 40 are ours, not upstream's, since the publisher recommends none, so a weak result there may be
+ours rather than the model's.
+
+Provenance on both streams: DrugAssist 3,810 rows = 381 x exactly 10, sha256 26cd1df791d2ed08 identical
+on host and laptop, **rows advanced 82 -> 381 ACROSS the blackout, which is positive evidence the run was
+unaffected rather than an absence of alarm**. Parse rate **82.0% (3,123/3,810) against E1Dev's 85.1%
+(1,958/2,300)** -- the 75%-at-n=80 scare was called noise WHILE it was 75% and resolved upward. M1:
+concatenation 381/381 with 0 missing / 0 extra / 0 duplicated, and **381/381 recomputed prompt sha256
+match the stored field**, which is the stronger provenance route rather than trusting the stored value.
