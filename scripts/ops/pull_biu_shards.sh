@@ -87,3 +87,25 @@ D=$(shasum -a 256 "${F[@]}" | awk '{print $1}' | sort -u | wc -l | tr -d ' ')
 echo "collapse check: ${#F[@]} traces files, $D distinct hashes"
 [ "${#F[@]}" -eq "$D" ] || { echo "REFUSING: collapse or duplication detected"; exit 6; }
 echo "PASS: no collapse"
+
+# --- RECONCILE AGAINST THE SOURCE, not against this run's own survey ---
+# The collapse check above proves the files that ARRIVED are distinct, and the row-count
+# check proves each stream examined is complete. NEITHER can see a shard that was never
+# looked at. A guard on what you processed cannot speak to what you skipped: when an ssh
+# inside the pull loop silently ate the listing, both guards passed while 22 files were
+# missing. The only instrument that catches an OMISSION is a count taken against the
+# SOURCE. This is that count, and it is why it lives after the collapse check rather than
+# instead of it -- they answer different questions.
+SRC_N=$(printf '%s\n' "$LIST" | grep -c . )
+DST_N=$(ls "$DEST" 2>/dev/null | sed -n 's/^\(e2dev_k50_[A-Za-z0-9-]*_shard[0-9]*\)__.*/\1/p' | sort -u | wc -l | tr -d ' ')
+echo "reconciliation: $SRC_N shard(s) COMPLETE at the source, $DST_N present at the destination"
+if [ "$DST_N" -lt "$SRC_N" ]; then
+  echo "REFUSING: the destination holds FEWER shards than the source reports complete."
+  printf '%s\n' "$LIST" | awk '{print $1}' | sort > /tmp/.pbs_src.$$
+  ls "$DEST" 2>/dev/null | sed -n 's/^\(e2dev_k50_[A-Za-z0-9-]*_shard[0-9]*\)__.*/\1/p' | sort -u > /tmp/.pbs_dst.$$
+  echo "  complete at the source but ABSENT here:"
+  comm -23 /tmp/.pbs_src.$$ /tmp/.pbs_dst.$$ | sed 's/^/    /'
+  rm -f /tmp/.pbs_src.$$ /tmp/.pbs_dst.$$
+  exit 7
+fi
+echo "PASS: destination accounts for every shard the source reports complete"
