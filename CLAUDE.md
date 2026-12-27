@@ -6490,3 +6490,73 @@ Suite with its invocation and condition: `SARSMITH_CHEMDFM_TOKENIZER=<staged cop
 PYTHONPATH=src python -m pytest tests/sarsmith_model/ -q` -> **796 passed, 9 skipped, 0 failed**, up from
 794 by exactly the two new tests. **Both test docstrings state that no number produced under the stand-in
 backend is a result about any model.**
+
+### The step series is a MONOTONE DESCENT, so the median overstates the cost 2x (2026-12-27)
+
+First BIU training measurement. Job 41797591 on **dice2, RTX PRO 6000 Blackwell (97,887 MiB), measured by
+`nvidia-smi` rather than the GRES label**; queue wait 56:22, which is the price of `--nice=10000` and
+exactly what it is for.
+
+    step  0        50.09 s   <- warmup
+    steps 1-9      22.1 - 29.0 s
+    steps 10-15    18.2 - 21.5 s
+    steps 16-19    11.18 / 11.49 / 11.26 / 11.47 s   tok/s 73.1 / 67.8 / 69.1 / 63.2
+
+    median over all 20   21.78 s    <- STARTUP-CONTAMINATED
+    median of last 10    19.21 s
+    last four            ~11.3 s    <- consistent with GCP's 10.9-12.8
+
+**The headline figure depends entirely on which window is taken, and the median alone would overstate Stage
+A's cost by about 2x.** Not claimed as a steady state: **four observations cannot establish one**, and the
+mechanism for a 4x speed-up over 20 steps is unattributed -- **tok/s ROSE while s/step FELL, so tokens per
+step stayed roughly flat and it is genuine acceleration rather than shorter sequences.**
+
+**And it REVISES the one-allocation answer given the same morning, which is the point of measuring:**
+
+    at ~11.3 s/step   ->  ~1,100 steps per 4-hour allocation
+    at   19.21 s/step ->  ~  650 steps per allocation
+    760-step config: 2.39 h (fits ONE) at the optimistic rate, 4.06 h (needs TWO) at the conservative one
+
+**"760 steps fits in one allocation" is true at one rate and false at the other, and 20 steps cannot decide
+between them.** The structural conclusions survive -- resumable chaining works, memory fits -- and that
+specific claim is now uncertain rather than established.
+
+**Settled cleanly.** Memory `30.2-30.5 GiB` across all 20 steps against GCP's 30.58-30.97 -- **near-exact
+agreement, so memory feasibility now rests on a BIU measurement rather than an extrapolation.** And the
+checkpoint cost nobody had a figure for:
+
+    ck_step_000020      1,652,308,770 B total
+      trainer_state.pt  1,101,595,173 B   <- optimizer state
+      adapter             ~526 MB
+    write time ~36 s, derived from mtimes against the summed step_seconds
+
+**A complete checkpoint is 1.65 GB, not the 526 MB an adapter suggests**, and the storage consequence is a
+Stage A design input: `/private/chechik-lab` has 466 G free at 96% full against a stated 150 GB ceiling, so
+**`--save-every 10` over 760 steps writes 76 checkpoints = 125 GB and nearly exhausts the ceiling on its
+own**, while `--save-every 50` gives ~24 and ~40 GB. **Wall-loss protection against storage, with numbers.**
+
+**Flagged rather than concluded: `monitor_is_decoupled_from_training_weights: False` in the resolved
+config.** Harmless in this probe -- `structure_weight 1.0` makes the two weight sets coincide -- **but a
+reweighting ablation run on THIS BIU tree would carry exactly the confound the project removed on GCP.**
+`code_sha256 1b910ba5f8e434c2` is recorded so staleness can be checked rather than asserted.
+
+**And `[earlystop] eval at []`: no evaluation passes ran, so 758 s EXCLUDES monitor cost entirely** and a
+real Stage A with evaluations will be slower than anything above.
+
+**An instrument flaw, self-reported: the driver-level peak-VRAM query ran AFTER the training process
+exited, so it read `0 MiB`** -- a clean zero from a question asked at the wrong moment. The usable number
+came from the trainer's own per-step log. **The query belongs inside the run, not after it.**
+
+### L40S beat Blackwell by 16.5% WHILE CONTENDED, and its author compromised the cleaner measurement (2026-12-27)
+
+    shard00  dice2    RTX PRO 6000 Blackwell   3:20:33   83.6% of a 4-hour wall
+    shard01  quantum5 L40S                     2:47:31   69.8%  COMPLETED
+
+**The L40S finished 33:02 faster -- and it did so while contended**, because a throttle raise had put
+shard02 on the same two-GPU node for most of shard01's run. **So the faster arm was the handicapped one**,
+which strengthens rather than weakens the contention reading of shard00, and the probe's own 50%
+utilization from another tenant on dice2 is consistent with it.
+
+**But one shard each cannot separate GPU class from contention, and its author compromised the cleaner of
+the two measurements between predicting and measuring.** The honest statement: **no shard has hit the wall,
+the worst observed is 83.6%, and the margin on Blackwell is 39:27.**
