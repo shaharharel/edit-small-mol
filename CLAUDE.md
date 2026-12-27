@@ -5991,3 +5991,62 @@ Cost from measured throughput: **M1 at K=10 over all 381 queries is 22.1 h for t
 or 14.7 h if the existing stream serves as the real arm** -- and that reuse must be verified by
 re-deriving seeds rather than taken from the docstring. M2 33-50 h, M3 22-33 h. Recommended order: M1
 first, M3-M `generator` second.
+
+### REVERSED: 26 of the baseline's 42 recoveries are EXACT PAIRS in its published corpus (2026-12-27)
+
+**This supersedes the year-test reading committed three hours earlier, and it resolves against that test.**
+
+Both instruments verified before use, and the second one mattered because the download was resumed after
+a mid-stream timeout:
+
+    published MD5   9a578b3d92415428048e6689ed5acb81   MATCHES (3,226,498,907 B)
+    train rows      2,287,588                          EXACTLY the published figure
+
+Of mol2mol's 42 exact direct recoveries at K=10, the recovered pair is:
+
+    an exact directed pair in the published TRAINING corpus   26      61.9%
+    reverse pair only                                          0
+    both molecules present, that pair absent                   1
+    parent only present                                        0
+    recovered molecule only present                            6
+    neither molecule in the corpus                             9
+
+**THE CONTROL IS THE RESULT, NOT THE COUNT.** The obvious confound is that references sitting in an MMP
+corpus are BY CONSTRUCTION MMP-like, and mol2mol is an MMP model, so exposure would correlate with the
+kind of edit it makes at all. Tested, and it fails to explain it:
+
+    arm              exposed        unexposed       ratio   Fisher p
+    mol2mol          27/44  61.4%   15/337  4.5%    13.8x   1.89e-19
+    rules_frequent    1/44   2.3%   11/337  3.3%     0.7x   1.00
+    rules_random      1/44   2.3%    9/337  2.7%     0.9x   1.00
+    drugassist        0/44   0.0%    2/337  0.6%     0.0x   1.00
+
+**The rule arms are themselves goal-blind MMP transformation samplers on the same parents and show NO
+advantage on the exposed subset -- 0.7x and 0.9x at p=1.00.** If exposed queries were merely easier or
+more MMP-like, they would gain there too. **The effect is unique to the arm whose published corpus defines
+the split.** Same rules-row logic that made the year test strong, now pointing the opposite way.
+
+**Why the two results disagree, and why this one wins: paper year is a PROXY tested at a 2021 cutoff while
+the training window is publications 2000-2017; pair membership is the thing itself.** The year test was
+both coarser and measuring something else, which is exactly why it returned null. **An earlier null from a
+proxy does not survive a direct measurement of the quantity.**
+
+**Concentration and exposure are separate phenomena, and the three concentrated publications do NOT drive
+it** -- the largest is BELOW the panel rate: `doc_111516` 3 of 9 exact (33%), `doc_71824` 3 of 4 (75%),
+`doc_105119` 4 of 4 (100%), all others 16 of 25 (64%).
+
+**Claim level, in every cell rather than a header: this is PUBLISHED-CORPUS OVERLAP.** The archive is He
+et al. 2022's released MMP dataset, the lineage REINVENT4 Table 4 identifies the prior with, and **that
+prior ships no pair list** -- only `origina_data_source: "ChEMBL 28"`. **Nothing here establishes that the
+checkpoint trained on these rows.** What makes the inference strong is not the corpus identity but the
+per-arm control, **which would hold under any corpus that predicts mol2mol's hits and nothing else's.**
+
+**What it costs us, stated by the person who found it: mol2mol's 42/381 is no longer usable as a clean
+external reference point.** The defensible comparison is the unexposed subset -- **mol2mol 15/337 = 4.5%
+against M1's 3.9% panel-wide -- where the 2.8x gap we have been reporting largely disappears.** That needs
+recomputing per arm on the unexposed split before anyone quotes it.
+
+**Reverse pairs are 0 on both panels because the corpus carries both directions as separate rows, so the
+forward match always fires first** -- a zero with a mechanism rather than an absence. And SARsmith's own
+population was measured FIRST and shares nothing with either panel, so the exposure question was not asked
+only of the baseline that beat us.
