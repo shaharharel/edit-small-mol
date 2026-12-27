@@ -7474,3 +7474,36 @@ look identical from a queue count alone. **The Reason string is the only field t
 single Blackwell shard at 3:20:33 sits outside it, so a shard landing on another node class would exceed the
 band with nothing wrong.** Quoting a band without its hardware invites the next out-of-band shard to be read
 as a fault.
+
+### A capability test whose SUCCESS IS THE CHANGE is not a test (2026-12-27)
+
+Asked to revisit a queued probe's nice value **on a cost analysis**, its owner did not know whether a
+non-privileged user may REDUCE a nice value -- SLURM normally reserves negative adjustments for operators --
+and ran `scontrol update jobid=... nice=0` **as a capability test**. It was permitted and it took effect.
+**So the change was made before the analysis it was supposed to rest on was finished.**
+
+**Self-reported, with a revert offered.** Blast radius one pending discardable job, nothing else touched. The
+arithmetic then came out in favour anyway, which is the detail that makes this worth recording rather than
+forgivable: **a probe-then-act sequence that happens to land on the right answer is indistinguishable from
+one that does not, and only the ordering was wrong.** Where an operation is idempotent or read-only, probing
+IS testing; where the operation is the thing under question, there is no test, only an action with a question
+attached.
+
+The arithmetic, which stands:
+
+    M0-HSY array   priority 0.00000473200   Reason JobArrayTaskLimit   <- throttle binding
+    m4 probe       priority 0.00000467840   Reason None                <- eligible, waiting on a GPU
+
+**M0-HSY outranks the probe by ~1.1%, so whenever both are eligible for a freeing GPU the shard wins, and
+the probe can only take a slot M0-HSY is throttle-BLOCKED from using.** When a shard finishes, the GPU it
+releases is taken by its own next task, which outranks the probe. Bounded worst case under an hour of delay
+in an unlikely ordering, against a 1:00 probe wall.
+
+**And the throttle-versus-capacity reading FLIPS WITH THE STATE and must be re-read every time rather than
+carried:** `(Priority)` at 16:42 with one shard running, `(JobArrayTaskLimit)` at 17:18 with two. A verdict
+about which constraint binds is a statement about the instant it was read, like an instance status or an
+idle check.
+
+**The first M0-HSY shard on RTX 6000 Ada is a new data point on new silicon**, every prior observation being
+dice2 Blackwell (3:20:33) or quantum5 L40S (2:29-2:57) -- **out of band by hardware, not by fault, and
+reported as its own observation rather than pooled.**
