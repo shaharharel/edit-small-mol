@@ -13435,3 +13435,57 @@ two thirds of its pool.** A property of the two panels, not luck and not a diffe
       hypothesis input does not help": the input is near-redundant with the prompt beside it
     monitor v1 drops 141 of 240 rows at ROW level for a strategy target, so the two arms' AGGREGATE
       values are not comparable and the comparison runs on the PER-FIELD series, which both log
+
+### REDUCED CAPACITY SLOWS LEARNING AND BARELY MOVES THE MINIMUM: the early gap is 27x the final one (2026-12-28)
+
+    step    r32 control    rank-8     Q/V-only
+      10       1.9664      2.0302      2.0230
+      20       1.7132      1.9246      1.9315
+      30       1.6084      1.7535      1.8246
+      40       1.5474      1.6544      1.7240
+      60       1.4853      1.5705      1.6311
+
+    at step 60   control 1.4853 vs rank-8 1.5705  = +0.0852
+    at MINIMUM   control 1.4639 vs rank-8 1.4671  = +0.0032
+    the early gap is 27x the final one
+
+**Clean monotone separation from step 30, all three arms from an identical frozen 2.0446 -- and the separation
+does not survive to the minimum. Rank-8 CATCHES UP.** So reduced capacity **slows learning substantially and
+barely changes the attainable minimum**, which is a more interesting statement about capacity than "rank-8 did
+not improve" -- **and it is visible only because the arm ran to its own stop after a turn had been called on it
+from two points.**
+
+**That converts "do not call a curve from early points" from caution into a measurement: the early curve ranks
+these arms in an order the minima do not reproduce, by a factor of 27.** Every premature call in this campaign
+has been on exactly this shape.
+
+**What it does NOT establish: that Q/V-only will also catch up.** One arm caught up, and **Q/V restricts WHICH
+LAYERS adapt rather than how many parameters**, so its own stop decides it. Stated so the rank-8 example cannot
+be read as a prediction in the opposite direction either.
+
+### The panel conflict, caught before launch
+
+**The recommendation named the m5h safe panel and the confirmed configuration named core safe** -- `--epochs 5`
+at 595 steps is 7,569 rows, which is the core panel -- **and on that panel there is no M5-H comparator at all,
+which is the objection the recommendation existed to avoid.** Both owners had written both panels in adjacent
+messages and neither could resolve it from the other's summary. **Resolved as the m5h safe panel: identical
+7,344 rows / 1,007 episodes to the 987-pool comparator, only the supervised field differing.**
+
+### A provenance field absent for the ONE arm whose identity it carries
+
+    PASSED     --target-modules q_proj v_proj
+    RECORDED   `target_modules` appears 0 TIMES in resolved_config
+
+**Absent, not present-with-None -- and the first read was a `.get()` that returned None and was reported as
+"recorded as None", one message after that distinction had been invoked.** A `.get()` separates those states only
+by accident.
+
+**And it is the worst possible field for it: the artifact records rank, alpha, dropout and lr -- every knob the
+arm SHARES with the control -- and nothing about the one knob that makes it a different arm. From the artifact
+alone, Q/V-only is indistinguishable from the r32 control.** Fixed forward with `train_diagnostic` added for the
+same reason -- **an arm whose gap column exists only because a flag was passed must record that it was passed,
+and three dead arms already proved that flag decides whether the arm runs at all** -- and the running arm's value
+recorded from `/proc/<pid>/cmdline`.
+
+**Its trainable-parameter count is PENDING rather than derived**, because no snapshot exists to count tensors
+from and computing it from the rank and a layer list would be computing the number rather than measuring it.
