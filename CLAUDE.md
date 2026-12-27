@@ -5213,3 +5213,62 @@ columns away in the printed table.** It felt checked because it was SOURCED; the
 the other way, and reading the direction took one subtraction nobody did. **A cited number is not a
 checked inference.** Printing the evidence beside the conclusion does not help when the evidence is
 already printed and its SIGN was never read.
+
+### The prompt axis was finally HELD FIXED, and the 3.9% coincidence did not survive (2026-12-27)
+
+    queries with BOTH prompts stored   160 of 160
+    byte-identical                     160 of 160
+
+**This is the first M1-versus-frozen comparison in the project where the prompt is PROVABLY the same
+string.** The historical M0-Y contrast was confounded on exactly this axis -- it ran 47 minutes before
+the output contract existed -- and the confound is ABSENT here, matched by measurement rather than by
+assertion.
+
+**And the two parse policies turn out to be two different FIELDS, not two strictnesses of one reading.**
+Even the file named as scoreable has `smiles` empty on all 1,600 rows, because M0-Y emits no tagged
+product at all; its molecules exist only in `traces.untagged_canonical`. Applied symmetrically to both
+arms.
+
+    arm     closed+valid  closed+NOvalid  unclosed+valid  unclosed+none   closure
+    M0-Y          9             0              7009            982         0.1%
+    M1         3292             0                 0            518        86.4%
+
+**M0-Y closes a tag on 0.1% of attempts while producing a valid molecule on 87.7%: it generates
+chemistry and will not adopt the format.** M1 closes on 86.4% with ZERO unclosed-but-valid, which is why
+its two policy readings coincide exactly. The 2x2 is what separates formatting compliance from chemical
+recovery; two marginal rates cannot.
+
+**With the prompt fixed, the chemistry is a TIE:**
+
+    FULL n=160  K=10   M1 contract 3 (1.9%)   M0-Y contract 0   M0-Y permissive 5 (3.1%)
+    RED. n=150  K=10   M1 contract 3 (2.0%)   M0-Y contract 0   M0-Y permissive 5 (3.3%)
+
+    M1 - M0Y contract    K=10  +0.0187 [+0.0000, +0.0432]  W/L/T 3/0/157  spans 0
+    M1 - M0Y permissive  K=10  -0.0125 [-0.0380, +0.0122]  W/L/T 2/4/154  spans 0
+
+**Under contract M1 leads 3-0; under recovery M0-Y leads 4-2; neither is significant.**
+
+**The 3.9%-versus-3.9% agreement was an artifact of two different denominators.** Treated as the
+hypothesis under test rather than as background:
+
+    quoted on DIFFERENT populations   M0-Y perm 5/128 = 3.9%   M1 15/381 = 3.9%
+    measured on the SAME 160 queries  M0-Y perm 5/160 = 3.1%   M1  3/160 = 1.9%
+
+**M1 falls from 3.9% to 1.9% once restricted to the queries M0-Y also ran.** The coincidence outcome,
+not the interesting one -- and it was only ever answerable on an intersection. Ceiling saturation is 10
+of 160; both denominators are reported and **no verdict changes** (1.9% -> 2.0%, 3.1% -> 3.3%).
+
+### A stalled transfer looks exactly like a slow one, and the process stays alive (2026-12-27)
+
+    remote  1,017,163,366 B  sha 16c5276e26f4bc25
+    local     883,107,840 B  sha f2eafbe4864246ce   <- 86.8%, WRONG HASH
+    scp process ALIVE at 20:02 elapsed, file NOT growing across two full hashes
+
+**Nothing reported an error.** A wedged tunnel and a slow one are indistinguishable from outside, and the
+only thing that separated them was taking the SIZE TWICE with real time between the readings. A single
+reading, however carefully taken, cannot tell a stalled transfer from a running one.
+
+Same family as the `scp` that collapsed five identically-named shard files into one and exited 0:
+**a transfer tool reports on its own invocation, never on the bytes that arrived.** Size and hash at each
+hop is the only instrument that distinguishes them, and it caught two different failures in one morning.
+The partial was QUARANTINED under a name stating its state rather than deleted or overwritten.
