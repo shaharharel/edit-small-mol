@@ -10616,3 +10616,47 @@ Belongs in a methods section, not a footnote. In this lane alone:
 No new generation, no new training, no additional GPU time produced any of the three. **That is the strongest
 available argument for spending measurement effort on controls rather than on arms** -- and it is this
 campaign's own experience rather than a methodological preference.
+
+### A stub that cannot vary its TOKEN COUNT cannot test what the metric turns on (2026-12-27)
+
+The likelihood harness's first stub counted tokens with `split()`, **and a SMILES has no spaces -- so every
+product was exactly one token: `median 1 (min 1, max 1)`. That left span handling and the per-sequence-versus-
+per-token distinction COMPLETELY UNEXERCISED, in a harness whose entire point is that a per-sequence sum is
+confounded with length.** Found by **reading the stub's OUTPUT rather than its code.**
+
+Fixed with the **real tokenizer -- tokenizer only, no weights, no GPU**, the same move that made prompt
+reconstruction checkable. Counts became genuine (median 38, min 21, max 133) **and the confound became a
+demonstration rather than an assertion:**
+
+    a CONSTANT per-token difference of +0.25
+       per-token     median +0.2500   <- the figure to read
+       per-sequence  median +9.5000   <- the same effect, a 6x range from LENGTH alone
+
+An absent tokenizer is reported in the header and recorded as `token_counts_are_real: false`, **never silently
+skipped**, and every stub artifact carries `IS_STUB: true` with a disclaimer that no number in it is a result
+about any model. **The frozen reference is DERIVED from the shared prompt rather than chosen** -- M1/M3-M ->
+M0-Y (192), M2 -> M0-HSY (384), M3-R -> M0-HSY (256) -- and contaminated tags refuse by marker.
+
+### The historical assignment is verified BY HASH, because shape cannot separate the two
+
+**The in-tree assignment differs in 35.7% of publications while carrying the SAME SEED and the SAME MARGINALS,
+so the two are indistinguishable by shape and only the hash separates them.** A path-based check would have
+passed the wrong file. `absent` is a third state, never defaulted into train; **zero namespace matches REFUSES
+rather than reporting zero exposure**; every bucket ships its ID list.
+
+**And it reproduces the standalone audit exactly from code that shares nothing with it** -- 132 test / 29
+validation publications, 1,345 / 357 rows, 36 reserved on the expanded panel; clean on the safe one. **Two
+independent implementations agreeing on every figure is a genuine cross-check rather than one measurement
+restated** -- which matters because three confirmations once agreed here because they shared a defect.
+
+### 383 M of source arrived as 1.1 G, and the ALLOCATION figure is the destination's
+
+File counts matched exactly, so nothing extra arrived: **block-size amplification over 20,765 mostly-small
+files on the shared filesystem.** The figure that matters for a quota is the destination's, not the source's.
+The off-by-one resolved exactly to **one tracked symlink** that `find -type f` excludes by definition.
+
+**And `quota -s` on the login node reported a directory quota for ANOTHER LAB -- the documented quota-tool trap
+in a new costume: the tool answers about whatever export it finds, not about the user who asked.** It was
+printed rather than interpreted, and not pursued. **Measured usage comes from `du`.** Separately,
+`/private/chechik-lab` has moved from 466 G free to 340 G at 97% used, **none of it ours -- an earlier capacity
+reading is not a current one.**
