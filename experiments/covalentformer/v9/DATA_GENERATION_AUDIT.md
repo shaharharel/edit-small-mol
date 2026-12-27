@@ -10974,3 +10974,69 @@ the coincidence this project has been bitten by, and the intersection is what se
 **Ceiling saturation: 10 of 160 queries hit the token limit on 100% of attempts** — structurally
 unscoreable at a 192-token budget, not evidence about the model. **Both denominators are reported
 and NO verdict changes between them** (1.9% -> 2.0%, 3.1% -> 3.3%).
+
+### Finding 55 — WITHDRAWN: "strided therefore representative". A stride covers the index, not the difficulty
+
+**Date**: 2026-12-27. I wrote that M3's strided completed set is "far more representative than a
+prefix of the same size". **Withdrawn.** Verified independently on the same artifacts:
+
+```
+arm              M3-completed 256    remaining 125      ratio
+M1                7/256 =  2.73%     8/125 =  6.40%     2.34x
+rules_frequent    4/256 =  1.56%     8/125 =  6.40%     4.10x
+mol2mol          27/256 = 10.55%    15/125 = 12.00%     1.14x
+drugassist        0/256 =  0.00%     2/125 =  1.60%      n/a
+```
+
+**The remaining queries recover at more than twice the rate for M1 and FOUR times for
+`rules_frequent`.** The mod-12 breakdown shows the mechanism: M1's 15 hits sit at positions
+{1,3,5,6,7,8,9,10,11}, and the four positions belonging to the unrun shards (8,9,10,11) carry 8
+of them against 7 across the eight completed positions.
+
+**A stride guarantees coverage of the INDEX SPACE and guarantees nothing about the distribution
+of difficulty ALONG it.** The panel's construction order evidently correlates with recovery, so
+striding and representativeness are independent properties and I conflated them.
+
+**What survives**: matched intersections remain valid, because both arms face the same queries.
+**What does not**: any extrapolation of M3's relative standing to the full panel. **M3's 12 of 256
+against M1's 7 is a matched partial and nothing more**, and the absolute rates on this subset are
+NOT estimates of the panel's rates.
+
+### Finding 56 — The matched 160-query table, and a `is_parent_copy` field that is vacuously False
+
+**Date**: 2026-12-27 · M0-Y and M1, **both on the exact 160-query intersection at the K=10
+prefix** — 1,600 attempts each, same population.
+
+**This replaces an earlier table of mine that compared 8,000 M0-Y attempts (K=50 over 160
+queries) against 3,810 M1 attempts (K=10 over 381 queries)** — two unmatched denominators drawn
+from two different populations, **the same defect that manufactured the 3.9% coincidence**, in
+the table built to analyse it. The complete-panel measurements are preserved separately.
+
+```
+arm     attempts  closed  valid  closure  validity  parcopy  U_K  diversity
+M0-Y      1,600        2  1,400   0.0013   0.8750   0.0569    6     0.459
+M1        1,600    1,353  1,353   0.8456   0.8456   0.0131    9     0.587
+```
+
+**Matched, M1's closure is 84.56% and M0-Y's is 0.13%.** M0-Y is the MORE valid arm (87.50%
+against 84.56%) and the less formatted one — it generates chemistry and will not adopt the
+contract. M1 yields 50% more unique non-parent molecules (9 against 6) and is more internally
+diverse.
+
+#### The stored `is_parent_copy` field is vacuously False on every row
+
+```
+stored is_parent_copy True    0 of 8,000
+canonical comparison True   407 of 8,000
+product_canonical non-empty   9 of 8,000
+```
+
+**The field is computed on the TAGGED product, which this arm does not emit, so `False` records
+that there was nothing to test rather than that no parent was returned.** Trusting it would have
+reported **0% parent copying for an arm that copies 5.7%** — and a frozen control that never
+returns the input is exactly the flattering result nobody would question.
+
+Sixth instance of an absence rendering as a measurement, and the first where the misleading value
+is a **boolean** rather than a count: `False` has no denominator to print beside it, so the
+cheap control that has caught the others — count it a different way and print both — is the only
+one available.
