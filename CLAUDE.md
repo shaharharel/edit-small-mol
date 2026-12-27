@@ -7067,3 +7067,48 @@ contended card is reproducibly faster than the uncontended one, which makes cont
 of the Blackwell shard's 3:20:33.** Still n=1 on Blackwell, so **this does not separate card class from
 contention; it makes the contention account harder to avoid.** Operationally unchanged: **worst observed
 83.6% of wall, nothing has approached it since, margin on the slowest shard 39:27.**
+
+### Matching on transformation character removes NONE of the exposure gap (2026-12-27)
+
+The MMP-likeness confound -- exposed references 2.51x more scaffold-retaining and 1.81x more MMP-like -- was
+raised as the thing that might explain the baseline's gap without contamination. **Matched on band, it
+explains none of it.** E2Dev, K=10, reference-level exposure, Morgan r=2/2048 chirality ON, Bemis-Murcko
+stereo preserved:
+
+    band            | mol2mol unexp/exposed  | M3 unexp/exp      | M1 unexp/exp
+    mmp_like        | 13/234  6% · 22/37 59% | 18/234 8% · 0/37  | 13/234 6% · 2/37 5%
+    not_mmp_like    |  4/181  2% ·  4/10 40% |  1/181 1% · 0/10  |  0/181 0% · 0/10
+    scaf_retained   |  6/167  4% · 20/31 65% | 10/167 6% · 0/31  |  4/167 2% · 2/31 6%
+    scaf_changed    | 11/246  4% ·  8/20 40% |  9/246 4% · 0/20  |  9/246 4% · 0/20
+    refs_4+         |  9/90  10% · 13/21 62% |  5/90  6% · 0/21  |  4/90  4% · 1/21 5%
+
+**Within `mmp_like` alone, both columns matched, mol2mol recovers 59% exposed against 6% unexposed -- a ~10x
+gap that holds in EVERY band.** The per-arm control is what makes it conclusive: **M3 recovers 0 exposed
+references in every band and M1 is flat.** If exposed references were merely easier or merely more MMP-like,
+the other arms would gain too. **So the confound is REAL and INSUFFICIENT, and both halves ship** -- it is
+why the rules control was load-bearing, and it does not do the work.
+
+**The mixture null held, with the rule FROZEN FIRST** (committed before any scoring, plan diversity
+ASSERTED -- prefix(5) covers 5 distinct plans on 381 of 381, and the script refuses otherwise):
+**MIX 19/360 against M3 19/360, indistinguishable from its better parent**, spanning zero everywhere, with
+the one excluding interval against M1, the WORSE parent. **Halving M3's budget and filling with M1 costs
+nothing, so M3's recoveries sit in its first five attempts. A mixture is not an architecture.**
+
+**The strict 337-query stratum changes no conclusion anywhere** -- every paired verdict identical to the
+360-query reference-level stratum at every K, **so it confirms rather than corrects.** **M3's count is
+invariant across all three strata (19/19/19) because it recovers no exposed references**, while mol2mol
+falls 42 -> 17 -> 15.
+
+**Exposure-filtered E and P are `not_examinable`, MEASURED rather than asserted:** D carries labels on 100%
+of references, **E on 32.7% -- the other 2,834 are borrowed from siblings, and all 2,834 of those siblings
+have a DIFFERENT PARENT** -- and P draws from the 91,073-row corpus with no labels at all. **Exposure is a
+property of the PAIR, so a sibling's label cannot be reused.** Unfiltered E and P still ship; the
+production-reference substitution stays refused.
+
+**M3-exclusive recoveries (14) SHRINK the molecule, -1.0 heavy atoms / -14.99 Da; M1-exclusive (10) GROW it,
++0.5 / +8.02. Against the literature's +3.0 / +33.03 neither is close and they miss in OPPOSITE
+directions.** The confound travelling with M1's row: **its exclusive wins sit on queries with a median 2
+references against M3's 1**, and more references is an easier query.
+
+**And one band worth watching: `sim>=0.8` unexposed, M3 12/101 (12%) against mol2mol 1/101 (1%)** -- the
+same high-similarity corner three analyses have now found, here on contamination-free references.
