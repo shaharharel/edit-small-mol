@@ -13191,3 +13191,64 @@ distinction M0-Y's silence lacked.**
   DrugAssist path; the workbook then showed `UNAVAIL` for an arm whose real figures are 0/100 at every
   K. **An absent INPUT presenting as an unavailable METRIC** — fixed by pointing at the real stream
   and re-running, not by special-casing the renderer.
+
+### Finding 93 — The DrugAssist `--mode` merge, taken from biu-owner's implementation after the ownership hook refused their commit
+
+**Date**: 2026-12-27 · `run_end_to_end_drugassist.py`. **The implementation is biu-owner's; the commit
+is mine, because the path is my claim.** They implemented and tested the merge, the pre-commit hook
+refused the commit, **and they reverted rather than using `ALLOW_SHARED_TREE_COMMIT`** — restoring my
+committed version and reverting their rename with the bytes verified unchanged
+(`4c11869e33e5582e` before and after). **Two owners committing to one file under one message is how an
+author line stops meaning anything**, and declining the override was the right call.
+
+**They were also right that the work was outstanding rather than done.** Verified against my own
+commit: **`ec99f40` touched only `CLAUDE.md`** (23 insertions, one file) — it records the diagnosis and
+prescribes the merge while the runner was unchanged, `mode=Mode.A` still hardcoded at line 220. **My
+own entry described a fix that did not exist in the code**, which is the documentation-ahead-of-
+mechanism failure recorded in this file, now committed by me.
+
+#### What the merge does
+
+```
+--mode  REQUIRED on generate, choices (A, B), NO DEFAULT
+        a default cannot distinguish "not set" from "set to A"
+_MODE   resolved ONCE before the 28 GB load; Mode B passes goal_text=q["objective"]
+record  carries mode, mode_provenance "declared_on_command_line", and a note saying why
+```
+
+**The field-name detail was checked against the artifact that actually produced the stream, not
+recalled**: `GenerationQuery.goal_text` is the dataclass field (`interface.py:102`) while the panel key
+is `objective`, and the recovered Mode B variant does `goal_text=q["objective"]` at line 297.
+biu-owner had it wrong first and corrected it against that file.
+
+**The pre-load refusal is biu-owner's addition and is kept.** A `--mode B` run on an objective-less
+panel would otherwise `KeyError` with 28 GB resident — **and this file exists partly because an
+`AttributeError` after a completed 2,300-attempt generation destroyed that run's record.** Refusing
+before the load is the same discipline as running `--help` in a deployed tree.
+
+#### Verified in FOUR directions by me, not accepted on the handoff
+
+```
+1  no --mode                        exit 2  "the following arguments are required: --mode"
+2  --mode B, objective-less panel   exit 1  REFUSING --mode B: 2 of 2 queries carry no objective
+3  --mode B, WITH objectives        exit 1  "mode: B (declared on the command line)" -> HFValidationError
+4  --mode A, objective-less panel   exit 1  "mode: A (declared on the command line)" -> HFValidationError
+regression  CUDA_VISIBLE_DEVICES="" PYTHONPATH=src python -m pytest tests/sarsmith_eval/test_lm_adapters.py -q
+            -> 69 passed, 0 skipped, 0 failed
+```
+
+**Cases 3 and 4 are the non-vacuity half and they are proven by reaching the WEIGHTS LOADER**: the gate
+let them through, so it is not a guard that refuses everything. Case 4 matters on its own — **Mode A on
+an objective-less panel is legitimate and must not be refused.**
+
+#### Two instrument errors in my own verification, both caught by redoing it
+
+- **My first run of cases 2-4 was INCONCLUSIVE and I nearly read it as a result**: all three died on
+  `--weights` before reaching the mode logic, so nothing about the gate was tested. **A refusal for the
+  wrong reason looks identical to the refusal you were testing for.**
+- **`echo "exit=$?"` after a pipe reported `exit=0` on an argparse failure** — the PIPESTATUS trap, for
+  the fourth time in this project, in the one place where the exit code was the verdict. Re-run
+  without a pipe.
+- And the probe panel was a bare LIST where the loader wants `{"queries": [...]}`, which produced
+  `TypeError: list indices must be integers` — **my fixture was wrong, not the code**, and reading the
+  real `QUERIES_E2Dev.json` shape settled it in one command.

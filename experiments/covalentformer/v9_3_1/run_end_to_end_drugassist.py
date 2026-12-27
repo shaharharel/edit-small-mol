@@ -190,6 +190,23 @@ def op_generate(a) -> int:
     print(f"queries: {len(queries)}  attempts/query: {a.attempts}  "
           f"total scheduled: {len(queries) * a.attempts}")
 
+    # Resolve the mode ONCE, from a required flag, and refuse BEFORE the 28 GB load rather than
+    # raising mid-generation. A Mode B query whose row carries no objective would otherwise
+    # KeyError after the model is resident, and this file already exists partly because an
+    # AttributeError after a completed 2,300-attempt generation destroyed that run's record.
+    _MODE = {"A": Mode.A, "B": Mode.B}[a.mode]
+    if _MODE is Mode.B:
+        missing = [q["query_id"] for q in queries
+                   if not str(q.get("objective") or "").strip()]
+        if missing:
+            raise SystemExit(
+                "REFUSING --mode B: %d of %d queries carry no objective (first: %s). Mode B "
+                "renders the objective into the prompt; generating without it would produce a "
+                "GOAL-BLIND stream under a goal-conditioned arm's name, which completes cleanly "
+                "and scores cleanly. Use --mode A deliberately, or supply a panel with "
+                "objectives." % (len(missing), len(queries), missing[0]))
+    print(f"mode: {a.mode} (declared on the command line; no default exists)")
+
     spec = ad.get(METHOD_ID)
     ck = spec.checkpoint.checkpoint_id
     # The backend is pointed at a LOCAL directory, so the declared checkpoint id has to be passed
@@ -217,8 +234,9 @@ def op_generate(a) -> int:
     counts: Counter = Counter()
     n_done = 0
     for q in queries:
-        gq = GenerationQuery(query_id=q["query_id"], mode=Mode.A,
-                             parent_smiles=q["parent_smiles"])
+        gq = GenerationQuery(query_id=q["query_id"], mode=_MODE,
+                             parent_smiles=q["parent_smiles"],
+                             **({"goal_text": q["objective"]} if _MODE is Mode.B else {}))
         atts = adapter.run_query(gq, k=a.attempts, seed=SEED, condition_id=CONDITION)
         for att in atts:
             counts[att.status] += 1
@@ -232,6 +250,12 @@ def op_generate(a) -> int:
     wall = time.time() - t0
 
     rec = {"method_id": METHOD_ID, "checkpoint_id": ck, "weights_dir": a.weights,
+           "mode": a.mode,
+           "mode_provenance": "declared_on_command_line",
+           "mode_note": ("--mode is REQUIRED on generate with no default, so this value was read "
+                         "from the invocation and cannot be an inherited default. The field "
+                         "exists because the previous path hardcoded Mode.A while being cited as "
+                         "the provenance for a Mode B stream."),
            "run_fingerprint": spec.run_fingerprint(), "condition_id": CONDITION, "seed": SEED,
            "attempts_per_query": a.attempts, "n_queries": len(queries),
            "attempts_total": sum(counts.values()), "status_counts": dict(counts),
@@ -501,6 +525,15 @@ def main() -> int:
     g.add_argument("--device", default="cuda")
     g.add_argument("--dtype", default="float16")
     g.add_argument("--out", required=True)
+    # REQUIRED, no default. op_generate hardcoded Mode.A while the E1Dev DrugAssist stream it is
+    # cited as the provenance for is Mode B on 2,300 of 2,300 attempts -- so the manifest's
+    # `generator` sha256 matched a file that could not have produced those attempts, which reads
+    # as provenance and is worse than a missing field. A goal-conditioned arm generated through
+    # the old path would have emitted prompts with NO objective, completed cleanly, parsed
+    # cleanly and scored cleanly as a comparator to the trained arms. A default cannot
+    # distinguish "not set" from "set to A", so there is none: the mode is always a read value.
+    g.add_argument("--mode", required=True, choices=("A", "B"),
+                   help="A: parent only. B: parent plus the objective. Never pooled.")
     g.add_argument("--method", default=DEFAULT_METHOD_ID)
 
     s = sub.add_parser("score")
