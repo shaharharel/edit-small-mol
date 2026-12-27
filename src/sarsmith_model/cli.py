@@ -3609,7 +3609,8 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
         k: ('declared_on_command_line' if ('--' + k.replace('_', '-')) in _argv
             else 'parser_default_not_passed')
         for k in ('k', 'budget_k', 'seed', 'dtype', 'device_map', 'decoding',
-                  'steps', 'epochs', 'accum', 'lr', 'warmup_frac', 'sampler')}
+                  'steps', 'epochs', 'accum', 'lr', 'warmup_frac', 'sampler',
+                  'arms', 'max_episodes')}
     out['flag_provenance']['_note'] = (
         'a value marked parser_default_not_passed was NOT chosen for this run. For a direct '
         'arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.')
@@ -3626,6 +3627,24 @@ def echo_config(a, resolved: Optional[dict] = None) -> dict:
     # `steps: 0` and the default is 20 -- a 0 is not reachable from that default, and
     # `config_path: None` rules out the config-nested reset. A recorded 20 has no such
     # argument available, which is precisely why this is needed.
+    # ARMS AND MAX_EPISODES GATE THE POPULATION, and neither was recorded until an M5-H arm
+    # trained on a third of its panel. `--arms` defaults to all four production arms and
+    # shared_episodes() keeps a row only if EVERY arm in that union can train on it -- which
+    # requires a strategy -- so a hypothesis-only task silently lost 11,601 of 18,945 rows and
+    # 1,990 of 2,977 unique hypotheses. The run was correct in its task, its panel and its seed,
+    # and measured a different population than its name claimed.
+    #
+    # resolved_config recorded `arms: None`: the DEFAULT rather than the four arms it resolved
+    # to, so the artifact could not show what was applied and the only evidence was a log line.
+    # `max_episodes: 0` has the same shape -- a chosen 0 and a defaulted 0 are identical in the
+    # artifact, and that flag caps the episode count through the same function.
+    out['flag_provenance']['_population_note'] = (
+        'arms and max_episodes BOTH gate which records reach the sampler, through '
+        'shared_episodes(). arms marked parser_default_not_passed means ALL FOUR PRODUCTION '
+        'ARMS were intersected, which requires a strategy and a product: for a '
+        'partial-supervision task that silently removes every hypothesis-only row. Read '
+        'resolved_budget.per_epoch_units against the panel\'s own group count before '
+        'quoting any coverage figure.')
     out['flag_provenance']['_budget_note'] = (
         'steps/epochs provenance decides whether a budget was CHOSEN. steps=20 with '
         'epochs=0 and both marked parser_default_not_passed is the no-budget-given case; '
