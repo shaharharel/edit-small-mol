@@ -11496,3 +11496,36 @@ cross-paper figure is uninterpretable.
 
 **`git push` reported failure while `gh api` returned the commit, for the second time today.** A push
 error in this shared tree is as unreliable as a push success; only the remote settles either.
+
+### CAP-2 CANNOT EXPLAIN THE PLATEAU: it fires on 0.6% of rows at step 10 and 15.2% at the minimum (2026-12-27)
+
+Replayed against the ACTUAL PRESENTED STREAM -- M3-R's logged `example_ids` joined on `pair_uid`, **0 unresolved
+of 3,443 presentations** -- rather than against what the panel contains:
+
+     step  presented   cap-2 FIRES on H    share    on S   BOTH (formatting-only)   distinct H
+       10        176                  1     0.6%       1                        1          158
+       20        336                  8     2.4%       8                        8          287
+       40        656                 49     7.5%      49                       49          502
+       60        976                109    11.2%     109                      109          685
+       72       1168                177    15.2%     177                      177          761   <- SELECTED
+
+**M3-R's validation minimum is step 72; M3-M's and M1's are steps 60 and 58. So in the window where the plateau
+FORMS, cap-2 would have removed reasoning supervision from 0.6% to 11.2% of presented rows, reaching only 15.2%
+at the selected checkpoint.** The intervention acts on a population that barely exists before the plateau is
+already complete.
+
+**So the repetition cap cannot be the mechanism of premature convergence on this arm.** This is a decisive
+negative obtained on CPU from an existing log, **and it was worth more than running the arm** -- which is the
+whole reason the activation replay was made a named deliverable before a GPU was spent on it.
+
+**Two further facts from the same replay. Hypothesis and strategy are PERFECTLY CO-REPEATED: `capped_h ==
+capped_s == capped_both` at every single checkpoint**, so a row whose hypothesis repeats always has a repeating
+strategy too -- **the formatting-only-update case is real and is 177 rows of 1,168 (15.2%) at the selected
+checkpoint, not a rare corner.** And **1,168 presentations over 761 distinct hypotheses is 1.54x**, independently
+reproducing the 1.52x measured from the consumption join by a different route.
+
+**The panel-level ratio was an upper bound and the presented stream is the measurement.** M3-R's panel carries
+3.96x rows per distinct combination, which would have suggested heavy duplication; **the sampler presents close
+to one row per distinct combination per epoch, so the duplication the optimizer actually sees in the plateau
+window is an order of magnitude smaller than the panel implies.** Measuring what the panel contains rather than
+what the sampler presented would have endorsed the wrong intervention.
