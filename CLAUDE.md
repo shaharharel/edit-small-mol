@@ -12662,3 +12662,55 @@ panel's 1,896, and the three arms now span 463 -> ~983 -> several thousand, **wh
 three separate runs.** The prediction is recorded before M5-H finishes: **if diversity is the constraint, M5-H's
 minimum falls at HIGHER coverage and LATER in exposure, and its gap at matched coverage is smaller; if its
 minimum also lands near full coverage of its OWN pool, diversity is not the axis at this scale either.**
+
+### ONSET TRACKS POOL EXHAUSTION, NOT POOL SIZE: ~99% coverage at both scales (2026-12-27)
+
+    historical M3-R   fit_only_v3, 463 unique hypotheses
+        step     train     valid       gap      uniq hyp   coverage
+      frozen        --    3.2118        --         0/463       0.0%
+          27    1.9915    2.5621   +0.5706       289/463      62.4%
+          40    2.2314    2.5416   +0.3102       373/463      80.6%   <- MINIMUM
+          54    1.6159    2.5544   +0.9385       462/463      99.8%   <- ONSET
+         108    0.3362    2.7068   +2.3706       463/463     100.0%
+
+    expanded M3-R     core_v2_scoped, 1,196 unique hyp   *** CONTAMINATED PANEL ***
+          72    1.9160    2.4786   +0.5626      756/1196      63.2%   <- MINIMUM
+         144    1.1402    2.4802   +1.3401     1184/1196      99.0%   <- ONSET
+         216    1.0689    2.6188   +1.5500     1189/1196      99.4%
+
+**Each arm keeps improving while fresh hypotheses arrive and turns when they stop. That is the first mechanistic
+link in this campaign between the plateau and a measurable property of the DATA STREAM rather than the
+optimizer.**
+
+**And it refutes the exposure-saturation framing committed an hour earlier, which the user challenged first: a
+2.6x larger pool moved the minimum from 373 to 756 ABSOLUTE unique hypotheses and step 40 to 72. Pool size moves
+WHERE THE MINIMUM FALLS; what it did not move is THE COVERAGE AT WHICH ONSET OCCURS.** Saturating a small pool
+establishes that THAT pool was exhausted, not that a larger one is no better -- **the user's correction, now
+measured rather than argued.**
+
+**The deciding figure is onset coverage across the pool-size range. If it holds at ~99% from 463 to 2,977 -- a
+6.4x span -- onset is a property of EXHAUSTION, and the remedy is a pool that cannot be exhausted within the
+budget rather than a larger finite one.**
+
+### Three measured corrections to the ladder, and one of them is the coordinator's
+
+**M5-H's denominator is 2,977, not 3,744** -- the larger figure predates the publication quarantine. **The ladder
+is 463 -> 983 -> 2,977.**
+
+**The coordinator measured the MIDDLE rung at 1,196 from `matched_core_train_v2_scoped.jsonl` -- the UNSAFE
+panel. The safe panel is not in the tree, and 983 is the figure from the panel the running arm actually uses.**
+A path chosen by name rather than by content, in the same hour as the entry recording that a panel must be
+identified by `pair_uid` resolution and not by its run directory's name.
+
+**The middle rung ON DISK is the contaminated panel**, identified by `pair_uid` resolution at 100.0% against the
+unsafe panel and 81.2% against safe, because the run directory carries no `resolved_config`. Its 2.5% better
+minimum sits inside the documented 1.7-9.7% wobble and may be partly held-out exposure: **a point estimate.**
+
+**And a loose-digit step extraction produced `320261227171828000072`** by taking every digit from a timestamped
+checkpoint path. **Caught only because the number was absurd -- a shorter directory name yields a PLAUSIBLE
+wrong step.** Now anchored on a `step_NNNNNN` token with a refusal when no anchor exists.
+
+**Pre-registered before M5-H has a validation point: if diversity is the axis, its minimum lands at a higher
+absolute unique-hypothesis count than 756 and later in exposure, with a smaller gap AT MATCHED COVERAGE (~63%
+and ~99%, never matched steps). If not, its onset also lands near 99% of its own 2,977 -- which is what the
+evidence so far predicts.**
