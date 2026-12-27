@@ -14628,3 +14628,62 @@ sha `dad618c8784aa13a`. **That is the run's own invocation rather than either ow
 and it confirms 983. The deciding evidence was neither of our measurements but the command the job
 actually ran with — **the same class of instrument as identifying a panel by `pair_uid` resolution
 instead of by a directory name.**
+
+### Finding 114 — 1,836 is M3-R's unit count on the M5-H panel: the diversity arm may be training the wrong task
+
+**Date**: 2026-12-27 · `find_unit_count.py`, `m5h_eligibility_gate.py`. B's preflight reported **1,836
+units per epoch** against an M5-H safe panel holding 5,475 `(parent, objective)` prompt groups and 2,977
+distinct hypotheses. **No grouping reproduced it, so it was escalated as an anomaly. It is a defect.**
+
+```
+M5-H SAFE PANEL (18,945 rows)     rows   (parent,obj) groups   uniq hypotheses
+  hypothesis only                18945                  5475              2977
+  hypothesis AND strategy         7344                  1836  <-- 1836     987
+```
+
+**1,836 is `(parent, objective)` groups restricted to rows carrying hypothesis AND strategy.** Twelve
+grouping keys were tried against every panel in the tree and **nothing else yields it**, on any panel.
+
+**And `M5-H` IS NOT A TASK NAME**: `grep -c "'M5-H'" tasks.py` returns **0**. The hypothesis-only task is
+`P-H`, `required=('parent_smiles','objective')`, `outputs=('hypothesis',)` — **requiring no strategy**,
+giving 5,475 groups. The tasks whose eligibility needs BOTH hypothesis and strategy with
+`required=(parent, objective)` are **M2 and M3-R**; `sampling.py:106` drops any row missing a field in
+`required + outputs`.
+
+#### The consequence, and a second quantity that independently predicts it
+
+```
+reachable hypothesis pool       987, not 2,977
+core safe v2 M3-R pool          983   -> the diversity test becomes 987 vs 983 = +0.4%
+maximum attainable coverage     33.2% of the intended pool, EVER
+```
+
+**The reported 27.9% coverage at step 90 is 831 unique hypotheses — 84.2% of a 987 pool.** That is an
+arm approaching exhaustion of 987, not an arm a quarter of the way through 2,977. **Two independent
+quantities — a unit count and a coverage figure — both point at the same gate, which is what makes this
+a measurement rather than a conjecture.**
+
+**So the 3x diversity test may not be running, and the arm may be training M3-R under M5-H's name: a
+healthy log of the wrong experiment.** That class of failure already has four instances in this
+campaign (`--tasks M2` under Stage A's name, the stale-launcher 720-step arm, the weighting arms that
+were "prepared" and not expressible, the rules vocabulary that was priced and already built).
+
+#### What is NOT established
+
+**B's actual `--tasks` value.** That is one `command.txt` read on the owning host and it settles the
+question; nothing on B was touched. **The panel question this morning was settled by exactly that
+instrument against both owners' measurements**, which is why it is the right one here too.
+
+#### What it costs the record, and what it does not
+
+- **The onset-at-~99%-coverage result is UNAFFECTED**: it was measured on two M3-R arms against their
+  own M3-R-eligible pools, both of which are correct for the task those arms train.
+- **It removes the 2.8x coverage asymmetry's force entirely**, which is what the anomaly was escalated
+  for.
+- **It leaves the nested-subset ladder (103 -> 236 -> 499 -> 983, 9.5x, hashes verified, nesting
+  verified by row membership) as the only diversity ladder currently available** — and that one needs
+  no new data and no task change.
+
+**A unit count that no grouping reproduces is not a curiosity to note and move past.** It was the
+cheapest available signal that a run was configured against a different task than its name, and the
+check cost one CPU pass over panels already on disk.
