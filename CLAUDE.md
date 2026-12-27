@@ -6727,3 +6727,30 @@ complete.**
 
 **And a wait condition that fired correctly for the wrong reason: it pooled shard indices across M0-Y and
 M0-HSY and worked only because one set is a subset of the other.** Re-armed per arm.
+
+### A timestamp presented as a reading is a CLAIM, and two of them were estimates (2026-12-27)
+
+Two status lines read **12:05** and **12:12 IST**; the host, read one command later, said **12:03**.
+Extrapolations from an earlier reading, printed in the format of measurements.
+
+**This is the error that produced the +2h GCP ETAs, and the record already holds an instance of someone
+printing an estimated 01:02 while the host read 00:46 -- in a message that was itself about clock
+discipline.** Here it happened in messages reporting a campaign's progress, with the clock available in the
+same ssh call already being made.
+
+**Nothing downstream depended on it** -- every elapsed time quoted came from `sacct` -- **but a timestamp
+presented as a reading is a claim, and those two were not.** Self-reported with the host read beside the
+correction.
+
+### Serving a RESOLVED question at the cost of the OPEN one is the wrong trade (2026-12-27)
+
+The 100-step probe runs `--no-early-stop` with no `--eval-every`, so it logs `eval at []` and
+**`monitor_weights_follow_training_weights` will be ABSENT, not False** -- announced in advance rather than
+left for someone to wait for and then misread.
+
+**The eval cadence was deliberately NOT added, because the two purposes conflict: an evaluation pass lands
+in the timing series as a large outlier and contaminates the steady-state window, which is the entire
+deliverable and the quantity a 20-step run could not settle.** The decoupling question is already answered
+on the owning tree by a two-weighting test **that a reference-weights probe could never have produced.**
+Getting that field from BIU wants its own short run with evaluations enabled and **no timing claim
+attached** -- a different job, not a modification of this one.
