@@ -1,0 +1,158 @@
+{
+  "accum": 16,
+  "alpha": 64,
+  "arms": null,
+  "budget_k": 50,
+  "clip": 1.0,
+  "config_path": null,
+  "data_seed": null,
+  "decoding": "chemdfm_base",
+  "device_map": "cuda:0",
+  "dropout": 0.05,
+  "dtype": "bfloat16",
+  "early_stopping_enabled": true,
+  "epochs": 5,
+  "eval_every": 0,
+  "exclude_disconnected": false,
+  "field_weight_overrides": {},
+  "flag_provenance": {
+    "_budget_note": "steps/epochs provenance decides whether a budget was CHOSEN. steps=20 with epochs=0 and both marked parser_default_not_passed is the no-budget-given case; the preflight refuses it when the resulting schedule has no trained evaluation point, and resolved_budget.json records budget_source for the run that did start.",
+    "_note": "a value marked parser_default_not_passed was NOT chosen for this run. For a direct arm --budget-k governs nothing at all and is rejected at parse time; --k is the budget.",
+    "accum": "declared_on_command_line",
+    "budget_k": "parser_default_not_passed",
+    "decoding": "parser_default_not_passed",
+    "device_map": "parser_default_not_passed",
+    "dtype": "parser_default_not_passed",
+    "epochs": "declared_on_command_line",
+    "k": "parser_default_not_passed",
+    "lr": "declared_on_command_line",
+    "sampler": "declared_on_command_line",
+    "seed": "declared_on_command_line",
+    "steps": "parser_default_not_passed",
+    "warmup_frac": "parser_default_not_passed"
+  },
+  "frozen": false,
+  "k": 8,
+  "lr": 3e-05,
+  "max_episodes": 0,
+  "max_len": 2048,
+  "method": null,
+  "model": "/mnt/covfout/sarsmith_e1/ckpt/OpenDFM__ChemDFM-v2.0-14B",
+  "monitor": "/mnt/covfout/sarsmith/panels/monitor_only_v3.jsonl",
+  "monitor_is_decoupled_from_training_weights": "RENAMED: this key asserted an architectural property that its computation (a numeric comparison of two weight dicts) could not test, and reported False on every run at the reference weights. See monitor_weights_differ_from_training_numerically and monitor_weight_source.",
+  "monitor_reference_weights": {
+    "M3-R": {
+      "_structure": 1.0,
+      "hypothesis": 1.0,
+      "strategy": 1.0
+    }
+  },
+  "monitor_weight_source": "pinned_reference_configuration (TrainConfig defaults); the monitor NEVER reads the run weighting. This states the MECHANISM; it is not a measurement of it -- for that read monitor_weights_follow_training_weights in the early-stopping report detail.",
+  "monitor_weights_differ_from_training_numerically": false,
+  "no_early_stop": false,
+  "normalization": "fixed_reference",
+  "op": "train",
+  "output_contract_version": "contract_v2_2026-12-25",
+  "parse_policy_resolved": {
+    "_default": "strict_tags",
+    "_note": "uniform default; no per-method policy. A per-method entry here means a matched comparison is being read by two different parsers."
+  },
+  "pocket_mode": "none",
+  "quantization": null,
+  "queries": null,
+  "rank": 32,
+  "reasoning_multiplicity_alpha": 0.0,
+  "reasoning_repetition_mode": "none",
+  "reasoning_text_cap": 2,
+  "records": "/mnt/covfout/sarsmith/panels/matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl",
+  "rendered_prompt_sample": {
+    "output_contract_version": "contract_v2_2026-12-25",
+    "pocket_mode": "none",
+    "prompts": {
+      "M3-R": {
+        "chars": 114,
+        "from_record": {
+          "pair_uid": "81c221c0c3d36dcb",
+          "paper_id": "doc_45228",
+          "plan_id": "971c98535367f3dd177916a1f9364d38"
+        },
+        "rendered_prompt": "INPUT SMILES: CCN(CC)C(=O)c1ccc(C2=CC3(CCNCC3)Oc3ccccc32)cc1\nOBJECTIVE: Minimize hERG channel inhibitory activity.",
+        "sha256": "d12f9aa9f2d12ec4"
+      }
+    },
+    "template_version": "chemdfm-official-v1"
+  },
+  "resolved_field_weights": {
+    "M3-R": {
+      "_structure": 1.0,
+      "hypothesis": 1.0,
+      "strategy": 1.0
+    }
+  },
+  "resume_from": null,
+  "run_dir": "/mnt/covfout/sarsmith/expanded_m3r_20261227T191413Z",
+  "sampler": "grouped",
+  "save_every": 100,
+  "seed": 20261222,
+  "source_fingerprint": {
+    "code_file_count": 29,
+    "code_files_sha256": {
+      "__init__.py": "4f19dd17cc7560ac",
+      "backbone.py": "09b2657fe596cd19",
+      "backend_health.py": "9a1d92e2f2d96d3a",
+      "checkpoint.py": "eeaee0778b876c6a",
+      "cli.py": "434b7b9a85fa1cbd",
+      "collate.py": "95c97e0ce3e93a14",
+      "contrastive.py": "7d6e7119223e1765",
+      "data/__init__.py": "b492c391cde1a816",
+      "data/cli.py": "b2f4291648a33294",
+      "data/fgfr4_benchmark.py": "92a1cf227e33f848",
+      "data/loader.py": "bace4c5374ab74a5",
+      "data/manifest.py": "45b3de41b43b5eb4",
+      "data/panels.py": "b95946e14c723d88",
+      "data/partitions.py": "61bc6e8b7688fa24",
+      "data/preflight.py": "2847e156f1363013",
+      "data/reserve.py": "c7b7f767ee3b3796",
+      "data/splits.py": "13d3f5dd3f2fc402",
+      "data/zap70_interface.py": "8b8517b5fba13395",
+      "decode.py": "73c3fac616067f6c",
+      "early_stopping.py": "89684711a14a301f",
+      "edit_region.py": "262dfa84c787344e",
+      "inference.py": "2ddd59d0df8facb1",
+      "masking.py": "d1e052b660b5019d",
+      "plan_intervention.py": "08fa3a26bb038ed4",
+      "sampling.py": "f3116a5ca7369e56",
+      "selection.py": "9a828b07e25fe7de",
+      "tasks.py": "705f383e8cc18692",
+      "trainer.py": "9c7d27abdb963478",
+      "writer_bridge.py": "bb8f2d7e5b50c146"
+    },
+    "code_sha256": "4370500262b24473",
+    "code_sha256_recipe": "sha256 over ''.join('%s=%s;' % (relpath, sha256(bytes)[:16]) for relpath in sorted(files)), then [:16]; paths are POSIX-relative to the sarsmith_model package directory; RECURSIVE over *.py, excluding __pycache__ and ._* sidecars",
+    "code_sha256_scope": "sarsmith_model/**/*.py (recursive)",
+    "data_files": {
+      "monitor": {
+        "bytes": 206931,
+        "path": "/mnt/covfout/sarsmith/panels/monitor_only_v3.jsonl",
+        "sha256": "d3c1750940e8385c"
+      },
+      "records": {
+        "bytes": 6197445,
+        "path": "/mnt/covfout/sarsmith/panels/matched_core_train_v2_scoped__HISTORICAL_SAFE.jsonl",
+        "sha256": "dad618c8784aa13a"
+      }
+    },
+    "git_commit": null,
+    "git_dirty": null,
+    "git_note": "not a git checkout (deployed copy); identify this source by code_sha256, which is computed from file contents",
+    "git_stderr": "fatal: not a git repository (or any parent up to mount point /mnt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set)."
+  },
+  "steps": 0,
+  "structure_weight": 1.0,
+  "tasks": [
+    "M3-R"
+  ],
+  "template_version": "chemdfm-official-v1",
+  "threshold": 0.8,
+  "warmup_frac": 0.03
+}
