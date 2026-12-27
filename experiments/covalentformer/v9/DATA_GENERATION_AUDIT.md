@@ -14124,8 +14124,10 @@ m3m     54      861      849     408           463             464              
 exactly**, which makes this a cross-check on the join rather than a new assertion. The distinct
 hypothesis and strategy columns are new.
 
-**The figure that bears on premature convergence: M3-R's selected checkpoint has seen 462 distinct
-hypotheses of the 1,239 in the panel — 37%.** Its target is reasoning only, so that is the whole of
+~~**The figure that bears on premature convergence: M3-R's selected checkpoint has seen 462 distinct
+hypotheses of the 1,239 in the panel — 37%.**~~ **CORRECTED in Finding 109: the denominator is from a
+DIFFERENT population. M3-R trained on , which holds 463 distinct hypotheses, so the figure
+is 462 of 463 = 99.8%. 1,239 is the canonical train split over 9,659 rows.** Its target is reasoning only, so that is the whole of
 what it was trained on, and it is selected at the point where its hypothesis field has already turned.
 
 #### The correction: I reported a gap that one `find` closed
@@ -14270,3 +14272,66 @@ reuses that entry point — and parsed the following prose as arguments. **A tru
 wrong property: the string is present and it is not an invocation.** Their extractor now skips comment
 lines; my script needed no change. **Same family as the `__`-placeholder grep that returned 0 and
 passed, and as a count that cannot tell a command from the comment about it.**
+
+### Finding 109 — Exposure SATURATES while the gap triples: the campaign's central hypothesis refuted on this panel, and my own 37% was a wrong denominator
+
+**Date**: 2026-12-27 · `EXPOSURE_X_GENERALIZATION.json`. Exposure and generalization plotted as a PAIR
+at the same steps, which the campaign rests on and which had never been done.
+
+#### The denominator correction, which INVERTS my own reading
+
+```
+fit_only_v3.jsonl            3,647 rows ·   463 distinct hypotheses   <- what M3-R TRAINED ON
+matched_core_train_v1.jsonl  9,659 rows · 1,239 distinct hypotheses   <- the canonical train split
+```
+
+**I took the numerator from one population and the denominator from another. 462 of 463 = 99.8%, not
+462 of 1,239 = 37%**, and Finding 106's figure is struck in place above rather than deleted.
+
+**The correction makes the result STRONGER and less comfortable.** At 37% the available story was "it
+has not seen enough yet"; **at 99.8% that explanation is closed.**
+
+#### Exposure against generalization, frozen leftmost
+
+```
+M3-R   step    train     valid      gap      uniq hyp     uniq prod
+     frozen       --    3.1357       --        0/463        0/3467
+         27    1.9141    2.4285   +0.5144    289/463      418/3467
+         40    2.0253    2.4305   +0.4052    373/463      611/3467
+         54    1.4355    2.4068   +0.9713    462/463      803/3467
+         80    1.0007    2.6422   +1.6415    462/463      807/3467
+        108    0.3563    2.5231   +2.1667    463/463      815/3467
+```
+
+**Hypothesis exposure SATURATES at 462-463 of 463 by step 54, and the gap then TRIPLES from +0.97 to
++2.17 while essentially no new hypotheses arrive.** So on this panel:
+
+> **"Improved held-out content learning with greater unique supervision exposure" is REFUTED: exposure
+> reaches 100% and held-out content does not improve.**
+
+More unique reasoning cannot be the remedy **on this population**, because there is none left to give.
+The open question moves to a LARGER population (M5-H carries 5,562 distinct P-H combinations against the
+core panel's 1,896), not to more epochs over this one.
+
+#### The frozen column, and why its absence misled me
+
+```
+arm    frozen content-only -> first trained       improvement
+M3-R   3.1357 -> 2.4285                              22.6%
+M2     2.2433 -> 1.7614                              21.5%
+M1     0.5631 -> 0.4569                              18.9%
+M3-M   0.5152 -> 0.4360                              15.4%
+```
+
+**Every arm learned 15-23% of its content loss and then stopped.** My Finding 107 reading — "not
+overfitting, and not improving on held-out data either" — **was wrong: the improvement happened BEFORE
+the first evaluation point.**
+
+**My component table already carried the frozen column and I read the series from its second point.**
+That is the sibling of the sign-change ratio I caught an hour earlier: **a series read from its second
+point onward is not the series**, and in both cases the information needed to avoid it was already in
+my own output. Frozen is now the leftmost point of every series.
+
+**Two corrections in two hours, both about reading a series from the wrong starting point, both caught
+by someone else.** The cheap control is mechanical: **print the frozen/zero point in the row, so a
+trajectory cannot be read as flat when its drop preceded the window.**
