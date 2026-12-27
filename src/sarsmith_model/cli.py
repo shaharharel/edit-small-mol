@@ -3879,7 +3879,7 @@ def main(argv=None):
     p.add_argument('--save-every', type=int, default=0)
     p.add_argument('--sampler', default='grouped',
                    choices=('grouped', 'row_uniform', 'product_coverage',
-                            'global_product_dedup'))
+                            'global_product_dedup', 'reasoning_cap1'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
     p.add_argument('--exclude-disconnected', action='store_true',
