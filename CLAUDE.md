@@ -13692,3 +13692,45 @@ excluded 8 of 36 GPUs for no measured reason.** Lowered to 38,000, which admits 
 **The caution that must travel with that figure: 30.6-31.0 GiB is torch PEAK ALLOCATION, while `nvidia-smi
 memory.used` read 37.9 GB concurrently on the same run.** A guard comparing against the driver's figure reaches a
 different verdict, so it must state which quantity it tests.
+
+### A FLAG EXISTING SAYS NOTHING ABOUT ITS ARGUMENT BEING VALID (2026-12-28)
+
+    registered tasks   M1, M2, M3-M, M3-R, M5-S, P-H, P-HY, P-MH, P-MS, P-S, P-XY
+    "M5-H" in TASK_SPECS   False, in BOTH deployed trees
+    the contract X,G -> H  lives as `P-H`
+
+**"M5-H" is a name used in PROSE; the task id is `P-H`.** A cancelled BIU job passed `--tasks M5-H` and would have
+died at task lookup after loading 28 GB of weights. **Checked before the warning was relayed: the running arm's
+own `command.txt` reads `--tasks P-H`, and it was at step 480, which it could not have reached otherwise** -- so
+the exposure was in a cancelled submission and not in the campaign.
+
+**The generalization is a real gap in the check this campaign had adopted as standing practice, stated by the
+owner who had adopted it:**
+
+> *"I verified ten FLAG NAMES against `--help` and never verified a flag's VALUE. `--tasks` exists; `M5-H` is not
+> a valid argument to it, and the `--help` check cannot catch that."*
+
+**Same family as the `--arms` default, the half-deployed `cli.py` and the `__`-placeholder grep: a TRUE PREDICATE
+ABOUT A NARROWER PROPERTY than the one being relied on.** Standing practice is now **verify the flag in `--help`
+AND assert the VALUE against the registry it indexes, before the model loads** -- which that job now does at
+exit 74.
+
+**And the second shape: the broken job was cancelled for being a DUPLICATE, so the cancellation HID the defect
+rather than fixing it.** A job cancelled as redundant and a job cancelled as broken are indistinguishable
+afterwards, and **the record then shows a tidy queue rather than an unexercised failure.** Second instance in this
+campaign of a correct action concealing an uncorrected fault.
+
+### A chained link cannot be handed a path that does not exist yet
+
+Link 2 was first submitted with a LITERAL `RESUME_AT_RUNTIME` as its resume path -- **which its own `[ -d ]` check
+would have refused.** Replaced with an `AUTO` sentinel resolving the newest COMPLETE `ck_step_*` at run time and
+**refusing with 86 rather than starting fresh, because a chained link that silently restarts from step 0 produces
+a clean log of a shorter run** and no status check distinguishes that from a successful chain.
+
+**Both links write the SAME run directory, passed as an argument rather than generated per link** -- a link that
+invents its own directory cannot resume from its predecessor, and that defect surfaces only at link 2.
+
+**Patching the staged file was verified NOT to have touched the already-submitted link**: `scontrol write
+batch_script` shows 0 occurrences of the sentinel in link 1's stored copy, **read from the authoritative stored
+script rather than from the file on disk.** This project overwrote a script while a job was executing it, so the
+check is not theoretical.
