@@ -11302,3 +11302,36 @@ reproduced from memory is the same defect wearing the fix's clothes. **And `code
 deployed tree in the same check** (`budgetfix-20261227T2020Z` has zero occurrences of the guard where HEAD's
 committed blob has it), with the fresh revision verified from the COMMITTED blob rather than the working tree.
 `sarsmith_eval` is now 59 files, so `d12c678db1096a4c` no longer describes it.
+
+### BOTH EVALUATION POPULATIONS ARE CLEAN, with the control that makes the zeros mean something (2026-12-27)
+
+    POPULATION          queries  pubs  namespace_matched  historical split   absent
+    E2Dev full            381     124      124 / 124      validation 124        0
+    frozen reasoning      100      66       66 /  66      validation  66        0
+    frozen 100 is a strict SUBSET of the 381: True
+
+    EVAL vs the publications ACTUALLY IN the cleared training panels
+      training publications across both cleared panels          1,620
+      CONTROL: training pubs resolving in the assignment     1,620 / 1,620
+      E2Dev full 381  overlap with training publications        0 of 124
+      frozen 100      overlap with training publications        0 of  66
+
+**Every publication in both evaluation sets is `validation` under the historical assignment -- none test, none
+train -- and neither set shares a single publication with what the cleared panels train on.** The 1,620/1,620
+control is what separates that from a broken join: **an unmatched join returns "0 training publications in the
+eval set" and reads identically to a clean separation.** Publication resolved for 381 of 381 queries, 0
+unresolved, **`ABSENT from assignment` printed as its own state and 0 in both sets**, and the script refuses
+rather than reporting if nothing resolves.
+
+**So no population version changes and no prior result needs preserving under a new name** -- every figure
+already reported on these 381 and 100 queries remains a measurement of the same population.
+
+**And the training-panel clearances carry the same column: core `dad618c8784aa13a` 7,569 rows / 721 pubs at
+721/721 matched, M5-H `9bf3751e5e9bc6a1` 18,945 rows / 1,619 pubs at 1,619/1,619, both test 0 / validation 0 /
+absent 0 / reserved 0.** Verified on each host separately rather than inherited.
+
+**My own error in the same exchange: I withdrew an M2 clearance saying "nothing was submitted, so there is
+nothing to undo." It had been submitted** -- the announcement crossed the withdrawal. It is cancelled at
+`Elapsed 00:00:00` and `CPUTimeRAW 0`, **read from `sacct` rather than inferred from its PENDING state**, along
+with two other deferred jobs, all **cancelled by job ID and never by pattern**. **A claim about what was
+submitted is a claim about an instant in a queue, and I asserted it without reading the queue.**
