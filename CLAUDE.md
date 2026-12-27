@@ -11176,3 +11176,57 @@ lab share (models 77 G immutable and none re-downloaded, runs 4.4 G), 18 G home.
 ~200 G target = ~71 complete checkpoints at 1.65 G; `--save-every 50` on a 720-step arm is 14 checkpoints ~23 G,
 so four concurrent arms fit and `--save-every 10` does not.** The `chechik-lab` quota line reads 9,905 G of
 10,240 G -- **the LAB directory quota, which this project has twice mistaken for personal usage.**
+
+### LR DEFECT CONFIRMED: every expanded arm ran at 1e-4, and it was DECLARED not defaulted (2026-12-27)
+
+Audited directly from `command.txt`, `resolved_config.json`, `flag_provenance` and the LR trace -- **nothing
+inferred from documentation:**
+
+    arm                              requested   resolved   observed PEAK   current
+    expanded M3-R (quarantined)      --lr 1e-4    1.0e-4       1.0e-4        8.212022e-05 @215
+    expanded M3-M (A)                --lr 1e-4    1.0e-4       1.0e-4        8.207041e-05 @179
+    expanded M1   (B)                --lr 1e-4    1.0e-4       1.0e-4        8.794373e-05 @145
+    STOPPED_m3m (contaminated panel) --lr 1e-4    1.0e-4       1.0e-4        9.974347e-05 @44
+    STOPPED_m1  (stale launcher)     --lr 1e-4    1.0e-4   1.818e-05 (died @2)
+    warmup_frac 0.03 on every arm; first three steps 9.09e-06 -> 1.36e-05 -> 1.82e-05
+
+**The reviewer's independent cosine arithmetic reproduces EXACTLY: M3-R's logged step-215 LR is
+`8.212022174161791e-05` against their computed `8.212e-05`.**
+
+**And the mechanism is NOT the one proposed, which changes the remedy: `flag_provenance lr:
+declared_on_command_line` on all five. The launcher PASSED `--lr 1e-4` explicitly; the `cli.py` default did not
+leak through.** So an assertion against defaults is insufficient -- **the launcher's own CARRIED value is the
+defect**, and `--lr` must be required with no default at the launcher level as well as the parser level. **This
+is the first time in this campaign that `flag_provenance` has distinguished a chosen value from a defaulted one
+in a live investigation**, which is what it was extended for.
+
+**The scientific consequence, raised rather than absorbed: 1e-4 is what ALL FOUR PRODUCTION ARMS used.** 3e-5
+was the carry-to-162 LR diagnostic, which met 1 of 3 pre-registered criteria. **So every expanded-versus-
+production comparison made so far is LR-matched at 1e-4, and running the new reference at 3e-5 makes it
+NON-COMPARABLE to production.** That is a real trade and must be a stated choice rather than a side effect.
+
+**Required of every subsequent production launcher**, because a config value and what the optimizer holds are
+different facts: explicit `--lr` with no default at either level; a PRE-LOAD assertion that resolved equals
+requested, printed with the resolved budget; **and an OPTIMIZER-LEVEL check reading `param_groups[*]['lr']`
+after construction rather than trusting the config field.** The 1e-4 runs are preserved as DIAGNOSTICS, renamed
+to say so, and cannot count as the approved reference.
+
+### CORRECTED: the empty sentinel was a STALL, not a file in flight
+
+I recorded `train_frac025`'s `e3b0c44298fc1c14` at 0 rows as caught mid-copy, with *"nothing was wrong with the
+transfer."* **Something was.**
+
+    reading 1   0 bytes at 18:51:48Z
+    reading 2   0 bytes at 18:52:33Z     45s apart, scp process ALIVE throughout
+    zero bytes in ~27 minutes on a 1.5 MB file, where 6 MB and 13 MB panels took about a minute each
+
+**The instrument that separates a stalled transfer from a slow one is the one this project already documents and
+I did not apply: take the size TWICE with real time between the readings.** A single reading, however carefully
+taken, cannot tell them apart. The stuck task was stopped rather than raced against a second copy, **the empty
+file renamed to `*.EMPTY_STALLED_TRANSFER_DO_NOT_USE` rather than deleted so the sentinel stays visible and no
+presence check can count it**, and the retry verified 4 files / 4 distinct hashes.
+
+**Two generalisations adopted from it: compare rows by `pair_uid` rather than by bytes, because a file hash
+answers "same bytes" and only a row comparison answers "same population"; and ONE PARTY TO A TRANSFER CANNOT
+VERIFY IT**, which is the source-side reconciliation rule arriving at the transfer layer rather than the survey
+layer.
