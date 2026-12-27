@@ -10817,3 +10817,67 @@ this shows the alternative guard would have been blind -- **which is the claim a
 and printed `no matches found`, which reads as "the file is not on the remote."** After `--include=*.py` and
 `set -- $H`. **Each time an empty or failed result that looks like a finding** -- and each time the command
 never ran at all.
+
+### A data gate that refused on the wrong grounds, and a count from one instrument (2026-12-27)
+
+Clearing the external-processing gate on the judge packet produced three lessons, two of them about
+the gate itself.
+
+**THE GATE REFUSED CORRECTLY AND FOR THE WRONG REASON.** The first audit asked whether any reference
+structure appeared ANYWHERE in the serialised packet and found 13, refusing and writing nothing.
+Measured, that is a true predicate about the wrong property: **in this panel a compound that is a
+PARENT of one pair is a PRODUCT of another within the same publication, so 20 of 62 candidate
+parents are some other query's reference** -- a published input molecule, not an answer key. Only 2
+products coincided with a reference and **NEITHER belonged to its own query**. The test has to be PER
+CASE, against that case's own references, not globally.
+
+The same run also flagged `"query_id"` and `"paper_id"` because **it matched the words inside the
+packet's own `does_not_contain` disclaimer**. An identifier scan must read the CASES, never the
+packet's metadata -- the instrument reporting on its own documentation as if it were content.
+
+**The two questions are separate and conflating them failed the gate on the wrong axis:**
+
+    PERMISSIONS   is anything here not permitted for external processing? Internal identifiers
+                  are the project's private artifact; the compound structures are published, and
+                  the product and rationale are OUR MODEL'S OWN outputs, which are the SUBJECT of
+                  the authorized activity rather than an incidental inclusion.
+    LEAKAGE       does any case carry ITS OWN answer? Per case. A PRODUCT coinciding with a
+                  reference is the model RECOVERING a published compound -- its own output.
+
+Cleared on both: 0 permissions findings, 0 leakage findings, 0 cases whose parent is their own
+reference, no identifier anywhere in the case bytes, **re-audited independently without the
+builder's own audit function.**
+
+**A COUNT FROM ONE INSTRUMENT IS NOT GROUND TRUTH.** The calibration design's 18 positives came from
+`verify_local_edit`'s `VERIFIED_POSITIVE` count alone, and **2 of those 18 are cases the structural
+check independently REFUTES**: the MCS says the claimed feature is in the changed fragment while the
+global count says it moved the other way, which happens when a feature is added locally and more of
+it is removed elsewhere. **Those are not ground truth in EITHER direction and are excluded from both
+classes rather than assigned to whichever is short.** Clean availability is 16 positive / 17 negative
+against a frozen 18/18, so the builder REFUSES and names both classes.
+
+**CLASSIFICATION ORDER DECIDES ATTRIBUTION, for the second time in this project.** Testing the
+undecidable marker before the contradiction reported a shortfall of "negative 11 < 18"; testing
+contradiction first reported "positive 16 < 18". **Contradiction is settled BY THE MOLECULES, so a
+vague-position marker in the text cannot undo it** -- the marker-first order diverted genuine
+negatives into the abstention pool and reported a shortfall that was an artifact of the ordering
+rather than of the data. Blocker-free negatives are now preferred and the split is printed.
+
+**A SYMMETRIC reduction is not the thing the no-shrinking rule forbids.** 16/16/9 preserves BALANCE,
+which is the property that rule protects, and reduces only SIZE; shrinking ONE class creates the
+one-sided set. Both are changes to a frozen design, so neither is the implementer's to make, and
+`--n-per-class` carries NO DEFAULT so the choice cannot arrive by omission.
+
+**And no packet was frozen in the repository.** The gate was demonstrated on a real 41-case packet
+written to a SCRATCH path, because freezing it would pin a composition nobody authorized. **An
+instruction to "freeze and commit the packet" presumes a packet exists at the approved composition**;
+reporting that it does not is the honest step, and building one at a size I chose would be the
+default-selects-a-regime failure with a frozen design behind it.
+
+**`NOT EXECUTED` is a STATE, not a zero.** Recorded as `execution_blocked:
+no_authorized_provider_credential` with the prepared state, measured token counts and criterion all
+present; the four reasoning metrics stay UNCALIBRATED -- not failed, not zero, not permanently
+unavailable. **No substitute judge was used: a subagent panel is not an authorized provider, its
+spend is unauditable against the cap, and a judge drawn from the same harness is not independent of
+the thing being judged** -- it would produce numbers that look exactly like the pilot's and mean
+something else.
