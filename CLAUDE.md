@@ -12555,3 +12555,40 @@ have hidden the crossing entirely.
 `TRAIN_DIAGNOSTIC_core_v1.jsonl` at sha16 `6e0659ab852f5b9b`, 240 rows, 177 publications, in its own tree and
 used it rather than building one: **the one thing a gap cannot survive is its two sides having different
 denominators.**
+
+### EXPOSURE SATURATES AT 99.8% WHILE THE GAP TRIPLES: the central hypothesis is refuted (2026-12-27)
+
+**The 37% figure was a WRONG DENOMINATOR and correcting it INVERTS the reading:**
+
+    fit_only_v3.jsonl            3,647 rows ·   463 distinct hypotheses   <- what M3-R TRAINED ON
+    matched_core_train_v1.jsonl  9,659 rows · 1,239 distinct hypotheses   <- the canonical train split
+
+**M3-R trained on `fit_only_v3`, so its denominator is 463: 462 of 463 = 99.8%, not 462 of 1,239 = 37%.** The
+numerator came from one population and the denominator from another.
+
+    M3-R   step    train     valid      gap      uniq hyp     uniq prod
+         frozen       --    3.1357       --        0/463        0/3467
+             27    1.9141    2.4285   +0.5144    289/463      418/3467
+             40    2.0253    2.4305   +0.4052    373/463      611/3467
+             54    1.4355    2.4068   +0.9713    462/463      803/3467
+             80    1.0007    2.6422   +1.6415    462/463      807/3467
+            108    0.3563    2.5231   +2.1667    463/463      815/3467
+
+**Hypothesis exposure SATURATES at 462-463 of 463 by step 54, and the gap then still TRIPLES from +0.97 to
++2.17 with essentially no new hypotheses.** So the exposure-against-generalization pairing answers the campaign's
+central hypothesis -- *"improved held-out content learning with greater unique supervision exposure"* -- **and
+REFUTES it on this panel: exposure reaches 100% and held-out content does not improve.**
+
+**At 37% the story would have been "it has not seen enough yet." At 99.8% that explanation is CLOSED, and more
+unique reasoning cannot be the remedy on this population.** A sharper and far less comfortable result than the
+one the wrong denominator supported.
+
+**And the frozen column was already in the table while the series was read from its second point.** Content-only
+frozen -> first trained: M3-R 3.1357 -> 2.4285 (22.6%), M2 2.2433 -> 1.7614 (21.5%), M3-M 0.5152 -> 0.4360
+(15.4%), M1 product 0.5631 -> 0.4569 (18.9%). **Every arm learned and then stopped; "not overfitting, not
+improving either" was wrong because the drop happened before the first evaluation point.** Frozen is now the
+leftmost point of every series.
+
+**Note the same error at two levels in one hour, by the same owner, and it is the project's own rule: a gap
+compared across arms whose train sides came from different subsets is the different-denominators failure moved
+UP a level -- and the 37% was that failure one level DOWN.**
