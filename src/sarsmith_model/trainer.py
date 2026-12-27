@@ -370,11 +370,25 @@ def reasoning_cap1_order(records: Sequence[Record], task: str, *,
     stops every text from rotating in lockstep, which would otherwise make epoch k a systematic
     slice (always the k-th parent of everything) rather than a rotation.
 
-    THE EPOCH IS LARGER THAN GROUPED'S, WHICH THE COMPARISON MUST ACCOUNT FOR. Cap-1 presents one
-    row per DISTINCT TEXT while grouped presents one per PROMPT GROUP, and on the m5h safe panel
-    that is 2,977 against 1,874 -- so `--epochs 5` is a 1.58x larger optimizer budget under cap-1.
-    Any cap-1-versus-grouped comparison must therefore be at matched OPTIMIZER STEPS as well as
-    matched epochs. This is the 4.2x `--epochs` trap in a new sampler.
+    THE EPOCH IS A DIFFERENT SIZE FROM GROUPED'S AND THE DIRECTION IS TASK-DEPENDENT -- measure it,
+    never assume it. Cap-1 presents one row per DISTINCT OUTPUT TEXT; grouped presents one per
+    PROMPT GROUP, and which is larger depends on whether a task's prompt distinguishes rows that
+    its output does not. On the m5h safe panel, P-H eligible:
+
+        GROUPED  5,475 prompt groups   -> 343 steps/epoch -> 1,715 steps at --epochs 5
+        CAP-1    2,977 distinct texts  -> 187 steps/epoch ->   935 steps at --epochs 5
+        cap-1 / grouped = 0.544x -- cap-1's epoch is SMALLER, not larger
+
+    A first version of this docstring said 1.58x LARGER, from comparing cap-1's 2,977 against
+    1,874. That 1,874 is M5-S's prompt-group count on its own 7,344-row subset -- a DIFFERENT TASK
+    on a DIFFERENT row set, because M5-S's prompt carries the hypothesis and P-H's does not. The
+    figures were each correct and the comparison was between two tasks.
+
+    So `--epochs 5` gives cap-1 a 0.54x SMALLER budget here, and a cap-1-versus-grouped comparison
+    must be reported at matched OPTIMIZER STEPS as well as matched epochs. At matched steps cap-1
+    runs MORE epochs, hence more re-presentation of its 2,977 texts -- which is the quantity cap-1
+    exists to control, so the matched-step row is not a free second view of the same experiment.
+    This is the `--epochs` trap in a new sampler, with the sign measured rather than guessed.
 
     Every distinct text is presented exactly once per epoch, so all of them are preserved and none
     is presented twice before every other has been presented once -- which is the ordering
