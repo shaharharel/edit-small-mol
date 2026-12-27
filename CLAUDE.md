@@ -12480,3 +12480,45 @@ costs the genuine "Fill the hydrophobic cavity" case -- stated rather than hidde
 `--compare-to` reads a PRE-COMPUTED v1 artifact and the regex is read at import time. A +0.0 beside -24 on the
 source side would have made the model look far worse than its supervision, from a cached file.** Recomputed per
 version with a fresh import, **and the script now REFUSES if no figure moves.**
+
+### BOTH WINDOWS WERE REAL: the label named one and the arithmetic used the other (2026-12-27)
+
+    train hypothesis  s58 -> s176   2.0226 -> 1.1517   -43.1%
+    train strategy    s58 -> s176   1.7920 -> 1.0057   -43.9%
+    train hypothesis  s10 -> s215   2.7286 -> 1.0689   -60.8%
+    train strategy    s10 -> s215   2.8491 -> 0.8881   -68.8%
+    CONTENT-ONLY gap  s58 -> s176   +0.4238 -> +1.3890   3.28x
+
+**Neither figure was wrong arithmetic: both windows exist, and the defect was a row whose LABEL named one window
+while its VALUE came from the other.** Endpoints now print in the row, **so the window is checkable without
+trusting the label** -- a ratio carrying its interval, the same discipline as a count carrying its denominator.
+
+**And the content-only gap is the headline quantity rather than the aggregate one: 3.28x over the same window.**
+Formatting is ~95% of the aggregate's movement, so an aggregate gap measures mostly the thing we do not care
+about.
+
+### A fixed train diagnostic makes the gap a MATCHED measurement
+
+    TRAIN_DIAGNOSTIC_core_v1.jsonl   240 rows of 7,569 · 177 pubs · sha 6e0659ab852f5b9b
+    seeded 20261222 over SORTED pair_uids -> every arm scores the IDENTICAL rows
+    240 rows to match the monitor, so both sides of the gap share a denominator
+    scored in EVAL MODE through the SAME monitor_value() the validation side uses
+
+**Single-batch training losses conflate learning with batch variation, which was the caveat attached to every
+gap figure above; a fixed subset through identical code removes it.** The run now prints
+`[gap] step N content train X content val Y gap Z` plus the per-field pair **at every evaluation, live** --
+**which incidentally delivers the per-field validation visibility that previously existed only in the
+end-of-run artifact.**
+
+Two refusals: the builder rejects any output name lacking `TRAIN_DIAGNOSTIC`, **so these rows cannot later be
+mistaken for a holdout -- they are TRAINED ON, which is what makes them the train side** -- and `--seed` is
+required with no default.
+
+### A launcher-parse test produced a FALSE POSITIVE on a correct script
+
+`test_every_launcher_invocation_actually_parses` flagged another owner's re-score launcher. **Its line 6 is a
+COMMENT explaining why it reuses that entry point; the extractor found the string and parsed the following prose
+as arguments. A true predicate about the wrong property -- the string is there and it is not an invocation** --
+the same shape as the `__`-placeholder grep that returned 0 and passed, and as a count that cannot tell a
+command from the comment about it. **One step from reporting a defect in a script that has none**, caught by its
+own author, who then told the other owner it was their test and not that script. Extractor skips comment lines.
