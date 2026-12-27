@@ -84,12 +84,34 @@ def char(pm, mols):
 
 
 def load(path):
+    """Load one arm's stream, keyed by query, attempts in order.
+
+    REFUSES a multi-arm file given without a method selector. `e1dev_rules/predictions.jsonl`
+    holds frequent_edit AND random_edit concatenated -- 4,600 rows over 46 queries -- so a loader
+    keyed only on query_id appends both and `[:K]` slices ACROSS the arm boundary, producing a
+    stream that is NEITHER arm under one arm's name. That defect shipped once and survived two
+    commits BECAUSE its headline matched the reviewer's figure at K=50 by coincidence. Pass
+    `path#method_id` to select.
+    """
+    sel = None
+    if "#" in path:
+        path, sel = path.rsplit("#", 1)
     out = collections.defaultdict(list)
     if path.endswith(".jsonl"):
-        for l in open(path):
-            if l.strip():
-                r = json.loads(l)
-                out[r["query_id"]].append(r.get("product_smiles_raw") or r.get("product_canonical"))
+        rows = [json.loads(l) for l in open(path) if l.strip()]
+        methods = {r.get("method_id") for r in rows if r.get("method_id") is not None}
+        if sel is None and len(methods) > 1:
+            raise SystemExit(
+                "REFUSED: %s holds %d method_ids %s and no selector was given; a query-keyed "
+                "append would blend them into a stream that is neither arm. Pass path#method_id."
+                % (path, len(methods), sorted(methods)))
+        if sel is not None:
+            if sel not in methods:
+                raise SystemExit("REFUSED: method_id %r absent from %s; present: %s"
+                                 % (sel, path, sorted(methods)))
+            rows = [r for r in rows if r.get("method_id") == sel]
+        for r in rows:
+            out[r["query_id"]].append(r.get("product_smiles_raw") or r.get("product_canonical"))
     else:
         for r in json.load(open(path))["rows"]:
             for a in r.get("attempts", []):

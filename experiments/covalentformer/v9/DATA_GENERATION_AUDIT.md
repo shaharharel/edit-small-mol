@@ -11529,3 +11529,71 @@ still propose similar edits, so a low ratio is consistent with weak conditioning
 conditioning that does not move these four descriptors. **The decisive test remains an
 objective-derangement with the parent held fixed, which requires re-generation on a GPU** and is
 structurally meaningless for the two goal-blind arms.
+
+### Finding 64 — The literature distribution REPLICATES across panels, and matching it recovers NOTHING
+
+**Date**: 2026-12-27 · E1Dev n=46 / 295 references, run with the **same script and policy** as the
+E2Dev analysis. **Denominators kept separate throughout; the panels are never pooled.** Morgan
+r=2/2048/chirality ON; Bemis-Murcko stereo preserved. Valid non-parent products, K=10.
+
+```
+E1Dev n=46        n_mols  Tanim  dHeavy    dMW  scafRet  MMPlike  failed
+LITERATURE           295   0.63   +4.00  +52.68   0.329    0.529      --
+mol2mol              413   0.69   -1.00   -6.82   0.550    0.755      47
+M1                   414   0.62   +1.00  +14.03   0.285    0.546      38
+rules_frequent       414   0.72   +2.00  +37.97   0.360    0.802      46
+drugassist           304   0.67   +4.00  +68.16   0.464    0.724      68
+```
+
+#### Both halves of Finding 59 replicate on an independent panel
+
+```
+                      E1Dev (n=46)              E2Dev (n=381)
+                   lit     M1    mol2mol     lit     M1    mol2mol
+Tanimoto          0.633  0.62     0.69      0.641  0.61     0.68
+scaffold retained 0.329  0.285    0.550     0.337  0.307    0.558
+MMP-like          0.529  0.546    0.755     0.521  0.514    0.775
+mol2mol / lit scafRet       1.67x                      1.66x
+mol2mol / lit MMPlike       1.43x                      1.49x
+```
+
+**The literature's own edit character is nearly identical on two independently built panels**
+(scaffold retention 0.329 vs 0.337, MMP-like 0.529 vs 0.521), which is what makes it usable as a
+target at all. **M1 tracks it on both** — its E1Dev Tanimoto deviation is **0.008**, essentially
+exact — and **mol2mol is more conservative than the chemists on both, at the same ratios.**
+
+#### The qualification, delivered by an arm rather than argued
+
+**DrugAssist has the LOWEST deviation from the literature of any arm on E1Dev** — d_heavy
+deviation **0.0**, exactly the literature median, and Tanimoto deviation 0.033 — **and it recovers
+0 of 46.**
+
+**So matching the literature's marginal edit distribution is compatible with recovering nothing at
+all.** That is the sharpest possible statement of why these marginals cannot establish conditional
+competence, and it comes from a measured arm rather than from methodological caution. It also
+means M1's near-exact match, replicated though it is, carries no recovery implication by itself.
+
+Three measurements now point the same way and none of them is the others restated: the
+shuffled-query control passes hardest for a goal-blind arm (F60); two goal-blind nulls bracket the
+trained arms and disagree by more than the effect (F63); and the arm closest to the literature
+recovers nothing (here).
+
+#### A guard added to all four analysis scripts, not one
+
+`data/baselines/e1dev_rules/predictions.jsonl` holds `frequent_edit` AND `random_edit`
+concatenated — 4,600 rows over 46 queries — so a query-keyed append blends them and `[:K]` slices
+ACROSS the arm boundary. That defect shipped once and survived two commits **because its headline
+matched the reviewer's figure at K=50 by coincidence**. All four scripts now REFUSE a multi-arm
+file without a `path#method_id` selector, proven in four directions:
+
+```
+REFUSE a blend                        ok
+ACCEPT path#frequent_edit             ok -- 46 queries, 50 attempts
+ACCEPT a single-arm file              ok -- NON-VACUITY, or the guard could refuse everything
+REFUSE an absent method_id            ok
+```
+
+**The guard went into all four rather than the one that hit it**, because a guard present in three
+scripts and absent from the fourth is how the defect returns. **E2Dev was verified UNAFFECTED by
+counting `method_id` values rather than trusting the filenames**: its rules streams are separate
+single-arm files, so Findings 59, 61 and 63 could not have been blended.
