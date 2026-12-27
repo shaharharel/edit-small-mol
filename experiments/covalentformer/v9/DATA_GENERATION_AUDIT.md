@@ -10743,3 +10743,56 @@ M1 status `ok` **86.4%**, parent copies **2.0%**, U_K median **9**.
 budget never generated. It is not an architecture comparison — M2 and M3 are still running. And
 DrugAssist's weak showing carries its decoding confound: temperature 0.7 / top_p 0.9 / top_k 40 are
 **ours**, not upstream's.
+
+### Finding 52 — Parent copies ARE counted, and excluding them moves DrugAssist from 2nd to LAST
+
+**Date**: 2026-12-27 · E2Dev, n=381, K=10. Read from the implementations rather than assumed:
+
+```
+scaffold_strata.py:197   gs = {scaffold(g) for g in stream[q][:K]}   NO parent filter
+e2dev_full_table.py      got_s = {scaffold(x) for x in got}          NO parent filter
+```
+
+**Parent copies are INCLUDED**, so the explanation that DrugAssist's scaffold ALL standing comes
+from its 14.0% parent copying is testable rather than vacuous. **Measured, both versions on the
+record, with the metric NOT adjusted to make the explanation hold:**
+
+```
+arm              scaff INCL   scaff EXCL   delta
+mol2mol           168/381      168/381      +0
+M1                173/381      167/381      -6
+rules_frequent    154/381      154/381      +0
+rules_random      155/381      155/381      +0
+drugassist        171/381      147/381     -24     <- 2nd place becomes LAST
+```
+
+**The explanation is CONFIRMED quantitatively.** DrugAssist loses **24 of 171** scaffold hits to
+parent exclusion — 4x M1's loss and the only arm whose rank changes. Excluding parents the order
+is mol2mol 168 ~ M1 167 > rules 154/155 > **drugassist 147**, which agrees with every other
+measure instead of inverting them.
+
+**And the NOVEL stratum is IMMUNE by construction: identical counts under both rules** (29 / 18 /
+5 / 5 / 8). A novel scaffold differs from the parent's by definition, so a parent copy can never
+score there. **That is a structural guarantee rather than an empirical observation**, and it is
+the reason NOVEL is the parent-copy-proof column.
+
+#### The NOVEL ordering does NOT survive a paired interval
+
+Paper-clustered paired bootstrap, 10,000 resamples, resample unit the publication, 105 papers:
+
+```
+M1 - rules_frequent   +0.0508 [+0.0000, +0.1060]   W/L 18/5   SPANS 0
+M1 - rules_random     +0.0508 [+0.0048, +0.1049]   W/L 18/5   excludes 0
+M1 - drugassist       +0.0391 [+0.0041, +0.0772]   W/L 15/5   excludes 0
+mol2mol - M1          +0.0430 [-0.0317, +0.1194]   W/L 24/13  SPANS 0
+```
+
+**18 against 5 of 256 reads as a 3.6x ordering and SPANS ZERO against `rules_frequent`.** Quoting
+those counts as a ranking was the same move as ranking on a marginal median, and the interval
+withdraws it. **mol2mol's 29 against M1's 18 also spans zero.**
+
+**The sharpest evidence that this sits on a boundary rather than near one: `rules_frequent` and
+`rules_random` are themselves statistically indistinguishable (established twice, by McNemar and
+by clustered bootstrap), yet M1 beats one and not the other on IDENTICAL point estimate +0.0508
+and IDENTICAL W/L 18/5.** A verdict that flips between two arms that cannot be told apart is a
+property of the boundary, not of M1. Neither direction should be quoted as a finding.
