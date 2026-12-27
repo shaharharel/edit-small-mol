@@ -163,7 +163,15 @@ run_stage() {
     fi
   done
 
-  log "=== $name: task=$task steps=$steps eval_every=$evry run_dir=$rd"
+  # The header must not ASSERT a budget the run will not use. In EPOCHS mode $steps and $evry
+  # are not passed at all, and printing them read "steps=735" above a run that resolved to 600
+  # -- a log line stating a figure the run contradicts, which is the cheapest kind of lying
+  # instrument and the one most likely to be quoted later.
+  if [ -n "${EPOCHS:-}" ]; then
+    log "=== $name: task=$task budget=FROM --epochs ${EPOCHS} (resolved by the preflight) run_dir=$rd"
+  else
+    log "=== $name: task=$task steps=$steps eval_every=$evry run_dir=$rd"
+  fi
   # PER-STAGE DISK GUARD. A complete checkpoint is 1.65 GB -- adapter ~0.53 plus 1.10 GB of
   # optimizer state -- NOT the ~0.53 GB an adapter suggests, so sizing on the adapter
   # understates it 3.1x. At --save-every 50 over 720 steps that is 14 checkpoints = 23.1 GB
@@ -228,6 +236,28 @@ run_stage() {
   #
   # Had the cadences differed, the epoch figure would have had to follow the epochs and not
   # the evaluation count, which is the whole reason the flag is expressed this way.
+  # BUDGET SOURCE: derive from EPOCHS when EPOCHS is set, never carry a step count across a
+  # panel change. The publication-safe panel is 7,569 rows against 9,271 (81.6%), so
+  # steps-per-epoch changes and a hardcoded 720 would silently become a DIFFERENT number of
+  # epochs on the new population -- the budget version of carrying a figure past the thing it
+  # was measured on. With --epochs and no --steps the preflight resolves the horizon and the
+  # full evaluation schedule, prints both BEFORE the model loads, and refuses a schedule with
+  # zero trained evaluation points.
+  #
+  # --eval-every is deliberately OMITTED in this mode. The epoch-fraction schedule then
+  # applies at 2 points per epoch and patience stays at its default of 2 consecutive
+  # non-improving EVALUATIONS, which at half-epoch cadence is 1.0 epoch -- identical in both
+  # units to the explicit --patience-epochs 1.0 used on the 9,271 panel, and identical to the
+  # four production arms. The cadence guard does not fire because no cadence is overridden.
+  if [ -n "${EPOCHS:-}" ]; then
+    log "  budget: DERIVED from --epochs $EPOCHS (no --steps carried across the panel change)"
+    PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
+        --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
+        --tasks "$task" --sampler grouped --seed "$SEED" \
+        --epochs "$EPOCHS" --accum 16 --lr 1e-4 \
+        --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
+        >"$rd/train.out" 2>"$rd/train.err"
+  else
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
       --tasks "$task" --sampler grouped --seed "$SEED" \
@@ -235,6 +265,7 @@ run_stage() {
       --patience-epochs 1.0 \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
       >"$rd/train.out" 2>"$rd/train.err"
+  fi
   local rc=$?
 
   # GATE ON THE ARTIFACT. A non-zero rc with a complete artifact still counts; an rc of 0
