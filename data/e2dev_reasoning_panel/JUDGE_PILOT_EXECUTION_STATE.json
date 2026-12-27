@@ -1,0 +1,88 @@
+{
+  "NOT_EXECUTED_is_a_state_not_a_zero": "the four reasoning metrics remain UNCALIBRATED. They are NOT 'failed', NOT zero, and NOT permanently unavailable.",
+  "blocked_detail": {
+    "checked": [
+      "ANTHROPIC_API_KEY",
+      "ANTHROPIC_AUTH_TOKEN",
+      "CLAUDE_API_KEY",
+      "ANTHROPIC_BASE_URL",
+      "ANTHROPIC_VERTEX_PROJECT_ID",
+      "CLAUDE_CODE_USE_BEDROCK",
+      "CLAUDE_CODE_USE_VERTEX"
+    ],
+    "result": "none set; the anthropic SDK is not installed in the quris env; the repository contains no existing API caller",
+    "what_is_needed": "a credential for an authorized provider. This is a question about ACCESS, not about method.",
+    "what_was_NOT_done": "no substitute judge was used. A subagent panel is not an authorized provider, its spend is unauditable against the $5 cap, and a judge drawn from the same harness is not independent of the thing being judged -- it would produce numbers that look exactly like the pilot's and mean something else."
+  },
+  "composition_blocker": {
+    "classes_named": [
+      "positive 16 < 18",
+      "negative 17 < 18"
+    ],
+    "clean_ground_truth_available": {
+      "abstention_correct": 29,
+      "conflict_excluded_from_both": 2,
+      "negative": 17,
+      "positive": 16
+    },
+    "decision_required_from_the_owner": "a SYMMETRIC reduction to 16/16/9 = 41 cases x 4 items = 164 judgments preserves BALANCE, which is the property the no-shrinking rule protects, and reduces only SIZE. That is a different change from shrinking one class, and it is a change to a frozen design, so it is not mine to make. --n-per-class has NO DEFAULT so the choice cannot arrive by omission.",
+    "frozen_design": {
+      "abstention_correct": 9,
+      "negative": 18,
+      "positive": 18
+    },
+    "not_shrunk": "the builder refuses rather than filling a class from the conflict pool",
+    "the_conflict_cases": "2 attempts where the MCS says the claimed feature IS in the changed fragment while the global count says it moved the other way -- which happens when a feature is added locally and more of it is removed elsewhere. Not ground truth in EITHER direction, so excluded from both classes rather than assigned to whichever is short.",
+    "verdict": "REFUSED -- the frozen 18/18 cannot be filled from clean ground truth",
+    "why_the_frozen_18_was_wrong": "the design's 18 came from verify_local_edit's VERIFIED_POSITIVE count alone, which included 2 cases that the structural check independently REFUTES. A count from one instrument is not ground truth until the other instrument we already had is asked about it."
+  },
+  "data_gate": {
+    "cases_whose_parent_is_their_own_reference": 0,
+    "identifiers_present_in_the_cases": "none; no query_id, paper_id, pair_uid, arm, attempt_index, and no e2_ or doc_ prefix anywhere in the case bytes",
+    "judgement_recorded_for_audit": "parent structures are published literature compounds; the product and the rationale are OUR MODEL'S OWN generated outputs, which are the SUBJECT of the authorized activity rather than an incidental inclusion. The project's private research artifact is the panel's composition and its identifiers, and those are excluded.",
+    "method": "audited on the SERIALISED BYTES, then re-audited independently without the builder's own audit function",
+    "own_answer_leakage_findings": 0,
+    "permissions_findings": 0,
+    "permitted_fields_only": [
+      "case_id",
+      "parent_smiles",
+      "product_smiles",
+      "reasoning"
+    ],
+    "references_checked": "1,379 over 381 queries, PER CASE against that case's own query",
+    "verdict": "CLEARED",
+    "why_the_first_audit_refused_on_the_wrong_grounds": "it asked whether any reference structure appeared ANYWHERE in the packet and found 13. In this panel a compound that is a PARENT of one pair is a PRODUCT of another within the same publication, so 20 of 62 candidate parents are some other query's reference -- a published input molecule, not an answer key. Only 2 products coincided with a reference and NEITHER belonged to its own query. A true predicate about the wrong property; the test must be PER CASE. The same run also matched the words inside the packet's own does_not_contain disclaimer and reported them as a breach, so the identifier scan now reads the CASES ONLY."
+  },
+  "execution_blocked": "no_authorized_provider_credential",
+  "gate_demonstration": {
+    "bytes": 14722,
+    "cases": 41,
+    "class_balance_from_the_withheld_key": {
+      "abstention_correct": 9,
+      "negative": 16,
+      "positive": 16
+    },
+    "note": "built to a scratch path PURELY to audit real bytes; NOT shipped as the frozen packet, because its composition is not the approved one",
+    "sha256": "8bfa7a593dc0c8ba8ac1007db12b7978a3ba5b2f499db3ffb36151da0fec68fa"
+  },
+  "state": "PREPARED, NOT EXECUTED",
+  "unchanged_and_ready": {
+    "blinding": "mechanical; no arm name in the packet's bytes, verified independently",
+    "cap": 5.0,
+    "cost_at_15_75_usd_per_mtok": 2.0473,
+    "criterion": "EXECUTABLE and frozen before collection; a judge stuck on either answer FAILS",
+    "measured_tokens": {
+      "api_calls": 135,
+      "input": 55485,
+      "output": 16200
+    },
+    "metrics": [
+      "sensitivity",
+      "specificity",
+      "balanced_accuracy",
+      "abstention_rate",
+      "abstention_rate_on_known_answer_cases",
+      "repeated_judgment_consistency"
+    ]
+  }
+}
