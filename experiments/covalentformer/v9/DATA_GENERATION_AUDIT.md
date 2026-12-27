@@ -10796,3 +10796,68 @@ withdraws it. **mol2mol's 29 against M1's 18 also spans zero.**
 by clustered bootstrap), yet M1 beats one and not the other on IDENTICAL point estimate +0.0508
 and IDENTICAL W/L 18/5.** A verdict that flips between two arms that cannot be told apart is a
 property of the boundary, not of M1. Neither direction should be quoted as a finding.
+
+### Finding 53 — M3 partial: a STRIDED systematic sample, and every trained-arm contrast spans zero
+
+**Date**: 2026-12-27 · M3 at 8 of 12 shards, **256 of 381 queries**, K=10.
+
+**The completed set is a STRIDED SYSTEMATIC SAMPLE, not a prefix — checked before describing it.**
+Shard 00 holds panel indices 0, 12, 24 … 372; with shards 00–07 done the completed set is
+`index mod 12 < 8`, spanning indices **0 to 379** with step sizes {1, 5}.
+
+```
+is it a PREFIX?   False
+index min/max     0 / 379     (the full panel's span)
+```
+
+**That matters for interpretation**: a prefix would sample whatever ordering the panel was built
+in, while a stride spans the whole panel, so this partial is far more representative than a
+prefix of the same size. The artifacts were also found by SEARCHING rather than by guessing — the
+first glob, at the path M1 uses, returned **0 shards**, which is the empty-glob zero; M3 writes to
+`/mnt/covfout/e2dev_gen/M3/`.
+
+#### Recovery on the exact 256-query intersection, every arm restricted to it
+
+```
+arm              K=1              K=5              K=10
+                 D    E    P      D    E    P      D    E    P
+mol2mol           9   12   32     22   27   67     27   34   73
+M3                1    1    2      7    9   16     12   15   33
+M1                0    0    0      5    6   13      7   10   27
+rules_frequent    0    1    4      2    5   14      4    8   20
+```
+
+**M3 recovers 12 of 256 against M1's 7 — the best trained arm, as on E1Dev — and mol2mol leads
+both at 27.**
+
+#### Every trained-arm contrast spans zero
+
+Paper-clustered paired bootstrap, 107 papers / 256 queries:
+
+```
+M3 - M1               D  +0.0195 [-0.0041, +0.0468]   SPANS 0
+M3 - rules_frequent   D  +0.0312 [+0.0000, +0.0662]   SPANS 0 (boundary)
+M3 - mol2mol          D  -0.0586 [-0.1204, +0.0000]   SPANS 0 (boundary)
+M3 - mol2mol          P  -0.1562 [-0.2538, -0.0603]   excludes 0  M3 LOSES
+```
+
+**So "M3 is the best trained arm" is a POINT ESTIMATE and not an established ordering** — it is not
+separable from M1, nor from a rules baseline, and it loses to mol2mol at paper level.
+
+#### The chemistry columns disagree with the recovery ordering, and that is the finding
+
+```
+arm              scaff     novel    recall  valid  parcopy  U_K  divers  maxTan  NULL
+M3              104/256    7/170    0.0136  0.856   0.045    9   0.588   0.800  0.707
+M1              118/256    9/170    0.0073  0.873   0.018    9   0.590   0.797  0.707
+mol2mol         115/256   17/170    0.0439  0.866   0.005    7   0.372   0.791  0.707
+rules_frequent  100/256    2/170    0.0042  0.891   0.000    8   0.348   0.836  0.707
+```
+
+**M3 has ~2x M1's direct recovery and reference recall while scoring BELOW M1 on both scaffold
+columns** — 104 against 118 overall and **7 against 9 on NOVEL**. It also copies the parent **2.4x
+more often** (4.45% against 1.84%). Recovering more references and reaching fewer novel scaffolds
+are not in tension once the parent-copy column is read beside them.
+
+**Partial-population caveat in every cell: n=256 of 381, strided, M3 still running.** No
+final-superiority claim is made from it.
