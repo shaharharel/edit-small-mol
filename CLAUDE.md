@@ -10719,3 +10719,36 @@ immediately; the product field is not.
 **Stated so two logs are not later read as two configurations: A's M3-M ran from the pre-header-fix revision
 and B's M1 from the fixed one. The budget PATH is identical; only the stage header differs** -- which is why
 A's log printed `steps=735` above a run that resolved to 600.
+
+### The cooperative stop is confirmed by ORDER, not by the artifact's existence (2026-12-27)
+
+    workers/ai-gpu-a100-b_M2.json
+      state "stopped_between_shards_by_request", shards_done 8, next_shard "shard08_of12"
+      note  "cooperative stop at a shard boundary; no generation was interrupted and
+             no attempts were discarded"
+    M2_run.log, verbatim ORDER
+      DONE shard07_of12 in 4352s
+      STOP requested: finishing cleanly before shard08_of12 (shards_done=8)
+
+**The shard finished FIRST and the stop fired AFTER** -- so *"the artifact is written at 32 of 32"* and *"the
+loop recorded a clean stop"* are no longer one claim standing in for the other. **Both now have a file behind
+them**, and the record was under names nobody had searched. **Flagging it as outstanding rather than inferring
+a clean boundary was what made it get checked.**
+
+    shard07 pulled under a distinct name, verified against the SOURCE hash
+      bytes 317029 -> 317029   sha256 dfe7d60baa054e71 -> dfe7d60baa054e71
+      32 rows, 320 attempts, 32 distinct query_ids
+    COLLAPSE CHECK  8 files == 8 DISTINCT HASHES
+    OMISSION CHECK counted from the SOURCE: 8 with an artifact, 8 at the destination,
+      8 of 8 joined on shard index, 0 absent, 0 differing
+
+**M2 partial stands at 8 of 12 = 256 queries = 2,560 attempts at K=10, resume point `shard08_of12`**, with
+`shards 09-11 carry 31 queries not 32` stated so a `32 x K` expectation cannot read that tail as permanently
+incomplete.
+
+**And a second pre-written verdict in one session by the same owner: a status command printed
+`[nothing above = the message is not in any file searched]` directly below output that DID list two matching
+files** -- after `[none listed = GPU FREE]` above a 29 GB process an hour earlier. **Twice is a pattern, not a
+slip: the interpretive line was being written into the probe BEFORE the evidence existed, so the run DISPLAYS
+the conclusion rather than testing it, and both times only the evidence printing beside it saved the reading.**
+Rule adopted by its author: **an interpretive line must be COMPUTED from the result, never placed next to it.**
