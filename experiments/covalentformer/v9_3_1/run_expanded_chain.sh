@@ -28,6 +28,23 @@ SRC="${SRC:?SRC (deployed source revision dir) is required}"
 # `lr: declared_on_command_line` -- the launcher PASSED the wrong value explicitly, so a check
 # against parser defaults could not have caught it. A hardcoded literal here is the same
 # defect wearing a different hat, which is why this reads from the environment and refuses.
+# DENSE EVALUATION, with the two interactions that make it safe.
+#
+# 1. --eval-every REPLACES the epoch-fraction schedule; it does not merely add to it. The
+#    epoch-derived default puts the FIRST trained point at step 58, which is after the plateau
+#    is already complete (M3-M's minimum was its first eval at 60, M1's at 58), so the
+#    formation is never observed.
+# 2. PATIENCE COUNTS EVALUATIONS, so a 10-step cadence with a patience of 2 would stop every
+#    run at step 40. --patience-epochs is therefore MANDATORY whenever EVAL_EVERY is set, and
+#    `max_steps` stays at the intended budget so the cosine schedule is preserved -- shortening
+#    the run would change the LR at every step and the arm would stop being comparable.
+DENSE_EVAL=""
+PATIENCE_ARG=""
+if [ -n "${EVAL_EVERY:-}" ]; then
+  DENSE_EVAL="--eval-every ${EVAL_EVERY}"
+  PATIENCE_ARG="--patience-epochs ${PATIENCE_EPOCHS:-1.0}"
+fi
+
 LR="${LR:?LR is required -- no default at the launcher level. Five arms ran at 1e-4 because a
 literal was carried here, and flag_provenance correctly recorded it as declared rather than
 defaulted. State the learning rate for every arm.}"
@@ -263,6 +280,7 @@ run_stage() {
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
         --tasks "$task" --sampler grouped --seed "$SEED" \
         --epochs "$EPOCHS" --accum 16 --lr "$LR" \
+        $DENSE_EVAL $PATIENCE_ARG \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
         >"$rd/train.out" 2>"$rd/train.err"
   else
