@@ -2461,6 +2461,14 @@ def test_every_launcher_invocation_actually_parses():
         # a flag-name scan -- applies to it exactly as it did to run_03's --run-dir.
         for op in ('train', 'select-dryrun', 'monitor-score'):
             for m in re.finditer(r'cli %s\b((?:[^\n]*\\\n)*[^\n]*)' % re.escape(op), src):
+                # SKIP COMMENTS. This test produced a FALSE POSITIVE on another owner's
+                # correct script, which mentions `cli monitor-score` inside a comment
+                # explaining why it reuses that op. The extractor found the string and
+                # parsed the prose after it as arguments -- a true predicate about the
+                # wrong property: the string IS there and it is NOT an invocation.
+                line_start = src.rfind('\n', 0, m.start()) + 1
+                if src[line_start:m.start()].lstrip().startswith('#'):
+                    continue
                 call = m.group(1).replace('\\\n', ' ')
                 # substitute every shell variable with a placeholder path; we are
                 # testing ARGUMENT STRUCTURE, not the values.

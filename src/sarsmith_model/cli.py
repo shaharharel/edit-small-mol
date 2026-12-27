@@ -2714,9 +2714,51 @@ def op_train(a):
                 dedupe_plans=es_cfg.dedupe_plans,
                 training_field_weights=cfg.field_weights())
 
+        # THE FIXED TRAIN DIAGNOSTIC: the SAME monitor_value path, so the train side of the
+        # gap becomes the same KIND of measurement as the validation side -- eval mode, fixed
+        # membership, same denominator. A per-step training loss is one minibatch in train mode
+        # with dropout active, so it conflates learning with batch variation, which is the
+        # caveat that had to travel with every percentage in this campaign.
+        #
+        # It is NOT a second validation set: these rows ARE trained on, by design. The panel's
+        # filename carries TRAIN_DIAGNOSTIC and its builder refuses any other name.
+        train_diag_rows = None
+        if getattr(a, 'train_diagnostic', None):
+            train_diag_rows = [json.loads(l) for l in open(a.train_diagnostic)]
+            import hashlib as _hl
+            _tdsha = _hl.sha256(open(a.train_diagnostic, 'rb').read()).hexdigest()[:16]
+            print('[traindiag] %d rows from %s (sha %s) -- TRAINED ON, the train side of the gap'
+                  % (len(train_diag_rows), a.train_diagnostic, _tdsha))
+
+        def _train_diag_value(m):
+            if not train_diag_rows:
+                return None
+            return monitor_value(
+                m, tok=tok, monitor_rows=train_diag_rows, task=task,
+                pocket_mode=a.pocket_mode, max_len=cfg.max_len,
+                dedupe_plans=es_cfg.dedupe_plans,
+                training_field_weights=cfg.field_weights())
+
         def eval_fn(step, m):
             epoch = step / float(steps_per_epoch)
             mv = _monitor_value(m)
+            tdv = _train_diag_value(m)
+            if tdv is not None:
+                _cv = {k: v for k, v in (mv.get('field_values') or {}).items()
+                       if not k.startswith('_')}
+                _ct = {k: v for k, v in (tdv.get('field_values') or {}).items()
+                       if not k.startswith('_')}
+                _cvm = (sum(_cv.values()) / len(_cv)) if _cv else None
+                _ctm = (sum(_ct.values()) / len(_ct)) if _ct else None
+                print('[gap] step %d  content train %s  content val %s  gap %s'
+                      % (step,
+                         '%.4f' % _ctm if _ctm is not None else 'n/a',
+                         '%.4f' % _cvm if _cvm is not None else 'n/a',
+                         '%+.4f' % (_cvm - _ctm) if (_cvm is not None and _ctm is not None)
+                         else 'n/a'))
+                print('[gap] step %d  per-field train %s  val %s'
+                      % (step, {k: round(v, 4) for k, v in sorted(_ct.items())},
+                         {k: round(v, 4) for k, v in sorted(_cv.items())}))
             # Save at EVERY new minimum, before observe() is told about it, so the
             # checkpoint the stopper may later restore is already on disk.
             # Lowest TRAINED value so far, derived from history exactly as
@@ -3655,6 +3697,11 @@ def main(argv=None):
                    help='REQUIRED. No default: a default here cannot be told from a '
                         'chosen value in the artifact, and five arms ran at 1e-4.')
     p.add_argument('--accum', type=int, default=16)
+    p.add_argument('--train-diagnostic', default=None,
+                   help='a FIXED training subset scored in EVAL MODE at every evaluation, so '
+                        'the gap is a matched measurement rather than eval-mode validation '
+                        'against a single train-mode minibatch. These rows are TRAINED ON and '
+                        'are not a second validation set.')
     # ITEM E(a): the mechanism test for early stopping. The monitored value is the
     # UNWEIGHTED mean of the per-field losses, and _structure is 50% of M1's and M3-M's
     # weight, so a field that saturates near 0.01 by step 10 can hold the mean down and
