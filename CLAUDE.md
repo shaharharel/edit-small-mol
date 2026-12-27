@@ -10787,3 +10787,11 @@ everywhere is a test nobody has.**
 cosmetic -- an unqualified `pytest tests/` reports "1 error in 3.23s" and runs NOTHING**, because that file
 dies at import on a missing `data/` path and interrupts collection. **Reporting that as a result would be
 reporting a selection of zero.**
+
+**Two artifacts can be ROW-IDENTICAL and hash differently, and that reads as a discrepancy.** The M4
+`frac100` subset is row-identical to the main publication-safe panel and hashes differently -- a different
+builder pass over the same content (ordering, whitespace, key order). **Flagged BEFORE it could be read as two
+hashes for one row count, which is what it looks like from outside.** A file hash answers *are these the same
+bytes*; it does not answer *are these the same rows*, and only the second is the question a population
+comparison asks. Compare populations by a canonical content digest -- sorted, normalised rows -- and keep the
+file hash for transfer verification, where it is the right instrument. (2026-12-27)
