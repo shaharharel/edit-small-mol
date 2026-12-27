@@ -6798,3 +6798,28 @@ at line 1115 -- **so the append was skipped, `git add` found nothing, and the co
 as made.** Caught only by printing the matching LINE rather than trusting `grep -c`'s 1. **A guard keyed on a
 phrase generic enough to recur is a guard on the wrong thing**, and this file already records that a count
 cannot tell a command from the comment about it.
+
+### PREDICTED: the contract column will look strongly significant and still measure tag closure (2026-12-27)
+
+    MOLECULE CENSUS, K=10   M0-Y contract 10 | M0-Y permissive 2274 | M1 contract 2234
+
+      M1 - M0Y contract    K=5    +0.0195 [+0.0036, +0.0414]  5/0/251   EXCLUDES 0   <- NEW
+      M1 - M0Y contract    K=10   +0.0273 [+0.0079, +0.0518]  7/0/249   EXCLUDES 0
+      M1 - M0Y permissive  K=10   -0.0156 [-0.0385, +0.0040]  4/8/244   spans 0
+
+**A SECOND contract cell has crossed, and both rest on M0-Y producing 10 molecules across 256 queries** --
+not poor chemistry, almost no scoreable output.
+
+**Recorded BEFORE the panel completes: by 12 of 12 the contract column will look strongly significant at
+every K, and it will still be measuring tag closure.** The trajectory is 128 -> 160 -> 192 -> 224 -> 256
+queries with more cells crossing at each step, **purely because n is growing under a comparator that
+produces nothing scoreable.** Stating it in advance is the only way that number gets read correctly when it
+arrives -- an interval excluding zero carries an authority the underlying 10 molecules have not earned.
+
+**Where M0-Y does produce molecules -- 2,274 under permissive -- M1 stays BEHIND at every K**, all spanning
+zero. **Formatting advantage, chemistry indistinguishable, unchanged across all five restatements.**
+
+Prompt equality 256 of 256 byte-identical; the loader consumed 8 of 8 shards **by index** after the
+silent-skip fix; 12 of 256 saturate the ceiling and the reduced n=244 column changes no verdict. **Not panel
+rates: 256 of 381, strided.** The wait now distinguishes an intermediate advance from **12/12 complete**, so
+the message will say when the figures become quotable.
