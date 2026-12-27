@@ -10660,3 +10660,10 @@ in a new costume: the tool answers about whatever export it finds, not about the
 printed rather than interpreted, and not pursued. **Measured usage comes from `du`.** Separately,
 `/private/chechik-lab` has moved from 466 G free to 340 G at 97% used, **none of it ours -- an earlier capacity
 reading is not a current one.**
+
+**A provenance field should hash the file ACTUALLY EXECUTED, not restate a constant.** With two trees
+holding a byte-identical runner (`2e53ba3134b538ce`), the job script PINS the path at line 23 rather than
+resolving it at launch -- **so a newer tree cannot be inherited by being newer** -- and the artifact records
+`runner_revision` beside a `runner_sha256` computed from `$RUNNER` at RUNTIME. **"Which tree did this arm run
+from" and "which bytes were those" are then answerable INDEPENDENTLY, which is the whole point of asking
+either.** A constant copied into the field would answer neither. (2026-12-27)
