@@ -8156,3 +8156,39 @@ give rc=2, and only the invalid-choice text separates them.** The PIPESTATUS fam
 coverage -- **share `trainer.reasoning_text_key` with the cap itself, so a consumption count and the cap
 acting on it cannot drift.** The five existing units cannot answer how much DISTINCT reasoning was shown: a
 plan count reports roughly half the repetition, and **no prompt-keyed unit sees a text spanning 24 parents.**
+
+### The tail WAS there and the frozen rule did not pick it (2026-12-27)
+
+Representative chemical examples, **selection rule frozen and committed BEFORE anything was selected.** Each
+case prints its candidate-set size, chosen index, sort axis and axis value:
+
+    case                                      n_cands  idx  axis value   range
+    1 trained-arm recovery (M3)                   52    26    0.8219   0.6250..1.0000
+    2 FROZEN-arm recovery (M0-Y permissive)       33    16    0.8169   0.6250..1.0000
+    3 mol2mol recovery, EXPOSED reference         59    29    0.6939   0.5357..1.0000
+    4 mol2mol recovery, unexposed reference       35    17    0.7586   0.5000..0.8182
+    5 parent copy                                463   231  453.52 Da  186.26..1079.32
+    6 peptide query                                2     1   134 heavy atoms   THIN
+    7 near-miss (clears the null, matched none) 1207   603    0.7703   0.7172..1.0000
+
+**Case 7 is the proof the rule was necessary: the near-miss set's MAXIMUM is Tanimoto 1.0000** -- products
+fingerprint-indistinguishable from a reference that are still not a canonical match. **That is the same
+"4 of 617 at exactly 1.000" population a descending sort reached last time. The tail was there to be picked
+and the median rule returned 0.7703 instead.** A rule that merely sounds safer is not evidence; a rule whose
+own candidate set still contains the trap, and which did not take it, is.
+
+**Case 6 ships marked THIN (2 candidates) rather than dropped** -- peptide queries rarely yield a recovery,
+copy or near-miss at all, which is itself consistent with the generation-length validity finding.
+
+**Three defects in the renderer, all caught before shipping and all in the output rather than the data.** A
+manufactured `nan`: a parent copy never had "best similarity to a reference" computed, and printing NaN there
+is the absent-as-measurement pattern **inside the script reporting on it**; now NOT COMPUTED with the reason.
+A bare SMILES printed under a `RATIONALE` heading, because the fallback reached `raw_text` -- **which would
+read as reasoning the arm never produced**; each arm now states what it actually emits, including that
+**M1's absence is silence, not incoherence.** And M3 was nearly under-reported the same way: its reasoning
+lives in `rows[].plans[]` joined via `plan_index`, **the exact error that once reported a chain arm at 100%
+`no_reasoning_emitted` over 2,146 attempts.**
+
+**No rationale is adjudicated against its molecule** -- case 1 shows the plan text and the edit side by side
+and draws no conclusion about whether they correspond. **Stated in the script, the frozen rule AND the
+artifact: illustrations, not evidence.** No rate or ranking is drawn from seven molecules.
