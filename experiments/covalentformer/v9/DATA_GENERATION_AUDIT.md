@@ -10894,3 +10894,83 @@ the other way, and reading the direction took one subtraction that was never don
 
 **Partial-population caveat in every cell: n=256 of 381, strided, M3 still running.** No
 final-superiority claim is made from it.
+
+### Finding 54 — The prompt axis is FINALLY held fixed, and with it fixed M1 ties its frozen control
+
+**Date**: 2026-12-27 · E2Dev, M1 (trained, K=10) against M0-Y (frozen matched control, K=50
+truncated to the **K=10 prefix**), exact intersection **n=160 queries**.
+
+#### The schema trap, enumerated before anything was classified
+
+```
+predictions.jsonl                  1,600 rows, `smiles` empty on ALL      -> a clean zero
+biu-...-shardNN.predictions.jsonl  the NAMED scoreable file; `smiles` ALSO empty
+traces.jsonl                       product_canonical 0/1600, untagged_canonical 1382/1600
+raw_log.jsonl                      per-attempt prompt text + attempt_uid
+```
+
+**Even the file designated as scoreable has no molecules**, because M0-Y emitted **no tagged
+product at all**. The molecules exist only in `traces.untagged_canonical`. **So the two parse
+policies are not two strictnesses of one reading — they are two different FIELDS**, and both are
+applied symmetrically to both arms.
+
+#### The prompt axis is held fixed, verified rather than assumed
+
+```
+queries with BOTH prompts stored   160 of 160
+byte-identical                     160 of 160
+```
+
+**This is the first M1-vs-frozen comparison in the project where the prompt is provably the same
+string.** The historical M0-Y comparison was confounded precisely here — that arm ran 47 minutes
+before the output contract existed — and the confound is **absent** this time. The comparison is
+therefore a matched one by measurement, not by assertion.
+
+#### Training installs the output contract, and the 2x2 separates it from chemistry
+
+```
+arm     closed+valid  closed+NOvalid  unclosed+valid  unclosed+none   closure rate
+M0-Y          9             0              7009            982        9/8000  = 0.1%
+M1         3292             0                 0            518     3292/3810  = 86.4%
+```
+
+**M0-Y closes a product tag on 0.1% of attempts while producing a valid molecule on 87.7%.** The
+frozen model generates chemistry and will not adopt the format. **M1 closes on 86.4% and has ZERO
+unclosed-but-valid attempts**, so its contract and permissive readings coincide exactly. That is
+the output-contract finding, reproduced on a second panel with the prompt held fixed.
+
+#### And with the prompt fixed, the chemistry is a TIE
+
+```
+                      M1 contract   M0-Y contract   M0-Y permissive
+FULL n=160    K=1      0 (0.0%)       0 (0.0%)        2 (1.2%)
+              K=5      2 (1.2%)       0 (0.0%)        4 (2.5%)
+              K=10     3 (1.9%)       0 (0.0%)        5 (3.1%)
+REDUCED n=150 K=10     3 (2.0%)       0 (0.0%)        5 (3.3%)
+```
+
+Paired, paper-clustered, 10,000 resamples — **every contrast spans zero:**
+
+```
+M1 - M0Y contract    K=10  +0.0187 [+0.0000, +0.0432]  W/L/T 3/0/157  spans 0
+M1 - M0Y permissive  K=10  -0.0125 [-0.0380, +0.0122]  W/L/T 2/4/154  spans 0
+```
+
+**Under the contract M1 leads 3-0 and under recovery M0-Y leads 4-2, and neither is significant.**
+
+#### The 3.9%-versus-3.9% coincidence does NOT survive the intersection
+
+It was treated as the hypothesis under test, not the background. **On identical queries it fails:**
+
+```
+quoted on DIFFERENT populations   M0-Y permissive 5/128 = 3.9%   M1 15/381 = 3.9%
+measured on the SAME 160 queries  M0-Y permissive 5/160 = 3.1%   M1  3/160 = 1.9%
+```
+
+**M1 falls from 3.9% to 1.9% when restricted to the queries M0-Y also ran, so the agreement was an
+artifact of two different denominators.** Two rates agreeing on different populations is exactly
+the coincidence this project has been bitten by, and the intersection is what settles it.
+
+**Ceiling saturation: 10 of 160 queries hit the token limit on 100% of attempts** — structurally
+unscoreable at a 192-token budget, not evidence about the model. **Both denominators are reported
+and NO verdict changes between them** (1.9% -> 2.0%, 3.1% -> 3.3%).
