@@ -8608,3 +8608,46 @@ one shard that came near the wall. Worst observed remains 83.6% of wall.
 
 **M0-HSY policy-invariance now holds EXACTLY at 256 queries -- eight times the denominator where it was first
 reported** -- contract and permissive identical at every K, both hit counts included.
+
+### CORRECTED: `OBJECTIVE: None` is unreachable through the sampler (2026-12-27)
+
+**The `OBJECTIVE: None` finding above is OVERSTATED and is corrected here.** `sampling.py:106` skips a record
+for any task whose required OR output fields it lacks:
+
+    if not all(rec.get_field(f) is not None for f in required + outputs):
+        continue
+
+**So an objective-free record is ALREADY excluded from M1 by the sampler and cannot reach training through
+that path.** Verified through the real `GroupedSampler` on a Stage-A-shaped mix: **0 objective-free records
+reachable under M1, all 20 of 20 reachable under P-XY.** Those rows would have been DROPPED from M1, not
+mis-prompted. The renderer defect is real -- a direct call returns the literal string rather than refusing --
+**but it is reachable only outside the sampler, so the guard is defence in depth plus documentation, not the
+fix for a live training defect.** Docstring corrected in place rather than quietly softened.
+
+**The error pointed toward a BIGGER finding than the evidence supported, which is the direction this project's
+errors keep taking, and the sampler was not checked before reporting. One grep would have found it.** It was
+relayed upward as the most consequential defect of the day on that basis.
+
+### The real Stage A problem: branches are presented by GROUP, not by ROW
+
+Found only by asserting the stream AS DRAWN rather than the stream the router could produce. Grouped sampling
+draws once per group per epoch, **so branches are presented in proportion to GROUPS, not rows:**
+
+                      P-XY (free)   M1 (bearing)   P-XY share
+    ROWS                   19,758         82,814        19.3%
+    PROMPT GROUPS           9,879         24,761        28.5%
+    rows per group           2.00           3.34
+
+**P-XY's prompt is parent-only, so it collapses 2.00 rows per group against M1's 3.34, and the objective-free
+branch is OVER-PRESENTED by 1.48x relative to its row share.** A Stage A exposure report quoting row shares
+would misstate what the adapter actually sees -- **and the row share is the number anyone reaches for first.**
+Distinct parents: P-XY 9,879, M1 18,388, overlapping on 2,316.
+
+**The group-versus-row fixture asserts the two shares DIFFER and fails if they ever coincide, so it cannot
+quietly stop demonstrating the distinction it exists for.** The tests assert the real sampler's groups AND its
+epoch order, that both branches appear in the order actually drawn, that no objective-free record is reachable
+under M1, **and that every one IS reachable under P-XY so they are not silently lost** -- the second half being
+what separates "correctly routed" from "quietly dropped".
+
+**This is the row-coverage-versus-prompt-coverage distinction for the fourth time in this project**, now
+deciding a branch mixture rather than a coverage percentage.
