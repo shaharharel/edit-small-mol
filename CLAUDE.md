@@ -8697,3 +8697,44 @@ strings as `tok001`/`tok002`; `[a-z]{3,}` matches LETTERS only, so every fixture
 single token `tok` and reported 0 units in band. **The implementation was right and the fixture was
 wrong**, and it was visible only because the test asserted a specific COUNT rather than merely that
 the function ran. A fixture is an instrument too.
+
+### The length control DISQUALIFIED the arm it would have flattered (2026-12-27)
+
+Raw cross-paper hypothesis reuse on E1Dev read as a clean trained-versus-frozen result: **frozen M0-HSY
+0.0122% of cross-paper pairs against trained M2's 0.00035% -- 35x. Confounded.** A short token set inflates
+Jaccard mechanically, **and the arms' hypothesis lengths differ because their EXTRACTION differs** -- M0-HSY's
+text is recovered from unclosed tags by a tolerant reader:
+
+    token-set size   M2  med 22 p10 14 min 5 | M0-HSY med 19 p10 8 min 1 max 108 | M3 med 15
+
+Length-matched to band [14,34] -- **M2's own p10-p90, declared before the comparison and applied unchanged to
+every arm** -- the direction SURVIVES, smaller and better controlled:
+
+    arm         units  cross-paper >=0.5            same-paper control         verdict
+    M2           1892     0 / 1,750,449  0.000/10k  148 / 38,437  38.50/10k   examinable
+    M0-HSY        917    12 /   410,561  0.292/10k   79 /  9,425  83.82/10k   examinable
+    M3 (E2Dev)    299     0 /    43,554  0.000/10k    0 /    997   0.00/10k   NOT_EXAMINABLE
+
+**The matching DISQUALIFIED M3 -- the arm it would otherwise have flattered.** Banding leaves 997 same-paper
+pairs, **its control collapses to zero, both rates are zero, the measure has no resolution -- and an arm whose
+control collapsed would otherwise rank FIRST for having no measurable reuse.** It renders `not_examinable`
+with the verdict stating outright that it must not be read as the best arm.
+
+**That is the absent-versus-zero failure arriving through a CONTROL rather than through a field**, which is new
+to this record: every prior instance was a measurement that could not be taken, and this is a measurement whose
+INSTRUMENT lost its resolution while still returning a number.
+
+**M3's FULL-sample zero stands unchanged, because there the control passes AND the confound runs AGAINST it:
+M3 has the shortest hypotheses of the three, so if short text manufactured overlap M3 should show the most and
+shows none. A confound pointing the wrong way cannot have produced the result.**
+
+**Panels are deliberately NOT pooled:** M3 sits at K=10 on E2Dev while M2 and M0-HSY sit at K=50 on E1Dev, so
+one row-set would confound arm with panel AND with budget -- the ragged-K hazard. The table is per-panel by
+design.
+
+Three smaller items. **The specificity scope flag is now REQUIRED with no default** (`--restrict-to |
+--all-queries`, exit 2 on omission), because a scope arriving by omission is how a default silently selects a
+regime **and this one changes every denominator.** And a fixture failure in the inverse of the usual direction:
+band tests built tokens as `tok001` while `[a-z]{3,}` matches letters only, **so every fixture collapsed to one
+token and reported 0 units in band -- the implementation was right and the FIXTURE wrong, visible only because
+the test asserted a specific count rather than that the function ran.**
