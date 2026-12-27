@@ -7000,3 +7000,33 @@ uninterrupted stopping and selection** -- the third being the one that matters f
 the one most likely to be skipped.
 
 **No completed measurement is withdrawn.** This is about what would have launched next.
+
+### `flag_provenance` OMITS the one flag whose default is the P0 (2026-12-27)
+
+    flag_provenance covers:   budget_k, decoding, device_map, dtype, k, seed
+    steps in flag_provenance: False
+
+**The mechanism built to record whether a value was CHOSEN or DEFAULTED does not cover the one flag whose
+default is the launch blocker.** And the coincidence is exact: `cli.py:3306` is `--steps default=20` with
+`--epochs default=0`, so an invocation passing neither yields `steps 20, epochs 0, config_path None` --
+**character-for-character what the completed 20-step probe's resolved config shows. The artifact is
+structurally incapable of distinguishing a chosen 20 from the default 20.**
+
+**That is the absent-versus-measured problem inside a PROVENANCE field: the recorded value is identical
+under both histories, and the field that exists to separate them does not list this flag.** `steps` and
+`epochs` must be added to `flag_provenance` as part of the fix -- **a P0 whose provenance is unrecorded is a
+P0 that cannot be audited retrospectively.**
+
+**Both probes were explicit, established without the authoritative route where it was unavailable and said
+so:** job 41799746 read from `scontrol write batch_script` -- `--steps 100 --save-every 50`, clean. The
+completed probe's job is **purged from the queue, so `scontrol` returns nothing**; it was established
+instead by the submitted file's mtime landing at the submit second plus **a byte-identical local/remote
+sha256** carrying `--steps 20`. **Strong, one notch below `scontrol`, and presented as the weaker route
+rather than as equivalent.** So the 20-step series was a chosen budget and the descent stopped where it was
+aimed -- **but had no byte-identical local copy been kept, the question could not have been answered from
+the artifact at all.**
+
+**Standing rule adopted: every BIU training invocation passes an explicit `--steps`, and probe scripts
+refuse to launch without one** -- the same treatment as `--save-every` and `K`. **Neither probe was affected
+and both would have been under a different authoring habit**, since the explicit steps were passed because
+the run needed a small budget, not because the defect was known.
