@@ -9881,3 +9881,26 @@ reader takes 230 for a tenth of the evidence.
 **And `REASONING_EVAL_TABLE.txt` -- the unsuffixed name, the file anyone opens first -- held the STALE
 single-arm table. It is now a POINTER to the two current tables with the reason, kept rather than deleted so
 anyone holding the old path is redirected instead of reading a stale result.**
+
+### The answer is a MERGE OF TWO KNOWN HUNKS, not a choice between two files (2026-12-27)
+
+Both mechanisms read at line level by a second owner, confirming the first's diagnosis:
+
+    committed file   --mode sits on the SCORING subcommand; generate hardcodes Mode.A at line 220
+                     HAS the bare-list provenance branch, gained after an AttributeError destroyed a
+                     finished 2,300-attempt run record
+    recovered file   branches correctly at 294-299 and 562
+                     reads a bare list with NO provenance branch
+
+**So it is a merge of two known hunks: the recovered file's generate-side mode branch plus the committed
+file's bare-list provenance branch. "Take the newer file" is wrong in one direction and "take the recovered
+file" is wrong in the other** -- which is exactly the trap this record already carries about this pair, and why
+"neither is a superset" had to be established at LINE level rather than inferred from dates.
+
+**And `sarsmith_eval d12c678db1096a4c` reproduces locally, exactly, so both packages are now on the record with
+their scopes. Two independent implementations of the published recipe agreeing on BOTH packages is the
+cross-check a per-file join cannot supply** -- the decision to publish the recipe rather than abandon the
+rollup has now paid twice.
+
+The probe stays at `1950Z` by both owners' agreement, **with the observation that the two `cli.py` files differ
+in exactly the file that COMPUTES the fingerprint named as the self-consistency argument that closes it.**
