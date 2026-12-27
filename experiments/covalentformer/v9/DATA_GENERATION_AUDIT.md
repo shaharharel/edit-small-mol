@@ -14762,3 +14762,63 @@ here one figure agreed with a mechanism that was not operating.
 - **The onset-at-~99% result is untouched**, measured on two M3-R arms against their own correct pools.
 - **The nested-subset ladder remains the only diversity ladder currently available** — and being
   single-task and row-nested, it is not subject to this restriction.
+
+### Finding 116 — Presented-stream audit: near-duplicates are ~ZERO, and the reasoning arm re-presents each (input,target) pair twice as often as the product arm
+
+**Date**: 2026-12-27 · `presented_stream_audit.py`. Measured on the PRESENTED stream from logged
+`example_ids`, each arm against its own panel identified by `pair_uid` resolution.
+
+```
+arm              panel          presentations  distinct rows  repeat  exact (input,target) dup
+historical M3-R  fit_only_v3             1698            861   1.97x        837  (49.3%)
+historical M2    fit_only_v3             1698           1267   1.34x        435  (25.6%)
+historical M1    fit_only_v3             1281           1057   1.21x        227  (17.7%)
+expanded M3-R    core_v2_scoped          3443           2308   1.49x       1135  (33.0%)
+```
+
+**M3-R and M2 consume the IDENTICAL 1,698 presentations from the IDENTICAL panel, and M3-R's exact
+(input,target) duplicate rate is 49.3% against M2's 25.6% and M1's 17.7%.** The cause is structural:
+**M3-R's target omits the product, so rows differing only in their product collapse into one
+(input,target) pair.** The reasoning arm therefore sees each distinct supervision pair about twice as
+often as the product arm does, **on the same stream** — not because of the sampler, but because of what
+its target does not include.
+
+**That is the arm asymmetry measured on the presented stream rather than inferred from the panel**, and
+it is the quantitative form of the earlier observation that a reasoning target carries no product to
+distinguish its rows.
+
+#### NEAR-DUPLICATES ARE ESSENTIALLY ZERO ON THE PRESENTED STREAM
+
+```
+arm              distinct texts   pairs      >=0.5   >=0.7   >=0.9
+historical M3-R             463  106,953        0       0       0
+historical M2               463  106,953        0       0       0
+historical M1               462  106,491        0       0       0
+expanded M3-R              1189  706,266        3       0       0
+```
+
+**3 pairs of 706,266 at the loosest threshold, and 0 at 0.7 or above anywhere.** The templates-negative
+result was previously established on the PANEL; this establishes it on the stream the optimizer actually
+saw, which is the unit that matters and the one two interventions have already been killed by.
+
+**Token Jaccard over DISTINCT TEXTS, never over rows.** A row-level sweep weights each text by how many
+rows carry it — the same amplification that made a per-attempt reasoning distribution a function of
+products per plan.
+
+#### Repeated publications, which is the repetition that IS present
+
+```
+arm              distinct papers   mean presentations   median   max
+historical M3-R              408                 4.16        2    56
+historical M2                408                 4.16        2    56
+historical M1                408                 3.14        2    43
+expanded M3-R                882                 3.90        2    50
+```
+
+**One publication supplies up to 56 presentations.** So the repetition in this stream is at the
+PUBLICATION level, not the text level: **the same paper recurs many times carrying different reasoning,
+while no two reasoning texts resemble each other.** Those are compatible and they point at different
+mechanisms — which is why both columns ship.
+
+**The near-duplicate sweep is O(n^2) and REPORTS AS SKIPPED above a stated cap rather than silently
+sampling**, so a missing row cannot be read as a zero.
