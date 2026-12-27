@@ -12429,3 +12429,47 @@ M3 recovering no exposed references at all.
 **The `both` row is strange and is reported rather than explained: Tanimoto 0.947 and dHeavy 0 with
 scaffold retention 0.00** — near-identical molecules whose Murcko scaffold nonetheless differs, which
 a ring-position change produces. n=6; no interpretation offered.
+
+### Finding 80 — Matching on transformation character removes NOTHING: my own confound does not explain the exposure gap
+
+**Date**: 2026-12-27 · `exposure_within_matched.py`, K=10, membership **UNKNOWN** throughout.
+
+I measured that exposed references are MMP-like by construction — scaffold retention 0.756 against
+0.301 (**2.51x**), MMP-like share 0.902 against 0.499 (**1.81x**) — and raised it as the confound that
+could explain mol2mol's exposure gap without contamination. **Matched on band, it explains none of
+it.**
+
+```
+band            refs_un refs_ex | mol2mol unexp/exposed | M3 unexp/exposed | M1 unexp/exposed
+ALL                1240     139 | 17/360  5% · 26/44 59% | 19/360 5% · 0/44 0% | 13/360 4% · 2/44 5%
+mmp_like            613     105 | 13/234  6% · 22/37 59% | 18/234 8% · 0/37 0% | 13/234 6% · 2/37 5%
+not_mmp_like        627      34 |  4/181  2% ·  4/10 40% |  1/181 1% · 0/10 0% |  0/181 0% · 0/10 0%
+sim_0.6-0.8         528      93 | 12/198  6% · 18/33 55% |  7/198 4% · 0/33 0% |  5/198 3% · 1/33 3%
+scaf_retained       386      79 |  6/167  4% · 20/31 65% | 10/167 6% · 0/31 0% |  4/167 2% · 2/31 6%
+scaf_changed        854      60 | 11/246  4% ·  8/20 40% |  9/246 4% · 0/20 0% |  9/246 4% · 0/20 0%
+refs_1              184      12 |  2/184  1% ·  6/12 50% | 10/184 5% · 0/12 0% |  6/184 3% · 0/12 0%
+refs_2-3            200      19 |  6/86   7% ·  7/11 64% |  4/86  5% · 0/11 0% |  3/86  3% · 1/11 9%
+refs_4+             856     108 |  9/90  10% · 13/21 62% |  5/90  6% · 0/21 0% |  4/90  4% · 1/21 5%
+```
+
+**Within `mmp_like` alone — both columns matched on being MMP-like — mol2mol recovers 59% of exposed
+references and 6% of unexposed, a ~10x gap.** The gap holds in every band measured: MMP-like and not,
+scaffold retained and changed, and at every reference multiplicity. **Transformation character is not
+the mechanism.**
+
+**The per-arm control is what makes this conclusive rather than suggestive.** M3 recovers **0 exposed
+references in EVERY band**; M1 is flat between the columns (5% / 5% / 0% / 3% / 6% / 0% / 0% / 9% /
+5%). **If exposed references were merely easier, or merely more MMP-like, the other arms would gain
+there too. Only the arm whose published corpus defines the split gains.**
+
+**So my own confound is REAL and INSUFFICIENT, and both halves ship.** The 2.51x/1.81x structural bias
+is why the rules-arm control was load-bearing; this band table shows the bias does not do the work.
+**Stated against my own earlier framing, which offered the confound as a candidate explanation.**
+
+**One band worth flagging for M3, and it is the only place any trained arm leads mol2mol by a wide
+margin: `sim>=0.8` unexposed — M3 12/101 (12%) against mol2mol 1/101 (1%).** The exposed side is THIN
+(n=9) and withheld. This is the same high-similarity corner the stratified and hit-conditioned
+analyses identified, now visible on the contamination-free references.
+
+**Claim level: published-corpus overlap. Checkpoint membership is UNKNOWN — the prior ships no pair
+list, so membership is not available at any confidence and is reported nowhere in this table.**
