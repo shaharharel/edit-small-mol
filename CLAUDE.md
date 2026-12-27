@@ -13042,3 +13042,49 @@ different inputs. **All of that held and the cause was still wrong.**
 the epistemics with the correction rather than only the fact. Ruled out in order, each by its own instrument:
 the panel (host copy byte-identical), `--tasks` (read from the job's own invocation), `prompt_group_key` (the
 proposer's own candidate, refuted by running it through production code), and only then the load-time filter.
+
+### THE REASONING ARM DUPLICATES 2x MORE ON THE IDENTICAL STREAM, because of what its TARGET OMITS (2026-12-27)
+
+    arm              panel          presentations  distinct rows  repeat  exact (in,target) dup
+    historical M3-R  fit_only_v3             1698            861   1.97x        837  (49.3%)
+    historical M2    fit_only_v3             1698           1267   1.34x        435  (25.6%)
+    historical M1    fit_only_v3             1281           1057   1.21x        227  (17.7%)
+    expanded M3-R    core_v2_scoped          3443           2308   1.49x       1135  (33.0%)
+
+**M3-R and M2 consume the IDENTICAL 1,698 presentations from the IDENTICAL panel, and M3-R duplicates at 49.3%
+against M2's 25.6% and M1's 17.7%.** The cause is structural and is not the sampler: **M3-R's target omits the
+PRODUCT, so rows differing only in their product collapse into one (input, target) pair. The reasoning arm sees
+each distinct supervision pair twice as often as the product arm -- via what its target EXCLUDES.**
+
+**That is a mechanism for the field-specific overfitting measured earlier (reasoning gaps 3-4x, product 1.6-1.9x)
+which does not require any claim about reasoning being harder to learn: the reasoning arms are simply shown each
+distinct supervision pair twice as often, on the same data.**
+
+### Near-duplicates are essentially zero ON THE PRESENTED STREAM
+
+    historical arms   0 of ~107,000 pairs at >=0.5, 0 at >=0.7, 0 at >=0.9
+    expanded M3-R     3 of 706,266 at >=0.5, 0 above
+
+**The templates-negative result was established on the PANEL; this establishes it on the stream the optimizer
+actually saw** -- the unit on which two interventions have already been killed. Jaccard over distinct texts,
+never rows.
+
+### The repetition that IS present sits at the PUBLICATION level
+
+    distinct papers 408 · mean 4.16 presentations · median 2 · MAX 56
+
+**One publication supplies up to 56 presentations while no two reasoning texts resemble each other.** Those are
+compatible facts pointing at different mechanisms, which is why both columns ship -- and it bears directly on the
+publication-identity finding, whose source-side effect is 85.7x over null and whose generations-side effect the
+frozen backbone reproduces.
+
+### A strict invariant is worth more than a position behind 24 other jobs
+
+BIU's two queued smokes were offered a `nice 0` promotion. **Declined: 375 pending jobs across our four
+partitions, 24 of them ahead in the relevant one, so the promotion trades "strictly below the frozen array by
+arithmetic" for "ties resolve by job ID" in exchange for approximately nothing.** Two throttles relaxed the same
+evening were each verified against a strict invariant afterwards; **this one could not be, and that asymmetry was
+the whole argument.** Raised by its owner rather than taken unilaterally.
+
+**And a `Reason` field that gave three different answers in one day is a statement about the instant it was read,
+never a carried verdict** -- the same class as an instance status or an idle check.
