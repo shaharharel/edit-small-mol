@@ -39,6 +39,28 @@ POPULATIONS = {
                                   "a TIMING measurement, never a scientific result"),
 }
 
+# TRAINING-SIDE population. DELIBERATELY NOT IN `POPULATIONS`: the evaluation five are E2Dev
+# query subsets and this is a row/publication count over the training corpus. Keeping it in a
+# separate namespace is what makes it STRUCTURALLY un-addable -- an evaluation finding cannot
+# name it, and the assembler refuses if one tries. Adding a training count to an evaluation
+# count is exactly the kind of sum that would look plausible in a table.
+TRAINING_POPULATION = {
+    "key": "training_split_v1",
+    "status": "PROVISIONAL -- THE PARTITION IS DISPUTED AND IS NOT FINAL",
+    "proxy_filtered_and_complete": {"train": 9659, "validation": 1174, "test": 1656,
+                                    "total": 12489},
+    "built_panel": {"rows": 9271, "publications": 882,
+                    "derivation": "9,659 - 177 peptide - 211 monitor-overlap = 9,271"},
+    "dispute": ("Our manifest column and SPLIT_ASSIGNMENT.json agree on all 12,489 rows; the "
+                "reviewer's parse gives 9,398 / 1,124 / 1,967. EVERY other numeric difference "
+                "between the two accounts traces to this single cause, so it is one disagreement "
+                "and not many. Recorded as provisional with the disagreement NAMED, never as "
+                "settled."),
+    "test_side": ("COUNTS ONLY, derived from hashes, NEVER SCORED. Test-Full and Test-Clean "
+                  "remain sealed and nothing in this package is derived from them."),
+    "owner": "train-owner (section E)",
+}
+
 # Arms whose E2Dev generation is INCOMPLETE as of the stated read. Any figure involving one of
 # these on E2Dev is partial. Verified per shard from the scoreable stream, never from a
 # directory listing: a running shard has a directory from the moment it starts.

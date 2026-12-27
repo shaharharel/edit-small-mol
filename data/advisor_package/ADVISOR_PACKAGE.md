@@ -17,6 +17,15 @@ Assembled by rendering committed artifacts. No number here is recomputed; a numb
 - `frozen_100` n=100 — E2Dev reasoning panel, 100 queries in scope (reasoning-owner's structural-strategy population; parents resolved 381 of 381)
 - `probe_8` n=8 — load-separation probe slice, prompt-length octiles -- a TIMING measurement, never a scientific result
 
+## TRAINING-side population (section E) — a SEPARATE namespace, never added to the evaluation five
+
+- status: **PROVISIONAL -- THE PARTITION IS DISPUTED AND IS NOT FINAL**
+- proxy-filtered AND complete: train 9659 | validation 1174 | test 1656 | total 12489
+- built panel: 9271 rows / 882 publications (9,659 - 177 peptide - 211 monitor-overlap = 9,271)
+- **DISPUTE:** Our manifest column and SPLIT_ASSIGNMENT.json agree on all 12,489 rows; the reviewer's parse gives 9,398 / 1,124 / 1,967. EVERY other numeric difference between the two accounts traces to this single cause, so it is one disagreement and not many. Recorded as provisional with the disagreement NAMED, never as settled.
+- **TEST SIDE:** COUNTS ONLY, derived from hashes, NEVER SCORED. Test-Full and Test-Clean remain sealed and nothing in this package is derived from them.
+- owner: `train-owner (section E)`
+
 ## Unobtainable (never a zero)
 
 - **series_recovery**: No series field exists in the authoritative panel. Series-level recovery is UNOBTAINABLE and must never render as 0.

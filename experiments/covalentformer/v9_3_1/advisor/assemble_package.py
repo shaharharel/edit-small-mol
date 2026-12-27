@@ -112,11 +112,18 @@ def main(argv=None):
     pkg = {"populations": R.POPULATIONS, "arm_coverage_e2dev": R.ARM_COVERAGE_E2DEV,
            "prominent": R.PROMINENT, "unobtainable": R.UNOBTAINABLE,
            "pending_from_owners": getattr(R, "PENDING_FROM_OWNERS", []),
+           "training_population_SEPARATE_NAMESPACE": getattr(R, "TRAINING_POPULATION", None),
            "tiers": {"established": [], "exploratory": [], "awaiting_experiments": []}}
     gaps, refusals = [], []
 
     for f in R.FINDINGS:
         pop = f["population"]
+        if pop == getattr(R, "TRAINING_POPULATION", {}).get("key"):
+            refusals.append(f"{f['id']}: names the TRAINING population {pop!r} as an evaluation "
+                            f"population. These are different namespaces by design -- a training "
+                            f"row count and an evaluation query count must never be added or "
+                            f"substituted for one another.")
+            continue
         if pop not in R.POPULATIONS:
             refusals.append(f"{f['id']}: undeclared population {pop!r}")
             continue
@@ -254,6 +261,20 @@ def main(argv=None):
     L.append("\n## Populations -- NEVER pooled\n")
     for k, v in R.POPULATIONS.items():
         L.append(f"- `{k}` n={v['n']} — {v['desc']}")
+    tp = getattr(R, "TRAINING_POPULATION", None)
+    if tp:
+        L.append("\n## TRAINING-side population (section E) — a SEPARATE namespace, never added "
+                 "to the evaluation five\n")
+        L.append(f"- status: **{tp['status']}**")
+        pf = tp["proxy_filtered_and_complete"]
+        L.append(f"- proxy-filtered AND complete: train {pf['train']} | validation "
+                 f"{pf['validation']} | test {pf['test']} | total {pf['total']}")
+        bp = tp["built_panel"]
+        L.append(f"- built panel: {bp['rows']} rows / {bp['publications']} publications "
+                 f"({bp['derivation']})")
+        L.append(f"- **DISPUTE:** {tp['dispute']}")
+        L.append(f"- **TEST SIDE:** {tp['test_side']}")
+        L.append(f"- owner: `{tp['owner']}`")
     L.append("\n## Unobtainable (never a zero)\n")
     for k, v in R.UNOBTAINABLE.items():
         L.append(f"- **{k}**: {v}")
