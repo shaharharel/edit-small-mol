@@ -12099,3 +12099,84 @@ strongest remaining argument for live eval logging**, and the figure was not cla
 **Patience confirmed correct: `--patience-epochs 1.0` is 117 optimizer steps rather than 2 evaluations = 20
 steps, so a dense cadence does not shorten the run.** Epoch-denominated patience is what the user's "preserve
 comparable patience in optimizer steps" requires, and no proportional rise in evaluation count is needed.
+
+### IT IS OVERFITTING, NOT SATURATION: train falls 61% while held-out rises (2026-12-27)
+
+The user named this the essential question -- overfitting versus optimization saturation -- and it was answerable
+from a training log already on disk, with no GPU:
+
+    M3-R @1e-4        TRAIN hyp   TRAIN strat   |   VAL hyp   VAL strat
+    step  58            2.0226       1.7920     |    2.4786     2.1836   NEW MIN
+    step 117            1.9153       1.6813     |    2.4802     2.2072
+    step 176            1.1517       1.0057     |    2.6188     2.3166   STOP
+    step 215            1.0689       0.8881     |      --         --
+
+    train falls 61% (hypothesis) and 69% (strategy), MONOTONE
+    validation flat, then RISING
+    train-val gap on hypothesis: 0.46 nats @58 -> 1.47 nats @176  -- TRIPLED
+
+**Training loss keeps decreasing while held-out loss deteriorates, on BOTH reasoning fields. That is the
+overfitting signature, not optimization saturation.** Caveat kept with it: training values are single-batch and
+noisy -- **but the direction is unambiguous across 20 points and the gap triples, so the caveat does not threaten
+the conclusion.**
+
+**And it reframes the capacity experiment rather than cancelling it: if the mechanism is overfitting, a smaller
+adapter is a plausible remedy and the four LoRA arms are the right test -- but the quantity to compare across
+them is the GAP, not the update norm.** Per the user: *"per-parameter update magnitude cannot establish or
+eliminate the capacity hypothesis"* -- the norm describes how far the adapter MOVED, not whether it GENERALISED,
+and a large per-parameter update with a small held-out gap is not overfitting while a small one with a large gap
+still is. `||dW||` is demoted to a descriptive column.
+
+**Beside it, the exposure figure that states the problem most sharply: M3-R's selected checkpoint has seen 462
+distinct hypotheses of the 1,239 in the panel -- 37% -- and its target is reasoning only, so that is the whole of
+what it was trained on. It is selected at the point where its hypothesis field has already turned.**
+
+### CORRECTED: monitor v2 is NOT a subset of v1, and "matched by construction" was false
+
+The user asked how 117 complete v2 rows could be a subset of v1 when only 99 v1 rows carry a strategy. **They
+cannot. Verified by actual IDs:**
+
+    v1   240 rows · hyp non-empty 240 · strat non-empty  99 · 100 pubs
+    v2   117 rows · hyp non-empty 117 · strat non-empty 117 ·  46 pubs
+    v2 subset of v1?  FALSE    shared 95 · only-in-v2 22
+    v2 within v1's 99 strategy-bearing rows: 95 of 117
+
+**v2 was built independently from the source panel rather than filtered from v1**, so the matched M3-R-vs-M5-H
+hypothesis comparison runs on the **95-row INTERSECTION**, with that size printed beside the result. **The claim
+was asserted from the construction story rather than checked against the ids, and one command settled it** --
+the same shape as every subset and containment claim this campaign has had to re-derive.
+
+### A gap reported as structural that was a search failure, in the REVIEW PACKAGES
+
+The production training logs were reported unavailable for any arm whose log lives only on a GPU host. **They were
+in the repository at `review_packages/training_review_v5.1/runs/{m1,m2,m3r,m3m}/train_log.jsonl`.** The searcher
+checked `data/covf_v93_runs/`, where every other run lives, found them absent, and declared it structural.
+
+**Sixth instance in this campaign of pricing the absence of something we had**, after the ChEMBL SQLite, the
+per-paper re-score, the train-only vocabulary, the Mode B generator and the claude2k cohort. **The standing rule
+needs one more clause: the review packages are a directory too. A deliverable assembled for someone else is
+exactly where a canonical artifact gets a second home, and it is not where anyone looks for an input.**
+
+**And a gap reported as structural when it is a search failure is the same defect as a zero reported as a
+property when it is a denominator.**
+
+### Unique supervision at the selected checkpoint, and the counterfactual table recomputed
+
+    arm   step  records  prompts  papers  distinct hyp  distinct strat  distinct products
+    m1      27      432      432     272           289             289                419
+    m2      54      849      849     408           462             462                805
+    m3r     54      849      849     408           462             462                803
+    m3m     54      861      849     408           463             464                817
+
+**The records/prompts/papers/products columns reproduce the recorded exposure figures exactly, so this is a
+cross-check on the join rather than a new assertion.** The distinct hypothesis and strategy columns are new.
+
+    arm    ACTUAL (aggregate)   equal-field   content-only   product-only   hypothesis-only
+    M1     best_027             best_027      best_027       best_027       n/a
+    M2     best_054             best_054      best_054       best_054       ck_040
+    M3-M   best_054             best_054      best_054       best_054       n/a
+    M3-R   best_054             best_054      best_054       n/a            ck_040
+
+**Recomputed rather than quoted, so it verifies the record instead of restating it** -- reproducing it for M3-R
+and extending it to M2. **Three plausible criteria change nothing; one changes something, and a reader given only
+the changing column would take "selection is wrong" from it.**
