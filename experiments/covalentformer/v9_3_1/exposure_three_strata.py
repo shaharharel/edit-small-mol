@@ -97,6 +97,12 @@ def main():
     ap.add_argument("--arm", action="append", required=True)
     ap.add_argument("--ks", default="1,5,10")
     ap.add_argument("--pair", action="append", default=[])
+    ap.add_argument("--small-mol-ids",
+                    help="query_ids of the small-molecule population. This is an ORDINARY "
+                         "population, NOT exposure-derived: it is scored against ALL its "
+                         "references, and its D/E/P are ordinary metrics on those ids rather "
+                         "than exposure-filtered ones. Mixing the two kinds of column without "
+                         "saying so is the confusion this flag's label exists to prevent.")
     ap.add_argument("--out")
     a = ap.parse_args()
     ks = [int(x) for x in a.ks.split(",")]
@@ -137,6 +143,14 @@ def main():
         "ref_level": ({q: unexp_d[q] for q in panel}, sorted(q for q in panel if unexp_d[q])),
         "strict":    ({q: unexp_d[q] for q in panel}, sorted(q for q in panel if not exp_d[q])),
     }
+    if a.small_mol_ids:
+        ids = [l.strip() for l in open(a.small_mol_ids) if l.strip()]
+        miss = [q for q in ids if q not in panel]
+        if miss:
+            raise SystemExit("REFUSED: %d of %d small-molecule ids are not on this panel "
+                             "(first %s)" % (len(miss), len(ids), miss[0]))
+        # ALL references, NOT the unexposed subset: this population is not exposure-derived.
+        strata["small_mol"] = ({q: refs_d[q] for q in panel}, sorted(ids))
 
     print("=" * 104)
     print("D / E / P RECOVERY ACROSS THREE EXPOSURE STRATA  ·  checkpoint membership: UNKNOWN")
@@ -208,7 +222,8 @@ def main():
         A, B = pr.split(":", 1)
         print("\n   PAIRED %s - %s on D, publication-clustered" % (A, B))
         for K in ks:
-            for sname in ("full", "ref_level", "strict"):
+            for sname in [x for x in ("full", "ref_level", "strict", "small_mol")
+                          if x in strata]:
                 ha, hb = hits[(A, sname, K)], hits[(B, sname, K)]
                 qs = [q for q in ha if q in hb]
                 d = {q: ha[q] - hb[q] for q in qs}

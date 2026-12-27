@@ -12695,3 +12695,101 @@ molecules over 14 queries and is not reportable; `U_K` 0 is why.**
 **Ragged K: M0-Y, mol2mol and rules are K=50 (truncated to the K=10 prefix, the free direction); M1 and
 M3 are K=10 and cannot be extended. K=10 is THE comparison and leads every table.** Series recovery
 **UNOBTAINABLE**; exposure-filtered E and P **not_examinable** (F77).
+
+### Finding 84 — THE CUMULATIVE TABLE: twelve metrics, four populations, and FOUR distinct non-numbers
+
+**Date**: 2026-12-27 · `cumulative_table.py`. **It recomputes NOTHING** — it renders
+`E2DEV_POP_<pop>.json` (chemistry, via a new `--restrict` on `e2dev_full_table.py` so the population
+columns run the SAME metric code as the full panel) and `E2DEV_DEP_FOUR_POPULATIONS.json` (D/E/P).
+**A population column therefore cannot drift from the full-panel column beside it, and the table is
+not a second implementation of any metric.**
+
+#### The four populations, printed with every number
+
+```
+full_381            every query; no filter
+small_molecule_353  full MINUS the 28 parents matching the approved peptide backbone-bond rule
+                    (SMARTS [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3], >=10 matches, preflight.py).
+                    ORDINARY, NOT exposure-derived; scored against ALL its references.
+ref_filtered_360    >=1 UNEXPOSED reference; MIXED queries INCLUDED, scored on unexposed only
+strict_337          NO exposed reference anywhere; the 23 mixed queries dropped WITH their
+                    unexposed references. CONSERVATIVE, and NOT more correct.
+```
+
+**28 of 381 caught, reproducing the recorded figure exactly; 381 − 28 = 353; containment verified by
+row membership.** `--restrict` **REFUSES an id not on the panel** (proven) and the accept direction is
+proven by four differing denominators.
+
+#### FOUR non-numbers, each with a different cause — the distinction a twelve-metric table loses
+
+```
+UNOBTAIN      verified series recovery. No series field exists on either panel. Never 0, never blank.
+not_exam      the EXPOSURE-FILTERED metric is not examinable. E's labels cover 1379 of 4213 (32.7%)
+              and the other 2834 are BORROWED from siblings that ALL have a DIFFERENT PARENT;
+              exposure is a property of the (parent, reference) PAIR. P draws from the 91,073-row
+              corpus with no labels at all.
+ord           an ORDINARY metric on that population's query ids -- NOT exposure-filtered. A blank
+              here would conflate "ordinary, restricted" with "exposure-filtered, unobtainable".
+input_absent  ordinary same-paper recovery, computable in principle, but its corpus (d5k/tables) is
+              not on this machine. A THIRD state, distinct from not_exam and from 0.
+*             computed on the FULL panel, so its denominator is 381 and NOT this population's n.
+              Printed with its own denominator rather than relabelled.
+```
+
+**D's exposure labels cover 1379 of 1379 (100%), so filtered D is examinable on every population;
+E and P are not.** That asymmetry is the whole reason the table needs more than one absence marker.
+
+#### K=10, direct recovery across the populations
+
+```
+arm              full_381   small_mol_353   ref_filt_360   strict_337
+mol2mol           42/381      42/353         17/360         15/337
+M3                19/381      19/353         19/360         19/337
+M0-Y frozen       17/381      17/353         16/360         16/337
+M1                15/381      15/353         13/360         13/337
+rules_frequent    12/381      12/353         11/360         11/337
+M0-Y contract      0/381       0/353          0/360          0/337
+```
+
+**M3's count is invariant across all four (19/19/19/19) because it recovers no exposed reference;
+mol2mol falls 42 -> 17 -> 15. In the strict column M3 is the HIGHEST arm, 19 against mol2mol's 15** —
+and every paired interval in that column still spans zero, so it is not a lead.
+
+#### The rules this table does not break
+
+```
+scaffold ALL vs NOVEL, K=10 full:  M1 173/381 & 18/256 · M0-Y 173/381 & 19/256 · mol2mol 168/381 & 29/256
+                                   M3 157/381 & 13/256 · rules 154/381 & 5/256
+maxTan vs NULL, K=10 full:         rules 0.8333 vs 0.7170  <- HIGHEST, recovers LEAST
+                                   M3 0.7963 · M1 0.7959 · M0-Y 0.7959 · mol2mol 0.7872
+contract census:                   71 valid molecules of 19,050 attempts, rate 0.0037, 14 queries
+```
+
+**Scaffold ALL ranks M1 and the FROZEN arm joint first while mol2mol leads NOVEL 29 to 19 and 18** —
+the ALL column cannot rank arms and NOVEL is the parent-copy-proof column. **MaxTan inverts again,
+with both rule arms highest above the null while recovering least; it never ranks.** The contract row
+carries its census in the cell: **0/381 over 14 scoreable queries is a format refusal.**
+
+**Distributional medians are WITHHELD as `thin` below 100 valid molecules while COUNTS stay exact** —
+a diversity median over 71 molecules from 14 queries is not a rate.
+
+#### An unanticipated finding: the peptide queries depress validity for EVERY arm
+
+```
+validity, K=10     full_381   small_molecule_353
+mol2mol             0.8616        0.9093
+M3                  0.8483        0.9136
+M1                  0.8640        0.9289
+M0-Y frozen         0.8799        0.9291
+rules_frequent      0.8996        0.9005
+```
+
+**Removing 28 peptide parents raises validity by 4.5-6.5 points for every generative arm and barely
+moves the rule arm (0.8996 -> 0.9005).** The rule baseline applies a stored transformation and does not
+have to emit a long SMILES, so it is the control that shows the effect is about GENERATION LENGTH
+rather than about the queries being intrinsically harder. **Not a separately designed experiment — it
+fell out of reporting the population as a named column rather than as a note.**
+
+**Eligibility is DERIVED from `TASK_SPECS`, never listed.** No objective- or reasoning-shaped metric
+appears in this table: those belong to `reasoning-owner`'s lane, and nothing here is scored against a
+rationale.

@@ -99,10 +99,32 @@ def main():
     ap.add_argument("--panel-name", default="E2Dev")
     ap.add_argument("--recovery", help="levels JSON, for D/E/P which are computed there")
     ap.add_argument("--arm", action="append", required=True, help="label=path[#method_id]")
+    ap.add_argument("--restrict", help="file of query_ids, one per line: score a named "
+                                      "sub-population using the SAME metric code as the full "
+                                      "panel, so a population column cannot drift from the "
+                                      "full-panel column it sits beside")
+    ap.add_argument("--population-name", default="full",
+                    help="the population's NAME, printed with every number; a population "
+                         "figure without its definition is a rate without its denominator")
     ap.add_argument("--out")
     a = ap.parse_args()
 
     panel = json.load(open(a.panel))
+    n_panel_full = len(panel)
+    restrict_ids = None
+    if a.restrict:
+        restrict_ids = [l.strip() for l in open(a.restrict) if l.strip()]
+        missing = [q for q in restrict_ids if q not in panel]
+        if missing:
+            raise SystemExit("REFUSED: %d of %d restrict ids are not on this panel (first: %s). "
+                             "A restriction that silently drops ids would report a smaller "
+                             "population under the name of a larger one."
+                             % (len(missing), len(restrict_ids), missing[0]))
+        panel = {q: panel[q] for q in restrict_ids}
+        print("   POPULATION %r: %d of %d panel queries (restriction applied BEFORE any metric)"
+              % (a.population_name, len(panel), n_panel_full))
+    else:
+        print("   POPULATION %r: all %d panel queries, no restriction" % (a.population_name, len(panel)))
     parents = {q: canon(v["parent_smiles"]) for q, v in panel.items()}
     REF_KEY = "direct"          # measured from the panel, NOT guessed: the first draft used
                                 # "direct_references", which this panel does not have, and every
@@ -137,6 +159,9 @@ def main():
         budgets[label] = min(counts) if counts else 0
 
     doc = {"panel": a.panel_name, "n_queries_panel": len(panel),
+           "population_name": a.population_name,
+           "n_queries_full_panel": n_panel_full,
+           "restricted": bool(a.restrict),
            "policies": {"fingerprint": FP_POLICY, "scaffold": SCAF_POLICY,
                         "series": SERIES + ": no series field exists in any table; never 0"},
            "budgets": budgets, "arms": {}}
