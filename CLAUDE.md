@@ -11629,3 +11629,24 @@ better-powered comparison.**
 **And a second property of the new monitor worth stating before anyone reads its curves: 157 distinct hypotheses
 against only 61 distinct strategies.** The strategy field repeats 2.6x more, **so a per-field validation
 comparison between hypothesis and strategy on this instrument is not comparing like denominators.**
+
+### A PARENTHETICAL THAT OFFERS REASSURANCE ABOUT THE WRONG PROPOSITION (2026-12-27)
+
+A pull labelled six files across two shards **`MISSING remotely (reported, not invented)`.** They were not
+missing -- the same files had been pulled an hour earlier and sit in the durable store. The branch was
+`if scp ...; else "MISSING remotely"`: **an scp failing and a file being absent are different facts, and the
+message asserted the second from the first.**
+
+**The parenthetical makes it worse than a bare error would have been, because it offers reassurance about the
+WRONG PROPOSITION.** "Reported, not invented" is true of the *report* and says nothing about the *absence* --
+the same shape as a stale timestamp labelled "read from host", where **the words added to establish rigour are
+what did the damage.** And it is the absent-versus-unreachable conflation **inside the script whose purpose is
+detecting omissions.**
+
+**The reconciliation then refused at 19 destination shards against 21 at source and named the two -- right by
+accident, wrong in its reason.** Fixed: a failed scp now probes the host first; **reachable means a genuine
+absence, unreachable exits 8 saying outright that it is NOT a claim the file is absent.**
+
+**PIPESTATUS, sixth in this project and third by one owner in a day, this time where the exit code IS the
+verdict:** the reconciliation's `exit 7` fired as designed and the harness reported **exit 0**, because the
+script was piped through `tail`. **The mechanism was right and the reading of it was not.**
