@@ -8192,3 +8192,56 @@ lives in `rows[].plans[]` joined via `plan_index`, **the exact error that once r
 **No rationale is adjudicated against its molecule** -- case 1 shows the plan text and the edit side by side
 and draws no conclusion about whether they correspond. **Stated in the script, the frozen rule AND the
 artifact: illustrations, not evidence.** No rate or ranking is drawn from seven molecules.
+
+### `stated_series` exists upstream and is the wrong KIND of field (2026-12-27)
+
+Series recovery has been reported UNOBTAINABLE for weeks. The concrete answer: eleven candidate column names
+were checked across four panel-side tables and **none is present** -- but upstream carries one:
+
+    v9_2_all_pairs.csv (3,021 pairs / 97 papers)
+      pair_basis   explicit 1197 · systematic 941 · stated_series 883
+      stated_series: 883 rows over 63 papers, median 10 per paper, MAX 77
+
+**`stated_series` is a basis FLAG, not a series IDENTITY.** It records that a pair was formed on the basis of
+an author-stated series; it does not record WHICH series. **With up to 77 such pairs in one publication,
+nothing separates series A from series B.** Candidates checked and rejected: `episode_id` 160 distinct (a
+design episode), `table_ref` 237 (a LOCATION, and a series can span tables), `parent_label` 121,
+`naming_convention` 8, `figure_scope` 1.
+
+**Using `table_ref` would MANUFACTURE a series rather than verify one**, which is why S stays UNOBTAINABLE
+rather than approximated -- the same refusal as the production-reference substitution and the sampled
+vocabulary.
+
+**What upstream must emit, and it is TWO things rather than one:** a `series_id` per pair, author-stated,
+scoped within a publication, with the quote naming it -- wherever the extractor already writes
+`pair_basis=stated_series` it must also write which. The join becomes `(paper_id, series_id)`. **And
+`pair_basis` is itself absent from every panel-side table, so the identity must be emitted upstream AND
+propagated into the panel build.** A fix at one end only leaves the metric unobtainable.
+
+### Leading with same-paper instead of exact recovery changes the reading
+
+    K=10, MAIN      P(paper)  S(series)  E(epis)  recall  scafALL   NOVEL   valid  parcpy | D exact
+    mol2mol          114/381   UNOBTAIN   61/381  0.0464  168/381  29/256  0.8616 0.0037 |  42/381
+    M1                47/381   UNOBTAIN   23/381  0.0109  173/381  18/256  0.8640 0.0202 |  15/381
+    M0-Y frozen     input_abs  UNOBTAIN   28/381  0.0138  173/381  19/256  0.8799 0.0525 |  17/381
+    M3              input_abs  UNOBTAIN   24/381  0.0145  157/381  13/256  0.8483 0.0451 |  19/381
+    rules_frequent    36/381   UNOBTAIN   19/381  0.0087  154/381   5/256  0.8996 0.0000 |  12/381
+
+**Populations are now MAIN plus `sens:` prefixes rather than peers** -- `full_381` IS the canonical
+validation side, its 124 publications drawn from the 470, so it is labelled the main population. Test
+outcomes stay sealed. **Ordinary leads and exposure is the sensitivity analysis, and the ordinary table was
+never delayed waiting for exposure labels.**
+
+### A Tanimoto of 1.0000 with a CHANGED scaffold, in the exclusive pair
+
+    8. FROZEN recovered, M3 did NOT   n=10  idx 5  Tanimoto 1.0000 (range 0.8000..1.0000)
+    9. M3 recovered, FROZEN did NOT   n=13  idx 6  Tanimoto 0.8219 (range 0.7500..1.0000)
+
+**Case 8 is a cycloheptyl->cyclohexyl ring contraction: fingerprint-identical with a CHANGED Murcko
+scaffold.** A concrete demonstration that the similarity and scaffold policies disagree BY DESIGN, so a
+reader comparing those two columns is comparing two instruments rather than two facts about one molecule.
+
+**The frozen arm's exclusive recoveries concentrate at fingerprint-identical edits (median exactly 1.0000)
+while M3's sit at 0.8219** -- both medians rather than tails, with no conclusion drawn from 10 and 13
+candidates. That is the first mechanical hint at WHY the two arms recover different molecules at the same
+rate, and it is an illustration rather than evidence.
