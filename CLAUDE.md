@@ -10968,3 +10968,34 @@ M3-M's step-60 monitor is 0.2196 against production M3-M's best of 0.219998 at s
 from 7,569 rows against 3,647.** One eval point on one arm is **not a data-scaling result and is not offered as
 one**; it is on the record so that whichever way the curve goes **cannot be presented afterwards as the expected
 direction.**
+
+### A packet carrying only rubric IDS, and a four-option rubric scored into three states (2026-12-27)
+
+Frozen at the ruled composition, and **two gaps found while freezing, both of which would have shipped:**
+
+    sha256         828ae1251de5713…   41 cases   positive 16 / negative 16 / abstention 9
+    164 judgments  123 calls, 50,553 input + 14,760 output tokens, $1.8653 of a $5 cap
+                   RECOMPUTED for 41 cases, not carried from 45
+    determinism    a rebuild with the same inputs and --n-per-class 16 reproduces the hash exactly
+
+**The packet carried only rubric IDS -- a judge cannot answer an id.** The full rubric now travels in the
+packet, taken from the review packet rather than restated.
+
+**And the rubric offers FOUR options on the calibrated item while the scorer takes THREE states, so a mapping
+was being applied implicitly.** It is now a recorded decision: `cannot_tell` -> abstain, and **`no_edit_proposed`
+-> abstain, because that option disagrees with ground truth on the PREMISE** -- every calibration case was
+selected *because* a structural claim was detected in its text, **so counting it as "no" would credit a judge
+for the right answer via the wrong reasoning.** Abstain is the conservative reading and charges it against the
+abstention cap rather than toward accuracy. **Whoever executes must report the RAW DISTRIBUTION over all four
+options beside the mapped metrics, so the mapping can be redone without re-running the judge.**
+
+**The override is visible rather than silent, and the before-state is the lesson: the builder's first log read
+"requested 18 available 16" and then SUCCEEDED, which is indistinguishable from a quiet trim.** It now prints
+`using 16 [OVERRIDDEN from 18]`, and the packet records its own composition, the frozen design it departs from,
+the override value and the rationale -- **so the artifact explains its own size** rather than needing a message
+to explain it.
+
+The refused 18/18 design is **kept and not mislabelled: it accurately records the design that was refused, which
+is design history rather than a stale artifact under a misleading name.** Re-audited on the frozen bytes without
+the builder's own audit function. **Only access remains:** `execution_blocked:
+no_authorized_provider_credential`, four metrics `uncalibrated`, no substitute used or sought.
