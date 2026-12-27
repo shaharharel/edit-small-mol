@@ -12149,3 +12149,65 @@ withholding rule applied to the wrong field hides the evidence for the argument 
 **Generalisation worth carrying: a suppression threshold must name which STATISTIC it suppresses,
 not blank the whole cell.** The denominator discipline this project relies on cannot fire when the
 denominator is the thing withheld.
+
+### Finding 75 — M0-Y at 7 of 12 shards: a contract interval CROSSES significance, and it is not chemistry
+
+**Date**: 2026-12-27 · M0-Y shard06 landed; **224 of 381 queries, 11,200 attempts, strided not a
+prefix.** Prompt equality verified against stored text on **224 of 224, byte-identical**.
+
+```
+MOLECULE CENSUS over the K=10 prefix
+  M0-Y contract         7 molecules        <- read this before the contract row
+  M0-Y permissive    1992 molecules
+  M1   contract      1946 molecules        (M1 closes tags; permissive identical)
+
+FULL intersection n=224        M1 contract   M0-Y contract   M0-Y permissive
+  K=1                            0/224          0/224            3/224
+  K=5                            4/224          0/224            8/224
+  K=10                           6/224          0/224           11/224
+
+PAIRED, paper-clustered, unit = publication
+  M1 - M0Y contract    K=10   +0.0268 [+0.0052, +0.0522]  W/L/T 6/0/218  EXCLUDES 0
+  M1 - M0Y permissive  K=10   -0.0223 [-0.0504, +0.0000]  W/L/T 3/8/213  spans 0
+```
+
+**At n=160 the contract interval spanned zero (+0.0187 [+0.0000, +0.0432]); at n=224 it EXCLUDES
+zero. That is the only verdict in this table that changed, and it must not be reported as M1 beating
+its frozen control on chemistry.** M0-Y's contract column rests on **7 molecules across 224
+queries** — it is the silence-versus-chemistry object at a larger denominator, and the significance
+makes it more dangerous to quote, not less. **What it establishes is that M1 produces a parseable
+contract and M0-Y does not.**
+
+**Where M0-Y actually produces molecules — 1,992 under permissive — M1 is BEHIND on points at every
+K** (−0.0134 / −0.0179 / −0.0223) and every interval spans zero. **The arm's advantage is formatting;
+the chemistry remains indistinguishable.** The formatting 2x2 says the same: M0-Y closes a tag on 24
+of 11,200 attempts with **9,973 unclosed-but-valid**, against M1's 3,292 closed-and-valid and **zero
+unclosed-but-valid**.
+
+**11 of 224 queries hit the token ceiling on 100% of attempts** and are structurally unscoreable at
+192 tokens — reported, and the reduced n=213 column changes no verdict.
+
+**Not quotable as panel rates: 224 of 381, and the shards are STRIDED.** My own M0-Y figure has
+already moved 7.8% -> 9.4% on one extra sixth.
+
+#### The defect this restatement exposed in my own loader
+
+`load_m0y` globbed `..._shard*`, joined `traces.jsonl` to every match, and **`continue`d when that
+path was absent**. BIU delivers shards in two layouts — a directory holding `traces.jsonl` and a flat
+`<shard>__traces.jsonl` — and shards 00-04 arrived as both while **05 and 06 are flat-only**.
+
+```
+glob matched 33 paths · only 5 had dir/traces.jsonl
+-> 5 of 7 shards consumed, reported as n=160 with NO warning
+```
+
+**A missing nested path was indistinguishable from a shard that does not exist**, so two complete
+shards vanished in silence and the run read as a smaller complete panel. **Reading both layouts would
+have been worse: for shards 00-04 the two copies are BYTE-IDENTICAL DUPLICATES, so a path-based glob
+double-counts.** The loader now enumerates by **shard INDEX**, takes exactly one file per index, and
+**REFUSES** an index readable in neither layout rather than skipping it, printing the shards consumed
+and their row counts beside the result.
+
+**No published figure was wrong** — the earlier 192-query numbers came from the standalone M0-Y
+scorer, not this intersection — but the next restatement would have been, and it would have looked
+like a complete panel.

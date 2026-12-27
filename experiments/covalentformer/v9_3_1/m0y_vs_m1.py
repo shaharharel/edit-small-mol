@@ -25,6 +25,7 @@ Truncation in that direction is free; the reverse needs RNG state nobody checkpo
 import argparse
 import collections
 import glob
+import re
 import hashlib
 import json
 import os
@@ -45,14 +46,37 @@ def canon(s):
 
 def load_m0y(root):
     """Returns per-policy streams, the formatting 2x2 counts, prompts, and ceiling saturation."""
-    tr = []
-    for d in sorted(glob.glob(os.path.join(root, "e2dev_k50_M0-Y_shard*"))):
-        f = os.path.join(d, "traces.jsonl")
-        if not os.path.exists(f):
-            continue
-        tr += [json.loads(l) for l in open(f) if l.strip()]
-    if not tr:
-        raise SystemExit("REFUSED: no traces.jsonl under %s" % root)
+    # Enumerate by shard INDEX, never by path. BIU shards arrive in two layouts -- a directory
+    # holding traces.jsonl, and a flat <shard>__traces.jsonl -- and for the shards that have both
+    # they are BYTE-IDENTICAL DUPLICATES, so globbing paths and reading each one double-counts.
+    #
+    # The previous version globbed "..._shard*", joined "traces.jsonl" to every match, and
+    # `continue`d when that path was absent. Flat-only shards therefore vanished IN SILENCE: with
+    # shards 00-04 as directories and 05-06 flat-only, it consumed 5 of 7 and reported n=160 as
+    # though it were a complete panel. A missing nested path is indistinguishable from a shard that
+    # does not exist, which is why the skip has to be an error rather than a `continue`.
+    idx = sorted({m.group(1) for m in
+                  (re.search(r"_shard(\d{2})", os.path.basename(x))
+                   for x in glob.glob(os.path.join(root, "e2dev_k50_M0-Y_shard*")))
+                  if m})
+    if not idx:
+        raise SystemExit("REFUSED: no M0-Y shards under %s" % root)
+    tr, used = [], []
+    for i in idx:
+        flat = os.path.join(root, "e2dev_k50_M0-Y_shard%s__traces.jsonl" % i)
+        nested = os.path.join(root, "e2dev_k50_M0-Y_shard%s" % i, "traces.jsonl")
+        f = flat if os.path.exists(flat) else (nested if os.path.exists(nested) else None)
+        if f is None:
+            raise SystemExit(
+                "REFUSED: shard%s is present as a path but carries traces.jsonl in NEITHER layout "
+                "(%s, %s). A shard that cannot be read must not be skipped silently." % (i, flat, nested))
+        rows = [json.loads(l) for l in open(f) if l.strip()]
+        tr += rows
+        used.append((i, len(rows), "flat" if f == flat else "nested"))
+    print("   M0-Y shards consumed: %d (%s)"
+          % (len(used), ", ".join("shard%s:%d/%s" % u for u in used)))
+    print("   total trace rows %d over %d shard indices -- counted by INDEX, so the duplicate "
+          "directory/flat copies cannot double-count" % (len(tr), len(used)))
 
     contract = collections.defaultdict(list)
     permissive = collections.defaultdict(list)
