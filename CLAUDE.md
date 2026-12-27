@@ -10294,3 +10294,31 @@ MolOptAgent `[151645, 151643]`). It should still be wired or deleted so it canno
 `generation_config.json` matches our declared 0.7/0.8/20/1.05 exactly, while Qwen3's carries the THINKING
 defaults 0.6/0.95 against our non-thinking 0.7/0.8/20 -- so "using the shipped file would have been a silent
 mode mismatch" is measured.**
+
+### A DEPLOY's scope is part of its result: one file, not a directory (2026-12-27)
+
+`lmrunner-20261227T2010Z` contains **one file** -- the only file in that tree the two arms execute -- **and its
+owner narrowed its own claim against an instruction of mine that invited the looser one: "I deployed
+`experiments/`" would overstate a one-file deployment as a directory.** Kept as one file, because **a
+deployment whose scope is stated exactly is better than a larger one whose scope is implied**; a wider tree
+adds files nobody runs and whose drift nobody would notice. Fourth scope correction of the day and **the first
+caught by the deployer on itself before anyone read the artifact.**
+
+**The prompt audit here is a GATE, not a print** -- exit 90 on an empty `prompt` or an attempt count that is
+not `queries x K`, carried in the job's own exit status. That closes the defect flagged on the array script
+earlier, where **a mechanism described as a gate was implemented as a warning.**
+
+**`${1:?...}` for the method id, for a recorded reason: a heredoc in this project once consumed the variable
+and wrote a literal `METHOD=$M` while the "no placeholders remain" grep PASSED -- there were no placeholders,
+only a wrong value.** A required positional cannot be defaulted and cannot be silently wrong.
+
+**`PROVENANCE.json` carries `mode: B` with its basis, the runner revision and sha256, both package rollups with
+their SCOPES, and the explicit note that a `code_sha256` is meaningless without its scope** -- which is what
+today's non-recursive fingerprint defect argues for -- plus `is_smoke: true` and `not_a_result`, **so 2 queries
+x 2 attempts can never be quoted as a rate.**
+
+Non-displacement by the scheduler: array throttled at `%1` holding one slot, probe taking a slot the array is
+throttle-blocked from using, smokes at `--nice=8000` ranking 67-71% below both. **Peak = 1 + 1 + 2 = 4, exactly
+the ceiling.** Watch armed on every terminal state including OOM, TIMEOUT and NODE_FAIL, **a failed probe
+counting toward a cap and reporting `NOT a statement about job state` rather than breaking the loop**, and the
+stale watch on the cancelled probe stopped rather than left to report on a job that no longer exists.
