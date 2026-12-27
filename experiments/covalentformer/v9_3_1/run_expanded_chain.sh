@@ -82,7 +82,15 @@ busy=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader | wc -l | tr -d
 [ "$busy" = "0" ] || { log "REFUSING: $busy compute process(es) already on the GPU"; exit 74; }
 
 run_stage() {
-  local name="$1" task="$2" steps="$3" evry="$4" rd="$SCRATCH/expanded_${name}_$(date -u +%Y%m%dT%H%M%SZ)"
+  # ONE DECLARATION PER LINE, deliberately. A single `local a=.. b="${a}".." referenced an
+  # earlier name in the same statement and died with `name: unbound variable` under set -u on
+  # the host, while passing `bash -n` and running locally. A dry run on the real host is what
+  # caught it; a launcher that dies at line 85 would have failed after the approval arrived.
+  local name="$1"
+  local task="$2"
+  local steps="$3"
+  local evry="$4"
+  local rd="$SCRATCH/expanded_${name}_$(date -u +%Y%m%dT%H%M%SZ)"
   local done_marker="$SCRATCH/.chain_${name}_complete"
 
   if [ -f "$done_marker" ]; then log "$name already complete ($(cat "$done_marker")); skipping"; return 0; fi
@@ -96,9 +104,14 @@ run_stage() {
     fi
   done
 
-  mkdir -p "$rd"
   log "=== $name: task=$task steps=$steps eval_every=$evry run_dir=$rd"
-  if [ "$DRY" = "1" ]; then log "DRY=1: not launching"; return 0; fi
+  # THE DRY RUN MUST NOT CREATE THE RUN DIRECTORY. An earlier version mkdir'd before this
+  # check, so a dry run left two empty expanded_* directories behind -- and the
+  # incomplete-directory guard above would then have REFUSED the real launch with exit 79
+  # the moment approval arrived. A preflight that blocks the thing it is checking is worse
+  # than no preflight.
+  if [ "$DRY" = "1" ]; then log "DRY=1: not launching, and NOT creating $rd"; return 0; fi
+  mkdir -p "$rd"
 
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
