@@ -10423,3 +10423,130 @@ names the budget SOURCE rather than a number it did not set.
 **A third free provenance check: the frozen step-0 monitor reads 0.5818 against the recorded production M3-M
 value of 0.581791**, after M3-R's 2.1524 against 2.152441. **Same backbone, same monitor panel, at zero cost --
 the cheapest instrument in the campaign, now covering both relaunched arms.**
+
+### The 58.3% is the CORPUS, and an exact 0.0% on 10,650 records was my own instrument (2026-12-27)
+
+Scored the chemists' own recorded hypotheses and strategies with the SAME classifier used on
+generated reasoning -- imported, never reimplemented, so the comparison cannot be a difference
+between two classifiers:
+
+    source                                 n_parseable   4+5 %   papers
+    REFERENCE training supervision                9271   55.7%     882
+    REFERENCE E2Dev validation                    1379   61.7%     124
+    generated M3  (E2Dev frozen 100)               939   58.3%       -
+    generated M3  (E1Dev all 46)                  2146   58.4%       -
+    generated M2  (E1Dev all 46)                  2157   52.1%       -
+
+**M3's 58.3% sits INSIDE the human reference range and M2's 52.1% is BETTER than both**, so "the
+model fails to learn to state operations" is refuted: it reproduces its source's rate. **This is a
+corpus finding rather than a model-learning one, and it retires my own headline.**
+
+**THE THIRD EXPLANATION IS PARTLY CONFIRMED, NOT BOUNDED AWAY.** Hand-checking what the classifier
+calls empty in HUMAN EXPERT text refuted the comfortable reading -- "Fill the hydrophobic cavity with
+a larger ring system" and "Constrain the conformation of the four-atom bridge" are OPERATIONS scored
+as inadequate. Measured against the lexicon rather than read off four examples: **vary, fill,
+constrain, use, select and rigidify are ABSENT from EDIT_VERB**, and noun forms are admitted
+inconsistently -- `substitutions` matches and `substituents` does not, a different stem.
+
+**So every classes-4+5 rate is an UPPER BOUND on emptiness. It inflates the LEVEL for the human
+reference and the model alike, which is exactly why it cannot explain a model-versus-human
+DIFFERENCE: the same lexicon scores both sides.** The audit prints ABOVE the rates in the script's
+own output, so the bound travels with the number.
+
+**THE NEAR-MISS. `classify` returns a TUPLE `(class, reason)`.** My Counter was keyed by that tuple
+while every class was looked up BY STRING, so each lookup returned 0 AND `no_reasoning_emitted`
+returned 0, which made `n_parseable` equal `n_records`. The first run reported an **EXACT 0.0% on
+9,271 and 1,379 records** and would have been read as "the corpus states operations and the model
+does not" -- the opposite conclusion, from a zero manufactured entirely by my own instrument, in the
+one cell the comparison exists to measure. **Tenth instance of this trap here and the FIRST caught by
+IMPLAUSIBILITY rather than by a crash: an exact 0.0% on two independent populations of ten thousand
+records is not a finding shape.**
+
+Then the corrected run put 100% into `no_reasoning_emitted`, because `classify` reads TAGGED blocks
+via `reasoning_text` and the owning script SYNTHESISES `<hypothesis>%s</hypothesis>` for the chain arm
+so one classifier serves both schemas. **Passing plain chemist text was never a matched treatment.**
+The wrap is now identical, and a source that parses nothing REFUSES rather than reporting every class
+as zero -- that state is indistinguishable from a source whose reasoning is genuinely empty.
+
+**`claims_in` ALSO returns a tuple `(found, blockers)`, hit the same hour.** Two tuple-return traps
+in one session, both from reusing a function without reading its signature.
+
+### A calibration set of negatives only passes a judge stuck on "no" (2026-12-27)
+
+The judge pilot's first design was 19 structurally REFUTED cases and a criterion of ">= 17 of 19
+labelled no". **A judge that ALWAYS answers no scores 19 of 19 and passes.** That is a non-vacuity
+failure in the PASS CRITERION itself -- a guard whose failing branch is unreachable, in a
+measurement design rather than in code -- **and no amount of care in running it would have caught it,
+because the run would have looked clean.**
+
+**VERIFIED POSITIVES NEEDED A NEW INSTRUMENT, because the obvious source cannot supply them.** The
+`CONSISTENT_NOT_ESTABLISHED` bucket means a GLOBAL count moved the claimed way, which is necessary
+and not sufficient: a molecule can gain a nitrogen while the described edit happened elsewhere.
+`verify_local_edit.py` localises the edit with an MCS, so the product's atoms outside the match are
+the ADDED part and a claim verifies only when the claimed feature is IN that part.
+
+    NO_LOCALISABLE_CLAIM                    874      VERIFIED_POSITIVE                        18
+    BLOCKED_BY_UNDECIDABLE_MARKER            35      NOT_LOCALISED                             8
+    VERIFIED_FEATURE_POSITION_UNVERIFIED      4   <- EXCLUDED from the positives
+
+The 4 are excluded deliberately: **the feature is verified and the position is not, and offering a
+partly-unverified case as ground truth is the same error one level down.** An MCS that times out
+reports as TIMED OUT, never as a failure to verify.
+
+    18 POSITIVE + 18 NEGATIVE + 9 ABSTENTION-CORRECT = 45 cases x 4 items = 180 judgments
+
+**THE CRITERION IS NOW A MECHANISM, NOT A PARAGRAPH**, because prose cannot distinguish a working
+judge from a stuck one -- a reader has to notice:
+
+    judge stuck on NO       bal_acc 0.50  sens 0.00  spec 1.00   PASS False   <- the defect
+    judge stuck on YES      bal_acc 0.50  sens 1.00  spec 0.00   PASS False
+    judge always ABSTAINS   abstention on known 1.00             PASS False
+    judge that is CORRECT   bal_acc 1.00  sens 1.00  spec 1.00   PASS True    <- NON-VACUITY
+
+Without the last row a scorer that failed everything would pass its own test. Sensitivity and
+specificity carry INDEPENDENT 0.70 floors, because balanced accuracy alone can be met by a judge
+excellent on one class and near-chance on the other. **An abstention on a known-answer case is
+credited to NEITHER class**, or a judge could abstain its way to a pass. **No single accuracy figure
+is returned at all: on an unbalanced set accuracy is reported by the majority class, which is how the
+refuted design passed a stuck judge.** A shortfall in any class REFUSES and names it rather than
+shrinking that class, since shrinking is how a one-sided set gets rebuilt by accident.
+
+**Scope, recorded in the artifact rather than in a message: calibration of transformation
+correspondence validates THAT DIMENSION ONLY.** Plausibility, objective alignment and literature
+grounding are EXPLORATORY until independently calibrated, and **a FAILED pilot leaves them
+UNCALIBRATED, not permanently unavailable** -- the earlier "permanently JUDGE_REQ" wording was wrong
+and is gone.
+
+### Plan-level versus attempt-level, and a denominator selected TWICE (2026-12-27)
+
+The five-class table cannot separate these: `classify` crosses two INDEPENDENT facts -- whether the
+text states an operation (TEXT only) and whether the molecule changed (MOLECULES only) -- **so a
+per-ATTEMPT distribution weights each plan by how many products it generated.**
+
+    arm      units  states an operation  attempts  changed        att/unit
+    M3         500      202/500  40.4%       1000  902/939  96.1%      2.0
+    M0-HSY    2687     1578/2687 58.7%       3300  183/185  98.9%     1.23
+
+**M3 CONFIRMS the per-attempt figure rather than correcting it** -- 59.6% of unique plans state no
+operation against 58.3% of attempts -- because amplification is only 2.0 at K=10. **The distortion is
+small HERE and structurally present: it would be 10x at K=50, the budget the E1Dev arms ran at.** So
+the figure survives for this arm at this budget and must not be assumed to survive at another.
+
+**M0-HSY CHANGES BY 2.1x: 41.3% of its unique rationales state no operation against the 19.5% its
+per-attempt classes reported.** The cause is in the denominators -- its reasoning is recoverable on
+2,687 units while its product is present on only 185 of 3,300 attempts. **So the flattering 19.5% was
+selected TWICE: by tag closure, which the SELECTED annotation records, and additionally by PRODUCT
+AVAILABILITY, which it did not.** Plan-level reasoning quality never consults the molecules, so it
+removes the second selection entirely -- which is what makes it the right unit for that arm. At plan
+level the frozen arm still leads, 41.3% against 59.6% empty, **by 1.4x rather than 3x.**
+
+The unit is task-dependent and the artifact says which it used: a chain arm deduplicates to its plan
+index; a DIRECT arm has no plan, so its plan-level denominator is the count of VERBATIM-DISTINCT
+rationales and the two levels nearly coincide, reported as `unit_coincides_with_attempt` rather than
+passing an attempt count off as a plan count. **The two levels are NOT multiplied or averaged into one
+rate**, and an absent parent or product is its own cell, never counted as unchanged.
+
+**Five fixture-as-instrument errors in one session, the implementation correct in every one**, the
+last being an assertion of mine that the `not_combined` key exists and that no key contains
+"combined". All five were visible only because the tests asserted specific VALUES rather than that
+the function ran.
