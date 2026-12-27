@@ -43,6 +43,31 @@ def present(col):
             & (s.str[:16] != EMPTY_SHA_16))
 
 
+GOVERNING = 'data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json'
+
+
+def apply_governing(df, path):
+    """Re-label every row from the HISTORICAL assignment, verified BY HASH.
+
+    THE ARITHMETIC WAS NEVER IN DOUBT; THE PARTITION WAS. This waterfall reproduced all three
+    published totals exactly (15,462 / 13,885 / 12,489) while disagreeing with the reviewer on
+    the per-split breakdown -- 9,659/1,174/1,656 against 9,398/1,124/1,967. Our two sources (the
+    manifest column and the in-tree SPLIT_ASSIGNMENT) agreed on 12,489 of 12,489 rows, and that
+    agreement is exactly what hid the cause: BOTH DESCEND FROM THE RE-RUN ASSIGNMENT, in which
+    1,681 of 4,705 publications moved because the splitter lost its 188 forced reservations.
+
+    'absent' is a FOURTH state here, not folded into any split: a publication the governing
+    assignment does not carry is reported as absent rather than defaulted.
+    """
+    from sarsmith_eval.splits.historical_assignment import load_historical
+    A = load_historical(path)['assignment']          # BY HASH, not by path
+    before = collections.Counter(df['partition'].astype(str))
+    df = df.copy()
+    df['partition'] = df['paper_id'].astype(str).map(lambda x: A.get(x, 'absent'))
+    after = collections.Counter(df['partition'].astype(str))
+    return df, {'before_rerun_assignment': dict(before), 'after_governing': dict(after)}
+
+
 def by_split(df):
     c = collections.Counter(df['partition'].astype(str))
     return {k: int(c.get(k, 0)) for k in SPLITS}
@@ -51,6 +76,9 @@ def by_split(df):
 def main(argv=None):
     import pandas as pd
     ap = argparse.ArgumentParser()
+    ap.add_argument('--governing-assignment', default=GOVERNING,
+                    help='the HISTORICAL assignment, verified BY HASH. Pass "" to report '
+                         'against the re-run artifact instead, which is NOT canonical.')
     ap.add_argument('--manifest',
                     default='data/covf_v93_panels_uncapped/pair_level/manifest.csv')
     ap.add_argument('--panel', default='data/covf_v93_panels_uncapped/pair_level/'
@@ -59,6 +87,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     m = pd.read_csv(a.manifest, low_memory=False)
+    # RE-LABEL BEFORE ANY COUNT, so every figure below is over the governing partition rather
+    # than being computed and then footnoted.
+    gov_note = None
+    if a.governing_assignment:
+        m, gov_note = apply_governing(m, a.governing_assignment)
+        print('GOVERNING ASSIGNMENT: %s (verified by hash)' % a.governing_assignment)
+        print('  rows by split, re-run -> governing:')
+        for k in sorted(set(gov_note['before_rerun_assignment']) |
+                        set(gov_note['after_governing'])):
+            print('    %-12s %7s -> %7s' % (k, gov_note['before_rerun_assignment'].get(k, 0),
+                                            gov_note['after_governing'].get(k, 0)))
+        print()
     out = {'manifest': a.manifest, 'manifest_rows': len(m),
             'sentinel_excluded': EMPTY_SHA_16,
             'sentinel_width_note': ('stored at 16 chars in this manifest; comparing against '
@@ -164,6 +204,7 @@ def main(argv=None):
 
     # ---- THE PARTITION DISAGREEMENT, which is the one real finding here --------------
     sa_path = os.path.join(os.path.dirname(a.manifest), 'SPLIT_ASSIGNMENT.json')
+    # (that path is the RE-RUN artifact; the governing one is handled above, before any count)
     agree = None
     if os.path.exists(sa_path):
         asg = json.load(open(sa_path)).get('assignment', {})
@@ -172,6 +213,13 @@ def main(argv=None):
                  'rows_where_manifest_and_SPLIT_ASSIGNMENT_disagree':
                      int((C['partition'].astype(str) != mapped.astype(str)).sum()),
                  'papers_absent_from_assignment': int(mapped.isna().sum())}
+    out['governing_assignment'] = {
+        'path': a.governing_assignment or None,
+        'verified_by': 'sha256 (load_historical), not by path',
+        'relabel': gov_note,
+        'note': ('all figures in this artifact are over the GOVERNING partition. The published '
+                 'totals 15,462 / 13,885 / 12,489 are partition-independent and are unchanged; '
+                 'only the per-split breakdown moves.')} if a.governing_assignment else None
     out['partition_sources'] = {
         'our_two_sources': agree,
         'ours': {sp: int((C['partition'].astype(str) == sp).sum()) for sp in SPLITS},

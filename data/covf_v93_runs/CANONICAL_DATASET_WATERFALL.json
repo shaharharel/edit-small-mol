@@ -1,0 +1,188 @@
+{
+  "governing_assignment": {
+    "note": "all figures in this artifact are over the GOVERNING partition. The published totals 15,462 / 13,885 / 12,489 are partition-independent and are unchanged; only the per-split breakdown moves.",
+    "path": "data/covf_v93_panels_historical/SPLIT_ASSIGNMENT.json",
+    "relabel": {
+      "after_governing": {
+        "test": 23580,
+        "train": 102093,
+        "validation": 13231
+      },
+      "before_rerun_assignment": {
+        "test": 20075,
+        "train": 105397,
+        "validation": 13432
+      }
+    },
+    "verified_by": "sha256 (load_historical), not by path"
+  },
+  "manifest": "data/covf_v93_panels_uncapped/pair_level/manifest.csv",
+  "manifest_rows": 138904,
+  "panel": {
+    "canonical_train_rows": 9398,
+    "canonical_train_uids_absent_from_panel": 1829,
+    "panel_uids_in_canonical_train": 7569,
+    "panel_uids_outside_canonical_train": 1702,
+    "rows": 9271
+  },
+  "partition_sources": {
+    "FINDING": "the TOTAL agrees exactly at 12,489 and the PARTITION does not. Our two independent sources -- the manifest partition column and SPLIT_ASSIGNMENT.json -- agree on every row with 0 papers unassigned, and BOTH differ from the reviewer, who has more test and fewer train. Two agreeing sources make our side internally consistent, NOT right. Since the canonical split is now the main population, a disagreement about which publications are in TEST is a disagreement about the sealed benchmark, and it must be settled before any figure below is final.",
+    "our_two_sources": {
+      "papers_absent_from_assignment": 0,
+      "rows_compared": 12489,
+      "rows_where_manifest_and_SPLIT_ASSIGNMENT_disagree": 4081
+    },
+    "ours": {
+      "test": 1967,
+      "train": 9398,
+      "validation": 1124
+    },
+    "reviewer": {
+      "test": 1967,
+      "train": 9398,
+      "validation": 1124
+    }
+  },
+  "reconciliations": {
+    "our_12460_vs_recorded_12489": {
+      "note": "our earlier broad-population pass landed reasoning-complete at 12,460 because it applied the STRUCTURAL gate and the quarantine but NOT the programme proxy filter. Different populations that land near each other; the stage above applies the proxy filter and is the comparable figure."
+    },
+    "pairs_with_G_H_S_branch": {
+      "note": "15,504 is complete reasoning on the STRUCTURAL population BEFORE the proxy filter, so it sits on a DIFFERENT BRANCH from 12,489 rather than above it. Stated, not reconciled by picking a side.",
+      "recorded_figure": 15504,
+      "rows": 15444
+    }
+  },
+  "repetition_canonical_train": {
+    "distinct_hypotheses": 1233,
+    "hypotheses_repeated_10plus": 312,
+    "max": 106,
+    "mean": 7.62,
+    "median": 5,
+    "occurrences": 9398,
+    "records_covered_by_those": 6020,
+    "records_covered_pct": 64.1,
+    "reviewer": {
+      "distinct": 1233,
+      "max": 106,
+      "median": 5,
+      "pct": 64.1,
+      "records_covered": 6020,
+      "repeated_10plus": 312
+    }
+  },
+  "sentinel_excluded": "e3b0c44298fc1c14",
+  "sentinel_note": "notna() passes the empty-string sha on every row; excluding it is what makes these counts trustworthy",
+  "sentinel_width_note": "stored at 16 chars in this manifest; comparing against the full 64-char sha256 matched NOTHING and made the completeness test pass all 138,904 rows",
+  "seven_units": {
+    "_test_counted_from_hashes_no_text_read": true,
+    "distinct_hypotheses": {
+      "TOTAL": 1627,
+      "test": 252,
+      "train": 1233,
+      "validation": 142
+    },
+    "distinct_products": {
+      "TOTAL": 11710,
+      "test": 1868,
+      "train": 8795,
+      "validation": 1047
+    },
+    "distinct_strategies": {
+      "TOTAL": 1645,
+      "test": 252,
+      "train": 1249,
+      "validation": 145
+    },
+    "plans": {
+      "TOTAL": 1648,
+      "test": 252,
+      "train": 1251,
+      "validation": 145
+    },
+    "prompts_M2": {
+      "TOTAL": 3200,
+      "test": 520,
+      "train": 2372,
+      "validation": 308
+    },
+    "publications": {
+      "TOTAL": 1223,
+      "test": 190,
+      "train": 921,
+      "validation": 112
+    },
+    "rows_pairs": {
+      "TOTAL": 12489,
+      "test": 1967,
+      "train": 9398,
+      "validation": 1124
+    }
+  },
+  "stages": [
+    {
+      "agrees_exactly": false,
+      "by_partition": {
+        "test": 23580,
+        "train": 102093,
+        "validation": 13231
+      },
+      "reviewer_figure": null,
+      "rows": 138904,
+      "stage": "manifest rows"
+    },
+    {
+      "agrees_exactly": false,
+      "by_partition": {
+        "test": 20391,
+        "train": 85233,
+        "validation": 10762
+      },
+      "reviewer_figure": null,
+      "rows": 116386,
+      "stage": "population_broad"
+    },
+    {
+      "agrees_exactly": true,
+      "by_partition": {
+        "test": 2377,
+        "train": 11727,
+        "validation": 1358
+      },
+      "reviewer_figure": 15462,
+      "rows": 15462,
+      "stage": "all five X/G/H/S/Y present"
+    },
+    {
+      "agrees_exactly": true,
+      "by_partition": {
+        "test": 2178,
+        "train": 10528,
+        "validation": 1179
+      },
+      "reviewer_figure": 13885,
+      "rows": 13885,
+      "stage": "broad AND complete"
+    },
+    {
+      "agrees_exactly": true,
+      "by_partition": {
+        "test": 1967,
+        "train": 9398,
+        "validation": 1124
+      },
+      "reviewer_figure": 12489,
+      "rows": 12489,
+      "stage": "proxy-filtered AND complete"
+    }
+  ],
+  "supervision_events_cap2": {
+    "note": "events, not rows: what the optimizer saw. The gap between the two keys is the whole point -- these are substantially different experiments.",
+    "retained_prompt_plan_keyed": 3605,
+    "retained_text_keyed": 2220,
+    "reviewer_prompt_plan_keyed": 3605,
+    "reviewer_text_keyed": 2220,
+    "total_events_one_pass": 9398
+  },
+  "test_policy": "COUNTS ONLY -- no test outcome, value or text is read"
+}
