@@ -5907,3 +5907,43 @@ not a rate to quote.
 home, and complete BIU shards carry NO `infer_*.json` marker** -- a completeness check keyed on that file,
 as the GCP checks are, would read all seven finished shards as incomplete. The same `--out`-versus-task
 naming trap, now differing between two clusters running the same code.
+
+### The approved peptide rule exists, is carefully reasoned, and HAS NO CALLER (2026-12-27)
+
+Recovered rather than reinvented, which is what the instruction asked for:
+
+    src/sarsmith_model/data/preflight.py
+    SMARTS      [NX3][CX4H1,CX4H2][CX3](=[OX1])[NX3]
+    threshold   PEPTIDE_BACKBONE_BOND_THRESHOLD = 10
+    subject     the PRODUCT | unparseable -> None (unknown), never 0 | QUARANTINE, never delete
+    callers     build_e2dev.py 0 | panels.py 0 | cli.py 0 | anywhere outside preflight.py NONE
+
+Its own comment records why 10 and not 12: at >=12 the catch equals exactly the 19 rows that failed a
+token budget -- **"a list wearing a rule's clothes"** -- and `PEPTIDE_SCOPE_NOT_TAKEN` records broader
+readings as measured-but-not-applied. **A rule this carefully argued, with no production caller, is the
+fixture-default skip one level up: a policy nobody has.**
+
+    population                      rows   caught   rate    papers
+    matched_core_train_v1.jsonl    9,659     177   1.83%      15
+    matched_core_dev_v1.jsonl        447      21   4.70%       1
+    E2Dev panel (queries)            381      28   7.35%       4
+    dev_regression / overfit      24 / 12       0   0.00%       0
+
+**177 out-of-scope rows across 15 papers are in the uncapped training population.**
+
+**Representability, products tokenized with the PINNED tokenizer, no budget changed:**
+
+    192  small-mol  1292/1292 = 100.0%    353/353 queries = 100.0%
+    192  peptide       0/87   =   0.0%      0/28  =   0.0%
+    384  peptide      40/87   =  46.0%      4/28  =  14.3%
+    tokens  small-mol median 37, p90 69, max 135 | peptide median 415, p90 557, max 583
+
+**At 192 the approved rule and the expressibility boundary are the SAME partition** -- derived from the
+references and the tokenizer alone, with no generation involved, so the independence the instruction
+required is met STRUCTURALLY rather than by assertion. **At 384 they come apart, so the identity is a
+property of the 192 budget and not a general one.**
+
+**And the exclusion changed every denominator and no numerator: not one arm recovered a reference on any
+of the 28 excluded queries.** Had it removed hits, that would have been the signature of selecting on the
+outcome. Both peptide counts ship labelled by criterion -- 31 by character length, 28 by the approved
+backbone-bond rule -- because they are different criteria and neither is the other.
