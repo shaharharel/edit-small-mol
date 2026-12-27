@@ -6318,3 +6318,34 @@ panel string because the two differ and only the canonical one joins.**
 **And the ragged-shard warning was verified rather than inherited: `check_stream` reads each shard's own
 input panel, so a 31-query shard reports complete at 1,550 rows and a 32-query shard at 1,600 -- both RUN
 rather than concluded from the code.** Full-panel attempts are 19,050.
+
+### A COARSER attribution is not the conservative choice -- it manufactured an agreement (2026-12-27)
+
+Reference-level exposure labels corrected numbers already published:
+
+    per-QUERY      unexp n=18 dMW +35.24 | exp n=19 dMW +30.03 | mixed n=27 dMW +15.02
+    per-REFERENCE  unexp n=20 dMW +44.02 | exp n=44 dMW +19.00 | mixed GONE
+
+The 27 unattributable molecules went overwhelmingly to exposed -- **19 to 44 -- so 44 of 64 mol2mol hit
+molecules (68.8%) recover an EXPOSED reference, well above what 26-of-42 at query level implied.**
+
+**The main conclusion survives and sharpens; one sub-claim is refuted.** The edit-character finding is
+still not retrieval -- mol2mol's unexposed hits match the literature's heavy-atom change EXACTLY, +3.0
+against +3.0. But the claim that exposed and unexposed hits look alike is wrong: per-reference they differ
+sharply, **+1.0/+19.00 against +3.0/+44.02.**
+
+**And that difference was PREDICTED by the 2.51x/1.81x finding rather than being new** -- exposed
+references are MMP-like by construction, so hits recovering them must be conservative. **The query-level
+attribution had blurred both findings by averaging an unattributable third of the data across two cells
+that genuinely differ.** So: **a coarser attribution was not the conservative choice it was taken for; it
+manufactured an apparent agreement.** Reporting the mixed cell separately was right, and it was still
+hiding a real difference until the finer labels arrived.
+
+Two controls: **`reference_canonical` against `reference_raw` differ on 0 of 1,379 on this panel, so either
+key works here -- checked rather than assumed, with the general warning still correct.** And a header that
+announced an unattributable column directly above output that had none was fixed.
+
+**Pre-flagged before M3's panel lands, which is the right order: because the exposed stratum is conservative
+BY CONSTRUCTION, M3 -- which explores hardest of any arm -- may look relatively better on the unexposed
+column for a STRUCTURAL rather than a chemical reason.** And M3 will be run through the split by both owners
+independently: **if the unexposed counts disagree, that is worth more than either number alone.**
