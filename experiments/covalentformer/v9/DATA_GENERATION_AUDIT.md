@@ -14483,3 +14483,69 @@ threshold moving.
 of pool sizes (463 -> 2,977), **overfitting onset is a property of EXHAUSTION rather than of pool
 size**, and the remedy is a pool that cannot be exhausted within the budget rather than a larger finite
 one.
+
+### Finding 112 — M3-R's diversity ceiling is ~983, not 1,196, and the M5-H panel gives it 987: a 0.4% gain
+
+**Date**: 2026-12-27 · `eligible_pools.py`. **A task's pool is its OWN required+output fields, never the
+panel's row count** — measured per task on every panel rather than taken from either owner's figure.
+
+```
+panel                               rows  hyp+strat  uniq hyp (M5-H)  uniq hyp (M3-R)
+fit_only_v3                         3647       3647              463              463
+core_safe_v2  (7,569)               7569       7569              983              983
+core_v2_scoped UNSAFE (9,271)       9271       9271             1196             1196
+m5h_safe (18,945)                  18945       7344             2977              987
+m5h_full (23,561)                  23561       9050             3689             1203
+```
+
+**THE SUBSTANTIVE FINDING IS CONFIRMED AND IS SHARPER THAN BRIEFED: M3-R on the M5-H panel gets 987
+unique hypotheses against 983 on the core safe panel — a 0.4% difference, which is NO diversity gain at
+all.** 11,601 of the M5-H panel's rows carry no strategy, so `eligible_tasks` drops them and its
+hypothesis+strategy subset (7,344 rows) is smaller than the core panel's.
+
+**M3-R is capped at ~983-987 by its TWO-FIELD TARGET, not by panel choice. The 3x diversity test is
+available only to a hypothesis-only task.**
+
+#### Both owners' numbers were wrong, in opposite directions, and the cause is one mislabelled panel
+
+```
+I reported          983   for "core safe v2"   -- CORRECT for the 7,569-row SAFE panel
+team-lead reported  1,196 for "core safe 9,271 rows" -- 9,271 IS THE UNSAFE PANEL
+```
+
+**9,271 rows is `matched_core_train_v2_scoped`, the contaminated panel; the safe one is 7,569 rows.**
+So "the ~983 figure I gave you was wrong — it is 1,196" is itself wrong: **983 is right for the panel
+the running arm trains on, and 1,196 belongs to the panel that was quarantined.** Measuring both
+panels under both task definitions is what separated them; neither owner's single number could.
+
+**And it moves the ladder's own multiplier.** The clean M3-R step is:
+
+```
+historical M3-R   463      fit_only_v3
+expanded  M3-R    983      core safe v2   = 2.12x   <- the arm RUNNING on A
+(contaminated)   1196      core v2 scoped = 2.58x   <- the arm MEASURED in Finding 111
+M5-H             2977      m5h safe       = 6.43x over historical, hypothesis-only
+```
+
+**Finding 111's "2.6x larger pool" is the CONTAMINATED comparison. The clean one is 2.12x**, and its
+numbers do not exist yet.
+
+#### The consequence for the table: these are TWO tasks, not one ladder
+
+**Reported separately, and never as a single column implying one arm scaling:**
+
+- **463 -> 983 is a real 2.12x diversity test within M3-R's own task**, running on A, and **983 is
+  M3-R's CEILING** — no panel available raises it, because the ceiling is the strategy requirement.
+- **2,977 is a DIFFERENT TASK.** M5-H supervises hypothesis only, so its pool is not comparable to
+  M3-R's; it is the only arm that can test diversity above ~1,000 at all.
+
+**A "463 -> 983 -> 2,977" column would imply one arm scaling 6.4x when the first two points are one
+task at its ceiling and the third is another task.** Finding 111's ladder framing is corrected here;
+its onset-coverage measurements stand, since each arm was already measured against its own denominator.
+
+#### What this does NOT change
+
+The onset-at-~99%-coverage result is unaffected: both arms were measured against their own pools, and
+the pools are confirmed correct for the task each arm trains (M3-R hyp+strat on both). **The
+pre-registered prediction also stands, with its pool corrected: M5-H's test is 2,977 against M3-R's
+~983 ceiling**, and whether onset coverage holds at ~99% across that range remains the deciding figure.
