@@ -13433,3 +13433,69 @@ A zero-test count over an unmatched join would have been meaningless.
 
 **Both assignments are preserved and neither is replaced.** The historical artifact's hash is recorded
 in the manifest so the basis of every safe set is checkable.
+
+### Finding 96 — A reserved-publication COUNT is not a joinable fact: the audit shipped 36 and 458 with no IDs, so the quantity that mattered most was NOT EXAMINABLE
+
+**Date**: 2026-12-27 · **Reported by train-owner against my artifact, correctly.**
+`HISTORICAL_SPLIT_EXPOSURE_AUDIT.json` recorded `forced_reservation_pubs: 36` and
+`forced_reservation_rows: 458` **as counts, with no publication ID list** — while listing
+`hist_test_pub_ids` and `hist_val_pub_ids` in full. So **consumed reserved rows could not be computed
+from it**, and train-owner reported that cell as `NOT EXAMINABLE` rather than inferring it from the
+counts, which is the right refusal.
+
+**That is the specific number that matters most on this whole finding**, because the reserved set IS
+the W4 adjudication evidence — the calibration material for our own human evaluation. **I supplied the
+counts for the cell and withheld the key that makes the cell answerable.**
+
+**This is the absent-vs-measured distinction one level in: not a missing number, but a number present
+without the identifier that makes it joinable.** A count answers "how many"; only the IDs answer
+"which", and every downstream question here is a *which*. Same family as `quarantined_pair_uids` being
+a dict keyed by engine — `len()` gave 2 against 23 actual uids — except there the count was wrong and
+here the count is right and still not usable.
+
+Fixed: every population now carries `forced_reservation_pub_ids`, `forced_reservation_rows_by_pub`
+and `forced_reservation_reasons`, plus a standalone `data/baselines/FORCED_RESERVATION_IDS.json` with
+all 188 IDs split by reason. **Each ID list is asserted against the recorded count and the recorded
+row total**, so a list that silently disagreed with the figure it explains would refuse rather than
+publish.
+
+```
+forced reservations 188, ALL historically TEST (verified, not assumed: the assignment gives 'test'
+                                                for every one of the 188)
+   175  W4 calibration / adjudication evidence
+    13  v9.3.1 external production-readiness cohort (FRESH_50)
+
+population                  reserved pubs   reserved rows   ID list reconciles
+expanded scoped v2 (9,271)             36             458   yes
+M5-H (23,561)                          97           1,401   yes
+uncapped v1 (9,659)                    38             501   yes
+M4 frac010/025/050/100          5/11/19/36    65/194/310/458 yes
+```
+
+#### Two owners found ONE defect from opposite directions, and neither route alone found the cause
+
+train-owner reported the partition disagreement six hours earlier — ours 9,659/1,174/1,656 against the
+reviewer's 9,398/1,124/1,967 — with **our two sources agreeing internally on every row**, and
+correctly called that internally consistent rather than right. **Both of our sources agreed because
+both descend from the re-run assignment.** The split comparison found the *cause*; the panel exposure
+audit found the *consequence*; **the agreement of two independent sources was the thing that made the
+defect invisible from their side**, which is this project's standing warning about confirmations that
+share a defect, arriving from a new direction.
+
+#### Consumed-row figures, measured on `example_ids` rather than on panel contents (train-owner)
+
+```
+run                   records   hist TEST   hist VAL   TEST pubs   not-hist-train
+M3-R @72 SELECTED       1,152         188         33          97            19.2%
+M3-R @216 STOP          2,308         362         72         132            18.8%
+M3-M stopped (step 45)    672         113         24          69            20.4%
+```
+
+**M3-R's SELECTED checkpoint consumed 188 historical-test records across 97 publications**, and by its
+stop it had reached all 132 historical-test publications in the panel. **Consumption is the right
+instrument here and panel membership is not**: a panel can contain a publication the optimizer never
+drew, and at step 45 M3-M had reached 69 of its 132.
+
+train-owner used the `__HISTORICAL_SAFE` panel itself as the instrument — kept means historically
+train, dropped means not — rather than rebuilding the assignment, and it cross-checks against
+`hist_test_pub_ids` exactly. **Two artifacts, one join, independent construction.**
