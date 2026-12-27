@@ -5138,3 +5138,44 @@ And a third pre-written verdict in one day, self-caught: a script printed "queri
 hits the ceiling: 0 of 32" and then, unconditionally on the next line, "these queries cannot emit a
 complete molecule at all" -- **a conclusion about an empty set**, true and load-bearing for the other arm,
 vacuous here.
+
+### The parent-copy explanation HELD, the NOVEL ordering did NOT (2026-12-27)
+
+Two claims of mine were challenged in one instruction. One survives and is now quantitative; the other
+is withdrawn. Both were tested by reading the implementation rather than by argument.
+
+**Parent copies ARE counted before scaffold recovery** -- `scaffold_strata.py:197` and
+`e2dev_full_table.py` both build the scaffold set with no parent filter -- so the explanation was
+testable rather than vacuous. Measured both ways, metric unadjusted:
+
+    arm              scaff INCL   scaff EXCL   delta
+    mol2mol           168/381      168/381      +0
+    M1                173/381      167/381      -6
+    rules_frequent    154/381      154/381      +0
+    rules_random      155/381      155/381      +0
+    drugassist        171/381      147/381     -24    <- 2nd becomes LAST
+
+**DrugAssist loses 24 of 171, 4x M1's loss, and is the ONLY arm whose rank changes.** Parent-excluded,
+the order is mol2mol 168 ~ M1 167 > rules 154/155 > drugassist 147, which agrees with every other
+measure instead of inverting them.
+
+**A structural bonus: NOVEL is immune BY CONSTRUCTION** -- identical counts under both rules. A novel
+scaffold differs from the parent's by definition, so a parent copy can never score there. That is a
+guarantee rather than an observation, and it makes NOVEL the parent-copy-proof column.
+
+**And the ordering I had been quoting from that column does NOT survive its interval.** Paper-clustered
+paired bootstrap, 10,000 resamples, publication as unit, 105 papers:
+
+    M1 - rules_frequent   +0.0508 [+0.0000, +0.1060]   W/L 18/5    SPANS 0
+    M1 - rules_random     +0.0508 [+0.0048, +0.1049]   W/L 18/5    excludes 0
+    M1 - drugassist       +0.0391 [+0.0041, +0.0772]   W/L 15/5    excludes 0
+    mol2mol - M1          +0.0430 [-0.0317, +0.1194]   W/L 24/13   SPANS 0
+
+**18 against 5 of 256 reads as a 3.6x ordering and spans zero**, and mol2mol's 29 against M1's 18 spans
+zero too. Quoting those counts as an ordering was the same move as ranking on a marginal median.
+
+**The sharpest evidence that this sits ON the boundary rather than near it: `rules_frequent` and
+`rules_random` are themselves indistinguishable -- established twice, by McNemar and by clustered
+bootstrap -- yet M1 beats one and not the other on an IDENTICAL point estimate of +0.0508 and an
+IDENTICAL W/L of 18/5.** A verdict that flips between two arms nobody can tell apart is a property of the
+threshold, not of the arm under test. Neither direction is quotable.
