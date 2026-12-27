@@ -10683,3 +10683,39 @@ a filename, and the one place this project has not yet seen it.
 with the prepared packet, its hash, the measured token counts and the frozen criterion all present, and the
 four metrics standing as **`uncalibrated`, never `failed`.** The packet is frozen and committed with its hash
 **so whoever executes it can prove they ran the frozen set rather than a rebuild.**
+
+### A FIX DEPLOYED TO ONE HOST IS NOT DEPLOYED (2026-12-27)
+
+    FIRST LAUNCH (stale launcher on B)    SECOND LAUNCH (fixed)
+      budget_source   explicit_steps        budget_source    derived_from_epochs
+      max_steps       720                   max_steps        585
+      resolved_epochs 6.153846  <- OVER     resolved_epochs  5.0
+      stopper ceiling 7.0       <- OVER     stopper ceiling  5.0
+
+**720 steps on the 7,569-row safe panel is 6.15 epochs -- past the authorized ceiling -- with the stopper
+derived to 7.0 to match. That is precisely the defect the derived-budget mode exists to prevent**, and it
+happened because that mode was deployed to A while B was launched from a launcher staged hours earlier.
+
+**The preflight printing the resolved budget BEFORE the model loaded is what caught it -- the control the user
+required, earning its keep on its own author within the hour.** Stopped by PID, quarantined as
+`STOPPED_m1_..._stale_launcher_720_steps_6.15_epochs` **so the name states the DEFECT rather than the date.**
+Cost: 70 seconds.
+
+**Both arms now on the safe panel, panel hash verified ON EACH HOST SEPARATELY** rather than inheriting the
+other's verification:
+
+    A  M3-M  600 steps | 120/epoch | 1,909 groups | eval [60..600] | peak 30.83 GiB
+    B  M1    585 steps | 117/epoch | 1,858 groups | eval [58..585] | peak 30.58 GiB
+
+**A fourth free provenance check, now covering all three arms: M1's frozen step-0 monitor reads 1.3102 against
+the recorded production 1.310163**, after M3-R's 2.1524/2.152441 and M3-M's 0.5818/0.581791. **All three
+relaunched arms reproduce their frozen backbone value exactly on the safe panel, so the panel change did not
+disturb the monitor -- measured rather than assumed.**
+
+**And the 95%-of-loss-reduction finding appearing in the first twenty steps of a fresh arm: M1's `_structure`
+collapses 1.9101 -> 0.0167 by step 16 while `product` moves 0.3178 -> 0.403.** Formatting is learned almost
+immediately; the product field is not.
+
+**Stated so two logs are not later read as two configurations: A's M3-M ran from the pre-header-fix revision
+and B's M1 from the fixed one. The budget PATH is identical; only the stage header differs** -- which is why
+A's log printed `steps=735` above a run that resolved to 600.
