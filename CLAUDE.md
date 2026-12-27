@@ -5179,3 +5179,37 @@ zero too. Quoting those counts as an ordering was the same move as ranking on a 
 bootstrap -- yet M1 beats one and not the other on an IDENTICAL point estimate of +0.0508 and an
 IDENTICAL W/L of 18/5.** A verdict that flips between two arms nobody can tell apart is a property of the
 threshold, not of the arm under test. Neither direction is quotable.
+
+### A CITED number is not a CHECKED inference (2026-12-27)
+
+M3 sits below M1 on both scaffold columns while recovering twice as much, and the gap was explained by
+M3's higher parent-copy rate. **The direction runs backwards**: parent copies are COUNTED in scaffold
+recovery, so copying INFLATES the column, and M3 copies 2.4x MORE than M1 (4.45% against 1.84%). On that
+mechanism M3 should be ABOVE M1, not 14 below. **The copy column does not resolve the tension, it
+deepens it.** Measured on the same 256 intersection rather than argued:
+
+    arm          scaff INCL   scaff EXCL   delta   parcopy
+    M3            104/256      101/256      -3     0.0445
+    M1            118/256      113/256      -5     0.0184
+    mol2mol       115/256      115/256      +0     0.0047
+    drugassist    118/256      101/256     -17     0.1437
+
+    M3 - M1 gap INCLUDING parents  -14      EXCLUDING parents  -12
+
+**The gap SURVIVES: parent copying accounts for at most 2 of the 14 hits.** It is real, it is about the
+chemistry, and it is reported UNEXPLAINED rather than given a second account.
+
+**And the measurement produced something neither of us predicted: M1 loses MORE hits to exclusion than
+M3 in absolute terms, -5 against -3, while copying the parent less than half as often.** The binding
+quantity is not the copy RATE but **whether a parent copy was the ONLY molecule scoring that query's
+scaffold**. A high rate spread over queries already scored by a real product costs nothing; a low rate
+concentrated on queries with nothing else costs hits. **The rate column could not have answered this in
+either direction**, which is the argument for the paired per-query measurement over the marginal.
+
+**Why this explanation was harder to catch than its predecessors, and the version worth keeping.** The
+ones this project has already lost -- the MMP-reference claim, the size-weighted sampler, the 1/16
+gradient -- appealed to properties NOBODY HAD MEASURED. **This one appealed to a real number sitting two
+columns away in the printed table.** It felt checked because it was SOURCED; the source simply pointed
+the other way, and reading the direction took one subtraction nobody did. **A cited number is not a
+checked inference.** Printing the evidence beside the conclusion does not help when the evidence is
+already printed and its SIGN was never read.
