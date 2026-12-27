@@ -3864,6 +3864,15 @@ def main(argv=None):
     p.add_argument('--target-modules', nargs='*', default=None,
                    help='omit to DISCOVER them from named_modules() at load')
     p.add_argument('--warmup-frac', type=float, default=0.03)
+    p.add_argument('--lr-decay-steps', type=int, default=0,
+                   help='step, counted from the END OF WARMUP, at which the cosine reaches its '
+                        'floor and holds. 0 (default) = span the whole run, which is every '
+                        'completed arm\'s behaviour. Note the offset: with warmup 51, a floor at '
+                        'training step 343 needs 292 here, not 343. VERIFY FROM THE LR TRACE.')
+    p.add_argument('--lr-floor-frac', type=float, default=0.0,
+                   help='fraction of PEAK lr the cosine decays to and then HOLDS. 0.0 (default) = '
+                        'cosine to zero, the pre-existing behaviour. 0.10 gives a 10%%-of-peak '
+                        'tail. VERIFY FROM THE LR TRACE, never from this flag.')
     p.add_argument('--clip', type=float, default=1.0)
     p.add_argument('--epochs', type=int, default=0,
                    help='with --steps 0, derive the step count from the panel size')
