@@ -14822,3 +14822,47 @@ mechanisms — which is why both columns ship.
 
 **The near-duplicate sweep is O(n^2) and REPORTS AS SKIPPED above a stated cap rather than silently
 sampling**, so a missing row cannot be read as a zero.
+
+### Finding 117 — Loss normalization, masking and causal shift verified BY MECHANISM, each with its non-vacuity pair
+
+**Date**: 2026-12-27 · `verify_loss_mechanism.py`. Every property established by EXERCISING
+`field_losses` on constructed tensors with known answers, **never by reading a config field** — the
+standing example being `monitor_weights_differ_from_training_numerically`, which cannot detect the
+regression it appears to guard.
+
+```
+MASKING          a corrupted position OUTSIDE every span moves NO field loss        A 0.0  B 20.0  OK
+NORMALIZATION    uniform rescale 1.0 -> 5.0 is a NO-OP                        10.000 -> 10.000  OK
+                 NON-uniform (A 1.0, B 0.1) DOES move it                      10.000 ->  1.818  OK
+                 weighted mean lies between the field values                  10.0 in [0, 20]   OK
+NO DILUTION      IGNORE_INDEX inside a span is excluded from that field's mean                  OK
+DIFFERENTIABLE   _weighted_mean.grad_fn present                                           True  OK
+                 gradient reaches the supervised positions                                True  OK
+                 gradient is EXACTLY ZERO everywhere else                             0.00e+00  OK
+CAUSAL SHIFT     logit position t1-1 = 4 MOVES field A                                   moved  OK
+                 logit position t1   = 5 does NOT move field A                         unmoved  OK
+```
+
+**EVERY CHECK SHIPS WITH ITS NON-VACUITY PAIR, which is what distinguishes this from a suite that would
+pass against a broken implementation:**
+
+- the uniform no-op is paired with a **non-uniform reweighting that DOES move the mean** — without it,
+  an implementation that ignored weights entirely would pass;
+- "gradient reaches the supervised positions" is paired with **"gradient is exactly zero everywhere
+  else"** — without it, an implementation that back-propagated through every position would pass;
+- the causal shift is tested in **both directions** — position `t1-1` must move the field and position
+  `t1` must not. Testing only one direction cannot distinguish a correct shift from an absent one.
+
+**The normalization result confirms by mechanism the trap this project has recorded twice: `field_losses`
+divides by the weight sum, so a reweighting routed through a uniform factor is a knob that appears to
+work while doing nothing.** 10.000 -> 10.000 under a 5x uniform rescale, and 10.000 -> 1.818 under
+`(A 1.0, B 0.1)` — which is exactly `(1.0x0 + 0.1x20) / 1.1`. **Previously cited from the docstring;
+now measured.**
+
+**One gap reported rather than papered over: `_counts` is not exposed in the returned metrics, so
+per-field supervised token counts are verified only INDIRECTLY, through the dilution test.** A direct
+count assertion needs that key; it is named here rather than left as an unstated limit.
+
+The script **exits non-zero on any failure and prints the computed value next to the expected one on
+every line** — a verification that reports its own success without the numbers is the thing being
+guarded against.
