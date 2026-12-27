@@ -13014,3 +13014,31 @@ edit to the filter.
 **And the LoRA arms were checked rather than assumed unaffected: on the core panel P-H and all-four eligibility
 COINCIDE, which is exactly why 983 groups and 117 steps/epoch were internally consistent there and no discrepancy
 appeared.** An experiment can sit next to a defect and be untouched by it, and only the check says which.
+
+### `shared_episodes` IS NOT A BUG: its DOCSTRING records the decision (2026-12-27)
+
+    arms                   rows kept   P-H groups   uniq hyp
+    P-H                        18945         5475       2977
+    P-H,M3-R                    7344         1836        987
+    M1,M2,M3-R,M3-M             7344         1836        987
+    M2                          7344         1836        987
+
+**Any `arms` union requiring `strategy` gives exactly 1,836 / 987; only `arms=('P-H',)` gives 5,475 / 2,977.**
+
+**And the function is CORRECT. Its own docstring: "a reduced panel that all four arms share is a valid
+comparison; a larger panel that only some arms complete is not."** It was written for the matched four-arm
+comparison and does exactly that. **Its SCOPE simply does not cover a single-arm diversity experiment, where the
+ceiling becomes a property of the OTHER arms' field requirements rather than of the arm under test.** The
+claim-versus-decision rule again: the record existed and said what the mechanism was for.
+
+### A number reproduced exactly and uniquely by one hypothesis is EVIDENCE for it, not PROOF of it
+
+The 1,836 anomaly was identified correctly and attributed to the wrong cause -- a wrong task name -- **and the
+proposed relaunch was what was already running.** The arithmetic was sound, uniquely consistent across twelve
+grouping keys, and independently corroborated by a 27.9% coverage figure measured by a different owner from
+different inputs. **All of that held and the cause was still wrong.**
+
+**It cost nothing only because the message demanded a `command.txt` read before acting** -- and the author filed
+the epistemics with the correction rather than only the fact. Ruled out in order, each by its own instrument:
+the panel (host copy byte-identical), `--tasks` (read from the job's own invocation), `prompt_group_key` (the
+proposer's own candidate, refuted by running it through production code), and only then the load-time filter.
