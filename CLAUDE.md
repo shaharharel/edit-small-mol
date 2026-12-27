@@ -9778,3 +9778,25 @@ place for one); **keep the canonical file's bare-list provenance refusal**, beca
 completed 2,300-attempt run record once and reintroducing it to save a merge pays the same bill twice; and
 **record the resolved mode as a READ value rather than a default**, which is the whole reason this nearly went
 wrong. The recovered variant is RENAMED to state why it must not be launched, never deleted.
+
+### The published recipe reproduced from an INDEPENDENT implementation (2026-12-27)
+
+**`sarsmith_model 0db7f4ad77619bca` over 29 files, recomputed by a second owner's independent implementation
+on the same bytes -- identical.** That is the first time the rollup has been a cross-checkable instrument
+rather than two numbers, **and it is the payoff for publishing the recipe instead of abandoning the rollup for
+the per-file join.**
+
+**One derived value differed and the MECHANISM explains it, which is what makes it a check rather than an
+alarm:** the non-recursive form on the new revision gives `90055767d209295b`, not the old `3f38daf6893deee1`.
+Cause: **exactly 1 of 18 top-level files differs between the two revisions -- `cli.py` -- and the fingerprint
+fix LIVES IN the file that computes the fingerprint, so the narrow rollup had to move.**
+
+**And that same comparison independently confirms the claim it was not aimed at: `trainer.py`,
+`early_stopping.py`, `tasks.py` and `checkpoint.py` are BYTE-IDENTICAL across the revisions, so "the budget fix
+is the same in both" is verified rather than taken on the deploying owner's word.** The eval ceiling is also
+present at the identical line in both (`2416: stopper_max_epochs = float(max(3.0, _math.ceil(resolved_epochs)))`).
+
+**So the pending probe at the older revision is SCIENTIFICALLY IDENTICAL to one at the new one** -- the
+measured quantity is seconds per step, the training code is byte-identical, and the hash limit is stated with
+both values published. **It was left in the queue rather than cancelled and resubmitted a second time:
+churning the queue to improve a provenance field is cost without content.**
