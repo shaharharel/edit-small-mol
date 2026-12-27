@@ -10752,3 +10752,38 @@ files** -- after `[none listed = GPU FREE]` above a 29 GB process an hour earlie
 slip: the interpretive line was being written into the probe BEFORE the evidence existed, so the run DISPLAYS
 the conclusion rather than testing it, and both times only the evidence printing beside it saved the reading.**
 Rule adopted by its author: **an interpretive line must be COMPUTED from the result, never placed next to it.**
+
+### A build gate PROVEN TO REFUSE and NOT proven to accept, reported as half-tested (2026-12-27)
+
+`build_m5h_panel.py` now audits against the historical assignment **before it writes anything**, on every build:
+
+    REAL exit code: 8
+    REFUSING: the historical assignment is not at <path>, so this population CANNOT be
+    audited against it. An absent reference is not a clean result.
+      -> and the panel was NOT rewritten; the gate sits before the write
+
+**A builder that skipped the check on a missing artifact would report a clean population having tested nothing
+-- the absent-as-measurement failure at BUILD level.**
+
+**And it is reported as HALF-TESTED rather than done: the historical artifact is not in the tree and
+`load_historical` verifies BY HASH, so a synthetic fixture is refused by construction.** That is the
+one-directional guard this campaign has flagged all day -- **tested only in the refusing direction and
+indistinguishable from one that refuses everything.** The gate says so in its own commit rather than reading as
+complete.
+
+**The remedy is to COMMIT the reference, and the hash verification is what makes that safe**: a guard whose
+reference lives only where somebody ran a copy by hand **refuses on every fresh clone -- and a build gate that
+refuses everywhere is a gate nobody can use, which will be bypassed rather than fixed the first time it blocks
+someone under time pressure.** Sibling of the five resume tests that skip by default: **a test that skips
+everywhere is a test nobody has.**
+
+**PIPESTATUS, fourth instance, and the first inside a verification of a REFUSAL:**
+
+    python build.py 2>&1 | tail -5; echo "exit=$?"    ->  exit=0   while the gate refused with 8
+
+**A refusal checked through a pipe reads as a pass.** Caught by re-running without the pipe.
+
+**And a suite selection stated rather than implied: `--ignore=tests/test_hbond_geometry.py` is REQUIRED, not
+cosmetic -- an unqualified `pytest tests/` reports "1 error in 3.23s" and runs NOTHING**, because that file
+dies at import on a missing `data/` path and interrupts collection. **Reporting that as a result would be
+reporting a selection of zero.**
