@@ -9086,3 +9086,63 @@ fixture collapsed to the single token `tok`; and diversity fixtures used bare te
 arm's reasoning is extracted from `<hypothesis>` tags, so `generation_units` returned `[]`. Both
 failed against correct code, and both were visible only because the tests asserted a specific COUNT
 rather than merely that the function ran.
+
+### Trailing punctuation would have made a 0-of-500 disclosure check a FALSE NEGATIVE (2026-12-27)
+
+The product-revealing check for Deliverable D: **0 of 500 plan texts disclose a reference structure, 0
+unparseable targets**, agreeing with the run's own `disclosed_product` field (False on all 500) -- two
+instruments, no shared machinery.
+
+**The zero is worth something only because the check is proven able to fire** -- it detects a planted
+reference SMILES and a non-canonical spelling of it. Two defects the tests caught first:
+
+- **A regex alone is useless here.** On the real panel a SMILES-shaped character class flagged 6 of 1000
+  fields and **all six were FALSE POSITIVES** -- "CYP3A4-mediated", "BRD4-binding", "5-dihydro-1H-imidazole".
+  **Only an RDKit parse plus canonical comparison separates a disclosed structure from a target name**, so a
+  cheap version of this check would have been worse than none.
+- **Trailing punctuation broke the parse and would have made the zero a FALSE NEGATIVE.** `.` and `)` are
+  legal SMILES characters so they cannot be excluded from the token class; a structure ending a sentence
+  arrives as `...C(O)=O.` which RDKit refuses. **Any structure disclosed at the end of a sentence was being
+  missed, under a reported 0 of 500.** Fixed, **and the figure is unchanged -- which is what converts it from
+  an assertion into a measurement.**
+
+**`empty` is restored per the user with its confound in the cell, and M1 is recorded under
+`separate_arm_not_a_condition`** -- filing it as a condition of M3-M would read as a fifth condition of the
+same arm **and no reader could detect that from the numbers.** The builder REFUSES `task=M1` with its reason,
+with the non-vacuity pair building for M3-M, and **the replicate floor is marked NOT OPTIONAL in the artifact
+itself rather than in notes.**
+
+### Reasoning diversity: the COUNT is the statement, not the similarity
+
+    arm            panel   queries  within-query  same-paper  gap      verbatim-distinct
+    M3             E2Dev      100      0.095        0.083    +0.012     5 of 5 at the median
+    M2             E1Dev       46      0.110        0.114    -0.004    50 of 50
+    M0-HSY frozen  E1Dev       46      0.123        0.132    -0.008    40 of 40
+
+**Every arm emits a verbatim-distinct rationale in every slot at the median, so no arm is emitting one idea K
+times.** M0-HSY's 40 of 40 is its recoverable-reasoning rate, not lower diversity.
+
+**No direction is claimed from the Jaccard medians and the instrument says so in its own output**: marginal
+medians, gaps of 0.004-0.012 with no interval, **pointing BOTH ways -- which is what no effect looks like**,
+on non-independent pairs. **A binary above/below verdict was written and then REMOVED by its author: it was
+ranking on a marginal median, which is the thing that ranked five arms backwards on MaxTan here.**
+
+Two defects from running it: the first version read `rows[].plans`, so **both DIRECT arms returned
+`not_examinable`** -- correct behaviour over the wrong unit, the task-dependent-unit finding again; it now
+shares `generation_units` with the specificity sweep **so a unit fix cannot reach one metric and miss the
+other.** And the null key is `same_paper_null`, not `same_paper`: it degraded to "not interpretable" rather
+than a wrong number **only because the fallback is an explicit else-branch -- `.get(key, 0)` would have
+compared against a manufactured zero and called it above the null.**
+
+### The E1Dev M3 panel was on host A, and `set -- $H` hid two searches
+
+Reported a definitive negative on the laptop including every nested archive, correctly. **It is on A:**
+
+    /mnt/covfout/covf_v93_runs/gen_m3/PANEL_M3.json   sha256 2d40739afc2f8d98, 1,750,739 B
+    rows 46 · query_id 46 of 46, e1_* ids · 50 attempts/row (K=50) · 5 plans/row
+
+**And the coordinator's own first two searches never ran: `set -- $H` inside a loop does not word-split in
+zsh**, so `$1` held both the host and the zone and `gcloud` failed with "could not parse resource []" --
+**filtered out by a grep, leaving EMPTY OUTPUT that reads exactly like a negative result.** The truncation
+family again, with the shell as the instrument: **an empty result from a command that never ran is
+indistinguishable from an empty result from a command that found nothing.**
