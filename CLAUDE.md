@@ -12392,3 +12392,34 @@ shared helper REFUSES instead of falling back to an empty list.
 **Units are NOT comparable across arms and the artifact says so:** a chain arm's unit is a PLAN (5 per
 query), a direct arm's an ATTEMPT (K per query), so 500 and 3,134 are not one denominator. Each arm is
 compared to its OWN deranged null, which is what makes the within-arm verdicts stand regardless.
+
+### THE PRE-REGISTERED THIRD BRANCH FIRED: NOT YET RESOLVED, against the hypothesis's own author (2026-12-27)
+
+    M3-R CONTROL (v2)                      M5-H (v1)
+    step  monitor   delta    ratio         step  monitor   delta    ratio
+      0   2.0446      --       --            0   1.7795      --       --
+     10   1.9664  -0.0782      --           10   1.6271  -0.1524      --
+     20   1.7132  -0.2532     3.24          20   1.3930  -0.2341     1.54
+     30   1.6084  -0.1048     0.41          30   1.3070  -0.0860     0.37
+     40   1.5474  -0.0610     0.58          40   1.2676  -0.0394     0.46
+                                            50   1.2394  -0.0282     0.72
+
+**After the step-20 peak every successive ratio is 0.37-0.72: a smooth, geometric-looking deceleration with NO
+abrupt flattening anywhere.** That is the shape the artifact reading predicts -- **and the verdict returned was
+NOT YET RESOLVED, because neither arm has reached a minimum and the discriminator asks WHERE the minimum falls
+and HOW the curve arrives there.**
+
+**The third branch was written down precisely because the hypothesis is the coordinator's own, and it fired
+against the reading its author wanted, on evidence that was tempting in that direction.** First time in this
+campaign a pre-committed null branch has been exercised while the favourable reading was available.
+
+**What IS established is narrower and still worth having: no abrupt flattening has occurred before step 40/50,
+which is exactly the region the half-epoch schedule never observed.**
+
+**And a comparison correctly refused: M3-R's 3e-5 control reads 1.5474 at step 40 while the 1e-4 arm's first
+evaluation was 1.5626 at step 58 -- but those are DIFFERENT MONITORS (v2 against the old 39-prompt one), so the
+comparison is not available and was not made.** It becomes available only when something is scored on both.
+
+**The 38% adapter-growth inference was withdrawn by its author**, with the numbers kept as descriptive and the
+norm column repurposed to the cross-arm comparison at matched held-out loss -- **which a within-arm time series
+cannot supply.**
