@@ -13599,3 +13599,96 @@ when it stops.** Compute already in flight is not at risk; sequencing is.
 **And the deploying owner reported the failed transfer BEFORE the coordinator could check the tree** -- which is
 the better order, because the coordinator's planned `train --help` check would have caught it only after a launch
 attempt.
+
+### CAP-1 IS NOT product_coverage: the coverage sampler is PROMPT-balanced and repeats a hypothesis 52x (2026-12-28)
+
+A directive made hypothesis-repetition capping the top priority -- cap-1 being "one molecule per unique
+hypothesis per epoch", with parents rotated across epochs and sampling applied before batching. **Two existing
+mechanisms look like it and neither is:**
+
+    --reasoning-repetition-mode text_cap   a LOSS-WEIGHT cap: zeroes a field's weight after N
+                                           exposures. NOT a sampler, and on a reasoning-only task a
+                                           fully-capped row becomes a formatting-only update.
+    --sampler product_coverage             keys on (prompt, output-fields). Its OWN DOCSTRING says
+                                           round 0 is one per PROMPT, prompt-balanced.
+
+**For a hypothesis-output task, prompt-balancing is the OPPOSITE of hypothesis-balancing: a hypothesis shared by
+52 parents appears under 52 distinct prompts, so round 0 presents it up to 52 times. It is precisely the
+repetition cap-1 exists to remove, wearing coverage's name.** Reaching for it would have produced a clean
+monotone result answering the wrong question -- the fifth instrument in this campaign with that property.
+
+**Measured on the m5h safe panel, P-H eligible:**
+
+    P-H eligible rows             18,945
+    distinct hypotheses            2,977     mean 6.36 rows each · median 3 · MAX 106
+    hypotheses under >1 parent     1,004 of 2,977 = 33.7%   MAX 52 parents
+    rows carrying such a text       8,021 = 42.3% of the panel
+
+**And the property that will otherwise surprise the comparison: CAP-1'S EPOCH IS LARGER THAN GROUPED'S.**
+
+    CAP-1    2,977 rows  ->  187 steps/epoch at accum 16
+    GROUPED  1,874 units ->  118 steps/epoch
+
+Grouped collapses to prompt groups while cap-1 presents every distinct hypothesis, **so `--epochs 5` is a 1.58x
+larger optimizer budget under cap-1** -- the 4.2x `--epochs` trap in a new sampler, and the comparison must be at
+matched OPTIMIZER STEPS as well as matched epochs.
+
+### All six tasks of the molecular-generation isolation ALREADY EXIST, including the control
+
+    SMILES-only control  P-XY   in=(parent_smiles,)                          out=(product,)
+    M1                          in=(parent_smiles, objective)                out=(product,)
+    M3-M                        in=(parent, objective, hypothesis, strategy) out=(product,)
+    M3-R                        in=(parent, objective)                       out=(hypothesis, strategy)
+    M5-H = P-H                  in=(parent, objective)                       out=(hypothesis,)
+    M5-S                        in=(parent, objective, hypothesis)           out=(strategy,)
+
+**The directive asked whether M1 already implements the SMILES-only control. It does NOT -- M1 carries the
+objective -- and `P-XY` is the control and exists**, with its own `tasks.py` comment recording that "an absent
+objective must not be read as a blank one", which is why it is a separate task rather than M1 with a blank field.
+**M3-M already receives ground-truth hypothesis and strategy in its prompt, which is exactly the generator
+isolation the directive asks for.** Nothing needed writing; the ninth time listing what exists replaced a build.
+
+### A duplicate launch refused by a precondition rather than by coordination
+
+**Two owners launched M5-S on the same card within one minute. The second attempt's own GPU-busy precondition
+refused it, and because that check runs BEFORE the `mkdir`, no stub run directory was left behind.** The earlier
+double-dispatch incident in this project put two writers into one run directory and cost a run; **this is the
+same race arriving at a mechanism instead of at a convention.**
+
+M5-S verified from its own artifact rather than from either owner's claim: **`[train] 18945 records -> 7344 rows
+on the shared panel, task M5-S (arms M5-S)`**, budget `derived_from_epochs` at 590 steps / 118 per epoch / 1,874
+units / 59 trained evals, monitor `6f946f41f2467310`, panel `9bf3751e5e9bc6a1`, with `arms`, `lr` and `epochs`
+all recording `declared_on_command_line`. **7,344 is the identical row set the 987-pool comparator trained on, so
+the field-vs-field test is matched by construction.**
+
+### A half-deployed capability is worse than a missing one
+
+    tarball local -> remote   sha256 2838e966a4b27e50 IDENTICAL, 785,042 B, 0 AppleDouble, 29 .py
+    deployed trainer.py       grep lr_decay_steps  ->  3 hits   MECHANISM PRESENT
+    deployed cli.py           grep lr-decay-steps  ->  0 hits   FLAG ABSENT
+    train --help              neither flag
+
+**The transfer was faithful; the tarball was built from a tree whose `cli.py` predated the flag.** So the schedule
+is implemented in the trainer and cannot be requested from the command line.
+
+**This is why the tree check beats a code inspection: grepping `trainer.py` alone CONFIRMS the feature.** A
+reviewer checking the implementation would have passed it, and the arm would then have run the reference schedule
+under its own name -- the duplicate-under-another-name failure, reachable through a half-deployed tree rather
+than a missing one. **Run `train --help` in the tree that will ACTUALLY run the job, never in the source tree and
+never on one file's contents.**
+
+### A queue IS the forward-queue mechanism, so a queue-bound job is submitted rather than held
+
+BIU reported P-XY hardware-placeable, wall-feasible and queue-bound -- 332 jobs ahead, 0 free GPUs.
+**Submitted anyway: queueing costs nothing and NOT queueing guarantees a zero contribution.** A job that starts at
+hour 6 still delivers the result, and the scheduler does the waiting without anyone remembering to.
+
+**A guard was loosened on a MEASUREMENT rather than on convenience, and flagged by its own author rather than
+changed silently:** the BIU training script refused any device under 45,000 MiB, written when `A100-4h` VRAM was
+unmeasured. **GCP's arms demonstrably ran at 30.6-31.0 GiB peak allocation on 40 GB A100s, so the threshold
+excluded 8 of 36 GPUs for no measured reason.** Lowered to 38,000, which admits a 40 GB card and still refuses a
+24 GB one -- **discriminating in both directions, with the measurement recorded in the guard's own message.**
+
+**The caution that must travel with that figure: 30.6-31.0 GiB is torch PEAK ALLOCATION, while `nvidia-smi
+memory.used` read 37.9 GB concurrently on the same run.** A guard comparing against the driver's figure reaches a
+different verdict, so it must state which quantity it tests.
