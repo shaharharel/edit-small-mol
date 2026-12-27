@@ -7646,3 +7646,69 @@ was trained on nothing.
 format refusal on 14 scoreable queries, not a chemistry defeat.** This file has now recorded that distinction
 being misread, correctly stated, and then needing restatement four times; it belongs in the cell rather than
 in the surrounding prose, every time.
+
+### A reserved-publication count read 0 TWICE, one key apart, and sealed programmes could have entered training (2026-12-27)
+
+Building the single publication quarantine for M4's two stages, the reserved figure came back **0 twice, by
+two different wrong questions:**
+
+    1. passed SPLIT_ASSIGNMENT.json -- no `closures`, so build_reserve raised
+       "an empty reserve is never an all-clear" and the HANDLER wrote []
+    2. read counts()['publications'] -- A KEY THAT DOES NOT EXIST -- and fell through to an empty set
+    truth: 11 reserved publications
+
+**Either way the artifact would have stated that no reserved publications exist when it meant "I asked the
+wrong question", and FGFR4/ZAP70 could have entered Stage A.** This is the project's oldest trap -- asking a
+container for a key it lacks is not an error -- **now in the guard protecting the sealed programmes, and it
+produced a well-formed zero twice from two independent wrong keys.** The extracted size is now reconciled
+against the reserve's own declared count and **refuses on mismatch**, the same control that caught the
+peptide catch at 177 == 177.
+
+**One quarantine, both stages:** 1,205 publications (test 706, validation 470, dev 54, monitor 24, reserved
+11), `applies_to: [stage_A, stage_B]`. **Panel overlap 0 on every category WITH a positive control** --
+monitor 24/24 and dev 54/54 ARE matched by the quarantine in the same `doc_` namespace, **so the zero is a
+measurement rather than a broken join.**
+
+**Panel v2 measured from the BUILT panel: 9,271 rows / 882 publications / 2,117 parents / 1,218 episodes,
+monitor overlap 0.** The nine sub-threshold peptide records are RETAINED and no other rule excludes them
+(`doc_129144` 4 rows at 9 bonds, `doc_35190` 5 rows at 8) -- **9 of 9 survive `shared_episodes` across all
+four arms, so there is no rule to report.**
+
+    arm    prompts  targets  steps  steps/ep  trained evals  ceiling
+    M1       2,291    8,666    720      144        10          5.0
+    M2       2,291    8,803    720      144        10          5.0
+    M3-R     2,291    1,215    720      144        10          5.0
+    M3-M     2,346    8,666    735      147        10          5.0
+
+**M3-R carries 7.1x FEWER targets than M3-M**, which is precisely why per-run ceilings and independent
+stopping matter on this panel.
+
+**The two representabilities, separated -- and the earlier 26 WAS a generation statement, a training target
+compared against an inference budget:**
+
+    arm    TRAIN-CONTEXT (prompt+completion vs max_len 2048)   INFERENCE-BUDGET (completion vs max_new)
+    M1     med 111, max 632 -- 0 over (0.000%)                 med 44,  max 321 -- 26 over 192 (0.280%)
+    M2     med 185, max 722 -- 0 over                          med 118, max 411 --  5 over 384 (0.054%)
+    M3-R   med 141, max 402 -- 0 over                          med 71,  max 199 --  0 over 256
+    M3-M   med 183, max 718 -- 0 over                          med 44,  max 321 -- 26 over 192 (0.280%)
+
+**Every example is fully trainable; nothing needs bucketing or exclusion on length, and neither figure
+licenses raising a budget.**
+
+**The K=3 probe is verified AND frozen rather than restated:** query files byte-identical, each hash matching
+its own manifest, same 39 queries and parse policy, **a tampered query file refuses 71 and K=20 against the
+K=3 manifest refuses 72.**
+
+**The sequencing mechanism gates on the ARTIFACT, never the exit code** -- a run that dies after writing
+checkpoints still exits non-zero, and a run that exits 0 having trained nothing is the defect this campaign
+exists to correct. The gate requires trained evaluations in `early_stopping.json` AND a checkpoint on disk;
+same reasoning that demoted `afterok` on BIU. It passes `--steps` explicitly rather than relying on the new
+derivation, re-checks the quarantine at launch, reads GPU liveness from the device rather than `pgrep -f`,
+and **deletes nothing.**
+
+**And the dry run on the real host found two defects that `bash -n` and a local run both passed:** chained
+`local` assignments died with `unbound variable` under `set -u` **on the host**, aborting after approval with
+the GPU free; and the dry run **`mkdir`'d before checking its own DRY flag, leaving two empty directories that
+the incomplete-directory guard would then have used to REFUSE the real launch with 79.** **The preflight would
+have blocked the very launch it was built to clear, and the refusal would have read as a genuine finding.**
+Cleared with `rmdir`, which refuses a non-empty directory; v3 creates 0 directories.
