@@ -72,9 +72,17 @@ def char(pm, cm):
 
 
 def summarise(vals):
+    """Always report the COUNT; withhold only the MEDIANS below MIN_N.
+
+    Returning a bare None for a small cell conflates "withheld because n < 8" with "no hits in
+    this cell", and a consumer reading the field gets None in both cases -- the absent-versus-zero
+    failure inside the artifact rather than in a reader. MIN_N exists because a median over a
+    handful is unreliable, NOT because the count is: n=2 is a perfectly good count and a useless
+    median. So the count always ships and `withheld` says why the statistics do not.
+    """
     if len(vals) < MIN_N:
-        return None
-    return {"n": len(vals),
+        return {"n": len(vals), "withheld": "n < MIN_N %d; count is exact, medians withheld" % MIN_N}
+    return {"n": len(vals), "withheld": None,
             "t": statistics.median(v["t"] for v in vals),
             "dh": statistics.median(v["dh"] for v in vals),
             "dmw": statistics.median(v["dmw"] for v in vals),
@@ -84,7 +92,10 @@ def summarise(vals):
 
 def row(lab, s):
     if s is None:
-        return "   %-34s  WITHHELD (n < %d)" % (lab, MIN_N)
+        return "   %-34s      -  no molecules in this cell at all" % lab
+    if s.get("withheld"):
+        return ("   %-34s %5d  medians WITHHELD (n < %d) -- the COUNT is exact"
+                % (lab, s["n"], MIN_N))
     return ("   %-34s %5d  %6.3f  %+6.1f  %+8.2f   %5.3f   %5.3f"
             % (lab, s["n"], s["t"], s["dh"], s["dmw"], s["sr"], s["mmp"]))
 

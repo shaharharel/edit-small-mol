@@ -12105,3 +12105,47 @@ the structural bias above biting, not M3 improving**, and must be reported as su
 
 **I am predicting a null for our own arm's comparison.** The failure direction I am guarding against
 is the one where exposure removal flatters M3 and gets read as chemistry.
+
+### Finding 74 — A WITHHELD cell and an EMPTY cell were the same value, in the artifact warning about it
+
+**Date**: 2026-12-27 · Caught in my own summary line one commit after publishing Finding 73.
+
+`summarise()` returned a bare `None` below `MIN_N`, so **a cell withheld for small n and a cell with
+no molecules at all were indistinguishable in the artifact.** A probe of mine then rendered it:
+
+```
+printed      M1 exposed 0 (0.0%)        rules_frequent exposed 0 (0.0%)
+TRUE         M1 exposed 2               rules_frequent exposed 1
+cause        nu = u["n"] if u else 0    <- a WITHHELD cell is falsy, so it prints as zero
+```
+
+**Eighth instance of an absence rendering as a measurement in this project, and the first inside a
+finding that was itself about exposure attribution.** Finding 73's committed table is CORRECT — I
+derived those counts by subtraction from the arm totals — so the published numbers stand; **the
+manufactured zero was in the probe, not in the record.** Stated plainly because "the audit was right
+and my check was wrong" is the opposite of the usual direction and is easy to leave implied.
+
+#### The fix separates two things `MIN_N` had conflated
+
+**`MIN_N` exists because a median over a handful is unreliable. It was never a reason to suppress
+the COUNT.** `n=2` is an exact count and a useless median. So:
+
+```
+count       ALWAYS ships
+medians     withheld below MIN_N, with `withheld` saying why
+empty cell  renders "no molecules in this cell at all" -- a THIRD state, distinct from both
+```
+
+```
+M1 EXPOSED hits                      2  medians WITHHELD (n < 8) -- the COUNT is exact
+rules_frequent EXPOSED hits          1  medians WITHHELD (n < 8) -- the COUNT is exact
+```
+
+**This is strictly more informative than before**: the exposed counts — M1 **2 of 15**,
+`rules_frequent` **1 of 12**, against mol2mol's **44 of 64** — are exactly the quantity Finding 73's
+no-op prediction rests on, and they had been suppressed by a threshold aimed at medians. **A
+withholding rule applied to the wrong field hides the evidence for the argument it sits inside.**
+
+**Generalisation worth carrying: a suppression threshold must name which STATISTIC it suppresses,
+not blank the whole cell.** The denominator discipline this project relies on cannot fire when the
+denominator is the thing withheld.
