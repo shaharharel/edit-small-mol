@@ -8929,3 +8929,52 @@ so "deploy the newest everywhere" is wrong for a resume in a way it is not wrong
 **The package records M2 as PARTIAL at 7/12 with the continuation spec beside it and says outright that this
 is a PAUSE, NOT A RESULT** -- no zero, rate or comparison involving M2 on E2Dev is a panel figure, and the gap
 is outstanding shards rather than a measurement.
+
+### The M5 inventory reproduces at 3.08x and its PANEL does not exist (2026-12-27)
+
+    population                              train   POST-QUARANTINE   recorded
+    complete XGHSY                          9,659         9,448          9,398
+    hypothesis-only XGHY, strategy ABSENT  15,223        15,189         14,752
+    M5-H trainable                         24,882        24,637             --
+
+    distinct hypotheses, complete only      1,214
+    distinct hypotheses, M5-H               3,744
+    ratio                                    3.08x       (claim 3.03x)
+
+**The scientific case for M5 is verified**, every figure within the same margin and direction as every other
+reviewer comparison -- which the partition disagreement already explains.
+
+**And a second finding nobody asked for, which strengthens it: mean presentations per hypothesis FALL from
+7.78 to 6.58, median 5 to 4. Partial supervision adds DISTINCT reasoning rather than more of the same**, which
+bears directly on the memorization mechanism the repetition cap addresses.
+
+**But M5-H's PANEL does not exist.** The reviewed panel is complete-records-only at 9,271 rows; M5-H needs
+complete plus hypothesis-only = **24,637 rows, a population that has never been reviewed**, and v5.1's
+approval covers the 9,271-record population only. **Building it is feasible in the window; getting it REVIEWED
+is not, and launching on an unreviewed population would bypass the gate rather than wait for it.**
+
+**So "verified" and "built" are different states, and a decision rule keyed on the inventory reproducing
+answers the wrong one.** B runs expanded M1 rather than holding a GPU for a population that does not exist.
+
+**Contracts checked rather than assumed, including the RENDERING and not only the field tuple:**
+
+    M5-H  X,G     -> H    IDENTICAL to P-H     runnable today
+    M5-Y  X,G,H,S -> Y    IDENTICAL to M3-M    the reuse question: VALID, verified
+    M5-S  X,G,H   -> S    NO EXISTING TASK
+
+**M5-S genuinely does not exist: `P-S` is `X,G -> S` and does NOT carry the hypothesis as an INPUT, which is
+the whole point of M5-S.** A field tuple that looks close is not the same contract.
+
+### Two staging defects found before claiming the GPU
+
+**B's `cli.py` was PRE-FIX -- no `resolved_budget`, no zero-trained-evaluation refusal -- so either arm would
+have run there without the preflight control the campaign requires.** Found before the GPU was claimed rather
+than after. Fresh revision deployed and hash-verified.
+
+**macOS `tar` injected 22 AppleDouble `._*` files, where `._trainer.py` matches a `*.py` glob.** Redeployed
+with `COPYFILE_DISABLE=1 --exclude='._*'`, verified 18 files and 0 AppleDouble, **polluted directory renamed
+rather than deleted.** Already in this record from the 2026-12-25 reconciliation and hit again.
+
+**And `git rev-parse HEAD` moved between two calls because another agent committed to this shared tree, so a
+deploy landed under a revision name that then could not be found. Revision names taken from HEAD are unstable
+in a shared checkout** -- use a stable name. Second owner to hit this today.
