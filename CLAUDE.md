@@ -13224,3 +13224,33 @@ arriving last as predicted because the ragged tail lands last. Two shards remain
 
 **And no rate is claimed at 319 of 381 queries: the arm's own history is the argument, M0-Y's partial sequence
 having run 7.8% -> 9.4% -> 8.9% -> 9.4% -> 10.1% and closed BELOW its last tick at 9.7%.**
+
+### TWO THINGS CHANGED AT ONCE: a lexicon version moved while a shard count did (2026-12-27)
+
+    shards  queries  parse | v1 2or3  v1 4+5 | v2 2or3  v2 4+5
+         8       66    185 |     147      36 |     154      29
+         9       77    202 |     158      42 |     165      35
+        10       86    239 |     188      47 |     195      40
+
+**A class count moved 364 -> 586 in one bucket between two runs WHILE the shard count also moved, and the cause
+was the DEFAULT edit-verb lexicon becoming v2 after the day's fix -- not the shards.** Anyone comparing the two
+commits would have attributed all of it to the newly delivered shards.
+
+**So the figures are not comparable across that boundary: the 66- and 77-query M0-HSY numbers are v1 and the
+86-query numbers are v2, and the progression must be read WITHIN one instrument column.** Every scored artifact
+now records the instrument that produced it, **written by the scorers so it survives the next run** rather than
+living in a message.
+
+**The general form: when a population and an instrument change in the same interval, every difference is
+attributable to either and the artifact must name which instrument produced it.** This campaign has already lost
+figures to a panel that changed under a stable name; this is the same failure with the instrument moving instead
+of the data.
+
+**And the ragged tail passed for a reason worth recording rather than for the one expected: the scorer keys on
+ATTEMPTS PER QUERY (uniform 50) rather than rows per shard, so 31x50 reads as complete.** Two independent
+guards -- the puller's per-shard panel check and the scorer's per-query key -- **both handle the short shards,
+by different mechanisms.**
+
+**Fourth zsh no-word-split failure across the team in one day**, this one a shard list arriving as a single
+argv. **Fixed by moving the selection into Python rather than by quoting more carefully, which is the right call
+precisely because the quoting is what keeps failing.**
