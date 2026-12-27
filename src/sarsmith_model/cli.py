@@ -2724,7 +2724,13 @@ def op_train(a):
         # filename carries TRAIN_DIAGNOSTIC and its builder refuses any other name.
         train_diag_rows = None
         if getattr(a, 'train_diagnostic', None):
-            train_diag_rows = [json.loads(l) for l in open(a.train_diagnostic)]
+            # load_records, NOT json.loads: monitor_value renders every row through
+            # render_prompt_body, which calls rec.get_field. A list of raw dicts parses, prints a
+            # plausible row count, and then raises AttributeError at the FIRST EVALUATION -- after
+            # the backbone is loaded and the first steps are spent. The monitor side has always
+            # used load_records; this side did not, and the two must be the same KIND of object
+            # for the gap to be the same kind of measurement.
+            train_diag_rows = load_records(a.train_diagnostic)
             import hashlib as _hl
             _tdsha = _hl.sha256(open(a.train_diagnostic, 'rb').read()).hexdigest()[:16]
             print('[traindiag] %d rows from %s (sha %s) -- TRAINED ON, the train side of the gap'
