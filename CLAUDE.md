@@ -8978,3 +8978,111 @@ rather than deleted.** Already in this record from the 2026-12-25 reconciliation
 **And `git rev-parse HEAD` moved between two calls because another agent committed to this shared tree, so a
 deploy landed under a revision name that then could not be found. Revision names taken from HEAD are unstable
 in a shared checkout** -- use a stable name. Second owner to hit this today.
+
+### A global count can REFUTE a claim and never CONFIRM one: structure-based implementation (2026-12-27)
+
+Asked to assess strategy implementation against the actual transformation rather than by reading the
+sentence, and to say so if a structural rule cannot decide it. **It cannot, and the measurement is
+the answer.** M3, frozen 100, 939 attempts carrying both reasoning and a product:
+
+    UNAMBIGUOUSLY SETTLED        19 of 939 = 2.0%   <- all of them REFUTATIONS
+    CONTRADICTED_UNAMBIGUOUS     19   moves OPPOSITE to the claim
+    CONSISTENT_NOT_ESTABLISHED   68   count moved the claimed way: necessary, NOT sufficient
+    NOT_SETTLED                  40   net-zero: a local change offset elsewhere is
+                                      indistinguishable from nothing having been done
+    NOT_DECIDABLE               812   no structurally decidable claim at all
+
+**NO IMPLEMENTATION RATE IS REPORTED AND THAT IS THE RESULT.** A rate needs a denominator the
+instrument can decide in BOTH directions, and a global atom count decides only refutation. So the
+prior refusal to split classes 2 and 3 deterministically **stands, now with a measured reach rather
+than an argument.** Out-of-reach reasons, measured: vague_position 462, **bioisosterism 116** (a
+semantic relation between groups, not a graph operation), physchem 41, activity 23, electronic 13.
+
+**FOUR CORRECTIONS, EVERY ONE AGAINST A MORE DRAMATIC READING, HEADLINE SURVIVED ALL FOUR.** The
+intermediate figures were 47.2%, then 50.4%, then a would-be 52.8% "implementation rate".
+
+- **The first run printed DECIDABLE 0 of 939 beside a tally showing 81 nitrogen claims FOUND.**
+  Those cannot both be true. **The generation row carries NO parent key of any kind** -- its keys
+  are attempts/plans/prompt/pair_uid/paper_id/query_id -- so every structural fact was unavailable.
+  The parent lives in the SCORING PANEL. Ninth instance of the absent-key trap here; caught only by
+  printing the claim tally beside the zero. Parents now resolve from the panel (381 of 381,
+  printed) and zero resolution REFUSES.
+- **`plan_reasoning` concatenates hypothesis and strategy, and the HYPOTHESIS DESCRIBES THE
+  PARENT.** Reading both scores a description as a broken promise: a nitrogen claim appears in 29
+  hypotheses and 27 strategies, so about half the apparent claims were descriptions. Both readings
+  ship so the inflation is measured.
+- **A 100% contradiction rate on one claim type is a signal the PREDICATE is wrong.**
+  `scaffold_preserved` read 0 of 6: Murcko includes side-chain rings, so "modify only the side
+  chain" changes it by construction. **The two defensible readings DISAGREE -- Murcko equality 0/6,
+  Murcko-as-substructure 2/6 -- and a claim whose verdict depends on which reading you pick is not
+  structurally decidable.** Now a marker, not a predicate.
+- A regex matched "introduce a ring NITROGEN" as a new ring. Caught by a test fixture.
+
+### No arm emits one idea K times, and the medians cannot say more than that (2026-12-27)
+
+Reasoning diversity, the judge-free analogue of U_K -- how varied an arm's reasoning is WITHIN one
+query, where specificity asks about reuse ACROSS queries. The two are independent: an arm can be
+perfectly query-specific and still emit one idea five times.
+
+    arm            panel   queries  within-query  same-paper  gap      verbatim-distinct
+    M3             E2Dev      100      0.095        0.083    +0.012     5 of 5 at the median
+    M2             E1Dev       46      0.110        0.114    -0.004    50 of 50
+    M0-HSY frozen  E1Dev       46      0.123        0.132    -0.008    40 of 40
+
+**The strongest judge-free statement is the COUNT, not the similarity.** Every arm emits a
+verbatim-distinct rationale in every slot at the median. **No direction is claimed from the Jaccard
+medians**: they are marginal, the gaps are 0.004-0.012 with no interval, they point BOTH ways, and
+the pairs are non-independent. A binary above/below verdict was written and then removed -- it was
+ranking on a marginal median, the move that ranked five arms backwards on MaxTan. The frozen arm has
+the HIGHEST marginal and the LOWEST gap to its own null, so the two columns disagree about it.
+
+**The unit is task-dependent, for the second time.** The first version read `rows[].plans`, so both
+DIRECT arms returned `not_examinable` -- correct behaviour over the wrong unit. It now shares
+`generation_units` with the specificity sweep, so one definition serves both and a unit fix cannot
+reach one metric and miss the other.
+
+**And an absent key that degraded to SILENCE rather than to a zero.** The null is `same_paper_null`,
+not `same_paper`. It fell through to "not interpretable" **only because the fallback is an explicit
+else-branch** -- `.get(key, 0)` would have compared the within-query median against a manufactured
+zero and called it ABOVE the null. Tenth instance of this trap here, and the first where writing the
+branch explicitly is what made it harmless. **`.get(key)` with an explicit None-branch is safe;
+`.get(key, 0)` is the trap.**
+
+### A leak check whose regex flags protein names, and punctuation that would have faked the zero (2026-12-27)
+
+Deliverable D's product-revealing check: **0 of 500 plan texts disclose a reference structure, 0
+unparseable targets**, agreeing with the run's own `disclosed_product` field (False on all 500) --
+two instruments, no shared machinery.
+
+**The zero is worth something only because the check is proven able to fire**: it detects a planted
+reference SMILES and a NON-CANONICAL spelling of it. Two defects found by writing that proof:
+
+- **A SMILES-shaped regex is useless here.** On the real panel it flagged 6 of 1000 plan fields and
+  **all six were false positives**: "CYP3A4-mediated", "BRD4-binding", "5-dihydro-1H-imidazole".
+  Protein names and IUPAC fragments look like SMILES to a character class, so only an RDKit parse
+  plus a canonical comparison separates a disclosed structure from a target name.
+- **Trailing punctuation broke the parse and would have made the zero a FALSE NEGATIVE.** `.` and
+  `)` are legal SMILES characters so they cannot be excluded from the token class, and a structure
+  ending a sentence arrives as `...C(O)=O.` which RDKit refuses. **Any structure disclosed at the
+  end of a sentence was being missed, under a reported 0 of 500.** The token is now tried as written
+  and then with trailing punctuation peeled off, so a genuinely disconnected SMILES ending in `.` is
+  still tested as written. The production figure is unchanged, which is what makes it a measurement.
+
+Also: `"arm": "M1" if name == "__never__" else task` was a branch that could never fire, removed --
+a branch that cannot fire is not a guard.
+
+### A test count COMPUTED instead of READ, twice (2026-12-27)
+
+Two pushed commit messages carried wrong suite counts: f8ac4b0 said 56 where the truth was 58, and
+cf80e88 said 92 where the truth was 90. **Both times the number came from adding the tests I had
+just written to the previous total instead of reading it off the output.** Neither was amended,
+because amending a pushed commit needs a force-push. The fix is mechanical rather than
+dispositional: capture the pytest line to a file and interpolate the captured value into the commit
+message, so the message cannot contain a number the run did not produce.
+
+**And two fixture-as-instrument failures in one session, both in the direction of the implementation
+being right.** Band tests built tokens as `tok001` where `[a-z]{3,}` matches letters only, so every
+fixture collapsed to the single token `tok`; and diversity fixtures used bare text where a direct
+arm's reasoning is extracted from `<hypothesis>` tags, so `generation_units` returned `[]`. Both
+failed against correct code, and both were visible only because the tests asserted a specific COUNT
+rather than merely that the function ran.
