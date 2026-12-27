@@ -9394,3 +9394,32 @@ transfer tool reports on its invocation rather than on the bytes that arrived**,
 landed in a deployment today and how five identically-named shards once collapsed into one at exit 0. The
 revision-naming rule is recorded at the top of the script: **never name a deployment from `git rev-parse HEAD`
 in this shared checkout.**
+
+### `code_sha256` globs `*.py`, so an AppleDouble sidecar enters the FINGERPRINT (2026-12-27)
+
+    PATH         .../biu-experiments/budgetfix-20261227T1950Z/src
+    code_sha256  3f38daf6893deee1    IDENTICAL local and deployed, 18 .py files, 0 AppleDouble
+    verified IN THE DEPLOYED TREE: resolved_budget 2, zero-trained-eval refusal 1,
+      flag_provenance carrying steps/epochs/accum/lr/warmup_frac/sampler
+      train --help runs, so a job cannot die at argparse after loading 28 G
+
+**`code_sha256` globs `*.py`, so a `._trainer.py` sidecar would enter the fingerprint ITSELF** -- the verifier
+would then be checking a hash of junk, and the one instrument that makes "which tree is this" answerable would
+be the thing corrupted. 22 AppleDouble files landed in a deployment earlier the same day. `COPYFILE_DISABLE=1`
+plus `--exclude='._*'` plus a destination-side count, **because an exclusion that silently stops working is
+worse than none.**
+
+**The pre-fix state was confirmed INDEPENDENTLY before deploying rather than taken on the report's trust** --
+`flag_provenance` carrying only its six original keys, all three markers at 0.
+
+**And the disclosure that makes the handover honest: calling it "the budget-fix revision" UNDERSTATES it.** It
+also carries the `flag_provenance` extension, `text_cap`, the Stage A routing helpers and **the M5-S
+`TASK_SPECS` entry** -- which is why `tasks.py` hashes `705f383e8cc18692` rather than the
+`9293fcf2e7add21e` the receiving owner would remember. The M5-S addition is proven non-perturbing against git
+and sits in neither task tuple, **but a revision handed over as "the budget fix" that silently changes the
+prompt contract file would be exactly the unidentifiable tree the two-owner rule exists to prevent.**
+
+**A correction owed and measured: evaluations fire WITH OR WITHOUT `--eval-every`.** The else-branch derives
+eval points from epoch fractions and **`--eval-every` REPLACES that schedule rather than enabling it.** The
+historical `eval at []` was a property of a 20-step budget falling below the first eval point at step 27, not
+of the flag -- **which matters for anyone sizing a short run on a 4-hour wall.**
