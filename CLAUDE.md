@@ -7712,3 +7712,41 @@ the GPU free; and the dry run **`mkdir`'d before checking its own DRY flag, leav
 the incomplete-directory guard would then have used to REFUSE the real launch with 79.** **The preflight would
 have blocked the very launch it was built to clear, and the refusal would have read as a genuine finding.**
 Cleared with `rmdir`, which refuses a non-empty directory; v3 creates 0 directories.
+
+### A copy is REVERSIBLE and a redirect is not, and the recorded byte total's SCOPE does not match (2026-12-27)
+
+The backbone was copied off the other project's disk so a training run no longer depends on it:
+
+    31 of 31 files IDENTICAL by per-file sha256 joined on PATH | 0 omitted | 0 differing
+    structural check: weight_map 579 tensors across 6 shards, 0 shard files missing at dest
+    source LEFT EXACTLY AS IT WAS -- 31 files before and after, bescratch free unchanged at 12G
+    covfout 140G -> 113G | the running job unaffected, pid 70089 at 36% throughout
+
+**`cp -a` rather than rsync, deliberately: it has NO delete semantics of any kind, so the prohibited flag
+cannot be reached even by a typo.** A mechanical guarantee from the choice of tool rather than from
+remembering not to pass a flag.
+
+**And a discrepancy stated rather than resolved away, because the flattering move is to call this "verified
+against upstream" and it is not:**
+
+    six safetensors on this host      29,540,133,960
+    recorded six-shard total (HF)     29,545,253,132
+    all 31 files on this host         29,545,246,032   <- within 7,100 B of the RECORDED figure
+
+**So the recorded number's SCOPE does not match "six shards" on this host** -- either the record conflated
+six-shards with all-files, or the two hosts' auxiliary files differ. **This copy is verified against its
+SOURCE, not against the PUBLISHER.** The copy is faithful either way, since 31/31 match the file the running
+job itself loads; what is unverified is whether that source matches HF, which **was already true before the
+copy and is not something the copy changed.** A scope mismatch in a recorded total is the same object as a
+comparison tool's scope being part of its result.
+
+**The better framing of this morning's contrast, supplied by the person who paid for it: a COPY is
+reversible and a REDIRECT is not.** My version was measured-before versus measured-after. Theirs is sharper
+-- this action leaves both files in place, so a wrong call costs 28 G of a 141 G volume and nothing else,
+**where the morning's cost came from STOPPING SOMETHING THAT WAS RUNNING, and a measured disk figure would
+not have prevented that if the action had still been a redirect.** The magnitude was not the binding property;
+the reversibility was.
+
+**And on the read-loop defect reproduced four hours after being documented, the harsher reading is the useful
+one: what caught it was noticing ONE line where FOUR were expected -- the count, not the recollection.**
+Writing a lesson down does not install it; a count does.
