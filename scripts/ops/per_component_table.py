@@ -33,6 +33,25 @@ def _train_series(run_dir):
     return [json.loads(l) for l in open(p)]
 
 
+def _frozen(run_dir):
+    """The step-0 diagnostic, which is the LEFTMOST column of every series.
+
+    A SERIES READ FROM ITS SECOND POINT ONWARD IS NOT THE SERIES. M1's product went
+    frozen 0.5631 -> 0.4569 at step 27 (-18.9%) and then 0.4623, 0.4743: it LEARNED AND THEN
+    STOPPED, which a reader starting at the first trained point sees as 'flat, never learned'.
+    Those are different findings and only the frozen column separates them.
+    """
+    p = os.path.join(run_dir, 'early_stopping.json')
+    if not os.path.exists(p):
+        return None
+    d = json.load(open(p))
+    for h in d.get('history') or []:
+        if not h.get('is_trained'):
+            return {'value': h.get('value'),
+                    'fields': (h.get('detail') or {}).get('field_values') or {}}
+    return None
+
+
 def _val_series(run_dir, steps_per_epoch=None):
     p = os.path.join(run_dir, 'early_stopping.json')
     if not os.path.exists(p):
@@ -66,7 +85,14 @@ def table(run_dir, label, steps_per_epoch):
     if va is None:
         print('  validation: early_stopping.json NOT YET WRITTEN (end-of-run artifact).')
         print('  Reporting the TRAINING half only; the gap is unavailable rather than zero.')
+    fz = _frozen(run_dir)
     by_step = {r['step']: r for r in tr}
+    if fz:
+        print('  FROZEN (step 0, the leftmost column -- a series read from its second point')
+        print('  onward is not the series):  aggregate %.4f  per-field %s'
+              % (fz['value'], {k: round(v, 4) for k, v in sorted(fz['fields'].items())}))
+    else:
+        print('  FROZEN: not recorded in this artifact -- reported as absent, not as zero')
     print('  %-7s %-9s | %s' % ('step', 'val_aggr', 'per-field  TRAIN -> VAL   (gap)'))
     for v in (va or []):
         s = v['step_derived']
@@ -81,6 +107,20 @@ def table(run_dir, label, steps_per_epoch):
             else:
                 parts.append('%s %.4f->%.4f (%+.4f)' % (f, a, b, b - a))
         print('  %-7s %-9.4f | %s' % (s, v['value'], '  '.join(parts)))
+        ct = [x for k, x in (tf or {}).items() if not k.startswith('_')]
+        cv = [x for k, x in (vf or {}).items() if not k.startswith('_')]
+        if ct and cv:
+            tm, vm = sum(ct) / len(ct), sum(cv) / len(cv)
+            fzc = [x for k, x in ((fz or {}).get('fields') or {}).items()
+                   if not k.startswith('_')]
+            fzm = (sum(fzc) / len(fzc)) if fzc else None
+            # ABSOLUTE LEVELS BESIDE THE GAP: a ratio alone cannot distinguish a gap that
+            # widened because TRAINING improved from one that widened because VALIDATION
+            # deteriorated, and those imply different remedies.
+            print('           content-only  train %.4f  val %.4f  gap %+.4f%s'
+                  % (tm, vm, vm - tm,
+                     ('   (frozen val %.4f, val moved %+.4f from frozen)' % (fzm, vm - fzm))
+                     if fzm is not None else ''))
         if v['rows_scored'] is not None:
             print('           %s' % ('denominator: %s rows, %s prompts, %s papers'
                                      % (v['rows_scored'], v['prompts'], v['papers'])))
