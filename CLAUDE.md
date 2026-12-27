@@ -6117,3 +6117,35 @@ was exposed does not establish that our own backbone was not.**
 Pre-committed plan: recompute on unexposed only, **with exposed reported beside it rather than discarded
 and both denominators carried**. **If the unexposed subset cannot resolve the strata, that is insufficient
 power and not parity** -- fixed in advance so a thin result cannot later be read as agreement.
+
+### The obvious fix for the marker hazard REINTRODUCES it, because the tail shards hold 31 (2026-12-27)
+
+Confirming the completeness hazard surfaced a second one inside its own remedy. Read off the panels
+themselves rather than assumed:
+
+    shards 00-08   32 queries   1,600 rows at K=50
+    shards 09-11   31 queries   1,550 rows at K=50     <- 381 = 9x32 + 3x31
+
+**A checker hardcoding `32 x K` reads the last three shards as permanently incomplete and re-dispatches
+finished work -- and it would surface only at the very END of the campaign, when those three land.** The
+expectation has to come from the shard's own panel. Proven in four directions including the accept case,
+since a checker that refused everything would pass a refusal-only test. `--k` is required rather than
+defaulted, and `predictions.jsonl` is rejected as the scoreable stream with the reason in the message.
+
+**The live guards were cleared from the AUTHORITATIVE source, not from the file on disk:**
+`scontrol write batch_script <jobid> -`, **because editing the file cannot change already-submitted array
+tasks.** They key on `predictions.jsonl`, which IS present in finished BIU shards, so no completed work is
+re-dispatched. And "a running shard has no directory at all" reproduced exactly -- three shards were
+running with nothing on disk -- **so presence-only works here rather than merely appearing to.** What it
+cannot catch is a stream that EXISTS AND IS SHORT, which is the hazard as originally stated and stands.
+
+**A self-correction worth the line: the prompt audit is a REPORT, not a GATE.** It was described as failing
+the job unless prompts and `attempt_uid` are populated; that is true of the smoke, while the ARRAY script
+prints and warns with **no failure path on a short or empty count**. The figures are real -- 1,600 of 1,600
+on every completed shard, verified in independent pulls -- **but a mechanism described as a gate and
+implemented as a print is the lying-instrument shape**, and it was corrected by its own author against a
+figure they had already reported. The arrays are not being resubmitted to change it.
+
+**And the boolean-absence discipline was adopted across owners: `is_parent_copy` agreed at 407 by two
+routes, and a boolean has no denominator to print**, so the control that catches every count-shaped
+version of this cannot catch the boolean one. Audit such fields by recomputation, never by reading.
