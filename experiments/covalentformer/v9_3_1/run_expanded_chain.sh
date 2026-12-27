@@ -29,10 +29,14 @@ MONITOR="${MONITOR:?MONITOR is required}"
 MODEL="${MODEL:?MODEL is required}"
 QUARANTINE="${QUARANTINE:?QUARANTINE (M4 publication quarantine json) is required}"
 SEED="${SEED:-20261222}"
-STAGES="${STAGES:-m2}"          # m2 | m1 | m2,m1   (m4a REFUSES -- see below)
+SAVE_EVERY="${SAVE_EVERY:-50}"
+# seeded from the real figure at start-up; only consumed under DRY
+DRY_FREE_MB=0
+STAGES="${STAGES:-m2}"          # comma order from: m2 m3r m3m m1  (m4a REFUSES)
 DRY="${DRY:-0}"
 
 log() { echo "[chain $(date -u +%H:%M:%SZ)] $*"; }
+
 
 # ---- argument validation FIRST, before any platform-specific check -------------------
 # A host-independent argument error must not sit behind a platform-specific one: `df -BG`
@@ -62,16 +66,41 @@ done
 #   (b) Stage A = P-XY, deliberately withholding an objective that is present, which is a
 #       different supervision signal and not "when no objective is available"; or
 #   (c) a population built WITHOUT the objective precondition, which is a different build.
-# Until that is settled, m4a refuses at argument validation so it cannot consume a GPU.
-case "$STAGES" in
-  m2|m1|m2,m1) ;;
-  *m4a*) log "REFUSING: the M4 Stage A task composition is not settled -- see the comment in"
-         log "  this script. 9271/9271 panel rows carry an objective, so Stage A's X->Y branch"
-         log "  has NO population here, and running it as --tasks M2 would be a clean log of"
-         log "  the wrong experiment. Use STAGES=m2,m1 and settle Stage A separately."
-         exit 64;;
-  *) log "REFUSING: STAGES must be m2, m1 or m2,m1"; exit 64;;
-esac
+# THE POPULATION QUESTION IS SETTLED and the branch is UNBUILT rather than empty: on the
+# broad structurally eligible population 19,758 of 102,572 post-quarantine rows (19.3%)
+# carry NO objective, over 2,225 publications. The 100% seen on the 9,271-row panel was
+# that panel's own reasoning gate. m4a stays refused until its 10K trajectory is BUILT
+# from that population -- not because it has no rows.
+#
+# M3-R AND M3-M ARE SEPARATE SEQUENTIAL STAGES, never concurrent: independent early
+# stopping is required and separate invocations give it by construction, and peak memory
+# is 30.6 GiB of a 40 GiB card so two on one A100 do not fit in any case.
+#
+# STAGES is a comma-separated ORDER validated member by member. The queue has already been
+# reordered once (M1 moved behind M3), so this is generic rather than a case arm per
+# permutation.
+VALID_STAGES="m2 m3r m3m m1"
+IFS=',' read -r -a _stages <<< "$STAGES"
+# NOTE: this cannot fire, and it is kept as a bound rather than as a guard. `${STAGES:-m2}`
+# substitutes the default on an EMPTY value as well as an unset one, so STAGES="" resolves to
+# m2 and the array always holds at least one member. A branch that cannot be reached is not a
+# guard, so it is labelled instead of being presented as one.
+[ "${#_stages[@]}" -gt 0 ] || { log "REFUSING: STAGES parsed to nothing"; exit 64; }
+for st in "${_stages[@]}"; do
+  case " $VALID_STAGES " in
+    *" $st "*) ;;
+    *) if [ "$st" = "m4a" ]; then
+         log "REFUSING: M4 Stage A is not built yet. Its composition is P-XY + M1 over the"
+         log "  BROAD population (19,758 objective-free + 82,814 objective-bearing ="
+         log "  102,572 rows / 3,488 publications post-quarantine), NOT this 9,271-row"
+         log "  reasoning-complete panel, and NOT --tasks M2. Running it here would train M2"
+         log "  under Stage A's name and PASS this chain's own artifact gate."
+         exit 64
+       fi
+       log "REFUSING: unknown stage '"'"'$st'"'"'. Valid: $VALID_STAGES (m4a refuses separately)"
+       exit 64;;
+  esac
+done
 
 [ -d "$SRC" ]        || { log "REFUSING: deployed source $SRC is absent";     exit 77; }
 [ -f "$PANEL" ]      || { log "REFUSING: panel $PANEL is absent";             exit 77; }
@@ -104,6 +133,7 @@ if hit:
 PYG
 
 [ "$(df -P "$SCRATCH" | awk 'NR==2{print $4}')" -gt 20000000 ] || { log "REFUSING: <20G free on $SCRATCH"; exit 75; }
+DRY_FREE_MB=$(( $(df -P -k "$SCRATCH" | awk 'NR==2{print $4}') / 1024 ))
 
 # GPU liveness from the DEVICE, never from pgrep -f: that pattern matches the shell carrying
 # it, and on an idle host it returned 1 then 0 on consecutive invocations.
@@ -134,7 +164,43 @@ run_stage() {
   done
 
   log "=== $name: task=$task steps=$steps eval_every=$evry run_dir=$rd"
-  # THE DRY RUN MUST NOT CREATE THE RUN DIRECTORY. An earlier version mkdir'd before this
+  # PER-STAGE DISK GUARD. A complete checkpoint is 1.65 GB -- adapter ~0.53 plus 1.10 GB of
+  # optimizer state -- NOT the ~0.53 GB an adapter suggests, so sizing on the adapter
+  # understates it 3.1x. At --save-every 50 over 720 steps that is 14 checkpoints = 23.1 GB
+  # PER STAGE, and four stages need 92.5 GB against 43 GB free: the chain would have run out
+  # during STAGE 2 OF 4, after M2 completed and mid-M3-R, with M3-M and M1 never reached.
+  #
+  # The check runs BEFORE EACH STAGE rather than once at the start, because free space falls
+  # as earlier stages write. A stage that cannot complete is refused with its arithmetic
+  # printed, instead of dying inside a checkpoint write with a half-written file on disk.
+  local n_ck=1
+  [ "$SAVE_EVERY" -gt 0 ] && n_ck=$(( steps / SAVE_EVERY ))
+  local need_mb=$(( n_ck * 1660 + 4000 ))        # +4 GB margin for best-snapshots and logs
+  # UNDER DRY, FREE SPACE IS SIMULATED AS IT WOULD FALL. A per-stage check against the CURRENT
+  # free space answers "does this stage fit today", which is not the question. Each stage alone
+  # fits in 43 GB; four do not. Without the running total a dry run reports a clean pass for a
+  # chain whose real execution refuses at stage 2 -- the same misleading-pass shape as the
+  # guard that sat below the DRY return.
+  local free_mb
+  if [ "$DRY" = "1" ]; then
+    free_mb="$DRY_FREE_MB"
+  else
+    free_mb=$(( $(df -P -k "$SCRATCH" | awk 'NR==2{print $4}') / 1024 ))
+  fi
+  log "  disk: $name needs ~${need_mb} MB ($n_ck checkpoints x 1660 MB + 4000 margin), free ${free_mb} MB$([ "$DRY" = 1 ] && echo ' [simulated]')"
+  if [ "$free_mb" -lt "$need_mb" ]; then
+    log "REFUSING: $name cannot complete -- ${free_mb} MB free against ~${need_mb} MB needed."
+    log "  Nothing deleted. Free space or lower --save-every, then resume from this stage."
+    return 75
+  fi
+  # charge this stage against the simulated total so the NEXT stage sees the reduced figure
+  [ "$DRY" = "1" ] && DRY_FREE_MB=$(( DRY_FREE_MB - n_ck * 1660 ))
+
+  # THE DRY RUN MUST NOT CREATE THE RUN DIRECTORY, and it runs AFTER the disk guard above
+  # deliberately: the guard was first placed BELOW this return, so a dry run skipped the
+  # very check it exists to perform and reported a clean pass for a chain that would have
+  # run out of disk in stage 2. A preflight its own preflight mode does not exercise is
+  # not a preflight. An earlier version mkdir'd before this
   # check, so a dry run left two empty expanded_* directories behind -- and the
   # incomplete-directory guard above would then have REFUSED the real launch with exit 79
   # the moment approval arrived. A preflight that blocks the thing it is checking is worse
@@ -146,7 +212,7 @@ run_stage() {
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
       --tasks "$task" --sampler grouped --seed "$SEED" \
       --steps "$steps" --eval-every "$evry" --accum 16 --lr 1e-4 \
-      --save-every 50 --run-dir "$rd" --pocket-mode none \
+      --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
       >"$rd/train.out" 2>"$rd/train.err"
   local rc=$?
 
@@ -175,8 +241,13 @@ PYC
 # M1 is the MATCHED CONTROL for the arm this chain starts with, on the same panel and the
 # same horizon, so it is the natural tail. The sequencing exists so a finished M2 does not
 # leave A idle waiting on a message.
-case "$STAGES" in
-  m2)     run_stage m2 M2 720 72 ;;
-  m1)     run_stage m1 M1 720 72 ;;
-  m2,m1)  run_stage m2 M2 720 72 && { log "M2 gate PASSED -- sequencing expanded M1 (the matched control) with NO human step"; run_stage m1 M1 720 72; } ;;
-esac
+stage_task()  { case "$1" in m2) echo M2;; m3r) echo M3-R;; m3m) echo M3-M;; m1) echo M1;; esac; }
+stage_steps() { case "$1" in m3m) echo 735;; *) echo 720;; esac; }
+stage_every() { case "$1" in m3m) echo 73;; *) echo 72;; esac; }
+
+prev=""
+for st in "${_stages[@]}"; do
+  [ -z "$prev" ] || log "$prev gate PASSED -- sequencing $st with NO human step"
+  run_stage "$st" "$(stage_task "$st")" "$(stage_steps "$st")" "$(stage_every "$st")" || exit $?
+  prev="$st"
+done
