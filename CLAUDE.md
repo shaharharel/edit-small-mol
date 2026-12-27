@@ -12904,3 +12904,34 @@ the LoRA capacity arms, which all train on the full panel where containment is 2
 **Third time in this campaign an instrument would have produced a clean monotone result BY CONSTRUCTION** --
 the `dedupe_plans` collapse, monitor v1's null-strategy targets, and now this. **All three were caught by asking
 what the denominator CONTAINS rather than by reading the number.**
+
+### FRACTIONAL EXHAUSTION DOES NOT EXPLAIN ONSET -- and these two arms CANNOT separate it (2026-12-27)
+
+Measured independently by two owners from the running arms' own `example_ids`, joined on `pair_uid`, 100% of ids
+resolved:
+
+    arm    panel (named)                              minimum    unique hyp @ min   coverage
+    M3-R   matched_core_train_v2_scoped__HIST_SAFE    step 80    758-764 / 983       77.1-77.7%
+    M5-H   m5h_train_v1__HISTORICAL_SAFE              step 90    829-832 / 2977      27.8-27.9%
+
+(The two owners' counts differ by ~6 on an inclusive-versus-exclusive step boundary; immaterial to the
+conclusion and stated rather than reconciled away.)
+
+**The minima fall at coverages 2.8x apart. M5-H turns with 72% of its hypotheses NEVER SEEN.** If exhausting the
+unique pool drove onset, both would turn near the same fraction. **So the onset-at-~99% pattern measured on the
+463- and 1,196-pool arms does NOT generalise to the 2,977-pool arm, and fractional exhaustion is not the
+trigger.**
+
+**And the limit that stops this being a result, which is fatal to the strong reading in BOTH directions: the two
+arms have nearly identical steps per epoch (117 against 115) at the same accumulation, so unique-hypotheses-at-
+step is near-identical BY CONSTRUCTION -- 758 against 829, on 1,280 against 1,440 records.** *"Both turn after
+~800 hypotheses"* and *"both turn near step 80-90"* are **THE SAME OBSERVATION in these two arms and cannot be
+separated by them.**
+
+**What separates them is the rung ladder: at matched epochs frac010 reaches 103 hypotheses in 60 steps while
+frac100 reaches 983 in 585, so coverage and step COME APART.** The ladder is therefore no longer only a scaling
+curve -- **it is the disambiguation of this measurement** -- which raises its value without changing its P1
+position beside the LoRA arms and the M5-H scaling experiment.
+
+**The 585-step repetition probe is DEFERRED and was not run: repetition causing deterioration remains a
+hypothesis, and promoting it to an experiment ahead of the agreed matrix was premature.**
