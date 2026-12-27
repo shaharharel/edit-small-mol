@@ -10881,3 +10881,49 @@ unavailable. **No substitute judge was used: a subagent panel is not an authoriz
 spend is unauditable against the cap, and a judge drawn from the same harness is not independent of
 the thing being judged** -- it would produce numbers that look exactly like the pilot's and mean
 something else.
+
+### A packet of rubric IDS cannot be answered, and a four-option rubric scored three ways (2026-12-27)
+
+Two gaps found while FREEZING the judge packet, both of which would have shipped inside a frozen,
+hashed artifact.
+
+**The packet carried only rubric IDS.** `rubric_items` is `[r["id"] for r in rubric]`, so the
+external packet listed `plausibility, edit_performed, objective_alignment, specificity` and nothing
+a judge could answer -- no question text, no options. The full rubric is now carried, taken from the
+review packet rather than restated, so there is one definition of each item.
+
+**The rubric offers FOUR options on the calibrated item and the scorer takes THREE states**, so a
+mapping was being applied implicitly by whoever would later read the responses. It is now recorded as
+a DECISION in the packet:
+
+    yes -> yes | no -> no | cannot_tell -> abstain | no_edit_proposed -> abstain
+
+**`no_edit_proposed` maps to abstain because it disagrees with ground truth on the PREMISE** -- every
+calibration case was selected BECAUSE a structural claim was detected in its text -- **so counting it
+as "no" would credit a judge for the right answer via the wrong reasoning.** Abstain is the
+conservative reading and makes it count against the abstention cap rather than toward accuracy. The
+RAW distribution over all four options must be reported beside the mapped metrics, **so the mapping
+can be redone without re-running the judge**: a mapping is a decision, and a decision that cannot be
+revisited without new data is a decision made once for everyone.
+
+**AND THE LOG READ LIKE A SILENT SHRINK.** The builder's first run at the ruled composition printed
+`requested 18   available 16` and then SUCCEEDED -- indistinguishable from a class being quietly
+trimmed to fit. It now prints `using 16 [OVERRIDDEN from 18]`, and the packet records its own
+composition, the frozen design it departs from, the override value and the rationale, **so the
+artifact explains its own size rather than leaving a reader to infer it from a success message.**
+
+**A SYMMETRIC reduction is not what the no-shrinking rule forbids.** The rule exists to stop one
+class being trimmed to hide a shortfall in it; **trimming both equally cannot hide anything**, and the
+per-class floors in the pass criterion are unchanged by n. 180 was a BUDGET figure; **balance was the
+scientific constraint and it survives intact.** Both are still changes to a frozen design, so neither
+is the implementer's to make, and `--n-per-class` carries NO DEFAULT.
+
+The superseded proposal is KEPT and is **not** mislabelled: `JUDGE_PILOT_180_v2_BALANCED.json`
+accurately records the 18/18 design that was REFUSED, which is design history rather than a stale
+artifact under a misleading name -- the opposite case from the unsuffixed table that had to become a
+pointer. **An override rebuilds the packet from the same frozen rule rather than editing it.**
+
+Frozen: `EXTERNAL_JUDGE_PACKET_164.json`, sha256 `828ae1251de57131`, 41 cases, 164 judgments,
+$1.8653 of a $5 cap recomputed for 41 cases rather than carried from 45, **and a rebuild with the
+same inputs reproduces the hash exactly** -- which is what makes "they ran the frozen set" checkable
+rather than asserted.
