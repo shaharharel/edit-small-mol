@@ -11246,3 +11246,72 @@ every arm including the literature, so neither separates anything on this panel.
 Failed attempts are reported beside the molecule counts because **an arm that fails more is not
 thereby a more conservative chemist**: DrugAssist's 687 failures and its +62 Da median are
 independent facts about it.
+
+### Finding 60 — The shuffled-query control passes, and a GOAL-BLIND arm passes it hardest
+
+**Date**: 2026-12-27 · E2Dev n=381, K=10, **20 independent DERANGEMENTS** (no query keeps its own
+parent). Statistic: per-query |arm − literature| on each axis, **equal query weighting**, so a
+heavily-referenced publication cannot carry the claim. Morgan r=2/2048/chirality ON; Bemis-Murcko,
+stereo preserved.
+
+```
+arm              axis        REAL     DERANGED (mean of 20)   ratio    perm p
+M1               tanimoto   0.1182    0.5683 +/- 0.0048       4.81x    0.048
+                 d_heavy    3.0000    7.6250 +/- 0.4220       2.54x    0.048
+                 d_mw      46.0082  114.4518 +/- 7.1185       2.49x    0.048
+mol2mol          tanimoto   0.1205    0.5719 +/- 0.0056       4.75x    0.048
+                 d_heavy    3.5000    7.6250 +/- 0.3913       2.18x    0.048
+rules_frequent   tanimoto   0.0888    0.5780 +/- 0.0043       6.51x    0.048
+                 d_heavy    3.0000    9.9000 +/- 0.6245       3.30x    0.048
+                 d_mw      49.8420  143.2311 +/- 6.5823       2.87x    0.048
+```
+
+`perm p = 0.048` is the FLOOR at 20 derangements (1/21 = 0.0476): **zero of 20 beat the real
+pairing** for every arm and axis. The strongest result available at this seed count, and
+resolution-limited — more seeds would only lower the floor.
+
+#### The control PASSES, and it does not mean what it appears to
+
+**`rules_frequent` scores the HIGHEST ratios — 6.51x on Tanimoto against M1's 4.81x — and it is
+GOAL-BLIND BY CONSTRUCTION.** From the source, not inferred:
+
+```
+rules.py generate(vocab, parent_smiles, *, query_id, method, condition, seed, k)
+                  ^^^ NO objective parameter of any kind
+
+rules.py:19  "The point is to establish what a method with NO understanding of
+              the objective recovers from the same parent"
+```
+
+**So this control measures PARENT-ANCHORING, which every parent-conditioned editor passes
+trivially, and NOT objective-conditioning.** An arm that reads only the parent and never the goal
+passes it more strongly than either model.
+
+**Therefore M1's near-exact marginal match to the literature on Tanimoto, scaffold retention and
+MMP-likeness remains UNESTABLISHED as evidence of conditional competence.** The control rules out
+one failure mode — generating edits unrelated to the input molecule — and leaves the question the
+user actually posed open.
+
+**The control that WOULD answer it: derange the OBJECTIVE while holding the parent FIXED.** That
+isolates goal-conditioning from parent-anchoring, and it is only meaningful for arms that read the
+objective at all — so `rules` is structurally ineligible and must be reported as such rather than
+scored at 0. This is the same shape as the plan-intervention refusal: only M3-M takes the plan as
+an input, so a plan swap on the other arms is vacuous by construction.
+
+#### An axis that produced a degenerate zero, reported rather than quoted
+
+`scaffold_retained` returned DERANGED = **0.0000 exactly**, ratio 0.00x, p=1.000 — which reads as
+"the derangement matches the literature perfectly". It does not:
+
+```
+literature per-query scaffold retention   median 0.0000
+queries whose literature retention is EXACTLY 0   196 of 381 = 51.4%
+```
+
+Under derangement an arm almost never shares an unrelated parent's scaffold, so its retention is
+0; for **the majority of queries the literature retention is ALSO 0**, so |0 − 0| = 0 and the
+median distance is 0. **A degenerate agreement between two zeros, not a match.** The axis is
+uninformative in this construction and its ratio must never be read as the derangement winning.
+
+**Seventh instance of a zero that is an artifact of the instrument rather than a measurement** —
+and this one appeared in the control built to validate the other measurements.
