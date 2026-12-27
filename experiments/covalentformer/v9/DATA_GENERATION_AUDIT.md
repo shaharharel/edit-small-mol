@@ -12211,3 +12211,29 @@ and their row counts beside the result.
 **No published figure was wrong** — the earlier 192-query numbers came from the standalone M0-Y
 scorer, not this intersection — but the next restatement would have been, and it would have looked
 like a complete panel.
+
+### Finding 75a — M0-Y at 8 of 12: a SECOND contract cell crosses, on 10 molecules
+
+**Date**: 2026-12-27 · shard07 landed. **256 of 381 queries, 12,800 attempts, strided.** Prompt
+equality **256 of 256 byte-identical**. Loader consumed 8 of 8 shards by index, printed.
+
+```
+MOLECULE CENSUS, K=10 prefix     M0-Y contract 10 · M0-Y permissive 2274 · M1 contract 2234
+                                   M1 contract   M0-Y contract   M0-Y permissive
+  K=10                               7/256           0/256           11/256
+
+  M1 - M0Y contract    K=5    +0.0195 [+0.0036, +0.0414]  5/0/251   EXCLUDES 0   <- NEW
+  M1 - M0Y contract    K=10   +0.0273 [+0.0079, +0.0518]  7/0/249   EXCLUDES 0
+  M1 - M0Y permissive  K=10   -0.0156 [-0.0385, +0.0040]  4/8/244   spans 0
+```
+
+**K=5 has now crossed as well. Both "significant" cells rest on M0-Y producing 10 molecules across
+256 queries** — not poor chemistry, almost no scoreable output. **Predicted and recorded now: by
+12 of 12 the contract column will look strongly significant at every K and will still be measuring
+tag closure.** Stating it before the panel completes is the only way that number gets read correctly
+when it arrives.
+
+**Where M0-Y produces 2,274 molecules, M1 remains BEHIND at every K** (−0.0117 / −0.0117 / −0.0156),
+all spanning zero. **Formatting advantage, chemistry indistinguishable** — unchanged across 128, 160,
+192, 224 and 256 queries. 12 of 256 saturate the ceiling; reduced n=244 changes no verdict. **Not
+panel rates: 256 of 381, strided.**
