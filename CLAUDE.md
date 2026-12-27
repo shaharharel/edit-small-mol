@@ -7946,3 +7946,48 @@ with no mechanism, for the second time today after `stop_strings`.
 
 **An agent-named model run single-turn is a DECLARED CONDITION**, recorded beside the arm the way
 goal-blindness is for the matched-pair and rules baselines, rather than a detail.
+
+### On the FULL panel the UNTRAINED backbone outscores the trained arm at K=10 (2026-12-27)
+
+An assembler built to stop prose drifting from artifacts caught a wrong claim **in its first act, and the
+claim was mine.** I had relayed "2,132 scorable molecules against 0" as an ESTABLISHED result. Its own
+declared source, the **full 381-query** artifact, says:
+
+    M1 molecules, contract      3292
+    M0-Y molecules, contract      19     <- NOT zero
+    M0-Y molecules, permissive  3352     <- EXCEEDS M1's contract count
+    Hit@10   M1 contract 15 | M0-Y contract 0 | M0-Y permissive 17
+
+**Two things were wrong at once. "Against 0" came from the 160/224/256-query partials and is 19 on the
+complete panel -- the FOURTH zero in this project to stop being zero when the denominator grew. And at K=10
+the frozen UNTRAINED arm OUTSCORES the trained one under recovery, 17 to 15, on the full panel.**
+
+**So the frozen-control finding is STRONGER than it had been stated:** it is not only that three apparent
+trained-arm advantages dissolved against the untrained backbone -- **on the full panel, under the recovery
+policy, the untrained backbone WINS OUTRIGHT at K=10.** The contract result survives and is strictly about
+parseability: **parser-invariance for the trained arm, not a chemistry win**, and it had been carried as more
+than that.
+
+**The architecture was right and its author violated it.** A claim registry exists to declare WHERE a number
+lives so prose cannot drift from the artifact; numbers were then written into the prose. **Claims now carry
+no numbers at all** -- every figure is extracted by json path and printed as "extracted from the artifact,
+not transcribed", with `NOT FOUND IN ARTIFACT` plus a gap when a path fails to resolve.
+
+**And the gap list's own shape is the lesson: 16 -> 9 -> 4 -> 2, and TWELVE of the sixteen were defects in
+the INSTRUMENT, not in the artifacts.**
+
+    7 false  conflating not_applicable with not_recorded -- a TIMING probe has no fingerprint
+    5 false  wrong NAME and wrong LEVEL: every artifact records its denominator, as `n_common`,
+             as `denominators`, or nested in runs[0]; the reader looked only for top-level n_queries
+    2 false  demanding a fingerprint from EXACT RECOVERY, a canonical-SMILES string comparison
+             that uses none
+
+**The 2 survivors are kept rather than shrunk to zero: `parse_policy` is not declared in two artifacts** --
+recoverable from key suffixes in one, absent from the raw bytes in the other. **Parse policy is the field
+that decided whether a frozen arm led, so an inferable policy is weaker than a recorded one rather than
+equivalent to it.**
+
+**Arm coverage verified per shard from the scoreable stream rather than a directory listing: M0-Y COMPLETE
+(9x1600 + 3x1550 = 19,050 = 381x50, the ragged tail landing last as predicted), M0-HSY 7/12 = 224 queries,
+M2 5/12 = 175 distinct. So the MATCHED frozen contrast is full-panel and the M0-HSY contrast is NOT** --
+which matters because M0-HSY is the arm cited for 14.9% closure.
