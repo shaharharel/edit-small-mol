@@ -5025,3 +5025,58 @@ is deliberately NOT piped: `cmd | tee` makes `$?` the status of `tee`, the PIPES
 has hit three times.
 
 Suite with its invocation: `python3 -m pytest tests/test_slurm_gate.py -q` -> 8 passed, 0 skipped, 0 failed.
+
+### MaxTan ranked five arms BACKWARDS, and the null in the same cell is why it was visible (2026-12-27)
+
+E2Dev, n=381, K=10, contract policy, Morgan r=2/2048 chirality ON, Bemis-Murcko via `MolToSmiles` with
+stereo preserved:
+
+    arm              scaff    novel    recall  valid  parcopy  U_K  divers  dup  maxTan  NULL
+    mol2mol         168/381  29/256    0.0464  0.862   0.004    8   0.374  0.20  0.787  0.717
+    M1 (trained)    173/381  18/256    0.0109  0.864   0.020    9   0.592  0.00  0.796  0.717
+    rules_frequent  154/381   5/256    0.0087  0.900   0.000    8   0.339  0.20  0.833  0.717
+    rules_random    155/381   5/256    0.0073  0.898   0.000    8   0.341  0.12  0.828  0.717
+    drugassist      171/381   8/256    0.0015  0.820   0.140    4   0.465  0.40  0.743  0.717
+
+**The two RULE arms are highest on MaxTan -- 0.8333 and 0.8276, furthest above the 0.7170 parent null --
+and they recover the LEAST.** Reference recall orders the arms correctly, 0.0464 -> 0.0109 -> 0.0087 ->
+0.0073 -> 0.0015, **a 31x spread that MaxTan inverts.** The standing rule that MaxTan cannot rank arms
+has been stated from two-arm contrasts; this is five arms at once, and **the null printed in the same
+cell is the only reason the inversion is visible at a glance.**
+
+**M1 has the HIGHEST internal diversity (0.592 against mol2mol's 0.374) and zero duplication at every K,
+and converts that into 4.3x LESS reference recall.** So exploration is not this arm's binding constraint
+-- which is the opposite of the remedy a low-recovery number alone would suggest, and it is measurable
+only because diversity, duplication and recall ship in one row.
+
+DrugAssist is the mirror image: duplicates most (0.40), copies the parent most (14.0%), yields fewest
+unique molecules (4 against 8-9), lowest validity (0.820), lowest recall. Its decoding is OURS
+(temperature 0.7, top_p 0.9, top_k 40; the publisher recommends none), so that profile may be ours.
+
+Recovery at K=1/5/10, counts over 381, P PROVISIONAL and S UNOBTAINABLE:
+
+    arm             K=1  D/E/P      K=5  D/E/P       K=10 D/E/P (P-only)
+    mol2mol          10/22/48        33/49/103        42/61/114  (53)
+    M1 (trained)      2/ 2/ 5         9/13/ 26        15/23/ 47  (24)
+    rules_frequent    3/ 5/ 7         6/13/ 23        12/19/ 36  (17)
+    rules_random      2/ 3/ 3         6/12/ 20        10/17/ 28  (11)
+    drugassist        0/ 0/ 0         2/ 2/  2         2/ 2/  3   (1)
+
+**P is a strictly WIDER target** -- median 30 paper references per query against 1 direct -- and is never
+to be called verified series membership.
+
+### A 0/381 for EVERY arm, from a key the panel does not have, in the headline table (2026-12-27)
+
+    written   direct_references      the panel has no such key
+    actual    direct
+    result    scaffold 0/381 for EVERY arm, novel 0/0, recall `--`
+
+**A clean, well-formed zero in the table built to carry the headline numbers**, caught only by printing
+the panel's own keys beside the zero. Sixth instance of this shape in the project and the first inside a
+deliverable's primary table.
+
+**The fix is a REFUSAL rather than a correction**: the script names the key it wanted, lists the keys
+present, prints the reference census beside the results, and ABORTS if 0 of 381 queries carry a parseable
+reference -- because in that state every cell is 0 and **a zero from a missing key is indistinguishable
+from an arm that recovered nothing.** Correcting the key alone would have left the next wrong key free to
+produce the same table.
