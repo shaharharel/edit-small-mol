@@ -52,6 +52,38 @@ PYTHONPATH=src python -m sarsmith_model.cli train \
   --run-dir <FRESH directory> --model <ChemDFM-v2.0-14B>
 ```
 
+### P0 BUDGET DEFECT, FIXED — what this invocation would have run before
+
+The invocation above passes `--epochs` and no `--steps`. Until commit `825f0d7`+1 that
+resolved to a **20-step run with ZERO trained evaluation points**, because `--steps`
+defaulted to 20, the epoch derivation required `steps <= 0`, and the reset that cleared it
+was nested inside `if a.config` — which this invocation does not use.
+
+| config | resolved steps AFTER | would have run BEFORE | stopper ceiling after / before | trained eval points after |
+|---|---|---|---|---|
+| M1 / M2 / D / E-planner reference | **760** | 20 | 5.0 / 3.0 | 10 |
+| B conservative | **1,520** | 20 | 10.0 / 3.0 | 20 |
+| E-generator | **775** | 20 | 5.0 / 3.0 | 10 |
+| C coverage-first | 276 | 276 | 3.0 / 3.0 | 3 |
+
+At 152 steps/epoch the first evaluation falls at step 76, so a 20-step run produced
+`eval_at: []` — **it finished before its first trained evaluation, and completed, logged
+cleanly and wrote checkpoints while doing so.** C was unaffected by the budget defect
+because a non-grouped sampler requires an explicit `--steps`; it was still subject to the
+3.0 ceiling.
+
+**Every completed run is unaffected.** `run_carry_to_162.sh` passes `--steps "$STEPS"` with
+`STEPS=0`, an explicit zero, which satisfied `steps <= 0` and fired the derivation; the
+arms' `resolved_config.json` records `config_path: None` and the grouped P4 arm resolves to
+`steps 162, eval_every 13`. The production and diagnostic paths used the **same** launcher
+and the **same** mechanism, so the existing results stand unqualified.
+
+Three independent protections now exist: the parser derives whenever `--epochs` is given
+without `--steps` (with or without `--config`); a grouped run specifying **both** horizons
+is **refused** as ambiguous; and the preflight **refuses any run whose schedule has zero
+trained evaluation points**, printing the resolved horizon and the full schedule before the
+model loads. The resolved values are written to `resolved_budget.json` in the run directory.
+
 **`--run-dir` must be fresh.** `train` without `--resume-from` refuses a directory holding any of
 `early_stopping.json`, `train_log.jsonl`, `train_*.json`, `ck_step_*` or `snapshot_best_step_*`,
 with **no override flag** — a bypass would be reached for in exactly the hurried circumstances

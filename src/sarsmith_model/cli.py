@@ -2326,6 +2326,101 @@ def resolve_training_selection(a):
     return recs, eligible, conn, arms
 
 
+def _resolve_budget(a, eligible, task, sampler) -> dict:
+    """Resolve the training horizon and the evaluation schedule, as ONE statement.
+
+    Returned and written to the run directory BEFORE the model loads, so the horizon the
+    optimizer, the scheduler and the stopper actually received is a published artifact
+    rather than something a reviewer has to re-derive from a log.
+
+    THE TWO DEFECTS THIS EXISTS TO MAKE IMPOSSIBLE TO SHIP AGAIN:
+
+    1. ``--steps`` defaults to 20 and the epoch derivation required ``steps <= 0``, so the
+       documented reference invocation resolved to a 20-step run. The parser now sets the
+       derive sentinel whenever --epochs is given and --steps is not, with or without
+       --config, and refuses a grouped run that specifies both horizons.
+    2. ``EarlyStopConfig.max_epochs`` defaults to 3.0 and was never synchronized, so a
+       5- or 10-epoch run stopped at epoch three on improving losses -- AND, because
+       ``eval_epoch_fractions()`` is bounded by the same field, measured nothing past it.
+
+    THE COVERAGE SAMPLERS ARE NOT A FIXED STEP COUNT PER EPOCH. Their rounds shrink, so an
+    epoch-expressed ceiling does not convert to a constant number of steps. The ceiling is
+    therefore derived from the RESOLVED STEP HORIZON and rounded UP, never from the epoch
+    flag alone, and a run is bounded by max_steps in every case.
+    """
+    import math as _math
+    from .early_stopping import EarlyStopConfig
+
+    if sampler is not None:
+        per_epoch_units = len(sampler.groups)
+        unit_name = 'prompt_groups'
+    elif a.sampler == 'product_coverage':
+        from .trainer import coverage_rounds
+        _rounds = coverage_rounds(eligible, task, a.pocket_mode, TEMPLATE_VERSION,
+                                  seed=a.seed)
+        per_epoch_units = len(_rounds[0]) if _rounds else 0
+        unit_name = 'coverage_round_0 (ROUNDS SHRINK: later rounds are smaller)'
+    else:
+        per_epoch_units = len(row_uniform_order(eligible, [task], a.seed))
+        unit_name = 'rows'
+    per_epoch_units = max(1, int(per_epoch_units))
+
+    # CEIL per epoch, not floor over the whole run. Flooring 849*3/16 gives 159 and
+    # silently drops the 1-example remainder of each epoch; the schedule is
+    # 3 x ceil(849/16) = 162, and every one of the 2,547 presentations is trained on.
+    steps_per_epoch = max(1, _math.ceil(per_epoch_units / float(a.accum)))
+
+    if a.epochs and a.steps <= 0:
+        max_steps = steps_per_epoch * int(a.epochs)
+        source = 'derived_from_epochs'
+    else:
+        max_steps = int(a.steps)
+        source = 'explicit_steps'
+    resolved_epochs = round(max_steps / float(steps_per_epoch), 6)
+
+    # The stopper ceiling must not bind before the authorized horizon. Rounded UP so a
+    # fractional final epoch is still reachable, and never BELOW the 3.0 default, so no
+    # existing run's stopping behaviour changes.
+    stopper_max_epochs = float(max(3.0, _math.ceil(resolved_epochs)))
+
+    es_probe = EarlyStopConfig()
+    es_probe.max_epochs = stopper_max_epochs
+    if getattr(a, 'eval_every', 0):
+        pts = sorted(set(range(int(a.eval_every), max_steps + 1, int(a.eval_every)))
+                     | {max_steps})
+    else:
+        pts = sorted({int(round(f * steps_per_epoch))
+                      for f in es_probe.eval_epoch_fractions()
+                      if 0 < int(round(f * steps_per_epoch)) <= max_steps})
+    warm = max(1, int(round(float(a.warmup_frac) * max_steps))) if max_steps else 0
+    return {
+        'budget_source': source,
+        'max_steps': max_steps,
+        'optimizer_horizon_steps': max_steps,
+        'scheduler_horizon_steps': max_steps,
+        'steps_per_epoch': steps_per_epoch,
+        'per_epoch_units': per_epoch_units,
+        'per_epoch_unit_name': unit_name,
+        'resolved_epochs': resolved_epochs,
+        'epochs_flag': int(a.epochs or 0),
+        'steps_flag': int(a.steps),
+        'accum': int(a.accum),
+        'sampler': a.sampler,
+        'warmup_frac': float(a.warmup_frac),
+        'warmup_steps': warm,
+        'planned_examples': per_epoch_units * int(a.epochs) if source ==
+            'derived_from_epochs' else max_steps * int(a.accum),
+        'final_partial_batch': (per_epoch_units % int(a.accum)) or int(a.accum),
+        'eval_at': tuple(pts),
+        'n_trained_eval_points': len([x for x in pts if x > 0]),
+        'stopper_max_epochs': stopper_max_epochs,
+        'note': ('planned_examples is the SCHEDULE, not the outcome: early stopping is '
+                 'mandatory and every arm measured so far degrades after an early '
+                 'minimum, so a run is expected to consume less. The epoch count is a '
+                 'MAXIMUM SAFETY BUDGET, never a target.'),
+    }
+
+
 def op_train(a):
     """LoRA training with checkpointing, resumable in a fresh process.
 
@@ -2346,12 +2441,6 @@ def op_train(a):
     recs, eligible, conn, arms = resolve_training_selection(a)
     print('[train] %d records -> %d rows on the shared panel, task %s (arms %s)'
           % (len(recs), len(eligible), task, ','.join(arms)))
-    model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
-                                        alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
-                                        device_map=a.device_map,
-                                        quantization=a.quantization,
-                                        target_modules=a.target_modules)
-    _freeze_to(model, task)
     # DATA ORDER AND WEIGHT INIT ARE SEPARATE SEEDS. The four production arms share
     # both, so the step-81 bump seen in all of them is closer to ONE observation than
     # four. --data-seed re-orders the data while leaving the LoRA initialisation fixed,
@@ -2362,20 +2451,46 @@ def op_train(a):
     sampler = GroupedSampler(eligible, [task], a.pocket_mode, _data_seed,
                              TEMPLATE_VERSION) if a.sampler == 'grouped' else None
 
-    steps = a.steps
-    if a.epochs and a.steps <= 0:
-        per_epoch = (len(sampler.groups) if sampler is not None
-                     else len(row_uniform_order(eligible, [task], a.seed)))
-        # CEIL per epoch, not floor over the whole run. Flooring 849*3/16 gives 159 and
-        # silently drops the 1-example remainder of each epoch; the schedule is
-        # 3 x ceil(849/16) = 162, and every one of the 2,547 presentations is trained on.
-        import math as _math
-        steps_per_epoch = max(1, _math.ceil(per_epoch / float(a.accum)))
-        steps = steps_per_epoch * a.epochs
-        print('[train] %d steps = %d epochs x ceil(%d units / accum %d) = %d steps/epoch '
-              '(final batch %d)'
-              % (steps, a.epochs, per_epoch, a.accum, steps_per_epoch,
-                 (per_epoch % a.accum) or a.accum))
+    # ============================ BUDGET PREFLIGHT ============================
+    # Resolved and PUBLISHED before the model loads, because both P0 launch defects
+    # produced runs that completed, logged cleanly and reported success. A 20-step run
+    # with zero trained evaluations is indistinguishable from a short healthy run, and a
+    # stopper halting at epoch three on improving losses reports `max_epochs_reached`,
+    # which reads as a legitimate terminal state. Nothing raised; a reviewer executing the
+    # documented invocation found them. Printing the resolved horizon and the full
+    # evaluation schedule -- and REFUSING a schedule with no trained point -- is the
+    # control that would have caught both without one.
+    _budget = _resolve_budget(a, eligible, task, sampler)
+    if a.run_dir:
+        os.makedirs(a.run_dir, exist_ok=True)
+        with open(os.path.join(a.run_dir, 'resolved_budget.json'), 'w') as _bf:
+            json.dump(_budget, _bf, indent=1, sort_keys=True)
+    print('[budget] %s: max_steps=%d (%d steps/epoch x %s epochs), warmup=%d, '
+          'planned_examples=%d, final_partial_batch=%d'
+          % (_budget['budget_source'], _budget['max_steps'],
+             _budget['steps_per_epoch'], _budget['resolved_epochs'],
+             _budget['warmup_steps'], _budget['planned_examples'],
+             _budget['final_partial_batch']))
+    print('[budget] evaluation schedule: %s  (trained points: %d) | stopper ceiling %s '
+          'epochs' % (list(_budget['eval_at']), _budget['n_trained_eval_points'],
+                      _budget['stopper_max_epochs']))
+    if getattr(a, 'monitor', None) and _budget['n_trained_eval_points'] < 1:
+        raise SystemExit(
+            'REFUSING: the resolved schedule has ZERO trained evaluation points '
+            '(max_steps=%d, steps/epoch=%d). Nothing could be selected on, and the run '
+            'would complete and report success anyway -- which is exactly how a 20-step '
+            'budget survived a shipped review.' % (_budget['max_steps'],
+                                                   _budget['steps_per_epoch']))
+    steps = _budget['max_steps']
+    steps_per_epoch = _budget['steps_per_epoch']
+    # ==========================================================================
+
+    model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
+                                        alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
+                                        device_map=a.device_map,
+                                        quantization=a.quantization,
+                                        target_modules=a.target_modules)
+    _freeze_to(model, task)
     cfg = TrainConfig(task=task, adapter_name=task, pocket_mode=a.pocket_mode,
                       rank=a.rank, alpha=a.alpha, dropout=a.dropout, lr=a.lr,
                       warmup_frac=a.warmup_frac, clip=a.clip, accum=a.accum,
@@ -2463,10 +2578,14 @@ def op_train(a):
             stopper.load_state_dict(extra['early_stop'])
             print('[earlystop] restored: %d evals, best %s at %s'
                   % (stopper.n_evals, stopper.best_value, stopper.best_ckpt))
-        per_epoch_units = (len(sampler.groups) if sampler is not None
-                           else len(row_uniform_order(eligible, [task], a.seed)))
-        import math as _m
-        steps_per_epoch = max(1, _m.ceil(per_epoch_units / float(cfg.accum)))
+        per_epoch_units = _budget['per_epoch_units']
+        steps_per_epoch = _budget['steps_per_epoch']
+        # SYNCHRONIZED CEILING. EarlyStopConfig.max_epochs defaults to 3.0 and was never
+        # tied to the resolved budget, so a 5- or 10-epoch run stopped at epoch three on
+        # strictly improving losses and reported `max_epochs_reached`. It also truncated
+        # the SCHEDULE, because eval_epoch_fractions() is itself bounded by max_epochs --
+        # one default capping both the horizon and the measurements.
+        es_cfg.max_epochs = float(_budget['stopper_max_epochs'])
         # Step zero plus every half epoch. Step zero is DIAGNOSTIC ONLY -- recorded as
         # context, never the improvement baseline -- which is why it is observed with
         # is_trained=False rather than simply skipped: "untrained" and "not measured"
@@ -3526,6 +3645,26 @@ def main(argv=None):
             if key in given or (key == 'resume_from' and 'resume' in given):
                 continue
             setattr(a, key, val)
+
+    # BUDGET RESOLUTION, OUTSIDE the --config block.
+    #
+    # THE P0 DEFECT THIS FIXES: this reset used to live inside `if a.config`, and --steps
+    # defaults to 20 while the epoch derivation in op_train requires steps <= 0. The
+    # documented E2 reference invocation passes --epochs and no --steps and no --config, so
+    # it resolved to a TWENTY-STEP run -- one that finishes before its first trained
+    # evaluation, completes, logs cleanly and writes checkpoints. Every completed run
+    # escaped only because run_carry_to_162.sh passes an explicit `--steps 0`.
+    if a.op == 'train':
+        _ambiguous = ('steps' in given and a.steps > 0 and 'epochs' in given and a.epochs
+                      and getattr(a, 'sampler', 'grouped') == 'grouped')
+        if _ambiguous:
+            p.error(
+                'both --epochs %d and --steps %d were given for the grouped sampler, which '
+                'specifies the horizon TWICE. Resolving that silently is how a run ends up '
+                'with a budget nobody chose. Pass --epochs alone to derive the budget, or '
+                '--steps alone for an explicit horizon. (`--steps 0` with --epochs is the '
+                'launcher idiom and means "derive"; non-grouped samplers require an '
+                'explicit --steps and ignore --epochs.)' % (a.epochs, a.steps))
         if 'steps' not in given and a.epochs:
             a.steps = 0                      # derived from the panel size in op_train
 
