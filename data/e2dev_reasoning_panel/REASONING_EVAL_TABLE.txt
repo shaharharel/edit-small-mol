@@ -1,0 +1,40 @@
+REASONING EVALUATION TABLE -- E2Dev frozen reasoning panel
+  panel E2Dev_REASONING_100_v1  n=100  query_ids_sha256 ddbe10b2dc13b7cc
+  parse policy: the arm's own generation-time policy; class assignment uses LEXICAL rules + canonical-SMILES EQUALITY and reads no fingerprint.
+  fingerprint (representative-case selection ONLY): RDKFingerprint topological
+
+  arm             attempts  coherence(2or3)  implemented                specificity
+  ---------------------------------------------------------------------------------
+  M0-HSY         pending_gen      pending_gen  pending_gen                pending_gen
+  M1                   929           INELIG       INELIG                     INELIG
+  M2             pending_gen      pending_gen  pending_gen                pending_gen
+  M3                   939    364/939 38.8%        96.6%    cross-paper reuse 0/500
+
+  METRICS REQUIRING A JUDGE (data present, no judge-free instrument):
+    plausibility               JUDGE_REQ   is the proposed edit chemically sensible
+    objective_alignment        JUDGE_REQ   does the rationale address the stated objective
+    literature_grounding       JUDGE_REQ   does it agree with the chemist's own hypothesis
+    proposed_edit_performed    JUDGE_REQ   class 2 vs 3: was THE PROPOSED edit the one made
+
+  INTERVENTIONS (prepared, NOT generated):
+    conflicting_premise       100 arms available
+    control                   100 arms available
+    hypothesis_replacement    100 arms available
+    objective_replacement     100 arms available
+    paraphrase                 28 arms available
+      paraphrase: 72 unavailable -- no deterministic paraphrase available
+    queries with a COMPLETE paired set (all four): 28 of 100
+    NOTE: paraphrase is the CONTROL that makes the other three interpretable, so its count is the experiment's ceiling.
+
+  MARKERS:
+    UNOBTAIN     the field does not exist; the quantity cannot be defined
+    not_exam     defined, but this population cannot support it
+    INELIG       the ARM structurally cannot exhibit this property
+    pending_gen  the arm's generations do not exist yet (mid-campaign)
+    JUDGE_REQ    defined, data present, no judge-free instrument exists
+    ord          an ordinary metric on this population's ids, not a filtered one
+
+SOURCES (this table recomputes nothing):
+  consistency   data/e2dev_reasoning_panel/E2DEV_REASONING_CONSISTENCY_100.json
+  specificity   data/e2dev_reasoning_panel/E2DEV_REASONING_SPECIFICITY_100.json
+  interventions data/e2dev_reasoning_panel/E2DEV_INTERVENTIONS_n100_v1.json
