@@ -4811,3 +4811,63 @@ oldest trap, now observed twice in one night by two people in opposite direction
 The control is unchanged and cheap: **print the keys beside the count.** The coordinator's reading was
 corrected within one probe by dumping `ROW keys` and `ATTEMPT keys` together, which is the same control
 that settled the `attempt_uid` mispairing.
+
+### The budget demand was ARITHMETICALLY CORRECT and acting on it would have fixed 10% of nothing (2026-12-27)
+
+Third time an artifact has demanded its own budget be raised, and the first time the demand arrived with
+a real denominator rather than 1 of 2:
+
+    manifest verdict          ABORT ... RAISE max_new_tokens AND RERUN
+    attempts at the ceiling   M0-Y 649/6,400 = 10.14%   M0-HSY 108/1,600 = 6.75%
+    corpus-scale threshold    1%                        -- so the demand is CORRECT on its own terms
+
+**The cross-tab refutes acting on it:**
+
+    M0-Y    truncated=False  untagged_valid_smiles  5397   <- 84.3% of ALL attempts
+            truncated=True   missing_tag:product     458
+            completion tokens: MEDIAN 38, p90 192, max 192   (ceiling 192)
+    M0-HSY  truncated=False  unclosed_tag:hypothesis 1027   <- 64.2%
+            truncated=False  unclosed_tag:product     365   <- 22.8%
+            completion tokens: MEDIAN 111, max 384           (ceiling 384)
+
+**96.6% of M0-Y's untagged-valid attempts and 92.8% of M0-HSY's unclosed-tag attempts never reach the
+ceiling.** A model whose MEDIAN completion is 38 tokens against a 192-token ceiling is not short of room.
+**Raising the budget would address ~10% and leave the 84% untouched**, and the precedence rule's condition
+was measured and found largely not to apply -- the same shape as the historical arm, where 2,145 unclosed
+tags carried only 9 at the limit.
+
+**Budgets stay at 192 and 384.** Changing a budget after seeing a truncation figure is tuning a parameter
+until the comparison looks clean; the figure ships with its denominator instead.
+
+### A zero that stops being zero when the denominator grows was never a property (2026-12-27)
+
+    reported   M0-Y 3,200 of 3,200 invalid, ZERO ok     (2 shards)
+    measured   7 ok of 6,400 = 0.11%                    (4 shards)
+
+**Flagged by its author before it reached a write-up.** The substantive claim is unchanged and is better
+stated as 0.11%, but "zero" would have been quoted as a property of the model and then quietly contradicted
+by the twelfth shard. **A rate measured on part of a stream is a rate on that part**: this project has a
+standing rule that a count carries its denominator, and a ZERO needs it most, because zero is the value
+that reads as a fact about the thing rather than about the sample.
+
+Two instrument notes from the same measurement, both self-reported:
+
+- **`predictions.jsonl` was asked for `hit_token_limit`, a key it does not carry, and returned a clean
+  `0.0% truncated`.** Caught only by printing the key list beside the count -- the project's oldest trap,
+  in the cross-tab built to settle a question about truncation.
+- **The positional join WOULD have worked here: alignment was 100%.** It was still done on a parsed key,
+  and that is what makes the statement available at all. **Checking and finding the risk absent is a
+  result; assuming it absent is the defect** -- the DrugAssist stream mispaired 95.7% of rows in exactly
+  this shape.
+
+### The two clusters are running DIFFERENT attempt budgets, and that is a registry field (2026-12-27)
+
+    BIU frozen arms      K=50   M0-Y, M0-HSY
+    GCP trained arms     K=10   M1, M2, M3
+    E2Dev baselines      K=50   mol2mol, rules_frequent, rules_random
+
+**So trained-vs-frozen comparisons must run on the K=10 PREFIX of the BIU streams, and only the BIU arms
+are comparable to mol2mol and rules at K=50.** The asymmetry is deliberate -- K=50 truncates to K=10 and
+K=1 for free, while extending K=10 needs RNG state that is not checkpointed -- and it belongs in the
+registry as a field rather than in a footnote, because the ragged-K grid already produced one table where
+blanks beside a real number read as dominance.
