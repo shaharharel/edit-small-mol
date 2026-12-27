@@ -435,6 +435,9 @@ def main():
         print("   [secondary] reading hypothesis+strategy: unambiguously settled %d of %d"
               % (alt["unambiguously_settled"],
                  alt["n_attempts_with_reasoning_and_product"]))
+    # The instrument that produced these verdicts. v1 and v2 are two INSTRUMENTS, not two readings,
+    # so a verdict count without its version cannot be compared with the count beside it.
+    out["lexicon_versions"] = {"DECIDABLE_CLAIMS": CLAIM_LEXICON_VERSION}
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=2, sort_keys=True)
     print("wrote %s" % a.out)

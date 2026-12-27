@@ -153,3 +153,38 @@ def test_the_published_two_version_artifact_keeps_BOTH_values_and_the_fields_apa
     # The generated figures must be RECOMPUTED, not read from a v1 artifact.
     gen = [v for k, v in d["emptiness_EDIT_VERB"].items() if k.startswith("generated:")]
     assert gen and all(v.get("recomputed_not_read_from_a_v1_artifact") for v in gen)
+
+
+@needs
+def test_every_scored_artifact_STAMPS_the_lexicon_that_produced_it():
+    """A count without its instrument cannot be compared with the count beside it.
+
+    This fired for real: M3's class counts moved from 364 to 586 in one bucket between two runs
+    because the default lexicon changed, while a shard count also moved -- two things at once, and
+    without the stamp a reader would have attributed it all to the shards.
+    """
+    import json
+    base = os.path.join(ROOT, "data", "e2dev_reasoning_panel")
+    pairs = [("E2DEV_REASONING_CONSISTENCY_100_withM0HSY_PARTIAL.json", "EDIT_VERB"),
+             ("E2DEV_STRUCTURAL_STRATEGY_100_withM0HSY_PARTIAL.json", "DECIDABLE_CLAIMS")]
+    seen = 0
+    for fname, key in pairs:
+        p = os.path.join(base, fname)
+        if not os.path.exists(p):
+            continue
+        d = json.load(open(p))
+        assert "lexicon_versions" in d, f"{fname} must record its instrument"
+        assert d["lexicon_versions"].get(key) in ("v1", "v2"), fname
+        seen += 1
+    if not seen:
+        pytest.skip("no scored artifacts in this tree")
+
+
+@needs
+def test_the_stamp_is_written_by_the_SCORERS_not_only_present_in_one_artifact():
+    """A stamp added to an output by hand would not survive the next run."""
+    for fname, key in (("reasoning_consistency.py", "EDIT_VERB"),
+                       ("structural_strategy_check.py", "DECIDABLE_CLAIMS")):
+        src = open(os.path.join(V, fname)).read()
+        assert 'out["lexicon_versions"]' in src, fname
+        assert key in src

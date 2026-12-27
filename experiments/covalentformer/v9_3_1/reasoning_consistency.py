@@ -331,6 +331,12 @@ def main():
             print()
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    out["lexicon_versions"] = {
+        "EDIT_VERB": LEXICON_VERSION,
+        "note": ("the instrument that produced these figures. v1 and v2 are two INSTRUMENTS, not two "
+                 "readings: emptiness figures differ by ~24 points between them, so a count without "
+                 "its version cannot be compared with the count beside it."),
+    }
     json.dump(out, open(a.out, "w"), indent=2, sort_keys=True)
     print("wrote %s" % a.out)
 
