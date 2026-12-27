@@ -7112,3 +7112,51 @@ references against M3's 1**, and more references is an easier query.
 
 **And one band worth watching: `sim>=0.8` unexposed, M3 12/101 (12%) against mol2mol 1/101 (1%)** -- the
 same high-similarity corner three analyses have now found, here on contamination-free references.
+
+### Both P0s fixed: the LAUNCHER was correct and the DOCUMENT was wrong (2026-12-27)
+
+**The completed runs stand UNQUALIFIED, and the reason is a detail nobody had looked at.**
+`run_carry_to_162.sh:134` passes `--steps "$STEPS"` with `STEPS=${STEPS:-0}` -- **an explicit ZERO**, which
+satisfies `steps <= 0` and fires the derivation. Their `resolved_config.json` records `config_path: None`,
+and the grouped P4 arm resolves to `steps 162, eval_every 13`. **So the production and diagnostic paths do
+NOT differ in the place the defect lives -- both used the same launcher and the same mechanism. The defect
+was in the DOCUMENTED INVOCATION, which omits `--steps` entirely. The launcher was correct; the document was
+wrong.**
+
+Reconstructed on the real panel, exactly:
+
+    --epochs 5, old --steps default 20   max_steps 20, steps_per_epoch 152, first eval point step 76
+                                         eval_at []   n_trained_eval_points 0
+    --epochs 5, --steps unset (FIXED)    max_steps 760, eval_at [76..760], 10 trained points,
+                                         ceiling 5.0 (was 3.0)
+
+**A 20-step run at 152 steps/epoch finished before its first trained evaluation; `eval_at` was literally
+empty.**
+
+**And a consequence the brief did not name, found by the person fixing it: `eval_epoch_fractions()` is ITSELF
+bounded by `max_epochs`, so the 3.0 default truncated the EVALUATION SCHEDULE as well as the stopping
+horizon. One default capped both the measurements and the run.**
+
+    config                              AFTER   BEFORE   ceiling after/before
+    A / D / E-planner / M1 / M2           760      20        5.0 / 3.0
+    B conservative                      1,520      20       10.0 / 3.0
+    E-generator                           775      20        5.0 / 3.0
+    C coverage-first                      276     276        3.0 / 3.0
+
+**C was unaffected by the budget defect -- a non-grouped sampler requires explicit `--steps` -- but was
+still ceilinged.**
+
+**The fixes:** the parser derives whenever `--epochs` is given without `--steps`, **with or without
+`--config`**; a grouped run specifying BOTH horizons is **refused as ambiguous**; explicit-step runs and the
+launcher's `--steps 0` idiom are both preserved. The ceiling is derived from the **resolved STEP horizon**,
+rounded up and floored at the old 3.0 so no completed run's behaviour changes -- **derived from steps rather
+than from the epoch flag precisely because coverage rounds shrink.**
+
+**The required control exists and was verified firing on the exact reconstructed defect:** a budget preflight
+that resolves the horizon and full schedule **before the model loads**, prints both, writes
+`resolved_budget.json`, and **refuses zero trained evaluation points.**
+
+**The tests assert the resolved BUDGET ARTIFACT, not the parser namespace -- a test on `a.steps` would have
+passed while the defect stood.** Written RED first, all three directions including **resume equivalence**
+(identical horizon, warmup, schedule and ceiling across an interrupted run), which is the one that decides
+whether BIU allocations can be chained. Suite **806 passed, 9 skipped, 0 failed.**
