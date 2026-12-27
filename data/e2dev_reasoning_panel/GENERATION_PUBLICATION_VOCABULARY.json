@@ -1,0 +1,86 @@
+{
+  "NOT_THE_SAME_SCALE_AS_THE_85_7x_SOURCE_FIGURE": "The source finding is a NEAREST-NEIGHBOUR AGREEMENT RATE against a base rate (a text's most similar OTHER text is same-publication 5.4%% of the time against a 0.062%% base). The ratio here is a MEDIAN JACCARD against a deranged null. They answer the same question and are different quantities on different scales, so 85.7x and this figure must never be subtracted, divided or plotted on one axis. This project has already had to disown one numerical coincidence (an 85.7x LIFT read as an 85.4%% SHARE).",
+  "THE_FROZEN_CONTROL_DECIDES_THIS": {
+    "finding": "M0-HSY is the FROZEN, UNTRAINED backbone. It was never trained on our training texts, and it shows the SAME pattern as the trained chain arm: its generated vocabulary is above its own deranged publication null (+0.0175 against M3's +0.0201), and it is likewise several times closer to training texts than to its own held-out publication.",
+    "frozen_arm_annotations": "PARTIAL (9 of 12 shards) and SELECTED (scored only where it closed a tag). Neither implies the other, and no rate of its own is quoted.",
+    "unit_caveat": "The arms are NOT on the same unit: a chain arm's unit is a PLAN (5 per query) and a direct arm's is an ATTEMPT (K per query), so 500 and 3134 are not comparable denominators. Each arm is compared to its OWN deranged null, which is what makes the within-arm verdicts stand regardless.",
+    "what_it_costs_distance_B": "B was framed as 'reproduces TRAINING phrasing'. A frozen model never saw those texts and still scores 0.1562, so B measures shared chemistry vocabulary in general rather than reproduction of our supervision. That reading of B is withdrawn.",
+    "what_it_costs_the_measurement": "A > null is therefore NOT evidence of learned publication identity: an arm that learned nothing from these texts exhibits it. The scope stated this limit in advance -- 'cannot separate learned publication identity from identity inferred from the molecule' -- and the frozen arm converts it from a caveat into a MEASUREMENT."
+  },
+  "THE_LIMIT": "This CANNOT separate 'learned publication identity' from 'inferred it from the molecule'. A model reasoning correctly about a congeneric series would also match that series' vocabulary. The within-paper chemistry instrument (+0.0199, 41 of 46 queries) is the COMPANION measurement, not a substitute.",
+  "arms": {
+    "M0-HSY_PARTIAL_SELECTED": {
+      "A_minus_null": 0.0175,
+      "A_over_null": 1.378,
+      "A_shuffled_null": {
+        "median_of_medians": 0.0463,
+        "n_derangements": 20,
+        "spread": [
+          0.0435,
+          0.0488
+        ]
+      },
+      "A_to_own_publication": {
+        "median": 0.0638,
+        "p90": 0.1139
+      },
+      "B_minus_A": 0.0924,
+      "B_over_A": 2.448,
+      "B_to_nearest_training_text": {
+        "median": 0.1562
+      },
+      "effect_exceeds_the_nulls_OWN_spread": true,
+      "n_papers": 56,
+      "n_queries": 77,
+      "n_units": 3134,
+      "nulls_own_spread": 0.0053,
+      "units_dropped_no_paper_or_no_reference": 0,
+      "verdict": "A_above_null",
+      "why": "generated vocabulary is closer to its OWN held-out publication than to a shuffled one"
+    },
+    "M1": {
+      "n_units": 0,
+      "verdict": "INELIG",
+      "why": "this arm emits no reasoning on this panel, so publication vocabulary is structurally unmeasurable. INELIG, never 0 -- a zero here would read as perfect independence from the publication."
+    },
+    "M3": {
+      "A_minus_null": 0.0201,
+      "A_over_null": 1.421,
+      "A_shuffled_null": {
+        "median_of_medians": 0.0476,
+        "n_derangements": 20,
+        "spread": [
+          0.0439,
+          0.0526
+        ]
+      },
+      "A_to_own_publication": {
+        "median": 0.0677,
+        "p90": 0.129
+      },
+      "B_minus_A": 0.1285,
+      "B_over_A": 2.899,
+      "B_to_nearest_training_text": {
+        "median": 0.1962
+      },
+      "effect_exceeds_the_nulls_OWN_spread": true,
+      "n_papers": 66,
+      "n_queries": 100,
+      "n_units": 500,
+      "nulls_own_spread": 0.0088,
+      "units_dropped_no_paper_or_no_reference": 0,
+      "verdict": "A_above_null",
+      "why": "generated vocabulary is closer to its OWN held-out publication than to a shuffled one"
+    }
+  },
+  "headline": "The model's generated vocabulary carries a small, resolvable amount of its held-out publication's identity (1.42x its deranged null, effect 2.3x the null's own spread) and is ~3x closer to training-corpus phrasing than to that publication. BUT the frozen untrained backbone shows the same pattern, so NEITHER distance attributes anything to training. The source's publication-identity signal is not demonstrated to have been learned.",
+  "n_null_derangements": 20,
+  "n_papers_with_reference_reasoning": 124,
+  "n_training_texts": 9271,
+  "no_significance_test": "each text appears in many pairs, so a p-value would be manufactured; distributions and the null are reported instead",
+  "null_is_a_derangement_not_a_resample": true,
+  "resolution_rule": "an effect smaller than the null's OWN spread across derangements is not resolvable, however far it is from the null's centre",
+  "restrict_to": "data/e2dev_reasoning_panel/E2Dev_REASONING_100_v1.json",
+  "seed": 20261227,
+  "token_policy": "lowercased alphabetic runs >= 3, Jaccard"
+}
