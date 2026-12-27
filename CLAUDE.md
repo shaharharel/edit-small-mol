@@ -9973,3 +9973,41 @@ visible beats tidy.**
 **And a terminology collision the user ruled on, created by me: "Option A" was a MERGE STRATEGY and "Mode A"
 is GOAL-BLIND GENERATION, which is the thing being prevented.** Those two names appeared in one message about
 one file. Every artifact names the generation mode as `mode: B`, never as an option letter.
+
+### "FROZEN" IS NOT ONE ARM: the parity finding is M0-Y's alone (2026-12-27)
+
+    n=66, K=10                 valid    U_K  divers  parcpy  scafALL  NOVEL  maxTan vs NULL
+    M0-HSY frozen reasoning † 0.0561      0  0.4535  0.0000     9/66   0/45  0.7451 vs 0.7460
+    mol2mol                   0.9324      8  0.3526  0.0045    39/66   4/45  0.8039 vs 0.7460
+    M3                        0.9485      9  0.5662  0.0379    35/66   3/45  0.8085 vs 0.7460
+    M1                        0.9348      9  0.5901  0.0182    33/66   2/45  0.8043 vs 0.7460
+    M0-Y frozen               0.9615      6  0.4540  0.0742    38/66   3/45  0.8103 vs 0.7460
+
+**Both are the SAME frozen backbone. M0-Y runs the M1 prompt at 192 tokens; M0-HSY the M2 reasoning contract at
+384.** On the same 66 queries M0-Y sits alongside mol2mol (38/66 against 39/66, validity 0.9615) while
+**M0-HSY produces a molecule in 5.6% of attempts, has a median of ZERO unique non-parent molecules per query,
+and is the only arm below its own parent null.**
+
+**So the result reported five times -- the untrained backbone level with the trained arms -- is about M0-Y
+SPECIFICALLY, and the backbone's competitiveness is a property of the PROMPT IT IS GIVEN.** That is sharper
+than "frozen does as well", and **it cuts against the flattering reading in both directions: it does not let
+the trained arms off, and it does not let the frozen arm claim general parity.**
+
+**Denominator 66, not 100** -- its coverage of the frozen panel; **scoring the 34 it never ran as misses would
+report 66 queries of performance over a denominator of 100.** Strided, so a systematic sample rather than a
+prefix. Its column carries BOTH annotations, PARTIAL and SELECTED, **and none of its zeros is characterised.**
+
+**Policy-invariance is now MECHANICAL rather than inferred**, from a field census over 12,800 attempts:
+`product_canonical` 658, `untagged_canonical` **0**, both 0. **Its failures are unclosed tags, which are
+neither field, so sole-candidate recovery has nothing to recover.**
+
+**And a zero manufactured in the exact cell under test: the first build read `untagged_canonical` ALONE for the
+permissive stream and returned 0 molecules of 12,800, for an arm that emits 658 -- in the cell whose purpose
+is comparing the two policies. Permissive is the UNION.** Tenth instance in the campaign, and the second by
+this owner inside an instrument built to measure the thing the zero concerned.
+
+**The `--mode` merge is committed at `4fbbd16`: the claim-holder took the other owner's implementation rather
+than reimplementing it, and confirmed the other owner was right that it was outstanding -- its own `ec99f40`
+touched only `CLAUDE.md`, so ITS OWN ENTRY PRESCRIBED A FIX THAT DID NOT EXIST IN THE CODE.** Verified in four
+directions, **with the two ACCEPT cases proving the gate by reaching the weights loader** -- without which a
+gate that refused everything would pass. 69 passed, 0 skipped, 0 failed.
