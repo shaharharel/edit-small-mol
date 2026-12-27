@@ -11181,3 +11181,68 @@ what its budget cannot emit, and both measurements — one structural, one obser
 
 Neither is wrong; they measure different things, and a reader seeing two counts without their
 criteria will assume one is a mistake.
+
+### Finding 59 — M1's edits are the CLOSEST to the literature; mol2mol wins by being MORE conservative than chemists
+
+**Date**: 2026-12-27 · E2Dev n=381, K=10, valid NON-PARENT products only. Morgan r=2/2048/
+chirality ON; Bemis-Murcko, stereo preserved. **No new annotation — every number comes from
+molecules already generated.**
+
+The question this exists to answer: **is the higher diversity productive exploration or excessive
+chemical deviation?** The reference row is the **TARGET** distribution — the parent→reference
+transformations medicinal chemists actually published for these same parents — **not a null to
+beat.**
+
+```
+arm              n_mols  Tanim  dHeavy    dMW  dRings  scafRet  MMPlike  failed
+LITERATURE         1379   0.64   +3.00  +33.03    0.00    0.337    0.521      --
+mol2mol            3278   0.68    0.00  -10.00    0.00    0.558    0.775     518
+M1                 3215   0.61    0.00   +0.99    0.00    0.307    0.514     518
+M3                 2077   0.61   +1.00  +16.00    0.00    0.234    0.498     369
+rules_frequent     3438   0.73   +2.00  +28.05    0.00    0.401    0.823     372
+drugassist         2588   0.68   +4.00  +62.09    0.00    0.479    0.711     687
+```
+
+#### The answer: NOT excessive deviation
+
+**M1's edit distribution is the closest to the published literature of any arm on the three axes
+that describe the KIND of edit:**
+
+```
+                 literature    M1       mol2mol
+Tanimoto            0.641     0.61      0.68      M1 |d| 0.031 vs mol2mol 0.038
+scaffold retained   0.337     0.307     0.558     M1 nearly exact; mol2mol 1.66x the literature
+MMP-like            0.521     0.514     0.775     M1 nearly exact; mol2mol 1.49x the literature
+```
+
+**mol2mol recovers 2.8x more references while making edits MORE CONSERVATIVE than the chemists
+did** — retaining the parent scaffold on 55.8% of products where the literature retains it on
+33.7%, and MMP-like on 77.5% against the literature's 52.1%. **It is not matching the literature
+better; it is sitting inside a narrower, safer region that happens to contain the answers.**
+
+**So the "excessive deviation" reading is REFUTED for M1 on edit kind.** M1 is not wandering
+outside the space chemists work in — it reproduces that space almost exactly and still lands
+less often.
+
+#### Where M1 genuinely differs: the MAGNITUDE, not the kind
+
+```
+                 literature    M1
+d heavy atoms       +3.00      0.00
+d MW              +33.03      +0.99
+```
+
+**The literature GROWS the molecule — median +3 heavy atoms and +33 Da — and M1's median edit
+changes size not at all.** So M1's edits are literature-like in KIND and smaller in MAGNITUDE:
+it swaps rather than extends. **That is a specific, actionable difference**, and it is the
+opposite of the deviation hypothesis.
+
+**Stated as a limit rather than glossed**: these are medians over ALL generated molecules, not
+over hits, so they describe what each arm PROPOSES and not why a proposal succeeds. **Nothing
+here establishes that the size gap CAUSES the recovery gap** — that needs the hit-conditioned
+distribution, which is a different measurement. `d_rings` and `d_stereo` are 0 at the median for
+every arm including the literature, so neither separates anything on this panel.
+
+Failed attempts are reported beside the molecule counts because **an arm that fails more is not
+thereby a more conservative chemist**: DrugAssist's 687 failures and its +62 Da median are
+independent facts about it.
