@@ -8245,3 +8245,46 @@ reader comparing those two columns is comparing two instruments rather than two 
 while M3's sit at 0.8219** -- both medians rather than tails, with no conclusion drawn from 10 and 13
 candidates. That is the first mechanical hint at WHY the two arms recover different molecules at the same
 rate, and it is an illustration rather than evidence.
+
+### `OBJECTIVE: None` -- the absence trap IN THE PROMPT, where no denominator reaches (2026-12-27)
+
+`render_prompt_body(rec, 'M1')` on an objective-free record emits the literal string:
+
+    OBJECTIVE: None
+
+**Nothing raises. The prompt is well formed, the example trains, and the model learns to condition on "None"
+as a design objective.** On the Stage A population that is **19,758 rows -- the entire objective-free branch**
+if the mixed stream is not routed.
+
+**This is the absent-value-as-a-measurement failure in the PROMPT, which is the one place no denominator
+discipline reaches, because a prompt is not a count.** The boolean case was already the hardest version --
+`False` has no denominator to print -- and this is harder still: a rendered string is a complete, plausible
+artifact with nothing missing-looking about it. **And `tasks.py` already records for P-XY that "an absent
+objective must not be read as a blank one" -- the warning existed one task over.**
+
+`assert_task_inputs_present` **REFUSES the mis-route rather than repairing it**, because a silent repair moves
+a row between branches and changes what each branch measures. `route_stage_a` partitions on objective
+PRESENCE via `get_field`, **so a `float('nan')` objective routes to the objective-free branch instead of
+becoming the supervised string `'nan'`.** Over 4,000 real rows: 3,240 -> M1, 760 -> P-XY, both branches
+present, **0 routed to M1 without an objective.**
+
+**Per-branch gradient verification**, for each branch independently: a supervised product span exists,
+non-zero gradient reaches the shared LoRA parameters, **and the frozen backbone receives NONE** -- the last
+being the non-vacuity half, without which "gradient reached the adapter" cannot be told from "gradient
+reached everything". **The model is built in-test and never skips**, because a fixture default has already
+made 68 guards invisible on every fresh clone in this project.
+
+**The probe refuted its author's own stronger claim, which is the entry:**
+
+    P-XY supervises nothing (empty span set)   -> CAUGHT
+    both branches run on the SAME record       -> PASSED, vacuous for that case
+
+**The second passed because the branch is the TASK, not the record**: P-XY on an objective-bearing record
+still renders a P-XY prompt, so gradients still differ. **So the differing-gradient assertion catches "the
+same task twice" and NOT "the sampler never drew the smaller branch"** -- which is the failure mode the
+per-branch test was commissioned against. Stream composition is now asserted separately through
+`route_stage_a`.
+
+**And the probe printed "Both defects caught" on the line directly below the evidence refuting it** -- a
+pre-written verdict in the instrument built to test for vacuity, caught only because the evidence printed
+beside the conclusion.
