@@ -11597,3 +11597,65 @@ REFUSE an absent method_id            ok
 scripts and absent from the fourth is how the defect returns. **E2Dev was verified UNAFFECTED by
 counting `method_id` values rather than trusting the filenames**: its rules streams are separate
 single-arm files, so Findings 59, 61 and 63 could not have been blended.
+
+### Finding 65 — E1Dev replicates the isosteric/high-similarity pattern, and M1's only two hits BOTH land there
+
+**Date**: 2026-12-27 · E1Dev n=46, K=10, same scripts and declared strata as Finding 61.
+**Panels never pooled.** Multi-reference: **32 of 46 (69.6%), max 27** — even more than E2Dev's
+48.6%, so reference-level strata with query-level scoring matter more here, not less.
+
+**Stream/panel agreement checked before anything was read off it**: M1's E1Dev direct recovery is
+0/1/2/6/**7** of 46 at K=1/5/10/25/50, and **7/46 at K=50 is the figure of record** — so the merged
+panel and the generation stream are the objects the earlier work used.
+
+```
+E1Dev K=10       n   mol2mol        M1          rules_freq  drugassist
+retained        23   4  17.4%    1   4.3%       0  0.0%      0  0.0%
+mmp_like        38   6  15.8%    2   5.3%       0  0.0%      0  0.0%
+grow            38   6  15.8%    1   2.6%       0  0.0%      0  0.0%
+isosteric        9   0   0.0%    1  11.1%       0  0.0%      0  0.0%
+dHeavy_3-5      22   5  22.7%    0   0.0%       0  0.0%      0  0.0%
+sim_0.6-0.8     35   6  17.1%    0   0.0%       0  0.0%      0  0.0%
+sim>=0.8        13   0   0.0%    2  15.4%       0  0.0%      0  0.0%
+```
+
+#### The direction replicates, and on E1Dev M1 LEADS those strata outright
+
+```
+mol2mol - M1   isosteric    -0.1111 [-0.3333, +0.0000]  W/L 0/1   n=9
+               dHeavy_0     -0.1111 [-0.3333, +0.0000]  W/L 0/1   n=9
+               sim>=0.8     -0.1538 [-0.3846, +0.0000]  W/L 0/2   n=13
+               dHeavy_3-5   +0.2273 [+0.0909, +0.4091]  W/L 5/0   EXCLUDES 0
+               sim_0.6-0.8  +0.1714 [+0.0571, +0.3143]  W/L 6/0   EXCLUDES 0
+```
+
+**On both panels the ONLY strata where M1 is at or ahead of mol2mol are `isosteric`/`dHeavy_0` and
+`sim>=0.8`** — a tie on E2Dev (7/7, +0.0000), an outright lead on E1Dev (1/9 and 2/13 against 0/9
+and 0/13). **Both E1Dev intervals have hi exactly +0.0000: they TOUCH zero and are boundary cases,
+not exclusions**, on 9 and 13 queries.
+
+**And the sharpest single number: both of M1's two E1Dev K=10 hits fall in `sim>=0.8`.** With only
+two hits that is an observation and not a rate, stated as such.
+
+Only 2 strata exclude zero here against 9 on E2Dev — **the difference is power (46 against 381
+queries), not a disagreement between panels.** `rules_frequent` and `drugassist` score 0 in every
+stratum, consistent with their 0/46 direct recovery of record.
+
+#### The shuffled control replicates INCLUDING both of its defects
+
+```
+arm              tanimoto ratio   d_heavy   d_mw    scaffold_retained
+M1                    5.43x        3.55x    3.69x       0.06x
+mol2mol               5.46x        2.77x    2.33x       0.07x
+rules_frequent        5.26x        2.69x    2.41x       0.00x
+```
+
+**All three arms pass at the permutation floor (p=0.048, zero of 20 derangements beating real),
+and the goal-blind arm is indistinguishable from the trained one — 5.26x against 5.43x.** On E2Dev
+the goal-blind arm was HIGHEST; here all three are tied. Either way the control separates nothing,
+reproducing Finding 60 on an independent panel.
+
+**The degenerate `scaffold_retained` zero reproduces too (0.00-0.07x), confirming it is a
+STRUCTURAL property of the construction rather than an E2Dev accident.** An artifact that appears
+on both panels is a property of the instrument, which is a stronger statement than the one-panel
+observation it replaces.

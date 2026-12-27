@@ -1,0 +1,637 @@
+{
+ "panel": "E1Dev n=46",
+ "policies": {
+  "fingerprint": "Morgan radius 2 / 2048 bits / chirality ON",
+  "scaffold": "Bemis-Murcko via MolToSmiles, stereochemistry PRESERVED"
+ },
+ "strata_declared": "\n  scaffold        retained        reference shares the parent's Murcko scaffold\n                  changed         it does not\n  mmp             mmp_like        Tanimoto >= 0.6 AND |d_heavy| <= 8\n                  not_mmp_like    otherwise\n  growth          grow            d_heavy > 0        (signed, not absolute)\n                  isosteric       d_heavy == 0\n                  shrink          d_heavy < 0\n  heavy_change    dHeavy_0        |d_heavy| == 0\n                  dHeavy_1-2      1-2\n                  dHeavy_3-5      3-5\n                  dHeavy_6+       >= 6\n  similarity      sim<0.4 / sim_0.4-0.6 / sim_0.6-0.8 / sim>=0.8\n",
+ "composition": {
+  "retained": {
+   "members": 23,
+   "all_in": 11,
+   "mixed": 12
+  },
+  "changed": {
+   "members": 35,
+   "all_in": 23,
+   "mixed": 12
+  },
+  "mmp_like": {
+   "members": 38,
+   "all_in": 19,
+   "mixed": 19
+  },
+  "not_mmp_like": {
+   "members": 27,
+   "all_in": 8,
+   "mixed": 19
+  },
+  "grow": {
+   "members": 38,
+   "all_in": 26,
+   "mixed": 12
+  },
+  "isosteric": {
+   "members": 9,
+   "all_in": 3,
+   "mixed": 6
+  },
+  "shrink": {
+   "members": 14,
+   "all_in": 4,
+   "mixed": 10
+  },
+  "dHeavy_0": {
+   "members": 9,
+   "all_in": 3,
+   "mixed": 6
+  },
+  "dHeavy_1-2": {
+   "members": 28,
+   "all_in": 13,
+   "mixed": 15
+  },
+  "dHeavy_3-5": {
+   "members": 22,
+   "all_in": 5,
+   "mixed": 17
+  },
+  "dHeavy_6+": {
+   "members": 19,
+   "all_in": 5,
+   "mixed": 14
+  },
+  "sim<0.4": {
+   "members": 7,
+   "all_in": 1,
+   "mixed": 6
+  },
+  "sim_0.4-0.6": {
+   "members": 20,
+   "all_in": 5,
+   "mixed": 15
+  },
+  "sim_0.6-0.8": {
+   "members": 35,
+   "all_in": 14,
+   "mixed": 21
+  },
+  "sim>=0.8": {
+   "members": 13,
+   "all_in": 4,
+   "mixed": 9
+  }
+ },
+ "multi_reference_queries": 32,
+ "unmeasurable_references": 0,
+ "recovery": {
+  "K10": {
+   "retained": {
+    "mol2mol": {
+     "hits": 4,
+     "n": 23
+    },
+    "M1": {
+     "hits": 1,
+     "n": 23
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 23
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 23
+    }
+   },
+   "changed": {
+    "mol2mol": {
+     "hits": 5,
+     "n": 35
+    },
+    "M1": {
+     "hits": 1,
+     "n": 35
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 35
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 35
+    }
+   },
+   "mmp_like": {
+    "mol2mol": {
+     "hits": 6,
+     "n": 38
+    },
+    "M1": {
+     "hits": 2,
+     "n": 38
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 38
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 38
+    }
+   },
+   "not_mmp_like": {
+    "mol2mol": {
+     "hits": 1,
+     "n": 27
+    },
+    "M1": {
+     "hits": 0,
+     "n": 27
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 27
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 27
+    }
+   },
+   "grow": {
+    "mol2mol": {
+     "hits": 6,
+     "n": 38
+    },
+    "M1": {
+     "hits": 1,
+     "n": 38
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 38
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 38
+    }
+   },
+   "isosteric": {
+    "mol2mol": {
+     "hits": 0,
+     "n": 9
+    },
+    "M1": {
+     "hits": 1,
+     "n": 9
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 9
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 9
+    }
+   },
+   "shrink": {
+    "mol2mol": {
+     "hits": 1,
+     "n": 14
+    },
+    "M1": {
+     "hits": 0,
+     "n": 14
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 14
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 14
+    }
+   },
+   "dHeavy_0": {
+    "mol2mol": {
+     "hits": 0,
+     "n": 9
+    },
+    "M1": {
+     "hits": 1,
+     "n": 9
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 9
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 9
+    }
+   },
+   "dHeavy_1-2": {
+    "mol2mol": {
+     "hits": 3,
+     "n": 28
+    },
+    "M1": {
+     "hits": 1,
+     "n": 28
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 28
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 28
+    }
+   },
+   "dHeavy_3-5": {
+    "mol2mol": {
+     "hits": 5,
+     "n": 22
+    },
+    "M1": {
+     "hits": 0,
+     "n": 22
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 22
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 22
+    }
+   },
+   "dHeavy_6+": {
+    "mol2mol": {
+     "hits": 2,
+     "n": 19
+    },
+    "M1": {
+     "hits": 0,
+     "n": 19
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 19
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 19
+    }
+   },
+   "sim<0.4": {
+    "mol2mol": {
+     "hits": 0,
+     "n": 7
+    },
+    "M1": {
+     "hits": 0,
+     "n": 7
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 7
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 7
+    }
+   },
+   "sim_0.4-0.6": {
+    "mol2mol": {
+     "hits": 1,
+     "n": 20
+    },
+    "M1": {
+     "hits": 0,
+     "n": 20
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 20
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 20
+    }
+   },
+   "sim_0.6-0.8": {
+    "mol2mol": {
+     "hits": 6,
+     "n": 35
+    },
+    "M1": {
+     "hits": 0,
+     "n": 35
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 35
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 35
+    }
+   },
+   "sim>=0.8": {
+    "mol2mol": {
+     "hits": 0,
+     "n": 13
+    },
+    "M1": {
+     "hits": 2,
+     "n": 13
+    },
+    "rules_frequent": {
+     "hits": 0,
+     "n": 13
+    },
+    "drugassist": {
+     "hits": 0,
+     "n": 13
+    }
+   }
+  }
+ },
+ "paired": {
+  "mol2mol-M1": {
+   "retained": {
+    "point": 0.13043478260869565,
+    "lo": -0.043478260869565216,
+    "hi": 0.30434782608695654,
+    "n_papers": 23,
+    "n_queries": 23,
+    "wins": 4,
+    "losses": 1
+   },
+   "changed": {
+    "point": 0.11428571428571428,
+    "lo": 0.0,
+    "hi": 0.2571428571428571,
+    "n_papers": 35,
+    "n_queries": 35,
+    "wins": 5,
+    "losses": 1
+   },
+   "mmp_like": {
+    "point": 0.10526315789473684,
+    "lo": -0.02631578947368421,
+    "hi": 0.23684210526315788,
+    "n_papers": 38,
+    "n_queries": 38,
+    "wins": 6,
+    "losses": 2
+   },
+   "not_mmp_like": {
+    "point": 0.037037037037037035,
+    "lo": 0.0,
+    "hi": 0.1111111111111111,
+    "n_papers": 27,
+    "n_queries": 27,
+    "wins": 1,
+    "losses": 0
+   },
+   "grow": {
+    "point": 0.13157894736842105,
+    "lo": 0.0,
+    "hi": 0.2631578947368421,
+    "n_papers": 38,
+    "n_queries": 38,
+    "wins": 6,
+    "losses": 1
+   },
+   "isosteric": {
+    "point": -0.1111111111111111,
+    "lo": -0.3333333333333333,
+    "hi": 0.0,
+    "n_papers": 9,
+    "n_queries": 9,
+    "wins": 0,
+    "losses": 1
+   },
+   "shrink": {
+    "point": 0.07142857142857142,
+    "lo": 0.0,
+    "hi": 0.21428571428571427,
+    "n_papers": 14,
+    "n_queries": 14,
+    "wins": 1,
+    "losses": 0
+   },
+   "dHeavy_0": {
+    "point": -0.1111111111111111,
+    "lo": -0.3333333333333333,
+    "hi": 0.0,
+    "n_papers": 9,
+    "n_queries": 9,
+    "wins": 0,
+    "losses": 1
+   },
+   "dHeavy_1-2": {
+    "point": 0.07142857142857142,
+    "lo": -0.07142857142857142,
+    "hi": 0.21428571428571427,
+    "n_papers": 28,
+    "n_queries": 28,
+    "wins": 3,
+    "losses": 1
+   },
+   "dHeavy_3-5": {
+    "point": 0.22727272727272727,
+    "lo": 0.09090909090909091,
+    "hi": 0.4090909090909091,
+    "n_papers": 22,
+    "n_queries": 22,
+    "wins": 5,
+    "losses": 0
+   },
+   "dHeavy_6+": {
+    "point": 0.10526315789473684,
+    "lo": 0.0,
+    "hi": 0.2631578947368421,
+    "n_papers": 19,
+    "n_queries": 19,
+    "wins": 2,
+    "losses": 0
+   },
+   "sim<0.4": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 7,
+    "n_queries": 7,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.4-0.6": {
+    "point": 0.05,
+    "lo": 0.0,
+    "hi": 0.15,
+    "n_papers": 20,
+    "n_queries": 20,
+    "wins": 1,
+    "losses": 0
+   },
+   "sim_0.6-0.8": {
+    "point": 0.17142857142857143,
+    "lo": 0.05714285714285714,
+    "hi": 0.3142857142857143,
+    "n_papers": 35,
+    "n_queries": 35,
+    "wins": 6,
+    "losses": 0
+   },
+   "sim>=0.8": {
+    "point": -0.15384615384615385,
+    "lo": -0.38461538461538464,
+    "hi": 0.0,
+    "n_papers": 13,
+    "n_queries": 13,
+    "wins": 0,
+    "losses": 2
+   }
+  },
+  "M1-rules_frequent": {
+   "retained": {
+    "point": 0.043478260869565216,
+    "lo": 0.0,
+    "hi": 0.13043478260869565,
+    "n_papers": 23,
+    "n_queries": 23,
+    "wins": 1,
+    "losses": 0
+   },
+   "changed": {
+    "point": 0.02857142857142857,
+    "lo": 0.0,
+    "hi": 0.08571428571428572,
+    "n_papers": 35,
+    "n_queries": 35,
+    "wins": 1,
+    "losses": 0
+   },
+   "mmp_like": {
+    "point": 0.05263157894736842,
+    "lo": 0.0,
+    "hi": 0.13157894736842105,
+    "n_papers": 38,
+    "n_queries": 38,
+    "wins": 2,
+    "losses": 0
+   },
+   "not_mmp_like": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 27,
+    "n_queries": 27,
+    "wins": 0,
+    "losses": 0
+   },
+   "grow": {
+    "point": 0.02631578947368421,
+    "lo": 0.0,
+    "hi": 0.07894736842105263,
+    "n_papers": 38,
+    "n_queries": 38,
+    "wins": 1,
+    "losses": 0
+   },
+   "isosteric": {
+    "point": 0.1111111111111111,
+    "lo": 0.0,
+    "hi": 0.3333333333333333,
+    "n_papers": 9,
+    "n_queries": 9,
+    "wins": 1,
+    "losses": 0
+   },
+   "shrink": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 14,
+    "n_queries": 14,
+    "wins": 0,
+    "losses": 0
+   },
+   "dHeavy_0": {
+    "point": 0.1111111111111111,
+    "lo": 0.0,
+    "hi": 0.3333333333333333,
+    "n_papers": 9,
+    "n_queries": 9,
+    "wins": 1,
+    "losses": 0
+   },
+   "dHeavy_1-2": {
+    "point": 0.03571428571428571,
+    "lo": 0.0,
+    "hi": 0.10714285714285714,
+    "n_papers": 28,
+    "n_queries": 28,
+    "wins": 1,
+    "losses": 0
+   },
+   "dHeavy_3-5": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 22,
+    "n_queries": 22,
+    "wins": 0,
+    "losses": 0
+   },
+   "dHeavy_6+": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 19,
+    "n_queries": 19,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim<0.4": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 7,
+    "n_queries": 7,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.4-0.6": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 20,
+    "n_queries": 20,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim_0.6-0.8": {
+    "point": 0.0,
+    "lo": 0.0,
+    "hi": 0.0,
+    "n_papers": 35,
+    "n_queries": 35,
+    "wins": 0,
+    "losses": 0
+   },
+   "sim>=0.8": {
+    "point": 0.15384615384615385,
+    "lo": 0.0,
+    "hi": 0.38461538461538464,
+    "n_papers": 13,
+    "n_queries": 13,
+    "wins": 2,
+    "losses": 0
+   }
+  }
+ }
+}
