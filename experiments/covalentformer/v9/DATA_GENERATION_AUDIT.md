@@ -13872,3 +13872,94 @@ value was measured against a train-partition instrument.
 validated three relaunched arms stops working.** That needs a GPU forward pass; it is recorded in the
 report as `owed` rather than left to be discovered. **Until it exists, this monitor has no frozen
 reference and no value measured on it can be checked against the production arms' backbone.**
+
+### Finding 103 — The worst-deteriorating papers carry DUPLICATED reasoning, conflicts are rare, and GPT supervision is half the length and 1.55x more generic
+
+**Date**: 2026-12-27 · `overfitting_error_analysis.py`. **Two defects in my own instrument were caught
+by reading its output and both would have inverted a conclusion.**
+
+#### 1. Duplicate supervision ACTUALLY PRESENTED to the optimizer
+
+From logged `example_ids` joined on `pair_uid` (the THIRD field, never `rowN`):
+
+```
+run                       draws  distinct  mean rep  max rep
+s2_M3-R_grouped_s28         896       263     3.41x        4
+s2_M3-M_grouped_s28         896       510     1.76x        4
+s2_M3-R_row_uniform_s28     896       896     1.00x        1
+s2_M3-M_row_uniform_s28     896       896     1.00x        1
+```
+
+**Grouped sampling presents M3-R rows 3.41x and M3-M rows 1.76x; row-uniform presents each once.** The
+reasoning arm takes nearly twice the repetition of the generator arm **under the same sampler**,
+because its target carries no product to distinguish rows.
+
+**`unresolved` is a PANEL-SCOPE figure, not a join defect** — every run is joined against `fit_only_v3`,
+so a run trained on a different panel resolves poorly by construction (the `expanded_*` runs use the
+9,271-row panel, the `r0*_overfit_*` probes 12-16 rows). **My first version printed "unresolved > 0
+would mean the join is wrong", which would have read 2,428 unresolved as a broken instrument rather
+than as the wrong reference panel.**
+
+#### 2. Deterioration SELECTED -> STOP, with the sign corrected
+
+```
+arm   selected -> stop                                papers deteriorating
+M1    snapshot_best_027 (0.23698) -> ck_081 (0.24953)        14 of 24
+M2    snapshot_best_054 (1.31396) -> ck_108 (1.37236)        22 of 24
+M3-M  snapshot_best_054 (0.22000) -> ck_108 (0.22641)        16 of 24
+M3-R  snapshot_best_054 (1.61404) -> ck_108 (1.69015)        18 of 24
+```
+
+**My first version compared `step_0_frozen` -> final, where every delta is NEGATIVE because training
+works, and printed the BEST-IMPROVING papers under a "worst deterioration" heading.** The frozen
+reference is the untrained backbone, so a frozen-to-final delta is dominated by training happening at
+all and **its sign is the opposite of deterioration.** The sign convention is now recorded in the
+artifact: positive = loss increased = deterioration.
+
+**NOT DERIVABLE, checked rather than assumed: the 30 worst deteriorating EXAMPLES.** The re-score
+carries `paper_values` with 24 entries and no per-example values — the only row-level keys are
+`rows_scored` and `rows_excluded`, which are counts. **24 papers is the finest granularity that
+exists**, and per-example losses need a re-score at example granularity, which needs a GPU.
+
+#### 2b. The worst papers are dominated by DUPLICATED reasoning — read individually
+
+```
+doc_129370   4 monitor rows · ALL FOUR carry the SAME hypothesis   DUPLICATE(x4), DUPLICATE(input x4)
+doc_129426   3 monitor rows · ALL THREE carry the SAME hypothesis  DUPLICATE(x3), DUPLICATE(input x3)
+doc_91182    1 row · GENERIC (states a goal, names no operation)
+doc_71993 · doc_10521 · doc_120979   1 row each · none of the three
+```
+
+**The two worst-deteriorating papers with more than one monitor row carry identical reasoning on every
+row** — which is the duplication mechanism visible at the level of the individual example rather than
+inferred from a rate. **The per-example LOSS is unavailable; the per-example CLASSIFICATION is
+derivable**, and each is tagged as duplicate, generic or conflicting because **those imply different
+remedies: deduplication, supervision quality, adjudication.**
+
+#### 3. GPT- vs Claude-extracted supervision
+
+```
+engine   rows   pubs   hypothesis words (median)   GENERIC (goal, no operation)
+claude   2639    295              32                330 = 12.5%
+gpt      1008    113              17                196 = 19.4%
+```
+
+**GPT hypotheses are HALF the length and 1.55x more often generic**, while Claude supplies 2.6x the
+volume. The monitor inherits the same skew (174 claude / 66 gpt). **Lexical markers: vocabulary, not
+semantics.**
+
+#### 4. Conflicting labels — and the reasoning tasks are the CLEAN ones
+
+```
+task                        inputs   >1 target        rows affected     max targets
+M1 / M3-M  (p,o)->product      849   415 (48.9%)      3210 (88.0%)              64
+M3-R       (p,o)->H,S          849    12 ( 1.4%)        61 ( 1.7%)               2
+M5-H       (p,o)->H            849    11 ( 1.3%)        40 ( 1.1%)               2
+```
+
+**This is the load-bearing contrast for the premature-convergence question.** The product task's 48.9%
+is the known ~4.3-products-per-prompt structure and is not a defect — several published products from
+one parent are legitimate. **But for the reasoning tasks conflicts are RARE (1.3-1.4%) while
+duplication is HIGH (3.41x presented).** So the reasoning arms' problem is **repetition of the SAME
+text, not contradiction between different texts** — and those have different remedies: a repetition
+cap addresses the first and adjudication would address the second, which is largely absent here.
