@@ -14143,3 +14143,30 @@ DOWN).** The direction survives both; the magnitude does not.
 field-specific finding from directional to quotable, while the rung interpolates a curve 987 and 2,977 already
 bracket.** And the 38-group difference travels with the result, since it bounds how much the hypothesis INPUT can
 contribute to the strategy-only arm at all.
+
+### RETRACTED WITHIN THE HOUR: the 1e-5 verdict was called from a minimum that was not the minimum (2026-12-28)
+
+The entry above reports the constant-LR dimension as resolving negative. **Withdrawn by its own author within the
+hour, because the arm kept improving:**
+
+    when the verdict was written   1.1600 @280 = 0.82 ep   "0.9% worse, resolves negative"
+    forty minutes later            1.1546 @320 = 0.93 ep   NEW MIN, still improving
+    reference                      1.1501 @260 = 0.76 ep
+    gap now 0.4%, well inside the documented 1.7-9.7% checkpoint wobble
+
+**A dimension was declared resolved from a figure that was not the arm's minimum** -- the failure this campaign
+had already recorded three times, **and which the same author had written up as a rule one hour earlier**: an
+arm's verdict comes from its own stopping condition, not from a reading of two points. **Rank-8's early ordering
+was wrong by a factor of 27 and the rule still did not hold on first use.**
+
+**And the correction points the OPPOSITE way to the claim: arm 2 is past 0.93 epochs and still setting minima --
+further into a pass than ANY other arm has gone before turning.** Every full-capacity arm turned in 0.59-0.77.
+**If it holds, a lower LR DOES move the turn, which is the live hypothesis the LR dimension exists to test and
+which the premature verdict had closed in the negative.**
+
+**Nothing is claimed from it either way. The verdict comes when the arm stops, and the deciding figure is the
+VALUE rather than the location** -- a lower floor is a result; a later turn at the same floor is what the standing
+bar excludes.
+
+**Kept rather than replaced, because the shape of the error is the useful part: the premature claim and its
+retraction sit together, forty minutes apart, in a campaign whose own standing rule names exactly this mistake.**
