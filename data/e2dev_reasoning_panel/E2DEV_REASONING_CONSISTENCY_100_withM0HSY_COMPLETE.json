@@ -1,0 +1,354 @@
+{
+  "classes": {
+    "M0-HSY": {
+      "1_unchanged_despite_proposal": {
+        "n": 3,
+        "pct_of_parseable": 1.1029411764705883
+      },
+      "2or3_changed_edit_described": {
+        "n": 219,
+        "pct_of_parseable": 80.51470588235294
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n": 34,
+        "pct_of_parseable": 12.5
+      },
+      "5_design_without_adequate_reasoning": {
+        "n": 15,
+        "pct_of_parseable": 5.514705882352941
+      },
+      "no_reasoning_emitted": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "other": {
+        "n": 1,
+        "pct_of_parseable": 0.36764705882352944
+      },
+      "pct_of_proposals_implemented": 98.64864864864865
+    },
+    "M3": {
+      "1_unchanged_despite_proposal": {
+        "n": 23,
+        "pct_of_parseable": 2.4494142705005326
+      },
+      "2or3_changed_edit_described": {
+        "n": 586,
+        "pct_of_parseable": 62.40681576144835
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n": 143,
+        "pct_of_parseable": 15.228966986155484
+      },
+      "5_design_without_adequate_reasoning": {
+        "n": 181,
+        "pct_of_parseable": 19.275825346112885
+      },
+      "no_reasoning_emitted": {
+        "n": 0,
+        "pct_of_parseable": 0.0
+      },
+      "other": {
+        "n": 6,
+        "pct_of_parseable": 0.6389776357827476
+      },
+      "pct_of_proposals_implemented": 96.22331691297208
+    }
+  },
+  "lexicon_versions": {
+    "EDIT_VERB": "v2",
+    "note": "the instrument that produced these figures. v1 and v2 are two INSTRUMENTS, not two readings: emptiness figures differ by ~24 points between them, so a count without its version cannot be compared with the count beside it."
+  },
+  "note_2or3": "classes 2 and 3 are ONE deterministic bucket: whether the implemented edit is the PROPOSED edit is not decidable from the artifact and is split only over the printed review sample",
+  "product_field_provenance": {
+    "M0-HSY": {
+      "counts": {
+        "product_canonical": 272
+      },
+      "note": "which trace field supplied the molecule. M0-HSY is scored from product_canonical and M0-Y only from untagged_canonical; a scorer reading one field returns a clean zero on the other arm."
+    },
+    "M3": {
+      "counts": {
+        "product_canonical": 939
+      },
+      "note": "which trace field supplied the molecule. M0-HSY is scored from product_canonical and M0-Y only from untagged_canonical; a scorer reading one field returns a clean zero on the other arm."
+    }
+  },
+  "restriction": {
+    "n_query_ids": 100,
+    "panel_id": "E2Dev_REASONING_100_v1",
+    "path": "data/e2dev_reasoning_panel/E2Dev_REASONING_100_v1.json",
+    "query_ids_sha256": "ddbe10b2dc13b7ccb2aa5b645ca182bb2b5609ef92f99ad5a46ed6ea61aedcb5"
+  },
+  "review_sample": {
+    "M0-HSY": {
+      "1_unchanged_despite_proposal": {
+        "n_in_class": 3,
+        "representative": {
+          "parent": "COc1cccc2c1-c1c(c3ccc([N+](=O)[O-])cc3c(=O)n1CCCN)C2=O",
+          "product": "COc1cccc2c1-c1c(c3ccc([N+](=O)[O-])cc3c(=O)n1CCCN)C2=O",
+          "query_id": "e2_063c1709d20c4712",
+          "reasoning": "Hypothesis: The presence of an amino group (NH2) on the tail of the ligand may increase its binding affinity and selectivity towards both Top1 and TDP1, leading to enhanced anticancer activity. Strategy: Synthesize the amino-substituted analogue of the input ligand and test its inhibitory effects on Top1 and TDP1 enzymes compared to the original ligand. Evaluate the cytotoxicity of the new analogue against cancer cell lines and compare it with the parent compound to determine if there is an enhancement in anticancer activity and selectivity.",
+          "tanimoto": 1.0
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "p25": 1.0,
+          "p75": 1.0
+        }
+      },
+      "2_vs_3_manual_split_sample": [
+        {
+          "parent": "Cc1ccccc1N(C)C(=O)c1coc(-c2ccc(O)cc2)n1",
+          "product": "Cc1ccccc1N(C)C(=O)c1coc(-c2ccc(F)cc2)n1",
+          "query_id": "e2_d46e931c585a0de5",
+          "reasoning": "Design a compound that inhibits both steroid sulfatase and 17beta-hydroxysteroid dehydrogenase type 1, to serve as a treatment for endometriosis and other estrogen-dependent diseases. Synthesize analogues of the input ligand by modifying the aromatic ring and the heterocyclic moiety to increase potency and selectivity towards the target enzymes. Conduct in vitro assays to evaluate the inhibitory activity of the synthesized analogues against steroid sulfatase and 17beta-hydroxysteroid dehydrogenase type 1. Perform structure-activity relationship studies to identify key structural features contributing to the inhibitory effects on both targets.",
+          "tanimoto": 0.9298642533936652
+        },
+        {
+          "parent": "Cc1ccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCCC3)CC2)c(C)c1",
+          "product": "Cc1cccc(S(=O)(=O)N2CCC(C(=O)NC3CCCCCC3)CC2)c1",
+          "query_id": "e2_8f2ead76d3bf7b53",
+          "reasoning": "One testable hypothesis is that replacing the 4-methylphenylsulfonyl group with another arylsulfonyl group may improve the potency of the non-urea sEH inhibitors. A strategy for testing this hypothesis would be to design and synthesize a library of compounds where the 4-methylphenylsulfonyl group is replaced with various arylsulfonyl groups, such as 2-naphthylsulfonyl or 3-thienylsulfonyl, and evaluate their inhibitory potency against sEH enzyme compared to the original compound. The results will help determine if the change in the sulfonyl group improves the potency and guide further optimization efforts.",
+          "tanimoto": 0.7807262569832403
+        },
+        {
+          "parent": "Nc1ncnc2c1nc(NCCP(=O)(O)O)n2[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O",
+          "product": "COCCNc1nc2c(N)ncnc2n1[C@@H]1O[C@H](CO)[C@@H](O)[C@H]1O",
+          "query_id": "e2_3fb1692c960b1c5b",
+          "reasoning": "Reducing the number of functional groups on the scaffold will simplify the synthesis and allow for more efficient exploration of structure-activity relationships (SAR). Replace the phosphate group with a simpler moiety, such as an amide or ether, to create a more straightforward scaffold while maintaining key interactions with the target protein.",
+          "tanimoto": 0.9708302169035153
+        },
+        {
+          "parent": "Cc1cn2c3c(cccc13)C(=O)NCC2",
+          "product": "CC1CN(C(=O)OC(C)(C)C)c2cccc3c2N1CCC3=O",
+          "query_id": "e2_379ff84c101ed985",
+          "reasoning": "Simultaneously substituting at both active-site regions of interest will result in an increase in PARP inhibition compared to single site substitutions. Design and test analogues with substitutions at both active-site regions and compare their inhibitory effects on PARP to those of single site substituted analogues.",
+          "tanimoto": 0.32945205479452055
+        },
+        {
+          "parent": "COc1cc(C(=O)c2csc(-c3ccccc3)n2)cc(OC)c1OC",
+          "product": "COc1cc(C(=O)c2nc(-c3ccccc3)sc2C(C)(C)O)cc(OC)c1OC",
+          "query_id": "e2_75251726352349c7",
+          "reasoning": "Introducing hydrophilic groups or increasing lipophilicity may improve aqueous solubility and oral bioavailability. Synthesize derivatives with various hydrophilic and lipophilic substitutions and measure their solubility and bioavailability.",
+          "tanimoto": 0.7085811384876806
+        },
+        {
+          "parent": "O=C1NCCn2c(CCc3ccccc3)nc3cccc1c32",
+          "product": "O=C1NCc2ccc3c(c21)OC(c1ccccc1)CC3",
+          "query_id": "e2_df3e1bd49818c258",
+          "reasoning": "The hypothesis is that modifications to the input ligand structure could enhance its ability to inhibit PARP-1 while also improving its permeability to the central nervous system, thus providing better neuroprotection. A systematic approach involving the introduction of lipophilic groups at strategic positions on the input ligand's structure can be employed. These modifications aim to increase the molecule's ability to cross the blood-brain barrier and enhance its interaction with PARP-1. The synthesized analogues will be evaluated for their potency against PARP-1 and their protective effects on neuronal cells in vitro and their ability to reach the central nervous system in vivo.",
+          "tanimoto": 0.36971350613915416
+        },
+        {
+          "parent": "CCCCN1NN=C(NC(=O)Nc2c(C(C)C)cccc2C(C)C)N1",
+          "product": "CC(C)c1cccc(C(C)C)c1NC(=O)NN1NN=C2CCCCN21",
+          "query_id": "e2_d7e023174aaa0782",
+          "reasoning": "Substituting the nitrogen atom at position 4 of the triazole ring with carbon may optimize the biological activity of the lead compound. Synthesis of a new analogue with a carbon atom instead of the nitrogen atom at position 4 of the triazole ring and evaluating its biological activity through appropriate assays compared to the lead compound. Additionally, perform molecular modeling studies to investigate the potential binding interactions of both compounds with their target protein.",
+          "tanimoto": 0.49007936507936506
+        },
+        {
+          "parent": "CCCCCCCCNC(=O)c1ccc(S(N)(=O)=O)cc1",
+          "product": "CC(C)(C)NC(=O)c1ccc(S(N)(=O)=O)cc1",
+          "query_id": "e2_49a07efa412706cb",
+          "reasoning": "Substituting the amide NH of the input ligand with a larger, more lipophilic group such as a tert-butyl group will increase the hydrophobic interaction with the binding site and improve HCAII binding strength. Synthesize the tert-butyl substituted analogue and measure its binding affinity to HCAII using an appropriate assay, comparing it to the original ligand's affinity. Analyze the data to determine if the change resulted in improved binding strength.",
+          "tanimoto": 0.8253164556962025
+        }
+      ],
+      "2or3_changed_edit_described": {
+        "n_in_class": 219,
+        "representative": {
+          "parent": "Cn1nc(C(C)(C)C)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
+          "product": "Cn1nc(C(C)(C)c2cccc(F)c2)cc1NC(=O)Nc1ccc(Nc2ncnc3c2OC(C)(C)C(=O)N3)cc1",
+          "query_id": "e2_d5f7e5ff18c4a4c8",
+          "reasoning": "Designing a compound to enhance the activity against both wild-type kinases and resistant mutants by modifying the portion interacting with the large hydrophobic pocket could lead to increased potency. Synthesis of the proposed analogue and evaluation of its potency against the target kinases in comparison to the initial hit. Use IC50 values to assess the effectiveness. Additionally, investigate the binding interactions through molecular dynamics simulations or crystallography to confirm the hypothesis regarding the hydrophobic pocket engagement.",
+          "tanimoto": 0.8503597122302158
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.8503597122302158,
+          "min": 0.10177705977382875,
+          "p25": 0.6823793490460157,
+          "p75": 0.9356287425149701
+        }
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n_in_class": 34,
+        "representative": {
+          "parent": "Cc1cc(N2CC(CC(=O)N3Cc4nc(C)cc(C)c4C3)C2)ccn1",
+          "product": "Cc1cc(C)c2c(n1)CN(C(=O)CC1CN(c3ccc(C)c(C)c3)C1)C2",
+          "query_id": "e2_7f1802a56db50da5",
+          "reasoning": "By changing the 4-pyridyl ring to a benzyl group, the interactions with efflux transporters can be reduced while maintaining stability and potency, thereby reducing ADME risks associated with an unprotected pyridine. Synthesize the benzyl analogue, evaluate its efflux transporter interactions, and compare its stability and potency with the original compound.",
+          "tanimoto": 0.8936842105263157
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.8936842105263157,
+          "min": 0.025289017341040464,
+          "p25": 0.8321678321678322,
+          "p75": 0.9387060158910329
+        }
+      },
+      "5_design_without_adequate_reasoning": {
+        "n_in_class": 15,
+        "representative": {
+          "parent": "Cc1ccc2c(c1C)N(S(=O)(=O)c1ccc(C(C)(C)C)cc1)Cc1cccnc1N2",
+          "product": "Cc1ccc2c(c1C)NCc1cccnc1N2S(=O)(=O)c1ccc(C(C)(C)C)cc1",
+          "query_id": "e2_b11bce5f0ca6f368",
+          "reasoning": "A third chromatographic peak may be due to a byproduct or metabolite resulting from an alternative pathway in the reaction mechanism. Synthesize and analyze the proposed byproduct or metabolite using chromatography and mass spectrometry techniques to confirm its presence and structure.",
+          "tanimoto": 0.7334669338677354
+        },
+        "tanimoto_quartiles": {
+          "max": 0.9873817034700315,
+          "median": 0.7334669338677354,
+          "min": 0.29320388349514565,
+          "p25": 0.5697865353037767,
+          "p75": 0.9267782426778243
+        }
+      }
+    },
+    "M3": {
+      "1_unchanged_despite_proposal": {
+        "n_in_class": 23,
+        "representative": {
+          "parent": "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3ccccc3n3c(C(C)C)nnc23)cc1",
+          "product": "COc1ccc(Cl)cc1S(=O)(=O)Nc1ccc(Oc2nc3ccccc3n3c(C(C)C)nnc23)cc1",
+          "query_id": "e2_801c3ab8986519bd",
+          "reasoning": "Metabolite identification suggested that the central ring of the heteroaryl region may be oxidized. Block the putative oxidation site with bioisosteres.",
+          "tanimoto": 1.0
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 1.0,
+          "min": 1.0,
+          "p25": 1.0,
+          "p75": 1.0
+        }
+      },
+      "2_vs_3_manual_split_sample": [
+        {
+          "parent": "CC(C)(C)S(=O)(=O)c1ccc2nccc(Nc3n[nH]c4ccc(F)cc34)c2c1",
+          "product": "CC(C)(C)S(=O)(=O)c1ccc2nccc(Nc3n[nH]c4cc(F)cc(CN5CCOCC5)c34)c2c1",
+          "query_id": "e2_55c8b158d801c61b",
+          "reasoning": "Lowering lipophilicity and increasing polarity was expected to reduce hERG activity. Add polarity at the C8 position of the quinoline ring.",
+          "tanimoto": 0.7296173044925125
+        },
+        {
+          "parent": "CC(C)C[C@H](O)[C@H](O)[C@H](CC1CCCCC1)NC(=O)[C@H](Cc1cscn1)NC(=O)[C@@H](CC(=O)N1CCOCC1)Cc1ccccc1",
+          "product": "CC(C)C[C@H](O)[C@H](O)[C@H](CC1CCCCC1)NC(=O)[C@H](Cc1cscn1)NC(=O)[C@@H]1Cc2ccccc2C[C@@H]1Cc1ccccc1",
+          "query_id": "e2_868e2630011f3789",
+          "reasoning": "Analogues in which the P3 residue is replaced by rigid heterocycles that carry two hydrophobic aromatic rings were expected to mimic the parent amide while limiting rotation about the P2\u2013P3 bond. Replace the P3 residue with cyclic amines of varying ring size and flexibility, and measure the resulting loss of affinity against the starting ligand.",
+          "tanimoto": 0.8519553072625698
+        },
+        {
+          "parent": "CC(C)C[C@H](NC(=O)[C@H](CCc1ccccc1)NC(=O)CN1CCOCC1)C(=O)N[C@@H](Cc1ccccc1)C(=O)N[C@@H](CC(C)C)C(=O)[C@@]1(C)CO1",
+          "product": "CC(C)C[C@H](NC(=O)[C@H](CCc1ccccc1)NC(=O)CN1CCN(CC2CCC2)CC1)C(=O)N[C@@H](Cc1ccccc1)C(=O)N[C@@H](CC(C)C)C(=O)[C@@]1(C)CO1",
+          "query_id": "e2_cac2381926cab5a4",
+          "reasoning": "The poor oral bioavailability is attributed to poor permeability. Modify the linker between the first two amino acid residues.",
+          "tanimoto": 0.9459459459459459
+        },
+        {
+          "parent": "O=C1/C(=C/c2ccccc2)SC(=S)N1NS(=O)(=O)c1ccccc1",
+          "product": "N#Cc1ccnc(S(=O)(=O)NN2C(=O)/C(=C/c3ccccc3)SC2=S)c1",
+          "query_id": "e2_891431da27bdf466",
+          "reasoning": "A second hydrogen bond acceptor on the ring nitrogen may be what the enzyme requires. Add a substituent at the ring nitrogen, carried on a linker to keep the ring's bioactive shape.",
+          "tanimoto": 0.7804024496937882
+        },
+        {
+          "parent": "Cn1ccc2cc3c(cc21)CCN3C(=O)Nc1cccnc1",
+          "product": "Cn1ccc2cc3c(cc21)CCN3C(=S)Nc1cccnc1",
+          "query_id": "e2_bb37d8b6e846ae4d",
+          "reasoning": "An alternative bioisosteric group at that position might also bind the receptor. Replace the amide with other bioisosteric groups.",
+          "tanimoto": 0.8093841642228738
+        },
+        {
+          "parent": "CCCCCCC(CN)N1CCc2c(-c3cccnc3)csc2C1=O",
+          "product": "CCCC(O)CCCNC(=O)Cc1ncccc1-c1csc2c1CCN(C(C)C)C2=O",
+          "query_id": "e2_5b1c7c25459eadd3",
+          "reasoning": "The loss of stability could be caused by poor permeability through membranes, possibly because the left-hand substituent is too lipophilic. Vary the hydrophobic group carried by the left-hand chain and measure the stability in mouse liver microsomes each time.",
+          "tanimoto": 0.8116490166414524
+        },
+        {
+          "parent": "CC(=O)c1ccc2[nH]c(-c3ccccc3)nc2c1",
+          "product": "O=C(Nc1ccn2nccc2c1)c1ccc2[nH]c(-c3ccccc3)nc2c1",
+          "query_id": "e2_c4ca206c216eddab",
+          "reasoning": "Modifying the C3 ring of the scaffold could change its physical properties and potentially improve activity. Alter that ring across a diverse set so that the resulting compounds span a wide polarity range.",
+          "tanimoto": 0.5281933256616801
+        },
+        {
+          "parent": "CCOc1cccnc1Oc1cncc(-c2ncc(C(=O)NC(C)(C)CO)cn2)c1",
+          "product": "CCOc1cccnc1Oc1cncc(-c2ncc(C(=O)NC(C)(C)CO)cn2)c1C",
+          "query_id": "e2_62440d8379b37c8f",
+          "reasoning": "A previous metabolite identification had shown that the central ring can be oxidised at its two ortho positions; the authors state this as a possibility rather than a finding. Add steric hindrance at both of those positions, in separate series.",
+          "tanimoto": 0.8633603238866396
+        }
+      ],
+      "2or3_changed_edit_described": {
+        "n_in_class": 586,
+        "representative": {
+          "parent": "C/C(=N\\NC(N)=O)c1ccc2[nH]c(-c3ccc(C(F)(F)F)cc3)nc2c1",
+          "product": "C/C(=N\\NC(N)=O)c1ccc2[nH]c(-c3cc(C(F)(F)F)ccc3F)nc2c1",
+          "query_id": "e2_67b78c9303f42f68",
+          "reasoning": "The authors expected that substituents at the 6-position of the benzimidazole ring could modulate interactions with the viral polymerase active site. Explore a diverse library of substitution patterns at the 6-position of the benzimidazole ring.",
+          "tanimoto": 0.7784360189573459
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.7784360189573459,
+          "min": 0.024734982332155476,
+          "p25": 0.5923787528868361,
+          "p75": 0.8882618510158014
+        }
+      },
+      "4_generic_or_unsupported_rationale": {
+        "n_in_class": 143,
+        "representative": {
+          "parent": "COc1ccc(C2(O)OC(=O)C(c3ccc4c(c3)OCO4)=C2Cc2ccccc2)cc1",
+          "product": "COc1ccc(C2(Oc3ccccn3)OC(=O)C(c3ccc4c(c3)OCO4)=C2Cc2ccccc2)cc1",
+          "query_id": "e2_f2755967e9648300",
+          "reasoning": "The authors suggest that an increase in lipophilicity may be needed for high affinity. Increase steric bulk of the substituent on the hydroxy group at position 2.",
+          "tanimoto": 0.8092328581126952
+        },
+        "tanimoto_quartiles": {
+          "max": 1.0,
+          "median": 0.8092328581126952,
+          "min": 0.12318220701454234,
+          "p25": 0.579971181556196,
+          "p75": 0.9276807980049875
+        }
+      },
+      "5_design_without_adequate_reasoning": {
+        "n_in_class": 181,
+        "representative": {
+          "parent": "CCCCNC(=O)C[C@H](O)[C@H](COCc1ccc(Br)cc1)NC(=O)[C@@H](NC(=O)c1ccccn1)C(C)C",
+          "product": "CCCCNC(=O)C[C@H](O)[C@H](COCc1ccc(Br)cc1)NC(=O)[C@@H](NC(=O)c1cccnc1F)C(C)C",
+          "query_id": "e2_c38ef5e29a978b8d",
+          "reasoning": "A substituent on the pyridyl ring of the C-terminal group could reach the S2 pocket, while a substituent on the N-terminal ring could reach the S4 pocket; the authors call this the \"two-pockets\" model. Prepare analogues carrying substituents at each of the three available positions of that C-terminal ring, and measure inhibition of plasmepsins I and II separately.",
+          "tanimoto": 0.7162426614481409
+        },
+        "tanimoto_quartiles": {
+          "max": 0.9937543372657877,
+          "median": 0.7162426614481409,
+          "min": 0.13739669421487602,
+          "p25": 0.5129179331306991,
+          "p75": 0.862379421221865
+        }
+      }
+    }
+  },
+  "row_accounting": {
+    "M0-HSY": {
+      "parseable_attempts": 272,
+      "rows_in_artifact": 381,
+      "rows_scored": 100
+    },
+    "M3": {
+      "parseable_attempts": 939,
+      "rows_in_artifact": 381,
+      "rows_scored": 100
+    }
+  },
+  "selection_rule": "representative case = MEDIAN Tanimoto(product,parent) within class, never a tail"
+}

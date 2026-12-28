@@ -1,0 +1,498 @@
+{
+  "arms": {
+    "M0-HSY": {
+      "distinct_hypotheses_per_query_median": 50.0,
+      "length_matched_overlap": {
+        "band": [
+          14,
+          34
+        ],
+        "band_provenance": "M2's own p10-p90 token-set size on E1Dev, declared before the cross-arm comparison and applied unchanged to all arms",
+        "control_passes": true,
+        "cross_paper": {
+          "hits": 47,
+          "pairs": 1991202,
+          "per_10k": 0.23603833262521834
+        },
+        "examinable": true,
+        "n_units_in_band": 2017,
+        "same_paper_control": {
+          "hits": 304,
+          "pairs": 41934,
+          "per_10k": 72.49487289550245
+        },
+        "threshold": 0.5,
+        "verdict": "examinable: the same-paper control registers reuse, so a cross-paper rate is readable"
+      },
+      "mean_hypothesis_words": 20.8,
+      "n_attempts": 5000,
+      "n_queries_scored": 100,
+      "near_duplicate_sweep": {
+        "at_or_above_threshold": {
+          "0.5": {
+            "cross_paper": 612,
+            "same_paper": 472
+          },
+          "0.6": {
+            "cross_paper": 87,
+            "same_paper": 86
+          },
+          "0.7": {
+            "cross_paper": 21,
+            "same_paper": 21
+          },
+          "0.8": {
+            "cross_paper": 5,
+            "same_paper": 5
+          },
+          "0.9": {
+            "cross_paper": 2,
+            "same_paper": 2
+          },
+          "1.0": {
+            "cross_paper": 2,
+            "same_paper": 0
+          }
+        },
+        "control_note": "same_paper_null exceeding cross_paper at the quantiles is what gives a cross-paper zero its meaning; coinciding distributions would mean the measure has no resolution and the zero is uninformative",
+        "cross_paper": {
+          "max": 1.0,
+          "median": 0.078125,
+          "n_pairs": 8171355,
+          "p90": 0.15384615384615385,
+          "p99": 0.25
+        },
+        "limit": "this rules out verbatim AND near-verbatim genericness ONLY. Two rationales can share no vocabulary and both be operationally empty, which is what the five-class scheme's generic class measures instead.",
+        "n_units": 4086,
+        "same_paper_null": {
+          "max": 0.9090909090909091,
+          "median": 0.12280701754385964,
+          "n_pairs": 174300,
+          "p90": 0.26666666666666666,
+          "p99": 0.4117647058823529
+        },
+        "token_policy": "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard",
+        "unit": "one hypothesis per generation unit (plan for a chain arm)"
+      },
+      "paper_controlled_reuse": {
+        "cross_paper_reuse": {
+          "examples": [],
+          "max_queries_one_hypothesis_spans": 0,
+          "n_hypotheses": 0,
+          "note": "THE defect: an identical normalised hypothesis under queries from unrelated publications is reasoning that does not depend on the query",
+          "papers_spanned": 0,
+          "queries_spanned": 0
+        },
+        "eligible": true,
+        "n_attempts_with_reasoning_text": 4094,
+        "n_distinct_hypotheses": 4093,
+        "n_hypotheses_unique_to_one_query": 4093,
+        "same_paper_reuse": {
+          "max_queries_one_hypothesis_spans": 0,
+          "n_hypotheses": 0,
+          "note": "not charged as a defect: one publication is often one congeneric series with one design rationale",
+          "queries_spanned": 0
+        }
+      },
+      "uncontrolled_reuse_from_characterise": {
+        "examples": [
+          {
+            "hypothesis": "-",
+            "n_queries": 2
+          },
+          {
+            "hypothesis": "substituting at both of the two active-site regions of interest at once will have additive effects on parp inhibition.",
+            "n_queries": 2
+          }
+        ],
+        "max_queries_one_hypothesis_spans": 2,
+        "n_distinct_hypotheses": 4971,
+        "n_hypotheses_shared_across_queries": 2,
+        "note": "A hypothesis appearing verbatim under unrelated queries is reasoning that does not depend on the query. Reported over distinct hypotheses and the queries they span, never as a single rate, so one much-repeated string cannot read as many.",
+        "of_queries": 100,
+        "queries_touched_by_a_shared_hypothesis": 4
+      },
+      "within_query_diversity": {
+        "direction_claimed": false,
+        "examinable": true,
+        "median_within_query_jaccard": 0.125,
+        "n_queries": 100,
+        "note": "The interpretable comparison is against the SAME-PAPER cross-query median in near_duplicate_sweep (key `same_paper_null`), but BOTH are marginal medians and neither ranks anything: a marginal median ranked five arms backwards on MaxTan in this project. Report the two numbers and the gap; a direction needs a PAIRED per-paper comparison with a publication-clustered bootstrap, which is owed.",
+        "per_query": [
+          {
+            "median_pairwise_jaccard": 0.10457963089542037,
+            "n_plans": 41,
+            "n_verbatim_distinct": 41,
+            "query_id": "e2_003aa3b6e46af993"
+          },
+          {
+            "median_pairwise_jaccard": 0.24588394062078273,
+            "n_plans": 37,
+            "n_verbatim_distinct": 37,
+            "query_id": "e2_2beca5e14cfc9c1d"
+          },
+          {
+            "median_pairwise_jaccard": 0.21875,
+            "n_plans": 39,
+            "n_verbatim_distinct": 38,
+            "query_id": "e2_32e62690548f4de7"
+          },
+          {
+            "median_pairwise_jaccard": 0.20454545454545456,
+            "n_plans": 34,
+            "n_verbatim_distinct": 34,
+            "query_id": "e2_39040203502569fa"
+          },
+          {
+            "median_pairwise_jaccard": 0.1297335203366059,
+            "n_plans": 40,
+            "n_verbatim_distinct": 40,
+            "query_id": "e2_75251726352349c7"
+          },
+          {
+            "median_pairwise_jaccard": 0.23368794326241135,
+            "n_plans": 44,
+            "n_verbatim_distinct": 44,
+            "query_id": "e2_a7131b94bca30e68"
+          },
+          {
+            "median_pairwise_jaccard": 0.09375,
+            "n_plans": 42,
+            "n_verbatim_distinct": 42,
+            "query_id": "e2_ae52c85119e728d6"
+          },
+          {
+            "median_pairwise_jaccard": 0.15849282296650719,
+            "n_plans": 36,
+            "n_verbatim_distinct": 36,
+            "query_id": "e2_c45b659685be7c4e"
+          },
+          {
+            "median_pairwise_jaccard": 0.14285714285714285,
+            "n_plans": 42,
+            "n_verbatim_distinct": 42,
+            "query_id": "e2_d46e931c585a0de5"
+          },
+          {
+            "median_pairwise_jaccard": 0.07692307692307693,
+            "n_plans": 33,
+            "n_verbatim_distinct": 33,
+            "query_id": "e2_524a1b49bdf6f0e2"
+          },
+          {
+            "median_pairwise_jaccard": 0.1,
+            "n_plans": 39,
+            "n_verbatim_distinct": 39,
+            "query_id": "e2_75b163ca620a0ed1"
+          },
+          {
+            "median_pairwise_jaccard": 0.2,
+            "n_plans": 41,
+            "n_verbatim_distinct": 41,
+            "query_id": "e2_7f1802a56db50da5"
+          },
+          {
+            "median_pairwise_jaccard": 0.14907407407407408,
+            "n_plans": 36,
+            "n_verbatim_distinct": 36,
+            "query_id": "e2_c4ca206c216eddab"
+          },
+          {
+            "median_pairwise_jaccard": 0.08823529411764706,
+            "n_plans": 35,
+            "n_verbatim_distinct": 35,
+            "query_id": "e2_ccd9b4a50bc01e66"
+          },
+          {
+            "median_pairwise_jaccard": 0.1917808219178082,
+            "n_plans": 47,
+            "n_verbatim_distinct": 47,
+            "query_id": "e2_0b1ac12bbb90e6d5"
+          },
+          {
+            "median_pairwise_jaccard": 0.2644284128745838,
+            "n_plans": 41,
+            "n_verbatim_distinct": 41,
+            "query_id": "e2_34a51575dc36b477"
+          },
+          {
+            "median_pairwise_jaccard": 0.07692307692307693,
+            "n_plans": 46,
+            "n_verbatim_distinct": 46,
+            "query_id": "e2_3da2c363cad1db77"
+          },
+          {
+            "median_pairwise_jaccard": 0.12195121951219512,
+            "n_plans": 35,
+            "n_verbatim_distinct": 35,
+            "query_id": "e2_76daae0b8c8d1ae7"
+          },
+          {
+            "median_pairwise_jaccard": 0.1896551724137931,
+            "n_plans": 47,
+            "n_verbatim_distinct": 47,
+            "query_id": "e2_868e2630011f3789"
+          },
+          {
+            "median_pairwise_jaccard": 0.12,
+            "n_plans": 42,
+            "n_verbatim_distinct": 42,
+            "query_id": "e2_8df78101c8035a25"
+          }
+        ],
+        "plans_per_query_median": 41.0,
+        "queries_where_every_plan_is_verbatim_distinct": 99,
+        "strongest_judge_free_statement": "every plan is verbatim distinct at the median, so the K slots are not emitting one idea K times -- a count, not a similarity ranking",
+        "unit": "generation_units: plans for a chain arm, attempts for a direct arm",
+        "verbatim_distinct_per_query_median": 41.0,
+        "within_query_pairs": 82158
+      }
+    },
+    "M3": {
+      "distinct_hypotheses_per_query_median": 5.0,
+      "length_matched_overlap": {
+        "band": [
+          14,
+          34
+        ],
+        "band_provenance": "M2's own p10-p90 token-set size on E1Dev, declared before the cross-arm comparison and applied unchanged to all arms",
+        "control_passes": false,
+        "cross_paper": {
+          "hits": 0,
+          "pairs": 43554,
+          "per_10k": 0.0
+        },
+        "examinable": false,
+        "n_units_in_band": 299,
+        "same_paper_control": {
+          "hits": 0,
+          "pairs": 997,
+          "per_10k": 0.0
+        },
+        "threshold": 0.5,
+        "verdict": "not_examinable: the same-paper control collapsed to zero in this band, so BOTH rates are zero and the measure has no resolution here. This is NOT a cross-paper reuse rate of zero and must never be read as the best arm."
+      },
+      "mean_hypothesis_words": 39.2,
+      "n_attempts": 1000,
+      "n_queries_scored": 100,
+      "near_duplicate_sweep": {
+        "at_or_above_threshold": {
+          "0.5": {
+            "cross_paper": 0,
+            "same_paper": 3
+          },
+          "0.6": {
+            "cross_paper": 0,
+            "same_paper": 0
+          },
+          "0.7": {
+            "cross_paper": 0,
+            "same_paper": 0
+          },
+          "0.8": {
+            "cross_paper": 0,
+            "same_paper": 0
+          },
+          "0.9": {
+            "cross_paper": 0,
+            "same_paper": 0
+          },
+          "1.0": {
+            "cross_paper": 0,
+            "same_paper": 0
+          }
+        },
+        "control_note": "same_paper_null exceeding cross_paper at the quantiles is what gives a cross-paper zero its meaning; coinciding distributions would mean the measure has no resolution and the zero is uninformative",
+        "cross_paper": {
+          "max": 0.46153846153846156,
+          "median": 0.06060606060606061,
+          "n_pairs": 122375,
+          "p90": 0.125,
+          "p99": 0.20689655172413793
+        },
+        "limit": "this rules out verbatim AND near-verbatim genericness ONLY. Two rationales can share no vocabulary and both be operationally empty, which is what the five-class scheme's generic class measures instead.",
+        "n_units": 500,
+        "same_paper_null": {
+          "max": 0.5294117647058824,
+          "median": 0.08333333333333333,
+          "n_pairs": 2375,
+          "p90": 0.18181818181818182,
+          "p99": 0.30434782608695654
+        },
+        "token_policy": "token set = lowercased alphabetic runs of length >= 3; similarity = Jaccard",
+        "unit": "one hypothesis per generation unit (plan for a chain arm)"
+      },
+      "paper_controlled_reuse": {
+        "cross_paper_reuse": {
+          "examples": [],
+          "max_queries_one_hypothesis_spans": 0,
+          "n_hypotheses": 0,
+          "note": "THE defect: an identical normalised hypothesis under queries from unrelated publications is reasoning that does not depend on the query",
+          "papers_spanned": 0,
+          "queries_spanned": 0
+        },
+        "eligible": true,
+        "n_attempts_with_reasoning_text": 1000,
+        "n_distinct_hypotheses": 500,
+        "n_hypotheses_unique_to_one_query": 500,
+        "same_paper_reuse": {
+          "max_queries_one_hypothesis_spans": 0,
+          "n_hypotheses": 0,
+          "note": "not charged as a defect: one publication is often one congeneric series with one design rationale",
+          "queries_spanned": 0
+        }
+      },
+      "uncontrolled_reuse_from_characterise": {
+        "examples": [],
+        "max_queries_one_hypothesis_spans": 1,
+        "n_distinct_hypotheses": 500,
+        "n_hypotheses_shared_across_queries": 0,
+        "note": "A hypothesis appearing verbatim under unrelated queries is reasoning that does not depend on the query. Reported over distinct hypotheses and the queries they span, never as a single rate, so one much-repeated string cannot read as many.",
+        "of_queries": 100,
+        "queries_touched_by_a_shared_hypothesis": 0
+      },
+      "within_query_diversity": {
+        "direction_claimed": false,
+        "examinable": true,
+        "median_within_query_jaccard": 0.09510738416988417,
+        "n_queries": 100,
+        "note": "The interpretable comparison is against the SAME-PAPER cross-query median in near_duplicate_sweep (key `same_paper_null`), but BOTH are marginal medians and neither ranks anything: a marginal median ranked five arms backwards on MaxTan in this project. Report the two numbers and the gap; a direction needs a PAIRED per-paper comparison with a publication-clustered bootstrap, which is owed.",
+        "per_query": [
+          {
+            "median_pairwise_jaccard": 0.096875,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_003aa3b6e46af993"
+          },
+          {
+            "median_pairwise_jaccard": 0.09232954545454546,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_2beca5e14cfc9c1d"
+          },
+          {
+            "median_pairwise_jaccard": 0.04257246376811594,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_32e62690548f4de7"
+          },
+          {
+            "median_pairwise_jaccard": 0.08333333333333333,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_39040203502569fa"
+          },
+          {
+            "median_pairwise_jaccard": 0.17261904761904762,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_75251726352349c7"
+          },
+          {
+            "median_pairwise_jaccard": 0.10357142857142856,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_a7131b94bca30e68"
+          },
+          {
+            "median_pairwise_jaccard": 0.18085106382978722,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_ae52c85119e728d6"
+          },
+          {
+            "median_pairwise_jaccard": 0.22418478260869565,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_c45b659685be7c4e"
+          },
+          {
+            "median_pairwise_jaccard": 0.079002079002079,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_d46e931c585a0de5"
+          },
+          {
+            "median_pairwise_jaccard": 0.08249158249158249,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_524a1b49bdf6f0e2"
+          },
+          {
+            "median_pairwise_jaccard": 0.09217506631299735,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_75b163ca620a0ed1"
+          },
+          {
+            "median_pairwise_jaccard": 0.07569444444444445,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_7f1802a56db50da5"
+          },
+          {
+            "median_pairwise_jaccard": 0.07125000000000001,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_c4ca206c216eddab"
+          },
+          {
+            "median_pairwise_jaccard": 0.10227272727272727,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_ccd9b4a50bc01e66"
+          },
+          {
+            "median_pairwise_jaccard": 0.1231527093596059,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_0b1ac12bbb90e6d5"
+          },
+          {
+            "median_pairwise_jaccard": 0.16749999999999998,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_34a51575dc36b477"
+          },
+          {
+            "median_pairwise_jaccard": 0.11038961038961038,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_3da2c363cad1db77"
+          },
+          {
+            "median_pairwise_jaccard": 0.09449404761904762,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_76daae0b8c8d1ae7"
+          },
+          {
+            "median_pairwise_jaccard": 0.05012531328320802,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_868e2630011f3789"
+          },
+          {
+            "median_pairwise_jaccard": 0.09572072072072071,
+            "n_plans": 5,
+            "n_verbatim_distinct": 5,
+            "query_id": "e2_8df78101c8035a25"
+          }
+        ],
+        "plans_per_query_median": 5.0,
+        "queries_where_every_plan_is_verbatim_distinct": 100,
+        "strongest_judge_free_statement": "every plan is verbatim distinct at the median, so the K slots are not emitting one idea K times -- a count, not a similarity ranking",
+        "unit": "generation_units: plans for a chain arm, attempts for a direct arm",
+        "verbatim_distinct_per_query_median": 5.0,
+        "within_query_pairs": 1000
+      }
+    }
+  },
+  "n_distinct_papers_in_restriction": 66,
+  "restriction": {
+    "n_query_ids": 100,
+    "panel_id": "E2Dev_REASONING_100_v1",
+    "path": "data/e2dev_reasoning_panel/E2Dev_REASONING_100_v1.json",
+    "query_ids_sha256": "ddbe10b2dc13b7ccb2aa5b645ca182bb2b5609ef92f99ad5a46ed6ea61aedcb5"
+  }
+}
