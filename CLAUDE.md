@@ -14370,3 +14370,87 @@ REFUSES with 76 if the tree lacks the flag**, since otherwise it runs without a 
 healthy log -- **which is exactly how this campaign lost the gap on two completed controls.** Diagnostic
 eligibility was verified PER TASK rather than inherited: all 240 rows are eligible for P-XY, M1 and M3-M, so one
 train side serves every rung.
+
+### MOLECULAR GENERATION OVERFITS RATHER THAN SATURATES: the product gap triples in one epoch (2026-12-28)
+
+M1 on the core panel, 7,569 rows, 1e-4, with the diagnostic subset -- three trained evaluations, each carrying a
+gap:
+
+    step  epoch  monitor           train    val     gap
+      58   0.50  0.2328 NEW MIN   0.4334  0.4518  +0.0184
+     117   1.00  0.2388           0.3944  0.4592  +0.0647
+     176   1.50  0.2384  STOP     0.3547  0.4598  +0.1052
+
+    gap        +0.0184 -> +0.1052   5.7x, MONOTONE
+    train      0.4334 -> 0.3547     MONOTONE improving, -18.2%
+    validation 0.4518 -> 0.4598     MONOTONE worsening,  +1.8%
+
+**Both terms move apart monotonically across all three points. §5's second question has an answer on a PRODUCT
+target: molecular generation OVERFITS -- it does not merely saturate.** The parent-only arm could not distinguish
+those two because it ran from the pre-gap tree; **this is the first time the distinction has evidence behind it on
+a product field, and it is exactly what the diagnostic deployment was for.**
+
+**The tempting comparison was flagged by its own author rather than made: the standing finding is reasoning gaps
+3-4x against product 1.6-1.9x, and a 3.5x product widening appears to complicate it -- but those are WHOLE-RUN
+windows and this is ONE EPOCH, so the ratios are not matched**, and the absolute scale differs (this arm starts at
++0.0184 where production M1 sat at +0.1972 by step 27, on a different panel). **What is comparable is the
+DIRECTION.**
+
+### THE §5 LADDER, all three arms at exactly 0.50 epochs, same panel, same LR, same monitor
+
+    M3-M   parent + objective + gold hypothesis + gold strategy   0.2196
+    M1     parent + objective                                     0.2328
+    P-XY   parent alone                                           0.2341
+
+    adding the OBJECTIVE     0.2341 -> 0.2328   0.6%
+    adding GOLD REASONING    0.2328 -> 0.2196   5.7%
+
+**Monotone in how much the prompt carries, with the two increments an order of magnitude apart.** And the first
+increment is **0.0013 absolute, far inside the documented 1.7-9.7% wobble, so "the objective buys 0.6%" is NOT
+distinguishable from "buys nothing"** -- stated by its measurer rather than extracted later.
+
+**All three locations are GRID-BOUND, and the agreement has a cause rather than a meaning: a half-epoch grid plus
+patience of 1.0 epoch makes "minimum at the first evaluation, stop at the third" THE ONLY OUTCOME such a
+configuration can produce unless the curve improves twice.** Both BIU arms stopped at exactly 1.50 epochs with
+exactly 3 trained evaluations under the same rule.
+
+### THE DENSE ARM CONFIRMS GRID MISPLACEMENT, and its minimum is BELOW the sparse arm's whole run
+
+    dense P-XY, 54 evaluation points against the sparse arm's 3, same panel/horizon/seed/LR
+      0.2890(10) 0.2608(20) 0.2457(30) 0.2336(40) 0.2370(50) 0.2359(60) 0.2381(70)
+      minimum step 40 = 0.37 epochs = 0.2336
+    sparse arm's entire run: best 0.2341 at step 54
+
+**The dense arm's minimum is lower than anything the sparse arm recorded, and falls 14 steps earlier than the
+sparse arm's first evaluation point.** The sparse reading was taken PAST a lower point it never sampled.
+
+**The premise was flagged and then resolved by reading the MECHANISM rather than assumed in either direction.** Its
+author asserted the two arms are "the same trajectory sampled differently", **walked it back** on the grounds that
+54 evaluations against 3 could consume RNG state, **and then settled it**: the sampler builds its own RNG per
+epoch from the config seed as a separate object that never reads global torch state, **so no number of evaluations
+can perturb which rows are drawn or in what order.** The residual is the dropout stream, which runs under
+`model.eval()` with `no_grad()` and should draw nothing -- *likely identical, not provably so*.
+
+**And a FREE empirical control was identified rather than built: step 108 is in BOTH schedules.** The sparse arm
+recorded 0.2350 there. **If the dense arm lands near it the trajectories are the same and the misplacement reading
+holds; if it diverges materially the two are separate runs and must be read that way.** The arm settles its own
+premise.
+
+### A chain guard firing in PRODUCTION, with its non-vacuity half only obtainable from a stub
+
+    41842508  FAILED 87:0  00:00:00  -- 87 is the GUARD'S OWN EXIT CODE
+      "REFUSING 87: the predecessor STOPPED on its own rule ... There is nothing to resume,
+       and continuing would make this a second writer. This is a SUCCESSFUL end of the chain."
+
+**Verified against mtimes: link 2 ran AFTER every file the arm wrote and wrote NOTHING; `early_stopping.json`
+intact.** Compare the earlier arm, where the same situation WITHOUT the guard overwrote three provenance files in
+36 seconds. **The refusal came BEFORE the model load, so it cost seconds rather than a 23-second load.**
+
+**Its author retracted three claims about it in sequence -- that a `scancel` had stopped it, that it "never ran",
+and that the `FAILED` state was unexplained -- all three wrong because 87 is the guard's exit code.** And the
+honest accounting: **the cancellation reasoning was wrong on the facts as well as the sequence, since a job that
+refuses before loading does not delay the next arm, which started on that node two minutes later.**
+
+**Production can only ever demonstrate ONE direction. The stub test's surviving value is the non-vacuity half: the
+guard ACCEPTING a run directory with a checkpoint and no stop record**, which is what separates a working guard
+from one that refuses everything.
