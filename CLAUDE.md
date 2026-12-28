@@ -14170,3 +14170,54 @@ bar excludes.
 
 **Kept rather than replaced, because the shape of the error is the useful part: the premature claim and its
 retraction sit together, forty minutes apart, in a campaign whose own standing rule names exactly this mistake.**
+
+### THE EPOCH-FRACTION FINDING IS DEAD: two of four points were read from console lines (2026-12-28)
+
+Read from `best_value` in each run's own preserved `early_stopping.json` rather than from `NEW MIN` console lines:
+
+    arm                published    ACTUAL   from the artifact
+    M3-R control         0.68        0.94    snapshot_best_step_000110, not step 80
+    M5-H 987-pool        0.77        0.70    snapshot_best_step_000080
+    M5-H full            0.76        0.76
+    M5-S                 0.76        0.59    snapshot_best_step_000070
+
+**0.59-0.94 is a 59% spread across four arms. The finding is DEAD rather than weakened**, having been escalated to
+the user as the campaign's organizing signal and twice defended in a narrower form.
+
+**Both errors have ONE cause, and it is the one the coordinator had corrected in a teammate an hour earlier:
+`NEW MIN` prints on IMPROVEMENT and the run continues past it, so the LAST such line is not the minimum.** It was
+explained to the teammate for one arm and then committed twice by the explainer, on two other arms. **Standing
+rule: every epoch and step figure comes from `best_value` in the artifact, never from a console improvement
+line.**
+
+**A knock-on the correction removes in the same breath as the claim it was supporting: with the real band at
+0.59-0.94, the 1e-5 arm at 0.93 epochs is INSIDE it rather than beyond it** -- so "further into a pass than any
+arm has gone before turning", which both owners had just written, does not hold either.
+
+**What survives is narrower: within one task and field, tripling the pool moved the turn 0.70 -> 0.76 epochs while
+the step count moved 80 -> 260.** Still small against a 3x pool change, **and 8.6% rather than the 1.3%
+reported.**
+
+### A SUMMARY INHERITS THE PROVISIONALITY OF EVERYTHING IN IT
+
+The premature 1e-5 verdict was then carried forward by a teammate as:
+
+    "the capacity dimension and the constant-LR dimension have now both resolved negative
+     on three arms between them"
+
+**Withdrawn by its own author, and the diagnosis is better than the retraction: a TRUE statement and a PROVISIONAL
+one joined by "and" launders the second.** The capacity half rests on two arms that both STOPPED; the LR half
+rested on one still setting minima. **A combined claim is no stronger than its weakest input while reading as
+stronger than either.**
+
+**Neither owner's individual check catches this, because each input was correctly labelled when it was written** --
+the defect is created by the join. **It bears directly on any deliverable that is a summary by construction: every
+row carries its own provisionality, and a dimension is "resolved" only when every arm it rests on has STOPPED.**
+
+### An absent field read as a negative, in the table built to summarise the campaign
+
+The cumulative table reported **"gap available: 0 of 8"** when at least three arms demonstrably have a gap series.
+**`train_diagnostic` entered `resolved_config` only at a later commit, so runs that PASSED the flag earlier record
+nothing** -- and that silence was read as "no gap". **The absent-field-as-zero trap, in the column that decides
+which arms can support a gap claim, in the artifact summarising the whole campaign.** Now three states:
+confirmed, not determinable with the authoritative source named, and no config at all.
