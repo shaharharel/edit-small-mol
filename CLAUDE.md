@@ -14054,3 +14054,45 @@ the behaviour, since the behaviour is identical until the ordering is wrong.
 
 **And the stale read is the same shape as the reclamation dispute an hour earlier, by the same owner: a correct
 refusal read as a failure.** Both bad runs quarantined by rename with the defect in the name, nothing deleted.
+
+### A CAPABILITY HAD TO EXIST IN FOUR PLACES AND THREE SAID YES (2026-12-28)
+
+    1 the DEPLOYED TREE        verified three ways (archive grep, --help on the extracted
+                                 archive, VALUES parse) -- PASSED
+    2 the LAUNCHER             --sampler was HARDCODED grouped at both call sites -- FAILED,
+                                 fixed with an unrecognised-value refusal at exit 66
+    3 the BUDGET RESOLVER      no cap-1 case, fell through to `rows`: 5,925 steps instead of
+                                 935 -- FAILED, a correct stream on row-uniform's schedule
+    4 the TRAINING LOOP        op_train never CONSTRUCTS a sampler for reasoning_cap1
+                                 trainer.py:781  sampler.sample(item)
+                                 AttributeError: 'NoneType' object has no attribute 'sample'
+
+**Each earlier fix made the next layer REACHABLE, so the failure moved outward rather than recurring** -- and the
+fourth cost a full 28 GB backbone load before surfacing, having printed `187 steps/epoch` and
+`lr requested=3e-05 resolved=3e-05 MATCH` on the way down.
+
+**The three-step deployment ladder covers layer 1 only.** Layers 2-4 are each a place where a verified capability
+can fail to be passed, sized, or constructed, **and every one of them produced a log that looked right up to the
+moment it did not.** The cheapest guard against a fifth: **assert the sampler OBJECT exists before the backbone
+loads** -- a preflight assertion costs nothing and this crash cost a load that was always going to fail.
+
+**And the generalisation that makes it worth recording rather than filing as three bugs: "I verified it in the
+tree" is a claim about ONE of four layers, and the other three are invisible to it.**
+
+### An idle card takes the next AUTHORIZED arm rather than waiting for a fix
+
+A was idle ~10 minutes after the crash. **LR arm 3 (delayed decay) was launched there instead of holding the card:
+a P1 user-requested arm, revision already deployed and flag-verified on that host, needing no code.** Both LR arms
+then ran concurrently, **which the original sequencing had not allowed for** -- the blocked arm returns when its
+fix lands.
+
+    A  m5h_lrdecay_20261228T0100Z  grouped · lr 3e-5 · --lr-decay-steps 292 · --lr-floor-frac 0.10
+                                   18945 rows · max_steps 1715 (343 x 5.0) · warmup 51 · lr MATCH
+    B  m5h_lr1e5_20261228T0000Z    1.1852 @190 = 0.55 epochs · gap -0.0321 (STILL NEGATIVE)
+
+**Arm 2's gap is negative at a point where the 3e-5 reference had already turned -- training loss ABOVE
+validation -- so its minimum is still ahead of it and the 0.59-0.77 band has not been reached.**
+
+**Owed before arm 3's result is quoted: confirm from the LR TRACE that step 343 reads 10% of peak.** The flag
+value is right by derivation, **but the schedule is verified only when the trace shows it** -- the check that
+caught a 48-step error, on the arm it was built for.
