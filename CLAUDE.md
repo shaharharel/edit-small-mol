@@ -14096,3 +14096,50 @@ validation -- so its minimum is still ahead of it and the 0.59-0.77 band has not
 **Owed before arm 3's result is quoted: confirm from the LR TRACE that step 343 reads 10% of peak.** The flag
 value is right by derivation, **but the schedule is verified only when the trace shows it** -- the check that
 caught a 48-step error, on the arm it was built for.
+
+### CONSTANT-LR DIMENSION RESOLVES NEGATIVE: 1e-5 delays the turn and does not improve the value (2026-12-28)
+
+    M5-H 3e-5 reference   1.1501 @260 = 0.76 epochs
+    LR arm 2 (1e-5)       1.1600 @280 = 0.82 epochs      0.9% WORSE at a LATER turn
+    its gap crossed positive (+0.0393 @290) after being negative through step 190
+
+**The user's bar -- "delaying the minimum without improving its value does not count" -- is exactly what a 3.3x
+lower constant LR produced.** 0.9% sits inside the documented 1.7-9.7% checkpoint wobble, **so the supportable
+statement is "did not improve" rather than "is worse"** -- the same discipline the rank-8 verdict took.
+
+**Arm 2 turned at 0.82 epochs, slightly OUTSIDE the 0.59-0.77 band the other arms occupied, and it is the first
+arm whose LR differs -- consistent with LR shifting the turn without being evidence for it.**
+
+**So the constant-LR question is answered and the delayed-decay arm carries the whole LR dimension.** Its decay is
+confirmed in flight at 94.6% of peak at step 96 (consistent with a 292-step horizon), **with the step-343 floor
+check still pending -- the offline derivation cannot validate itself, which is what produced the 48-step error.**
+
+### THE PRE-REGISTERED FIELD TEST: killing branch REFUTED
+
+    step   M5-S (strategy only)   joint arm, SAME field
+      80          +0.1369              -0.0352        joint still NEGATIVE
+     140          +0.5488              +0.1378        3.98x
+     190          +0.9765              +0.2964        3.29x
+    zero crossing   M5-S 40-50   |   joint 90-100
+    minimum         M5-S 0.59 epochs  |  joint arms 0.76-0.94
+
+**Both halves hold: supervising strategy ALONE makes it turn earlier AND overfit harder than the same field inside
+a joint arm.** The strongest form needs no ratio at all -- **the joint arm's gap is still NEGATIVE where the
+strategy-only arm's is already +0.1369** -- and the crossing steps are read directly off the series rather than
+computed from two quantities one of which passes through zero. **The 20.41x at step 100 is NOT quotable: the joint
+arm crosses zero there, so the ratio is unbounded.**
+
+**Two caveats make 3.3-4.2x an UPPER BOUND rather than an estimate: different panels (7,344 vs 7,569 rows) and
+different adapters (rank 8 vs 32, with rank-8 the slowest of the three capacity arms, biasing the joint gap
+DOWN).** The direction survives both; the magnitude does not.
+
+**The clean arm removes both at once and is matched by measurement rather than by argument:**
+
+    IDENTICAL ROW SET: True -- 7,344 rows, 1,007 episodes, rank 32, same lr, same monitor
+    M3-R 1,836 groups -> 115 steps/epoch -> 575 steps
+    M5-S 1,874 groups -> 118 steps/epoch -> 590 steps     2.6% apart -> read at matched STEPS
+
+**It was queued AHEAD of a third data-scaling rung on a value comparison: one arm converts the campaign's main
+field-specific finding from directional to quotable, while the rung interpolates a curve 987 and 2,977 already
+bracket.** And the 38-group difference travels with the result, since it bounds how much the hypothesis INPUT can
+contribute to the strategy-only arm at all.
