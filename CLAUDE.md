@@ -14261,3 +14261,47 @@ than relocate the turn.
 
 **No verdict, and the reason is the record: three claims collapsed tonight from reading curves early, and this is
 the most tempting one yet.** The arm has not reached the milestone its design turns on.
+
+### A DEFAULTED LR THAT HAPPENED TO MATCH THE ONLY AVAILABLE COMPARATOR (2026-12-28)
+
+    arm                         lr      panel               provenance
+    expanded_m3m_...T182048Z   1e-4   core safe 7,569   declared  <- PRODUCT target
+    expanded_m3r_...T194744Z   3e-5   core safe 7,569   declared
+    expanded_m3r_r8 / qvonly   3e-5   core safe 7,569   declared
+    expanded_m5h_...T194300Z   3e-5   m5h safe          declared
+    P-XY on BIU                1e-4   core safe 7,569   parser_default_not_passed
+
+**The BIU control arm's LR arrived from a DEFAULT, and 1e-4 is exactly the value of the only product-generating
+arm on the same panel.** So the molecular-generation pair -- parent-only against parent+objective+gold-reasoning,
+same 7,569 rows, same LR -- is matched, **and it is matched BY LUCK.** Had the comparator been one of the 3e-5 arms
+the run would have been confounded and a relaunch would have been correct.
+
+**Recorded as luck rather than as a result: the recorded value is right and `flag_provenance` honestly says it was
+not chosen.** The standing rule to pass `--lr` explicitly stands even though this instance survived it. **And the
+comparator is NOT the objective-only arm: no expanded M1 exists on the core panel**, so that contrast is
+unavailable and the gold-reasoning one is what exists.
+
+**Two decisions taken on cost rather than tidiness, both matching an earlier precedent in this campaign:** the arm
+was NOT restarted for the provenance field -- *churning a scarce card to improve a provenance field is cost
+without content* -- and **no second arm was launched for the missing gap**, because the monitor curve alone answers
+the plateau question and the cluster had 253 jobs pending. **A newer tree and the diagnostic panel were deployed
+and staged anyway, since that costs no GPU and makes a gap-capable arm possible without committing a card.**
+
+**The `--arms` default fired and stripped nothing, verified rather than assumed** -- 7,569 records in, 7,569 rows
+out, because P-XY and all-four eligibility coincide on the reasoning-complete panel. **`resolved_config` records
+`arms: None`, so the log line is the only evidence of what was applied.** Structural immunity on this panel is not
+immunity.
+
+### M0-HSY COMPLETE: the first panel rate rather than a partial
+
+    shards 12 | rows 19,050 = 381 x 50 | 9x1600 + 3x1550 | 27 files == 27 distinct hashes
+    both arrays 12 COMPLETED -- zero failures, timeouts or cancellations
+
+**All three ragged-tail shards passed by MECHANISM rather than luck: the scorer keys on attempts-per-query, so
+31x50 reads as complete where a rows-per-shard constant would have read the last three as short -- and they land
+last.** Both frozen controls are now complete at K=50 on the full 381-query panel.
+
+**And a manufactured zero inside the COMPLETION check: `cat $(ls ...)` with zsh's no-word-splitting gave `cat` one
+multi-line filename, printing `total rows: 0` and asserting an empty delivery for a complete arm.** Caught only
+because `cat`'s error text printed above it. **Fifth instance of that trap on one owner's side and the worst
+reading of the five.**
