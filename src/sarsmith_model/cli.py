@@ -2522,6 +2522,12 @@ def op_train(a):
     # existing run reproduces unchanged.
     _data_seed = getattr(a, 'data_seed', None)
     _data_seed = a.seed if _data_seed is None else int(_data_seed)
+    # A SAMPLER OBJECT MUST EXIST FOR THE MODE THAT NEEDS ONE, ASSERTED BEFORE THE BACKBONE LOADS.
+    # cap-1 died at step 0 after a 28 GB load because the training loop called .sample() on None.
+    # The capability had to be present in FOUR places -- deployed tree, launcher, budget resolver,
+    # and the loop's sampler construction -- and each fix made the next layer reachable, so the
+    # failure moved outward rather than recurring. This assertion is the cheapest place to stop a
+    # fifth layer: it costs nothing and runs before anything expensive.
     sampler = GroupedSampler(eligible, [task], a.pocket_mode, _data_seed,
                              TEMPLATE_VERSION) if a.sampler == 'grouped' else None
 
@@ -2617,6 +2623,45 @@ def op_train(a):
     steps_per_epoch = _budget['steps_per_epoch']
     # ==========================================================================
 
+    # STREAM PREFLIGHT, IMMEDIATELY BEFORE THE BACKBONE LOADS. cap-1 died at step 0 after a 28 GB load
+    # because the training loop's row-index allow-list omitted it and called .sample() on None.
+    # The capability had to be present in FOUR places -- deployed tree, launcher, budget resolver,
+    # and the loop's dispatch -- and three said yes. Each fix made the next layer reachable, so the
+    # failure moved OUTWARD each time rather than recurring, which is why no earlier check caught
+    # it. This builds one epoch's stream and draws its first item exactly as the loop does, so a
+    # missing sampler, a missing dispatch and an empty stream all fail here for free.
+    try:
+        # A PROBE CONFIG, because `cfg` is constructed AFTER build_arm -- which is precisely why
+        # this check has to build its own rather than wait for one. Only the fields epoch_stream
+        # reads are set, from the same args the real TrainConfig is built from.
+        from .trainer import TrainConfig as _TC, epoch_stream as _epoch_stream
+        _pcfg = _TC(task=task, adapter_name=task, pocket_mode=a.pocket_mode,
+                    sampler=a.sampler, seed=a.seed,
+                    data_seed=getattr(a, 'data_seed', None))
+        _probe = _epoch_stream(eligible, _pcfg, 0, sampler)
+        if not _probe:
+            raise RuntimeError('sampler %r produced an EMPTY epoch for task %r over %d eligible '
+                               'records' % (a.sampler, task, len(eligible)))
+        _item = _probe[0]
+        if a.sampler == 'grouped':
+            if sampler is None:
+                raise RuntimeError("sampler 'grouped' needs a GroupedSampler and none was built")
+            sampler.sample(_item)
+        elif not (isinstance(_item, tuple) and len(_item) == 2
+                  and isinstance(_item[0], int)):
+            raise RuntimeError('sampler %r yielded %r, not the (row_index, task) tuple the '
+                               'training loop consumes for a non-grouped mode'
+                               % (a.sampler, _item))
+        print('[stream] %s: epoch 0 has %d items, first item drawn OK (checked BEFORE the '
+              'backbone loads)' % (a.sampler, len(_probe)))
+    except (AttributeError, RuntimeError, TypeError, IndexError, KeyError) as _e:
+        print('REFUSING: the stream for sampler %r cannot be built or drawn: %s' % (a.sampler, _e))
+        return 73
+    # The catch is NARROW on purpose. A broad `except Exception` here caught a NameError
+    # from my own first version -- cfg did not exist yet at the point I placed this -- and
+    # printed it as 'the stream cannot be built', which is a refusal wearing a guard's
+    # clothes. 23 training tests failed with a message about samplers. A guard must not be
+    # able to disguise a defect in itself as the condition it checks for.
     model, tok, ev = backbone.build_arm(a.model, adapters=(task,), rank=a.rank,
                                         alpha=a.alpha, dropout=a.dropout, dtype=a.dtype,
                                         device_map=a.device_map,

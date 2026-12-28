@@ -775,8 +775,17 @@ def train(model, tok, records: Sequence[Record], cfg: TrainConfig, run_dir: str,
                 raise RuntimeError('no eligible examples for task %r' % cfg.task)
         item = stream[stream_pos]
         stream_pos += 1
-        if cfg.sampler in ('row_uniform', 'product_coverage',
-                           'global_product_dedup'):
+        # INVERTED FROM A HARDCODED ALLOW-LIST. This read
+        #   if cfg.sampler in ('row_uniform', 'product_coverage', 'global_product_dedup')
+        # and `reasoning_cap1` was not in it, so a cap-1 run reached `sampler.sample(item)` with
+        # sampler=None and died at step 0 AFTER loading a 28 GB backbone. The list is the same
+        # shape as the launcher's hardcoded `--sampler grouped`: a new sampler must be added to it
+        # and nothing says so.
+        #
+        # ONLY `grouped` yields GROUP KEYS that need drawing; epoch_stream returns (row_index,
+        # task) tuples for every other mode. Keying on that invariant means a new row-index
+        # sampler works here without this line being touched.
+        if cfg.sampler != 'grouped':
             return item[0], item[1]
         row, _plan = sampler.sample(item)        # drawn only when consumed
         return row, cfg.task
