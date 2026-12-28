@@ -14003,3 +14003,54 @@ the owner was already recovering the card, and the GPU-busy precondition refused
 by either attempt, because the precondition runs before the `mkdir`. **Two owners racing one card twice in one
 night, refused twice by a check rather than by coordination** -- against the earlier incident in this project
 where two writers entered one run directory and cost a run.
+
+### PARTLY RETRACTED: the turn is NOT at a FIXED fraction of an epoch -- the band is 0.59-0.77 (2026-12-28)
+
+The entry above claims four arms turn at "the same fraction of one pass every time". **One of its four points was
+wrong, verified from the artifact rather than from either owner's report:**
+
+    expanded_m5s early_stopping.json
+      best_value         1.0785121811256893
+      restore_target     snapshot_best_step_000070
+      epoch              0.59          <- reported by the coordinator as 1.0869 at 0.76
+
+    arm              field        pool     min step   MIN EPOCH
+    M3-R control     hyp+strat     983         80       0.68
+    M5-H 987-pool    hypothesis    987         90       0.77
+    M5-H full        hypothesis  2,977        260       0.76
+    M5-S             strategy      998         70       0.59   <- CORRECTED
+
+**0.59-0.77 is a 30% spread across four arms. That is not a fixed fraction, and the strong form is withdrawn.**
+The error was quoting a later `NEW MIN` console line rather than reading `best_value` from the artifact -- **the
+monitor's last NEW MIN is not the minimum, because the line prints on improvement and the run continues past it.**
+
+**WHAT SURVIVES, and it is the half that was always better supported: within ONE task and field, tripling the
+unique pool moved the turn from 0.77 to 0.76 epochs while the step count moved 90 -> 260.** That comparison is
+matched on everything but the pool, so **pool size does not move the turn** stands. **What does NOT survive is
+constancy ACROSS tasks** -- the strategy-only arm turns meaningfully earlier than the hypothesis arms.
+
+**Also intact: all four turn well inside the first pass, while the capacity-reduced arms turned at 1.54 and 1.88
+epochs.** So the regularity is real at matched capacity and the band is wider than claimed.
+
+### THREE LAUNCHES, EACH FAILURE ONE LAYER FURTHER OUT THAN THE LAST
+
+    1  --sampler grouped HARDCODED at both launcher call sites
+         -> the arm ran GROUPED: a duplicate of the reference under cap-1's name.
+            Caught from /proc/<pid>/cmdline; EVERY LOG LINE LOOKED RIGHT.
+    2  the budget had NO cap-1 case and fell through to `rows` sizing
+         -> 5,925 steps instead of 935, a 6.3x budget on the arm whose PURPOSE is
+            controlling exposure. The stream would have been cap-1 and the SCHEDULE
+            row-uniform's, with nothing in the log disagreeing.
+    3  a stale read of the OLD run directory, reported as the fix not working
+         -> it was the launcher's correct refusal to overwrite an incomplete run
+
+**"Verifying a capability in the tree says nothing about the launcher passing it, and nothing about the budget
+sizing it."** The three-step deployment ladder covers the TREE; **these are three further layers between a
+verified tree and a correct arm**, and each one produced a healthy log.
+
+**The branch-ordering detail is the subtle one: the cap-1 case must precede `sampler is not None`, because a
+`GroupedSampler` exists regardless and shadows any later branch** -- a test pins the source ordering rather than
+the behaviour, since the behaviour is identical until the ordering is wrong.
+
+**And the stale read is the same shape as the reclamation dispute an hour earlier, by the same owner: a correct
+refusal read as a failure.** Both bad runs quarantined by rename with the defect in the name, nothing deleted.
