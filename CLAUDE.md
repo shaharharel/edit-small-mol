@@ -13974,3 +13974,32 @@ effect taken as proof of no cause.**
 the matching files beside them, so there was nothing to check it against. That the figures agreed with reality
 was LUCK rather than validation** -- a correct number from an unauditable instrument is still an unauditable
 instrument.
+
+### A WRONG-SAMPLER ARM, CAUGHT BY READING THE LIVE PROCESS RATHER THAN THE LAUNCH (2026-12-28)
+
+    first cap-1 attempt     ran --sampler grouped, NOT reasoning_cap1
+    quarantined as          STOPPED_WRONG_SAMPLER_grouped_not_cap1_m5h_20261228T002243Z
+    relaunch verified FROM THE LIVE PROCESS: --sampler reasoning_cap1 · --run-dir ...004057Z
+      [train] 18945 records -> 18945 rows, task P-H (arms P-H)
+      flag_provenance: sampler, arms, lr, epochs, train_diagnostic ALL declared_on_command_line
+
+**It would have been a clean 935-step arm answering the REFERENCE arm's question under cap-1's name** -- the fifth
+instance in this campaign of a plausible arm answering a question nobody asked, after `--arms`,
+`--train-diagnostic`, the weighting flags and the unrequestable LR schedule. **The directory name states the
+defect rather than the date, which is what makes a quarantined run readable months later.**
+
+**And the launch is now verified from `/proc/<pid>/cmdline` and the run's own `flag_provenance`, not from the
+command that was issued** -- those two have differed once tonight already.
+
+### An EMPTY directory left by a stopped attempt blocks the relaunch, and `rmdir` is the safe instrument
+
+The incomplete-directory guard **correctly refused** a relaunch into a leftover empty directory -- *"exists and is
+incomplete. Reported, not touched."* **A is therefore briefly idle after any stopped attempt until the stub is
+cleared**, and the right clearing tool is `rmdir`, **which refuses a non-empty directory by construction** rather
+than `rm -rf` on a variable path.
+
+**Second duplicate launch blocked mechanically tonight: the coordinator moved to clear the stub and relaunch while
+the owner was already recovering the card, and the GPU-busy precondition refused it.** No stub directory was left
+by either attempt, because the precondition runs before the `mkdir`. **Two owners racing one card twice in one
+night, refused twice by a check rather than by coordination** -- against the earlier incident in this project
+where two writers entered one run directory and cost a run.
