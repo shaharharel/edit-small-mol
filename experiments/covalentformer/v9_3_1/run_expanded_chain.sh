@@ -73,6 +73,20 @@ MONITOR="${MONITOR:?MONITOR is required}"
 MODEL="${MODEL:?MODEL is required}"
 QUARANTINE="${QUARANTINE:?QUARANTINE (M4 publication quarantine json) is required}"
 SEED="${SEED:-20261222}"
+# THE SAMPLER WAS HARDCODED `--sampler grouped` AT BOTH TRAIN CALL SITES. An arm launched with
+# SAMPLER=reasoning_cap1 in the environment therefore ran GROUPED -- a duplicate of the reference
+# arm under the new sampler's name, which is exactly the failure the expressibility checks exist to
+# prevent, reached through the LAUNCHER rather than through the tree. The flag was verified present
+# and accepted in the deployed cli.py; nothing verified that the launcher passes it.
+#
+# Default is `grouped`, so every completed arm's invocation is unchanged.
+SAMPLER="${SAMPLER:-grouped}"
+case "$SAMPLER" in
+  grouped|row_uniform|product_coverage|global_product_dedup|reasoning_cap1) ;;
+  *) echo "REFUSING: SAMPLER='$SAMPLER' is not one this launcher knows. A typo would otherwise"
+     echo "  fall through to the cli default and run a DIFFERENT EXPERIMENT under this arm's name."
+     exit 66 ;;
+esac
 SAVE_EVERY="${SAVE_EVERY:-50}"
 # seeded from the real figure at start-up; only consumed under DRY
 DRY_FREE_MB=0
@@ -306,7 +320,7 @@ run_stage() {
     log "  budget: DERIVED from --epochs $EPOCHS (no --steps carried across the panel change)"
     PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
         --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
-        --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
+        --tasks "$task" --arms $arms --sampler "$SAMPLER" --seed "$SEED" \
         --epochs "$EPOCHS" --accum 16 --lr "$LR" \
         $DENSE_EVAL $PATIENCE_ARG $LORA_ARGS $DIAG_ARG \
         --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \
@@ -314,7 +328,7 @@ run_stage() {
   else
   PYTHONPATH="$SRC" "$PY" -m sarsmith_model.cli train \
       --records "$PANEL" --monitor "$MONITOR" --model "$MODEL" \
-      --tasks "$task" --arms $arms --sampler grouped --seed "$SEED" \
+      --tasks "$task" --arms $arms --sampler "$SAMPLER" --seed "$SEED" \
       --steps "$steps" --eval-every "$evry" --accum 16 --lr "$LR" \
       --patience-epochs 1.0 $LORA_ARGS $DIAG_ARG \
       --save-every "$SAVE_EVERY" --run-dir "$rd" --pocket-mode none \

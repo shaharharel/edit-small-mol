@@ -2411,7 +2411,19 @@ def _resolve_budget(a, eligible, task, sampler) -> dict:
     import math as _math
     from .early_stopping import EarlyStopConfig
 
-    if sampler is not None:
+    # THE SAMPLER'S OWN UNIT DECIDES THE EPOCH, and cap-1's unit is neither a prompt group nor a
+    # row. Without this branch a cap-1 run fell through to `rows` and resolved 1,185 steps/epoch
+    # against its actual 187 -- max_steps 5,925 instead of 935, a 6.3x budget on an arm whose whole
+    # point is controlling exposure. The sampler was correct and the BUDGET was not, which is the
+    # worse half: the stream would have been cap-1 and the schedule would have been someone else's.
+    #
+    # IT MUST BE TESTED BEFORE `sampler is not None`. A GroupedSampler is constructed regardless of
+    # cfg.sampler, so the prompt-group branch shadows every later case whenever that object exists.
+    if a.sampler == 'reasoning_cap1':
+        from .trainer import reasoning_cap1_order
+        per_epoch_units = len(reasoning_cap1_order(eligible, task, seed=a.seed, epoch=0))
+        unit_name = 'distinct_reasoning_texts (cap-1: one row per text per epoch)'
+    elif sampler is not None:
         per_epoch_units = len(sampler.groups)
         unit_name = 'prompt_groups'
     elif a.sampler == 'product_coverage':
