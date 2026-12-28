@@ -13918,3 +13918,59 @@ matched pair nor launders a mismatch.**
 **And the generalisable half: the defect was in the TABLE, so catching it never needed the final shard.** Same
 reason the K-above-budget defect was caught on nine partial queries rather than after a 3.4-hour run --
 **dry-run the consumer while the producer is still running.**
+
+### THE TURN IS AT A FIXED FRACTION OF AN EPOCH, not at a step count or an exposure level (2026-12-28)
+
+    arm              field        unique pool   min step   MIN EPOCH
+    M3-R control     hyp+strat         983          80       0.68
+    M5-H 987-pool    hypothesis        987          90       0.77
+    M5-H full data   hypothesis      2,977         260       0.76
+    M5-S             strategy      998 strat        90       0.76
+
+**The step counts differ 3.3x (80 -> 260) and the unique pools differ 3x, and the turn lands at the same fraction
+of one pass over the data every time** -- across different supervised FIELDS, different TASKS and a 3x data
+scale.
+
+**What it rules out.** If the turn tracked EXHAUSTION of unique supervision, tripling the pool would delay it in
+epoch terms; it does not. If it tracked OPTIMIZER STEPS, the step counts would agree; they differ 3.3x. **What is
+invariant is the fraction of the first pass.**
+
+**The counter-examples are consistent rather than contradictory: the capacity-reduced arms turned at 1.54 epochs
+(rank-8) and 1.88 (Q/V-only) -- LATER, which is exactly what slower learning predicts.** So the ~0.7-epoch
+regularity holds among arms at MATCHED capacity and LR, and reducing capacity shifts it.
+
+**Consequence for the live experiments: this points away from every data-side explanation tested tonight and
+makes the LR-schedule arms more informative than they looked** -- if the turn is tied to a fraction of an epoch
+rather than to exposure or steps, a schedule change is one of the few interventions that could move it.
+
+**NOT claimed: causality, or that 0.68-0.77 is one number rather than a narrow range on four arms.** M5-S was
+still running when this was written, so its minimum could yet move.
+
+### A MEASUREMENT TAKEN AFTER A CHANGE, READ AS EVIDENCE THE CHANGE NEVER HAPPENED
+
+The user authorized clearing old checkpoints. **11.34 GB was removed from A in 65 files, all resume-only
+`trainer_state.pt`, from runs that had stopped** -- records pulled off-host and **25 of 25 verified by hash
+BEFORE removal**, the running arm skipped by reading `--run-dir` from the live process rather than from a name,
+any directory without an `early_stopping.json` refused, removal by exact absolute path one file per `rm`, no
+globs on variables and no `-rf`. **81 adapters retained.**
+
+A teammate then ran a flat `find` and reported **"every `trainer_state.pt` under sarsmith: 11 files, ALL ~0 GB"**,
+concluding the reclamation had not happened and its own earlier per-run figures were fabricated.
+
+    df on A, measured at each step, independent of any byte sum
+      before 16 G -> batch 1  23 G -> batch 2  28 G      moved 12 G against an 11.34 GB claim
+
+**The post-state is equally consistent with "never there" and "removed", and only the `df` delta separates them.**
+The mechanism reconciles both readings exactly: **`ck_step_*` carries a ~1.03 GB optimizer state while
+`snapshot_best_*` carries a ~0-BYTE PLACEHOLDER**, so a scan run after every real state had gone sees the running
+arm's single file plus zero-byte placeholders. **"11 files, all ~0 GB" was reported correctly and is worthless as
+evidence.** And "rank-8's run has NONE AT ALL" is TRUE and is the CONSEQUENCE -- 17 of its files were removed.
+
+**This project has the stale-measurement rule for instance status, idle checks, a queue `Reason` field and
+`git status` in a shared tree. This is its sharpest form: not a reading that went stale, but a reading of an
+effect taken as proof of no cause.**
+
+**And the instrument criticism stands on its own and was not argued away: the per-run loop printed totals without
+the matching files beside them, so there was nothing to check it against. That the figures agreed with reality
+was LUCK rather than validation** -- a correct number from an unauditable instrument is still an unauditable
+instrument.
