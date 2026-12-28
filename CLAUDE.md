@@ -14305,3 +14305,68 @@ last.** Both frozen controls are now complete at K=50 on the full 381-query pane
 multi-line filename, printing `total rows: 0` and asserting an empty delivery for a complete arm.** Caught only
 because `cat`'s error text printed above it. **Fifth instance of that trap on one owner's side and the worst
 reading of the five.**
+
+### MOLECULAR GENERATION PLATEAUS EARLY WITH AND WITHOUT REFERENCE REASONING (2026-12-28)
+
+§5's first question -- *does SMILES-to-SMILES generation also plateau before one epoch?* -- has a preliminary
+answer. Both arms on the SAME core panel at the SAME 1e-4:
+
+    arm    0.50 epochs      1.00 epochs    prompt
+    M3-M   0.2196 NEW MIN   0.2265 worse   parent + objective + gold hypothesis + gold strategy
+    P-XY   0.2341 NEW MIN   0.2350 worse   parent ALONE
+
+**Identical shape. Molecular generation turns at the same place with the full gold-reasoning prompt and with the
+parent alone** -- and P-XY is the ELEVENTH replication of degrade-after-an-early-minimum.
+
+**The location is NOT quoted, on this campaign's own finding, and that refusal is the better half of the report.**
+P-XY evaluates at [54, 108, 162, ...] -- **exactly the half-epoch grid the dense-schedule arms showed to MISPLACE
+minima**, where the true minima fell at steps 80 and 90 while such a grid's first point landed mid-descent and its
+second past the minimum, **producing "minimum at the first evaluation, worse at the second" BY CONSTRUCTION.**
+That is precisely what P-XY displays. **The shape is real; the location is not established -- and M3-M carries the
+same bias for the same reason, which is what keeps the CONTRAST usable while the locations are not.**
+
+### SELECTED is now a NUMBER, and printed bare the frozen arm reads as the better reasoner
+
+    arm      queries   K   generated  parseable  parse rate   coherence
+    M0-HSY       100  50       5,000        272       5.4%      80.5%
+    M3           100  10       1,000        939      93.9%      62.4%
+
+**M0-HSY's 80.5% sits on 5.4% of its own output and M3's 62.4% on 93.9%. As a bare pair, 80.5 against 62.4 reads
+as the frozen arm reasoning better than the trained one** -- which is exactly what the annotation exists to
+prevent, **so the parse rates now travel INSIDE the table rather than in a note.**
+
+**PARTIAL came off on completion because a growing denominator is discharged by more shards; SELECTED cannot be,
+which is why they were two annotations rather than one** -- and a test pins the resulting state.
+
+**And the publication-vocabulary negative strengthened on the complete arm: the frozen backbone reads 1.402x its
+deranged null against the trained arm's 1.421x, essentially identical, now on the full panel rather than a
+10-shard partial.** An untrained arm measured across the whole panel shows the same effect.
+
+### A filter must be re-aimed whenever its input is
+
+A watcher's probe was re-aimed at the training curve and **its emit filter was left matching
+`RUNNING|COMPLETED|FAILED|...`, which `[earlystop]` matches NONE of.** So the probe collected each new evaluation,
+the output changed, the watcher correctly detected the change -- **and then filtered away the very lines that had
+changed, emitting only the unchanged `RUNNING` line.** Two §5 data points accumulated behind a watcher reporting
+health.
+
+**Its author verified the PROBE by reading its output -- the right instrument, and the reason the numbers exist at
+all -- but verified the probe and not the PIPELINE.** Nothing was lost because the log is on disk, **but relying
+on the watch would have let the arm finish with its entire curve unreported.**
+
+**And a second probe defect caught the same way: it took `ls -t | head -1`, the NEWEST log, so the moment a second
+arm started it would have silently hidden the first arm's whole curve** -- reading as "that arm stopped producing
+evaluations" with nothing wrong.
+
+### The middle rung submitted with two gates the first arm lacked
+
+    --lr 1e-4 EXPLICIT · --tasks M1 --arms M1 · --train-diagnostic from the gap-capable tree
+    core safe 7,569 HASH-GATED in-job (exit 84) · --epochs 5 derived
+    non-displacement verified arithmetically: strictly below the running arm
+
+**The diagnostic subset is HASH-gated rather than path-gated, because both sides of a gap must be the SAME 240
+rows for every arm or they have different denominators -- the one thing a gap cannot survive.** And **the job
+REFUSES with 76 if the tree lacks the flag**, since otherwise it runs without a gap and produces a perfectly
+healthy log -- **which is exactly how this campaign lost the gap on two completed controls.** Diagnostic
+eligibility was verified PER TASK rather than inherited: all 240 rows are eligible for P-XY, M1 and M3-M, so one
+train side serves every rung.
