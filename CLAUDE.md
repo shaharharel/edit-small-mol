@@ -14221,3 +14221,43 @@ The cumulative table reported **"gap available: 0 of 8"** when at least three ar
 nothing** -- and that silence was read as "no gap". **The absent-field-as-zero trap, in the column that decides
 which arms can support a gap claim, in the artifact summarising the whole campaign.** Now three states:
 confirmed, not determinable with the authoritative source named, and no config at all.
+
+### THE TABLE HAD THE CORRECTED BAND WHILE BOTH OWNERS READ THE WRONG ONE (2026-12-28)
+
+    arm              published   ACTUAL   the cumulative table, all along
+    M3-R control       0.68       0.94          0.94
+    M5-H 987-pool      0.77       0.70          0.70
+    M5-S               0.76       0.59          0.59
+
+**Right on all three, and not by luck: it reads `best_epoch` out of `early_stopping.json` where a hand reading
+takes the last `NEW MIN` console line.** The instrument built to summarise the campaign is the one that would have
+prevented the campaign's most-escalated error. **So the fix is NOT care -- it is to quote epochs and steps from the
+artifact only**, and it is documented in the script's own docstring beside the figures it was right about.
+
+### A SUMMARY THAT LISTS ONLY STOPPED ARMS READS AS COMPLETE
+
+The table showed eight rows and looked like the full set of arms. **It was the full set of STOPPED arms: a running
+arm has no `early_stopping.json` and is therefore ABSENT, not absent-as-zero.** It now states, every time, that a
+running arm is absent rather than zero, **that a dimension resting on any running arm is OPEN however its rows
+read**, names the running arms, and says outright **that an empty running list is not evidence that none are
+running.**
+
+**Why it belongs in the table rather than in a reviewer's head: each input is correctly labelled WHERE IT IS
+WRITTEN** -- one a premature verdict, the other a true statement joined to a provisional one by "and". **No
+per-input check catches that; only the summary can, so it is the summary's job.** That is what makes it mechanical
+rather than a disposition, **and the campaign's own hour-4 and hour-10 deliverables are summaries by
+construction.**
+
+### Arm 3 is the first promising arm and is deliberately NOT called
+
+    reference (3e-5 cosine)   1.1501 @260 = 0.76 ep   STOPPED
+    arm 2 (1e-5)              1.1546 @320 = 0.93 ep   four evals above it since
+    arm 3 (3e-5, decay->10%)  1.1521 @170 = 0.50 ep   STILL IMPROVING
+      lr step 178 = 1.9098e-05 = 63.7% of peak, monotone · step 343 floor NOT REACHED
+
+**Within 0.2% of the reference's best at half an epoch, with its entire low-LR tail still ahead of it.** If the
+tail yields continued improvement past 343 it would be the first intervention to EXTEND useful training rather
+than relocate the turn.
+
+**No verdict, and the reason is the record: three claims collapsed tonight from reading curves early, and this is
+the most tempting one yet.** The arm has not reached the milestone its design turns on.
