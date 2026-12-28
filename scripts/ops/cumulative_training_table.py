@@ -13,6 +13,19 @@ its outcome.
 
 VALUE FIRST, STEP SECOND. "Delaying the minimum without improving its value does not count", so a
 table that leads with the step invites exactly the reading the bar excludes.
+
+WHY best_epoch COMES FROM THE ARTIFACT AND NEVER FROM A CONSOLE LINE. `NEW MIN` prints on every
+improvement and the run continues past it, so THE LAST SUCH LINE IS NOT THE MINIMUM. Reading it that
+way produced a published 0.59-0.77 epoch band whose true values are 0.59-0.94 -- a 59% spread
+against a 30% one -- across four arms, by two people independently. This table reads `best_epoch`
+out of early_stopping.json, and that is the only reason it carried the corrected figures (0.94, 0.70
+and 0.59) while the hand-read band was wrong on three of four arms.
+
+WHY EVERY ROW CARRIES ITS OWN STATUS, AND WHY A DIMENSION IS RESOLVED ONLY WHEN EVERY ARM IT RESTS
+ON HAS STOPPED. A combined claim is no stronger than its weakest input while reading as stronger
+than either -- a true statement and a provisional one joined by "and" launders the second. Each
+input is correctly labelled where it is written, so no per-input check catches it: only the summary
+can, which makes it this table's job rather than a reviewer's.
 """
 from __future__ import annotations
 
@@ -45,6 +58,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--runs-dir', default='data/covf_v93_runs')
     ap.add_argument('--out', default=None)
+    ap.add_argument('--running', nargs='*', default=[],
+                    help='names of arms still RUNNING, which have no artifact and so cannot appear '
+                         'above. A dimension resting on any of them is OPEN.')
     a = ap.parse_args()
 
     rows = []
@@ -74,7 +90,12 @@ def main():
         best = e.get('best_value')
         # best_step is recorded as an EPOCH on some runs -- report BOTH and never convert one
         # into the other, because steps/epoch differs by task and by sampler on the same panel.
+        # STOPPED, read from the ARTIFACT'S EXISTENCE rather than asserted: early_stopping.json is
+        # written at the END of a run, so a running arm has none and is ABSENT from this table
+        # entirely. A table listing only stopped arms reads as "these are all the arms", which is
+        # an absence presenting as completeness -- hence the running-arms note printed below.
         rows.append({
+            'status': 'STOPPED (early_stopping.json present)',
             'run': name,
             'task': (cfg.get('tasks') or ['?'])[0] if isinstance(cfg.get('tasks'), list)
                     else cfg.get('tasks') or '?',
@@ -128,6 +149,15 @@ def main():
     full = [r for r in rows if r['population'].startswith('full')]
     print('  arms on a FULL population: %d of %d -- only these may support a recommendation'
           % (len(full), len(rows)))
+    print()
+    print('  EVERY ROW ABOVE IS A STOPPED ARM. A running arm has no early_stopping.json and is')
+    print('  ABSENT here, not absent-as-zero -- so this table is NOT the full set of arms, and a')
+    print('  dimension resting on any running arm is OPEN however its rows here read.')
+    if a.running:
+        print('  RUNNING and therefore absent: %s' % ', '.join(a.running))
+    else:
+        print('  RUNNING arms: NOT SUPPLIED -- pass --running to name them. Their absence from this')
+        print('    list is not evidence that none are running.')
     if a.out:
         with open(a.out, 'w') as fh:
             json.dump({'rows': rows, 'n_with_gap': n_gap,
