@@ -12,7 +12,7 @@ data={'gpu':bool(subprocess.check_output(['nvidia-smi','--query-compute-apps=pid
 if P('lane-a-01').exists():
  data.update(DrugAssist_MB=max(mb('/dev/shm/native-drug'),mb('/dev/shm/sar1229/DrugAssist')),DrugAssist_files=count('lane-a-01/paired'),factor=count('lane-a-01/factor'),MolOpt_MB=mb('/dev/shm/sar1229/MolOptAgent-7B'))
 if P('lane-b-expand').exists():
- data.update(frozen=count('lane-b-01/validation/M0-HSY')+count('lane-b-expand/validation/M0-HSY'),Qwen_MB=mb('/dev/shm/sar1229/Qwen3-8B'),Qwen=count('lane-qwen-01/validation/Qwen3-8B'))
+ data.update(frozen=count('lane-b-01/validation/M0-HSY')+count('lane-b-expand/validation/M0-HSY'),Qwen_MB=mb('/dev/shm/sar1229/Qwen3-8B'),Qwen=count('lane-qwen-01/validation/Qwen3-8B'),Qwen_long=count('qwen-long-v2/validation/Qwen3-8B'))
 for tag,sub in [('a','paired'),('b','validation/M0-HSY')]:
  folder=P('long-'+tag+'-v2')
  if folder.exists():
