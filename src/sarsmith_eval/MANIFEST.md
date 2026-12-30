@@ -710,3 +710,19 @@ per cell, and `assert_single_ordered_stream` refuses the shapes a per-budget run
 (`generated_at_10`, `candidates_k50`, …). It cannot prove that list was produced by one generation
 call rather than concatenated from two. That guarantee lives in whatever writes the prediction
 stream, and the evaluator can only refuse the shapes that advertise a violation.
+
+## SARsmith-12K v1 and historical replay v1.1 · 28 December 2026
+
+The official split adapter is `splits/sarsmith12k.py`. It verifies both historical source hashes, the complete proxy filter and all partition counts. Preserve publication assignments. Validation is for model selection, early stopping and diagnostics. Only the 520 test queries are eligible for future comparative generation, once model selection and the analysis protocol are frozen. The current configuration is sealed. E1Dev and E2Dev accept replay of existing outputs only.
+
+Run `experiments/sarsmith_takeover/evaluation/prepare12k.py` with the project interpreter and src on PYTHONPATH for the locked draft schedule. The suite writes separate partition manifests, with no generation or scoring. The audit-only exposure universe extends `references/build.py` and uses `audit/corpus.py`. Direct references come from complete records. Episode and paper sets include resolved non-null, non-quarantined products, with parent copies removed. Overlap is evaluated in both pair directions independently. The shared draft mask removes a query with any such match. Report molecule and single-cut edit overlap separately. Never use this mask to choose training configurations.
+
+### Retrospective v1.1
+
+The CPU driver `bash experiments/sarsmith_takeover/evaluation/replay.sh` joins the recovered local audit tree and scored outputs for this campaign. Use `--refresh-historical` to recreate the prior panels and diagnostics from stored attempts. These adapters use the v9_3_1 readers, reference rules and reasoning instruments and the sarsmith_eval scoring, attribution, parsing and baseline packages. No paid judging or model inference is involved.
+
+* Preserve directed isomeric identity and historical RDKit-parseable recovery. Also report connected-only hits and quality via score_query, and reference MaxTan via scoring.maxtan. Parent-relative historical similarity remains a separate measure.
+* Apply the same sole-candidate fallback to all language outputs. Reparse M0-Y traces, retaining the prior permissive stream in the archive. Prefixes never exceed a stream's own budget. E2Dev subsets use the original full episode universe. A direct-reference exclusion does not establish clean episode or paper targets.
+* Use 10,000 publication-level paired bootstrap draws per panel, preserving the historical seed and percentile indexing. The batched implementation shares the same draws across endpoints. Treat intervals as exploratory.
+* Extract hypothesis and strategy separately on matched prefixes. The historical joint-text controls are archived. Each chained plan contributes one text per field irrespective of product count. Structural abstentions are separate from contradictions. Directional single-cut edits require a larger retained core. Semantic validation and full execution judgments remain open.
+* Treat the historical token-limit abort flags as a limitation on interpretation. Do not rerun historical generation. Check truncation on validation diagnostics before the sealed test release.

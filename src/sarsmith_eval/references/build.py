@@ -400,3 +400,31 @@ def coverage_report(all_sets: Sequence[ReferenceSets]) -> dict:
             if with_s and not expanding else None
         ),
     }
+
+
+def benchmark_exposure_universes(pair_rows, eligible_rows):
+    """12K v1 audit only. A goal group may cover multiple recorded episodes in one paper.
+
+    Keep D limited to complete pairs. Expand E and P to resolved, non-null,
+    non-quarantined products for the linked episodes and publications.
+    """
+    ep, pp = defaultdict(set), defaultdict(set)
+    for row in eligible_rows:
+        if row['product_key']:
+            pp[row['paper_id']].add(row['product_key'])
+            ep[row['paper_id'], row['episode_uid']].add(row['product_key'])
+    groups = defaultdict(list)
+    for r in pair_rows:
+        groups[r['prompt_group_M2']].append(r)
+    result = {}
+    for key, rows in groups.items():
+        panel = build_reference_sets(rows, paper_products=pp, goal_key='prompt_group_M2',
+                                     merge_papers=False, allow_merge=('episode',))
+        if len(panel) != 1:
+            raise ValueError('Prompt group does not identify a single design problem')
+        rs = next(iter(panel.values()))
+        rs.E = set().union(*(ep[r['paper_id'],r['episode_uid']] for r in rows)) - {rs.parent_key}
+        if not rs.P or not rs.D or not rs.D <= rs.E <= rs.P:
+            raise ValueError('Unresolved reference nesting')
+        result[key] = rs
+    return result

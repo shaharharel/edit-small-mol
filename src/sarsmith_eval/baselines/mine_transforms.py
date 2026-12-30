@@ -239,3 +239,32 @@ def mine(
     ]
     prov.n_transforms = len(transforms)
     return TransformVocabulary(transforms, prov)
+
+
+def single_cut_index(smiles):
+    """v1.1 single-cut edit proxy. Retain the larger side as core, preserve stereo.
+
+    Only two connected fragments and a unique larger core qualify. Equal sizes,
+    salts, multi-site changes and implicit H substitutions have no label here.
+    """
+    from rdkit import Chem
+    from rdkit.Chem import rdMMPA
+    mol = Chem.MolFromSmiles(smiles) if smiles and '.' not in smiles else None
+    if mol is None:
+        return {}
+    out = {}
+    for _, pair in rdMMPA.FragmentMol(mol, maxCuts=1, resultsAsMols=False):
+        a, b = pair.split('.')
+        ha = _heavy_atoms(a)
+        hb = _heavy_atoms(b)
+        if ha is None or hb is None or ha == hb:
+            continue
+        core, side = (a, b) if ha > hb else (b, a)
+        out[core] = side
+    return out
+
+
+def single_cut_edits(parent_index, product_index):
+    """Directional, context-independent side-chain replacements."""
+    return {(parent_index[k],product_index[k]) for k in parent_index.keys() & product_index.keys()
+            if parent_index[k]!=product_index[k]}

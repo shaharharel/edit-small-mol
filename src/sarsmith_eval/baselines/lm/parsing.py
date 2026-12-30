@@ -329,3 +329,23 @@ def tier_distribution(parsed) -> dict:
                  "the chemistry; it is a property of the comparison and is reported, not fixed "
                  "by loosening the parse."),
     }
+
+
+def parse_benchmark_product(text: Optional[str], *, allow_tier3: bool = True) -> ParsedGeneration:
+    """12K v1. Explicit product tags and PRODUCT markers share the tier-1 path.
+
+    Remove reasoning before attempting sole-candidate recovery. Historical streams
+    retain parse_generation. An unclosed product consumes its slot.
+    """
+    body,thought = strip_think(text or "")
+    body = re.sub(r"<(hypothesis|strategy)>.*?(?:</\1>|$)", "", body, flags=re.I|re.S)
+    tags = re.findall(r"<product>(.*?)</product>", body, flags=re.I|re.S)
+    if re.search(r"</?product>",body,re.I):
+        remaining=re.sub(r"<product>.*?</product>", "", body, flags=re.I|re.S)
+        if len(tags)!=1 or re.search(r"</?product>|\bproduct\s*:",remaining,re.I):
+            return ParsedGeneration(status=STATUS_INVALID,reason="ambiguous_or_incomplete_product",had_think_block=thought)
+        token=tags[0].strip()
+        if len(token.split())!=1:
+            return ParsedGeneration(status=STATUS_INVALID,reason="malformed_product_field",had_think_block=thought)
+        body="PRODUCT: "+token
+    return parse_generation(body,allow_tier3=allow_tier3)
