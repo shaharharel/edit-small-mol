@@ -82,7 +82,7 @@ SEED="${SEED:-20261222}"
 # Default is `grouped`, so every completed arm's invocation is unchanged.
 SAMPLER="${SAMPLER:-grouped}"
 case "$SAMPLER" in
-  grouped|row_uniform|product_coverage|global_product_dedup|reasoning_cap1) ;;
+  grouped|row_uniform|product_coverage|global_product_dedup|reasoning_cap1|reasoning_cap2) ;;
   *) echo "REFUSING: SAMPLER='$SAMPLER' is not one this launcher knows. A typo would otherwise"
      echo "  fall through to the cli default and run a DIFFERENT EXPERIMENT under this arm's name."
      exit 66 ;;

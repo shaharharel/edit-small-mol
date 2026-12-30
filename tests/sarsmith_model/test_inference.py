@@ -904,7 +904,8 @@ def test_a_control_and_its_arm_share_a_decoding_fingerprint():
     # Methods emitting different field sets must NOT share one, or the record cannot show the
     # budgets differed at all.
     assert fp["M2"] != fp["M3-R"] != fp["M1"]
-    assert len(set(fp.values())) == 3, f"expected one fingerprint per task, got {set(fp.values())}"
+    assert fp["M5-M"] == fp["M3-M"] == fp["M5"]
+    assert len(set(fp.values())) == 5, f"expected one fingerprint per task, got {set(fp.values())}"
 
 
 def test_the_override_records_its_reason_in_the_fingerprinted_source():
@@ -1698,3 +1699,18 @@ def test_a_genuine_zero_token_completion_is_stored_as_null_and_is_AMBIGUOUS():
     for at in attempts:
         assert at.tokens is None, "a zero is stored as null -- see the artifact's timing_fields"
         assert at.runtime == 0.4, "runtime is unaffected, so the two are not both ambiguous"
+
+
+def test_m5_independent_progressive_lineage(renderer):
+    be = ScriptedPlanBackend({'P-H': ['<hypothesis>generatedH</hypothesis>']*4+['broken'],
+                              'M5-S': ['<strategy>generatedS</strategy>']*8,
+                              'M3-M': ['<product>CCN</product>']*16})
+    attempts, plans, inputs = decode_chain(be, Q, renderer=renderer, decoding=STAND_IN_DECODING,
+        n_plans=10, n_products=2, root_seed=5, condition_id='M5', spec=METHODS['M5'], keep_m_inputs=True)
+    assert [p.hypothesis_index for p in plans] == list(range(5))*2
+    assert [a.plan_index for a in attempts] == list(range(10))*2
+    assert [i for i,a in enumerate(attempts) if a.status == ST_PLAN_MALFORMED] == [4,9,14,19]
+    assert len(inputs)==8 and len(be.calls)==29
+    assert all('generatedH' in c['prompt'] and 'generatedS' in c['prompt']
+               for c in be.calls if c['task']=='M3-M')
+    assert len(set(c['seed'] for c in be.calls))==29

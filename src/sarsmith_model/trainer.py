@@ -344,56 +344,48 @@ def product_coverage_order(records: Sequence[Record], task: str, *,
     return rounds[epoch % len(rounds)]
 
 
+def final_rotation(records, task, *, seed, epoch):
+    """Rotate distinct secondary labels before individual contexts within each target."""
+    import random
+    from .sampling import prompt_group_key
+    buckets = {}
+    for i, r in enumerate(records):
+        if not all(r.get_field(f) for f in sum(TASK_SPECS[task], ())):
+            continue
+        if task in ('M3-R', 'M5-S'):
+            h, s = (reasoning_text_key(r, f) for f in ('hypothesis', 'strategy'))
+            primary, secondary = (h, s) if task == 'M3-R' else (s, h)
+        elif task in ('M1', 'M3-M'):
+            primary = prompt_group_key(r, task)
+            secondary = canonical_product(r.get_field('product'))
+        else:
+            raise ValueError(task)
+        context = (r.get_field('parent_smiles'), r.get_field('objective'))
+        buckets.setdefault(primary, {}).setdefault(secondary, {}).setdefault(context, []).append(i)
+    order = []
+    for key, labels in sorted(buckets.items()):
+        cycle = epoch
+        choices = labels
+        for level in range(2):
+            keys = sorted(choices)
+            random.Random(repr((seed, key, level))).shuffle(keys)
+            cycle, pos = divmod(cycle, len(keys))
+            choices = choices[keys[pos]]
+        order.append((choices[cycle % len(choices)], task))
+    random.Random(repr((seed, epoch))).shuffle(order)
+    return order
+
+
 def reasoning_cap1_order(records: Sequence[Record], task: str, *,
-                         seed: int = 20261222, epoch: int = 0) -> List[Tuple[int, str]]:
-    """ONE ROW PER DISTINCT NORMALIZED REASONING TEXT PER EPOCH, rotating the parent.
+                         seed: int = 20261222, epoch: int = 0,
+                         cap: int = 1) -> List[Tuple[int, str]]:
+    """Cover each output text before a second pass over distinct parents.
 
-    WHY NEITHER EXISTING MECHANISM IS THIS.
-
-    `--reasoning-repetition-mode text_cap` is a LOSS WEIGHT: it zeroes a field's weight after N
-    exposures, so the row is still drawn, still encoded and still consumes a slot in the batch.
-    Cap-1 is a SAMPLER -- the repeated rows are never presented at all.
-
-    `product_coverage` is NOT cap-1 either, and this is the part that would otherwise be reached
-    for. coverage_rounds keys on (prompt, output-fields) and its round 0 is one per PROMPT. For a
-    task whose output is the hypothesis, a text shared by many parents therefore appears once per
-    PARENT in round 0 -- measured on the m5h safe panel, P-H eligible: 1,004 of 2,977 hypotheses
-    (33.7%) sit under more than one parent, up to 52 of them, and 8,021 rows (42.3% of the panel)
-    carry such a text. That is precisely the repetition cap-1 removes, presented as coverage.
-
-    So the key here is the NORMALIZED OUTPUT TEXT, not the prompt and not the prompt-output pair.
-
-    PARENT ROTATION, and why it is index arithmetic rather than a cursor. Row i of a text's own
-    row list is chosen as (epoch + salt) % len(rows), so consecutive epochs exhaust the available
-    parents before any is reused, and the choice depends only on (seed, epoch) -- nothing is
-    consumed from a cursor, so a resumed run rebuilds the identical epoch. The per-text salt
-    stops every text from rotating in lockstep, which would otherwise make epoch k a systematic
-    slice (always the k-th parent of everything) rather than a rotation.
-
-    THE EPOCH IS A DIFFERENT SIZE FROM GROUPED'S AND THE DIRECTION IS TASK-DEPENDENT -- measure it,
-    never assume it. Cap-1 presents one row per DISTINCT OUTPUT TEXT; grouped presents one per
-    PROMPT GROUP, and which is larger depends on whether a task's prompt distinguishes rows that
-    its output does not. On the m5h safe panel, P-H eligible:
-
-        GROUPED  5,475 prompt groups   -> 343 steps/epoch -> 1,715 steps at --epochs 5
-        CAP-1    2,977 distinct texts  -> 187 steps/epoch ->   935 steps at --epochs 5
-        cap-1 / grouped = 0.544x -- cap-1's epoch is SMALLER, not larger
-
-    A first version of this docstring said 1.58x LARGER, from comparing cap-1's 2,977 against
-    1,874. That 1,874 is M5-S's prompt-group count on its own 7,344-row subset -- a DIFFERENT TASK
-    on a DIFFERENT row set, because M5-S's prompt carries the hypothesis and P-H's does not. The
-    figures were each correct and the comparison was between two tasks.
-
-    So `--epochs 5` gives cap-1 a 0.54x SMALLER budget here, and a cap-1-versus-grouped comparison
-    must be reported at matched OPTIMIZER STEPS as well as matched epochs. At matched steps cap-1
-    runs MORE epochs, hence more re-presentation of its 2,977 texts -- which is the quantity cap-1
-    exists to control, so the matched-step row is not a free second view of the same experiment.
-    This is the `--epochs` trap in a new sampler, with the sign measured rather than guessed.
-
-    Every distinct text is presented exactly once per epoch, so all of them are preserved and none
-    is presented twice before every other has been presented once -- which is the ordering
-    requirement, and it is satisfied by construction rather than by the shuffle.
+    Rotate cyclically over distinct parent SMILES, then over rows belonging
+    to that parent. Derive all offsets from the epoch for deterministic resume.
     """
+    if cap not in (1, 2):
+        raise ValueError("cap must be one or two")
     import hashlib as _hl
     import random as _rnd
 
@@ -407,21 +399,27 @@ def reasoning_cap1_order(records: Sequence[Record], task: str, *,
         # is the TUPLE of its output-field keys, so two rows collapse only when EVERY supervised
         # text matches -- M3-R's (hypothesis, strategy) pair, not either field alone. A single
         # shared key would cap a field that had not repeated.
-        key = tuple(reasoning_text_key(r, f) for f in outs)
+        # Molecular targets preserve SMILES case and stereochemistry.
+        key = tuple((f, canonical_product(r.get_field(f))) if f == 'product'
+                    else reasoning_text_key(r, f) for f in outs)
         if any(k is None for k in key):
             continue
-        by_text.setdefault(key, []).append(i)
+        by_text.setdefault(key, {}).setdefault(r.get_field('parent_smiles'), []).append(i)
     if not by_text:
         return []
     keys = sorted(by_text)
     _rnd.Random('%s|cap1|%d' % (seed, epoch)).shuffle(keys)
     out: List[Tuple[int, str]] = []
-    for k in keys:
-        rows = by_text[k]
-        # A per-text salt from (seed, text), NOT from its position: position changes with the
-        # shuffle, so a position-based salt would make the rotation depend on the ordering.
-        salt = int(_hl.sha256(('%s|%r' % (seed, k)).encode('utf-8')).hexdigest()[:8], 16)
-        out.append((rows[(epoch + salt) % len(rows)], task))
+    for turn in range(cap):
+        for k in keys:
+            parents = by_text[k]
+            n = len(parents)
+            if turn >= n:
+                continue
+            salt = int(_hl.sha256(('%s|%r' % (seed, k)).encode('utf-8')).hexdigest()[:8], 16)
+            cycle, offset = divmod(epoch * min(cap, n) + turn + salt, n)
+            rows = parents[sorted(parents)[offset]]
+            out.append((rows[cycle % len(rows)], task))
     return out
 
 
@@ -679,8 +677,10 @@ def epoch_stream(records: Sequence[Record], cfg: TrainConfig, epoch: int,
         return list(product_coverage_order(
             records, cfg.task, pocket_mode=cfg.pocket_mode,
             template_version=TEMPLATE_VERSION, seed=_ds, epoch=epoch))
-    if cfg.sampler == 'reasoning_cap1':
-        return list(reasoning_cap1_order(records, cfg.task, seed=_ds, epoch=epoch))
+    if cfg.sampler == 'final_rotation':
+        return final_rotation(records, cfg.task, seed=_ds, epoch=epoch)
+    if cfg.sampler in ('reasoning_cap1', 'reasoning_cap2'):
+        return list(reasoning_cap1_order(records, cfg.task, seed=_ds, epoch=epoch, cap=int(cfg.sampler[-1])))
     if cfg.sampler == 'global_product_dedup':
         return list(global_product_dedup_order(records, cfg.task, seed=_ds, epoch=epoch))
     if cfg.sampler == 'row_uniform':

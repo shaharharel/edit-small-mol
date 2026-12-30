@@ -497,3 +497,29 @@ def _median(xs):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+def field_units(rows, field, k):
+    """v1.1 distinguish H from S symmetrically on K-prefixes across schema types."""
+    from sarsmith_eval.baselines.reasoning_report import extract_field
+    if field not in ('hypothesis','strategy'):
+        raise ValueError(field)
+    for row in rows:
+        seen = set()
+        for a in row['attempts'][:k]:
+            q = row['query_id']
+            if row.get('plans'):
+                index=a['plan_index']
+                plan = row['plans'][index]
+                # v1.2 shares each hierarchical H draw across its two S draws.
+                unit = plan.get('hypothesis_index') if field == 'hypothesis' else index
+                if unit is None:
+                    unit = index
+                if unit in seen:
+                    continue
+                seen.add(unit)
+                text=plan.get(field)
+            else:
+                text=extract_field(a.get('raw_text') or '',field)
+            if text and text.strip():
+                yield q,text.strip()

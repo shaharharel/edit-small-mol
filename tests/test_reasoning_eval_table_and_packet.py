@@ -99,7 +99,7 @@ def test_packet_CONTAINS_NO_ARM_NAME_anywhere_in_its_bytes():
 def test_packet_query_ids_do_not_leak_either():
     """A query_id carrying the arm name would unblind the packet just as effectively."""
     packet, _ = pkt.build({"M3": _cases("M3")}, 3)
-    assert "q0" not in json.dumps(packet["cases"]) or True  # ids are not emitted at all
+    assert "q0" not in json.dumps(packet["cases"])
     for c in packet["cases"]:
         assert set(c) <= {"case_id", "reasoning", "parent_smiles", "product_smiles"}
 

@@ -40,21 +40,40 @@ def test_cap1_epoch_is_the_distinct_text_count_not_the_row_count():
     assert math.ceil(units / 16) == 3
 
 
-def test_the_cap1_branch_precedes_the_grouped_branch_in_the_source():
-    """ORDERING. A GroupedSampler exists regardless, so a later branch is unreachable."""
-    src = open(os.path.join(os.path.dirname(__file__), '..', '..', 'src',
-                            'sarsmith_model', 'cli.py')).read()
-    i_cap1 = src.find("if a.sampler == 'reasoning_cap1':")
-    i_grouped = src.find('elif sampler is not None:')
-    assert i_cap1 != -1, 'the cap-1 budget branch is absent'
-    assert i_grouped != -1
-    assert i_cap1 < i_grouped, (
-        'the cap-1 branch must be tested BEFORE `sampler is not None`, or a constructed '
-        'GroupedSampler shadows it and the budget silently becomes prompt_groups')
+def test_cap_budgets_before_grouped_and_distinct_parents():
+    from sarsmith_model.cli import _resolve_budget
+    from sarsmith_model.trainer import epoch_stream, TrainConfig
+    records = _recs(10, 3)
+    records += records[:10] * 3
+    for cap in (1, 2):
+        name = 'reasoning_cap%d' % cap
+        cfg = TrainConfig(task='P-H', sampler=name)
+        args = argparse.Namespace(sampler=name, seed=cfg.seed, epochs=5, steps=0,
+                                  accum=16, eval_every=10, warmup_frac=.03)
+        budget = _resolve_budget(args, records, 'P-H', object())
+        assert budget['per_epoch_units'] == 10 * cap
+        assert budget['max_steps'] == 5 * cap
+        assert budget['per_epoch_unit_name'] == ('distinct_reasoning_texts' if cap == 1
+                                                 else 'distinct_text_parent_draws_cap2')
+        seen = {}
+        for epoch in range(3):
+            seq = epoch_stream(records, cfg, epoch)
+            assert len(seq) == cap * 10
+            assert len({records[i].hypothesis for i, _ in seq[:10]}) == 10
+            for i, _ in seq:
+                r = records[i]
+                seen.setdefault(r.hypothesis, []).append(r.parent_smiles)
+        assert all(len(set(v[:3])) == 3 for v in seen.values())
 
 
-def test_the_unit_name_says_which_unit_was_used():
-    """The artifact must name the unit, or 187 and 343 are indistinguishable in a log."""
-    src = open(os.path.join(os.path.dirname(__file__), '..', '..', 'src',
-                            'sarsmith_model', 'cli.py')).read()
-    assert 'distinct_reasoning_texts' in src
+def test_epoch_patience_survives_resume():
+    import json
+    from sarsmith_model.early_stopping import EarlyStopConfig, EarlyStopper
+    a = EarlyStopper(EarlyStopConfig(patience_epochs=1., max_epochs=5))
+    a.observe(1., 1.25)
+    b = EarlyStopper(EarlyStopConfig())
+    b.load_state_dict(json.loads(json.dumps(a.state_dict())))
+    for epoch in (1.4, 1.6, 2., 2.25):
+        assert a.observe(1.2, epoch) == b.observe(1.2, epoch)
+        assert a.state_dict() == b.state_dict()
+        assert bool(b.stopped_reason) == (epoch == 2.25)

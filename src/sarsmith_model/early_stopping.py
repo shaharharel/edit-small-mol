@@ -29,7 +29,7 @@ from __future__ import annotations
 import json
 import math
 import os
-from dataclasses import dataclass, field as _field
+from dataclasses import asdict, dataclass, field as _field
 from typing import Dict, List, Optional, Sequence, Tuple
 
 MONITOR_VERSION = 'earlystop-v1'
@@ -321,18 +321,12 @@ class EarlyStopper:
             'num_bad': self.num_bad, 'n_evals': self.n_evals,
             'baseline_set': self.baseline_set, 'history': list(self.history),
             'stopped_reason': self.stopped_reason,
-            'cfg': {
-                'min_rel_improvement': self.cfg.min_rel_improvement,
-                'patience': self.cfg.patience, 'max_epochs': self.cfg.max_epochs,
-                'min_epochs_before_stop': self.cfg.min_epochs_before_stop,
-                'eval_points_per_epoch': self.cfg.eval_points_per_epoch,
-                'dedupe_plans': self.cfg.dedupe_plans,
-            },
+            'cfg': asdict(self.cfg),
             'monitor_version': MONITOR_VERSION,
         }
 
     def load_state_dict(self, d: dict) -> 'EarlyStopper':
-        c = d.get('cfg') or {}
+        c = {**asdict(self.cfg), **(d.get('cfg') or {})}
         self.cfg = EarlyStopConfig(**{k: c[k] for k in c if k in
                                       EarlyStopConfig.__dataclass_fields__})
         for k in ('best_value', 'best_eval_index', 'best_epoch', 'best_ckpt', 'num_bad',

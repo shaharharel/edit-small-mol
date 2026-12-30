@@ -192,3 +192,40 @@ def test_a_partial_adapter_restore_is_refused(tmp_path):
     m2, _ = _build()
     with pytest.raises(ValueError, match='could not place'):
         load_trainer_state(ck, m2, 'WRONG-NAME')
+
+
+@pytest.mark.parametrize('cap', [1, 2])
+@pytest.mark.usefixtures('tokenizer_dir')
+def test_capped_resume_across_partial_batch(tmp_path, cap):
+    records = [make_record(hypothesis='reason %d' % (i % 5), pair_uid=str(i),
+                           parent_smiles='C' * (i + 1)) for i in range(9)]
+    model, tok = _build(dropout=.05)
+    cfg = _cfg(8)
+    cfg.task = 'P-H'
+    cfg.sampler = 'reasoning_cap%d' % cap
+    cfg.accum = 4
+    cfg.dropout = .05
+    cfg.save_every = 1
+    path = str(tmp_path / 'saved')
+
+    def save(step, m, opt, sch, sampler, consumed, stream):
+        if step == 1:
+            save_trainer_state(path, m, opt, sch, step, 'M1', consumed, None,
+                               'row_uniform', TEMPLATE_VERSION, {}, extra=stream)
+
+    full = train(model, tok, records, cfg, str(tmp_path / 'full'), save_fn=save)
+    second, tok = _build(dropout=.05)
+    opt, sch = build_optimizer(second, cfg)
+    state = load_trainer_state(path, second, 'M1', optimizer=opt, scheduler=sch,
+                               expect_template_id=TEMPLATE_VERSION)
+    stream = state['meta']['extra']
+    resumed = train(second, tok, records, cfg, str(tmp_path / 'resumed'),
+                    start_step=1, consumed=state['consumed_example_ids'],
+                    start_epoch=stream['epoch'], start_stream_pos=stream['stream_pos'],
+                    optimizer=opt, scheduler=sch)
+    assert len(resumed['history']) == 7
+    for a, b in zip(full['history'][1:], resumed['history']):
+        for field in ('example_ids', 'lr', 'loss', 'grad_norm', 'n_microbatches'):
+            assert a[field] == b[field]
+    for x, y in zip(model.parameters(), second.parameters()):
+        assert torch.equal(x, y)

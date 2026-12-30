@@ -82,7 +82,8 @@ PYEOF
   echo "=== $label: ${#CKS[@]} checkpoints, expectations derived from its own log ==="
   printf '    %s\n' "${CKS[@]##*/}" | paste -sd' ' -
   "$PY" -m sarsmith_model.cli monitor-score \
-      --model "$MODEL" --monitor "$MONITOR" --tasks M2 --pocket-mode none \
+      --model "$MODEL" --monitor "$MONITOR" --run-dir "$OUT/$label" \
+      --tasks M2 --arms M1 M2 M3-R M3-M --pocket-mode none \
       --checkpoints "${CKS[@]}" --expect "${EXPS[@]}" \
       --out "$OUT/${label}_fieldpaper.json" 2>&1 | tail -6
   echo

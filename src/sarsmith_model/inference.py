@@ -139,6 +139,7 @@ _BUDGET_SRC = ("per-method override of chemdfm_base's single max_new_tokens=192;
                "to ~3x the gate panel's gold maximum. See data/covf_v93_runs/GATES.md.")
 #: Tokens by TASK, not by method -- what a completion must hold depends on the fields it carries.
 _BUDGET_BY_TASK = {
+    'P-H': 256, 'M5-S': 256,
     "M1": 192,        # product only; gold max 52 on the gate panel, 0.5% of corpus over 192
     "M3-M": 192,      # product only, given a plan
     "M3-R": 256,      # hypothesis + strategy; gold max 71 on the gate panel, 0.4% over 192
@@ -159,6 +160,10 @@ METHODS: Dict[str, MethodSpec] = {
     "M3-M": MethodSpec("M3-M", "M3-M", "M3-M", KIND_DIRECT,
                        note="generator alone; needs a supplied plan, so it is only decodable "
                             "inside the M3 chain or the supplied-reasoning diagnostic"),
+    "M5-H": MethodSpec("M5-H", "P-H", "P-H", KIND_DIRECT),
+    "M5-S": MethodSpec("M5-S", "M5-S", "M5-S", KIND_DIRECT),
+    "M5-M": MethodSpec("M5-M", "M3-M", "M3-M", KIND_DIRECT, note="shared molecular generator"),
+    "M5": MethodSpec("M5", "M3-M", None, KIND_CHAIN, planner="M5-H", generator="M5-M"),
     "M3": MethodSpec("M3", "M3-M", None, KIND_CHAIN, planner="M3-R", generator="M3-M",
                      note="AUTONOMOUS two-stage: M3-R's decoded plan is M3-M's input"),
     "M3-M-supplied": MethodSpec("M3-M-supplied", "M3-M", "M3-M", KIND_SUPPLIED,
@@ -373,6 +378,11 @@ class PlanAttempt:
     n_new_tokens: int = 0
     runtime_s: float = 0.0
     backend_error: str = ""
+
+    hypothesis_index: Optional[int] = None
+    strategy_index: Optional[int] = None
+    hypothesis_seed: Optional[int] = None
+    hypothesis_call: Optional[dict] = None
 
     @property
     def assigned_slots(self) -> List[int]:
@@ -945,6 +955,49 @@ def decode_plans(backend, query: Query, *, renderer: PromptRenderer, decoding, n
     return plans
 
 
+def decode_hierarchy(backend, query, renderer, decoding, root_seed, policy):
+    """Five H calls and up to ten S calls. Retain H provenance once per H draw."""
+    base = autonomous_record(query.record())
+    h_prompt = renderer.render(base, 'P-H')
+    hypotheses, plans = [], []
+    for i in range(5):
+        seed = derive_seed(SEED_STREAM_PLAN, root_seed, query.query_id, f'h{i}')
+        gen = _call(backend, h_prompt, decoding=decoding_for_method(decoding, METHODS['M5-H']),
+                    seed=seed, adapter='P-H', task='P-H')
+        parsed = parse_completion(gen.text, ('hypothesis',), policy=policy, backend_error=gen.error or '')
+        hypotheses.append((seed, gen, parsed))
+    for j in range(2):
+        for i, (hseed, hg, hp) in enumerate(hypotheses):
+            index = 5*j+i
+            seed = derive_seed(SEED_STREAM_PLAN, root_seed, query.query_id, f'h{i}', f's{j}')
+            plan = PlanAttempt(query_id=query.query_id, plan_index=index,
+                               plan_id=f'{query.query_id}#h{i}s{j}', rng_seed=seed, ok=False,
+                               hypothesis=hp.fields.get('hypothesis'), hypothesis_index=i,
+                               strategy_index=j, hypothesis_seed=hseed, parse_reason=hp.reason)
+            if j == 0:
+                plan.hypothesis_call = dict(prompt=h_prompt, raw=hg.text, error=hg.error,
+                                            tokens=hg.n_new_tokens, prompt_tokens=hg.n_prompt_tokens,
+                                            truncated=hg.hit_token_limit, seconds=hg.runtime_s)
+            if hp.ok:
+                rec = autonomous_record(query.record())
+                rec.hypothesis = escape_field_text(plan.hypothesis)
+                plan.prompt = renderer.render(rec, 'M5-S')
+                gen = _call(backend, plan.prompt, decoding=decoding_for_method(decoding, METHODS['M5-S']),
+                            seed=seed, adapter='M5-S', task='M5-S')
+                sp = parse_completion(gen.text, ('strategy',), policy=policy, backend_error=gen.error or '')
+                plan.strategy = sp.fields.get('strategy')
+                plan.ok, plan.parse_reason = sp.ok, sp.reason
+                plan.raw_text, plan.backend_error = gen.text or '', gen.error or ''
+                plan.n_prompt_tokens, plan.n_new_tokens = gen.n_prompt_tokens, gen.n_new_tokens
+                plan.hit_token_limit, plan.runtime_s = gen.hit_token_limit, gen.runtime_s
+                plan.disclosed_product = hp.disclosed_product or sp.disclosed_product
+                if plan.ok:
+                    plan.plan_text_hash = hashlib.sha256(
+                        (plan.hypothesis + chr(0) + plan.strategy).encode()).hexdigest()[:16]
+            plans.append(plan)
+    return plans
+
+
 def decode_chain(backend, query: Query, *, renderer: PromptRenderer, decoding,
                  n_plans: int, n_products: int, root_seed: int, condition_id: str,
                  parse_policy: str = POLICY_STRICT,
@@ -966,7 +1019,12 @@ def decode_chain(backend, query: Query, *, renderer: PromptRenderer, decoding,
     # generator emits a product. Handing both stages one number truncates whichever needs more,
     # and a truncated plan costs n_products slots rather than one. The override is recorded in
     # each stage's own decoding source, so the run says which budget produced which call.
-    plans = decode_plans(backend, query, renderer=renderer,
+    if spec.generator == 'M5-M':
+        if (n_plans, n_products) != (10, 2):
+            raise InferenceError('M5 requires 5 x 2 x 2')
+        plans = decode_hierarchy(backend, query, renderer, decoding, root_seed, parse_policy)
+    else:
+        plans = decode_plans(backend, query, renderer=renderer,
                          decoding=decoding_for_method(decoding, planner), n_plans=n_plans,
                          root_seed=root_seed, parse_policy=parse_policy, planner_spec=planner)
     slots = roundrobin_slots(n_plans, n_products)

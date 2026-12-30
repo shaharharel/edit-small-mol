@@ -2419,10 +2419,14 @@ def _resolve_budget(a, eligible, task, sampler) -> dict:
     #
     # IT MUST BE TESTED BEFORE `sampler is not None`. A GroupedSampler is constructed regardless of
     # cfg.sampler, so the prompt-group branch shadows every later case whenever that object exists.
-    if a.sampler == 'reasoning_cap1':
+    if a.sampler == 'final_rotation':
+        from .trainer import final_rotation
+        per_epoch_units = len(final_rotation(eligible, task, seed=a.seed, epoch=0))
+        unit_name = 'distinct_targets_or_product_prompts'
+    elif a.sampler in ('reasoning_cap1', 'reasoning_cap2'):
         from .trainer import reasoning_cap1_order
-        per_epoch_units = len(reasoning_cap1_order(eligible, task, seed=a.seed, epoch=0))
-        unit_name = 'distinct_reasoning_texts (cap-1: one row per text per epoch)'
+        per_epoch_units = len(reasoning_cap1_order(eligible, task, seed=a.seed, epoch=0, cap=int(a.sampler[-1])))
+        unit_name = ('distinct_reasoning_texts' if a.sampler == 'reasoning_cap1' else 'distinct_text_parent_draws_cap2')
     elif sampler is not None:
         per_epoch_units = len(sampler.groups)
         unit_name = 'prompt_groups'
@@ -2709,6 +2713,31 @@ def op_train(a):
 
     saved = []
 
+    # Optionally keep one candidate in host memory between full checkpoints.
+    # Every resumable checkpoint must reference a durable restore target.
+    pending = {}
+
+    def flush_best():
+        if not pending:
+            return
+        params = dict(model.named_parameters())
+        values = pending['weights']
+        with torch.no_grad():
+            live = {k: params[k].detach().to('cpu', copy=True) for k in values}
+            try:
+                for k, value in values.items():
+                    params[k].copy_(value)
+                item = stopper.history[pending['index']]
+                save_fn(pending['step'], model, None, None, None, [],
+                        {'epoch': item['epoch']}, path=pending['path'], kind='snapshot')
+                item['ckpt'] = pending['path']
+                if stopper.best_eval_index == pending['index']:
+                    stopper.best_ckpt = pending['path']
+            finally:
+                for k, value in live.items():
+                    params[k].copy_(value)
+        pending.clear()
+
     def save_fn(step, m, o, sc, samp, cons, stream_state, path=None, kind='resumable'):
         """kind='resumable' is a full training checkpoint; 'snapshot' is inference-only.
 
@@ -2719,6 +2748,8 @@ def op_train(a):
         worst pairing: a resume from one restores the weights and silently restarts the
         optimizer, the LR schedule and the consumed list from zero.
         """
+        if kind == 'resumable':
+            flush_best()
         d = path or os.path.join(a.run_dir, 'ck_step_%06d' % step)
         if stopper is not None and isinstance(stream_state, dict):
             stream_state = dict(stream_state)
@@ -2837,6 +2868,12 @@ def op_train(a):
         def eval_fn(step, m):
             epoch = step / float(steps_per_epoch)
             mv = _monitor_value(m)
+            if os.environ.get('SARSMITH_FINAL_CONTENT') == '1':
+                from .tasks import TASK_SPECS as specs
+                fields = specs[task][1]
+                mv['aggregate_value'] = mv['value']
+                mv['value'] = sum(mv['field_values'][f] for f in fields) / len(fields)
+                mv['selection_fields'] = list(fields)
             tdv = _train_diag_value(m)
             if tdv is not None:
                 _cv = {k: v for k, v in (mv.get('field_values') or {}).items()
@@ -2865,12 +2902,19 @@ def op_train(a):
             prev = min(_tr) if _tr else None
             ck = os.path.join(a.run_dir, 'snapshot_best_step_%06d' % step)
             is_new_min = prev is None or mv['value'] < prev
-            if is_new_min:
+            defer = getattr(a, 'buffer_best', False)
+            if is_new_min and defer:
+                weights = {k: v.detach().to('cpu', copy=True)
+                           for k, v in m.named_parameters() if v.requires_grad}
+                if not weights or any('lora_' not in k for k in weights):
+                    raise ValueError('Buffered checkpoints require LoRA-only training')
+                pending.update(step=step, path=ck, weights=weights, index=len(stopper.history))
+            elif is_new_min:
                 save_fn(step, m, res_holder.get('opt'), res_holder.get('sched'),
                         sampler, list(res_holder.get('consumed') or []),
                         {'epoch': epoch, 'stream_pos': 0}, path=ck, kind='snapshot')
                 res_holder['last_best'] = ck
-            d = stopper.observe(mv['value'], epoch, ckpt_dir=(ck if is_new_min else None),
+            d = stopper.observe(mv['value'], epoch, ckpt_dir=(ck if is_new_min and not defer else None),
                                 is_trained=True, detail=mv)
             # Read 'should_stop' BY NAME and fail if it is absent. The first version
             # read d.get('stop') -- a key observe() has never emitted -- so the verdict
@@ -2901,11 +2945,12 @@ def op_train(a):
                 return None
             return STOP if d['should_stop'] else None
 
-        # The step-zero evaluation, before any optimizer update.
-        mv0 = _monitor_value(model)
-        stopper.observe(mv0['value'], 0.0, ckpt_dir=None, is_trained=False, detail=mv0)
-        print('[earlystop] step 0 (diagnostic, not a baseline) monitor %.4f'
-              % mv0['value'], flush=True)
+        # A restored monitor already contains the original untrained reference.
+        if not start_step:
+            mv0 = _monitor_value(model)
+            stopper.observe(mv0['value'], 0.0, ckpt_dir=None, is_trained=False, detail=mv0)
+            print('[earlystop] step 0 (diagnostic, not a baseline) monitor %.4f'
+                  % mv0['value'], flush=True)
     else:
         print('[earlystop] NOT ENABLED: no --monitor panel given. Training will run the '
               'full planned schedule, and no early-stopping claim can be made about '
@@ -2920,6 +2965,7 @@ def op_train(a):
                 start_stream_pos=int(extra.get('stream_pos', 0)),
                 optimizer=opt, scheduler=sched)
     if stopper is not None:
+        flush_best()
         es_report = write_early_stop_report(a.run_dir, stopper)
     # The ACTUAL completed step, not the planned one. A six-step schedule stopping at
     # three wrote ck_step_000006: the directory name and the step inside it both claimed
@@ -2927,7 +2973,7 @@ def op_train(a):
     # start_step + realized, which is why it is computed and not read off a counter that
     # restarts at zero.
     final_step = start_step + int(res.get('realized_optimizer_steps') or 0)
-    if not saved or saved[-1]['step'] != final_step:
+    if not saved or saved[-1]['step'] != final_step or saved[-1]['kind'] != 'resumable':
         save_fn(final_step, model, res['optimizer'], res['scheduler'], sampler,
                 res['consumed_example_ids'],
                 {'epoch': res['epoch'], 'stream_pos': res['stream_pos']})
@@ -3934,9 +3980,12 @@ def main(argv=None):
     p.add_argument('--epochs', type=int, default=0,
                    help='with --steps 0, derive the step count from the panel size')
     p.add_argument('--save-every', type=int, default=0)
+    p.add_argument('--buffer-best', action='store_true',
+                   help='Persist the best adapter at every full save and at termination. '
+                        'Keep intermediate minima in CPU memory until superseded or saved.')
     p.add_argument('--sampler', default='grouped',
                    choices=('grouped', 'row_uniform', 'product_coverage',
-                            'global_product_dedup', 'reasoning_cap1'))
+                            'global_product_dedup', 'reasoning_cap1', 'reasoning_cap2', 'final_rotation'))
     p.add_argument('--max-episodes', type=int, default=0,
                    help='cap EPISODES (not rows); 0 means all')
     p.add_argument('--exclude-disconnected', action='store_true',

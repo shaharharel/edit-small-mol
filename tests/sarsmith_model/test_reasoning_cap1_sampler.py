@@ -70,7 +70,7 @@ def test_deterministic_for_resume():
     a = reasoning_cap1_order(recs, 'P-H', seed=7, epoch=3)
     b = reasoning_cap1_order(recs, 'P-H', seed=7, epoch=3)
     assert a == b
-    assert reasoning_cap1_order(recs, 'P-H', seed=8, epoch=3) != a or True  # seed may collide
+    assert any(reasoning_cap1_order(recs, 'P-H', seed=s, epoch=3) != a for s in range(8, 24))
 
 
 def test_a_multi_output_task_keys_on_the_TUPLE_of_its_output_texts():
@@ -92,3 +92,11 @@ def test_rows_missing_a_required_field_are_skipped_not_keyed_as_empty():
     order = reasoning_cap1_order(recs, 'P-H', seed=1, epoch=0)
     assert len(order) == 3
     assert all(recs[i].get_field('hypothesis') is not None for i, _ in order)
+
+
+def test_product_transfer_preserves_aromaticity_and_deduplicates_spellings():
+    rows = [_rec('CO', 'h', prod=y, uid=str(i))
+            for i, y in enumerate(['c1ccccc1', 'C1CCCCC1', 'C1=CC=CC=C1'])]
+    for task in ['M1', 'M3-M']:
+        selected = {i for i, _ in reasoning_cap1_order(rows, task)}
+        assert len(selected) == 2 and 1 in selected

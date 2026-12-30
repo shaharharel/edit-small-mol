@@ -202,3 +202,19 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+def clustered_ci_columns(papers, columns, n_boot=N_BOOT, seed=SEED):
+    """Batched clustered_ci with shared publication draws and query-weighted estimands."""
+    import numpy as np
+    idx=dict.fromkeys(papers)
+    idx={p:i for i,p in enumerate(idx)}
+    if not idx or len(papers)!=len(columns):raise ValueError('Mismatched cluster rows')
+    sums=np.zeros((len(idx),len(columns[0])+1))
+    for paper,row in zip(papers,columns):
+        sums[idx[paper]]+=list(row)+[1]
+    rng=random.Random(seed)
+    draws=np.array([[rng.randrange(len(idx)) for _ in idx] for _ in range(n_boot)])
+    weights=np.stack([np.bincount(row,minlength=len(idx)) for row in draws])
+    totals=weights@sums
+    estimates=np.sort(totals[:,:-1]/totals[:,[-1]],axis=0)
+    return list(zip(np.mean(columns,axis=0),estimates[int(.025*n_boot)],estimates[int(.975*n_boot)]))

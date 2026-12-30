@@ -39,7 +39,19 @@ ORACLE = {
                            'stop_epoch': 3.0, 'best_epoch': 3.0},
 }
 
-TINY = '/private/tmp/claude-501/s/705234947086/scratchpad/tiny/model'
+TINY = None
+
+
+@pytest.fixture(scope="module")
+def local_tiny_checkpoint(tmp_path_factory, real_tok, tiny_model_factory):
+    """Keep CLI checkpoint tests independent of a previous developer's scratch directory."""
+    global TINY
+    path = tmp_path_factory.mktemp("early-stop-model")
+    tiny_model_factory().save_pretrained(path)
+    real_tok.save_pretrained(path)
+    TINY = str(path)
+    yield
+    TINY = None
 
 
 def _panels(tmp, n_fit=4, n_mon=2):
@@ -113,7 +125,7 @@ def _report(run_dir):
     return d
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 @pytest.mark.parametrize('name', ['plateau', 'small_improvements', 'reset_and_tie'])
 def test_a_forced_plateau_stops_early_at_the_oracles_epoch(tmp_path, monkeypatch, name):
     """The loop stops where the independent oracle says it should."""
@@ -126,7 +138,7 @@ def test_a_forced_plateau_stops_early_at_the_oracles_epoch(tmp_path, monkeypatch
         % (name, rep.get('stop_epoch'), spec['stop_epoch']))
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_an_improving_run_is_not_stopped(tmp_path, monkeypatch):
     """THE NEGATIVE CONTROL.
 
@@ -152,7 +164,7 @@ def test_an_improving_run_is_not_stopped(tmp_path, monkeypatch):
                for h in rep['history']), [h['verdict'] for h in rep['history']]
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_the_restored_checkpoint_is_the_lowest_not_the_patience_anchor(tmp_path,
                                                                       monkeypatch):
     """Restoration is the LOWEST observed value, earliest on tie -- not the anchor.
@@ -176,7 +188,7 @@ def test_the_restored_checkpoint_is_the_lowest_not_the_patience_anchor(tmp_path,
     assert os.path.isdir(rep['restore_ckpt'])
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_a_nonfinite_monitor_value_interrupts_before_any_update(tmp_path, monkeypatch):
     """Nonfinite interrupts, and the step-zero evaluation means it does so before
     any optimizer update has been applied."""
@@ -192,7 +204,7 @@ def test_a_nonfinite_monitor_value_interrupts_before_any_update(tmp_path, monkey
         % steps)
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_stopping_state_and_best_survive_a_resume(tmp_path, monkeypatch):
     """Interrupt with a bad evaluation already recorded, resume, and keep the verdict.
 
@@ -294,7 +306,7 @@ def _unequal_monitor_panel(tmp):
     return p
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_the_monitor_groups_on_the_rendered_prompt_not_on_a_row_id(tmp_path, monkeypatch):
     """The production monitor path must aggregate, not reduce to a per-row mean.
 
@@ -330,7 +342,7 @@ def test_the_monitor_groups_on_the_rendered_prompt_not_on_a_row_id(tmp_path, mon
     assert det['n_papers'] == 2
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_excluded_monitor_records_are_counted_not_silently_dropped(tmp_path, monkeypatch):
     """`except ValueError: continue` said "skip and count" and counted nothing.
 
@@ -353,7 +365,7 @@ def test_excluded_monitor_records_are_counted_not_silently_dropped(tmp_path, mon
     assert 'monitor' in str(ei.value).lower() or 'max_len' in str(ei.value)
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_the_final_checkpoint_records_the_step_that_happened_not_the_one_planned(
         tmp_path, monkeypatch):
     """Six planned, stopped at three -> the last checkpoint is step 3, not step 6.
@@ -385,7 +397,7 @@ def test_the_final_checkpoint_records_the_step_that_happened_not_the_one_planned
     assert kind['absolute_completed_optimizer_step'] == 3
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_a_snapshot_is_refused_as_a_resume_source(tmp_path, monkeypatch):
     """Refused, not documented. Resuming from an adapter-only snapshot would restart the
     optimizer, the LR schedule and the example stream from zero while reporting a
@@ -403,7 +415,7 @@ def test_a_snapshot_is_refused_as_a_resume_source(tmp_path, monkeypatch):
         load_trainer_state(os.path.join(run_dir, snaps[0]), model, 'M1')
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_the_monitor_weights_do_NOT_follow_the_training_weights(tmp_path, monkeypatch):
     """The sibling of the uniform-scaling no-op test, and the opposite defect.
 
@@ -517,7 +529,7 @@ def test_rows_with_differing_field_sets_refuse_to_claim_exact_reweighting():
     assert out['value'] == 1.5
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_monitor_score_reproduces_the_value_that_training_recorded(tmp_path, monkeypatch):
     """The re-score op, exercised end to end on the path it will run on B.
 
@@ -581,7 +593,7 @@ def test_monitor_score_reproduces_the_value_that_training_recorded(tmp_path, mon
         'frozen and trained scored identically: the adapter was not loaded')
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_monitor_score_refuses_a_mismatched_control_length(tmp_path):
     """A control whose length differs from the thing it controls checks the wrong pairs
     silently. It must refuse rather than zip them together."""
@@ -597,7 +609,7 @@ def test_monitor_score_refuses_a_mismatched_control_length(tmp_path):
                   '--checkpoints', 'frozen', 'frozen', '--expect', '0.5'])
 
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_no_early_stop_records_the_verdict_and_keeps_training(tmp_path, monkeypatch):
     """The carry-to-162 diagnostic must not stop when the rule fires -- the firing is the
     thing under examination, and a run that obeys it cannot show what comes after.
@@ -852,7 +864,7 @@ def test_the_reservation_refuses_a_second_holder_and_names_it(tmp_path):
 # recounts from the logged example_id STRINGS. The two share no code path.
 # ---------------------------------------------------------------------------
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, monkeypatch):
     run_dir, _ = _run(str(tmp_path), [1.0, 0.9, 0.8, 0.7, 0.6, 0.5], 'exposure', monkeypatch)
     rows = [json.loads(l) for l in open(os.path.join(run_dir, 'train_log.jsonl')) if l.strip()]
@@ -914,7 +926,7 @@ def test_live_exposure_matches_an_independent_recount_from_the_ids(tmp_path, mon
 # serialise a new field -- there is no second copy to fall out of step.
 # ---------------------------------------------------------------------------
 
-@pytest.mark.skipif(not os.path.isdir(TINY), reason='tiny model fixture not built')
+@pytest.mark.usefixtures("local_tiny_checkpoint")
 @pytest.mark.parametrize('mode', ['exposure_decay', 'first_only'])
 def test_repetition_counters_survive_a_restore(tmp_path, monkeypatch, mode, capsys):
     series = [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3]
@@ -928,8 +940,11 @@ def test_repetition_counters_survive_a_restore(tmp_path, monkeypatch, mode, caps
     assert seen_end > 0, 'no prompt-plan combinations were counted at all'
 
     cks = sorted(glob.glob(os.path.join(run_dir, 'ck_step_*')))
-    if not cks:
-        pytest.skip('no checkpoint was written, so a restore cannot be exercised')
+    # A new minimum on the last step now also writes a full terminal checkpoint.
+    # Exercise replay from the last checkpoint with training still left.
+    assert int(cks[-1].split('_')[-1]) == len(rows)
+    cks = [path for path in cks if int(path.split('_')[-1]) < len(rows)]
+    assert cks
     resumed, _ = _run(str(tmp_path), series, 'rep_%s_resumed' % mode, monkeypatch,
                       resume_from=cks[-1],
                       extra=('--reasoning-repetition-mode', mode, '--save-every', '1'))
@@ -944,3 +959,46 @@ def test_repetition_counters_survive_a_restore(tmp_path, monkeypatch, mode, caps
         'the resumed run began with %d counted combinations -- the counter reset, so the '
         'second half of the run trained under uncorrected supervision'
         % rrows[0]['distinct_prompt_plan_seen'])
+
+
+@pytest.mark.usefixtures("local_tiny_checkpoint")
+@pytest.mark.parametrize('mode', ['reasoning_cap1', 'reasoning_cap2'])
+def test_epoch_patience_and_history_match_after_cli_resume(tmp_path, monkeypatch, mode):
+    args = ('--sampler', mode, '--save-every', '1', '--eval-every', '1',
+            '--patience-epochs', '1.0', '--dropout', '0.05')
+    full, _ = _run(str(tmp_path), [2., 1., 1.2], 'control', monkeypatch, extra=args)
+    ck = os.path.join(full, 'ck_step_000001')
+    resumed, _ = _run(str(tmp_path), [1.2], 'continuation', monkeypatch,
+                      resume_from=ck, extra=args)
+    a, b = _report(full), _report(resumed)
+    assert a['stopped_reason'] == b['stopped_reason']
+    assert a['cfg']['patience_epochs'] == b['cfg']['patience_epochs'] == 1.
+    assert a['restore_target'] == b['restore_target']
+    def signature(r):
+        return [(h['epoch'], h['value'], h['is_trained'], h['should_stop'])
+                for h in r['history']]
+    assert signature(a) == signature(b)
+
+
+@pytest.mark.usefixtures("local_tiny_checkpoint")
+def test_buffered_best_preserves_both_selected_and_final_weights(tmp_path, monkeypatch):
+    from pathlib import Path
+    import torch
+    from safetensors.torch import load_file
+    opts = ('--eval-every', '1', '--patience-epochs', '1.0', '--save-every', '3')
+    results = []
+    for mode in ((), ('--buffer-best',)):
+        directory, _ = _run(str(tmp_path), [2., 1.5, 1.4, 1.41, 1.399, 1.5],
+                            'mode%d' % len(mode), monkeypatch, extra=opts + mode)
+        report = _report(directory)
+        final = sorted(Path(directory).glob('ck_step_*'))[-1]
+        paths = [Path(report['restore_target']), final]
+        results.append([load_file(str(next(d.rglob('adapter_model.safetensors')))) for d in paths])
+        for ck in Path(directory).glob('ck_step_*'):
+            saved = json.loads((ck/'meta.json').read_text())['extra']['early_stop']
+            for h in saved['history']:
+                if h['ckpt']:
+                    assert Path(h['ckpt']).is_dir()
+    for a, b in zip(*results):
+        assert a.keys() == b.keys()
+        assert all(torch.equal(a[k], b[k]) for k in a)
