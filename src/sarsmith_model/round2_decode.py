@@ -20,7 +20,7 @@ def extract(raw, task):
     return out if not s else {}
 
 
-def hf_call(model, tok, arm):
+def hf_call(model, tok, arm, protocol="extended-dev1"):
     import torch
 
     model.eval()
@@ -29,7 +29,7 @@ def hf_call(model, tok, arm):
     @torch.inference_mode()
     def call(row, task, ctx, seed):
         route(model, arm, task)
-        p = prompt(tok, row, task, ctx)
+        p = prompt(tok, row, task, ctx, protocol)
         x = tok(p, return_tensors="pt", add_special_tokens=False).to(model.device)
         n = x.input_ids.shape[1]
         if n + LIMITS[task] > model.config.max_position_embeddings:
@@ -61,12 +61,16 @@ def hf_call(model, tok, arm):
     return call
 
 
-def trajectory(arm, row, checkpoint, call, k=10):
+def trajectory(arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
     assert k in (1, 2, 5, 10, 20)
     q = row["query_id"]
     visible = {a: row[a] for a in "XG"}
+    if protocol != "extended-dev1" and (
+        protocol != "validation-concise-v2" or row.get("partition") != "validation"
+    ):
+        raise ValueError("diagnostic prompt requires validation")
     policy = dict(
-        version="extended-dev1",
+        version=protocol,
         limits=LIMITS,
         top_p=0.95,
         temperature=0.8,
@@ -158,7 +162,7 @@ def trajectory(arm, row, checkpoint, call, k=10):
     )
 
 
-def own(directory, arm, row, checkpoint, call, k=10):
+def own(directory, arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
     # One authoritative filesystem owner. A cross-site launcher must additionally
     # reserve the complete query set centrally before transferring any shard.
     d = Path(directory) / arm.name
@@ -185,7 +189,7 @@ def own(directory, arm, row, checkpoint, call, k=10):
             }:
                 raise ValueError("conflicting fingerprint")
             k = max(k, len(old["attempts"]))
-        doc = trajectory(arm, row, checkpoint, cache, k)
+        doc = trajectory(arm, row, checkpoint, cache, k, protocol)
         if old and old["identity"] != doc["identity"]:
             raise ValueError("protocol mismatch")
         if old and old["attempts"] != doc["attempts"][: len(old["attempts"])]:

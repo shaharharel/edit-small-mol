@@ -44,7 +44,7 @@ def queries(root, scope):
     return records.to_dict("records")
 
 
-def verify_saved(doc, arm, row, checkpoint, tokenizer, k):
+def verify_saved(doc, arm, row, checkpoint, tokenizer, k, protocol="extended-dev1"):
     """Reconstruct the entire call graph from recorded tokens, never sample."""
     from sarsmith_model.round2 import prompt, IM_END_ID
     from sarsmith_model.round2_decode import trajectory
@@ -57,7 +57,7 @@ def verify_saved(doc, arm, row, checkpoint, tokenizer, k):
         c = calls.pop((task, seed), None)
         if not c or c["context"] != context:
             raise ValueError("call lineage")
-        x = prompt(tokenizer, visible, task, context)
+        x = prompt(tokenizer, visible, task, context, protocol)
         ids = c["ids"]
         if (
             x != c["prompt"]
@@ -85,7 +85,7 @@ def verify_saved(doc, arm, row, checkpoint, tokenizer, k):
             )
         }
 
-    rebuilt = trajectory(arm, row, checkpoint, read, k)
+    rebuilt = trajectory(arm, row, checkpoint, read, k, protocol)
     if calls or doc != rebuilt:
         raise ValueError("saved trajectory mismatch")
 
@@ -173,9 +173,9 @@ def main(args):
         raise PermissionError("test locked")
     if release["limits"] != LIMITS:
         raise ValueError("decode mismatch")
-    for file, h in release["weights"].items():
-        if digest(Path(args.model) / file) != h:
-            raise ValueError("checkpoint")
+    from experiments.sarsmith_round2.runtime import check_runtime
+
+    check_runtime(args.model, args.out, release, False, torch.cuda.get_device_name())
     fingerprint = digest(src / "best.pt")
     if fingerprint != approved["checkpoint"]:
         raise ValueError("generator fingerprint")

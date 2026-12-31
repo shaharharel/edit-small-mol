@@ -20,12 +20,12 @@ def audit(root, tok):
         if not (folder / "outputs").exists() or not (folder / "exit").exists():
             continue
         stage = (folder.parent / "mode").read_text().strip()
-        if stage not in ("replay", "cycle30", "heldout", "reciprocal"):
+        if stage not in ("replay", "cycle30", "heldout", "concise", "reciprocal"):
             continue
         records = [json.loads(s) for s in log.read_text().splitlines()]
         key = (
             records[0]["source"]
-            if stage == "heldout"
+            if stage in ("heldout", "concise")
             else next(r["sha256"] for r in records if "sha256" in r)
         )
         n = folder.name
@@ -36,15 +36,23 @@ def audit(root, tok):
             q = p.stem
             k = (
                 2
-                if stage == "heldout"
+                if stage in ("heldout", "concise")
                 else 10
                 if q == panel["rows"][panel["validation"][0]]["query_id"]
                 else 1
             )
-            verify_saved(d, a, rows[q], key, tok, k)
+            verify_saved(
+                d,
+                a,
+                rows[q],
+                key,
+                tok,
+                k,
+                "validation-concise-v2" if stage == "concise" else "extended-dev1",
+            )
             attempts += k
             calls += len(d["calls"])
-        assert attempts == (8 if stage == "heldout" else 12)
+        assert attempts == (8 if stage in ("heldout", "concise") else 12)
         print(stage, n, attempts, calls, key, flush=True)
 
 

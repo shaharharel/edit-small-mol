@@ -58,7 +58,7 @@ for m in IDS:
                     "qualification": 308,
                     "common": 520,
                     "extended": 4120,
-                    "parent_only": None,
+                    "parent_only": 1566,
                 }[stage],
             )
         )

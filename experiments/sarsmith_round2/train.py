@@ -94,9 +94,9 @@ def main(args):
             raise ValueError("critic revision")
         critic.load_state_dict(torch.load(path, weights_only=True, map_location="cpu"))
     if not dev:
-        for file, h in release["weights"].items():
-            if digest(Path(args.model) / file) != h:
-                raise ValueError("backbone identity")
+        from experiments.sarsmith_round2.runtime import check_runtime
+
+        check_runtime(args.model, args.out, release, True, torch.cuda.get_device_name())
         if cache and cache.ident != release["encoders"][arm.encoder]:
             raise ValueError("encoder revision")
     identity = dict(
@@ -176,7 +176,9 @@ def main(args):
             if dev:
                 # Only the CPU rehearsal deliberately concentrates verified pairs.
                 # Preserve every original row, mask and production ordering outside QA.
-                order = sorted(order, key=lambda item: item[0]["pair_uid"] not in eng.negative)
+                order = sorted(
+                    order, key=lambda item: item[0]["pair_uid"] not in eng.negative
+                )
                 if not eng.negative:
                     raise ValueError("no active counterfactuals for rehearsal")
             log(

@@ -83,9 +83,14 @@ def check(name, path):
                 allow_nan=False,
             )
         )
-    call = hf_call(model, tok, arm)
+    protocol = (
+        "validation-concise-v2"
+        if Path("../mode").read_text().strip() == "concise"
+        else "extended-dev1"
+    )
+    call = hf_call(model, tok, arm, protocol)
     for row in rows[3::8]:
-        doc = own("outputs", arm, row, ck["sha256"], call, 2)
+        doc = own("outputs", arm, row, ck["sha256"], call, 2, protocol)
         print(json.dumps(dict(generated=row["query_id"], k=len(doc["attempts"]))))
     print(json.dumps(dict(done=True)))
 

@@ -467,3 +467,49 @@ def test_saved_generation_audit(real_tok, name):
     d["attempts"][0]["status"] = "edited"
     with pytest.raises(ValueError):
         verify_saved(d, arm, example, "abc", real_tok, 10)
+
+
+def test_release_runtime_enforces_pins(tmp_path, monkeypatch):
+    import json
+    from experiments.sarsmith_round2 import runtime
+
+    pins = json.loads(
+        runtime.Path(runtime.__file__).with_name("runtime.json").read_text()
+    )
+    device = "NVIDIA A100-SXM4-40GB"
+    release = dict(weights=pins["weights"], reviewed_devices=[device, "NVIDIA H100"])
+    with pytest.raises(PermissionError):
+        runtime.check_runtime(tmp_path, tmp_path, release, True, "NVIDIA H100")
+    with pytest.raises(PermissionError):
+        runtime.check_runtime(
+            tmp_path, tmp_path, dict(release, weights={}), True, device
+        )
+    with pytest.raises(PermissionError):
+        runtime.check_runtime(
+            tmp_path, tmp_path, release, True, device, lambda k: "incorrect"
+        )
+    monkeypatch.setattr(runtime, "digest", lambda p: pins["weights"][p.name])
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        runtime.shutil, "disk_usage", lambda p: SimpleNamespace(free=2**31)
+    )
+    with pytest.raises(OSError):
+        runtime.check_runtime(
+            tmp_path, tmp_path, release, True, device, pins["packages"].get
+        )
+    runtime.check_runtime(
+        tmp_path, tmp_path, release, False, device, pins["packages"].get
+    )
+
+
+def test_validation_prompt_cannot_enter_test(real_tok):
+    from sarsmith_model.round2_decode import trajectory
+
+    r = dict(row(1), query_id="v", partition="test")
+    version = "validation-concise-v2"
+    with pytest.raises(ValueError):
+        trajectory(Arm("A4"), r, "id", None, 1, version)
+    p = prompt(real_tok, r, "HSY", {}, version)
+    assert "..." not in p and "SMILES" in p
+    assert p != prompt(real_tok, r, "HSY", {})

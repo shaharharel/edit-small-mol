@@ -14,6 +14,7 @@ def deploy(
     reciprocal=False,
     extended=False,
     heldout=False,
+    concise=False,
 ):
     if extended:
         assert replay and not reciprocal and not diagnostic
@@ -88,7 +89,7 @@ def deploy(
     if extended:
         launcher = "start.sh cycle30"
     if heldout:
-        launcher = "start.sh heldout"
+        launcher = "start.sh concise" if concise else "start.sh heldout"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -118,7 +119,8 @@ def deploy(
 if __name__ == "__main__":
     import sys
 
-    heldout = sys.argv[1] == "--heldout"
+    concise = sys.argv[1] == "--concise"
+    heldout = concise or sys.argv[1] == "--heldout"
     reciprocal = sys.argv[1] == "--reciprocal"
     extended = sys.argv[1] == "--cycle30"
     replay = extended or sys.argv[1] == "--replay" or reciprocal
@@ -133,4 +135,5 @@ if __name__ == "__main__":
         reciprocal,
         extended,
         heldout,
+        concise,
     )

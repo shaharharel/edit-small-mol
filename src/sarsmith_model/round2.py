@@ -90,16 +90,30 @@ def epoch(rows, arm, e, seed=SEED):
     return out
 
 
-def prompt(tok, r, request, context):
+def prompt(tok, r, request, context, protocol="extended-dev1"):
     parts = [
         "Parent SMILES: " + r["X"],
         ("Objective: " + r["G"]) if r["G"] else "Parent-only optimization.",
     ]
     parts.extend(FIELDS[k] + ": " + context[k] for k in "HS" if context.get(k))
-    parts.append(
-        "Return only these fields in order, with product as SMILES if requested: "
-        + "".join("<%s>...</%s>" % (FIELDS[k], FIELDS[k]) for k in request)
-    )
+    if protocol == "extended-dev1":
+        parts.append(
+            "Return only these fields in order, with product as SMILES if requested: "
+            + "".join("<%s>...</%s>" % (FIELDS[k], FIELDS[k]) for k in request)
+        )
+    elif protocol == "validation-concise-v2":
+        instructions = {
+            "H": "hypothesis (one short sentence explaining the chemical rationale)",
+            "S": "strategy (one short sentence specifying the edit)",
+            "Y": "product (one complete SMILES for the proposed analogue)",
+        }
+        parts.append(
+            "Write only the following XML elements in this order. Fill each with actual content. Do not use placeholders or lists. "
+            + "; ".join(instructions[k] for k in request)
+            + "."
+        )
+    else:
+        raise ValueError("unknown prompt protocol")
     return tok.apply_chat_template(
         [dict(role="user", content="\n".join(parts))],
         tokenize=False,
