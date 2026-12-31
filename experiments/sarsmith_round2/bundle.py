@@ -106,7 +106,7 @@ def main(root, phase):
         lines = [
             "# " + phase + " • internal development only",
             "",
-            "Read Development.xlsx and QA.csv first. Missing rows are pending. Scripts and hashes are in implementation and source.patch. The CPU exercise uses tiny random weights. It cannot predict chemical quality. Only corresponding GCP logs establish real optimization and inference. No production approval is present.",
+            "Read Development.xlsx and review_matrix.csv first. QA.csv is the original ten-update screen only. The later gates use separate samples and checkpoints. Missing rows are pending. Scripts and hashes are in implementation and source.patch. The CPU exercise uses tiny random weights. It cannot predict chemical quality. Only corresponding GCP logs establish real optimization and inference. No production approval is present.",
             "",
             "## Evidence",
             "",
@@ -128,7 +128,7 @@ def main(root, phase):
                 "",
                 "## Interpretation",
                 "",
-                "Revision 7ff914d failed before optimization in the reporting denominator. Revision 59e9080 tested wiring with a different objective scale, decay and first LR. Neither is included in scientific comparisons. Corrected runs are 385e157b67 on A with the existing early_stopping.py supplied before execution, dc1364ec2d on B and da7e909a43 for the second cycle. D1 and both C arms have provisional development parents. Use v3 for the revised counterfactual audit. Its released ledger is distinct from the first fixed fixture. The small sample has no power to select a method.",
+                "The original B host lost temporary files on termination. Recovered fixed fixtures use dc1364ec2d-r1. C1 diagnostics were repeated after correcting an assumption about complete labels. The cycle30 checkpoint hashes and persistence receipts are in evidence. The margin stress test is a concentrated development fixture and never a natural exposure estimate. Revision 7ff914d failed before optimization in the reporting denominator. Revision 59e9080 tested wiring with a different objective scale, decay and first LR. Neither is included in scientific comparisons. Corrected runs are 385e157b67 on A with the existing early_stopping.py supplied before execution, dc1364ec2d on B and da7e909a43 for the second cycle. D1 and both C arms have provisional development parents. Use v3 for the revised counterfactual audit. Its released ledger is distinct from the first fixed fixture. The small sample has no power to select a method.",
                 "",
                 "Common validation and test populations remain fixed. Previous test results informed model design. Only historical M1 is rescored here. See review/reconciliation.csv, coverage.csv and lengths.log. The CPU and GCP sources are versioned separately from the sealed production release.",
             ]

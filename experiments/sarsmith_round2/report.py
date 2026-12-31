@@ -159,6 +159,9 @@ def report(root):
         tables["Schema and chemistry"] = outcomes
         cycles.to_csv(root / "cycle_cost.csv", index=False)
         outcomes.to_csv(root / "cycle_outcomes.csv", index=False)
+    from review_gates import build
+
+    tables = {**build(root, tables["Evidence gates"], cycles), **tables}
     if "Generation calls" in tables:
         from call_audit import summarize
 
