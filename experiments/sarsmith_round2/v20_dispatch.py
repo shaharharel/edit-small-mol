@@ -171,10 +171,14 @@ cat claim-{a}/id"""
             print("CHECK", a, status, flush=True)
             incident = DEST / f"alert-{job}"
             if not incident.exists():
-                from experiments.sarsmith_takeover.hourly import notify
-
-                notify(f"Validation {a} job {job} requires review. {status}")
-                incident.write_text(str(status))
+                try:
+                    import sys
+                    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"sarsmith_takeover"))
+                    from experiments.sarsmith_takeover.hourly import notify
+                    notify(f"Validation {a} job {job} requires review. {status}")
+                    incident.write_text(str(status))
+                except Exception:
+                    traceback.print_exc()
     pd.DataFrame(rows).to_csv(DEST / "dispatch.csv", index=False)
 
 
