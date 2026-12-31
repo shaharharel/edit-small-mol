@@ -25,6 +25,18 @@ def unpack(m,q,doc):
  if m in ('M3','M5'):assert [a['plan_index'] for a in rows]==list(range(10))*2 and len(doc['plans'])==10
  return [((r.get('product_smiles_raw') if m in ('Mol2Mol','frequent','random') else
            parse_generation(r.get('raw_text') or '',allow_tier3=True).smiles) or '') for r in rows]
+def terminal_product_diagnostic(text):
+ """Diagnostic only. Does the final product field parse in isolation?
+ Never changes the frozen benchmark recovery stream or forgives malformed reasoning.
+ """
+ import re
+ from sarsmith_eval.baselines.lm.parsing import strip_think
+ body,_=strip_think(text or '')
+ if len(re.findall(r"</?product>",body,re.I))!=2 or re.search(r"\bproduct\s*:",body,re.I):return None
+ m=re.search(r"(<product>[^<>]*</product>)\s*(?:<\|im_end\|>)?\s*$",body,re.I)
+ if not m:return None
+ return parse_generation(m[1],allow_tier3=False).smiles
+
 def score(m,q,doc,ref,training=None,*,extended=False):
  if extended:
   from sarsmith_model.round2 import IDS
@@ -115,6 +127,9 @@ def score(m,q,doc,ref,training=None,*,extended=False):
    row['distinct_alt_recovered']=len(supported&g)
    row['exact_change']=int(bool(alternative&set(v.u_k))) if alternative else None
    row['exact_change_recall']=len(alternative&set(v.u_k))/len(alternative) if alternative else None
+   diagnostics=[terminal_product_diagnostic(r.get('raw_text')) for r in a[:k]]
+   row['isolated_tag_valid_v1']=sum(met.accept_generated(y).ok for y in diagnostics if y)
+   row['valid_tag_lost_by_parser_v1']=sum(bool(y and met.accept_generated(y).ok and not raw[i]) for i,y in enumerate(diagnostics))
    row['strict_schema']=sum(r['status']=='ok' for r in a[:k])
    if plans:
     selected=[plans[j] for j in sorted({r['plan_index'] for r in a[:k]})]

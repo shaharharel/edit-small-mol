@@ -1,14 +1,19 @@
 #!/bin/bash
 set -eu
 export HF_HUB_OFFLINE=1 PYTHONPATH=$PWD/src
+if [[ $1 = reciprocal ]]; then
+ deadline=$((SECONDS+7200))
+ while [[ ! -s ../da7e909a43/mode && $SECONDS -lt $deadline ]];do sleep 15; done
+fi
 exec 9>/mnt/covfout/sarsmith/codex_gpu.lock
 flock -w 7200 9 || exit 75
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 base=$PWD
 mode=$1
 shift
-[[ $mode = dev || $mode = replay ]] || exit 64
+[[ $mode = dev || $mode = replay || $mode = reciprocal ]] || exit 64
 echo "$mode" >mode
+if [[ $mode = reciprocal ]];then mode=replay;fi
 for id in "$@";do
  mkdir "$id"
  cd "$id"

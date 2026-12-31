@@ -68,6 +68,26 @@ def main(name, path, scratch):
         paths=ev["target_modules"],
     )
 
+    if c is not None:
+        log(critic_sha=digest("../critic.pt"))
+        from sarsmith_model.compatibility import text_features
+        from sarsmith_model.round2 import forward, encode
+
+        model.eval()
+        example = valid[0]
+        x = next(encode(tok, example, arm, "Y"))
+        _, h = forward(model, arm, x)
+        penalty = c.penalty(text_features(example).cuda(), engine.head(h))
+        penalty.backward()
+        reach = sum(
+            float(w.grad.norm())
+            for k, w in engine.params.items()
+            if "lora_" in k and w.grad is not None
+        )
+        assert reach > 0 and all(w.grad is None for w in c.parameters())
+        log(critic_lora_gradient=reach)
+        engine.opt.zero_grad(set_to_none=True)
+
     def evaluate():
         b = engine.evaluate([r for r, _ in order[:4]])
         log(step=engine.step, phase="fixed", loss=b.pop("loss"), **b)

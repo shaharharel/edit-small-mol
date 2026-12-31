@@ -7,7 +7,7 @@ from sarsmith_model.round2 import SEED
 from sklearn.metrics import roc_auc_score
 
 
-def main(o, enc):
+def main(o, enc, stress=False):
     torch.manual_seed(SEED)
     torch.set_num_threads(2)
     t = pd.read_parquet(o / "dataset/train.parquet")
@@ -50,6 +50,64 @@ def main(o, enc):
     tr = p[~p.heldout]
     va = p[p.heldout]
     assert not set(tr.paper) & set(va.paper)
+    if stress:
+        # Keep calibration papers untouched. Hold out whole donor/anchor components.
+        tr = tr.copy()
+        tr["donor_paper"] = [t[q]["paper_id"] for q in tr.donor]
+        papers = set(tr.paper) | set(tr.donor_paper)
+        assert papers.isdisjoint(set(va.paper) | {t[q]["paper_id"] for q in va.donor})
+        folds = []
+        while papers:
+            group = {min(papers)}
+            while True:
+                related = tr[tr.paper.isin(group) | tr.donor_paper.isin(group)]
+                union = set(related.paper) | set(related.donor_paper)
+                if union == group:
+                    break
+                group = union
+            papers -= group
+            folds.append(group)
+        audit = []
+        for group in folds:
+            fit = tr[~tr.paper.isin(group)]
+            test = tr[tr.paper.isin(group)]
+            assert set(fit.donor_paper).isdisjoint(group)
+            x, d, y = batch(fit)
+            u, v, w = batch(test)
+            torch.manual_seed(SEED)
+            c = Critic(d.shape[-1])
+            opt = torch.optim.AdamW(c.parameters(), lr=0.003)
+            for i in range(100):
+                opt.zero_grad()
+                loss = F.binary_cross_entropy_with_logits(c(x, d), y)
+                loss.backward()
+                opt.step()
+            c.eval().requires_grad_(False)
+            res = dict(
+                group=sorted(group), anchors=len(test), donor_plans=test.wrong.nunique()
+            )
+            for key, txt, feature_delta in [
+                ("full", u, v),
+                ("text_only", u, 0 * v),
+                ("delta_only", 0 * u, v),
+                ("shuffled", u, v[torch.randperm(len(v))]),
+            ]:
+                probs = c(txt, feature_delta).sigmoid()
+                res[key] = dict(
+                    auc=float(roc_auc_score(w, probs)),
+                    brier=float((w - probs).square().mean()),
+                )
+            audit.append(res)
+        (root / "component_stress.json").write_text(json.dumps(audit, indent=2))
+        print(
+            enc,
+            len(audit),
+            {
+                k: round(float(np.mean([x[k]["auc"] for x in audit])), 4)
+                for k in ("full", "text_only", "delta_only", "shuffled")
+            },
+        )
+        return
     x, d, y = batch(tr)
     u, v, w = batch(va)
     c = Critic(d.shape[-1])
@@ -88,4 +146,4 @@ def main(o, enc):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), sys.argv[2])
+    main(Path(sys.argv[1]), sys.argv[2], "--stress" in sys.argv)

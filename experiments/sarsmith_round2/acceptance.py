@@ -110,9 +110,29 @@ def inspect(root):
                 rec["query_per_hour"] = next(
                     (3600 / r["seconds"] for r in data if r.get("k") == 10), None
                 )
+        diag = list((root / "evidence").glob("*/*/" + name + "/diagnostic.jsonl"))
+        if diag:
+            f = max(diag, key=lambda p: p.stat().st_mtime)
+            data = [
+                json.loads(s) for s in f.read_text().splitlines() if s.endswith("}")
+            ]
+            rec["reload_error"] = next(
+                (r["abs_error"] for r in data if "abs_error" in r), None
+            )
+            if f.with_suffix(".exit").exists():
+                rec["reload"] = (
+                    f.with_suffix(".exit").read_text().strip() == "0"
+                    and bool(data)
+                    and data[-1].get("done")
+                    and rec["reload_error"] < 1e-5
+                )
         if "failed" in [rec.get("overfit"), rec.get("replay")]:
             rec["verdict"] = "FAIL"
-        elif rec.get("overfit") != "finished" or rec.get("replay") != "finished":
+        elif (
+            rec.get("overfit") != "finished"
+            or rec.get("replay") != "finished"
+            or "reload" not in rec
+        ):
             rec["verdict"] = "PENDING"
         else:
             bad = [k for k, v in rec.items() if v is False]

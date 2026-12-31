@@ -111,3 +111,28 @@ for mode in ["C1", "C2"]:
         (o / "v3" / (mode + ("_key" if show else "_blind") + ".html")).write_text(
             "".join(blocks)
         )
+
+audit = []
+from difflib import SequenceMatcher
+
+for (mode, reserved), sub in p[p.reason == "accepted"].groupby(["mode", "heldout"]):
+    diff = [SequenceMatcher(None, r.S, r.wrong).ratio() for r in sub.itertuples()]
+    audit.append(
+        dict(
+            mode=mode,
+            reserved_for_critic=reserved,
+            candidates=len(sub),
+            anchors=sub.anchor.nunique(),
+            papers=sub.paper.nunique(),
+            largest_paper_share=sub.paper.value_counts(normalize=True).max(),
+            distinct_changed_strategy=sub.wrong.nunique(),
+            median_length_ratio=(sub.wrong.str.len() / sub.S.str.len()).median(),
+            median_character_similarity=pd.Series(diff).median(),
+            median_morgan=pd.to_numeric(sub.similarity, errors="coerce")
+            .dropna()
+            .median()
+            if mode == "C2"
+            else None,
+        )
+    )
+pd.DataFrame(audit).to_csv(o / "v3/negative_bias.csv", index=False)

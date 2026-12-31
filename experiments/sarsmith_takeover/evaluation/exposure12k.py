@@ -34,6 +34,16 @@ def refs12(split="test"):
  assert len(pairs)==n and len({r['pair_uid'] for r in pairs})==n
  out=benchmark_exposure_universes(pairs,v)
  assert len(out)==k
+ # A reference assembled from several episodes may omit scalar metadata.
+ # Recover only a unique publication anchored by the frozen complete pairs.
+ source=m.groupby('prompt_group_M2').paper_id.agg(set)
+ if set(source.index)!=set(out) or any(len(ids)!=1 for ids in source):
+  raise ValueError("ambiguous publication cluster")
+ for uid,ref in out.items():
+  paper=next(iter(source[uid]))
+  if ref.paper_id and ref.paper_id!=paper:raise ValueError('reference publication mismatch')
+  ref.paper_id=paper
+ if len({r.paper_id for r in out.values()})!=cfg['partitions'][split]['papers']:raise ValueError("publication census")
  return out
 if __name__=='__main__':
  x=refs12()

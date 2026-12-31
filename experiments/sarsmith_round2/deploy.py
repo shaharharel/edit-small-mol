@@ -5,7 +5,9 @@ from pathlib import Path
 from sarsmith_model.round2 import IDS
 
 
-def deploy(h, ids, o, replay=False, diagnostic=False):
+def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False):
+    if reciprocal and (not replay or ids != ["D1"]):
+        raise ValueError("only D1")
     assert (
         h in ("a", "b") and ids and set(ids) <= set(IDS) and len(set(ids)) == len(ids)
     )
@@ -49,15 +51,26 @@ def deploy(h, ids, o, replay=False, diagnostic=False):
         for path in [
             o / "fixture.json",
             o / "negative.json",
-            o / ("v3/descriptor/critic.pt" if replay else "descriptor/critic.pt"),
+            o
+            / (
+                "v3/descriptor/reciprocal.pt"
+                if reciprocal
+                else "v3/descriptor/critic.pt"
+                if replay
+                else "descriptor/critic.pt"
+            ),
         ]:
-            tf.add(path, arcname=path.name)
+            tf.add(
+                path, arcname="critic.pt" if path.name == "reciprocal.pt" else path.name
+            )
     archive = payload.getvalue()
     launcher = (
         ("checkpoint_qa.sh " + ("385e157b67" if h == "a" else "dc1364ec2d"))
         if diagnostic
         else "start.sh " + ("replay" if replay else "dev")
     )
+    if reciprocal:
+        launcher = "start.sh reciprocal"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -87,9 +100,15 @@ def deploy(h, ids, o, replay=False, diagnostic=False):
 if __name__ == "__main__":
     import sys
 
-    replay = sys.argv[1] == "--replay"
+    reciprocal = sys.argv[1] == "--reciprocal"
+    replay = sys.argv[1] == "--replay" or reciprocal
     diagnostic = sys.argv[1] == "--diagnostic"
     args = sys.argv[2:] if replay or diagnostic else sys.argv[1:]
     deploy(
-        args[0], args[1:], Path.home() / "Documents/SARsmith/round2", replay, diagnostic
+        args[0],
+        args[1:],
+        Path.home() / "Documents/SARsmith/round2",
+        replay,
+        diagnostic,
+        reciprocal,
     )

@@ -351,3 +351,83 @@ def test_eval_and_no_test(real_tok, tiny_model):
     assert abs(result["query_y"] - ((ys[0] + ys[1]) / 2 + ys[2]) / 2) < 2e-5
     with pytest.raises(ValueError):
         en.evaluate([dict(rows[0], partition="test")])
+
+
+def test_scheduler_limits(tmp_path):
+    from experiments.sarsmith_round2.claims import Registry
+    import sqlite3
+
+    ledger = Registry(tmp_path / "qa.db")
+    ids = list("abcdefghijklmnop")
+    key, _ = ledger.reserve("a", "qualification", "A4", "checkpoint", ids, 0, 2)
+    with pytest.raises(sqlite3.IntegrityError):
+        ledger.reserve("biu", "qualification", "A4", "checkpoint", ids, 1, 3)
+    for i in range(2, 10):
+        ledger.reserve("biu", "qualification", "A4", "checkpoint", ids, i, i + 1)
+    with pytest.raises(RuntimeError):
+        ledger.reserve("biu", "qualification", "A4", "checkpoint", ids, 10, 11)
+    proof = {"outputs_reconciled": True, "no_live_owner": True, "cause": "preempted"}
+    for _ in range(2):
+        ledger.transition(key, "submitted", {"job": "dev"})
+        with pytest.raises(ValueError):
+            ledger.transition(key, "active", {"observed_count": 0})
+        ledger.transition(key, "active", {"observed_count": 1})
+        ledger.transition(key, "failed", {"exit": 75})
+        ledger.transition(key, "retry", proof)
+    ledger.transition(key, "submitted", {"job": "dev"})
+    ledger.transition(key, "failed", {"exit": 75})
+    with pytest.raises(ValueError):
+        ledger.transition(key, "retry", proof)
+    ledger.transition(key, "abandoned", proof)
+    ledger.reserve("b", "qualification", "A4", "checkpoint", ids, 0, 2)
+
+
+def test_conditioning_dropout_real_rate():
+    samples = []
+    for i in range(2000):
+        x = next(encode(Tok(), row(i), Arm("A5"), "Y", 0.1, epoch_id=3))
+        samples.append("hypothesis: " not in x["prompt"])
+        assert (
+            "Parent SMILES: " in x["prompt"] and "Objective: objective" in x["prompt"]
+        )
+        assert x["labels"].count("Y") == len(row(i)["Y"])
+    assert 0.075 < sum(samples) / len(samples) < 0.125
+    for i in range(20):
+        assert list(encode(Tok(), row(i), Arm("A4"), "HSY", 0.1)) == list(
+            encode(Tok(), row(i), Arm("A4"), "HSY")
+        )
+
+
+def test_worker_loss_reproducible_ids(tmp_path):
+    from sarsmith_model.round2_decode import own
+
+    keys = []
+
+    def flaky(v, t, c, s):
+        keys.append(s)
+        if len(keys) == 4:
+            raise RuntimeError("preemption")
+        return dict(raw_text="<product>CC</product>")
+
+    r = dict(row(0), query_id="query")
+    with pytest.raises(RuntimeError):
+        own(tmp_path, Arm("A1"), r, "a", flaky)
+    retry = own(tmp_path, Arm("A1"), r, "a", flaky)
+    assert (
+        keys[:4] == keys[4:8]
+        and len({a["attempt_id"] for a in retry["attempts"]}) == 10
+    )
+
+
+def test_release_blocks_unapproved(tmp_path):
+    from experiments.sarsmith_round2.train import resolve
+
+    with pytest.raises((FileNotFoundError, PermissionError)):
+        resolve(tmp_path, "A4", "production")
+    assert resolve(tmp_path, "C1", "rehearse")[0].base == "A4"
+
+
+def test_mixed_splits_rejected():
+    data = [row(0), dict(row(1), partition="validation")]
+    with pytest.raises(AssertionError):
+        epoch(data, Arm("B1"), 0)
