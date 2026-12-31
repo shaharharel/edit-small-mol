@@ -45,3 +45,11 @@ The training sampler yields eleven eligible C1 anchors and 43 C2 anchors in the 
 | C2 | 0.047731 | 0.025103 | 10/11 | 10/11 |
 
 These are training sanity checks. They do not establish transfer to unseen publications or prove that sparse natural supervision is sufficient. The weak initial margin headroom also limits conclusions. Detailed per-pair differences appear in the workbook.
+
+## Prompt sensitivity on new validation contexts
+
+Use matched_summary.csv and matched_prompts.csv for comparisons at fixed checkpoint, parent, objective, method, draw position, seed and decoding budget. The six arms share the same four queries, with two calls per query. Treat the 48 attempts as repeated observations. Do not pool these data with the earlier 72 slots. The second and third prompts are development diagnostics, excluded from the test pipeline.
+
+The original prompt had 23 token-limit events, ten literal ellipsis completions, 19 strictly parsed answers and nine valid changed molecules. The concise prompt had zero limit events, zero ellipsis completions, 29 strictly parsed answers and 28 valid changed molecules. It requested short explanations without a literal XML template. All six methods still failed to yield a strictly parsed valid changed molecule for the plasmepsin query. Zero truncations in this sample does not establish a rate below 1%. The third prompt added literal XML tag boundaries while retaining the concise wording. The separate protocol IDs prevent accidental reuse.
+
+Chemical validity does not establish that reasoning is executed. For validation query c366af89c8bd7e171d8a15e9c95a9fc1, B2 concise draw zero hypothesized that covalent attachment to Cys366 was unimportant. Its strategy proposed removing the potential for a thioenol ether linkage. The generated product removes both aryl chlorines but retains the exocyclic double bond and the sulfur-containing ring. This edit alone does not demonstrate removal of the proposed reaction pathway. See the full prompt, hypothesis, strategy, decoded product and token IDs under evidence/b/ff9b38e135/B2/outputs/B2.

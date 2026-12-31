@@ -168,6 +168,12 @@ def report(root):
         tables["Decoding QA"], tables["Limits and placeholders"] = summarize(root)
     if (root / "fixture_scoring.csv").exists():
         tables["Fixed fixture scoring"] = pd.read_csv(root / "fixture_scoring.csv")
+    for csv, title in [
+        ("matched_prompts", "Paired prompt draws"),
+        ("matched_summary", "Prompt comparison"),
+    ]:
+        if (root / (csv + ".csv")).is_file():
+            tables[title] = pd.read_csv(root / (csv + ".csv"), dtype={"seed": str})
     tables["Encoder coverage"] = pd.read_json(root / "alignment.json")
     df = pd.DataFrame(curves)
     if not df.empty:
