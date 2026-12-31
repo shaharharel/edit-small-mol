@@ -37,6 +37,8 @@ def resolve(root, name, mode):
     for file, h in doc["implementation"].items():
         if digest(file) != h:
             raise PermissionError(file)
+    if not doc["implementation"] or doc.get("prompt") != "wave1-v4":
+        raise PermissionError("implementation identity")
     if name not in doc["generators"]:
         raise PermissionError(name)
     if name == "D1" and not doc["critic_pass"]:
@@ -134,11 +136,27 @@ def main(args):
     )
     latest = out / "latest.pt"
     best = out / "best.pt"
+
+    def extended_pass():
+        log(
+            "extended",
+            step=eng.step,
+            objective=eng.evaluate(ext),
+            absent=eng.evaluate(parent),
+        )
+        marker = out / ("extended-%d.json" % eng.step)
+        tmp = marker.with_suffix(".tmp")
+        tmp.write_text(json.dumps(dict(step=eng.step)))
+        os.replace(tmp, marker)
+
     if latest.exists():
         eng.load(latest, identity)
         log("resume", step=eng.step, lr=eng.scheduler.get_last_lr())
-        if eng.stopper.stopped_reason:
-            raise RuntimeError("already stopped")
+        if (
+            getattr(eng, "extended_due", False)
+            and not (out / ("extended-%d.json" % eng.step)).exists()
+        ):
+            extended_pass()
     stop = []
     signal.signal(signal.SIGUSR1, lambda *a: stop.append("time"))
     signal.signal(signal.SIGTERM, lambda *a: stop.append("termination"))
@@ -167,8 +185,10 @@ def main(args):
     if eng.step == 0:
         evaluate(0.0)
     n = 0
-    finish = False
+    finish = bool(eng.stopper.stopped_reason or eng.step >= horizon)
     for e, order in enumerate(budget):
+        if finish:
+            break
         if arm.name.startswith("C"):
             sampled = {r["pair_uid"] for r, m in order if "Y" in m}
             available = {k: sampled & set(pools[k]) for k in pools}
@@ -228,15 +248,13 @@ def main(args):
             monitor = monitor_due(n, end or n == horizon)
             if monitor:
                 finish = evaluate(progress)
-            if end or n == horizon:
-                log(
-                    "extended",
-                    step=n,
-                    objective=eng.evaluate(ext),
-                    absent=eng.evaluate(parent),
-                )
+            eng.extended_due = end or n == horizon
             if monitor or stop or n % 10 == 0:
                 log("checkpoint", step=n, sha256=eng.save(latest, identity))
+            if eng.extended_due:
+                if stop:
+                    return 75
+                extended_pass()
             if finish or n == horizon:
                 break
             if stop:

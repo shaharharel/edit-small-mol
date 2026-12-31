@@ -320,6 +320,7 @@ class Engine:
         )
         if latest:
             state.update(
+                extended_due=getattr(self, "extended_due", False),
                 opt=self.opt.state_dict(),
                 schedule=self.scheduler.state_dict(),
                 stop=self.stopper.state_dict(),
@@ -348,6 +349,7 @@ class Engine:
         self.step = state["step"]
         self.best = state["best"]
         if latest:
+            self.extended_due = state.get("extended_due", False)
             self.opt.load_state_dict(state["opt"])
             self.scheduler.load_state_dict(state["schedule"])
             self.stopper.load_state_dict(state["stop"])
