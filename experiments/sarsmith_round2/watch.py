@@ -1,0 +1,105 @@
+"""Read-only developer monitor. Never call the old production dispatcher."""
+
+import json, datetime, time, subprocess, concurrent.futures, sys, os, tarfile, io, html
+from pathlib import Path
+
+root = Path.home() / "Documents/SARsmith/round2"
+
+
+def poll(h):
+    dst = root / "evidence" / h
+    dst.mkdir(parents=True, exist_ok=True)
+    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json)"""
+    for attempt in range(3):
+        try:
+            raw = subprocess.check_output(
+                [
+                    "gcloud",
+                    "compute",
+                    "ssh",
+                    "ai-gpu-a100" + ("-b" if h == "b" else ""),
+                    "--zone=us-central1-" + h,
+                    "--tunnel-through-iap",
+                    "--command",
+                    cmd,
+                ],
+                timeout=90,
+            )
+            with tarfile.open(fileobj=io.BytesIO(raw)) as tf:
+                for m in tf:
+                    if not m.isfile() or not (dst / m.name).resolve().is_relative_to(
+                        dst
+                    ):
+                        continue
+                    path = dst / m.name
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    tmp = path.with_suffix(".partial")
+                    tmp.write_bytes(tf.extractfile(m).read())
+                    tmp.replace(path)
+            break
+        except Exception as exc:
+            if attempt == 2:
+                return h + " probe failed " + str(exc)[:80], True
+            time.sleep(10)
+    gpu, disk, ram, stamp = (dst / "health").read_text().splitlines()
+    status = []
+    failed = False
+    for log in sorted(dst.glob("*/*/run.jsonl")):
+        rows = [json.loads(x) for x in log.read_text().splitlines() if x.endswith("}")]
+        exitfile = log.parent / "exit"
+        last = max([r["step"] for r in rows if r.get("phase") == "update"] + [0])
+        result = exitfile.read_text().strip() if exitfile.exists() else "active"
+        if (
+            result == "active"
+            and time.time() - (log.parent / "stderr").stat().st_mtime > 900
+        ):
+            result = "stale"
+        if result not in ["0", "active"] and log.parent.parent.name != "7ff914d":
+            failed = True
+        status.append(log.parent.name + " " + str(last) + "/10 " + result)
+    return (
+        f"{h.upper()} {gpu} disk {int(disk) / 2**30:.1f}G shm {int(ram) / 2**30:.1f}G "
+        + ", ".join(status),
+        failed or int(disk) < 2** 30,
+    )
+
+
+def check():
+    now = datetime.datetime.now()
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(poll, "ab"))
+    lines = [r[0] for r in results]
+    brief = "\n".join(lines)
+    print(now, brief, flush=True)
+    (root / "status.html").write_text(
+        "<meta charset=utf-8><meta http-equiv=refresh content=120><h1>SARsmith · development only</h1>"
+        + str(now)
+        + "<pre>"
+        + html.escape(brief)
+        + "</pre>"
+    )
+    with (root / "registry.jsonl").open("a") as f:
+        print(json.dumps([now.isoformat(), results]), file=f)
+    due = root / "last-report"
+    if (
+        not due.exists()
+        or time.time() - due.stat().st_mtime >= 3500
+        or (any(r[1] for r in results) and due.read_text() != brief)
+    ):
+        from hourly import notify
+
+        notify(brief)
+        due.write_text(brief)
+
+
+if __name__ == "__main__":
+    while True:
+        try:
+            check()
+        except Exception:
+            import traceback
+
+            traceback.print_exc()
+        if "--once" in sys.argv:
+            break
+        time.sleep(570)
