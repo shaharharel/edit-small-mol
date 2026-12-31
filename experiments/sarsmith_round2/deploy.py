@@ -23,6 +23,7 @@ def deploy(h, ids, o):
             "__init__",
             "backbone",
             "trainer",
+            "early_stopping",
             "tasks",
             "sampling",
             "masking",
