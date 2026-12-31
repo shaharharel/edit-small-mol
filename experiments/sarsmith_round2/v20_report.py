@@ -213,7 +213,7 @@ def export(orders):
         ("Predictability", "jepa_predictability"),
         ("Descriptors", "descriptor_R2"),
         ("Multiplicity", "ambiguity"),
-        ("Dispatch", "validation20/dispatch"),
+        ("Dispatch", "validation20v2/dispatch"),
     ]:
         sheets[key] = pd.read_csv(W / (fn + ".csv"))
     sheets["Tiny gradient probe"] = pd.read_csv(W / "fixture_gradients.csv")

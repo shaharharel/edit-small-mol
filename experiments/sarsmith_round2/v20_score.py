@@ -230,6 +230,9 @@ def run(tok, refs, expected, plans):
 
 
 if __name__ == "__main__":
+    from sarsmith_model.round2_decode import LIMITS
+
+    LIMITS.update(Y=768, HSY=1024)
     lock = (DEST / "scores.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     torch.set_num_threads(2)

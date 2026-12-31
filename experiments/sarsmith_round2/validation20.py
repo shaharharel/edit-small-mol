@@ -62,11 +62,40 @@ def audit(docs, a):
     )
 
 
+def reuse(previous, call):
+    lookup = {
+        (c["task"], c["seed"]): c
+        for c in previous.get("calls", {}).values()
+        if not c["hit_token_limit"]
+    }
+
+    def draw(v, t, c, s):
+        old = lookup.get((t, s))
+        if old is None or old["context"] != c:
+            return call(v, t, c, s)
+        assert previous["inputs"] == v
+        return {
+            k: old[k]
+            for k in (
+                "ids",
+                "prompt",
+                "raw_text",
+                "n_new_tokens",
+                "n_prompt_tokens",
+                "hit_token_limit",
+                "runtime",
+            )
+        }
+
+    return draw
+
+
 def run(base, name, modelpath):
+    LIMITS.update(Y=768, HSY=1024)
     assert name in ARMS
     root = base / "input"
     src = base / "production" / name
-    out = base / "validation20"
+    out = base / "validation20v2"
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     lock = (folder / "worker.lock").open("a")
@@ -133,10 +162,22 @@ def run(base, name, modelpath):
             return 75
         start = time.monotonic()
         path = folder / (row["query_id"] + ".json")
+        old = base / "validation20" / name / path.name
+        previous = json.loads(old.read_text()) if old.exists() else {}
+        if previous:
+            assert previous["checkpoint"] == fingerprint and previous["model"] == name
+            assert previous["decode"] == dict(
+                version="wave1-v4",
+                limits={"H": 256, "S": 256, "Y": 192, "HSY": 384},
+                top_p=0.95,
+                temperature=0.8,
+                top_k=0,
+                seed=__import__("sarsmith_model.round2", fromlist=["SEED"]).SEED,
+            )
         d = (
             json.loads(path.read_text())
             if path.exists()
-            else own(out, a, row, fingerprint, call, 20)
+            else own(out, a, row, fingerprint, reuse(previous, call), 20)
         )
         verify_saved(d, a, row, fingerprint, tok, 20)
         docs.append(d)

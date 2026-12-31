@@ -7,8 +7,8 @@ import pandas as pd
 
 HOST = "harelsh2@slurm-login.lnx.biu.ac.il"
 ROOT = "/private/chechik-lab/harelsh2/wave_1231"
-V = ROOT + "/valid20-1343"
-DEST = BASE / "validation20"
+V = ROOT + "/valid20-1651"
+DEST = BASE / "validation20v2"
 ARMS = "A2 A3 A6 A1 B1 B2 B3 B4 A4 A5".split()
 
 
@@ -53,15 +53,19 @@ def tick():
     occupied = [l for l in q.splitlines() if "JobHeldUser" not in l]
     free = 8 - len(occupied)
     print(dt.datetime.now(), free, "available", flush=True)
-    claims = biu(f'cd {V};for i in claim-*/id; do echo "$i $(cat $i)"; done')
+    claims = biu(
+        f'cd {V};for i in claim-*/id; do test -s "$i" || continue; echo "$i $(cat $i)"; done'
+    )
     jobs = {
         l.split("/")[0][6:]: l.split()[-1]
         for l in claims.splitlines()
         if l.startswith("claim-")
     }
     assert all(a in ARMS and j.isdigit() for a, j in jobs.items())
-    states = biu(
-        "sacct -nX -P -j " + ",".join(jobs.values()) + " -o JobID,State,ExitCode"
+    states = (
+        biu("sacct -nX -P -j " + ",".join(jobs.values()) + " -o JobID,State,ExitCode")
+        if jobs
+        else ""
     )
     retry = {}
     for a, j in jobs.items():
@@ -91,7 +95,7 @@ def tick():
             j = retry[a]
             guard = f"""
 test "$(cat claim-{a}/id)" = {j}
-test ! -s {ROOT}/validation20/{a}/qualification.json
+test ! -s {ROOT}/validation20v2/{a}/qualification.json
 test $(find claim-{a} -name 'retry-*' |wc -l) -lt 2
 mkdir claim-{a}/retry-{j}
 cp claim-{a}/id claim-{a}/retry-{j}/previous"""
@@ -116,14 +120,14 @@ cat claim-{a}/id"""
         + " -o JobID,State,ExitCode,Elapsed,NodeList"
     )
     (DEST / "slurm.log").write_text(q + accounting)
-    if biu(f"test ! -d {ROOT}/validation20 || echo present").strip():
+    if biu(f"test ! -d {ROOT}/validation20v2 || echo present").strip():
         subprocess.run(
             [
                 "rsync",
                 "-art",
                 "--exclude=*.tmp",
                 "--exclude=*.lock",
-                HOST + ":" + ROOT + "/validation20/",
+                HOST + ":" + ROOT + "/validation20v2/",
                 str(DEST) + "/",
             ],
             check=True,
@@ -173,8 +177,13 @@ cat claim-{a}/id"""
             if not incident.exists():
                 try:
                     import sys
-                    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"sarsmith_takeover"))
+
+                    sys.path.insert(
+                        0,
+                        str(Path(__file__).resolve().parents[1] / "sarsmith_takeover"),
+                    )
                     from experiments.sarsmith_takeover.hourly import notify
+
                     notify(f"Validation {a} job {job} requires review. {status}")
                     incident.write_text(str(status))
                 except Exception:
