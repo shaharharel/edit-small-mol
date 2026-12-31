@@ -35,11 +35,13 @@ patterns = {
     "trifluoromethyl": "C(F)(F)F",
     "carboxylic acid": "C(=O)[OH1]",
 }
+patterns["bromine"] = "[#35]"
 queries = {k: Chem.MolFromSmarts(s) for k, s in patterns.items()}
 substitutes = [
     ["amide", "ester", "ether", "urea", "alkyne", "alkene", "sulfonamide", "carbamate"],
     ["phenyl", "pyridine", "piperidine", "piperazine", "morpholine"],
-    ["fluorine", "chlorine", "nitrogen", "oxygen", "sulfur"],
+    ["fluorine", "chlorine", "bromine"],
+    ["oxygen", "sulfur", "nitrogen"],
     [
         "hydroxyl",
         "methoxy",
@@ -53,7 +55,7 @@ substitutes = [
 ]
 motif = re.compile(r"\b(" + "|".join(patterns) + r")\b", re.I)
 verb = re.compile(
-    r"\b(add|introduce|install|append|attach|put|insert|incorporate|include|keep|retain|preserve|hold|place|use|connect|link|join|combine|replace|substitute|exchange|swap)\b",
+    r"\b(add|introduce|install|append|attach|put|insert|incorporate|include|keep|retain|preserve|hold|place|use|connect|link|join|combine|replace|substitute|exchange|swap|form|mask|carry|exchanging)\b",
     re.I,
 )
 uncertain = re.compile(
@@ -78,12 +80,20 @@ def role(s, m):
     vs = list(verb.finditer(before))
     if (
         not vs
-        or uncertain.search(s)
+        or uncertain.search(
+            s.replace("range of different amide groups", "range of amide groups")
+        )
         or re.search(r"\b(from|on|at|of|off)\s+(?:the |a |an )?$", before)
     ):
         return
     v = vs[-1]
     tail = before[v.end() :]
+    if v[0].lower() in ("exchange", "exchanging") and " for " in tail:
+        return "introduce" if len(tail) < 80 and not re.search(r"[.;]", tail) else None
+    if v[0].lower() == "mask" and not " as " in tail:
+        return
+    if v[0].lower() == "carry" and not " on " in tail:
+        return
     if v[0].lower() in ("replace", "exchange", "swap", "substitute"):
         if not re.search(r"\b(with|by|to)\b", tail):
             return
@@ -129,10 +139,26 @@ def main(o):
                 or (action == "introduce" and x)
                 or (action == "retain" and not x)
             ):
-                add("C1", r, "unclear assertion or edit", feature=k, x=x, y=y)
+                alt = next(
+                    j
+                    for j in next(group for group in substitutes if k in group)
+                    if j != k
+                )
+                add(
+                    "C1",
+                    r,
+                    "unclear assertion or edit",
+                    feature=k,
+                    x=x,
+                    y=y,
+                    wrong=s[: m.start()] + alt + s[m.end() :],
+                )
                 continue
             witness.append((r, k, action))
             if action == "retain":
+                continue
+            if len(re.findall(r"\b" + re.escape(k) + r"\b", s, re.I)) > 1:
+                add("C1", r, "repeated motif cue", feature=k, x=x, y=y)
                 continue
             for j in next(group for group in substitutes if k in group):
                 if (

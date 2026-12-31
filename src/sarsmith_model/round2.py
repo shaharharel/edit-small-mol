@@ -199,3 +199,66 @@ def alignment(pred, target, kind):
 
 def margin(correct_nll, wrong_nll):
     return (0.1 + correct_nll - wrong_nll).relu()
+
+
+def chunks(items, arm, budget=640):
+    """Right-pad only within an adapter route and a bounded token budget."""
+
+    def route_key(x):
+        return x[1]["task"] if arm.specialized else ""
+
+    part = []
+    for x in sorted(items, key=lambda x: (route_key(x), len(x[1]["ids"]))):
+        if part and (
+            route_key(part[0]) != route_key(x)
+            or (len(part) + 1) * len(x[1]["ids"]) > budget
+        ):
+            yield part
+            part = []
+        part.append(x)
+    if part:
+        yield part
+
+
+def padded(model, arm, items):
+    import torch
+    from torch.nn.functional import cross_entropy
+
+    if arm.specialized and len({x["task"] for x in items}) != 1:
+        raise ValueError("mixed adapter routes")
+    route(model, arm, items[0]["task"])
+    length = max(len(x["ids"]) for x in items)
+    ids = torch.tensor(
+        [x["ids"] + [151643] * (length - len(x["ids"])) for x in items],
+        device=model.device,
+    )
+    mask = (
+        torch.arange(length, device=model.device)[None, :]
+        < torch.tensor([len(x["ids"]) for x in items], device=model.device)[:, None]
+    )
+    lm = model.get_base_model()
+    h = lm.model(
+        input_ids=ids, attention_mask=mask.long(), use_cache=False
+    ).last_hidden_state
+    indices = [
+        (i, j, k)
+        for i, x in enumerate(items)
+        for j, k in enumerate(x["labels"][1:])
+        if k != "-"
+    ]
+    rows, cols, labels = zip(*indices)
+    rows = torch.tensor(rows, device=model.device)
+    cols = torch.tensor(cols, device=model.device)
+    loss = cross_entropy(
+        lm.lm_head(h[rows, cols]).float(), ids[rows, cols + 1], reduction="none"
+    )
+    groups = [defaultdict(list) for x in items]
+    for n, (i, j, k) in enumerate(indices):
+        groups[i][k].append(n)
+    return [
+        (
+            {k: loss[idx] for k, idx in groups[i].items()},
+            h[i, x["prefix"]].float() if x["prefix"] is not None else None,
+        )
+        for i, x in enumerate(items)
+    ]

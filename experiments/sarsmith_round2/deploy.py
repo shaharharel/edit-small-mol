@@ -5,7 +5,7 @@ from pathlib import Path
 from sarsmith_model.round2 import IDS
 
 
-def deploy(h, ids, o):
+def deploy(h, ids, o, replay=False):
     assert (
         h in ("a", "b") and ids and set(ids) <= set(IDS) and len(set(ids)) == len(ids)
     )
@@ -29,16 +29,20 @@ def deploy(h, ids, o):
             "masking",
             "collate",
             "round2",
+            "round2_decode",
+            "round2_training",
             "compatibility",
         ]:
             path = "src/sarsmith_model/" + file + ".py"
             tf.add(path, arcname=path)
-        for filename in ["dev.py", "start.sh"]:
+        for filename in ["dev.py", "replay.py", "start.sh"]:
             tf.add(Path(__file__).parent / filename, arcname=filename)
+        if replay:
+            tf.add(o / "panel.pt", arcname="panel.pt")
         for path in [
             o / "fixture.json",
             o / "negative.json",
-            o / "descriptor/critic.pt",
+            o / ("v3/descriptor/critic.pt" if replay else "descriptor/critic.pt"),
         ]:
             tf.add(path, arcname=path.name)
     archive = payload.getvalue()
@@ -49,7 +53,8 @@ def deploy(h, ids, o):
  cat >rehearsal.tar.gz
  echo '{hashlib.sha256(archive).hexdigest()}  rehearsal.tar.gz' | sha256sum -c -
  tar xzf rehearsal.tar.gz
- (nohup bash start.sh {" ".join(ids)} </dev/null >launcher.log 2>&1 &)
+ PYTHONPATH=src ~/miniconda3/envs/quris/bin/python -c "import dev,replay"
+ (nohup bash start.sh {"replay" if replay else "dev"} {" ".join(ids)} </dev/null >launcher.log 2>&1 &)
  """
     subprocess.run(
         [
@@ -70,4 +75,6 @@ def deploy(h, ids, o):
 if __name__ == "__main__":
     import sys
 
-    deploy(sys.argv[1], sys.argv[2:], Path.home() / "Documents/SARsmith/round2")
+    replay = sys.argv[1] == "--replay"
+    args = sys.argv[2:] if replay else sys.argv[1:]
+    deploy(args[0], args[1:], Path.home() / "Documents/SARsmith/round2", replay)

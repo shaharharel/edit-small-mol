@@ -209,3 +209,21 @@ def test_real_transformer_roundtrip(name, tmp_path, real_tok, tiny_model):
     assert after["grad_norm"] == same["grad_norm"]
     with pytest.raises(ValueError):
         en.load(tmp_path / "resume.pt", "other")
+
+
+def test_padded_matches_unpadded(real_tok, tiny_model):
+    from sarsmith_model.backbone import add_fresh_adapter
+
+    tiny_model.requires_grad_(False)
+    model = add_fresh_adapter(tiny_model, "shared", MODULES, 32, 64, 0.05).eval()
+    arm = Arm("B1")
+    xs = [
+        next(encode(real_tok, r, arm, "Y"))
+        for r in [row(0), dict(row(1), H="", S="", X="CCCCCCCCCC")]
+    ]
+    losses = padded(model, arm, xs)
+    for x, (a, h) in zip(xs, losses):
+        b, j = forward(model, arm, x)
+        for k in a:
+            torch.testing.assert_close(a[k], b[k], atol=2e-5, rtol=1e-5)
+        torch.testing.assert_close(h, j, atol=2e-5, rtol=1e-5)

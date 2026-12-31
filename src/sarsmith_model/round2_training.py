@@ -16,6 +16,8 @@ from .round2 import (
     counts,
     encode,
     forward,
+    chunks,
+    padded,
     epoch,
     SEED,
 )
@@ -185,33 +187,39 @@ class Engine:
         aux = hinge = pen = 0.0
         active = 0
         with torch.set_grad_enabled(update):
-            for r, z, t, wrong in items:
-                l, h = forward(self.model, self.arm, z)
-                loss = supervised(l, den)
-                for k, v in l.items():
-                    sums[k] = sums.get(k, 0.0) + float(v.detach().sum())
-                if t is not None:
-                    pred = self.head(h)
-                    a = alignment(pred, t.to(self.device), self.arm.encoder)
-                    aux += float(a.detach())
-                    if self.coef[0]:
-                        loss = loss + self.coef[0] * a / nd
-                    if self.critic is not None and self.coef[2]:
-                        c = self.critic.penalty(text_features(r).to(self.device), pred)
-                        loss = loss + self.coef[2] * c / nd
-                        pen += float(c.detach())
-                if wrong:
-                    assert wrong != r["S"] and r["S"]
-                    bad = next(encode(self.tok, dict(r, S=wrong), self.arm, "Y"))
-                    other, _ = forward(self.model, self.arm, bad)
-                    term = margin(l["Y"].mean(), other["Y"].mean())
-                    hinge += float(term.detach())
-                    active += int(term.item() > 0)
-                    loss = loss + self.coef[1] * term / nm
-                if not torch.isfinite(loss):
-                    raise FloatingPointError("nonfinite")
+            for part in chunks(items, self.arm):
+                outputs = padded(self.model, self.arm, [z for _, z, _, _ in part])
+                subtotal = 0
+                for (r, z, t, wrong), (l, h) in zip(part, outputs):
+                    loss = supervised(l, den)
+                    for k, v in l.items():
+                        sums[k] = sums.get(k, 0.0) + float(v.detach().sum())
+                    if t is not None:
+                        pred = self.head(h)
+                        a = alignment(pred, t.to(self.device), self.arm.encoder)
+                        aux += float(a.detach())
+                        if self.coef[0]:
+                            loss = loss + self.coef[0] * a / nd
+                        if self.critic is not None and self.coef[2]:
+                            c = self.critic.penalty(
+                                text_features(r).to(self.device), pred
+                            )
+                            loss = loss + self.coef[2] * c / nd
+                            pen += float(c.detach())
+                    if wrong:
+                        assert wrong != r["S"] and r["S"]
+                        bad = next(encode(self.tok, dict(r, S=wrong), self.arm, "Y"))
+                        other, _ = forward(self.model, self.arm, bad)
+                        term = margin(l["Y"].mean(), other["Y"].mean())
+                        hinge += float(term.detach())
+                        active += int(term.item() > 0)
+                        loss = loss + self.coef[1] * term / nm
+                    if not torch.isfinite(loss):
+                        raise FloatingPointError("nonfinite")
+                    subtotal = subtotal + loss
                 if update:
-                    loss.backward()
+                    subtotal.backward()
+                del outputs, subtotal, loss, l, h
         observed = self.opt.param_groups[0]["lr"]
         gn = None
         if update:

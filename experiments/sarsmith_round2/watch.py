@@ -9,7 +9,7 @@ root = Path.home() / "Documents/SARsmith/round2"
 def poll(h):
     dst = root / "evidence" / h
     dst.mkdir(parents=True, exist_ok=True)
-    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json)"""
+    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json -o -name mode -o -path '*/outputs/*/*.json')"""
     for attempt in range(3):
         try:
             raw = subprocess.check_output(
@@ -35,6 +35,7 @@ def poll(h):
                     path.parent.mkdir(exist_ok=True, parents=True)
                     tmp = path.with_suffix(".partial")
                     tmp.write_bytes(tf.extractfile(m).read())
+                    os.utime(tmp, (m.mtime, m.mtime))
                     tmp.replace(path)
             break
         except Exception as exc:
@@ -51,16 +52,24 @@ def poll(h):
         result = exitfile.read_text().strip() if exitfile.exists() else "active"
         if (
             result == "active"
-            and time.time() - (log.parent / "stderr").stat().st_mtime > 900
+            and int(stamp)
+            - max(log.stat().st_mtime, (log.parent / "stderr").stat().st_mtime)
+            > 900
         ):
             result = "stale"
         if result not in ["0", "active"] and log.parent.parent.name != "7ff914d":
             failed = True
-        status.append(log.parent.name + " " + str(last) + "/10 " + result)
+        if result != "0" and log.parent.parent.name != "7ff914d":
+            status.append(log.parent.name + " " + str(last) + "/10 " + result)
+        elif result == "0":
+            status.append(
+                log.parent.name
+                + (" pilot" if log.parent.parent.name == "59e9080" else " done")
+            )
     return (
         f"{h.upper()} {gpu} disk {int(disk) / 2**30:.1f}G shm {int(ram) / 2**30:.1f}G "
         + ", ".join(status),
-        failed or int(disk) < 2** 30,
+        failed or int(disk) < 2**30,
     )
 
 
@@ -68,6 +77,9 @@ def check():
     now = datetime.datetime.now()
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         results = list(pool.map(poll, "ab"))
+    from report import report
+
+    report(root)
     lines = [r[0] for r in results]
     brief = "\n".join(lines)
     print(now, brief, flush=True)
@@ -83,7 +95,7 @@ def check():
     due = root / "last-report"
     if (
         not due.exists()
-        or time.time() - due.stat().st_mtime >= 3500
+        or time.time() - due.stat().st_mtime >= 3480
         or (any(r[1] for r in results) and due.read_text() != brief)
     ):
         from hourly import notify
@@ -94,6 +106,7 @@ def check():
 
 if __name__ == "__main__":
     while True:
+        started = time.monotonic()
         try:
             check()
         except Exception:
@@ -102,4 +115,4 @@ if __name__ == "__main__":
             traceback.print_exc()
         if "--once" in sys.argv:
             break
-        time.sleep(570)
+        time.sleep(max(30, 590 - (time.monotonic() - started)))
