@@ -9,7 +9,7 @@ root = Path.home() / "Documents/SARsmith/round2"
 def poll(h):
     dst = root / "evidence" / h
     dst.mkdir(parents=True, exist_ok=True)
-    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json -o -name mode -o -path '*/outputs/*/*.json' -o -path '*/seen/*/*.json' -o -name 'diagnostic.*')"""
+    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name preserve.log -o -name exit -o -name mask.json -o -name evidence.json -o -name mode -o -path '*/outputs/*/*.json' -o -path '*/seen/*/*.json' -o -name 'diagnostic.*')"""
     for attempt in range(3):
         try:
             raw = subprocess.check_output(
@@ -44,6 +44,7 @@ def poll(h):
             time.sleep(10)
     gpu, disk, ram, stamp = (dst / "health").read_text().splitlines()
     status = []
+    finished = {}
     failed = False
     for log in sorted(dst.glob("*/*/run.jsonl")):
         rows = [json.loads(x) for x in log.read_text().splitlines() if x.endswith("}")]
@@ -63,17 +64,24 @@ def poll(h):
             result = "stale"
         if result not in ["0", "active"] and log.parent.parent.name != "7ff914d":
             failed = True
-        if result != "0" and log.parent.parent.name != "7ff914d":
-            mode = log.parents[1] / "mode"
-            limit = (
-                30 if mode.exists() and mode.read_text().strip() == "cycle30" else 10
+        if log.parent.parent.name in ("59e9080", "7ff914d"):
+            continue
+        mode = log.parents[1] / "mode"
+        label = mode.read_text().strip() if mode.exists() else "fixed"
+        if result == "0" and rows and rows[-1].get("done"):
+            finished.setdefault(label, set()).add(log.parent.name)
+        else:
+            if result == "0":
+                result = "incomplete"
+                failed = True
+            done = sum(1 for x in rows if "generated" in x)
+            progress = (
+                f"{done}/4 queries"
+                if label in ("heldout", "concise")
+                else f"{last}/{30 if label == 'cycle30' else 10} updates"
             )
-            status.append(f"{log.parent.name} {last}/{limit} {result}")
-        elif result == "0":
-            status.append(
-                log.parent.name
-                + (" pilot" if log.parent.parent.name == "59e9080" else " done")
-            )
+            status.append(f"{log.parent.name} {label} {progress} {result}")
+    reloads = 0
     diagnostics = {}
     for f in sorted(dst.glob("*/*/diagnostic.jsonl"), key=lambda f: f.stat().st_mtime):
         diagnostics[f.parent.name] = f
@@ -82,7 +90,16 @@ def poll(h):
         state = exitfile.read_text().strip() if exitfile.exists() else "active"
         if state not in ("active", "0"):
             failed = True
-        status.append(f.parent.name + " reload " + ("ok" if state == "0" else state))
+        if state == "0":
+            reloads += 1
+        else:
+            status.append(f.parent.name + " reload " + state)
+    status.append(
+        "done "
+        + " ".join(f"{k}={len(v)}" for k, v in sorted(finished.items()))
+        + f" reload={reloads}"
+    )
+
     return (
         f"{h.upper()} {gpu} disk {int(disk) / 2**30:.1f}G shm {int(ram) / 2**30:.1f}G "
         + ", ".join(status),
