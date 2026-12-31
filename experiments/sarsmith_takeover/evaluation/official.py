@@ -25,11 +25,19 @@ def unpack(m,q,doc):
  if m in ('M3','M5'):assert [a['plan_index'] for a in rows]==list(range(10))*2 and len(doc['plans'])==10
  return [((r.get('product_smiles_raw') if m in ('Mol2Mol','frequent','random') else
            parse_generation(r.get('raw_text') or '',allow_tier3=True).smiles) or '') for r in rows]
-def score(m,q,doc,ref,training=None):
- raw=unpack(m,q,doc)
+def score(m,q,doc,ref,training=None,*,extended=False):
+ if extended:
+  from sarsmith_model.round2 import IDS
+  if m not in IDS or doc['model']!=m or q!=doc['query_id']:raise ValueError('attempt identity')
+  attempts=doc['attempts']
+  n=len(attempts)
+  if n not in (1,2,5,10,20) or any(r['attempt_index']!=i or r['query_id']!=q or r.get('backend_error') or r['attempt_id']!=doc['identity']+'-'+str(i) for i,r in enumerate(attempts)):
+   raise ValueError('invalid Extended attempt stream')
+  raw=[parse_generation(r.get('raw_text') or '',allow_tier3=True).smiles or '' for r in attempts]
+ else:raw=unpack(m,q,doc)
  stream=met.AttemptStream(q,ref.parent_key,raw)
  refs={l:getattr(ref,l) for l in 'DEP'}
- reasoning=m in ('M3','M5','M0-HSY','ChemDFM-reasoning')
+ reasoning=(m!='A1') if extended else m in ('M3','M5','M0-HSY','ChemDFM-reasoning')
  plans=doc.get('plans',[])
  a=doc['attempts']
  diag=[]
@@ -40,6 +48,7 @@ def score(m,q,doc,ref,training=None):
    y=gen.canon(raw[i])
    diag.append((check.check_one(s,ref.parent_key,y)['verdict'],edit.verify(s,ref.parent_key,y)['verdict']) if s and y else (None,None))
  for k in (1,2,5,10,20):
+  if extended and k>n:continue
   v=met.score_query(stream,refs,k,training_keys=training)
   valid=[got.key for y in raw[:k] if (got:=met.accept_generated(y)).ok]
   sc={gen.scaffold(y) for y in ref.D}
@@ -99,6 +108,27 @@ def score(m,q,doc,ref,training=None):
    row['undecidable']=sum(c=='NOT_DECIDABLE' for c,_ in diag[:k])
    row['verified_local']=sum(t=='VERIFIED_POSITIVE' for _,t in diag[:k])
    row['missing_text_or_product']=sum(c is None for c,_ in diag[:k])
+  if extended:
+   supported={gen.scaffold(y) for y in ref.D}-{gen.scaffold(ref.parent_key)}
+   alternative={y for y in ref.D if gen.scaffold(y) in supported}
+   row['alternative_scaffold_recall']=len(supported&g)/len(supported) if supported else None
+   row['distinct_alt_recovered']=len(supported&g)
+   row['exact_change']=int(bool(alternative&set(v.u_k))) if alternative else None
+   row['exact_change_recall']=len(alternative&set(v.u_k))/len(alternative) if alternative else None
+   row['strict_schema']=sum(r['status']=='ok' for r in a[:k])
+   if plans:
+    selected=[plans[j] for j in sorted({r['plan_index'] for r in a[:k]})]
+    row['hypothesis_draws']=len({p['hypothesis_index'] for p in selected})
+    row['strategy_draws']=row['plan_draws']=len(selected)
+   used={('Y',i) for i in range(k)}|{('HSY',i) for i in range(k)}|{('S',i%10) for i in range(k)}|{('H',i%5) for i in range(k)}
+   calls=[v for name,v in doc['calls'].items() if (v['task'],int(name.split('-')[-1])) in used]
+   row['calls']=len(calls)
+   row['total_generated_tokens']=sum(v['n_new_tokens'] for v in calls)
+   row['truncated_calls']=sum(v['hit_token_limit'] for v in calls)
+   row['runtime']=sum(v['runtime'] for v in calls)
+   row['product_calls']=sum(v['task'] in ('Y','HSY') for v in calls)
+   row['reasoning_calls']=sum(v['task']!='Y' for v in calls)
+   row['reasoning_tokens']=None if any(v['task']=='HSY' for v in calls) else sum(v['n_new_tokens'] for v in calls if v['task']!='Y')
   yield row
 
 def report():

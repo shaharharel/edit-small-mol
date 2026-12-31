@@ -19,10 +19,9 @@ import os
 
 import pytest
 
-from test_early_stopping_integration import TINY, _panels, _report  # noqa: F401
-
-pytestmark = pytest.mark.skipif(not os.path.isdir(TINY),
-                                reason='tiny model fixture not built')
+import test_early_stopping_integration as integration
+from test_early_stopping_integration import local_tiny_checkpoint, _panels, _report  # noqa: F401
+pytestmark = pytest.mark.usefixtures("local_tiny_checkpoint")
 
 BASE = ['--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
         '--device-map', 'cpu', '--seed', '20261222', '--accum', '2']
@@ -40,7 +39,7 @@ def _run(tmp, name, extra, monitor=True):
     from sarsmith_model import cli
     fit, mon = _panels(str(tmp))
     rd = os.path.join(str(tmp), name)
-    argv = ['train', '--model', TINY, '--records', fit, '--run-dir', rd,
+    argv = ['train', '--model', integration.TINY, '--records', fit, '--run-dir', rd,
             '--tasks', 'M2', '--arms', 'M2', '--sampler', 'grouped'] + BASE + list(extra)
     if monitor:
         argv += ['--monitor', mon]
@@ -104,7 +103,7 @@ def test_conflicting_epochs_and_steps_are_REFUSED_not_silently_resolved(tmp_path
     from sarsmith_model import cli
     fit, mon = _panels(str(tmp_path))
     with pytest.raises(SystemExit):
-        cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+        cli.main(['train', '--model', integration.TINY, '--records', fit, '--monitor', mon,
                   '--run-dir', os.path.join(str(tmp_path), 'conflict'),
                   '--tasks', 'M2', '--arms', 'M2', '--sampler', 'grouped']
                  + BASE + ['--epochs', '3', '--steps', '300'])
@@ -172,7 +171,7 @@ def test_a_resumed_run_reproduces_uninterrupted_stopping_and_selection(tmp_path)
     fit, mon = _panels(str(tmp_path))
 
     full = os.path.join(str(tmp_path), 'uninterrupted')
-    cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+    cli.main(['train', '--model', integration.TINY, '--records', fit, '--monitor', mon,
               '--run-dir', full, '--tasks', 'M2', '--arms', 'M2',
               '--sampler', 'grouped'] + BASE + ['--epochs', '4', '--save-every', '2'])
     b_full = _budget(full)
@@ -182,7 +181,7 @@ def test_a_resumed_run_reproduces_uninterrupted_stopping_and_selection(tmp_path)
     cks = sorted(glob.glob(os.path.join(full, 'ck_step_*')))
     assert cks, 'no checkpoint to resume from; the test cannot make its comparison'
     resumed = os.path.join(str(tmp_path), 'resumed')
-    cli.main(['train', '--model', TINY, '--records', fit, '--monitor', mon,
+    cli.main(['train', '--model', integration.TINY, '--records', fit, '--monitor', mon,
               '--run-dir', resumed, '--tasks', 'M2', '--arms', 'M2',
               '--sampler', 'grouped'] + BASE + ['--epochs', '4', '--save-every', '2',
                                                 '--resume-from', cks[len(cks) // 2]])

@@ -132,3 +132,80 @@ def test_resume(tmp_path):
     sch.load_state_dict(s)
     torch.set_rng_state(r)
     assert [step() for _ in range(3)] == ref
+
+
+@pytest.mark.parametrize("name,calls", [("A1", 10), ("A4", 10), ("A5", 25), ("A6", 25)])
+def test_autonomous(name, calls, tmp_path):
+    from sarsmith_model.round2_decode import own
+
+    seen = []
+
+    def backend(v, t, c, s):
+        assert set(v) == {"X", "G"} and all(a == "predicted" for a in c.values())
+        seen.append(s)
+        return dict(
+            raw_text="".join(f"<{FIELDS[k]}>predicted</{FIELDS[k]}>" for k in t)
+        )
+
+    r = dict(row(0), query_id="q")
+    first = own(tmp_path, Arm(name), r, "ck1", backend, 5)
+    second = own(tmp_path, Arm(name), r, "ck1", backend, 10)
+    assert first["attempts"] == second["attempts"][:5]
+    assert len(seen) == len(set(seen)) == calls
+    with pytest.raises(ValueError):
+        own(tmp_path, Arm(name), r, "ck2", backend)
+
+
+def test_malformed_no_backfill(tmp_path):
+    from sarsmith_model.round2_decode import own
+
+    r = dict(row(0), query_id="q")
+    bad = own(tmp_path, Arm("A5"), r, "a", lambda *a: dict(raw_text="error"))
+    assert (
+        len(bad["attempts"]) == 10
+        and len(bad["calls"]) == 5
+        and all(x["status"] == "plan_malformed" for x in bad["attempts"])
+    )
+
+
+@pytest.mark.parametrize("name", IDS)
+def test_real_transformer_roundtrip(name, tmp_path, real_tok, tiny_model):
+    from sarsmith_model.backbone import add_fresh_adapter
+    from sarsmith_model.round2_training import Engine
+
+    torch.set_num_threads(2)
+    arm = Arm(name, {"C1": "A4", "C2": "A5", "D1": "B1"}.get(name, ""))
+    tiny_model.requires_grad_(False)
+    for adapter in ["shared"] + (
+        ["taskH", "taskS", "taskY"] if arm.specialized else []
+    ):
+        tiny_model = add_fresh_adapter(
+            tiny_model, adapter, MODULES, arm.rank, 2 * arm.rank, 0.05
+        )
+
+    class Fake:
+        dim = 4
+
+        def __call__(self, r):
+            return torch.ones(4)
+
+    en = Engine(
+        tiny_model,
+        real_tok,
+        arm,
+        10,
+        Fake() if arm.encoder else None,
+        Critic(4) if name == "D1" else None,
+        {"0": "exchange"} if name.startswith("C") else None,
+    )
+    batch = [(row(0), "Y" if name == "A1" else "HSY")]
+    output = en.batch(batch, True)
+    assert output["grad_norm"] > 0
+    en.save(tmp_path / "resume.pt", "match")
+    after = en.batch(batch, True)
+    en.load(tmp_path / "resume.pt", "match")
+    same = en.batch(batch, True)
+    assert after["lr"] == same["lr"] and after["content"] == same["content"]
+    assert after["grad_norm"] == same["grad_norm"]
+    with pytest.raises(ValueError):
+        en.load(tmp_path / "resume.pt", "other")

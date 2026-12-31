@@ -20,10 +20,9 @@ import os
 
 import pytest
 
-TINY = '/private/tmp/claude-501/s/705234947086/scratchpad/tiny/model'
-
-pytestmark = pytest.mark.skipif(not os.path.exists(TINY),
-                                reason='tiny CPU model absent at %s' % TINY)
+import test_early_stopping_integration as integration
+from test_early_stopping_integration import local_tiny_checkpoint  # noqa: F401
+pytestmark = pytest.mark.usefixtures("local_tiny_checkpoint")
 
 
 def _repeated_hypothesis_panel(tmp, n=8, kind='fit'):
@@ -60,7 +59,7 @@ def _excluded(run_dir):
 
 
 def _argv(fit, mon, run_dir, *extra):
-    return ['train', '--model', TINY, '--records', fit, '--monitor', mon,
+    return ['train', '--model', integration.TINY, '--records', fit, '--monitor', mon,
             '--run-dir', str(run_dir), '--tasks', 'M3-R', '--arms', 'M3-R',
             '--sampler', 'grouped', '--accum', '2', '--epochs', '1', '--steps', '0',
             '--rank', '4', '--alpha', '8', '--lr', '1e-3', '--dtype', 'float32',
