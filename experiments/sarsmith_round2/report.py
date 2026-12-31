@@ -151,6 +151,14 @@ def report(root):
                 index=["arm", "revision", "pair"], columns="condition", values="nll"
             )
             tables["Paired product NLL"] = pairs.reset_index()
+    from cycle_audit import audit
+
+    cycles, outcomes = audit(root)
+    if not cycles.empty:
+        tables["Cycles and cost"] = cycles
+        tables["Schema and chemistry"] = outcomes
+        cycles.to_csv(root / "cycle_cost.csv", index=False)
+        outcomes.to_csv(root / "cycle_outcomes.csv", index=False)
     tables["Encoder coverage"] = pd.read_json(root / "alignment.json")
     df = pd.DataFrame(curves)
     if not df.empty:

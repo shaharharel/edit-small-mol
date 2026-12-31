@@ -47,7 +47,9 @@ def poll(h):
     failed = False
     for log in sorted(dst.glob("*/*/run.jsonl")):
         rows = [json.loads(x) for x in log.read_text().splitlines() if x.endswith("}")]
-        if (log.parent / "interruption.txt").exists() and not (log.parent / "exit").exists():
+        if (log.parent / "interruption.txt").exists() and not (
+            log.parent / "exit"
+        ).exists():
             continue
         exitfile = log.parent / "exit"
         last = max([r["step"] for r in rows if r.get("phase") == "update"] + [0])
@@ -62,13 +64,20 @@ def poll(h):
         if result not in ["0", "active"] and log.parent.parent.name != "7ff914d":
             failed = True
         if result != "0" and log.parent.parent.name != "7ff914d":
-            status.append(log.parent.name + " " + str(last) + "/10 " + result)
+            mode = log.parents[1] / "mode"
+            limit = (
+                30 if mode.exists() and mode.read_text().strip() == "cycle30" else 10
+            )
+            status.append(f"{log.parent.name} {last}/{limit} {result}")
         elif result == "0":
             status.append(
                 log.parent.name
                 + (" pilot" if log.parent.parent.name == "59e9080" else " done")
             )
-    for f in sorted(dst.glob("*/*/diagnostic.jsonl")):
+    diagnostics = {}
+    for f in sorted(dst.glob("*/*/diagnostic.jsonl"), key=lambda f: f.stat().st_mtime):
+        diagnostics[f.parent.name] = f
+    for f in diagnostics.values():
         exitfile = f.with_suffix(".exit")
         state = exitfile.read_text().strip() if exitfile.exists() else "active"
         if state not in ("active", "0"):

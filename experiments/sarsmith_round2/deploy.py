@@ -5,7 +5,16 @@ from pathlib import Path
 from sarsmith_model.round2 import IDS
 
 
-def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended=False):
+def deploy(
+    h,
+    ids,
+    o,
+    replay=False,
+    diagnostic=False,
+    reciprocal=False,
+    extended=False,
+    heldout=False,
+):
     if extended:
         assert replay and not reciprocal and not diagnostic
     if reciprocal and (not replay or ids != ["D1"]):
@@ -41,6 +50,7 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended
             path = "src/sarsmith_model/" + file + ".py"
             tf.add(path, arcname=path)
         for filename in [
+            "heldout.py",
             "dev.py",
             "replay.py",
             "start.sh",
@@ -48,7 +58,9 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended
             "checkpoint_qa.sh",
         ]:
             tf.add(Path(__file__).parent / filename, arcname=filename)
-        if replay or diagnostic:
+        if heldout:
+            tf.add(o / "heldout.pt", arcname="heldout.pt")
+        elif replay or diagnostic:
             tf.add(o / ("panel30.pt" if extended else "panel.pt"), arcname="panel.pt")
         for path in [
             o / "fixture.json",
@@ -75,6 +87,8 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended
         launcher = "start.sh reciprocal"
     if extended:
         launcher = "start.sh cycle30"
+    if heldout:
+        launcher = "start.sh heldout"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -104,11 +118,12 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended
 if __name__ == "__main__":
     import sys
 
+    heldout = sys.argv[1] == "--heldout"
     reciprocal = sys.argv[1] == "--reciprocal"
     extended = sys.argv[1] == "--cycle30"
     replay = extended or sys.argv[1] == "--replay" or reciprocal
     diagnostic = sys.argv[1] == "--diagnostic"
-    args = sys.argv[2:] if replay or diagnostic else sys.argv[1:]
+    args = sys.argv[2:] if replay or diagnostic or heldout else sys.argv[1:]
     deploy(
         args[0],
         args[1:],
@@ -117,4 +132,5 @@ if __name__ == "__main__":
         diagnostic,
         reciprocal,
         extended,
+        heldout,
     )

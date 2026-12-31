@@ -76,7 +76,7 @@ def main(root, phase):
                 and path.suffix == ".parquet"
             ):
                 continue
-            if path.name == "panel.pt":
+            if path.name in ("panel.pt", "panel30.pt", "heldout.pt"):
                 # Training/validation records and static vectors. No parameters.
                 add(str(rel), path.read_bytes())
                 continue

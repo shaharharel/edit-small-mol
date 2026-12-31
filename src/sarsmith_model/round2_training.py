@@ -252,7 +252,9 @@ class Engine:
         )
 
     @torch.no_grad()
-    def evaluate(self, rows):
+    def evaluate(self, rows, *, token_budget=1024):
+        if token_budget not in (1024, 3072):
+            raise ValueError("unsupported validation token budget")
         totals = {}
         ns = {}
         qs = {}
@@ -268,7 +270,7 @@ class Engine:
                 k for k in ("Y" if self.arm.name == "A1" else "HSY") if r[k]
             )
             items.extend((r, z) for z in encode(self.tok, r, self.arm, fields))
-        for part in chunks(items, self.arm, 1024):
+        for part in chunks(items, self.arm, token_budget):
             outputs = padded(self.model, self.arm, [z for _, z in part])
             for (r, z), (losses, h) in zip(part, outputs):
                 for key, vals in losses.items():
