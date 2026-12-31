@@ -20,7 +20,7 @@ def extract(raw, task):
     return out if not s else {}
 
 
-def hf_call(model, tok, arm, protocol="extended-dev1"):
+def hf_call(model, tok, arm, protocol="wave1-v4"):
     import torch
 
     model.eval()
@@ -61,11 +61,11 @@ def hf_call(model, tok, arm, protocol="extended-dev1"):
     return call
 
 
-def trajectory(arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
+def trajectory(arm, row, checkpoint, call, k=10, protocol="wave1-v4"):
     assert k in (1, 2, 5, 10, 20)
     q = row["query_id"]
     visible = {a: row[a] for a in "XG"}
-    if protocol != "extended-dev1" and (
+    if protocol not in ("extended-dev1", "wave1-v4") and (
         protocol not in ("validation-concise-v2", "validation-tags-v3")
         or row.get("partition") != "validation"
     ):
@@ -163,7 +163,7 @@ def trajectory(arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
     )
 
 
-def own(directory, arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
+def own(directory, arm, row, checkpoint, call, k=10, protocol="wave1-v4"):
     # One authoritative filesystem owner. A cross-site launcher must additionally
     # reserve the complete query set centrally before transferring any shard.
     d = Path(directory) / arm.name

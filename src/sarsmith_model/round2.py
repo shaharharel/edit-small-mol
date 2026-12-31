@@ -90,13 +90,27 @@ def epoch(rows, arm, e, seed=SEED):
     return out
 
 
-def prompt(tok, r, request, context, protocol="extended-dev1"):
+def prompt(tok, r, request, context, protocol="wave1-v4"):
     parts = [
         "Parent SMILES: " + r["X"],
         ("Objective: " + r["G"]) if r["G"] else "Parent-only optimization.",
     ]
     parts.extend(FIELDS[k] + ": " + context[k] for k in "HS" if context.get(k))
-    if protocol == "extended-dev1":
+    if protocol == "wave1-v4":
+        descriptions = {
+            "H": "one short sentence explaining the chemical rationale",
+            "S": "one short sentence specifying the edit",
+            "Y": "one complete analogue SMILES",
+        }
+        parts.append(
+            "Return only these XML elements in order. Supply actual content, no placeholders or lists."
+        )
+        for k in request:
+            tag = FIELDS[k]
+            parts.append(
+                f"Open with <{tag}>, write {descriptions[k]}, then close with </{tag}>."
+            )
+    elif protocol == "extended-dev1":
         parts.append(
             "Return only these fields in order, with product as SMILES if requested: "
             + "".join("<%s>...</%s>" % (FIELDS[k], FIELDS[k]) for k in request)

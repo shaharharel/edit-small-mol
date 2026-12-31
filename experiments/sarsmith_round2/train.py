@@ -9,9 +9,15 @@ from sarsmith_model.compatibility import Critic
 from sarsmith_model.backbone import build_arm
 
 
-def verify(root):
+def monitor_due(step, end=False):
+    return step in (10, 30, 60) or (step > 0 and step % 100 == 0) or end
+
+
+def verify(root, training=False):
     for line in (root / "dataset/SHA256SUMS").read_text().splitlines():
         h, n = line.split()
+        if training and n not in {"train.parquet", "validation.parquet"}:
+            continue
         if digest(root / "dataset" / n) != h:
             raise ValueError(n)
 
@@ -43,7 +49,7 @@ def main(args):
     out = Path(args.out)
     arm, release = resolve(root, args.name, args.mode)
     dev = args.mode == "rehearse"
-    verify(root)
+    verify(root, training=True)
     out.mkdir(exist_ok=True, parents=True)
     lock = (out / "training.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -219,7 +225,7 @@ def main(args):
                 supervision=[(r["pair_uid"], m) for r, m in group],
                 peak=torch.cuda.max_memory_allocated(),
             )
-            monitor = n % 10 == 0 or end or n == horizon
+            monitor = monitor_due(n, end or n == horizon)
             if monitor:
                 finish = evaluate(progress)
             if end or n == horizon:
@@ -229,7 +235,7 @@ def main(args):
                     objective=eng.evaluate(ext),
                     absent=eng.evaluate(parent),
                 )
-            if monitor or stop:
+            if monitor or stop or n % 10 == 0:
                 log("checkpoint", step=n, sha256=eng.save(latest, identity))
             if finish or n == horizon:
                 break

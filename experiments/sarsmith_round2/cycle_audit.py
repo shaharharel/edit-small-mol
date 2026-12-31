@@ -128,7 +128,9 @@ def audit(root):
             == ("A1" if arm == "A1" else "A2" if arm in ("A2", "A3") else "A4")
         ].steps
         steps = int(budget.sum())
-        checks = len(set(range(0, steps + 1, 10)) | set(budget.cumsum()))
+        checks = len(
+            {0, 10, 30, 60} | set(range(100, steps + 1, 100)) | set(budget.cumsum())
+        )
         per_record = sum(r["seconds"] for r in val) / sum(r["records"] for r in val)
         k10 = next(x["seconds"] for x in logs if x.get("k") == 10)
         totals.append(

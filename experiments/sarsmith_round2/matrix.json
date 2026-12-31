@@ -1,10 +1,86 @@
 {
- "approved":false,"seed":20261222,"model":"OpenDFM/ChemDFM-v2.0-14B","revision":"b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef",
- "lr":0.00003,"batch_records":16,"max_epochs":5,"precision":"bfloat16","dropout":0.05,"conditioning_dropout":0,"max_tokens":2048,"warmup":0.03,"decay":"cosine","clip":1.0,"weight_decay":0,
- "early_stop":{"minimum_epochs":1.5,"relative":0.005,"patience_epochs":1,"selection":"common validation Y content NLL"},
- "provisional":{"align":0.1,"margin_weight":0.1,"margin":0.1,"critic":0.05},
- "generation":{"temperature":0.8,"top_p":0.95,"product_limit":192,"prefixes":[1,2,5,10],"truncation_limit":0.01,"qualified":false},
- "gcp":["A4","A5"],"biu":["A1","A2","A3","A6","B1","B2","B3","B4"],
- "dependencies":{"C1":["A4","A5"],"C2":["A4","A5"],"D1":["A4","A5","B1","B2","B3","B4","critic_pass"]},
- "production_blocked":true
+  "approved": false,
+  "seed": 20261222,
+  "model": "OpenDFM/ChemDFM-v2.0-14B",
+  "revision": "b3b1d2143bb3e307e6b6dae794f6e9b0a83a45ef",
+  "lr": 3e-05,
+  "batch_records": 16,
+  "max_epochs": 5,
+  "precision": "bfloat16",
+  "dropout": 0.05,
+  "conditioning_dropout": 0,
+  "max_tokens": 2048,
+  "warmup": 0.03,
+  "decay": "cosine",
+  "clip": 1.0,
+  "weight_decay": 0,
+  "early_stop": {
+    "minimum_epochs": 1.5,
+    "relative": 0.005,
+    "patience_epochs": 1,
+    "selection": "common validation Y content NLL"
+  },
+  "provisional": {
+    "align": 0.1,
+    "margin_weight": 0.1,
+    "margin": 0.1,
+    "critic": 0.05
+  },
+  "generation": {
+    "temperature": 0.8,
+    "top_p": 0.95,
+    "product_limit": 192,
+    "prefixes": [
+      1,
+      2,
+      5,
+      10
+    ],
+    "truncation_limit": 0.01,
+    "qualified": false
+  },
+  "gcp": [
+    "A4",
+    "A5"
+  ],
+  "biu": [
+    "A1",
+    "A2",
+    "A3",
+    "A6",
+    "B1",
+    "B2",
+    "B3",
+    "B4"
+  ],
+  "dependencies": {
+    "C1": [
+      "A4",
+      "A5"
+    ],
+    "C2": [
+      "A4",
+      "A5"
+    ],
+    "D1": [
+      "A4",
+      "A5",
+      "B1",
+      "B2",
+      "B3",
+      "B4",
+      "critic_pass"
+    ]
+  },
+  "production_blocked": true,
+  "prompt": "wave1-v4",
+  "validation_steps": [
+    10,
+    30,
+    60,
+    100
+  ],
+  "subsequent_interval": 100,
+  "epoch_boundary": true,
+  "checkpoint_interval": 10
 }

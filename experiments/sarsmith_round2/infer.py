@@ -44,7 +44,7 @@ def queries(root, scope):
     return records.to_dict("records")
 
 
-def verify_saved(doc, arm, row, checkpoint, tokenizer, k, protocol="extended-dev1"):
+def verify_saved(doc, arm, row, checkpoint, tokenizer, k, protocol="wave1-v4"):
     """Reconstruct the entire call graph from recorded tokens, never sample."""
     from sarsmith_model.round2 import prompt, IM_END_ID
     from sarsmith_model.round2_decode import trajectory

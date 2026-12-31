@@ -98,6 +98,8 @@ def deploy(
         launcher = "start.sh concise" if concise else "start.sh heldout"
     if margin_check:
         launcher = "start.sh margin_check"
+    if replay and not extended and not reciprocal:
+        launcher = "start.sh wavecheck"
     if tags:
         launcher = "start.sh tags"
     cmd = f"""set -eu

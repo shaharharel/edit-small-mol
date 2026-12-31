@@ -513,3 +513,41 @@ def test_validation_prompt_cannot_enter_test(real_tok, version):
     p = prompt(real_tok, r, "HSY", {}, version)
     assert "..." not in p and "SMILES" in p
     assert p != prompt(real_tok, r, "HSY", {})
+
+
+def test_wave1_schedule():
+    from experiments.sarsmith_round2.train import monitor_due
+
+    assert [n for n in range(1, 302) if monitor_due(n, n in (98, 196, 294))] == [
+        10,
+        30,
+        60,
+        98,
+        100,
+        196,
+        200,
+        294,
+        300,
+    ]
+
+
+@pytest.mark.parametrize("name", IDS)
+def test_wave1_prompt(real_tok, name):
+    arm = Arm(name, dict(C1="A4", C2="A4", D1="B1").get(name, ""))
+    for h, s in itertools.product([True, False], repeat=2):
+        r = dict(
+            row(1), H="real hypothesis" if h else "", S="real strategy" if s else ""
+        )
+        fields = "".join(k for k in ("Y" if name == "A1" else "HSY") if r[k])
+        for z in encode(real_tok, r, arm, fields):
+            assert "..." not in z["prompt"] and "actual content" in z["prompt"]
+            assert len(z["ids"]) == len(z["labels"]) <= 2048
+            for k in "HSY":
+                expected = k in z["task"]
+                assert ("<" + FIELDS[k] + ">" in z["prompt"]) == expected
+                assert ("</" + FIELDS[k] + ">" in z["prompt"]) == expected
+                assert (k in z["labels"]) == expected
+                if expected:
+                    assert [
+                        i for i, l in zip(z["ids"], z["labels"]) if l == k
+                    ] == real_tok.encode(r[k], add_special_tokens=False)
