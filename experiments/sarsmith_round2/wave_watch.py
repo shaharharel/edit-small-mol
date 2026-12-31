@@ -242,6 +242,12 @@ def once():
     df = pd.DataFrame(rows)
     df.to_csv(BASE / "status.tmp", index=False)
     os.replace(BASE / "status.tmp", BASE / "status.csv")
+    try:
+        from wave_report import report
+
+        report(BASE, rows, now)
+    except Exception:
+        traceback.print_exc()
     brief = " | ".join(
         str(r["arm"]) + " " + str(r.get("step") or r["state"]) for r in rows
     )
