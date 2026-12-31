@@ -77,7 +77,7 @@ def poll(h):
             done = sum(1 for x in rows if "generated" in x)
             progress = (
                 f"{done}/4 queries"
-                if label in ("heldout", "concise")
+                if label in ("heldout", "concise", "tags")
                 else f"{last}/{30 if label == 'cycle30' else 10} updates"
             )
             status.append(f"{log.parent.name} {label} {progress} {result}")

@@ -66,7 +66,8 @@ def trajectory(arm, row, checkpoint, call, k=10, protocol="extended-dev1"):
     q = row["query_id"]
     visible = {a: row[a] for a in "XG"}
     if protocol != "extended-dev1" and (
-        protocol != "validation-concise-v2" or row.get("partition") != "validation"
+        protocol not in ("validation-concise-v2", "validation-tags-v3")
+        or row.get("partition") != "validation"
     ):
         raise ValueError("diagnostic prompt requires validation")
     policy = dict(

@@ -24,3 +24,14 @@ The unchanged command restores the latest resumable checkpoint, never the best s
 A4/A5 lead the queue. Compare on the identical 308 validation queries using alternative scaffold Hit@10, then Exact Hit@10, then lower product NLL. Start C1 and C2 on the selected architecture. Among B candidates require a higher alternative hit count with no loss of exact hits over the corresponding control. D1 additionally requires a passing independent critic. Freeze all selections, generation qualification and evaluation policy before revealing test results. Mol2Mol remains exclusive to its separate 428-query population.
 
 The array is a dry-run template. No assumption is made that the requested resources are instantly available, that BIU hardware matches A100 throughput, or that a job has started until optimizer progress is observed.
+
+## Measured development storage
+
+Preflight checked the following paths through authenticated GCP IAP at approximately 08:45 Israel time on 31 December. The checks used a new file on each persistent filesystem, synchronized and renamed it, and computed its SHA-256 digest. Keep production data separate from the receipts. Recheck before every approved job.
+
+| Host | Directory for receipt | Free bytes at probe | SHA-256 of receipt |
+|---|---|---:|---|
+| A | /mnt/aigpu/be/round2_preflight | 16606494720 | 055baadf949f8f1e068ca3c437a46d6f8d4f69fdcc6892425217d00010856412 |
+| B | /mnt/covfout/sarsmith/round2_preflight | 13471248384 | 8d7a2bb79d592c71e98aba83f816f86dc9bc249a5b4999922a957910d79e5a68 |
+
+Use the A alternative volume for production checkpoints. The separate A /mnt/covfout volume has insufficient space. Maintain explicit ownership of outputs and reserve space separately for caches and input data. BIU parity has not been established. The reviewed runtime must match runtime.json, including the exact package builds, weight and tokenizer digests and the release-approved device list.

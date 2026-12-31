@@ -503,11 +503,11 @@ def test_release_runtime_enforces_pins(tmp_path, monkeypatch):
     )
 
 
-def test_validation_prompt_cannot_enter_test(real_tok):
+@pytest.mark.parametrize("version", ["validation-concise-v2", "validation-tags-v3"])
+def test_validation_prompt_cannot_enter_test(real_tok, version):
     from sarsmith_model.round2_decode import trajectory
 
     r = dict(row(1), query_id="v", partition="test")
-    version = "validation-concise-v2"
     with pytest.raises(ValueError):
         trajectory(Arm("A4"), r, "id", None, 1, version)
     p = prompt(real_tok, r, "HSY", {}, version)

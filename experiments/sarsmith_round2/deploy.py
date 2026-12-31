@@ -16,6 +16,7 @@ def deploy(
     heldout=False,
     concise=False,
     margin_check=False,
+    tags=False,
 ):
     if extended:
         assert replay and not reciprocal and not diagnostic
@@ -97,6 +98,8 @@ def deploy(
         launcher = "start.sh concise" if concise else "start.sh heldout"
     if margin_check:
         launcher = "start.sh margin_check"
+    if tags:
+        launcher = "start.sh tags"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -128,7 +131,8 @@ if __name__ == "__main__":
 
     margin_check = sys.argv[1] == "--margin-check"
     concise = sys.argv[1] == "--concise"
-    heldout = concise or sys.argv[1] == "--heldout"
+    tags = sys.argv[1] == "--tags"
+    heldout = tags or concise or sys.argv[1] == "--heldout"
     reciprocal = sys.argv[1] == "--reciprocal"
     extended = sys.argv[1] == "--cycle30"
     replay = extended or sys.argv[1] == "--replay" or reciprocal
@@ -149,4 +153,5 @@ if __name__ == "__main__":
         heldout,
         concise,
         margin_check,
+        tags,
     )

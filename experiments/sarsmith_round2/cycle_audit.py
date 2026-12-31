@@ -15,6 +15,7 @@ def audit(root):
         if not mode.exists() or mode.read_text().strip() not in (
             "heldout",
             "concise",
+            "tags",
             "cycle30",
             "replay",
             "reciprocal",
@@ -33,7 +34,7 @@ def audit(root):
         key = dict(arm=arm, revision=base.parent.name, stage=stage)
         updates = [x for x in logs if x.get("phase") == "update"]
         val = [x for x in logs if x.get("phase") == "validation"]
-        fresh = stage in ("heldout", "concise")
+        fresh = stage in ("heldout", "concise", "tags")
         ck = (
             {"sha256": logs[0]["source"]}
             if fresh

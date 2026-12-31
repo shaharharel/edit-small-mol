@@ -12,7 +12,7 @@ def build(root, qa, cycles):
         if not mode.exists():
             continue
         stage = mode.read_text().strip()
-        if stage not in ("heldout", "margin_check", "concise"):
+        if stage not in ("heldout", "margin_check", "concise", "tags"):
             continue
         data = [json.loads(s) for s in path.read_text().splitlines() if s.endswith("}")]
         for record in data:
@@ -52,7 +52,7 @@ def build(root, qa, cycles):
                 "critic_gradient",
             ]
         ].copy()
-        for stage in ["replay", "reciprocal", "cycle30", "heldout", "concise"]:
+        for stage in ["replay", "reciprocal", "cycle30", "heldout", "concise", "tags"]:
             c = cycles[cycles.stage == stage]
             if c.empty:
                 continue

@@ -88,6 +88,8 @@ def check(name, path):
         if Path("../mode").read_text().strip() == "concise"
         else "extended-dev1"
     )
+    if Path("../mode").read_text().strip() == "tags":
+        protocol = "validation-tags-v3"
     call = hf_call(model, tok, arm, protocol)
     for row in rows[3::8]:
         doc = own("outputs", arm, row, ck["sha256"], call, 2, protocol)

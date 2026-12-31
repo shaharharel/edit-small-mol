@@ -101,7 +101,7 @@ def prompt(tok, r, request, context, protocol="extended-dev1"):
             "Return only these fields in order, with product as SMILES if requested: "
             + "".join("<%s>...</%s>" % (FIELDS[k], FIELDS[k]) for k in request)
         )
-    elif protocol == "validation-concise-v2":
+    elif protocol in ("validation-concise-v2", "validation-tags-v3"):
         instructions = {
             "H": "hypothesis (one short sentence explaining the chemical rationale)",
             "S": "strategy (one short sentence specifying the edit)",
@@ -112,6 +112,14 @@ def prompt(tok, r, request, context, protocol="extended-dev1"):
             + "; ".join(instructions[k] for k in request)
             + "."
         )
+        if protocol == "validation-tags-v3":
+            parts.append(
+                "Use literal XML tags around each answer. "
+                + " ".join(
+                    f"Open with <{FIELDS[k]}> and close with </{FIELDS[k]}>."
+                    for k in request
+                )
+            )
     else:
         raise ValueError("unknown prompt protocol")
     return tok.apply_chat_template(
