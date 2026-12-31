@@ -37,14 +37,61 @@ def queries(root, scope):
             "qualification": 308,
             "common": 520,
             "extended": 4120,
-            "parent_only": len(records),
+            "parent_only": 1566,
         }[scope]
     ):
         raise ValueError("query census")
     return records.to_dict("records")
 
 
-def qualify(paths, expected):
+def verify_saved(doc, arm, row, checkpoint, tokenizer, k):
+    """Reconstruct the entire call graph from recorded tokens, never sample."""
+    from sarsmith_model.round2 import prompt, IM_END_ID
+    from sarsmith_model.round2_decode import trajectory
+
+    calls = {(c["task"], c["seed"]): c for c in doc["calls"].values()}
+    if len(calls) != len(doc["calls"]):
+        raise ValueError("duplicate seed")
+
+    def read(visible, task, context, seed):
+        c = calls.pop((task, seed), None)
+        if not c or c["context"] != context:
+            raise ValueError("call lineage")
+        x = prompt(tokenizer, visible, task, context)
+        ids = c["ids"]
+        if (
+            x != c["prompt"]
+            or len(tokenizer.encode(x, add_special_tokens=False))
+            != c["n_prompt_tokens"]
+            or not ids
+            or len(ids) != c["n_new_tokens"]
+            or len(ids) > LIMITS[task]
+            or IM_END_ID in ids[:-1]
+            or (ids[-1] != IM_END_ID and len(ids) != LIMITS[task])
+            or (ids[-1] != IM_END_ID) != c["hit_token_limit"]
+            or tokenizer.decode(ids, skip_special_tokens=False) != c["raw_text"]
+        ):
+            raise ValueError("token or prompt mismatch")
+        return {
+            key: c[key]
+            for key in (
+                "ids",
+                "prompt",
+                "raw_text",
+                "n_new_tokens",
+                "n_prompt_tokens",
+                "hit_token_limit",
+                "runtime",
+            )
+        }
+
+    rebuilt = trajectory(arm, row, checkpoint, read, k)
+    if calls or doc != rebuilt:
+        raise ValueError("saved trajectory mismatch")
+
+
+def qualify(paths, expected, arm, checkpoint, tokenizer):
+    expected = {r["query_id"]: r for r in expected}
     docs = [json.loads(Path(f).read_text()) for f in paths]
     if (
         len(expected) != 308
@@ -64,6 +111,7 @@ def qualify(paths, expected):
         raise ValueError("mixed qualification")
     rows = []
     for d in docs:
+        verify_saved(d, arm, expected[d["query_id"]], checkpoint, tokenizer, 10)
         if [a["attempt_index"] for a in d["attempts"]] != list(range(10)):
             raise ValueError("missing slots")
         for call in d["calls"].values():
@@ -97,13 +145,10 @@ def qualify(paths, expected):
         )
         .reset_index()
     )
-    ok = set(df.task) == (
-        {"Y"}
-        if docs[0]["model"] == "A1"
-        else {"H", "S", "Y"}
-        if "H" in set(df.task)
-        else {"HSY"}
-    ) and bool((df.groupby("task").truncated.mean() <= 0.01).all())
+    required = {"Y"} if arm.name == "A1" else {"H", "S", "Y"} if arm.hier else {"HSY"}
+    ok = set(df.task) == required and bool(
+        (df.groupby("task").truncated.mean() <= 0.01).all()
+    )
     return summary, ok
 
 

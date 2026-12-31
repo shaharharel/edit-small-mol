@@ -347,6 +347,11 @@ def test_eval_and_no_test(real_tok, tiny_model):
     )
     rows = [dict(row(i), query=str(i // 2), partition="validation") for i in range(3)]
     result = en.evaluate(rows)
+    assert en.evaluate(rows, token_budget=3072)["query_y"] == pytest.approx(
+        result["query_y"], abs=2e-5
+    )
+    with pytest.raises(ValueError):
+        en.evaluate(rows, token_budget=0)
     ys = [en.batch([(r, "HSY")])["content"]["Y"] for r in rows]
     assert abs(result["query_y"] - ((ys[0] + ys[1]) / 2 + ys[2]) / 2) < 2e-5
     with pytest.raises(ValueError):
@@ -431,3 +436,34 @@ def test_mixed_splits_rejected():
     data = [row(0), dict(row(1), partition="validation")]
     with pytest.raises(AssertionError):
         epoch(data, Arm("B1"), 0)
+
+
+@pytest.mark.parametrize("name", ["A1", "A4", "A5"])
+def test_saved_generation_audit(real_tok, name):
+    from experiments.sarsmith_round2.infer import verify_saved
+    from sarsmith_model.round2_decode import trajectory
+
+    arm = Arm(name)
+    example = dict(row(1), query_id="q")
+
+    def call(v, t, c, s):
+        x = prompt(real_tok, v, t, c)
+        raw = "".join(f"<{FIELDS[f]}>CC</{FIELDS[f]}>" for f in t)
+        ids = real_tok.encode(raw, add_special_tokens=False) + [IM_END_ID]
+        return dict(
+            prompt=x,
+            raw_text=real_tok.decode(ids, skip_special_tokens=False),
+            ids=ids,
+            n_new_tokens=len(ids),
+            n_prompt_tokens=len(real_tok.encode(x, add_special_tokens=False)),
+            hit_token_limit=False,
+            runtime=1.0,
+        )
+
+    d = trajectory(arm, example, "abc", call, 10)
+    verify_saved(d, arm, example, "abc", real_tok, 10)
+    with pytest.raises(ValueError):
+        verify_saved(d, arm, dict(example, X="C1CC1"), "abc", real_tok, 10)
+    d["attempts"][0]["status"] = "edited"
+    with pytest.raises(ValueError):
+        verify_saved(d, arm, example, "abc", real_tok, 10)

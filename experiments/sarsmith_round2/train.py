@@ -79,7 +79,7 @@ def main(args):
     critic = None
     cache = Cache(root, arm.encoder) if arm.encoder else None
     if arm.name.startswith("C"):
-        path = root / "pairs.jsonl"
+        path = root / "v3" / "pairs.jsonl"
         if not dev and digest(path) != release["negative_hash"]:
             raise ValueError("unreviewed negatives")
         for line in path.open():
@@ -89,7 +89,7 @@ def main(args):
         neg = pools[arm.name]
     if arm.name == "D1":
         critic = Critic(cache.dim)
-        path = root / arm.encoder / "critic.pt"
+        path = root / "v3" / arm.encoder / "reciprocal.pt"
         if not dev and digest(path) != release["critic_hash"]:
             raise ValueError("critic revision")
         critic.load_state_dict(torch.load(path, weights_only=True, map_location="cpu"))
@@ -173,8 +173,15 @@ def main(args):
                 key=lambda uid: (uid not in common_ids, code(SEED, e, uid)),
             )
             eng.negative = {k: neg[k] for k in candidates[:limit]}
+            if dev:
+                # Only the CPU rehearsal deliberately concentrates verified pairs.
+                # Preserve every original row, mask and production ordering outside QA.
+                order = sorted(order, key=lambda item: item[0]["pair_uid"] not in eng.negative)
+                if not eng.negative:
+                    raise ValueError("no active counterfactuals for rehearsal")
             log(
                 "negative_exposure",
+                concentrated_for_rehearsal=dev,
                 epoch=e + 1,
                 available={k: len(z) for k, z in available.items()},
                 matched_ids=len(common_ids),
