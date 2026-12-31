@@ -134,7 +134,7 @@ def score_qualified(paths, expected, arm, checkpoint, tokenizer):
     from experiments.sarsmith_round2.infer import qualify
     from validation_score import references, score
 
-    summary, passed = qualify(paths, expected, arm, checkpoint, tokenizer)
+    summary, passed = qualify(paths, expected, arm, checkpoint, tokenizer, k=20)
     if not passed:
         raise ValueError("qualification failed: " + summary.to_string())
     refs = references()
@@ -150,12 +150,12 @@ def score_qualified(paths, expected, arm, checkpoint, tokenizer):
     return pd.DataFrame(rows)
 
 
-def paired(frame, panel):
+def paired(frame, panel, contrasts=pairs):
     from paper_clustered_uncertainty import clustered_ci_columns
 
     out = []
-    for k in (1, 2, 5, 10):
-        for a, b in pairs:
+    for k in (1, 2, 5, 10, 20):
+        for a, b in contrasts:
             x, y = [
                 frame[(frame.model == m) & (frame.K == k)]
                 .set_index("query")
@@ -184,6 +184,8 @@ def paired(frame, panel):
                 "contradictions",
                 "undecidable",
             ):
+                if col not in frame:
+                    continue
                 d = (x[col].astype(float) - y[col].astype(float)).dropna()
                 if d.empty:
                     continue
@@ -299,14 +301,14 @@ def report(w):
     sheets["Notes"] = pd.DataFrame(
         {
             "Interpretation": [
-                "Validation only. K=1,2,5,10 from ten ordered slots. Invalid and duplicate products consume slots.",
+                "Validation only. K=1,2,5,10,20 from twenty ordered slots. Invalid and duplicate products consume slots.",
                 "A4 minus A2 and A5 minus A3 estimate the dataset effect within architecture. A3 minus A2 and A5 minus A4 estimate architecture effects.",
                 "Best weights per arm use minimum full validation product query NLL. Running minima are provisional.",
                 "Token comparisons linearly interpolate between observed validations inside common support only. Never used to select weights.",
                 "Supervised includes H S Y formatting and end tokens. Content excludes formatting and end. Masked inputs excluded.",
                 "Fixed training diagnostics use different 64-record subsets across populations. Interpret gaps within arm only.",
                 "Time includes logged training and evaluation. Excludes queue, checkpoint writes and startup. Throughput uses up to 50 recent updates.",
-                "Primary generation endpoint is alternative scaffold Hit@10 on eligible queries. Check Exact Hit@10, product NLL and reasoning quality alongside cost.",
+                "Primary generation endpoint is alternative scaffold Hit@20 on eligible queries. Check Exact Hit@20, product NLL and reasoning quality alongside cost.",
                 "Individual confidence intervals use 10000 publication draws. Secondary endpoints are descriptive. No inference about between-seed variance.",
                 "Validation relative to 12K. Same number of steps does not imply equal LR, warmup or exposure. No test access.",
                 "Last generated " + datetime.now().isoformat(timespec="seconds"),

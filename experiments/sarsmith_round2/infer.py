@@ -90,7 +90,9 @@ def verify_saved(doc, arm, row, checkpoint, tokenizer, k, protocol="wave1-v4"):
         raise ValueError("saved trajectory mismatch")
 
 
-def qualify(paths, expected, arm, checkpoint, tokenizer):
+def qualify(paths, expected, arm, checkpoint, tokenizer, k=10):
+    if k not in (10, 20):
+        raise ValueError("unsupported qualification budget")
     expected = {r["query_id"]: r for r in expected}
     docs = [json.loads(Path(f).read_text()) for f in paths]
     if (
@@ -111,8 +113,8 @@ def qualify(paths, expected, arm, checkpoint, tokenizer):
         raise ValueError("mixed qualification")
     rows = []
     for d in docs:
-        verify_saved(d, arm, expected[d["query_id"]], checkpoint, tokenizer, 10)
-        if [a["attempt_index"] for a in d["attempts"]] != list(range(10)):
+        verify_saved(d, arm, expected[d["query_id"]], checkpoint, tokenizer, k)
+        if [a["attempt_index"] for a in d["attempts"]] != list(range(k)):
             raise ValueError("missing slots")
         for call in d["calls"].values():
             rows.append(
