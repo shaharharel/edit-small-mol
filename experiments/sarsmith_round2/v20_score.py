@@ -60,8 +60,27 @@ def compare(doc, refs):
 def measure(doc, ref, plans):
     q = doc["query_id"]
     agreement = compare(doc, plans)
+    from official import met, parse_generation, strat
+
+    products = [
+        parse_generation(at.get("raw_text") or "", allow_tier3=True).smiles or ""
+        for at in doc["attempts"]
+    ]
+    keys = [met.accept_generated(y) for y in products]
+    pm = [strat.tan(ref.parent_key, y.key) if y.ok else None for y in keys]
+    tm = [max(strat.tan(x, y.key) for x in ref.D) if y.ok else None for y in keys]
     for r in score(doc["model"], q, doc, ref, extended=True):
         ids = sorted({a["plan_index"] for a in doc["attempts"][: r["K"]]})
+        k = r["K"]
+        r["connected_fraction"] = sum(y.ok for y in keys[:k]) / k
+        r["disconnected_count"] = sum(y.reason == "disconnected" for y in keys[:k])
+        r["extracted_count"] = sum(bool(x) for x in products[:k])
+        r["compliant_fraction"] = r["strict_schema"] / k
+        for label, values in [("parent_similarity", pm), ("nearest_reference", tm)]:
+            obs = [v for v in values[:k] if v is not None]
+            if obs:
+                for i in [10, 50, 90]:
+                    r[label + "_p" + str(i)] = float(np.percentile(obs, i))
         sub = [agreement[i] for i in ids if i in agreement]
         if sub:
             r.update(pd.DataFrame(sub).mean().to_dict())
@@ -76,6 +95,7 @@ def measure(doc, ref, plans):
 
 
 def run(tok, refs, expected, plans):
+    inventory = []
     registry = []
     scores = []
     complete = []
@@ -97,7 +117,7 @@ def run(tok, refs, expected, plans):
         ]
         best = min(event, key=lambda x: x["score"])["sha256"]
         rows = []
-        cache = DEST / "scores" / a
+        cache = DEST / "scores_2" / a
         cache.mkdir(exist_ok=True, parents=True)
         for p in paths:
             content = p.read_bytes()
@@ -113,6 +133,17 @@ def run(tok, refs, expected, plans):
                 tmp.replace(f)
             data = json.loads(f.read_text())
             assert all(r["checkpoint"] == best and r["query"] == p.stem for r in data)
+            inventory.append(
+                dict(
+                    arm=a,
+                    query=p.stem,
+                    sha256=sha,
+                    path=str(p),
+                    checkpoint=best,
+                    slots=20,
+                    score=str(f),
+                )
+            )
             rows.extend(data)
         df = pd.DataFrame(rows)
         registry[-1].update(
@@ -121,6 +152,13 @@ def run(tok, refs, expected, plans):
             tokens=int(df[df.K == 20].total_generated_tokens.sum()),
             gpu_s=df[df.K == 20].runtime.sum(),
         )
+        sec = registry[-1]["gpu_s"]
+        if sec:
+            registry[-1].update(
+                queries_h=len(paths) * 3600 / sec,
+                tokens_s=registry[-1]["tokens"] / sec,
+                remaining_gpu_h=(308 - len(paths)) * sec / len(paths) / 3600,
+            )
         scores.append(df)
         if len(paths) == 308:
             stats, ok = qualify(paths, list(expected.values()), Arm(a), best, tok, k=20)
@@ -138,6 +176,9 @@ def run(tok, refs, expected, plans):
         "Registry": pd.DataFrame(registry),
         "Slurm": pd.read_csv(DEST / "dispatch.csv"),
     }
+    if inventory:
+        sheets["Predictions"] = pd.DataFrame(inventory)
+        sheets["Predictions"].to_csv(DEST / "predictions.csv", index=False)
     if scores:
         allrows = pd.concat(scores, ignore_index=True)
         grouped = allrows.groupby(["model", "K"])

@@ -217,6 +217,7 @@ def export(orders):
     ]:
         sheets[key] = pd.read_csv(W / (fn + ".csv"))
     sheets["Tiny gradient probe"] = pd.read_csv(W / "fixture_gradients.csv")
+    sheets["Within variance"] = pd.read_csv(W / "conditional_variance.csv")
     sheets["Definitions"] = pd.DataFrame(
         {
             "Notes": [
