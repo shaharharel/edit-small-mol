@@ -159,6 +159,12 @@ def report(root):
         tables["Schema and chemistry"] = outcomes
         cycles.to_csv(root / "cycle_cost.csv", index=False)
         outcomes.to_csv(root / "cycle_outcomes.csv", index=False)
+    if "Generation calls" in tables:
+        from call_audit import summarize
+
+        tables["Decoding QA"], tables["Limits and placeholders"] = summarize(root)
+    if (root / "fixture_scoring.csv").exists():
+        tables["Fixed fixture scoring"] = pd.read_csv(root / "fixture_scoring.csv")
     tables["Encoder coverage"] = pd.read_json(root / "alignment.json")
     df = pd.DataFrame(curves)
     if not df.empty:

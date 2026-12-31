@@ -20,13 +20,22 @@ def run(root):
     q = v["prompt_group_M2"]
     assert v["partition"] == "validation" and q in refs
     output = []
-    for f in sorted((root / "evidence").glob("*/*/*/run.jsonl")):
+    seen = set()
+    for f in sorted(
+        (root / "evidence").glob("*/*/*/run.jsonl"),
+        key=lambda p: p.stat().st_mtime,
+        reverse=True,
+    ):
         if (
             f.parents[1].name in ("59e9080", "7ff914d")
             or (f.parents[1] / "mode").exists()
         ):
             continue
-        if not (f.parent / "exit").exists():
+        if (
+            f.parent.name in seen
+            or not (f.parent / "exit").exists()
+            or (f.parent / "exit").read_text().strip() != "0"
+        ):
             continue
         logs = [json.loads(s) for s in f.read_text().splitlines()]
         if not logs[-1].get("done"):
@@ -58,6 +67,7 @@ def run(root):
             1,
         )
         result = next(score(name, q, doc, refs[q], extended=True))
+        seen.add(name)
         output.append(
             {
                 k: result[k]
@@ -77,6 +87,7 @@ def run(root):
                 ]
             }
         )
+        output[-1].update(revision=f.parents[1].name, source=str(f))
     if output:
         pd.DataFrame(output).to_csv(root / "fixture_scoring.csv", index=False)
 
