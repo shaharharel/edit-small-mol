@@ -15,6 +15,7 @@ def deploy(
     extended=False,
     heldout=False,
     concise=False,
+    margin_check=False,
 ):
     if extended:
         assert replay and not reciprocal and not diagnostic
@@ -51,6 +52,7 @@ def deploy(
             path = "src/sarsmith_model/" + file + ".py"
             tf.add(path, arcname=path)
         for filename in [
+            "margin_check.py",
             "heldout.py",
             "dev.py",
             "replay.py",
@@ -59,7 +61,10 @@ def deploy(
             "checkpoint_qa.sh",
         ]:
             tf.add(Path(__file__).parent / filename, arcname=filename)
-        if heldout:
+        if margin_check:
+            assert ids in (["C1"], ["C2"])
+            tf.add(o / "margin_check.json", arcname="margin_check.json")
+        elif heldout:
             tf.add(o / "heldout.pt", arcname="heldout.pt")
         elif replay or diagnostic:
             tf.add(o / ("panel30.pt" if extended else "panel.pt"), arcname="panel.pt")
@@ -90,6 +95,8 @@ def deploy(
         launcher = "start.sh cycle30"
     if heldout:
         launcher = "start.sh concise" if concise else "start.sh heldout"
+    if margin_check:
+        launcher = "start.sh margin_check"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -119,13 +126,18 @@ def deploy(
 if __name__ == "__main__":
     import sys
 
+    margin_check = sys.argv[1] == "--margin-check"
     concise = sys.argv[1] == "--concise"
     heldout = concise or sys.argv[1] == "--heldout"
     reciprocal = sys.argv[1] == "--reciprocal"
     extended = sys.argv[1] == "--cycle30"
     replay = extended or sys.argv[1] == "--replay" or reciprocal
     diagnostic = sys.argv[1] == "--diagnostic"
-    args = sys.argv[2:] if replay or diagnostic or heldout else sys.argv[1:]
+    args = (
+        sys.argv[2:]
+        if replay or diagnostic or heldout or margin_check
+        else sys.argv[1:]
+    )
     deploy(
         args[0],
         args[1:],
@@ -136,4 +148,5 @@ if __name__ == "__main__":
         extended,
         heldout,
         concise,
+        margin_check,
     )

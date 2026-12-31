@@ -11,7 +11,7 @@ test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"
 base=$PWD
 mode=$1
 shift
-[[ $mode = concise || $mode = heldout || $mode = dev || $mode = replay || $mode = reciprocal || $mode = cycle30 ]] || exit 64
+[[ $mode = margin_check || $mode = concise || $mode = heldout || $mode = dev || $mode = replay || $mode = reciprocal || $mode = cycle30 ]] || exit 64
 echo "$mode" >mode
 if [[ $mode = concise ]];then mode=heldout;fi
 if [[ $mode = reciprocal || $mode = cycle30 ]];then mode=replay;fi
