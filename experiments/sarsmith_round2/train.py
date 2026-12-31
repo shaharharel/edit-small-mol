@@ -123,7 +123,7 @@ def main(args):
         identity=identity,
         params=sum(p.numel() for p in eng.params.values()),
         epochs=[len(x) for x in budget],
-        device=torch.cuda.get_device_name(),
+        device=torch.cuda.get_device_name() if model.device.type == "cuda" else "cpu",
         evidence=evidence,
     )
     latest = out / "latest.pt"

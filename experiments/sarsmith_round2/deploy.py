@@ -5,7 +5,7 @@ from pathlib import Path
 from sarsmith_model.round2 import IDS
 
 
-def deploy(h, ids, o, replay=False):
+def deploy(h, ids, o, replay=False, diagnostic=False):
     assert (
         h in ("a", "b") and ids and set(ids) <= set(IDS) and len(set(ids)) == len(ids)
     )
@@ -24,6 +24,7 @@ def deploy(h, ids, o, replay=False):
             "backbone",
             "trainer",
             "early_stopping",
+            "plan_intervention",
             "tasks",
             "sampling",
             "masking",
@@ -35,9 +36,15 @@ def deploy(h, ids, o, replay=False):
         ]:
             path = "src/sarsmith_model/" + file + ".py"
             tf.add(path, arcname=path)
-        for filename in ["dev.py", "replay.py", "start.sh"]:
+        for filename in [
+            "dev.py",
+            "replay.py",
+            "start.sh",
+            "diagnose.py",
+            "checkpoint_qa.sh",
+        ]:
             tf.add(Path(__file__).parent / filename, arcname=filename)
-        if replay:
+        if replay or diagnostic:
             tf.add(o / "panel.pt", arcname="panel.pt")
         for path in [
             o / "fixture.json",
@@ -46,6 +53,11 @@ def deploy(h, ids, o, replay=False):
         ]:
             tf.add(path, arcname=path.name)
     archive = payload.getvalue()
+    launcher = (
+        ("checkpoint_qa.sh " + ("385e157b67" if h == "a" else "dc1364ec2d"))
+        if diagnostic
+        else "start.sh " + ("replay" if replay else "dev")
+    )
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -53,8 +65,8 @@ def deploy(h, ids, o, replay=False):
  cat >rehearsal.tar.gz
  echo '{hashlib.sha256(archive).hexdigest()}  rehearsal.tar.gz' | sha256sum -c -
  tar xzf rehearsal.tar.gz
- PYTHONPATH=src ~/miniconda3/envs/quris/bin/python -c "import dev,replay"
- (nohup bash start.sh {"replay" if replay else "dev"} {" ".join(ids)} </dev/null >launcher.log 2>&1 &)
+ PYTHONPATH=src ~/miniconda3/envs/quris/bin/python -c "import dev,replay,diagnose"
+ (nohup bash {launcher} {" ".join(ids)} </dev/null >launcher.log 2>&1 &)
  """
     subprocess.run(
         [
@@ -76,5 +88,8 @@ if __name__ == "__main__":
     import sys
 
     replay = sys.argv[1] == "--replay"
-    args = sys.argv[2:] if replay else sys.argv[1:]
-    deploy(args[0], args[1:], Path.home() / "Documents/SARsmith/round2", replay)
+    diagnostic = sys.argv[1] == "--diagnostic"
+    args = sys.argv[2:] if replay or diagnostic else sys.argv[1:]
+    deploy(
+        args[0], args[1:], Path.home() / "Documents/SARsmith/round2", replay, diagnostic
+    )

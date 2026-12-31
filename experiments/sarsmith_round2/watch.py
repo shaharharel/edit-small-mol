@@ -9,7 +9,7 @@ root = Path.home() / "Documents/SARsmith/round2"
 def poll(h):
     dst = root / "evidence" / h
     dst.mkdir(parents=True, exist_ok=True)
-    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json -o -name mode -o -path '*/outputs/*/*.json')"""
+    cmd = """cd /mnt/covfout/sarsmith/round2 && (nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; df -B1 --output=avail . /dev/shm|tail -2; date +%s) >health && tar czf - health hashes */launcher.log */*/{run.jsonl,stderr,pid,scratch} $(find . -name exit -o -name mask.json -o -name evidence.json -o -name mode -o -path '*/outputs/*/*.json' -o -path '*/seen/*/*.json' -o -name 'diagnostic.*')"""
     for attempt in range(3):
         try:
             raw = subprocess.check_output(
@@ -66,6 +66,12 @@ def poll(h):
                 log.parent.name
                 + (" pilot" if log.parent.parent.name == "59e9080" else " done")
             )
+    for f in sorted(dst.glob("*/*/diagnostic.jsonl")):
+        exitfile = f.with_suffix(".exit")
+        state = exitfile.read_text().strip() if exitfile.exists() else "active"
+        if state not in ("active", "0"):
+            failed = True
+        status.append(f.parent.name + " reload " + ("ok" if state == "0" else state))
     return (
         f"{h.upper()} {gpu} disk {int(disk) / 2**30:.1f}G shm {int(ram) / 2**30:.1f}G "
         + ", ".join(status),
