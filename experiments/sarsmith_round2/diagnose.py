@@ -142,13 +142,19 @@ def check(root, name, model_path):
                 ("zero", b * 0),
             ]:
                 emit(delta=label, probabilities=c(ctx, d).sigmoid().tolist())
-    # Novel draws from seen complete fitting contexts diagnose schema learning.
+    # Novel draws from seen objective-bearing fitting contexts diagnose schema learning.
     # Never use the generated candidates for model selection.
     examples = fixture[32:48] if arm.core else fixture[:16]
     if name.startswith("C"):
         negative = json.loads((root / "negative.json").read_text())[name]
         examples = negative + examples[len(negative) :]
-    complete = next(z for z in reversed(examples) if z["pattern"] == "GHS")
+    complete = next(
+        z
+        for pattern in ("GHS", "G-S", "GH-", "G--")
+        for z in reversed(examples)
+        if z["pattern"] == pattern and z["G"]
+    )
+    emit(seen_pattern=complete["pattern"], seen_pair=complete["pair_uid"])
     assert complete["partition"] == "train"
     row = dict(
         X=complete["X"], G=complete["G"], query_id="train_" + complete["pair_uid"]
