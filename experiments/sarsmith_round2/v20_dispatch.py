@@ -47,6 +47,28 @@ def bridge(a):
     biu(f"cd {ROOT};test ! -e production/{a} && mv -T {V}/transfer/{a} production/{a}")
 
 
+def approved_gate(a):
+    from gate_queue import validate, sha
+
+    d = DEST / "gates" / a
+    if not (d / "verified").is_file():
+        return False
+    meta = json.loads((d / "complete.json").read_text())
+    proof = d / "pilot/a100.json"
+    if sha(proof) != (d / "verified").read_text() or not validate(
+        json.loads(proof.read_text()), a, meta
+    ):
+        return False
+    remote = biu(
+        f"cd {ROOT} && sha256sum validation20v2/{a}/a100.json {V}/validation20.py && cat production/{a}/complete.json"
+    ).splitlines()
+    return (
+        remote[0].split()[0] == sha(proof)
+        and remote[1].split()[0] == sha(Path(__file__).with_name("validation20.py"))
+        and json.loads(remote[2]) == meta
+    )
+
+
 def tick():
     live = pd.read_csv(BASE / "status.csv").set_index("arm")
     q = biu("set -e; squeue -rh -u harelsh2 -o '%i|%j|%T|%R'")
@@ -81,7 +103,16 @@ def tick():
             retry[a] = j
     known = biu(f'cd {ROOT};for f in production/*/complete.json;do echo "$f"; done')
     for a in ARMS:
-        if live.loc[a, "state"] != "complete" or (a in jobs and a not in retry):
+        held = (
+            a == "B2"
+            and jobs.get(a) == "41970770"
+            and "41970770|v20-B2|PENDING|JobHeldUser" in q
+        )
+        if live.loc[a, "state"] != "complete" or (
+            a in jobs and a not in retry and not held
+        ):
+            continue
+        if not (DEST / "gates" / a / "verified").exists():
             continue
         if f"production/{a}/complete.json" not in known:
             if a in ("A4", "A5"):
@@ -89,6 +120,14 @@ def tick():
             else:
                 continue
         if free <= 0:
+            continue
+        if not approved_gate(a):
+            continue
+        if held:
+            biu(
+                "test \"$(squeue -hj41970770 -o '%u %j %T %r')\" = 'harelsh2 v20-B2 PENDING JobHeldUser' && scontrol release 41970770"
+            )
+            free -= 1
             continue
         guard = f"mkdir claim-{a}"
         if a in retry:
