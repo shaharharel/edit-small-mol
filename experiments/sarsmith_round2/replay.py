@@ -19,8 +19,9 @@ def main(name, path, scratch):
     group = "A1" if name == "A1" else "A2" if arm.core else "A4"
     order = [(rows[k], m) for k, m in data["order"][group]]
     valid = [rows[k] for k in data["validation"]]
+    steps = 30 if Path("../mode").read_text().strip() == "cycle30" else 10
     assert (
-        len(order) == 160
+        len(order) == 16 * steps
         and len(valid) == 6
         and all(r["partition"] == "validation" for r in valid)
     )
@@ -56,7 +57,7 @@ def main(name, path, scratch):
         model,
         tok,
         arm,
-        10,
+        steps,
         Subset() if arm.encoder else None,
         c,
         data["negative"].get(name),
@@ -104,9 +105,10 @@ def main(name, path, scratch):
             peak=torch.cuda.max_memory_allocated(),
             **r,
         )
-        if engine.step == 5:
+        if engine.step in (5, 10, 20) and engine.step < steps:
             evaluate()
     evaluate()
+    assert engine.step == steps
     ck = scratch / "development_adapter.pt"
     ident = dict(arm=vars(arm), seed=SEED, panel=digest("../panel.pt"))
     fingerprint = engine.save(ck, ident, False)

@@ -5,7 +5,9 @@ from pathlib import Path
 from sarsmith_model.round2 import IDS
 
 
-def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False):
+def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False, extended=False):
+    if extended:
+        assert replay and not reciprocal and not diagnostic
     if reciprocal and (not replay or ids != ["D1"]):
         raise ValueError("only D1")
     assert (
@@ -47,14 +49,14 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False):
         ]:
             tf.add(Path(__file__).parent / filename, arcname=filename)
         if replay or diagnostic:
-            tf.add(o / "panel.pt", arcname="panel.pt")
+            tf.add(o / ("panel30.pt" if extended else "panel.pt"), arcname="panel.pt")
         for path in [
             o / "fixture.json",
             o / "negative.json",
             o
             / (
                 "v3/descriptor/reciprocal.pt"
-                if reciprocal
+                if reciprocal or extended
                 else "v3/descriptor/critic.pt"
                 if replay
                 else "descriptor/critic.pt"
@@ -71,6 +73,8 @@ def deploy(h, ids, o, replay=False, diagnostic=False, reciprocal=False):
     )
     if reciprocal:
         launcher = "start.sh reciprocal"
+    if extended:
+        launcher = "start.sh cycle30"
     cmd = f"""set -eu
  cd /mnt/covfout/sarsmith/round2
  mkdir {rev[:10]}
@@ -101,7 +105,8 @@ if __name__ == "__main__":
     import sys
 
     reciprocal = sys.argv[1] == "--reciprocal"
-    replay = sys.argv[1] == "--replay" or reciprocal
+    extended = sys.argv[1] == "--cycle30"
+    replay = extended or sys.argv[1] == "--replay" or reciprocal
     diagnostic = sys.argv[1] == "--diagnostic"
     args = sys.argv[2:] if replay or diagnostic else sys.argv[1:]
     deploy(
@@ -111,4 +116,5 @@ if __name__ == "__main__":
         replay,
         diagnostic,
         reciprocal,
+        extended,
     )

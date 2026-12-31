@@ -7,6 +7,9 @@ from sarsmith_model.round2_training import Cache
 from sarsmith_model.compatibility import text_features
 
 o = Path(sys.argv[1])
+steps = int(sys.argv[2]) if len(sys.argv) > 2 else 10
+assert steps in (10, 30)
+path = o / ("panel.pt" if steps == 10 else "panel30.pt")
 t, v = [
     pd.read_parquet(o / "dataset" / (s + ".parquet")) for s in ["train", "validation"]
 ]
@@ -14,7 +17,7 @@ rows = t[t.eligible].to_dict("records")
 small = {}
 panels = {}
 for name in ("A1", "A2", "A4"):
-    panel = epoch(rows, Arm(name), 0)[:160]
+    panel = epoch(rows, Arm(name), 0)[: 16 * steps]
     panels[name] = [(r["pair_uid"], m) for r, m in panel]
     small.update({r["pair_uid"]: r for r, m in panel})
 core = v[v.core & v.eligible].drop_duplicates("query")
@@ -46,6 +49,6 @@ torch.save(
     dict(
         rows=small, order=panels, validation=validation.pair_uid.tolist(), negative=neg
     ),
-    o / "panel.pt",
+    path,
 )
-torch.load(o / "panel.pt", map_location="cpu", weights_only=True)
+torch.load(path, map_location="cpu", weights_only=True)
