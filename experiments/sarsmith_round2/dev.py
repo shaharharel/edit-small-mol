@@ -45,7 +45,7 @@ def main(arm,path,root):
      aux=alignment(head(h),torch.tensor(r[arm.encoder],device='cuda'),arm.encoder)/denom(b)
      total=total+.1*aux;a+=float(aux.detach())
     if update:total.backward()
-  result={k:v/(den[k] if k!='F' else den[k]-len(b)) for k,v in loss.items()}
+  result={k:v/(len(b) if k=='E' else den[k]-len(b) if k=='F' else den[k]) for k,v in loss.items()}
   lr=opt.param_groups[0]['lr']
   if update:
    norm=float(clip_grad_norm_(weights,1.,error_if_nonfinite=True))
