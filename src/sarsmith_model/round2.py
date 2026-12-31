@@ -174,7 +174,9 @@ def forward(model, arm, item):
 
 
 def supervised(losses, counts):
-    return sum(v.sum() / counts["F" if k == "E" else k] for k, v in losses.items())
+    return sum(
+        v.sum() / counts["F" if k == "E" else k] for k, v in losses.items()
+    ) / sum(counts[k] > 0 for k in "HSYF")
 
 
 def counts(batch):

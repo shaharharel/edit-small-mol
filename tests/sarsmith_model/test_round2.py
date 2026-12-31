@@ -98,7 +98,7 @@ def test_denominators():
             },
             counts(b),
         )
-        == 3
+        == 1
     )
 
 

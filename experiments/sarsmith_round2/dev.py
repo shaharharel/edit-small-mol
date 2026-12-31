@@ -143,6 +143,8 @@ def main(arm, path, root):
             tokens=sum(len(x["ids"]) for r, x in b),
         )
 
+        return result, lr
+
     def denom(b):
         return sum(x["prefix"] is not None for _, x in b)
 
@@ -170,10 +172,75 @@ def main(arm, path, root):
             assert norm > 0 and all(p.grad is None for p in critic.parameters())
             log(critic_lora_gradient=norm)
             opt.zero_grad(set_to_none=True)
+    log(
+        frozen_dtypes=sorted(
+            set(str(w.dtype) for n, w in model.named_parameters() if n in frozen)
+        ),
+        adapter_dtypes=sorted(set(str(w.dtype) for w in weights)),
+    )
+    assert all(
+        w.dtype == torch.bfloat16
+        for n, w in model.named_parameters()
+        if n in frozen and w.is_floating_point()
+    )
+
+    def snapshot():
+        assert shutil.disk_usage(root).free > 4 * 2**30
+        path = root / "resume.pt"
+        torch.save(
+            dict(
+                step=step,
+                params={k: w.detach() for k, w in params.items()},
+                optimizer=opt.state_dict(),
+                scheduler=sched.state_dict(),
+                rng=torch.cuda.get_rng_state(),
+                cpu=torch.get_rng_state(),
+            ),
+            root / "resume.tmp",
+        )
+        os.replace(root / "resume.tmp", path)
+        return path
+
+    def restore(path):
+        state = torch.load(path, weights_only=True, map_location="cpu")
+        with torch.no_grad():
+            for k, w in params.items():
+                w.copy_(state["params"][k])
+        opt.load_state_dict(state["optimizer"])
+        sched.load_state_dict(state["scheduler"])
+        torch.set_rng_state(state["cpu"])
+        torch.cuda.set_rng_state(state["rng"])
+        opt.zero_grad(set_to_none=True)
+
     run(tr, False)
     run(va, False)
     for step in range(1, 11):
-        run(tr, True)
+        if step == 6:
+            mid = snapshot()
+            before = run(tr, True)
+            restore(mid)
+            replay = run(tr, True)
+            err = max(abs(before[0][k] - replay[0][k]) for k in before[0])
+            log(resume_loss_max_delta=err, lr_equal=before[1] == replay[1])
+            assert err < 1e-5 and before[1] == replay[1]
+            mid.unlink()
+        else:
+            run(tr, True)
+        if step == 5 and arm.specialized:
+            mid = snapshot()
+            inactive = {
+                k: w.detach().cpu().clone()
+                for k, w in params.items()
+                if ".taskS." in k or ".taskY." in k
+            }
+            run([z for z in tr if z[1]["task"] == "H"], True)
+            assert inactive and all(
+                params[k].grad is None and torch.equal(params[k].detach().cpu(), w)
+                for k, w in inactive.items()
+            )
+            log(isolated=len(inactive))
+            restore(mid)
+            mid.unlink()
         if step in (5, 10):
             run(tr, False)
             run(va, False)
@@ -212,6 +279,9 @@ def main(arm, path, root):
         torch.equal(saved["params"][k], v.detach().cpu()) for k, v in params.items()
     )
     log(checkpoint=str(p), size=p.stat().st_size)
+    with torch.no_grad():
+        for k, w in params.items():
+            w.copy_(saved["params"][k])
     model.eval()
     model.gradient_checkpointing_disable()
     for r in [next(z for z in val if z["pattern"] == "GHS"), val[0]]:
