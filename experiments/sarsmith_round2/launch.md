@@ -1,0 +1,26 @@
+# Release rehearsal only
+
+No release or approval exists. All shell commands below are for the reviewed release after approval. V100 and every baseline remain outside this queue. Use a single central owner registry, with no ownership reassignment while a prior job or allocation is unresolved.
+
+* Check SHA256SUMS with the locked split and model. Compare the six model shards, tokenizer files, code, trainer settings and environment on the selected destination. Hardware must match the approved GPU class. Test on GCP first and never debug on Slurm.
+* Copy read-only code, verified model, both immutable encoder revisions and approved negative ledger via the existing transfer workflow. Do not copy test labels into generation inputs. Use the private root, never Git, for research material.
+* Reconfirm group space and quotas, suspended claims and the aggregate eight-worker limit. Reserve two latest checkpoint generations, a best checkpoint, atomic write headroom and the validation stream per worker. A6 uses approximately twice the LoRA storage. Use at least 10 GiB per simultaneous worker, plus backbone, data, logs, exports and prediction reserve. Do not put production checkpoints on volatile shared memory.
+* Use the matching matrix revision, implementation and population hashes plus explicit approved IDs in the separate release record. Missing approval blocks launch. Use one unique directory per arm. Release conditions for D1 are currently unmet.
+
+Use this environment on a reviewed production host, replacing paths with verified mounted locations.
+
+```sh
+export PYTHONPATH=.:src HF_HUB_OFFLINE=1
+export SAR_ROOT=/path/to/verified/data SAR_OUT=/path/to/checkpoints
+export SAR_PYTHON=/path/to/approved/python SAR_MODEL=/path/to/pinned/ChemDFM
+# A100-A uses A4, A100-B uses A5.
+"$SAR_PYTHON" experiments/sarsmith_round2/train.py --mode production --root "$SAR_ROOT" --model "$SAR_MODEL" --out "$SAR_OUT/$ARM" --name "$ARM"
+# BIU initial array from the committed directory, only with all eight slots clear
+sbatch --parsable experiments/sarsmith_round2/production.sbatch
+```
+
+The unchanged command restores the latest resumable checkpoint, never the best snapshot. A USR1 warning requests an atomic save at the next safe boundary. Before resubmitting an expired shard verify job exit, remaining time, ownership and latest checkpoint integrity. Stop after repeated deterministic failures. Rollback preserves all evidence, holds submissions, and restores the prior approved revision in a fresh destination.
+
+A4/A5 lead the queue. Compare on the identical 308 validation queries using alternative scaffold Hit@10, then Exact Hit@10, then lower product NLL. Start C1 and C2 on the selected architecture. Among B candidates require a higher alternative hit count with no loss of exact hits over the corresponding control. D1 additionally requires a passing independent critic. Freeze all selections, generation qualification and evaluation policy before revealing test results. Mol2Mol remains exclusive to its separate 428-query population.
+
+The array is a dry-run template. No assumption is made that the requested resources are instantly available, that BIU hardware matches A100 throughput, or that a job has started until optimizer progress is observed.

@@ -114,7 +114,11 @@ def report(root):
     for m in IDS:
         if not any(x["arm"] == m for x in picks):
             picks.append(dict(arm=m, status="pending"))
+    from acceptance import inspect
+
     tables = {
+        "Evidence gates": inspect(root),
+        "Coverage": pd.read_csv(root / "coverage.csv"),
         "Development": pd.DataFrame(picks).sort_values("arm"),
         "All attempts": pd.DataFrame(history),
         "Gradients and checks": pd.DataFrame(checks),
@@ -122,6 +126,11 @@ def report(root):
         "Data": pd.read_csv(root / "dataset/waterfall.csv"),
         "Sampler": pd.read_csv(root / "review/sampling.csv"),
     }
+    for label in ("Core validation", "Generation calls", "Absent objectives"):
+        path = root / (label + ".jsonl")
+        if path.exists() and path.stat().st_size > 2:
+            tables[label] = pd.read_json(path, lines=True)
+    tables["Encoder coverage"] = pd.read_json(root / "alignment.json")
     df = pd.DataFrame(curves)
     if not df.empty:
         tables["Dynamics"] = df

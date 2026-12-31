@@ -79,7 +79,16 @@ def check():
         results = list(pool.map(poll, "ab"))
     from report import report
 
-    report(root)
+    try:
+        from validation_score import run
+
+        run(root)
+        report(root)
+    except Exception:
+        import traceback
+
+        traceback.print_exc()
+        results.append(("CPU report generation failed", True))
     lines = [r[0] for r in results]
     brief = "\n".join(lines)
     print(now, brief, flush=True)

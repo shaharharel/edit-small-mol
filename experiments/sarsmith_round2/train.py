@@ -75,6 +75,7 @@ def main(args):
         diag = diag[:4]
         parent = parent[:4]
     neg = {}
+    pools = {"C1": {}, "C2": {}}
     critic = None
     cache = Cache(root, arm.encoder) if arm.encoder else None
     if arm.name.startswith("C"):
@@ -83,8 +84,9 @@ def main(args):
             raise ValueError("unreviewed negatives")
         for line in path.open():
             x = json.loads(line)
-            if x["mode"] == arm.name and x["reason"] == "accepted" and not x["heldout"]:
-                neg.setdefault(x["anchor"], x["wrong"])
+            if x["reason"] == "accepted" and not x["heldout"]:
+                pools[x["mode"]].setdefault(x["anchor"], x["wrong"])
+        neg = pools[arm.name]
     if arm.name == "D1":
         critic = Critic(cache.dim)
         path = root / arm.encoder / "critic.pt"
@@ -161,6 +163,23 @@ def main(args):
     n = 0
     finish = False
     for e, order in enumerate(budget):
+        if arm.name.startswith("C"):
+            sampled = {r["pair_uid"] for r, m in order if "Y" in m}
+            available = {k: sampled & set(pools[k]) for k in pools}
+            common_ids = available["C1"] & available["C2"]
+            limit = min(map(len, available.values()))
+            candidates = sorted(
+                available[arm.name],
+                key=lambda uid: (uid not in common_ids, code(SEED, e, uid)),
+            )
+            eng.negative = {k: neg[k] for k in candidates[:limit]}
+            log(
+                "negative_exposure",
+                epoch=e + 1,
+                available={k: len(z) for k, z in available.items()},
+                matched_ids=len(common_ids),
+                selected=sorted(eng.negative),
+            )
         exposure = {
             k: set() for k in ("X", "G", "H", "S", "Y", "pair_uid", "query", "XGHSY")
         }

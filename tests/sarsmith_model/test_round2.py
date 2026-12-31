@@ -227,3 +227,127 @@ def test_padded_matches_unpadded(real_tok, tiny_model):
         for k in a:
             torch.testing.assert_close(a[k], b[k], atol=2e-5, rtol=1e-5)
         torch.testing.assert_close(h, j, atol=2e-5, rtol=1e-5)
+
+
+def test_ownership_and_storage(tmp_path, monkeypatch):
+    import fcntl, shutil
+    from sarsmith_model.round2_decode import own
+
+    folder = tmp_path / "A1"
+    folder.mkdir()
+    r = dict(row(0), query_id="q")
+
+    def forbidden(*a):
+        raise AssertionError("should not generate")
+
+    with (folder / "q.lock").open("a") as fd:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        with pytest.raises(BlockingIOError):
+            own(tmp_path, Arm("A1"), r, "a", forbidden)
+    usage = shutil.disk_usage(tmp_path)
+    monkeypatch.setattr(shutil, "disk_usage", lambda _: usage._replace(free=1))
+    with pytest.raises(OSError):
+        own(tmp_path, Arm("A1"), r, "a", forbidden)
+    assert not (folder / "q.json").exists()
+
+
+def test_gate_selection():
+    from sarsmith_model.round2_training import choose
+
+    scores = {
+        k: dict(
+            panel="validation",
+            queries=308,
+            k=10,
+            alternative_hits=3,
+            exact_hits=4,
+            product_nll=0.33,
+        )
+        for k in ("A4", "A5", "B1", "B2", "B3", "B4")
+    }
+    scores["A5"]["product_nll"] = 0.32
+    assert choose(scores, True) == dict(C1="A5", C2="A5", D1=None)
+    scores["B2"]["alternative_hits"] = 5
+    scores["B2"]["exact_hits"] = 3
+    assert not choose(scores, True)["D1"]
+    scores["B1"]["alternative_hits"] = 4
+    assert choose(scores, True)["D1"] == "B1" and not choose(scores)["D1"]
+    scores["A5"]["panel"] = "test"
+    with pytest.raises(ValueError):
+        choose(scores, True)
+
+
+def test_a6_momentum_and_isolation(real_tok, tiny_model):
+    from sarsmith_model.backbone import add_fresh_adapter
+    from sarsmith_model.round2_training import Engine
+
+    tiny_model.requires_grad_(False)
+    for n in ("shared", "taskH", "taskS", "taskY"):
+        tiny_model = add_fresh_adapter(tiny_model, n, MODULES, 16, 32, 0.05)
+    en = Engine(tiny_model, real_tok, Arm("A6"), 10)
+    en.opt.param_groups[0]["weight_decay"] = 0.1
+    en.batch([(row(0), "HSY")], True)
+    before = {n: w.detach().clone() for n, w in en.params.items()}
+    en.batch([(row(1), "H")], True)
+    for k in ("taskS", "taskY", "taskH", "shared"):
+        diff = [
+            not torch.equal(w, before[n])
+            for n, w in en.params.items()
+            if "." + k + "." in n
+        ]
+        assert diff and any(diff) == (k in ("taskH", "shared"))
+
+
+def test_zero_align_equivalence(real_tok, tiny_model_factory):
+    from sarsmith_model.backbone import add_fresh_adapter
+    from sarsmith_model.round2_training import Engine
+
+    class Cache:
+        dim = 4
+
+        def __call__(self, r):
+            return torch.ones(4) if r["pair_uid"] == "0" else None
+
+    values = []
+    for name in ("A4", "B1"):
+        model = tiny_model_factory().requires_grad_(False)
+        model = add_fresh_adapter(model, "shared", MODULES, 32, 64, 0.05)
+        eng = Engine(
+            model, real_tok, Arm(name), 10, Cache() if name == "B1" else None, align=0.0
+        )
+        x = eng.batch([(row(0), "HSY"), (row(1), "Y")], True)
+        assert x["aligned"] == int(name == "B1")
+        values.append(
+            (
+                x["content"],
+                x["grad_norm"],
+                [
+                    w.detach().clone()
+                    for n, w in eng.params.items()
+                    if n.startswith("base_model")
+                ],
+            )
+        )
+    assert values[0][:2] == values[1][:2]
+    assert values[0][2] and all(
+        torch.equal(a, b) for a, b in zip(values[0][2], values[1][2])
+    )
+
+
+def test_eval_and_no_test(real_tok, tiny_model):
+    from sarsmith_model.backbone import add_fresh_adapter
+    from sarsmith_model.round2_training import Engine
+
+    tiny_model.requires_grad_(False)
+    en = Engine(
+        add_fresh_adapter(tiny_model, "shared", MODULES, 32, 64, 0.05),
+        real_tok,
+        Arm("A5"),
+        20,
+    )
+    rows = [dict(row(i), query=str(i // 2), partition="validation") for i in range(3)]
+    result = en.evaluate(rows)
+    ys = [en.batch([(r, "HSY")])["content"]["Y"] for r in rows]
+    assert abs(result["query_y"] - ((ys[0] + ys[1]) / 2 + ys[2]) / 2) < 2e-5
+    with pytest.raises(ValueError):
+        en.evaluate([dict(rows[0], partition="test")])

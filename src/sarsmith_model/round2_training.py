@@ -251,20 +251,49 @@ class Engine:
             tokens=sum(len(z["ids"]) for _, z, _, _ in items),
         )
 
+    @torch.no_grad()
     def evaluate(self, rows):
         totals = {}
         ns = {}
         qs = {}
+        items = []
+        align = base = n = 0
+        sum_pred = sq_pred = None
         start = time.monotonic()
+        self.model.eval()
         for r in rows:
+            if r["partition"] == "test":
+                raise ValueError("test locked")
             fields = "".join(
                 k for k in ("Y" if self.arm.name == "A1" else "HSY") if r[k]
             )
-            out = self.batch([(r, fields)])
-            for k, n in out["nll"].items():
-                totals[k] = totals.get(k, 0.0) + n
-                ns[k] = ns.get(k, 0) + out["counts"][k]
-            qs.setdefault(r["query"], []).append(out["content"]["Y"])
+            items.extend((r, z) for z in encode(self.tok, r, self.arm, fields))
+        for part in chunks(items, self.arm, 1024):
+            outputs = padded(self.model, self.arm, [z for _, z in part])
+            for (r, z), (losses, h) in zip(part, outputs):
+                for key, vals in losses.items():
+                    totals[key] = totals.get(key, 0.0) + float(vals.sum())
+                    ns[key] = ns.get(key, 0) + len(vals)
+                if "Y" in losses:
+                    qs.setdefault(r["query"], []).append(float(losses["Y"].mean()))
+                    if self.head is not None:
+                        d = self.cache(r)
+                        if d is not None:
+                            pred = self.head(h)
+                            target = d.to(self.device)
+                            align += float(alignment(pred, target, self.arm.encoder))
+                            base += float(
+                                alignment(
+                                    torch.zeros_like(pred), target, self.arm.encoder
+                                )
+                            )
+                            sum_pred = pred if sum_pred is None else sum_pred + pred
+                            sq_pred = (
+                                pred.square()
+                                if sq_pred is None
+                                else sq_pred + pred.square()
+                            )
+                            n += 1
         return dict(
             seconds=time.monotonic() - start,
             records=len(rows),
@@ -272,6 +301,12 @@ class Engine:
             tokens=ns,
             loss={k: v / ns[k] for k, v in totals.items()},
             query_y=sum(sum(v) / len(v) for v in qs.values()) / len(qs),
+            alignment=align / n if n else None,
+            constant=base / n if n else None,
+            aligned=n,
+            variance=float((sq_pred / n - (sum_pred / n).square()).mean())
+            if n
+            else None,
         )
 
     def save(self, path, identity, latest=True):

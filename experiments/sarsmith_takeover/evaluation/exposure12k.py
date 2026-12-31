@@ -8,10 +8,12 @@ from exposure_overlap import canon
 import functools
 RDLogger.DisableLog('rdApp.*')
 canon=functools.lru_cache(None)(canon)
-def refs12():
+def refs12(split="test"):
+ if split not in ("validation","test"):raise ValueError(split)
+ n,k=(1124,308) if split=="validation" else (1967,520)
  cfg=json.loads((R/VERSION/'campaign.json').read_text());validate_campaign(cfg)
- f=R/VERSION/'test_manifest.csv'
- assert sha(f)==cfg['partitions']['test']['sha256']
+ f=R/VERSION/(split+'_manifest.csv')
+ assert sha(f)==cfg['partitions'][split]['sha256']
  m=pd.read_csv(f,dtype=str).set_index('pair_uid')
  assert m.index.is_unique
  q=set(sum(json.loads(Path('data/covf_v93_panels/QUARANTINE.json').read_text())['quarantined_pair_uids'].values(),[]))
@@ -29,9 +31,9 @@ def refs12():
     z=m.loc[x.pair_uid]
     assert z.paper_id==x.paper_id and z.episode_uid==x.episode_uid
     pairs.append(dict(row,parent_key=canon(x.parent_smiles),prompt_group_M2=z.prompt_group_M2))
- assert len(pairs)==1967 and len({r['pair_uid'] for r in pairs})==1967
+ assert len(pairs)==n and len({r['pair_uid'] for r in pairs})==n
  out=benchmark_exposure_universes(pairs,v)
- assert len(out)==520
+ assert len(out)==k
  return out
 if __name__=='__main__':
  x=refs12()
