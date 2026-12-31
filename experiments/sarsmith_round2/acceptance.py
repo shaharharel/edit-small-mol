@@ -27,6 +27,9 @@ def inspect(root):
             ]
             code = f.parent / "exit"
             if not code.exists():
+                if (f.parent / "interruption.txt").exists():
+                    rec[stage] = "interrupted"
+                    continue
                 rec[stage] = "active at last probe"
                 continue
             if (

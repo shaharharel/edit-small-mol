@@ -43,6 +43,8 @@ def report(root):
             if ex.exists()
             else "started"
         )
+        if (f.parent / "interruption.txt").exists() and not ex.exists():
+            status = "interrupted"
         history.append(dict(**key, status=status, path=str(f)))
         for r in records:
             if "phase" in r:
@@ -130,6 +132,25 @@ def report(root):
         path = root / (label + ".jsonl")
         if path.exists() and path.stat().st_size > 2:
             tables[label] = pd.read_json(path, lines=True)
+    diagnostics = []
+    for f in sorted((root / "evidence").glob("*/*/*/diagnostic.jsonl")):
+        for line in f.read_text().splitlines():
+            if line.endswith("}"):
+                diagnostics.append(
+                    dict(
+                        arm=f.parent.name,
+                        revision=f.parent.parent.name,
+                        **json.loads(line),
+                    )
+                )
+    if diagnostics:
+        d = pd.DataFrame(diagnostics)
+        tables["Reload diagnostics"] = d
+        if "condition" in d:
+            pairs = d.dropna(subset=["condition"]).pivot(
+                index=["arm", "revision", "pair"], columns="condition", values="nll"
+            )
+            tables["Paired product NLL"] = pairs.reset_index()
     tables["Encoder coverage"] = pd.read_json(root / "alignment.json")
     df = pd.DataFrame(curves)
     if not df.empty:

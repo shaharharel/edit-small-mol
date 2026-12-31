@@ -47,6 +47,8 @@ def poll(h):
     failed = False
     for log in sorted(dst.glob("*/*/run.jsonl")):
         rows = [json.loads(x) for x in log.read_text().splitlines() if x.endswith("}")]
+        if (log.parent / "interruption.txt").exists() and not (log.parent / "exit").exists():
+            continue
         exitfile = log.parent / "exit"
         last = max([r["step"] for r in rows if r.get("phase") == "update"] + [0])
         result = exitfile.read_text().strip() if exitfile.exists() else "active"

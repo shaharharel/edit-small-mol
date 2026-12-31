@@ -42,6 +42,7 @@ def run(root):
             calls.append(
                 dict(
                     arm=m,
+                    source=str(path),
                     query=q,
                     scope="common" if q in refs else "absent",
                     call=key,
@@ -69,6 +70,7 @@ def run(root):
                 absent.append(
                     dict(
                         model=m,
+                        source=str(path),
                         query=q,
                         attempt=a["attempt_id"],
                         valid=outcome.ok,
