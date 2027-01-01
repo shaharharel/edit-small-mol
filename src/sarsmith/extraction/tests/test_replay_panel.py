@@ -42,6 +42,7 @@ def test_full_panel(tmp_path):
             for suffix in ['.json','.meta.json']:
                 fn=doc+suffix
                 shutil.copyfile(dest/entry['workspace']/'answers'/fn,ws/'answers'/fn)
+            shutil.copytree(dest/entry['workspace']/'reports'/doc,ws/'reports'/doc,dirs_exist_ok=True)
             write(b/'ledger'/token/(doc+'.json'),read(dest/'ledger'/sid/(doc+'.json')))
         assert run('validate',*key)==run('complete',*key)
     failed=sum(1 for p in dest.glob('ledger/*/doc_*.json') if read(p)['status']!='passed')

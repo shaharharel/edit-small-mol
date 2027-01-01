@@ -3,6 +3,7 @@ import uuid,time,shutil,os,tempfile,subprocess,shlex
 from .config import HERE,ROOT,Path,require,write,read,sha
 from .preparation import verify_files,hashes
 from .readers import check
+from .source_review import reconcile
 from .briefs import claude,gpt
 
 def assignment(b,m,sid,docs,key,n):
@@ -54,8 +55,20 @@ def handoff(b,m,a):
             answer=ws/'answers'/(d+'.json')
             task=b/'readers'/sid/'tasks'/(d+'.json')
             require(not answer.parent.is_symlink() and not answer.is_symlink(),'linked answer')
+            def worker_verdict(result):
+                # A native Codex lane records each turn outside the worker workspace.
+                lane=b/'ledger'/row['token']
+                if m['reader']=='gpt' and lane.is_dir() and result['status']=='passed':
+                    receipt=lane/(d+'.json')
+                    if receipt.exists() and read(receipt).get('sha256')==result['sha256']:
+                        turn=read(receipt)['attempt']
+                        result=reconcile(result,ws/'reports'/d/f'attempt_{turn}.txt')
+                    else:
+                        result.update(status='incomplete',checker_status='passed',
+                                      reason='No final worker receipt for this answer hash')
+                return result
             if preview:
-                results[d]=check(answer,task)['status']
+                results[d]=worker_verdict(check(answer,task))['status']
                 continue
             saved=attempt/'response.json'
             if answer.exists() and not saved.exists():
@@ -66,6 +79,7 @@ def handoff(b,m,a):
                 require(sha(answer)==sha(temporary),'worker still writing')
                 temporary.replace(saved)
             result=check(saved,task)
+            result=worker_verdict(result)
             meta=ws/'answers'/(d+'.meta.json')
             if result['status']=='passed':
                 try:
