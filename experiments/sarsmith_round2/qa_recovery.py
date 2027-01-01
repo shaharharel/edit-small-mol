@@ -36,6 +36,11 @@ def recover_qa(h,out):
         for arm in ['D3','D4']:
             d=f'dev19-{arm.lower()}a'
             cmd+=f'; if test -s {d}/dev19.sh && ! test -s {d}/{arm}.exit;then echo {arm};fi'
+    if h=='a':
+        cmd+='; if test -s donor19.sh && ! test -s A5.donor19.exit;then echo donor19;fi'
+        cmd+='; if test -s oracle_extra19/extra19.sh && ! test -s A5.extra19.exit;then echo extra19;fi'
+    else:
+        cmd+='; if test -s calibration/expand19.sh && ! test -s calibration/expand19.exit;then echo expand19;fi'
     missing=gcp(h,cmd).splitlines()
     if missing and state.get('pending'):
         launch=['set -eu',f'cd {root}','nvidia-smi -L','test -s "$(cat /mnt/covfout/sarsmith/wave_1231/f18858bbb9/output_path)/complete.json"']
@@ -50,6 +55,9 @@ def recover_qa(h,out):
             launch.append('(nohup bash qa19.sh >>qa19.log 2>&1 </dev/null & echo $!)')
         if h=='b' and 'repeat19' in missing:
             launch.append('(nohup bash calibration/repeat19.sh >>calibration/repeat19-launch.log 2>&1 </dev/null & echo $!)')
+        for tag,folder,lock in [('donor19','.','donor19'),('extra19','oracle_extra19','extra'),('expand19','calibration','expand19')]:
+            if tag in missing:
+                launch.append(f'(cd {folder}; nohup flock -n {lock}.lock bash {tag}.sh >>{tag}.launch 2>&1 </dev/null & echo $!)')
         if 'successors' in missing:
             # flex_control is the exclusive launcher for A6. The lock serializes GPU work.
             launch.append(f'if test -s qa_successors.sh;then nohup bash qa_successors.sh {h} >>successors.log 2>&1 </dev/null & echo $!;fi')

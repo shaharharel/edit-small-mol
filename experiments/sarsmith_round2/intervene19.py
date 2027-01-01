@@ -36,13 +36,41 @@ def prepare(base,remaining=False):
     assert len(result)>0
     (base/'expansion17'/('other19.json' if remaining else 'intervene19.json')).write_text(json.dumps(result))
 
+def permute(rows):
+    """Reassign a whole bank of ten plans, never reading product labels to choose a donor."""
+    import numpy as np
+    from scipy.optimize import linear_sum_assignment
+    u={r['query']:r for r in rows}
+    q=sorted(u)
+    a=np.random.default_rng(19001).random((len(q),len(q)))
+    for i,x in enumerate(q):
+        for j,y in enumerate(q):
+            if u[x]['paper_id']==u[y]['paper_id'] or u[x]['X']==u[y]['X']:
+                a[i,j]=np.inf
+    ix,iy=linear_sum_assignment(a)
+    assert np.isfinite(a[ix,iy]).all()
+    perm={q[i]:q[j] for i,j in zip(ix,iy)}
+    out=[]
+    for r in rows:
+        d=u[perm[r['query']]]
+        assert r['plans']==u[r['query']]['plans']
+        plans={}
+        for arm,p in d['plans'].items():
+            assert len(p['other'])==9
+            plans[arm]=dict(p,other=[[p['H'],p['S'],p['ok']]]+p['other'])
+        out.append(dict(r,plans=plans,donor_query=d['query']))
+    return out
+
 def run(name,ck,modelpath):
     import torch
     from sarsmith_model.round2 import Arm,encode,padded,MODULES
     from sarsmith_model.backbone import build_arm
     from sarsmith_model.round2_training import digest
     folder=Path(__file__).resolve().parent
-    src=folder/('other19.json' if len(sys.argv)>4 else 'intervene19.json')
+    mode=sys.argv[4] if len(sys.argv)>4 else 'first'
+    if mode not in ('first','other','donor','extra'):raise ValueError(mode)
+    src=folder/('donor19.json' if mode=='donor' else 'intervene19.json' if mode=='first' else 'other19.json')
+    donors=json.loads((folder/'donor19.json').read_text()) if mode=='extra' else None
     rows=json.loads(src.read_text())
     pin=digest(ck)
     assert {r['plans'][name]['pin'] for r in rows}=={pin}
@@ -53,6 +81,7 @@ def run(name,ck,modelpath):
     assert params.keys()==state['params'].keys()
     model.eval()
     dest=folder/(name+'-'+digest(src)[:12])
+    if mode=='extra':assert (folder/'donor19.json').is_file() and folder.name=='oracle_extra19'
     dest.mkdir(exist_ok=True)
     with torch.no_grad():
         for k,p in params.items():p.copy_(state['params'][k])
@@ -62,7 +91,14 @@ def run(name,ck,modelpath):
             if f.exists():continue
             p=r['plans'][name]
             variants=dict(reference=[r['H'],r['S']],autonomous=[p['H'],p['S']],shuffled=r['shuffle'],empty=['',''])
-            if 'other' in p:
+            if mode=='extra':
+                assert donors[i]['pair_uid']==r['pair_uid'] and donors[i]['donor_query']!=r['query']
+                variants.update({f'p{j}':[h,s] for j,(h,s,ok) in enumerate(p['other'],1)})
+                variants.update({f's{j}':[h,s] for j,(h,s,ok) in enumerate(donors[i]['plans'][name]['other'])})
+            elif mode=='donor':
+                assert len(p['other'])==10 and r['donor_query']!=r['query']
+                variants={f'plan{j}':[h,s] for j,(h,s,ok) in enumerate(p['other'])}
+            elif 'other' in p:
                 variants={f'plan{j}':[h,s] for j,(h,s,ok) in enumerate(p['other'],1)}
             items=[next(encode(tok,dict(r,H=h,S=s),arm,'Y')) for h,s in variants.values()]
             targets=[[a for a,b in zip(t['ids'],t['labels']) if b=='Y'] for t in items]
@@ -73,7 +109,11 @@ def run(name,ck,modelpath):
             os.replace(tmp,f)
             if i%25==0:print(i+1,len(rows),flush=True)
 if __name__=='__main__':
-    if sys.argv[1]=='prepare':
+    if sys.argv[1]=='permute':
+        root=Path(sys.argv[2])
+        data=permute(json.loads((root/'other19.json').read_text()))
+        with (root/'donor19.json').open('x') as f:json.dump(data,f)
+    elif sys.argv[1]=='prepare':
         from wave_watch import BASE
         prepare(BASE,len(sys.argv)>2)
     else:run(*sys.argv[1:4])

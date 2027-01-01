@@ -42,7 +42,7 @@ def report(devices):
             status.update(training=arm.loc[a,'state'],step=arm.loc[a,'step'],best_query_Y=arm.loc[a,'best_query_y'],best_step=best.loc[a,'best'],training_job=arm.loc[a,'job'])
         else:
             status.update(training='adapter-free' if a.startswith('F') else 'development only')
-            if a in ('D2','D3','D4') and (out/(a.lower()+'.job')).exists():
+            if a in ('C1','C2','D2','D3','D4') and (out/(a.lower()+'.job')).exists():
                 status.update(training_job=(out/(a.lower()+'.job')).read_text().strip(),training='submitted, allocation unverified')
                 try:
                     from wave_watch import biu
