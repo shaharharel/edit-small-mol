@@ -29,7 +29,7 @@ def build():
     common=set(frames['A1'].index)
     assert all(set(x.index)==common for x in frames.values() if len(x)==1540)
     stats=[]
-    for a,b in [('B1','A4'),('B2','A4'),('B3','A5'),('B4','A5'),('A6','A5'),('A6','A1'),('A4','A1'),('A5','A1'),('A2','A4')]:
+    for a,b in [('B1','A4'),('B2','A4'),('B3','A5'),('B3','A4'),('B4','A5'),('A6','A5'),('A6','A1'),('A4','A1'),('A5','A1'),('A2','A4')]:
         if a not in frames or b not in frames:continue
         x,y=frames[a].align(frames[b],join='inner')
         assert x.paper.equals(y.paper)

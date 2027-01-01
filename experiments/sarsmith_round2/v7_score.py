@@ -4,18 +4,20 @@ from v20_score import (BASE, pd, queries, references, LIMITS, load_tokenizer, me
 from v20_dispatch import HOST,V
 import subprocess,time,fcntl,traceback
 import numpy as np
+import sys
+from sarsmith_model.round2 import Arm
 
 def refresh(base,tok,expected,refs,plans):
-    for job in base.glob('F*.job'):
+    for job in ([base/(a+'.job') for a in sys.argv[1:]] if sys.argv[1:] else base.glob('F*.job')):
         a=job.stem
-        assert a in MATCH and job.read_text().strip().isdigit()
+        assert (a in MATCH or a=='A3') and (a=='F4' or job.read_text().strip().isdigit())
         src=base/a
         receipt=json.loads((src/'study.json').read_bytes())
         assert receipt['checks']['passed'] and receipt['protocol']=='suffix-v7'
         pin=receipt['checkpoint']
-        arm=FrozenArm(a,MATCH[a])
+        arm=Arm('A3') if a=='A3' else FrozenArm(a,MATCH[a])
         remote=V+'/../expansion17/suffix-v7/'+a+'/'
-        subprocess.run(['rsync','-at','--ignore-existing','--include=*.json','--exclude=*',HOST+':'+remote,str(src)+'/'],check=True,timeout=150)
+        if a!='F4':subprocess.run(['rsync','-at','--ignore-existing','--include=*.json','--exclude=*',HOST+':'+remote,str(src)+'/'],check=True,timeout=150)
         rows=[]
         cache=base/'scores'/a
         cache.mkdir(exist_ok=True,parents=True)
@@ -47,7 +49,7 @@ def refresh(base,tok,expected,refs,plans):
 
 if __name__=='__main__':
     base=BASE/'expansion17/expand-v7'
-    lock=(base/'scores.lock').open('a')
+    lock=(base/('scores'+'-'.join(sys.argv[1:])+'.lock')).open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     torch.set_num_threads(2)
     tok=load_tokenizer(str(next(Path.home().glob('.cache/huggingface/hub/models--OpenDFM--ChemDFM-v2.0-14B/snapshots/b3b1d21*'))))
