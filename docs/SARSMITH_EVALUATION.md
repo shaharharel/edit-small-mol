@@ -86,3 +86,12 @@ export PYTHONPATH="$PWD:$PWD/src:$PWD/experiments/sarsmith_round2:$PWD/experimen
 ```
 
 The separate legacy release-lock test in test_benchmark_12k.py requires the ignored historical configs/sarsmith12k_v1.json. The historical replay checks archived E2Dev M1/M2/M3 prediction hashes and agreement on valid, copy, duplicate, diversity and unique counts and D/E/P recovered sets at all archived prefixes. Current replay bypasses score caches and checks every previously emitted field across all five prefixes for the first N available streams per registered method with score receipts. Independent verification found exact agreement for 10,180 historical attempts and 36 current query streams across 12 methods. The latter is a regression sample only.
+
+To audit the complete native baselines after scoring, run
+
+```sh
+"$SARSMITH_EVAL_PYTHON" experiments/sarsmith_round2/evaluation_replay.py \
+  --campaign "$W" --cpu-output "$W/evaluation-v1/full"
+```
+
+This check compares every previously stored field for random and frequent rules (308 queries each) and clean Mol2Mol (256) over five prefixes. It allows at most 5.01 × 10⁻¹¹ absolute serialization difference on floats from the original ten-decimal pandas export. Native methods do not provide token-limit flags. Their original zero truncation count reflected the absence of observations. The portable report shows an unknown value with zero observations, retaining the original receipts separately. No scientific eligibility rule changes.

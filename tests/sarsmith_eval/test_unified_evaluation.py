@@ -87,3 +87,35 @@ def test_secondary_diagnostics():
         assert s['reuse']['cross_paper_reuse']['n_hypotheses']==1
         assert s['near_duplicate']['cross_paper']['n_pairs']==1
         assert not s['chemical_association']['examinable']
+
+
+def test_reference_alignment_keeps_a_single_published_pair(data,monkeypatch):
+    import numpy as np
+    _,ref=data
+    ref.plans=[dict(H='h0',S='s0'),dict(H='h1',S='s1')]
+    # The best H and best S belong to different published plans.
+    vec={x:np.array(v) for x,v in dict(h=[1.,0.],s=[0.,1.],h0=[1.,0.],s0=[1.,0.],
+        h1=[0.6,0.8],s1=[0.,1.],safer=[0.,1.]).items()}
+    monkeypatch.setattr(core,'embeddings',lambda texts,path:vec)
+    d=normalize('joint','q',dict(attempts=[dict(hypothesis='h',strategy='s',smiles='CCN')]),ref)
+    result=core.evaluate(d,ref,'abc',[1],encoder=True)
+    plan=result['plans'][0]
+    assert plan['matched_reference_index']==1
+    assert plan['h_ref_in_pair']==0.6 and plan['s_ref_in_pair']==1.0
+    assert result['queries'][0]['R2_pair_similarity']==0.8
+    assert 'R5_molecular_delta' not in result['queries'][0]
+
+
+def test_reference_identity_and_series_eligibility(data):
+    path,ref=data
+    row=json.loads(path.read_text())
+    row['verified_series']=['CCC','CCN']
+    path.write_text(json.dumps(row))
+    ref=references(path)['q']
+    doc=normalize('direct','q',dict(attempts=[dict(smiles='CCC')]),ref)
+    result=core.evaluate(doc,ref,'abc',[1])['queries'][0]
+    assert result['hit_S']==1 and result['recall_S']==0.5
+    row['plans']=[dict(H='h',S='s',Y='CCl')]
+    path.write_text(json.dumps(row))
+    with pytest.raises(ValueError,match='outside direct'):
+        references(path)
