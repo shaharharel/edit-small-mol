@@ -193,3 +193,7 @@ tests/                          # Unit tests
 - **Embedders**: Inherit from `MoleculeEmbedder` base class in `src/embedding/base.py`
 - **Splits**: Use `get_splitter()` factory in `src/utils/splits.py`
 - **Edit modes**: Full molecule difference (context-aware) and edit fragment difference (scaffold-independent)
+
+## SARsmith production extraction
+
+Use [the operator instructions](docs/SARSMITH_EXTRACTION_AGENT.md) and [the operating guide](docs/SARSMITH_EXTRACTION.md). Use only `bin/sarsmith extract`. Keep B03 stopped.
