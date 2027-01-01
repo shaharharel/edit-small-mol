@@ -1,5 +1,6 @@
 """Training-only opportunity census. Candidate pairs are unordered, not negative labels."""
 from wave_watch import BASE
+from native_sites19 import witness
 from edit_pairs17 import motifs
 from cf17 import role,pattern,reject,present
 from sarsmith_model.round2 import norm
@@ -67,17 +68,17 @@ def run():
             for u,v in ((a,b),(b,a)):
                 missing=motifs(u.y)-motifs(u.x)-motifs(v.y)
                 verified=[m[0] for m in pattern.finditer(u.S) if m[0].lower() in missing and role(u.S,m)=='introduce' and not reject.search(u.S)]
-                candidates.append((u.Index,v.Index,','.join(sorted(missing)),','.join(verified)))
-    t=pd.DataFrame(candidates,columns=['source','other','missing','explicit'])
+                candidates.append((u.Index,v.Index,','.join(sorted(missing)),','.join(verified),witness(u,v)))
+    t=pd.DataFrame(candidates,columns=['source','other','missing','explicit','witness'])
     t['donor_uid']=d.loc[t.source,'pair_uid'].values
     t['other_uid']=d.loc[t.other,'pair_uid'].values
     t['paper']=d.loc[t.source,'paper_id'].values
     t.to_csv(target/'NativeSwaps.csv',index=False)
-    for k,q in [('All swaps',t),('Missing motif',t[t.missing!='']),('Explicit introduction screen',t[t.explicit!=''])]:
+    for k,q in [('All swaps',t),('Post-hoc site witness',t[t.witness!='']),('Missing motif',t[t.missing!='']),('Explicit introduction screen',t[t.explicit!=''])]:
         pairs(k,set(tuple(sorted(x)) for x in q[['source','other']].itertuples(index=False,name=None)))
     pd.DataFrame(results).to_csv(target/'Opportunities.csv',index=False)
     chosen=[]
-    for part,limit in [(t[t.explicit!=''],8),(t[t.missing!=''],16),(t,25)]:
+    for part,limit in [(t[t.witness!=''],6),(t[t.explicit!=''],8),(t[t.missing!=''],16),(t,25)]:
         for item in part.itertuples():
             if len(chosen)>=limit:break
             if item.paper not in {c.paper for c in chosen}:chosen.append(item)
@@ -86,7 +87,7 @@ def run():
         a,b=d.loc[c.source],d.loc[c.other]
         im=Draw.MolsToGridImage([Chem.MolFromSmiles(s) for s in [a.y,a.x,b.y]],molsPerRow=3,subImgSize=(350,270),legends=['Product A','Shared parent','Product B'])
         buf=BytesIO();im.save(buf,'PNG')
-        reason=('Review for local contradiction: introduction of '+c.explicit+' is supported in A but absent in B.' if c.explicit else 'Reject as a negative. '+('A alone gains '+c.missing+', but an obligatory operation was not established.' if c.missing else 'Different products and strategy wording alone do not prove incompatibility.'))
+        reason=c.witness or ('Review for local contradiction: introduction of '+c.explicit+' is supported in A but absent in B.' if c.explicit else 'Reject as a negative. '+('A alone gains '+c.missing+', but an obligatory operation was not established.' if c.missing else 'Different products and strategy wording alone do not prove incompatibility.'))
         doc.append(f'<article><h2>{n}. {html.escape(a.doi)}</h2>Objective A · {html.escape(a.G)}<br>Objective B · {html.escape(b.G)}<img src="data:image/png;base64,{base64.b64encode(buf.getvalue()).decode()}">')
         for title,p in [('A',a),('B',b)]:doc.append(f'<p><b>{title} · {p.pair_uid}</b><br>H · {html.escape(p.H)}<br>S · {html.escape(p.S)}</p>')
         doc.append('<strong>'+html.escape(reason)+'</strong></article>')
