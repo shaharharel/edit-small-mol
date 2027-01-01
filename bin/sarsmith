@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+test "${1:-}" = extract || { echo "usage: sarsmith extract ACTION [options]" >&2; exit 2; }
+shift
+root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+python="${SARSMITH_PYTHON:-python3}"
+if [ -z "${SARSMITH_PYTHON:-}" ] && [ -x /opt/miniconda3/envs/quris/bin/python ]; then
+  python=/opt/miniconda3/envs/quris/bin/python
+fi
+export PYTHONPATH="$root/src"
+exec "$python" -B -m sarsmith.extraction "$@"

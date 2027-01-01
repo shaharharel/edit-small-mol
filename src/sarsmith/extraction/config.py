@@ -29,6 +29,7 @@ def frozen(name):return json.loads(gzip.decompress((HERE/name).read_bytes()))
 def verify():
     manifest=read(HERE/'protocol.json')
     for f,h in manifest['sha256'].items():require(sha(ROOT/f)==h,'protocol drift: '+f)
+    for f,h in read(HERE/'operations.json').items():require(sha(ROOT/f)==h,'operations drift: '+f)
     return sha(HERE/'protocol.json')
 
 def execute(cwd,script,*args):

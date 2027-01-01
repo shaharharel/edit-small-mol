@@ -16,15 +16,15 @@ def identity(db,doi,index):
 def exclusions(root):
     h=frozen('history.json.gz')
     dois=set(h['exclude'])
-    docs=set(h['publications'])
+    docs=set()
     pdfs=set()
-    for r in h['publications'].values():
+    for doc,r in h['publications'].items():
+        if all(a['batch']=='B03' for a in r['readings']):continue
+        docs.add(doc)
         dois.add(r['doi'])
         pdfs.update(a.get('pdf') for a in r['readings'])
-    for doi,r in read(HERE/'reservations.json')['additional'].items():
-        dois.add(doi)
-        docs.add(r['doc'])
-        pdfs.add(r['pdf'])
+    # The aborted draw never became a production cohort. Keep known unreadable PDFs excluded.
+    dois.update(read(HERE/'reservations.json')['quarantined'])
     for r in frozen('pool.json.gz'):
         if r['normalized_doi'] in dois:pdfs.add(r['sha256'])
     for p in sorted(root.glob('B*/manifest.json')):

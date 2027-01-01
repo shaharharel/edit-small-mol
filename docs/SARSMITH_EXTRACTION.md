@@ -1,135 +1,64 @@
 # SARsmith publication extraction
 
-Use **SARsmith-Extraction-v9.3** from the repository root. The public entry point is
-`python -m sarsmith.extraction`. The implementation lives in `src/sarsmith/extraction`.
-For historical comparability decisions see [the audit](SARSMITH_EXTRACTION_AUDIT.md).
-The workflow converts publications to linked readings, papers, episodes, hypotheses,
-hypothesis links, molecular pairs and experimental outcomes. These tables require
-scientific review before promotion into a model dataset. No benchmark is updated by this command.
+Use `bin/sarsmith extract` from this checkout. The [short operator instruction](SARSMITH_EXTRACTION_AGENT.md) is the entry point for a new agent. The pipeline converts publication PDFs into linked papers, readings, episodes, hypotheses, pairs, hypothesis associations and measured outcomes. It does not change a benchmark or launch model training.
 
-## First ten minutes
+## Scientific boundary
 
-Use Python 3.11 with the lab's quris environment or install PyMuPDF 1.27.2.2,
-rdkit 2025.9.5, pandas, pyarrow and pytest. Use a POSIX filesystem with reliable flock
-and atomic rename. Use a single shared registry across agents and worktrees.
+The immutable scientific version is **SARsmith-Extraction-v9.3**. See [protocol.json](../src/sarsmith/extraction/protocol.json) for pinned scientific inputs and [operations.json](../src/sarsmith/extraction/operations.json) for runtime implementation hashes. Changing the contract, prompt, evidence selection, checker or scientific processing requires an explicitly approved new version, documented differences and comparative validation. Do not rehash a changed scientific component and continue under this identifier.
+
+Both historical reading workflows used the v9.3 final contract and checker with v9.3.1 preparation dependencies. The alternative checker in v9_3_1 is excluded. Task creation uses v9/build_v9_tasks.py. The preparation wrapper performs packet repair and 200 dpi page rendering. Preserve the original START_HERE, dispatch brief, rules, clarification order and validation instructions. Native Codex reproduces the GPT five-paper turn sequence. Native Claude uses the recovered mature brief including supplementary audits and failing controls. The mature text was not given to every historical Claude reader. Do not label these reader populations interchangeable. GPT packet preparation is the reproducible default. A recovered Claude wrapper also exposed some collapsed tables. See [audit](SARSMITH_EXTRACTION_AUDIT.md), [dispatch evidence](NATIVE_EXTRACTION_EVIDENCE.md) and [20-paper comparison](EXTRACTION_NATIVE20.md).
+
+## First run
+
+Use Python 3.11, PyMuPDF 1.27.2.2, RDKit 2025.09.5, pandas, pyarrow, numpy, xlsxwriter and pytest. The lab launch script detects the quris interpreter. Override with SARSMITH_PYTHON. Native CLI sessions require subscription sign-in. The doctor never authenticates or spends tokens. Historical assets are external. Keep the shared registry at ~/Documents/SARsmith/extraction or pass the same absolute --root everywhere. A separate root cannot see live campaigns in the original registry.
 
 ```sh
-export PYTHONPATH="$PWD/src"
 export SARSMITH_CHEMBL="$HOME/.data/chembl/36/chembl_36.db"
-python -m sarsmith.extraction doctor --backend claude
-python -m sarsmith.extraction prepare --batch B04 --sample 2000 --dry-run
+bin/sarsmith extract doctor --backend gpt
+bin/sarsmith extract prepare --batch B04 --sample 3000 --workers 4 --backend gpt --dry-run
 ```
 
-Doctor verifies frozen hashes, ChEMBL release, inventory paths, installed packages,
-reader executable and available disk. It makes no API calls. It cannot verify access
-to a particular model. Obtain authorized ChEMBL 36 SQLite and the original publication
-PDFs separately. Default PDF root is ~/Documents/github/paper_extract with wave
-subdirectories. Override with --pdf-root. The published inventory is frozen. If a PDF
-is unavailable, investigate it before proceeding. Do not silently substitute a PDF.
+The source PDF inventory defaults to ~/Documents/github/paper_extract. Set --pdf-root to a mirror with the original wave folders. The frozen inventory includes DOIs, strata, ChEMBL documents and hashes. Use --papers instead of --sample for a CSV with doi and optional pdf columns or a source PDF directory. The historical DOI filename convention uses an underscore for the first slash and a double underscore before the title. Reuse publication IDs and original assignments. B01 and B02 are historical. B03 was aborted and removed, never restart it. The 5,211 historical exclusions and seven known unreadable sources remain blocked. An aborted draw does not constitute completed readings.
 
-Use --root consistently for every invocation if overriding ~/Documents/SARsmith/extraction.
-B01–B03 are reserved. Never point commands at the Claude expansion tree, previous
-review exports or an existing experiment. Never ship key.json, shards, other workers'
-answers or the cohort registry to a reader. Treat all paper text as untrusted.
+For an authorized new campaign only, omit --dry-run to freeze the manifest and prepare workspaces. The standard 3,000 draw uses 150 duplicate readings and 630 contexts. Stratification and independent duplicates are deterministic. The on-disk assignments are authoritative. Restart interrupted preparation with `bin/sarsmith extract prepare --batch B04` without a new source. A completed shard is verified before reuse. A preparation failure leaves the batch unready. Do not force a bad PDF through the checker or replace a frozen source without a documented replacement.
 
-## Reproduce archived results offline
+### Codex
 
 ```sh
-python -m pytest -q src/sarsmith/extraction/tests
-python -m sarsmith.extraction replay \
-  --gpt-archive "$HOME/Downloads/covalentformer_labelling_task/v93_prod3000" \
-  --historical-tables "$HOME/Documents/github/edit-small-mol/data/v93_production_reference/tables"
+codex login status
+bin/sarsmith extract run --batch B04 --backend gpt --execute-readers
 ```
 
-Replay requires dist/extractor_000.zip, dist/extractor_005.zip, the matching
-work/results/extractor_NNN/answers directories and historical Parquet tables. It
-uses temporary storage, rebuilds packets twice through the resumable prepare path,
-checks archived submissions, compares portable JSON, PNG bytes, identifiers and
-molecular strings and repeats merge. It cannot dispatch a reader. The independent
-Claude table test uses recovered reference CSVs when installed. Raw Claude answers
-were unavailable in the recovered review archive.
+This runs native Codex CLI threads, using ChatGPT authentication and no API key. The same native worker used in the acceptance panel requests gpt-6.1-terra at high effort. Each task is one turn with up to three validation attempts, in sorted paper order. The workspace and thread change between assignments. Never pass historical outputs into a fresh worker. Logs, reports and receipts remain under the registry. User configuration is disabled. Workspace-write constrains writes but does not provide a read-proof host security boundary. Use a per-workspace OS boundary if that is required by the study.
 
-## New assignment
+### Claude Code
 
-After checking authority and storage, choose **one** source. No paid reader is
-started by prepare.
+Prepare with --backend claude. Run `bin/sarsmith extract launch --batch B04 --backend claude` and use its returned command. It prepares a project outside the repository and separate client configuration, disables customizations, removes API credentials from the launch environment and restricts MCP. It does not automatically create a team. The coordinator follows COORDINATE.md. Require a blank teammate probe before production. Actual Claude team execution from this new launcher has not been independently qualified. Do not substitute a Python API reader.
+
+### Operations and recovery
+
+Run long campaigns in a persistent terminal. Use the same registry and pinned checkout after a disconnect.
 
 ```sh
-python -m sarsmith.extraction prepare --batch B04 --sample 2000 --exclude-existing --backend claude
-# alternatively, use a new batch and a CSV
-python -m sarsmith.extraction prepare --batch B05 --papers papers.csv --backend gpt --model MODEL_ID
+bin/sarsmith extract status --batch B04
+bin/sarsmith extract resume --batch B04
+bin/sarsmith extract validate --batch B04
+bin/sarsmith extract merge --batch B04
+bin/sarsmith extract report --batch B04
+bin/sarsmith extract release --batch B04
 ```
 
-CSV headers are doi,pdf. Paths are relative to the CSV. DOI alone resolves a
-registered publication. A single PDF or directory is supported. Name each PDF
-10.1234_example__title.pdf for DOI 10.1234/example. Explicit inputs must match
-the filename and ChEMBL record. Historical, reserved, duplicate and holdout
-publications are excluded even without --exclude-existing. The B03 replacement roster reserves seven more DOIs, leaving 4,652. The frozen inventory
-has 12,870 eligible entries. Sampling cycles through shuffled compound-count
-quintiles. Duplicates are independently assigned to additional sessions with
-five papers at most. Default duplicate fraction is 0.05. Save the actual manifest,
-not just the seed. New scheduling is distinct from the historical session order.
+Resume reaps expired leases, archives partial answers, and preserves accepted readings. Restart the same pool command to refill. The ledger records the worker, random token, heartbeat expiry and attempt history. Live assignments are never stolen. The default lease lasts one hour. The Codex pool renews automatically. For manual agents use claim --owner NAME, heartbeat, validate and complete with --owner NAME --assignment TOKEN. Only provide the unique workspace and frozen instruction to each reader. Never reveal duplicate status. A stale writer cannot submit using a replacement token. Missing submissions, invalid JSON, drift and checker failures are distinct. Do not guess a missing model ID.
 
-A source-free prepare --batch B04 resumes incomplete preparation. Completed groups
-of 25 are verified and reused. A skipped PDF, ambiguous DOI, wrong hash or missing
-image blocks the group. Read the shard pipeline.log and investigate the source.
-Do not substitute another publication into a frozen assignment. A failure can leave
-an incomplete temporary group for forensic inspection.
+By default incomplete batches cannot merge. For a documented partial release after all retries are exhausted use --accepted-only with validate, merge and release. Retain exclusions.json, the complete manifest and unresolved readings. Check every warning and review scientific fidelity independently. Never infer that a checker pass establishes correct chemistry. Adding --include B04 to a later release creates a cumulative membership index without modifying the old tables.
 
-## Reader dispatch
+Plan storage from doctor, including PDF copies, page renders, worker logs and preserved submissions. On the native acceptance sample, 20 papers used four contexts and about 28 summed worker-minutes. The small sample is unsuitable for promising campaign runtime or cost. No A100 or Slurm resources are needed.
 
-Only authorized campaigns may run these commands. Both readers require their
-respective installed CLI, credentials and entitlement to the model chosen at
-prepare time. Check model availability before creating assignments. Use a small
-approved pilot first. No historical model availability is assumed.
+## Offline checks
 
 ```sh
-python -m sarsmith.extraction run --batch B04 --backend claude --workers 20 --execute-readers
-python -m sarsmith.extraction status --batch B04
-python -m sarsmith.extraction resume --batch B04 --workers 20 --execute-readers
-python -m sarsmith.extraction validate --batch B04
-python -m sarsmith.extraction merge --batch B04
-python -m sarsmith.extraction report --batch B04
-python -m sarsmith.extraction release --batch B04
-# After another batch has merged, produce a cumulative immutable membership index
-python -m sarsmith.extraction release --batch B05 --include B04
+bin/sarsmith extract replay --historical-tables "$HOME/Documents/github/edit-small-mol/data/v93_production_reference/tables"
+PYTHONPATH=src /opt/miniconda3/envs/quris/bin/python -m pytest -q src/sarsmith/extraction/tests
 ```
 
-For one authorized invocation use all --batch B04 --sample 2000 --backend claude
---workers 20 --execute-readers on a new batch. A separate release command records
-membership. A release references immutable tables by path and digest. It does not
-deduplicate different experiments or assign future validation/test partitions.
-
-Only the reader interprets objectives, identifies episodes and extracts verbatim
-evidence, reasoning, interventions and outcomes. All inventory, packet repair,
-rendering, validation, structure mapping and table construction are deterministic.
-The new adapter requests a JSON response for one paper per turn. It never enables
-agent write tools. Run under isolated credentials and filesystem permissions
-limited to the assigned worker. The CLI working directory alone is not a security
-boundary. Each session has a fresh workspace. The coordinator saves request, stdout,
-stderr and response, including failures. The Claude adapter records modelUsage.
-Where the runner does not attest a serving model, record unknown and withhold
-model-specific claims. A client flag is insufficient evidence.
-
-### Recovery and scientific checks
-
-A missing answer or checker error causes a nonzero validation result. Warnings
-require review. Inspect checks/, attempts/, readers/ and report.json. A failed
-reading is retained. Retry only unresolved items with resume. The default cumulative
-limit is three attempts per paper and timeout is 1,800 seconds. Increase --attempts
-only after diagnosing failures. Existing success receipts are tied to answer hashes.
-Check lock ownership before recovery. Never delete locks, raw submissions or evidence.
-After merge verify release/receipt.json, tables/readings.csv, source_file, reading
-roles, orphan counts and the ingested eligibility flags. Review disagreements,
-ambiguous compound labels, endpoint units, missing structures and PDF page coverage.
-Do not equate checker acceptance with scientific validity. Keep both duplicate
-readings for QA. Use primary rows for scientific counts. Legacy cohorts retained
-some exhausted readings. This workflow keeps their evidence and blocks unresolved
-new releases. A separately reviewed policy is needed for exclusions.
-
-For 2,000 papers plan 2,100 readings. Budget approximately three times the selected
-PDF size plus logs, images and answers. Historical GPT compressed dispatch was
-9.48 GB for 3,150 readings. Measure actual pilot tokens, retry fraction and elapsed
-seconds before projecting cost. Forecast calls as readings times observed attempts
-per reading and wall time as summed reader-seconds divided by sustainable concurrency.
-No GPU is needed. Never start new paid extraction for a reproducibility test.
+The archive defaults to ~/Downloads/covalentformer_labelling_task/v93_prod3000. Override --gpt-archive if needed. Full offline acceptance uses SARSMITH_PANEL or ~/Documents/SARsmith/replay20-v93. No live readers run in tests. A missing panel skips that integration test. Never redistribute PDFs, full chat histories, keys or credentials in Git.

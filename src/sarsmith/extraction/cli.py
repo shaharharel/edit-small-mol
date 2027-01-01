@@ -1,6 +1,6 @@
 import argparse,fcntl,json,re,contextlib,os
 from collections import Counter
-from .config import Path,ROOT,NAME,verify,sha,require,write,read
+from .config import HERE,Path,ROOT,NAME,verify,sha,require,write,read
 from .registry import select
 from .preparation import prepare,verify_files
 from .readers import validate
@@ -8,7 +8,7 @@ from .ingestion import merge
 
 def parse(argv):
     p=argparse.ArgumentParser(description=NAME)
-    p.add_argument('action',choices='doctor replay claim collect all prepare run resume validate merge report status release'.split())
+    p.add_argument('action',choices='doctor replay claim collect complete heartbeat launch turn all prepare run resume validate merge report status release'.split())
     p.add_argument('--batch')
     p.add_argument('--gpt-archive',type=Path,default=Path.home()/'Downloads/covalentformer_labelling_task/v93_prod3000')
     p.add_argument('--historical-tables',type=Path,default=ROOT/'data/v93_production_reference/tables')
@@ -19,26 +19,31 @@ def parse(argv):
     p.add_argument('--pdf-root',type=Path,default=Path.home()/'Documents/github/paper_extract')
     p.add_argument('--exclude-existing',action='store_true',help='always enforced')
     p.add_argument('--reader','--backend',choices=['claude','gpt'])
-    p.add_argument('--native',action='store_true')
+    p.add_argument('--native',action='store_true',default=True)
+    p.add_argument('--lease-seconds',type=int,default=3600)
+    p.add_argument('--assignment',dest='token')
+    p.add_argument('--position',type=int,default=1)
+    p.add_argument('--attempt',type=int,default=1)
     for opt in ('owner','token','worker','observed-model','evidence'):
         p.add_argument('--'+opt)
     p.add_argument('--model')
     p.add_argument('--seed',type=int,default=20270101)
     p.add_argument('--duplicate-rate',type=float,default=.05)
     p.add_argument('--dry-run',action='store_true')
+    p.add_argument('--accepted-only',action='store_true')
     p.add_argument('--execute-readers',action='store_true')
-    p.add_argument('--workers',type=int,default=1)
+    p.add_argument('--workers',type=int,default=4)
     p.add_argument('--attempts',type=int,default=3)
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--include',nargs='*',default=[])
     a=p.parse_args(argv)
-    if a.native:
-        require(not a.execute_readers and a.action!='all','native execution is external')
-        a.model=a.model or 'session-default'
+    if a.execute_readers:require(a.action=='run' and a.reader=='gpt','only explicit native GPT dispatch supported')
+    require(a.action!='all','use prepare then launch or run')
+    if a.action=='complete':a.action='collect'
     a.requested_backend=a.reader
     a.reader=a.reader or 'claude'
-    a.model=a.model or {'claude':'claude-opus-4-5','gpt':'gpt-6.1-terra'}[a.reader]
-    require(0<=a.duplicate_rate<=1 and min(a.workers,a.timeout,a.attempts)>0,'invalid settings')
+    a.model=a.model or {'claude':'claude-opus-5','gpt':'gpt-6.1-terra'}[a.reader]
+    require(0<=a.duplicate_rate<=1 and min(a.workers,a.timeout,a.attempts,a.lease_seconds)>0,'invalid settings')
     a.root=a.root.expanduser().resolve()
     require(not a.root.is_relative_to(ROOT) and 'sarsmith_expansion' not in a.root.parts,'use external registry')
     if a.action in ('doctor','replay'):return a
@@ -52,7 +57,7 @@ def parse(argv):
 def lock(path):
     fd=os.open(path,os.O_RDONLY)
     try:
-        fcntl.flock(fd,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        fcntl.flock(fd,fcntl.LOCK_EX)
         yield
     finally:os.close(fd)
 
@@ -107,7 +112,7 @@ def main(argv=None):
         if not a.dry_run:a.root.mkdir(parents=True,exist_ok=True)
         with lock(a.root) if a.root.exists() else contextlib.nullcontext():
             require(not b.exists(),'unregistered batch directory')
-            m=dict(select(a),native=a.native,batch=a.batch,protocol=NAME,pin=pin)
+            m=dict(select(a),operations=sha(HERE/'operations.json'),native=True,workers=a.workers,attempts=a.attempts,lease_seconds=a.lease_seconds,batch=a.batch,protocol=NAME,pin=pin)
             if not a.dry_run:write(path,m)
     else:
         m=read(path)
@@ -115,34 +120,41 @@ def main(argv=None):
         require(m['batch']==a.batch and m['pin']==pin,'batch or protocol mismatch')
         if a.action=='prepare':require(a.sample is None and a.papers is None,'assignments frozen; rerun prepare without source')
     if a.dry_run or a.action=='status':
-        print(json.dumps(report(b,m)))
+        print(json.dumps(report(b,read(path) if path.exists() else m)))
+        return
+    if a.action=='run' and a.execute_readers:
+        from .codex_pool import pool
+        pool(b,m)
+        print(json.dumps(report(b,read(path) if path.exists() else m)))
         return
     with lock(b):
+        from .native import handoff,launch
+        require(m.get('native'),'archived batches are read-only')
+        require(not a.observed_model or a.evidence,'runtime model requires evidence')
+        if a.action in ('claim','heartbeat','collect','turn','resume') or (a.action=='validate' and a.token):
+            if a.action not in ('claim','resume'):require(a.token and a.owner,'owner and assignment required')
+            print(json.dumps(handoff(b,m,a)))
+            return
+        if a.action in ('launch','run'):
+            print(json.dumps(launch(b,m)))
+            return
         safe(b)
-        if a.action in ('claim','collect') or a.native:require(m.get('native'),'prepare with --native first')
-        if m.get('native'):
-            from .native import handoff
-            require(not a.execute_readers and a.action not in ('run','resume','all'),'use claim and collect')
-            if a.action=='claim':require(a.owner,'--owner required')
-            if a.action=='collect':
-                require(a.worker and a.token,'--worker and --token required')
-                require(not a.observed_model or a.evidence,'provide --evidence for observed model')
-            if a.action in ('claim','collect'):
-                print(json.dumps(handoff(b,m,a)))
-                return
-            if a.action in ('merge','validate','release'):handoff(b,m,a)
-        if a.action=='all':
-            prepare(b,m)
-            results=validate(b,m,a,True)
-            merge(b,m,results)
-            write(b/'report.json',report(b,m))
-        elif a.action=='prepare':prepare(b,m)
+        if a.action in ('merge','validate','release'):
+            failures=handoff(b,m,a)
+            if failures:
+                require(a.action in ('merge','validate','release'),'invalid failed subset')
+                denied={(r['archive'],r['paper']) for r in failures}
+                require(all(r['status']!='passed' for r in failures),'inconsistent failures')
+                kept={s:[d for d in docs if (s,d) not in denied] for s,docs in m['sessions'].items()}
+                papers={d:m['papers'][d] for docs in kept.values() for d in docs}
+                require(papers,'no accepted papers')
+                m=dict(m,papers=papers,sessions=kept)
+                write(b/'exclusions.json',failures)
+        if a.action=='prepare':prepare(b,m)
         elif a.action=='release':print(json.dumps(release(a,b)))
         elif a.action=='report':write(b/'report.json',report(b,m))
         else:
-            results=validate(b,m,a,a.action in ('run','resume'))
+            results=validate(b,m,a)
+            require(all(r['status']=='passed' for r in results),'unresolved submissions')
             if a.action=='merge':print(json.dumps(merge(b,m,results)))
-            if any(r['status']!='passed' for r in results):
-                print(json.dumps(report(b,m)))
-                raise SystemExit(2)
-        print(json.dumps(report(b,m)))
+        print(json.dumps(report(b,read(path) if path.exists() else m)))
