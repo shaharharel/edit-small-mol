@@ -47,3 +47,20 @@ All outputs are subject to transliteration, PDF extraction and label-resolution 
   persistence and retries. The new package preserves these concepts and uses its
   own isolated adapter. It does not import code from the active batch. Provider CLI
   behavior and live model identity require separate authorized qualification.
+
+## Update at 14:02 Israel time
+
+The s3 rebuild now contains 492 final packets. [The read-only snapshot](extraction-b03-observed.json)
+covers 2,993 unique prepared publications and lists seven missing DOIs. Six have
+explicit short-text messages. The remaining DOI, 10.1021/jm4001538, needs separate
+reconciliation. 608/2,993 packets surface at least one collapsed original table.
+The B03 pilot log requested claude-opus-5 with concurrency five. No served model
+is established by the launch line alone. The five prepared workspaces match all
+four scientific files and the GPT starter. Re-run the read-only audit with
+`python -m sarsmith.extraction.audit /absolute/path/to/B03` and capture stdout
+outside B03. This worktree never launches B03 readers.
+
+The detached clean checkout at 0ce16ab passed doctor, 10 tests and replay
+against external inputs. Both historical fixtures matched the archived normalized
+packet, identifiers and SMILES. The recovered Claude tables passed UID replay.
+No live provider calls were made.
