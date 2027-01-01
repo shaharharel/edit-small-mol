@@ -220,6 +220,10 @@ def main(args):
         verbose=False,
     )
     params = {n: w for n, w in model.named_parameters() if "lora_" in n}
+    if a.name=="D2":
+        from sarsmith_model.change_condition import restore_change
+        restore_change(model,state["params"])
+        params["change.weight"]=model.change.projection.weight
     if set(params) != {k for k in state["params"] if not k.startswith("head.")}:
         raise ValueError("adapter keys")
     with torch.no_grad():

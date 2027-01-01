@@ -29,3 +29,14 @@ def test_causal():
     for intervention in ('zero','shuffle'):
         c.intervention=intervention
         assert (forward(x)[0]-y).abs().max()>1e-5
+
+def test_inference_restore():
+    from sarsmith_model.round2 import heads
+    from sarsmith_model.change_condition import restore_change
+    m=Qwen2ForCausalLM(Qwen2Config(vocab_size=50,hidden_size=32,intermediate_size=64,num_hidden_layers=1,num_attention_heads=2,num_key_value_heads=1)).eval()
+    c=Change(heads(32,38),torch.nn.Linear(38,32,bias=False))
+    state={'head.'+k:v for k,v in c.head.state_dict().items()}
+    state['change.weight']=c.projection.weight
+    restore_change(m,state)
+    args=m,torch.tensor([[1,2,3]]),torch.tensor([0]),torch.tensor([2])
+    torch.testing.assert_close(c.inject(*args),m.change.inject(*args))

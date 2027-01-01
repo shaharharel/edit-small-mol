@@ -51,3 +51,13 @@ class Change:
         handle=lm.model.register_forward_pre_hook(hook,with_kwargs=True)
         try:yield
         finally:handle.remove()
+
+def restore_change(model,params,dim=38):
+    """Rebuild D2 inference modules from the selected B3 descriptor head."""
+    from .round2 import heads
+    head=heads(model.config.hidden_size,dim)
+    head.load_state_dict({k[5:]:v for k,v in params.items() if k.startswith('head.')},strict=True)
+    projection=torch.nn.Linear(dim,model.config.hidden_size,bias=False)
+    projection.load_state_dict({'weight':params['change.weight']})
+    model.change=Change(head.to(model.device).eval().requires_grad_(False),
+                        projection.to(model.device).eval().requires_grad_(False))

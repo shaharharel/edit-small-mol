@@ -86,7 +86,14 @@ def main(args):
     pools = {"C1": {}, "C2": {}}
     critic = None
     cache = Cache(root, arm.encoder) if arm.encoder else None
-    if arm.name.startswith("C"):
+    paired=None
+    if arm.name.startswith("C") and not dev:
+        from sarsmith_model.paired_stream import PairedStream
+        path=root/"reciprocal.jsonl"
+        if arm.base!="A5" or digest(path)!=release["negative_hash"]:
+            raise ValueError("unqualified counterfactual protocol")
+        paired=PairedStream(arm,train,[json.loads(l) for l in path.read_text().splitlines()])
+    elif arm.name.startswith("C"):
         path = root / "v3" / "pairs.jsonl"
         if not dev and digest(path) != release["negative_hash"]:
             raise ValueError("unreviewed negatives")
@@ -125,7 +132,10 @@ def main(args):
         MODULES,
         verbose=False,
     )
-    eng = Engine(model, tok, arm, horizon, cache, critic, neg)
+    eng = Engine(model, tok, arm, horizon, cache, critic, neg,paired=paired)
+    if not dev and arm.name[0] in "CD":
+        from experiments.sarsmith_round2.strict_wave import Strict,EarlyStopConfig
+        eng.stopper=Strict(EarlyStopConfig(max_epochs=5.,patience_epochs=1.,min_rel_improvement=0.))
     log(
         "startup",
         identity=identity,
@@ -189,7 +199,7 @@ def main(args):
     for e, order in enumerate(budget):
         if finish:
             break
-        if arm.name.startswith("C"):
+        if arm.name.startswith("C") and paired is None:
             sampled = {r["pair_uid"] for r, m in order if "Y" in m}
             available = {k: sampled & set(pools[k]) for k in pools}
             common_ids = available["C1"] & available["C2"]
