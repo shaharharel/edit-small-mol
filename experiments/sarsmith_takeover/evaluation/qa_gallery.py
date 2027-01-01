@@ -2,10 +2,11 @@ from scaffold_qa import *
 from rdkit.Chem import rdFMCS,rdDepictor
 from rdkit.Chem.Draw import rdMolDraw2D
 from html import escape
+from sarsmith_eval.report.alignment import mapmol
 import ast
 # Use the meeting gallery's RDKit alignment and SVG functions, without executing its legacy report.
 for node in ast.parse(Path(__file__).with_name('meeting_gallery.py').read_text()).body:
- if isinstance(node,ast.FunctionDef) and node.name in ('esc','mapmol','draw'):exec(ast.unparse(node))
+ if isinstance(node,ast.FunctionDef) and node.name in ('esc','draw'):exec(ast.unparse(node))
  if isinstance(node,ast.Assign) and isinstance(node.targets[0],ast.Name) and node.targets[0].id=='head':head=ast.literal_eval(node.value)
 a=pd.read_json(qa/'attempts.jsonl',lines=True)
 r=pd.read_csv(qa/'references.csv',dtype=str)

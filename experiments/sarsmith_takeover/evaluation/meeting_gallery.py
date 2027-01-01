@@ -16,24 +16,7 @@ for path in sorted(Path('data/v93_recovered_episodes').glob('*pairs.parquet')):
  df=pd.read_parquet(path,columns='paper_id pair_uid episode_uid product_smiles after_label structures_resolved null_edit'.split(),filters=[('paper_id','in',list(papers))])
  for r in df.itertuples():
   if str(r.structures_resolved)=='1' and str(r.null_edit)=='0' and r.pair_uid not in bad and isinstance(r.product_smiles,str):pairs[r.paper_id,canon(r.product_smiles)].append(r)
-def mapmol(x,y):
- m=rdFMCS.FindMCS([x,y],timeout=2,ringMatchesRingOnly=True,bondCompare=rdFMCS.BondCompare.CompareOrderExact)
- s=Chem.MolFromSmarts(m.smartsString)
- a=x.GetSubstructMatch(s);b=y.GetSubstructMatch(s);mapping=dict(zip(a,b))
- rdDepictor.GenerateDepictionMatching2DStructure(y,x,list(mapping.items()))
- def changes(z,w,t):
-  atoms=set(range(z.GetNumAtoms()))-set(t);bonds=[]
-  for bond in z.GetBonds():
-   i,j=bond.GetBeginAtomIdx(),bond.GetEndAtomIdx()
-   other=w.GetBondBetweenAtoms(t[i],t[j]) if i in t and j in t else None
-   if not other or other.GetBondType()!=bond.GetBondType() or other.GetStereo()!=bond.GetStereo():
-    bonds.append(bond.GetIdx());atoms.update([i,j])
-  for i,j in t.items():
-   u,v=z.GetAtomWithIdx(i),w.GetAtomWithIdx(j)
-   def key(l):return (l.GetFormalCharge(),l.GetTotalNumHs(),l.GetProp('_CIPCode') if l.HasProp('_CIPCode') else '')
-   if key(u)!=key(v):atoms.add(i)
-  return sorted(atoms),bonds
- return changes(x,y,mapping),changes(y,x,{j:i for i,j in mapping.items()})
+from sarsmith_eval.report.alignment import mapmol
 def draw(m,d,color,title,smiles):
  a,b=d;dr=rdMolDraw2D.MolDraw2DSVG(520,340);opt=dr.drawOptions();opt.padding=.065;opt.addStereoAnnotation=True
  dr.DrawMolecule(m,highlightAtoms=a,highlightBonds=b,highlightAtomColors={i:color for i in a},highlightBondColors={i:color for i in b});dr.FinishDrawing()
