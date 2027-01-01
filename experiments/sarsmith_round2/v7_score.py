@@ -8,15 +8,21 @@ import sys
 from sarsmith_model.round2 import Arm
 
 def refresh(base,tok,expected,refs,plans):
-    for job in ([base/(a+'.job') for a in sys.argv[1:]] if sys.argv[1:] else base.glob('F*.job')):
+    v8 = sys.argv[1:] == ["--f5-v8"]
+    if v8:
+        from f5_validation import PROTOCOL, policy
+        protocol,limits,names=PROTOCOL,policy,["F5"]
+    else:
+        protocol,limits,names="suffix-v7",limits_for,sys.argv[1:]
+    for job in ([base/(a+'.job') for a in names] if names else base.glob('F*.job')):
         a=job.stem
         assert (a in MATCH or a=='A3') and (a=='F4' or job.read_text().strip().isdigit())
         src=base/a
         receipt=json.loads((src/'study.json').read_bytes())
-        assert receipt['checks']['passed'] and receipt['protocol']=='suffix-v7'
+        assert receipt['checks']['passed'] and receipt['protocol']==protocol
         pin=receipt['checkpoint']
         arm=Arm('A3') if a=='A3' else FrozenArm(a,MATCH[a])
-        remote=V+'/../expansion17/suffix-v7/'+a+'/'
+        remote=V+'/../expansion17/'+protocol+'/'+a+'/'
         if a!='F4':subprocess.run(['rsync','-at','--ignore-existing','--include=*.json','--exclude=*',HOST+':'+remote,str(src)+'/'],check=True,timeout=150)
         rows=[]
         cache=base/'scores'/a
@@ -30,7 +36,7 @@ def refresh(base,tok,expected,refs,plans):
             path=cache/(sha+'.json')
             if not path.exists():
                 d=json.loads(content)
-                LIMITS.update(limits_for(row['X']))
+                LIMITS.update(limits(row['X']))
                 verify_saved(d,arm,row,pin,tok,20)
                 data=list(measure(d,refs[q],plans[q]))
                 tmp=path.with_suffix('.tmp')
@@ -43,12 +49,12 @@ def refresh(base,tok,expected,refs,plans):
         scores=pd.DataFrame(rows)
         result=scores.groupby('K').mean(numeric_only=True)
         result['queries']=scores['query'].nunique()
-        result['protocol']='suffix-v7 sensitivity only'
+        result['protocol']=protocol+' sensitivity only'
         result.to_csv(base/(a+'.csv'))
         print(time.ctime(),a,len(rows)//5,flush=True)
 
 if __name__=='__main__':
-    base=BASE/'expansion17/expand-v7'
+    base=BASE/'expansion17'/('expand-v8' if sys.argv[1:] == ['--f5-v8'] else 'expand-v7')
     lock=(base/('scores'+'-'.join(sys.argv[1:])+'.lock')).open('a')
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     torch.set_num_threads(2)
