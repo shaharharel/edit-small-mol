@@ -23,6 +23,16 @@ data=[
 ('PROBE','Adapter','Simulated backend evidence','Real local backend and tool parity','Pending','Unknown'),
 ('Delete','Adapter','Structural inventory','Verified pocket, mesh and upstream replay','Blocked','Unknown'),
 ('Diffleop','Adapter','Structural inventory','Verified pocket, anchors and upstream replay','Blocked','Unknown')]
+for i,m in enumerate(("random","frequent","Mol2Mol")):
+ if (v/(m+".csv")).is_file() and (v/(m+"-paired.csv")).is_file():
+  data[i]=(*data[i][:3],"Consolidated scoring","CPU scores available","0")
+ft=v.parent/"mol2mol-ft"
+if (ft/"frozen/datasets.json").is_file():
+ summary=json.loads((ft/"frozen/datasets.json").read_text())["summary"]
+ for arm in ("12K","Extended"):
+  name="Mol2Mol-FT-"+arm
+  s=summary[arm]
+  data.append((name,"REINVENT4 MMP",f"{s['pairs']} pairs, {count(name)}/256 clean","A100 QA, training and validation","CPU smoke passed" if (ft/("cpu2-"+arm)/"done.json").exists() else "Pending","Awaiting GPU timing"))
 reg=pd.DataFrame(data,columns=['Method','Implementation','Evidence','Remaining work','Qualification','Production GPU-hours'])
 reg['BIU new submission']='None'
 reg['Snapshot']=datetime.now().isoformat(timespec='seconds')
@@ -34,6 +44,9 @@ with pd.ExcelWriter(v/'BaselineRegistry.xlsx',engine='xlsxwriter') as out:
   ws.add_table(0,0,len(t),len(t.columns)-1,{'columns':[{'header':c} for c in t.columns],'style':'Table Style Medium 2'})
   for i,c in enumerate(t):ws.set_column(i,i,min(64,max(13,len(c)+2,t[c].astype(str).str.len().max()+2)))
  sheet('Readiness',reg)
+ if (ft/"overlap.csv").exists():
+  overlap=pd.read_csv(ft/"overlap.csv")
+  sheet("FT overlap",overlap.groupby(["arm","clean","scope"]).agg(queries=("query","size"),forward=("forward","sum"),reverse=("reverse","sum")).reset_index())
  for m in ['frequent','random','Mol2Mol']:
   for suf in ['','-paired']:
    path=v/(m+suf+'.csv')
