@@ -49,7 +49,7 @@ def score(m,q,doc,ref,training=None,*,extended=False):
  else:raw=unpack(m,q,doc)
  stream=met.AttemptStream(q,ref.parent_key,raw)
  refs={l:getattr(ref,l) for l in 'DEP'}
- reasoning=(m!='A1') if extended else m in ('M3','M5','M0-HSY','ChemDFM-reasoning')
+ reasoning=(m not in ('A1','F1')) if extended else m in ('M3','M5','M0-HSY','ChemDFM-reasoning')
  plans=doc.get('plans',[])
  a=doc['attempts']
  diag=[]

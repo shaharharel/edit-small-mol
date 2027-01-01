@@ -1,0 +1,75 @@
+"""Snapshot the 17-arm evidence into a single local register; no job mutations."""
+import time,os,json,traceback,fcntl,datetime
+import pandas as pd
+from wave_watch import gcp,BASE as w
+from v20_dispatch import DEST
+out=w/'expansion17'
+controls={'C1':'A5','C2':'A5','D1':'B3','D2':'B3','F1':'A1','F4':'A4','F5':'A5'}
+def poll(h):
+    remote='/mnt/aigpu/be/wave_1231' if h=='a' else '$HOME/wave_1231'
+    names=['D1','D2'] if h=='a' else ['C1','C2']
+    cmd=f'cd {remote}; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader; df -BG --output=avail .|tail -1; '
+    for name in names:
+        path='dev17/dev.log' if name=='D2' else 'qa-01/'+name+'.log'
+        cmd+=f'echo BEGIN-{name};if test -s {path};then grep "^{{" {path};tail -1 {path}|cut -c1-165;fi;'
+    data=gcp(h,cmd).splitlines()
+    print(time.ctime(),h,data[:2],flush=True)
+    for n,a in enumerate(names):
+        i=data.index('BEGIN-'+a)
+        end=data.index('BEGIN-'+names[n+1]) if n+1<len(names) else len(data)
+        if end<=i+1:continue
+        lines=data[i+1:end-1]
+        last=data[end-1]
+        if not last.startswith('{'):print(a,last,flush=True)
+        logs=[json.loads(l) for l in lines]
+        if logs:
+            path=out/(a+'.metrics.jsonl')
+            tmp=path.with_suffix('.part')
+            tmp.write_text('\n'.join(lines)+'\n')
+            if not path.exists() or tmp.stat().st_size>=path.stat().st_size:os.replace(tmp,path)
+    return [datetime.datetime.now(),h,*data[:2]]
+
+def report(devices):
+    arm=pd.read_csv(w/'status.csv').set_index('arm')
+    best=pd.read_csv(w/'strict-v1/comparison.csv').set_index('arm')
+    gen=pd.read_csv(DEST/'dispatch.csv').set_index('arm')
+    scored=pd.read_excel(w/'Validation.xlsx',sheet_name='Registry').set_index('model')
+    reg=[];curves=[];audits=[]
+    for a in sorted(set(arm.index)|set(controls)):
+        status=dict(arm=a,matched_control=controls.get(a),population='frozen' if a.startswith('F') else '12K' if a in ['A2','A3'] else 'Extended',budget=6160)
+        if a in arm.index:
+            status.update(training=arm.loc[a,'state'],step=arm.loc[a,'step'],best_query_Y=arm.loc[a,'best_query_y'],best_step=best.loc[a,'best'],training_job=arm.loc[a,'job'])
+        else:
+            status.update(training='adapter-free' if a.startswith('F') else 'development only')
+            path=out/(a+'.metrics.jsonl')
+            if path.exists():
+                for line in path.read_text().splitlines():
+                    e=json.loads(line)
+                    if e['event']=='update':
+                        status.update(development_step=e['step'])
+                        curves.append(dict(arm=a,step=e['step'],lr=e['lr'],grad=e['grad_norm'],seconds=e['seconds'],peak=e['peak'],alignment=e['alignment_sum']/e['aligned'] if e['aligned'] else None,**e['content'],**e.get('paired',{})))
+                    if e['event'] in ('initial','diagnostic'):
+                        audits.append(dict(arm=a,step=e.get('step',0),**{k+'_'+m:v for k in ['fixed','validation'] for m,v in dict(e[k]['loss'],query_y=e[k]['query_y']).items()}))
+        if a in gen.index:status.update(validation_job=gen.loc[a,'job'],pilot_inclusive=gen.loc[a,'files'])
+        if a in scored.index:status.update(token_replayed=scored.loc[a,'verified'])
+        status['panel_gate']=(DEST/'gates'/a/'verified').exists()
+        reg.append(status)
+    df=pd.DataFrame(reg)
+    df.to_csv(out/'registry.csv',index=False)
+    with pd.ExcelWriter(out/'Registry.tmp.xlsx',engine='xlsxwriter') as book:
+        for sheet,d in [('Methods',df),('GPU',pd.DataFrame(devices,columns=['time','host','GPU, load, allocated and total MiB','free disk'])),('Development updates',pd.DataFrame(curves)),('Development diagnostics',pd.DataFrame(audits)),('Critic controls',pd.read_csv(out/'critic17.csv'))]:
+            d.to_excel(book,index=False,sheet_name=sheet,freeze_panes=(1,1))
+            book.sheets[sheet].set_column(0,max(0,len(d.columns)-1),19)
+    os.replace(out/'Registry.tmp.xlsx',out/'Registry.xlsx')
+
+if __name__=='__main__':
+    lock=(out/'registry.lock').open('a')
+    fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    while True:
+        devices=[]
+        for h in 'ab':
+            try:devices.append(poll(h))
+            except Exception:traceback.print_exc()
+        try:report(devices)
+        except Exception:traceback.print_exc()
+        time.sleep(230)
