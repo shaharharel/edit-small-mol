@@ -65,3 +65,17 @@ PYTHONPATH=src /opt/miniconda3/envs/quris/bin/python -m pytest -q src/sarsmith/e
 ```
 
 The archive defaults to ~/Downloads/covalentformer_labelling_task/v93_prod3000. Override --gpt-archive if needed. Full offline acceptance uses SARSMITH_PANEL or ~/Documents/SARsmith/replay20-v93. No live readers run in tests. A missing panel skips that integration test. Never redistribute PDFs, full chat histories, keys or credentials in Git.
+
+### Optional five-paper GPT reproducibility check
+
+This uses the first archived GPT-3K workspace and its actual five papers. Use a fresh directory outside the production registry. The first command verifies and stages the archived ZIP. Only the second command launches a subscription reader. Run it once. Use the same root for status and recovery, preserving the original private session. Follow the recovery checks above before resuming an interrupted reader.
+
+```sh
+export PYTHONPATH="$PWD/src"
+R="$HOME/Documents/SARsmith/scientific-replay/codex-history-only"
+python -m sarsmith.extraction.gpt5_review "$R/B98" --stage
+bin/sarsmith extract run --root "$R" --batch B98 --backend gpt --execute-readers
+python -m sarsmith.extraction.gpt5_review "$R/B98"
+```
+
+Use the documented Python environment. The default source is ~/Downloads/covalentformer_labelling_task/v93_prod3000 with dist, FROZEN_MANIFEST.json and work/results. Inspect GPT5.xlsx in B98. Pair identity uses ordered published labels within a paper. Outcome overlap requires identical endpoint, values and units on the same pair. H/S presence agreement does not measure semantic correctness. Last-turn token counters can include earlier context and must not be summed as subscription usage. Never merge this fixture into a release.
