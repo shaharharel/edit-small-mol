@@ -28,12 +28,20 @@ def recover_qa(h,out):
     root='/mnt/aigpu/be/wave_1231' if h=='a' else '$HOME/wave_1231'
     names=['qa-03/C1'] if h=='a' else ['qa-03/C2','frozen-17/F1','frozen-17/F4','frozen-17/F5']
     cmd=f'set -e; cd {root};test -d qa-03; for f in {" ".join(names)}; do test -e "$f.exit" || echo "$f";done'
+    # The validation transfer owns A6 on GCP only while the BIU copy is held.
+    if h=='a':
+        cmd+='; test -s c1-audit.exit || echo successors; if test -s flex/A6/owner && ! test -s flex/A6/length-v5/A6/qualification.json; then echo flex/A6;fi'
+    else:
+        cmd+='; test -s d2-check.exit && test -s calibration/long-v6/A3/extended.json || echo successors'
     missing=gcp(h,cmd).splitlines()
     if missing and state.get('pending'):
         launch=['set -eu',f'cd {root}','nvidia-smi -L','test -s "$(cat /mnt/covfout/sarsmith/wave_1231/f18858bbb9/output_path)/complete.json"']
         for folder,script in [('frozen-17','frozen_after.sh'),('qa-03','extra_after.sh')]:
             if any(n.startswith(folder+'/') for n in missing):
                 launch.append(f'd=$PWD/{folder}; if ! pgrep -f "^bash (.*/)?{script} " >/dev/null;then nohup bash "$d/{script}" "$d" {h} >>"$d/after.log" 2>&1 </dev/null & echo $!;fi')
+        if 'successors' in missing:
+            # flex_control is the exclusive launcher for A6. The lock serializes GPU work.
+            launch.append(f'if test -s qa_successors.sh;then nohup bash qa_successors.sh {h} >>successors.log 2>&1 </dev/null & echo $!;fi')
         print('QA restart',host,gcp(h,'; '.join(launch)),flush=True)
     state.update(needed=missing,pending=False)
     save()

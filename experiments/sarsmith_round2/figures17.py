@@ -35,14 +35,20 @@ def refresh():
             g['lr']=[raw.get(i,(None,None))[0] for i in g.step]
             g['grad_norm']=[raw.get(i,(None,None))[1] for i in g.step]
             best=g.loc[g.query_y.idxmin()]
+            boundary={'A4':5524,'A5':5524,'B3':3500,'B4':3500}.get(a)
+            final=int(g.step.max())
+            note=f'   |   Shaded continuation after {boundary}' if boundary else ''
             for x,label in axes.items():
                 fig,ax=plt.subplots(3,3,figsize=(11,8),layout='constrained')
-                fig.suptitle(f'{a}   |   Blue validation   ·   Orange fixed training diagnostic   ·   Dotted best validation step {best.step:.0f}')
+                fig.suptitle(f'{a}    Blue validation   ·   Orange fixed train   ·   Best {best.step:.0f} (dotted)   ·   Final {final}'+note,fontsize=11)
                 for p,(m,n,title) in zip(ax.flat,plots):
                     p.set_title(title)
                     if g[m].isna().all():p.set_axis_off();p.text(.3,.5,'Unavailable');continue
                     p.plot(g[x],g[m],color='#25567a',lw=1.45)
                     if n:p.plot(g[x],g[n],color='#ad6026',lw=1.3)
+                    if boundary:
+                        split=g.loc[g.step==boundary,x]
+                        if len(split):p.axvspan(split.iloc[0],g[x].max(),color='#e9f0f4',zorder=-3)
                     p.axvline(best[x],ls=':',lw=1,color='.3')
                     if m=='common':p.plot(g[x],g.constant,color='.4',ls='--')
                     p.set_xlabel(label)
