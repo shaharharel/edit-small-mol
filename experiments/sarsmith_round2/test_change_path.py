@@ -26,6 +26,10 @@ def test_causal():
         for j in (2,3):
             state=m(x[:1,j:j+1],past_key_values=state.past_key_values,use_cache=True)
         torch.testing.assert_close(y[0],state.logits[0,-1],atol=1e-5,rtol=1e-5)
+        following=m(x[:1,4:5],past_key_values=state.past_key_values,use_cache=True)
+        emb,_=c.inject(m,x[:1,:5],rows[:1],pos[:1])
+        expected=m(inputs_embeds=emb,use_cache=False)
+        torch.testing.assert_close(expected.logits[0,-1],following.logits[0,-1],atol=1e-5,rtol=1e-5)
     for intervention in ('zero','shuffle'):
         c.intervention=intervention
         assert (forward(x)[0]-y).abs().max()>1e-5

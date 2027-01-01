@@ -46,7 +46,17 @@ class Change:
             full=torch.cat(seen,1)
             handle.remove()
             emb,_=self.inject(lm,full,ids.new_tensor([0]),ids.new_tensor([full.shape[1]-1]))
-            kw.update(input_ids=None,inputs_embeds=emb[:,-1:])
+            cache=kw["past_key_values"]
+            # Rebuild once at the opener to match BF16 teacher-forced prefill.
+            if isinstance(cache,tuple):
+                assert cache[0][0].shape[-2]==full.shape[1]-1
+                kw["past_key_values"]=None
+            else:
+                assert cache.get_seq_length()==full.shape[1]-1
+                cache.crop(0)
+            for key in ("position_ids","cache_position","attention_mask"):
+                kw.pop(key,None)
+            kw.update(input_ids=None,inputs_embeds=emb)
             return args,kw
         handle=lm.model.register_forward_pre_hook(hook,with_kwargs=True)
         try:yield
