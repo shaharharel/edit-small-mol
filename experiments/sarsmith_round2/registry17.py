@@ -18,7 +18,7 @@ def poll(h):
         i=data.index('BEGIN-'+a)
         end=data.index('BEGIN-'+names[n+1]) if n+1<len(names) else len(data)
         if end<=i+1:continue
-        lines=data[i+1:end-1]
+        lines=[l for l in data[i+1:end-1] if l.startswith("{") and l.endswith("}")]
         last=data[end-1]
         if not last.startswith('{'):print(a,last,flush=True)
         logs=[json.loads(l) for l in lines]
@@ -68,6 +68,10 @@ if __name__=='__main__':
     while True:
         devices=[]
         for h in 'ab':
+            try:
+                from qa_recovery import recover_qa
+                recover_qa(h,out)
+            except Exception:traceback.print_exc()
             try:devices.append(poll(h))
             except Exception:traceback.print_exc()
         try:report(devices)

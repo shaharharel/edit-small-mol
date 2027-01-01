@@ -1,0 +1,39 @@
+"""Only restart confirmed preemptions with outstanding expansion QA work."""
+import json
+from wave_watch import shell,gcp
+from wave_recovery import preempted
+
+def recover_qa(h,out):
+    host='ai-gpu-a100'+('-b' if h=='b' else '')
+    zone='--zone=us-central1-'+h
+    path=out/(h+'.qa-recovery')
+    state=json.loads(path.read_text()) if path.exists() else {}
+    def save():
+        tmp=path.with_suffix('.tmp')
+        tmp.write_text(json.dumps(state))
+        tmp.replace(path)
+    vm=json.loads(shell(['gcloud','compute','instances','describe',host,zone,'--format=json']))
+    if vm['status']=='TERMINATED':
+        if not state.get('needed'):return
+        ops=json.loads(shell(['gcloud','compute','operations','list','--filter=operationType=compute.instances.preempted AND targetLink:'+host,'--sort-by=~endTime','--limit=10','--format=json']))
+        if not preempted(vm,ops):return
+        if state.get('stop')!=vm['lastStopTimestamp']:
+            state.update(stop=vm['lastStopTimestamp'],tries=0)
+        if state['tries']>=3:raise RuntimeError('QA restart limit '+host)
+        state.update(pending=True,tries=state['tries']+1)
+        save()
+        shell(['gcloud','compute','instances','start',host,zone],timeout=180)
+        return
+    if vm['status']!='RUNNING':return
+    root='/mnt/aigpu/be/wave_1231' if h=='a' else '$HOME/wave_1231'
+    names=['qa-03/C1'] if h=='a' else ['qa-03/C2','frozen-17/F1','frozen-17/F4','frozen-17/F5']
+    cmd=f'set -e; cd {root};test -d qa-03; for f in {" ".join(names)}; do test -e "$f.exit" || echo "$f";done'
+    missing=gcp(h,cmd).splitlines()
+    if missing and state.get('pending'):
+        launch=['set -eu',f'cd {root}','nvidia-smi -L','test -s "$(cat /mnt/covfout/sarsmith/wave_1231/f18858bbb9/output_path)/complete.json"']
+        for folder,script in [('frozen-17','frozen_after.sh'),('qa-03','extra_after.sh')]:
+            if any(n.startswith(folder+'/') for n in missing):
+                launch.append(f'd=$PWD/{folder}; if ! pgrep -f "^bash (.*/)?{script} " >/dev/null;then nohup bash "$d/{script}" "$d" {h} >>"$d/after.log" 2>&1 </dev/null & echo $!;fi')
+        print('QA restart',host,gcp(h,'; '.join(launch)),flush=True)
+    state.update(needed=missing,pending=False)
+    save()
