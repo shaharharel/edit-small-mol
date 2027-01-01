@@ -34,7 +34,7 @@ class PairedStream:
             self.order=cycle,[p for _,_,p in sorted(ranked,key=lambda x:x[:2])]
         return self.order[1][index]
 
-    def score(self,model,tok,p):
+    def score(self,model,tok,p,*,weight=None):
         r=self.rows[p['anchor']]
         enc=[next(encode(tok,dict(r,S=p[k]),self.arm,'Y')) for k in ('correct','wrong')]
         products=[[i for i,l in zip(x['ids'],x['labels']) if l=='Y'] for x in enc]
@@ -48,9 +48,12 @@ class PairedStream:
         for m in dropout:m.eval()
         try:
             pos,neg=[padded(model,self.arm,[z])[0][0]['Y'].mean() for z in enc]
+            loss=margin(pos,neg)
+            if not torch.isfinite(loss):raise FloatingPointError("CF margin")
+            # Checkpoint recomputation must see the same dropout state.
+            if weight is not None:
+                (weight*loss).backward()
         finally:
             for m in dropout:m.train()
-        loss=margin(pos,neg)
-        if not torch.isfinite(loss):raise FloatingPointError("CF margin")
         return loss,dict(anchor=p['anchor'],paper=p['paper'],correct_nll=float(pos.detach()),
             wrong_nll=float(neg.detach()),margin=float(loss.detach()),active=bool(loss.detach()>0))

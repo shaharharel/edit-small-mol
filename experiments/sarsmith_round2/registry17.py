@@ -10,7 +10,7 @@ def poll(h):
     names=['D1','D2','C1'] if h=='a' else ['C2']
     cmd=f'cd {remote}; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader; df -BG --output=avail .|tail -1; '
     for name in names:
-        path='dev17/dev.log' if name=='D2' else ('qa-02/' if name.startswith('C') else 'qa-01/')+name+'.log'
+        path='dev17/dev.log' if name=='D2' else ('qa-03/' if name.startswith('C') else 'qa-01/')+name+'.log'
         cmd+=f'echo BEGIN-{name};if test -s {path};then grep "^{{" {path};tail -1 {path}|cut -c1-165;fi;'
     data=gcp(h,cmd).splitlines()
     print(time.ctime(),h,data[:2],flush=True)

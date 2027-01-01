@@ -235,8 +235,7 @@ class Engine:
         cf={}
         if update and self.paired is not None:
             sample=self.paired.sample(self.step)
-            term,cf=self.paired.score(self.model,self.tok,sample)
-            (self.coef[1]*term).backward()
+            term,cf=self.paired.score(self.model,self.tok,sample,weight=self.coef[1])
             nm,hinge,active=1,cf['margin'],int(cf['active'])
         observed = self.opt.param_groups[0]["lr"]
         gn = None

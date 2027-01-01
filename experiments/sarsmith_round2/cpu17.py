@@ -20,6 +20,7 @@ def run():
         a=Arm(name,'A5' if name.startswith('C') else 'B3')
         config=Qwen2Config(vocab_size=len(tok),hidden_size=32,intermediate_size=64,num_hidden_layers=1,num_attention_heads=2,num_key_value_heads=1,max_position_embeddings=4096,tie_word_embeddings=True)
         model=add_fresh_adapter(Qwen2ForCausalLM(config).requires_grad_(False),'shared',MODULES,32,64,.05)
+        model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant":False})
         cache=Cache(BASE.parent,a.encoder) if a.encoder else None
         critic=Critic(cache.dim) if name=='D1' else None
         stream=PairedStream(a,rows,pairs) if name.startswith('C') else None
