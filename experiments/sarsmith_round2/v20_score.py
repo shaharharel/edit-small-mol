@@ -18,8 +18,8 @@ from functools import lru_cache
 
 
 @lru_cache(None)
-def semantic():
-    folder = BASE.parents[1] / "ScientificQA/encoder"
+def semantic(folder=None):
+    folder = folder or BASE.parents[1] / "ScientificQA/encoder"
     return AutoTokenizer.from_pretrained(
         folder, local_files_only=True
     ), AutoModel.from_pretrained(
@@ -28,17 +28,22 @@ def semantic():
 
 
 @torch.inference_mode()
-def compare(doc, refs):
-    if not doc["plans"]:
+def embeddings(texts, folder=None):
+    tok, model = semantic(folder)
+    b = tok(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")
+    z = (model(**b).last_hidden_state * b.attention_mask[:, :, None]).sum(1)
+    return dict(zip(texts, torch.nn.functional.normalize(z).numpy()))
+
+
+def compare(doc, refs, *, vec=None):
+    if not doc["plans"] or not refs:
         return {}
-    tok, model = semantic()
     plans = [(p.get("hypothesis") or "", p.get("strategy") or "") for p in doc["plans"]]
     texts = sorted(
         {s for pair in plans + refs for s in pair if s} | {doc["inputs"]["G"]}
     )
-    b = tok(texts, padding=True, truncation=True, max_length=256, return_tensors="pt")
-    z = (model(**b).last_hidden_state * b.attention_mask[:, :, None]).sum(1)
-    vec = dict(zip(texts, torch.nn.functional.normalize(z).numpy()))
+    if vec is None:
+        vec = embeddings(texts)
 
     def sim(a, b):
         return float(vec[a] @ vec[b])
@@ -60,19 +65,19 @@ def compare(doc, refs):
     return result
 
 
-def measure(doc, ref, plans):
+def measure(doc, ref, plans, *, prepared=None, training=None):
     q = doc["query_id"]
-    agreement = compare(doc, plans)
+    agreement = compare(doc, plans) if prepared is None else prepared["agreement"]
     from official import met, parse_generation, strat
 
-    products = [
+    products = prepared["products"] if prepared is not None else [
         parse_generation(at.get("raw_text") or "", allow_tier3=True).smiles or ""
         for at in doc["attempts"]
     ]
     keys = [met.accept_generated(y) for y in products]
     pm = [strat.tan(ref.parent_key, y.key) if y.ok else None for y in keys]
     tm = [max(strat.tan(x, y.key) for x in ref.D) if y.ok else None for y in keys]
-    for r in score(doc["model"], q, doc, ref, extended=True):
+    for r in score(doc["model"], q, doc, ref, training=training, extended=True, prepared=prepared):
         ids = sorted({a["plan_index"] for a in doc["attempts"][: r["K"]]})
         k = r["K"]
         r["connected_fraction"] = sum(y.ok for y in keys[:k]) / k

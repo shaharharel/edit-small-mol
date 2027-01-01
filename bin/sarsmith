@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+[ "${1:-}" = evaluate ] || { echo 'Usage: bin/sarsmith evaluate --help' >&2; exit 2; }
+shift
+repo=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+export PYTHONPATH="$repo:$repo/src:$repo/experiments/sarsmith_round2:$repo/experiments/covalentformer/v9_3_1:$repo/experiments/sarsmith_takeover/evaluation"
+exec "${SARSMITH_EVAL_PYTHON:-python3}" -B -m sarsmith_eval.evaluate "$@"

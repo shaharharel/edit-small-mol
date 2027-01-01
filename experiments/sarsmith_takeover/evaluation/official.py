@@ -37,8 +37,14 @@ def terminal_product_diagnostic(text):
  if not m:return None
  return parse_generation(m[1],allow_tier3=False).smiles
 
-def score(m,q,doc,ref,training=None,*,extended=False):
- if extended:
+def score(m,q,doc,ref,training=None,*,extended=False,prepared=None):
+ # A portable stream has already passed indexed input validation. Keep the
+ # stricter campaign-specific validation above its legacy extraction path.
+ if prepared is not None:
+  raw=prepared["products"]
+  n=len(raw)
+  if n!=len(doc["attempts"]) or not n: raise ValueError("invalid prepared stream")
+ elif extended:
   from sarsmith_model.round2 import IDS
   if m not in (*IDS, "F1", "F4", "F5") or doc['model']!=m or q!=doc['query_id']:raise ValueError('attempt identity')
   attempts=doc['attempts']
@@ -49,18 +55,22 @@ def score(m,q,doc,ref,training=None,*,extended=False):
  else:raw=unpack(m,q,doc)
  stream=met.AttemptStream(q,ref.parent_key,raw)
  refs={l:getattr(ref,l) for l in 'DEP'}
+ if prepared is not None: refs['S']=ref.S
  reasoning=(m not in ('A1','F1')) if extended else m in ('M3','M5','M0-HSY','ChemDFM-reasoning')
  plans=doc.get('plans',[])
  a=doc['attempts']
  diag=[]
- if reasoning:
+ if prepared is not None:
+  reasoning=bool(plans)
+  diag=prepared['diagnostics']
+ elif reasoning:
   for i,r in enumerate(a):
    plan=plans[r['plan_index']] if plans else {}
    s=plan.get('strategy') if plans else extract_field(r.get('raw_text') or '','strategy')
    y=gen.canon(raw[i])
    diag.append((check.check_one(s,ref.parent_key,y)['verdict'],edit.verify(s,ref.parent_key,y)['verdict']) if s and y else (None,None))
- for k in (1,2,5,10,20):
-  if extended and k>n:continue
+ for k in (prepared['k'] if prepared is not None else (1,2,5,10,20)):
+  if (extended or prepared is not None) and k>n:continue
   v=met.score_query(stream,refs,k,training_keys=training)
   valid=[got.key for y in raw[:k] if (got:=met.accept_generated(y)).ok]
   sc={gen.scaffold(y) for y in ref.D}
@@ -103,7 +113,7 @@ def score(m,q,doc,ref,training=None,*,extended=False):
     row[f+'_draws']=min(k,5 if m=='M5' and f=='hypothesis' else 10 if plans else 20)
    row['plan_draws']=min(k,10) if plans else k
    if plans:
-    used=plans[:min(k,10)]
+    used=plans[:min(k,10)] if prepared is None or prepared.get("round2") else [plans[j] for j in sorted({r["plan_index"] for r in a[:k]})]
     row['reasoning_calls']=sum(bool(p.get('prompt'))+bool(p.get('hypothesis_call')) for p in used)
     row['reasoning_tokens']=sum((p.get('n_new_tokens') or 0)+((p.get('hypothesis_call') or {}).get('tokens') or 0) for p in used)
     row['complete_plans']=sum(bool(p.get('ok')) for p in used)
@@ -120,14 +130,19 @@ def score(m,q,doc,ref,training=None,*,extended=False):
    row['undecidable']=sum(c=='NOT_DECIDABLE' for c,_ in diag[:k])
    row['verified_local']=sum(t=='VERIFIED_POSITIVE' for _,t in diag[:k])
    row['missing_text_or_product']=sum(c is None for c,_ in diag[:k])
-  if extended or m in ("random","frequent","Mol2Mol"):
+  if extended or prepared is not None or m in ("random","frequent","Mol2Mol"):
    supported=novel
    alternative={y for y in ref.D if gen.scaffold(y) in supported}
    row['alternative_scaffold_recall']=len(supported&g)/len(supported) if supported else None
    row['distinct_alt_recovered']=len(supported&g)
    row['exact_change']=int(bool(alternative&set(v.u_k))) if alternative else None
    row['exact_change_recall']=len(alternative&set(v.u_k))/len(alternative) if alternative else None
-  if extended:
+  if prepared is not None:
+   row.update(reference_counts=v.n_reference,uniqueness=v.uniqueness,series_only=v.series_only_hit)
+   if plans:
+    row['hypothesis_draws']=len({p['hypothesis_index'] for p in used})
+    row['strategy_draws']=row['plan_draws']=len(used)
+  if extended or prepared is not None:
    diagnostics=[terminal_product_diagnostic(r.get('raw_text')) for r in a[:k]]
    row['isolated_tag_valid_v1']=sum(met.accept_generated(y).ok for y in diagnostics if y)
    row['valid_tag_lost_by_parser_v1']=sum(bool(y and met.accept_generated(y).ok and not raw[i]) for i,y in enumerate(diagnostics))
@@ -136,6 +151,9 @@ def score(m,q,doc,ref,training=None,*,extended=False):
     selected=[plans[j] for j in sorted({r['plan_index'] for r in a[:k]})]
     row['hypothesis_draws']=len({p['hypothesis_index'] for p in selected})
     row['strategy_draws']=row['plan_draws']=len(selected)
+   if prepared is not None and not doc.get('calls'):
+    yield row
+    continue
    used={('Y',i) for i in range(k)}|{('HSY',i) for i in range(k)}|{('S',i%10) for i in range(k)}|{('H',i%5) for i in range(k)}
    calls=[v for name,v in doc['calls'].items() if (v['task'],int(name.split('-')[-1])) in used]
    row['calls']=len(calls)
