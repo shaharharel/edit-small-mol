@@ -120,13 +120,14 @@ def score(m,q,doc,ref,training=None,*,extended=False):
    row['undecidable']=sum(c=='NOT_DECIDABLE' for c,_ in diag[:k])
    row['verified_local']=sum(t=='VERIFIED_POSITIVE' for _,t in diag[:k])
    row['missing_text_or_product']=sum(c is None for c,_ in diag[:k])
-  if extended:
-   supported={gen.scaffold(y) for y in ref.D}-{gen.scaffold(ref.parent_key)}
+  if extended or m in ("random","frequent","Mol2Mol"):
+   supported=novel
    alternative={y for y in ref.D if gen.scaffold(y) in supported}
    row['alternative_scaffold_recall']=len(supported&g)/len(supported) if supported else None
    row['distinct_alt_recovered']=len(supported&g)
    row['exact_change']=int(bool(alternative&set(v.u_k))) if alternative else None
    row['exact_change_recall']=len(alternative&set(v.u_k))/len(alternative) if alternative else None
+  if extended:
    diagnostics=[terminal_product_diagnostic(r.get('raw_text')) for r in a[:k]]
    row['isolated_tag_valid_v1']=sum(met.accept_generated(y).ok for y in diagnostics if y)
    row['valid_tag_lost_by_parser_v1']=sum(bool(y and met.accept_generated(y).ok and not raw[i]) for i,y in enumerate(diagnostics))
