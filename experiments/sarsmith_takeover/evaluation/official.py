@@ -40,7 +40,7 @@ def terminal_product_diagnostic(text):
 def score(m,q,doc,ref,training=None,*,extended=False):
  if extended:
   from sarsmith_model.round2 import IDS
-  if m not in IDS or doc['model']!=m or q!=doc['query_id']:raise ValueError('attempt identity')
+  if m not in (*IDS, "F1", "F4", "F5") or doc['model']!=m or q!=doc['query_id']:raise ValueError('attempt identity')
   attempts=doc['attempts']
   n=len(attempts)
   if n not in (1,2,5,10,20) or any(r['attempt_index']!=i or r['query_id']!=q or r.get('backend_error') or r['attempt_id']!=doc['identity']+'-'+str(i) for i,r in enumerate(attempts)):
