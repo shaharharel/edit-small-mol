@@ -32,7 +32,7 @@ def recover_qa(h,out):
     if h=='a':
         cmd+='; test -s c1-audit.exit || echo successors; if test -s flex/A6/owner && ! test -s flex/A6/length-v5/A6/qualification.json; then echo flex/A6;fi'
     else:
-        cmd+='; test -s d2-check.exit && test -s calibration/long-v6/A3/extended.json || echo successors'
+        cmd+='; test -s d2-check.exit || echo successors; if test -s qa19.sh && ! test -s dev19-d4a/review.exit;then echo qa19;fi; if test -s calibration/repeat19.sh && ! test -s calibration/repeat19.exit; then echo repeat19;fi'
         for arm in ['D3','D4']:
             d=f'dev19-{arm.lower()}a'
             cmd+=f'; if test -s {d}/dev19.sh && ! test -s {d}/{arm}.exit;then echo {arm};fi'
@@ -46,6 +46,10 @@ def recover_qa(h,out):
             if h=='b' and arm in missing:
                 d=f'dev19-{arm.lower()}a'
                 launch.append(f'(cd {d} && (nohup bash dev19.sh {arm} >>launch.log 2>&1 </dev/null & echo $!))')
+        if h=='b' and 'qa19' in missing:
+            launch.append('(nohup bash qa19.sh >>qa19.log 2>&1 </dev/null & echo $!)')
+        if h=='b' and 'repeat19' in missing:
+            launch.append('(nohup bash calibration/repeat19.sh >>calibration/repeat19-launch.log 2>&1 </dev/null & echo $!)')
         if 'successors' in missing:
             # flex_control is the exclusive launcher for A6. The lock serializes GPU work.
             launch.append(f'if test -s qa_successors.sh;then nohup bash qa_successors.sh {h} >>successors.log 2>&1 </dev/null & echo $!;fi')

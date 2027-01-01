@@ -42,8 +42,8 @@ def report(devices):
             status.update(training=arm.loc[a,'state'],step=arm.loc[a,'step'],best_query_Y=arm.loc[a,'best_query_y'],best_step=best.loc[a,'best'],training_job=arm.loc[a,'job'])
         else:
             status.update(training='adapter-free' if a.startswith('F') else 'development only')
-            if a=='D2' and (out/'d2.job').exists():
-                status.update(training_job=(out/'d2.job').read_text().strip(),training='submitted, allocation unverified')
+            if a in ('D2','D3','D4') and (out/(a.lower()+'.job')).exists():
+                status.update(training_job=(out/(a.lower()+'.job')).read_text().strip(),training='submitted, allocation unverified')
                 try:
                     from wave_watch import biu
                     from v20_dispatch import V
@@ -51,11 +51,18 @@ def report(devices):
                     assert job.isdigit()
                     state=biu(f'sacct -XnP -j {job} -o State,NodeList,Elapsed | head -1').strip()
                     if state:status['training']=state
-                    events=biu(f'cd {V}/../expansion17/d2-r1; if test -s production/D2/events.jsonl;then cat production/D2/events.jsonl;fi')
+                    events=biu(f'cd {V}/../expansion17/{a.lower()}-r1; if test -s production/{a}/events.jsonl;then cat production/{a}/events.jsonl;fi')
                     if events:
                         updates=[json.loads(x) for x in events.splitlines() if x.endswith('}')]
                         status['step']=max(x.get('step',0) for x in updates)
-                        (out/'D2.production.jsonl').write_text(events)
+                        bests=[x for x in updates if x['event']=='best']
+                        if bests:status.update(best_step=bests[-1]['step'],best_query_Y=bests[-1]['score'])
+                        for x in updates:
+                            if x['event']=='train':
+                                curves.append(dict(arm=a+' production',step=x['step'],lr=x['lr'],grad=x['grad_norm'],seconds=x['seconds'],peak=x['peak'],alignment=x['alignment_sum']/x['aligned'] if x['aligned'] else None,**x['content']))
+                            if x['event']=='evaluation':
+                                audits.append(dict(arm=a+' production',step=x['step'],**{k+'_'+m:v for k in ['diagnostic','common'] for m,v in dict(x[k]['loss'],query_y=x[k]['query_y']).items()}))
+                        (out/(a+'.production.jsonl')).write_text(events)
                 except Exception:traceback.print_exc()
             path=out/(a+'.metrics.jsonl')
             if path.exists():
