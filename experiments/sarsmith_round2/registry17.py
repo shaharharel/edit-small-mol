@@ -7,10 +7,10 @@ out=w/'expansion17'
 controls={'C1':'A5','C2':'A5','D1':'B3','D2':'B3','F1':'A1','F4':'A4','F5':'A5'}
 def poll(h):
     remote='/mnt/aigpu/be/wave_1231' if h=='a' else '$HOME/wave_1231'
-    names=['D1','D2'] if h=='a' else ['C1','C2']
+    names=['D1','D2','C1'] if h=='a' else ['C2']
     cmd=f'cd {remote}; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader; df -BG --output=avail .|tail -1; '
     for name in names:
-        path='dev17/dev.log' if name=='D2' else 'qa-01/'+name+'.log'
+        path='dev17/dev.log' if name=='D2' else ('qa-02/' if name.startswith('C') else 'qa-01/')+name+'.log'
         cmd+=f'echo BEGIN-{name};if test -s {path};then grep "^{{" {path};tail -1 {path}|cut -c1-165;fi;'
     data=gcp(h,cmd).splitlines()
     print(time.ctime(),h,data[:2],flush=True)

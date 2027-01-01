@@ -40,11 +40,16 @@ class PairedStream:
         products=[[i for i,l in zip(x['ids'],x['labels']) if l=='Y'] for x in enc]
         assert products[0] and products[0]==products[1]
         # No dropout noise in likelihood contrast. Evaluation mode retains gradients.
-        train=model.training
-        model.eval()
+        # Keep training-mode activation checkpointing on the 40 GiB A100.
+        # Only adapter dropout is nonzero on this pinned backbone.
+        dropout=[m for m in model.modules() if isinstance(m,torch.nn.Dropout) and m.training]
+        if model.training and getattr(model.config,"attention_dropout",0):
+            raise ValueError("nonzero attention dropout in paired contrast")
+        for m in dropout:m.eval()
         try:
             pos,neg=[padded(model,self.arm,[z])[0][0]['Y'].mean() for z in enc]
-        finally:model.train(train)
+        finally:
+            for m in dropout:m.train()
         loss=margin(pos,neg)
         if not torch.isfinite(loss):raise FloatingPointError("CF margin")
         return loss,dict(anchor=p['anchor'],paper=p['paper'],correct_nll=float(pos.detach()),
