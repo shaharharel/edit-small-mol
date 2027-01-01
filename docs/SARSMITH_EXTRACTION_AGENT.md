@@ -1,8 +1,17 @@
-# Native extraction operator
+# Extract another 3,000 previously unseen publications
 
-For “Extract 3,000 new publications using the SARsmith production extraction pipeline and native teammates”, use the checked-out version of docs/SARSMITH_EXTRACTION.md. Never start or resume B03. Use the existing shared registry and next unused batch starting at B04. Do not regenerate an existing assignment.
+Start in the checkout containing this file. Use only `bin/sarsmith extract`. Read [the production guide](SARSMITH_EXTRACTION.md). Keep B03 stopped. Check existing manifests and use the next unused batch from B04 onward. Never reset the shared registry. For a resumed batch keep its original backend and assignment list.
 
-1. Run `bin/sarsmith extract doctor --backend gpt` for a Codex session or use `--backend claude` in Claude Code. Verify the subscription client is signed in. Never configure an API key.
-2. Dry-run `bin/sarsmith extract prepare --batch B04 --sample 3000 --backend gpt --workers 4 --dry-run`, then repeat without the dry-run flag for an authorized campaign. Substitute the selected backend and batch consistently.
-3. Codex uses `bin/sarsmith extract run --batch B04 --backend gpt --execute-readers`. Claude uses `bin/sarsmith extract launch --batch B04 --backend claude` and the returned isolated coordinator command. Use a detached terminal. Keep one fresh native context per workspace. Do not send the key, other submissions, prior agent context or additional scientific instructions.
-4. Monitor with status. After interruption run resume and restart the native pool or coordinator. Respect live leases. Investigate any failures and report exhausted papers. Validate, merge and report. Never silently discard an assignment or change the checker. Review coverage and scientific disagreement before dataset promotion.
+For a new authorized batch use the current session’s native backend. Claude Code uses `claude`. Codex uses `gpt`. Set B and READER accordingly.
+
+```sh
+bin/sarsmith extract doctor --backend "$READER"
+bin/sarsmith extract prepare --batch "$B" --backend "$READER" --sample 3000 --workers 20 --dry-run
+```
+
+Verify subscription sign-in, free space, exclusions and 3,000 distinct papers plus 150 duplicate readings. Repeat prepare without --dry-run only when authorized. Use a persistent terminal.
+
+- Claude Code runs `bin/sarsmith extract launch --batch "$B" --backend claude` and then the printed command. Claude Code itself coordinates fresh native general-purpose Opus teammates. Do not summarize the worker brief.
+- Codex runs `bin/sarsmith extract run --batch "$B" --backend gpt --execute-readers`. This invokes the archived GPT-3K coordinator. Preserve its private session directory.
+
+Follow the guide for status, recovery, validation, merge, report and release. Never pay for external extraction, regenerate accepted work or change the scientific rules.

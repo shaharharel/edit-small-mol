@@ -15,44 +15,47 @@ Use Python 3.11, PyMuPDF 1.27.2.2, RDKit 2025.09.5, pandas, pyarrow, numpy, xlsx
 ```sh
 export SARSMITH_CHEMBL="$HOME/.data/chembl/36/chembl_36.db"
 bin/sarsmith extract doctor --backend gpt
-bin/sarsmith extract prepare --batch B04 --sample 3000 --workers 4 --backend gpt --dry-run
+bin/sarsmith extract prepare --batch B04 --sample 3000 --workers 20 --backend gpt --dry-run
 ```
 
 The source PDF inventory defaults to ~/Documents/github/paper_extract. Set --pdf-root to a mirror with the original wave folders. The frozen inventory includes DOIs, strata, ChEMBL documents and hashes. Use --papers instead of --sample for a CSV with doi and optional pdf columns or a source PDF directory. The historical DOI filename convention uses an underscore for the first slash and a double underscore before the title. Reuse publication IDs and original assignments. B01 and B02 are historical. B03 was aborted and removed, never restart it. The 5,211 historical exclusions and seven known unreadable sources remain blocked. An aborted draw does not constitute completed readings.
 
 For an authorized new campaign only, omit --dry-run to freeze the manifest and prepare workspaces. The standard 3,000 draw uses 150 duplicate readings and 630 contexts. Stratification and independent duplicates are deterministic. The on-disk assignments are authoritative. Restart interrupted preparation with `bin/sarsmith extract prepare --batch B04` without a new source. A completed shard is verified before reuse. A preparation failure leaves the batch unready. Do not force a bad PDF through the checker or replace a frozen source without a documented replacement.
 
-### Codex
+### GPT-3K path
+
+Run on macOS with sandbox-exec, the installed Codex CLI and ChatGPT subscription login. Prepare with --backend gpt --workers 20 for historical concurrency. Each assignment must contain five papers, including duplicate QA groups. The standard 3,000-paper campaign satisfies this. Never fill out a short group with invented papers.
 
 ```sh
 codex login status
 bin/sarsmith extract run --batch B04 --backend gpt --execute-readers
 ```
 
-This runs native Codex CLI threads, using ChatGPT authentication and no API key. The same native worker used in the acceptance panel requests gpt-6.1-terra at high effort. Each task is one turn with up to three validation attempts, in sorted paper order. The workspace and thread change between assignments. Never pass historical outputs into a fresh worker. Logs, reports and receipts remain under the registry. User configuration is disabled. Workspace-write constrains writes but does not provide a read-proof host security boundary. Use a per-workspace OS boundary if that is required by the study.
+This uses the recovered [production coordinator](../src/sarsmith/extraction/frozen/gpt3k/production.py) and [sandbox](../src/sarsmith/extraction/frozen/gpt3k/isolation.py). The batch wrapper supplies private paths, session membership and concurrency. It omits the original one-off exporter that asserts exactly 630 sessions and embeds past incidents. Its source remains archived. Original prompt construction, sorting, model, high effort, automatic session continuation, retry, stop and checker handling stay in the original coordinator. No replacement reader pool is used.
 
-### Claude Code
+Repeat the same run command after a clean interruption. Check gpt3k/work/progress.json, queue.jsonl and the session checkpoints first. Keep the original private directory identified by gpt3k/isolation.json, including hidden session state. Never copy the auth link into a release. If the private directory is lost, the coordinator paused, a child process survived or a turn log exists without its corresponding checkpoint, stop and reconcile before retrying. Never silently start a fresh thread to replace a live one.
 
-Prepare with --backend claude. Run `bin/sarsmith extract launch --batch B04 --backend claude` and use its returned command. It prepares a project outside the repository and separate client configuration, disables customizations, removes API credentials from the launch environment and restricts MCP. It does not automatically create a team. The coordinator follows COORDINATE.md. Require a blank teammate probe before production. Actual Claude team execution from this new launcher has not been independently qualified. Do not substitute a Python API reader.
+### Claude-2K path
+
+Prepare with --backend claude. Use `bin/sarsmith extract launch --batch B04 --backend claude` and execute its returned command from a persistent terminal. The original coordinator was the Claude Code session. It uses the native Agent tool, Opus general-purpose teammates and the full recovered matured brief. The launcher keeps subscription login and starts outside the repository with customizations, skills and external MCP disabled. Verify the blank teammate probe before dispatch. Each fresh agent receives only its five-paper workspace and the verbatim brief with the workspace path substituted. Never use an API driver, forward answers, reveal duplicate identities or rely solely on checker acceptance. Follow the three post-checker audits in the brief. Preserve the runtime model and session evidence. The earliest Claude assignments received a different brief. Keep this distinction in any cohort comparisons.
 
 ### Operations and recovery
 
-Run long campaigns in a persistent terminal. Use the same registry and pinned checkout after a disconnect.
+Use the same root, frozen assignments and checkout. For Claude only, run `bin/sarsmith extract resume --batch B04` and relaunch the coordinator. Preserve live leases. Only unresolved readings should be reclaimed. For GPT use the original coordinator restart procedure above.
 
 ```sh
 bin/sarsmith extract status --batch B04
-bin/sarsmith extract resume --batch B04
 bin/sarsmith extract validate --batch B04
 bin/sarsmith extract merge --batch B04
 bin/sarsmith extract report --batch B04
 bin/sarsmith extract release --batch B04
 ```
 
-Resume reaps expired leases, archives partial answers, and preserves accepted readings. Restart the same pool command to refill. The ledger records the worker, random token, heartbeat expiry and attempt history. Live assignments are never stolen. The default lease lasts one hour. The Codex pool renews automatically. For manual agents use claim --owner NAME, heartbeat, validate and complete with --owner NAME --assignment TOKEN. Only provide the unique workspace and frozen instruction to each reader. Never reveal duplicate status. A stale writer cannot submit using a replacement token. Missing submissions, invalid JSON, drift and checker failures are distinct. Do not guess a missing model ID.
+Validate every submission using its own frozen packet. Review warnings, contradictory directions, missing measurements, incomplete reasoning, duplicate disagreements and exclusions before release. Preserve raw answers and reports. The original v9.3.1 ingestion and table builders resolve compounds using ChEMBL 36 and the private key, construct linked papers, readings, episodes, pairs, hypotheses, pair-hypothesis links and outcomes in the batch directory. A batch release does not change a training or test split.
 
-By default incomplete batches cannot merge. For a documented partial release after all retries are exhausted use --accepted-only with validate, merge and release. Retain exclusions.json, the complete manifest and unresolved readings. Check every warning and review scientific fidelity independently. Never infer that a checker pass establishes correct chemistry. Adding --include B04 to a later release creates a cumulative membership index without modifying the old tables.
+### Historical verification
 
-Plan storage from doctor, including PDF copies, page renders, worker logs and preserved submissions. On the native acceptance sample, 20 papers used four contexts and about 28 summed worker-minutes. The small sample is unsuitable for promising campaign runtime or cost. No A100 or Slurm resources are needed.
+Both supplied December control archives contain 160 final reports with zero errors in total. The earlier v931 feedback documents 10 unresolved readings in a different 60-paper diagnostic. On the supplied duplicate panel the recovered GPT coordinator passed 20/20. The replacement runner passed 19/20 and is retired from production. On the matched 19, mean pair Jaccard against both historical GPT readings was 62.08% with the original coordinator and 53.31% with the replacement. Historical inter-reader agreement was 68.46% on those 19. Checker success alone does not establish completeness. Current Codex was 0.180.0 versus 0.162.1 historically. The recovered production sources outrank the closest Git snapshot 55969a9 for provenance. The exact launch checkout remains unconfirmed.
 
 ## Offline checks
 

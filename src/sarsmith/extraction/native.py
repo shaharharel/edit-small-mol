@@ -179,8 +179,6 @@ def launch(b,m):
         if parent==Path.home():break
         for name in ('CLAUDE.md','AGENTS.md','.mcp.json','.claude','.codex'):
             require(not (parent/name).exists(),'instruction-bearing ancestor '+str(parent))
-    config=b/'native-config'
-    config.mkdir(mode=0o700,exist_ok=True)
     import sys
     wrapper=coordinator/'extract'
     wrapper.write_text('#!/bin/sh\nset -eu\naction=$1; shift\n'+
@@ -190,7 +188,7 @@ def launch(b,m):
     shutil.copyfile(HERE/'COORDINATE.md',coordinator/'COORDINATE.md')
     instruction='Read COORDINATE.md. Maintain up to '+str(m['workers'])+' fresh native readers until completion.'
     if m['reader']=='claude':
-        cmd=['env','-u','ANTHROPIC_API_KEY','-u','ANTHROPIC_AUTH_TOKEN','CLAUDE_CONFIG_DIR='+str(config),'claude','--safe-mode','--strict-mcp-config','--model',m['model'],instruction]
+        cmd=['env','-u','ANTHROPIC_API_KEY','-u','ANTHROPIC_AUTH_TOKEN','-u','CLAUDE_CONFIG_DIR','-u','CLAUDE_CODE_OAUTH_TOKEN','claude','--safe-mode','--strict-mcp-config','--disable-slash-commands','--tools','Agent,Bash,Read,Write,Edit,Glob,Grep','--model',m['model'],instruction]
     else:
         cmd=['env','-u','OPENAI_API_KEY','codex','--ignore-user-config','--model',m['model'],instruction]
     return dict(cwd=str(coordinator),command='cd '+shlex.quote(str(coordinator))+' && '+shlex.join(cmd))

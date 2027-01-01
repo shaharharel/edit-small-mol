@@ -112,7 +112,7 @@ def main(argv=None):
         if not a.dry_run:a.root.mkdir(parents=True,exist_ok=True)
         with lock(a.root) if a.root.exists() else contextlib.nullcontext():
             require(not b.exists(),'unregistered batch directory')
-            m=dict(select(a),operations=sha(HERE/'operations.json'),native=True,workers=a.workers,attempts=a.attempts,lease_seconds=a.lease_seconds,batch=a.batch,protocol=NAME,pin=pin)
+            m=dict(select(a),execution='gpt3k' if a.reader=='gpt' else 'claude-native',operations=sha(HERE/'operations.json'),native=True,workers=a.workers,attempts=a.attempts,lease_seconds=a.lease_seconds,batch=a.batch,protocol=NAME,pin=pin)
             if not a.dry_run:write(path,m)
     else:
         m=read(path)
@@ -120,13 +120,18 @@ def main(argv=None):
         require(m['batch']==a.batch and m['pin']==pin,'batch or protocol mismatch')
         if a.action=='prepare':require(a.sample is None and a.papers is None,'assignments frozen; rerun prepare without source')
     if a.dry_run or a.action=='status':
-        print(json.dumps(report(b,read(path) if path.exists() else m)))
+        summary=report(b,read(path) if path.exists() else m)
+        progress=b/'gpt3k/work/progress.json'
+        if progress.exists():summary['historical']=read(progress)
+        print(json.dumps(summary))
         return
     if a.action=='run' and a.execute_readers:
-        from .codex_pool import pool
-        pool(b,m)
+        from .historical import run
+        run(b,m)
         print(json.dumps(report(b,read(path) if path.exists() else m)))
         return
+    if m.get('execution')=='gpt3k' and a.action in ('launch','run','claim','resume','turn'):
+        raise ValueError('Start or resume with run --backend gpt --execute-readers')
     with lock(b):
         from .native import handoff,launch
         require(m.get('native'),'archived batches are read-only')
@@ -140,11 +145,15 @@ def main(argv=None):
             return
         safe(b)
         if a.action in ('merge','validate','release'):
-            failures=handoff(b,m,a)
+            if m['reader']=='gpt' and (b/'gpt3k').exists():
+                from .historical import reconcile
+                failures=reconcile(b,m)
+                require(not failures or a.accepted_only,'review failed historical readings')
+            else:failures=handoff(b,m,a)
             if failures:
                 require(a.action in ('merge','validate','release'),'invalid failed subset')
                 denied={(r['archive'],r['paper']) for r in failures}
-                require(all(r['status']!='passed' for r in failures),'inconsistent failures')
+                require(all(r.get('status')!='passed' and not r.get('passed') for r in failures),'inconsistent failures')
                 kept={s:[d for d in docs if (s,d) not in denied] for s,docs in m['sessions'].items()}
                 papers={d:m['papers'][d] for docs in kept.values() for d in docs}
                 require(papers,'no accepted papers')

@@ -1,5 +1,5 @@
 # CLAUDE.md - Project Guidelines for AI Assistants
-For publication extraction, follow [the authoritative guide](docs/SARSMITH_EXTRACTION.md) and [agent checklist](docs/SARSMITH_EXTRACTION_AGENT.md). Leave B03 under its existing owner.
+For publication extraction, follow [the authoritative guide](docs/SARSMITH_EXTRACTION.md) and [agent checklist](docs/SARSMITH_EXTRACTION_AGENT.md). B03 is stopped and reserved. Use native Claude Code general-purpose Opus teammates for Claude extraction.
 
 ## Environment Setup
 
