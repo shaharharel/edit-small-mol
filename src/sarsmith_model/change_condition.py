@@ -1,0 +1,53 @@
+"""B3-compatible residual at the last token of the generated product opener."""
+from contextlib import contextmanager
+import torch
+
+class Change:
+    def __init__(self,head,projection):
+        self.head,self.projection=head,projection
+        self.intervention="normal"
+        self.calls=0
+
+    def inject(self,lm,ids,rows,pos):
+        # Strictly truncate before the content even for a padded mixed batch.
+        width=int(pos.max())+1
+        valid=torch.arange(width,device=ids.device)[None,:]<=pos[:,None]
+        prefix=ids[rows,:width].masked_fill(~valid,0)
+        h=lm.model(input_ids=prefix,attention_mask=valid.long(),use_cache=False).last_hidden_state
+        h=h[torch.arange(len(rows),device=ids.device),pos].float()
+        pred=self.head(h)
+        if self.intervention=="zero":
+            pred=pred*0
+        elif self.intervention=="shuffle":
+            if len(rows)<2:raise ValueError("shuffle requires multiple contexts")
+            pred=pred.roll(1,0)
+        elif self.intervention!="normal":raise ValueError(self.intervention)
+        v=self.projection(pred)
+        emb=lm.get_input_embeddings()(ids)
+        delta=torch.zeros_like(emb).index_put((rows,pos),v.to(emb.dtype))
+        self.calls+=len(rows)
+        return emb+delta,h
+
+    @contextmanager
+    def generation(self,lm,opener):
+        # Standard single-sequence HF sampling. Observe only completion tokens.
+        seen=[]
+        def hook(module,args,kw):
+            if args or kw.get("input_ids") is None:raise RuntimeError("unsupported decoder inputs")
+            ids=kw["input_ids"]
+            if not seen:
+                assert len(ids)==1 and ids.shape[1]>1
+                seen.append(ids)
+                return
+            assert ids.shape==(1,1)
+            seen.append(ids)
+            if len(seen)!=len(opener)+1:return
+            if torch.cat(seen[1:],1)[0].tolist()!=opener:return
+            full=torch.cat(seen,1)
+            handle.remove()
+            emb,_=self.inject(lm,full,ids.new_tensor([0]),ids.new_tensor([full.shape[1]-1]))
+            kw.update(input_ids=None,inputs_embeds=emb[:,-1:])
+            return args,kw
+        handle=lm.model.register_forward_pre_hook(hook,with_kwargs=True)
+        try:yield
+        finally:handle.remove()

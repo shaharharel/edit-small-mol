@@ -74,12 +74,12 @@ def recover(h, base, rev, shell, gcp):
         return
     arm = "A4" if h == "a" else "A5"
     root = "/mnt/aigpu/be" if h == "a" else "/mnt/covfout/sarsmith"
-    launch = "bash experiments/sarsmith_round2/wave1_gcp.sh; echo $? > recovery.exit"
+    launch = "bash local_strict.sh; echo $? > recovery.exit"
     cmd = f"""set -eu
 mountpoint -q /mnt/covfout
 cd /mnt/covfout/sarsmith/wave_1231/{rev}
 dir=$(cat output_path)
-test "$dir" = {root}/wave_1231/production/{arm}
+test "$dir" = {root}/wave_1231/production/{arm} || test "$dir" = {"/mnt/aigpu/be" if h=="a" else "/home/shaharh_quris_ai"}/wave_1231/strict-v1/production/{arm}
 test ! -f "$dir/complete.json"
 test -s "$dir/latest.pt"
 test -z "$(nvidia-smi --query-compute-apps=pid --format=csv,noheader)"

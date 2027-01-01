@@ -62,3 +62,10 @@ def test_branch_batch(name):
     gold = [trajectory(arm, r, "abc", call, 20) for r in rows]
     for width in (1, 4, 16):
         assert gold == branch(arm, rows, "abc", lambda b: [call(*x) for x in b], width)
+
+
+def test_input_only_length_policy():
+    from validation20 import limits_for
+    assert limits_for('C'*256)==dict(H=256,S=256,Y=768,HSY=1280)
+    assert limits_for('C'*257)==dict(H=256,S=256,Y=2304,HSY=2816)
+    assert limits_for('C'*743)==limits_for('C'*257)

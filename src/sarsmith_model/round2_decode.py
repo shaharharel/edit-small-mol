@@ -35,7 +35,11 @@ def hf_call(model, tok, arm, protocol="wave1-v4"):
         if n + LIMITS[task] > model.config.max_position_embeddings:
             raise ValueError("context overflow")
         t = time.monotonic()
-        with torch.random.fork_rng(devices=[model.device.index]):
+        from contextlib import nullcontext
+        hook = nullcontext()
+        if arm.name=="D2" and task=="Y":
+            hook=model.change.generation(model.get_base_model(),tok.encode("<product>",add_special_tokens=False))
+        with hook, torch.random.fork_rng(devices=[model.device.index]):
             torch.manual_seed(seed)
             y = model.generate(
                 **x,
@@ -120,8 +124,8 @@ def trajectory(arm, row, checkpoint, call, k=10, protocol="wave1-v4"):
             out = draw("Y", i, ctx) if "S" in ctx else {}
         else:
             p = i
-            out = draw("Y" if arm.name == "A1" else "HSY", i, {})
-            if arm.name != "A1":
+            out = draw("Y" if arm.mode == "A1" else "HSY", i, {})
+            if arm.mode != "A1":
                 ctx = out["fields"]
                 plans.append(
                     dict(

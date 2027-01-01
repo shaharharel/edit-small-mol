@@ -8,6 +8,7 @@ from wave_recovery import recover
 BASE = Path.home() / "Documents/SARsmith/round2/wave1"
 REV = "f18858bbb9"
 JOB = "41969575"
+RESUMED = dict(B3="41971464", B4="41971465")
 IDS = "A1 A2 A3 A6 B1 B2 B3 B4".split()
 
 
@@ -53,13 +54,14 @@ def probe(h):
         ids = IDS
         out = biu(
             f'cd /private/chechik-lab/harelsh2/wave_1231;df -BG --output=avail .|tail -1;squeue -rh -j {JOB} -o "%i %T %S %R" ;sacct -nX -j {JOB} -P -o JobID,State,ExitCode;'
-            + "".join(cmd(m, "production/" + m) for m in ids)
+            + "squeue -rhu harelsh2 -o '%i %T %S %R'; sacct -nX -j "+",".join(RESUMED.values())+" -P -o JobID,State,ExitCode;"
+            + "".join(cmd(m, ("strict-v1/" if m in RESUMED else "")+"production/" + m) for m in ids)
         )
     else:
         ids = ["A4" if h == "a" else "A5"]
         out = gcp(
             h,
-            f'cd /mnt/covfout/sarsmith/wave_1231/{REV} && dir=$(cat output_path) && df -BG --output=avail "$dir"|tail -1; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps -p $(cat worker.pid) -o etimes=;cat launch.exit 2>/dev/null || true;'
+            f'cd /mnt/covfout/sarsmith/wave_1231/{REV} && dir=$(cat output_path) && df -BG --output=avail "$dir"|tail -1; nvidia-smi --query-gpu=utilization.gpu,memory.used --format=csv,noheader; ps -p $(cat worker.pid) -o etimes= || echo worker_missing;'
             + cmd(ids[0], "$(cat output_path)"),
         )
     info, *logs = out.split("__arm__")
@@ -106,7 +108,7 @@ def probe(h):
         status = "starting"
         slot = None
         if h == "biu":
-            slot = JOB + "_" + str(ids.index(name))
+            slot = RESUMED.get(name, JOB + "_" + str(ids.index(name)))
             status = next(
                 (
                     s[len(slot) + 1 :]
@@ -118,7 +120,7 @@ def probe(h):
                     "unknown",
                 ),
             )
-        elif len(info.splitlines()) == 2 or len(info.splitlines()) >= 4:
+        elif "worker_missing" in info.splitlines() or len(info.splitlines()) < 3:
             status = "worker exited"
         elif entries:
             status = "running"

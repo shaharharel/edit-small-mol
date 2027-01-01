@@ -9,7 +9,9 @@ from sarsmith_model.round2 import Arm
 from experiments.sarsmith_round2.infer import verify_saved, qualify, queries
 from validation_score import references, score
 from wave_factorial import paired, pairs
-from v20_dispatch import DEST, ARMS, BASE
+from v20_dispatch import DEST, ARMS, BASE, prediction_dir
+from validation20 import limits_for
+from sarsmith_model.round2_decode import LIMITS
 from official import gen, rc
 from functools import lru_cache
 
@@ -101,7 +103,10 @@ def run(tok, refs, expected, plans):
     complete = []
     lengths = []
     for a in ARMS:
-        folder = DEST / a
+        folder = prediction_dir(a)
+        if not (DEST/"gates"/a/"verified").exists():
+            registry.append(dict(model=a,queries=0,budget=6160,verified=0))
+            continue
         paths = [
             folder / (q + ".json")
             for q in expected
@@ -125,6 +130,7 @@ def run(tok, refs, expected, plans):
             f = cache / (sha + ".json")
             if not f.exists():
                 doc = json.loads(content)
+                LIMITS.update(limits_for(expected[p.stem]["X"]))
                 verify_saved(doc, Arm(a), expected[p.stem], best, tok, 20)
                 data = list(measure(doc, refs[p.stem], plans[p.stem]))
                 assert [r["K"] for r in data] == [1, 2, 5, 10, 20]

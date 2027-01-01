@@ -23,10 +23,10 @@ def test_receipt():
             truncated={"Y": 1},
         ),
     )
-    meta = dict(checkpoint="ok")
+    meta = dict(checkpoint="ok",identity={"release":{"reviewed_devices":["NVIDIA A100-SXM4-40GB","NVIDIA L40S"]}})
     assert validate(m, "A1", meta)
     for group, key, value in [
-        ("launch", "gpu", "NVIDIA L40S"),
+        ("launch", "gpu", "NVIDIA H100"),
         ("launch", "driver", "different"),
         ("launch", "checkpoint", "wrong"),
         ("checks", "slots", 159),

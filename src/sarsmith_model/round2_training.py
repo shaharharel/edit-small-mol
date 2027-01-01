@@ -142,6 +142,14 @@ class Engine:
             self.params.update(
                 {"head." + k: v for k, v in self.head.named_parameters()}
             )
+        if arm.name == "D2":
+            from .change_condition import Change
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(SEED+1)
+                projection=torch.nn.Linear(cache.dim,model.config.hidden_size,bias=False)
+                torch.nn.init.normal_(projection.weight,std=0.001)
+            model.change=Change(self.head,projection.to(self.device))
+            self.params["change.weight"]=projection.weight
         if critic is not None:
             critic.to(self.device).eval().requires_grad_(False)
         for w in self.params.values():

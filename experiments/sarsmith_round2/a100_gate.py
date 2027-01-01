@@ -10,14 +10,17 @@ def sha(path):
 
 
 def main(base, name, model):
-    assert "A100" in torch.cuda.get_device_name()
+    assert torch.cuda.get_device_properties(0).total_memory >= 38 * 2**30
+    # The driver checks the exact release allowlist before model construction.
+    if name.startswith("B") and (base / "strict-v1").is_dir():
+        base = base / "strict-v1"
     original = driver.panel
     driver.panel = lambda rows: original(rows)[:8]
     start = time.time()
     code = driver.run(base, name, model)
     if code:
         return code
-    folder = base / "validation20v2" / name
+    folder = base / "length-v5" / name
     launch = json.loads(max(folder.glob("launch-*.json")).read_text())
     checks = json.loads((folder / "panel.json").read_text())
     assert checks["passed"] and checks["slots"] == 160 and len(set(launch["ids"])) == 8

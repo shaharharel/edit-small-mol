@@ -19,6 +19,12 @@ from experiments.sarsmith_round2.runtime import check_runtime
 ARMS = "A1 A2 A3 A4 A5 A6 B1 B2 B3 B4".split()
 
 
+def limits_for(parent):
+    # Predeclared from input only. A continuous response also emits H and S.
+    product = 2304 if len(parent)>256 else 768
+    return dict(H=256,S=256,Y=product,HSY=product+512)
+
+
 def panel(rows):
     ordered = sorted(rows, key=lambda x: (len(x["X"]), x["query_id"]))
     assert len(ordered) == 308
@@ -91,11 +97,11 @@ def reuse(previous, call):
 
 
 def run(base, name, modelpath):
-    LIMITS.update(Y=768, HSY=1024)
+    LIMITS.update(limits_for(""))
     assert name in ARMS
     root = base / "input"
     src = base / "production" / name
-    out = base / "validation20v2"
+    out = base / "length-v5"
     folder = out / name
     folder.mkdir(parents=True, exist_ok=True)
     lock = (folder / "worker.lock").open("a")
@@ -132,7 +138,7 @@ def run(base, name, modelpath):
         gpu=gpu,
         job=os.getenv("SLURM_JOB_ID"),
         driver=digest(Path(__file__)),
-        limits=LIMITS,
+        limits_by_parent_length={"<=256":limits_for(""),">256":limits_for("C"*257)},
         release=release["revision"],
         ids=[r["query_id"] for r in rows],
     )
@@ -162,24 +168,27 @@ def run(base, name, modelpath):
             return 75
         start = time.monotonic()
         path = folder / (row["query_id"] + ".json")
-        old = base / "validation20" / name / path.name
-        previous = json.loads(old.read_text()) if old.exists() else {}
-        if previous:
-            assert previous["checkpoint"] == fingerprint and previous["model"] == name
-            assert previous["decode"] == dict(
-                version="wave1-v4",
-                limits={"H": 256, "S": 256, "Y": 192, "HSY": 384},
-                top_p=0.95,
-                temperature=0.8,
-                top_k=0,
-                seed=__import__("sarsmith_model.round2", fromlist=["SEED"]).SEED,
-            )
+        LIMITS.update(limits_for(row["X"]))
+        # Only the pre-production eight-query panel can supply cached calibration calls.
+        previous = {}
+        if i < 8 and not path.exists() and name in ("A1","A2","A3","A6"):
+            extended = name in ("A2","A3")
+            old = base / ("long-v3" if extended else "validation20v2") / name / path.name
+            if old.exists():
+                previous=json.loads(old.read_text())
+                assert previous["checkpoint"]==fingerprint and previous["model"]==name
+                assert previous["decode"]==dict(version="wave1-v4",
+                    limits=dict(H=256,S=256,Y=1536 if extended else 768,HSY=1792 if extended else 1024),
+                    top_p=0.95,temperature=0.8,top_k=0,
+                    seed=__import__("sarsmith_model.round2",fromlist=["SEED"]).SEED)
+                assert all(len(c["ids"])<=LIMITS[c["task"]] for c in previous["calls"].values() if not c["hit_token_limit"])
         d = (
             json.loads(path.read_text())
             if path.exists()
             else own(out, a, row, fingerprint, reuse(previous, call), 20)
         )
         verify_saved(d, a, row, fingerprint, tok, 20)
+        d["decode"]["limits"] = dict(LIMITS)
         docs.append(d)
         print(
             json.dumps(
@@ -200,6 +209,10 @@ def run(base, name, modelpath):
             print(result, flush=True)
             if not result["passed"]:
                 return 42
+            if i==7 and len(rows)==308 and not (folder/"a100.json").exists():
+                pilot=dict(record,ids=record["ids"][:8])
+                atomic(folder/"a100.json",dict(arm=name,launch=pilot,checks=result,
+                    hashes={q:digest(folder/(q+".json")) for q in pilot["ids"]}))
     return 0
 
 

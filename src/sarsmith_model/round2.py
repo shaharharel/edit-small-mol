@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from .backbone import IM_END_ID
 
-IDS = "A1 A2 A3 A4 A5 A6 B1 B2 B3 B4 C1 C2 D1".split()
+IDS = "A1 A2 A3 A4 A5 A6 B1 B2 B3 B4 C1 C2 D1 D2".split()
 SEED = 20261222
 FIELDS = dict(H="hypothesis", S="strategy", Y="product")
 MODULES = "q_proj k_proj v_proj o_proj gate_proj up_proj down_proj".split()
@@ -28,6 +28,8 @@ class Arm:
         assert self.name in IDS
         if self.name.startswith("C"):
             assert self.base in ("A4", "A5")
+        if self.name == "D2":
+            assert self.base == "B3"
         if self.name == "D1":
             assert self.base in IDS[6:10]
 
@@ -273,9 +275,15 @@ def padded(model, arm, items):
         < torch.tensor([len(x["ids"]) for x in items], device=model.device)[:, None]
     )
     lm = model.get_base_model()
-    h = lm.model(
-        input_ids=ids, attention_mask=mask.long(), use_cache=False
-    ).last_hidden_state
+    source = {}
+    inputs = dict(input_ids=ids)
+    product = [i for i,x in enumerate(items) if x["prefix"] is not None]
+    if arm.name == "D2" and product:
+        pos = ids.new_tensor([items[i]["prefix"] for i in product])
+        emb, before = model.change.inject(lm, ids, ids.new_tensor(product), pos)
+        inputs = dict(inputs_embeds=emb)
+        source = dict(zip(product,before))
+    h = lm.model(**inputs, attention_mask=mask.long(), use_cache=False).last_hidden_state
     indices = [
         (i, j, k)
         for i, x in enumerate(items)
@@ -294,7 +302,7 @@ def padded(model, arm, items):
     return [
         (
             {k: loss[idx] for k, idx in groups[i].items()},
-            h[i, x["prefix"]].float() if x["prefix"] is not None else None,
+            source.get(i,h[i, x["prefix"]].float()) if x["prefix"] is not None else None,
         )
         for i, x in enumerate(items)
     ]

@@ -4,7 +4,7 @@ import json, time, subprocess, fcntl, traceback, hashlib, os
 from pathlib import Path
 import pandas as pd
 from wave_watch import BASE, biu, gcp
-from v20_dispatch import HOST, ROOT, V, DEST
+from v20_dispatch import HOST, ROOT, V, DEST, driver, prediction_dir
 
 G = DEST / "gates"
 R = Path(__file__).resolve().parent
@@ -36,8 +36,8 @@ def validate(m, a, meta):
     return (
         m["arm"] == a
         and b["checkpoint"] == meta["checkpoint"]
-        and b["driver"] == sha(R / "validation20.py")
-        and "A100" in b["gpu"]
+        and b["driver"] == sha(driver(a))
+        and b["gpu"] in meta["identity"]["release"]["reviewed_devices"]
         and len(set(b["ids"])) == 8
         and set(b["ids"]) == set(m["hashes"])
         and c["slots"] == 160
@@ -53,11 +53,13 @@ def stage(a, h):
     d.mkdir(exist_ok=True, parents=True)
     host = "ai-gpu-a100" + ("-b" if h == "b" else "")
     root = ("/mnt/aigpu/be" if h == "a" else "/mnt/covfout/sarsmith") + "/wave_1231"
-    remote = root + "/pilot20/" + a
-    out = remote + "/validation20v2/" + a
+    selected_root=("/mnt/aigpu/be" if h=="a" else "/home/shaharh_quris_ai")+"/wave_1231/strict-v1"
+    local_training = a in ("A4","A5") and not (d/"continued").exists()
+    remote = root + "/pilot20-strict/" + a
+    out = remote + "/length-v5/" + a
     if not (d / "staged").exists():
         paths = [R / x for x in ("a100_gate.sh", "a100_gate.py", "validation20.py")]
-        if a not in ("A4", "A5"):
+        if not local_training:
             if not (d / "best.pt").exists():
                 subprocess.run(
                     [
@@ -81,14 +83,14 @@ def stage(a, h):
             scp(
                 h,
                 [
-                    host + ":" + root + "/production/" + a + "/complete.json",
+                    host + ":" + selected_root + "/production/" + a + "/complete.json",
                     d / "complete.json",
                 ],
             )
         gcp(
             h,
             f"set -e;mkdir -p {remote}/production; test $(df -BG --output=avail {remote}|tail -1|tr -dc 0-9) -ge 4;ln -sfn /mnt/covfout/sarsmith/wave_1231/input {remote}/input;ln -sfn "
-            + (root + "/production/" + a if a in ("A4", "A5") else remote)
+            + (selected_root + "/production/" + a if local_training else remote)
             + f" {remote}/production/{a}",
         )
         import tempfile, tarfile
@@ -155,14 +157,59 @@ else echo busy;fi""",
         biu(
             f"set -e;cd {tmp};printf '%s\\n' "
             + " ".join("'" + v + "  " + q + ".json'" for q, v in m["hashes"].items())
-            + f"|sha256sum -c -;test ! -e {ROOT}/validation20v2/{a} && mv -T {tmp} {ROOT}/validation20v2/{a} || cmp a100.json {ROOT}/validation20v2/{a}/a100.json"
+            + f"|sha256sum -c -;test ! -e {ROOT}/length-v5/{a} && mv -T {tmp} {ROOT}/length-v5/{a} || cmp a100.json {ROOT}/length-v5/{a}/a100.json"
         )
         (d / "verified").write_text(sha(dest / "a100.json"))
 
 
+def collect_biu(a, d):
+    # v20_dispatch mirrors each query and the qualification receipt atomically.
+    folder = prediction_dir(a)
+    proof = folder / "a100.json"
+    if not proof.exists():
+        return
+    m = json.loads(proof.read_text())
+    job = (d / "biu-job").read_text().strip()
+    assert job.isdigit() and str(m["launch"]["job"]) == job
+    assert validate(m, a, json.loads((d / "complete.json").read_text()))
+    assert all(sha(folder / (q + ".json")) == v for q, v in m["hashes"].items())
+    pilot = d / "pilot"
+    pilot.mkdir(exist_ok=True)
+    (pilot / "a100.json").write_bytes(proof.read_bytes())
+    (d / "verified").write_text(sha(proof))
+    print("validated BIU A100", a, job, flush=True)
+
+
+def reclaim_pending(a, d):
+    marker = d / "biu-job"
+    job = marker.read_text().strip()
+    assert job.isdigit()
+    result = biu(f"""set -e
+test "$(cat {V}/pilot-{a}/id)" = "{job}"
+if test "$(squeue -hu harelsh2 -o '%i %j %T' | grep '^{job} ' || true)" = "{job} gate-{a} PENDING"; then
+    scancel --state=PENDING {job}
+    sleep 1
+fi
+sacct -nX -P -j {job} -o JobID,JobName,State,NodeList
+test ! -e {ROOT}/length-v5/{a} && echo clear || true""").splitlines()
+    if len(result) != 2 or result[-1] != "clear":
+        return False
+    fields = result[0].split("|")
+    if fields[:2] != [job, "gate-" + a] or not fields[2].startswith("CANCELLED"):
+        return False
+    marker.rename(d / "biu-cancelled")
+    return True
+
+
 def tick():
     status = pd.read_csv(BASE / "status.csv").set_index("arm")
-    for h, arms in [("a", ["B2", "A4", "B1", "B3"]), ("b", ["A6", "A5", "A1", "B4"])]:
+    for a in ("A1","A2","A3","A6"):
+        d=G/a
+        if (d/"gcp-owner").exists():continue
+        if (d/"biu-job").exists() and not (d/"verified").exists():
+            try:collect_biu(a,d)
+            except Exception:traceback.print_exc()
+    for h, arms in [("a", ["A4", "B2", "B1", "B3"]), ("b", ["A5", "B4"])]:
         for a in arms:
             d = G / a
             if (
@@ -171,6 +218,18 @@ def tick():
                 or status.loc[a, "state"] != "complete"
             ):
                 continue
+            if a in ("A4","A5","B1","B2","B3","B4") and not (d / "final").exists():
+                continue
+            if (d / "biu-job").exists():
+                try:
+                    collect_biu(a, d)
+                    if (d / "verified").exists() or status.loc["A4" if h == "a" else "A5", "state"] != "complete":
+                        continue
+                    if not reclaim_pending(a, d):
+                        continue
+                except Exception:
+                    traceback.print_exc()
+                    continue
             if status.loc["A4" if h == "a" else "A5", "state"] != "complete" and (
                 a != "B2" or (d / "staged").exists()
             ):

@@ -8,11 +8,29 @@ from experiments.sarsmith_round2.train import resolve,verify
 from experiments.sarsmith_round2.runtime import check_runtime
 from sarsmith_model.backbone import build_arm
 
+def summarize(p,y):
+    assert p.shape==y.shape and torch.isfinite(p).all() and torch.isfinite(y).all()
+    mse=((p-y)**2).mean(0)
+    var=y.var(0,unbiased=False)
+    def rank(z):
+        z=z.double()-z.double().mean(0)
+        cov=z.T@z if z.size(0)>z.size(1) else z@z.T
+        eig=torch.linalg.eigvalsh(cov).clamp_min(0)
+        if eig.sum()==0:return 0.
+        prob=eig/eig.sum()
+        return torch.exp(-torch.special.xlogy(prob,prob).sum()).item()
+    valid=(p.norm(dim=1)>0)&(y.norm(dim=1)>0)
+    return dict(rows=len(p),cosine_count=int(valid.sum()),cosine=torch.nn.functional.cosine_similarity(p[valid],y[valid]).mean().item() if valid.any() else None,
+        pred_variance=p.var(0,unbiased=False).mean().item(),target_variance=var.mean().item(),
+        pred_rank=rank(p),target_rank=rank(y),R2=1-(mse.sum()/var.sum()).item() if var.sum()>0 else None,
+        R2_dimensions=[1-(a/b).item() if b>1e-8 else None for a,b in zip(mse,var)])
+
 def select(root):
     v=pd.read_parquet(root/'dataset/validation.parquet')
     t=pd.read_parquet(root/'dataset/train.parquet')
     val=v[v.core&v.eligible]
-    sample=t[t.core&t.eligible].sample(8,random_state=17)
+    sample=t[t.core&t.eligible].sample(256,random_state=17)
+    assert not set(sample.paper_id)&set(val.paper_id)
     assert set(val.partition)=={'validation'} and len(val)==938 and set(sample.partition)=={'train'}
     return val.to_dict('records'),sample.to_dict('records')
 
@@ -45,19 +63,26 @@ def run(stage,name,modelpath):
     assert set(params)==set(st['params'])
     with torch.no_grad():
         for k,p in params.items():p.copy_(st['params'][k])
+        st_step=st["step"]
         del st
         preds=[]
-        for r in val:
+        for r in val+train:
             z=next(z for z in encode(tok,r,arm,'HSY') if z['prefix'] is not None)
             _,h=padded(model,arm,[z])[0]
             preds.append(head(h).cpu())
-        p=torch.stack(preds);y=torch.stack([target(r) for r in val])
+        p=torch.stack(preds[:len(val)]);y=torch.stack([target(r) for r in val])
         assert torch.isfinite(p).all()
         mse=((p-y)**2).mean(0)
         var=y.var(0,unbiased=False)
-        report=dict(arm=name,step=meta['step'],checkpoint=meta['checkpoint'],rows=len(p),loss=alignment(p,y,arm.encoder).item(),baseline=alignment(torch.zeros_like(y),y,arm.encoder).item(),cosine=torch.nn.functional.cosine_similarity(p,y).mean().item(),pred_norm=p.norm(dim=1).mean().item(),actual_norm=y.norm(dim=1).mean().item(),pred_variance=p.var(0,unbiased=False).mean().item(),target_variance=var.mean().item(),R2=1-(mse.sum()/var.sum()).item(),R2_dimensions=[1-(a/b).item() if b>1e-8 else None for a,b in zip(mse,var)])
+        report=dict(arm=name,step=st_step,terminal_step=meta["step"],checkpoint=meta['checkpoint'],rows=len(p),loss=alignment(p,y,arm.encoder).item(),baseline=alignment(torch.zeros_like(y),y,arm.encoder).item(),cosine=torch.nn.functional.cosine_similarity(p,y).mean().item(),pred_norm=p.norm(dim=1).mean().item(),actual_norm=y.norm(dim=1).mean().item(),pred_variance=p.var(0,unbiased=False).mean().item(),target_variance=var.mean().item(),R2=1-(mse.sum()/var.sum()).item(),R2_dimensions=[1-(a/b).item() if b>1e-8 else None for a,b in zip(mse,var)])
         np.savez_compressed(stage/'alignment.npz',ids=[r['pair_uid'] for r in val],prediction=p.numpy(),target=y.numpy())
-    report['gradients']=probe(model,tok,arm,head,target,train)
+        train_p=torch.stack(preds[len(val):])
+        train_y=torch.stack([target(r) for r in train])
+        report['train_diagnostic']=summarize(train_p,train_y)
+        report['validation_diagnostic']=summarize(p,y)
+        report['head_parameters']=sum(v.numel() for v in head.parameters())
+        np.savez_compressed(stage/'train_alignment.npz',ids=[r['pair_uid'] for r in train],prediction=train_p.numpy(),target=train_y.numpy())
+    report['gradients']=probe(model,tok,arm,head,target,train[:8])
     tmp=stage/'report.tmp';tmp.write_text(json.dumps(report,allow_nan=False));tmp.replace(stage/'report.json')
 
 if __name__=='__main__':
