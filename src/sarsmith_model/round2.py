@@ -5,7 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 from .backbone import IM_END_ID
 
-IDS = "A1 A2 A3 A4 A5 A6 B1 B2 B3 B4 C1 C2 D1 D2".split()
+IDS = "A1 A2 A3 A4 A5 A6 B1 B2 B3 B4 C1 C2 D1 D2 D3 D4".split()
 SEED = 20261222
 FIELDS = dict(H="hypothesis", S="strategy", Y="product")
 MODULES = "q_proj k_proj v_proj o_proj gate_proj up_proj down_proj".split()
@@ -28,7 +28,7 @@ class Arm:
         assert self.name in IDS
         if self.name.startswith("C"):
             assert self.base in ("A4", "A5")
-        if self.name == "D2":
+        if self.name in ("D2","D3","D4"):
             assert self.base == "B3"
         if self.name == "D1":
             assert self.base in IDS[6:10]
@@ -283,7 +283,11 @@ def padded(model, arm, items):
         emb, before = model.change.inject(lm, ids, ids.new_tensor(product), pos)
         inputs = dict(inputs_embeds=emb)
         source = dict(zip(product,before))
-    h = lm.model(**inputs, attention_mask=mask.long(), use_cache=False).last_hidden_state
+    if arm.name=="D4" and product:
+        h,before=model.change.train_forward(lm,ids,mask,items,product)
+        source=dict(zip(product,before))
+    else:
+        h = lm.model(**inputs, attention_mask=mask.long(), use_cache=False).last_hidden_state
     indices = [
         (i, j, k)
         for i, x in enumerate(items)

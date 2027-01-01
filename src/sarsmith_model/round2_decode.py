@@ -37,7 +37,7 @@ def hf_call(model, tok, arm, protocol="wave1-v4"):
         t = time.monotonic()
         from contextlib import nullcontext
         hook = nullcontext()
-        if arm.name=="D2" and task=="Y":
+        if arm.name in ("D2","D4") and task=="Y":
             hook=model.change.generation(model.get_base_model(),tok.encode("<product>",add_special_tokens=False))
         with hook, torch.random.fork_rng(devices=[model.device.index]):
             torch.manual_seed(seed)

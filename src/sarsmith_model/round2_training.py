@@ -33,6 +33,7 @@ def digest(path):
 
 class Cache:
     def __init__(self, root, kind):
+        self.root = Path(root)
         path = Path(root) / kind
         self.ident = json.loads((path / "ready.json").read_text())
         for file in ("cache.npy", "key.json", "scale.npz"):
@@ -146,6 +147,20 @@ class Engine:
             self.params.update(
                 {"head." + k: v for k, v in self.head.named_parameters()}
             )
+        self.bank=None
+        if arm.name=="D3":
+            from .jepa_contrast19 import Bank
+            import pandas as pd
+            data=pd.read_parquet(cache.root/'dataset/train.parquet')
+            self.bank=Bank(data[data.eligible].to_dict('records'),cache)
+        if arm.name=="D4":
+            from .film import Film
+            with torch.random.fork_rng(devices=[]):
+                torch.random.default_generator.manual_seed(SEED+1)
+                change=Film(self.head,cache.dim,model.config.hidden_size,model.config.num_hidden_layers)
+            change.layers.to(self.device)
+            model.change=change
+            self.params.update({'film.'+k:v for k,v in change.layers.named_parameters()})
         if arm.name == "D2":
             from .change_condition import Change
             with torch.random.fork_rng(devices=[]):
@@ -208,7 +223,7 @@ class Engine:
                         sums[k] = sums.get(k, 0.0) + float(v.detach().sum())
                     if t is not None:
                         pred = self.head(h)
-                        a = alignment(pred, t.to(self.device), self.arm.encoder)
+                        a = self.bank.loss(pred,r,t,self.step)[0] if self.bank else alignment(pred, t.to(self.device), self.arm.encoder)
                         aux += float(a.detach())
                         if self.coef[0]:
                             loss = loss + self.coef[0] * a / nd
@@ -258,6 +273,7 @@ class Engine:
             counts=dict(den),
             nll=sums,
             content={k: sums[k] / den[k] for k in sums},
+            **self.retrieval(),
             alignment_sum=aux,
             aligned=nd,
             margin_sum=hinge,
@@ -301,12 +317,13 @@ class Engine:
                         if d is not None:
                             pred = self.head(h)
                             target = d.to(self.device)
-                            align += float(alignment(pred, target, self.arm.encoder))
-                            base += float(
-                                alignment(
-                                    torch.zeros_like(pred), target, self.arm.encoder
-                                )
-                            )
+                            if self.bank:
+                                contrast,control=self.bank.loss(pred,r,d,0,controls=True)
+                                align+=float(contrast)
+                                base+=control
+                            else:
+                                align+=float(alignment(pred,target,self.arm.encoder))
+                                base+=float(alignment(torch.zeros_like(pred),target,self.arm.encoder))
                             sum_pred = pred if sum_pred is None else sum_pred + pred
                             sq_pred = (
                                 pred.square()
@@ -321,6 +338,7 @@ class Engine:
             tokens=ns,
             loss={k: v / ns[k] for k, v in totals.items()},
             query_y=sum(sum(v) / len(v) for v in qs.values()) / len(qs),
+            **self.retrieval(),
             alignment=align / n if n else None,
             constant=base / n if n else None,
             aligned=n,
@@ -328,6 +346,11 @@ class Engine:
             if n
             else None,
         )
+
+    def retrieval(self):
+        if not self.bank or not self.bank.stats:return {}
+        rows,self.bank.stats=self.bank.stats,[]
+        return {'contrastive':{k:np.mean([x[k] for x in rows],axis=0).tolist() for k in rows[0]}}
 
     def save(self, path, identity, latest=True):
         state = dict(

@@ -16,7 +16,7 @@ def log(event,**data):
 def main(path,name="D2"):
     from sarsmith_model.paired_stream import PairedStream
     from sarsmith_model.compatibility import Critic,text_features
-    arm=Arm(name,{"B3":"","D2":"B3","D1":"B3","C1":"A5","C2":"A5"}[name])
+    arm=Arm(name,{"D3":"B3","D4":"B3","B3":"","D2":"B3","D1":"B3","C1":"A5","C2":"A5"}[name])
     cache=Cache(root,"descriptor") if arm.encoder else None
     random.seed(SEED)
     torch.manual_seed(SEED)
@@ -47,6 +47,17 @@ def main(path,name="D2"):
     log('startup',step=eng.step,identity=identity)
     def sensitivity():
         if name=="B3":return
+        if name=="D3":
+            eng.opt.zero_grad(set_to_none=True)
+            r=fixed[0][0]
+            _,h=padded(model,arm,[next(encode(tok,r,arm,'Y'))])[0]
+            loss,_=eng.bank.loss(eng.head(h),r,cache(r),eng.step)
+            loss.backward()
+            grads={key:float(torch.stack([p.grad.norm() for k,p in eng.params.items() if key in k and p.grad is not None]).norm()) for key in ('head.','lora_')}
+            assert min(grads.values())>0
+            log('contrast_only_grad',step=eng.step,**grads,**eng.retrieval())
+            eng.opt.zero_grad(set_to_none=True)
+            return
         model.eval()
         if paired:
             with torch.no_grad():
@@ -67,15 +78,16 @@ def main(path,name="D2"):
             log('critic_grad',step=eng.step,**grads)
             eng.opt.zero_grad(set_to_none=True)
             return
-        for mode in ('zero','shuffle','normal'):
+        for mode in (('disabled','zero','shuffle','normal') if name=='D4' else ('zero','shuffle','normal')):
             model.change.intervention=mode
             with torch.no_grad():
                 scores=[float(l['Y'].mean()) for l,h in padded(model,arm,items)]
             log('probe',step=eng.step,mode=mode,nll=scores)
         eng.opt.zero_grad(set_to_none=True)
         padded(model,arm,items[:1])[0][0]['Y'].mean().backward()
-        grads={name:float(torch.stack([p.grad.norm() for k,p in eng.params.items() if name in k and p.grad is not None]).norm()) for name in ['head.','change.','lora_']}
+        grads={key:float(torch.stack([p.grad.norm() for k,p in eng.params.items() if key in k and p.grad is not None]).norm()) for key in (['head.','lora_']+['film.'+k for k in model.change.layers] if name=='D4' else ['head.','change.','lora_'])}
         assert all(g>0 for g in grads.values())
+        if name=='D4':log('modulation',step=eng.step,rms={k:float(v) for k,v in model.change.magnitude.items()})
         log('product_only_grad',step=eng.step,**grads)
         eng.opt.zero_grad(set_to_none=True)
     if eng.step==0:sensitivity()
@@ -95,9 +107,9 @@ def main(path,name="D2"):
     pin=digest(ck)
     for row in panel(queries(root,'qualification'))[:3]:
         LIMITS.update(limits_for(row['X']))
-        before=model.change.calls if name=='D2' else 0
+        before=model.change.calls if name in ('D2','D4') else 0
         doc=own(out,arm,row,pin,call,2)
         verify_saved(doc,arm,row,pin,tok,2)
-        log('generated',query=row['query_id'],length=len(row['X']),injections=model.change.calls-before if name=='D2' else None,attempts=doc['attempts'])
+        log('generated',query=row['query_id'],length=len(row['X']),injections=model.change.calls-before if name in ('D2','D4') else None,attempts=doc['attempts'])
 
 if __name__=='__main__':main(*sys.argv[1:])
