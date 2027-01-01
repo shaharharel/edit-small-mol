@@ -13,12 +13,14 @@ from validation20 import panel,limits_for,queries,verify_saved
 def log(event,**data):
     print(json.dumps(dict(event=event,**data),allow_nan=False),flush=True)
 
-def main(path):
-    arm=Arm("D2","B3")
-    cache=Cache(root,"descriptor")
+def main(path,name="D2"):
+    from sarsmith_model.paired_stream import PairedStream
+    from sarsmith_model.compatibility import Critic,text_features
+    arm=Arm(name,{"D2":"B3","D1":"B3","C1":"A5","C2":"A5"}[name])
+    cache=Cache(root,"descriptor") if arm.encoder else None
     random.seed(SEED)
     torch.manual_seed(SEED)
-    out=root/'D2-v1'
+    out=root/(name+'-v1')
     out.mkdir(exist_ok=True)
     train,val=[pd.read_parquet(root/'dataset'/(s+'.parquet')) for s in ['train','validation']]
     train=train[train.eligible].to_dict('records')
@@ -26,17 +28,44 @@ def main(path):
     assert len(valid)==1124
     assert all(digest(root/'dataset'/f)==h for h,f in (l.split() for l in (root/'dataset/SHA256SUMS').read_text().splitlines()) if f in ('train.parquet','validation.parquet'))
     order=epoch(train,arm,0)
-    fixed=[(r,"HSY") for r,m in order if all(r[k] for k in "GHSY") and cache(r) is not None][:4]
+    fixed=[(r,"HSY") for r,m in order if all(r[k] for k in "GHSY") and (cache is None or cache(r) is not None)][:4]
     assert len(fixed)==4
     model,tok,_=build_arm(path,["shared"],32,64,0.05,MODULES,verbose=False)
-    eng=Engine(model,tok,arm,120,cache)
-    identity=dict(arm='D2',seed=SEED,files={p.name:digest(p) for p in root.glob('*.py')},data=digest(root/'dataset/SHA256SUMS'),cache=cache.ident)
+    paired=critic=None
+    if name.startswith("C"):
+        pairs=[json.loads(l) for l in (root/'reciprocal.jsonl').read_text().splitlines()]
+        paired=PairedStream(arm,train,pairs)
+    if name=="D1":
+        state=torch.load(root/'critic17.dev.pt',weights_only=True,map_location='cpu')
+        assert state['encoder']==arm.encoder and not state['production']
+        critic=Critic(cache.dim)
+        critic.load_state_dict(state['state'])
+    eng=Engine(model,tok,arm,120,cache,critic,paired=paired)
+    identity=dict(arm=name,seed=SEED,files={p.name:digest(p) for p in root.glob('*.py')},data=digest(root/'dataset/SHA256SUMS'),cache=cache.ident if cache else None,aux=digest(root/'reciprocal.jsonl') if paired else digest(root/'critic17.dev.pt') if critic else None)
     ck=out/'latest.pt'
     if ck.exists():eng.load(ck,identity)
     log('startup',step=eng.step,identity=identity)
     def sensitivity():
         model.eval()
+        if paired:
+            with torch.no_grad():
+                for held in (True,False):
+                    records=sorted(paired.pool[held],key=lambda r:r['anchor'])[:24]
+                    audit=[paired.score(model,tok,r)[1] for r in records]
+                    log('discrimination',step=eng.step,heldout_from_margin=held,pairs=audit)
+            return
         items=[next(z for z in encode(tok,r,arm,'Y') if z['prefix'] is not None) for r,_ in fixed[:2]]
+        if critic is not None:
+            eng.opt.zero_grad(set_to_none=True)
+            _,h=padded(model,arm,items[:1])[0]
+            penalty=critic.penalty(text_features(fixed[0][0]).to(eng.device),eng.head(h))
+            penalty.backward()
+            assert all(p.grad is None for p in critic.parameters())
+            grads={n:float(torch.stack([w.grad.norm() for k,w in eng.params.items() if n in k and w.grad is not None]).norm()) for n in ['head.','lora_']}
+            assert min(grads.values())>0
+            log('critic_grad',step=eng.step,**grads)
+            eng.opt.zero_grad(set_to_none=True)
+            return
         for mode in ('zero','shuffle','normal'):
             model.change.intervention=mode
             with torch.no_grad():
@@ -65,9 +94,9 @@ def main(path):
     pin=digest(ck)
     for row in panel(queries(root,'qualification'))[:3]:
         LIMITS.update(limits_for(row['X']))
-        before=model.change.calls
+        before=model.change.calls if name=='D2' else 0
         doc=own(out,arm,row,pin,call,2)
         verify_saved(doc,arm,row,pin,tok,2)
-        log('generated',query=row['query_id'],length=len(row['X']),injections=model.change.calls-before,attempts=doc['attempts'])
+        log('generated',query=row['query_id'],length=len(row['X']),injections=model.change.calls-before if name=='D2' else None,attempts=doc['attempts'])
 
-if __name__=='__main__':main(sys.argv[1])
+if __name__=='__main__':main(*sys.argv[1:])

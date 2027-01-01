@@ -115,6 +115,7 @@ class Engine:
         align=0.1,
         margin_weight=0.1,
         critic_weight=0.05,
+        paired=None,
     ):
         self.model, self.tok, self.arm, self.cache, self.critic = (
             model,
@@ -126,8 +127,11 @@ class Engine:
         assert bool(arm.encoder) == (cache is not None)
         assert (critic is not None) == (arm.name == "D1")
         self.negative = negative or {}
-        if arm.name.startswith("C") and not self.negative:
+        if arm.name.startswith("C") and not self.negative and paired is None:
             raise ValueError("missing verified negatives")
+        self.paired=paired
+        if paired is not None:
+            assert paired.arm==arm and not negative and margin_weight>0
         self.coef = align, margin_weight, critic_weight
         self.device = model.device
         self.params = {k: w for k, w in model.named_parameters() if "lora_" in k}
@@ -228,6 +232,12 @@ class Engine:
                 if update:
                     subtotal.backward()
                 del outputs, subtotal, loss, l, h
+        cf={}
+        if update and self.paired is not None:
+            sample=self.paired.sample(self.step)
+            term,cf=self.paired.score(self.model,self.tok,sample)
+            (self.coef[1]*term).backward()
+            nm,hinge,active=1,cf['margin'],int(cf['active'])
         observed = self.opt.param_groups[0]["lr"]
         gn = None
         if update:
@@ -252,6 +262,7 @@ class Engine:
             alignment_sum=aux,
             aligned=nd,
             margin_sum=hinge,
+            paired=cf,
             negatives=nm,
             active=active,
             critic_sum=pen,
