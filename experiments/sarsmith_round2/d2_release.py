@@ -1,4 +1,4 @@
-"""D2-only conditional release. Validation diagnostics never include test records."""
+"""B3-family conditional release. Validation diagnostics never include test records."""
 import json,time,subprocess,traceback,fcntl,shutil,math,sys
 from pathlib import Path
 import pandas as pd
@@ -45,18 +45,29 @@ def evidence(rows):
     assert sum(sensitivities.values())>0
     return dict(causal=tests,query_nll=means.mean().to_dict(),changed=sensitivities,checkpoint=sel(dev,'restored')[-1]['sha'])
 
-def stage():
+def paths(name):
+    if name not in ('D2','D3','D4'):raise ValueError(name)
+    folder=name.lower()+'-r1'
+    return local/folder,V+'/../expansion17/'+folder
+
+def stage(name='D2'):
+    dst,_=paths(name)
     doc=json.loads((w/'f18858bbb9/release_candidate.json').read_text())
     assert not doc['test_authorized'] and doc['population']==sha(w.parent/'dataset/SHA256SUMS')
     files=list(map(Path,doc['implementation']))+[R/'strict_wave.py',R/'d2_train.sbatch',Path('src/sarsmith_model/change_condition.py')]
+    if name in ('D3','D4'):
+        files += [Path('src/sarsmith_model/jepa_contrast19.py'),Path('src/sarsmith_model/film.py')]
     rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     for f in set(files):
         assert subprocess.check_output(['git','show',rev+':'+str(f)])==f.read_bytes()
         (dst/f).parent.mkdir(parents=True,exist_ok=True)
         shutil.copy2(f,dst/f)
+    if name!='D2':
+        sb=dst/R/'d2_train.sbatch'
+        sb.write_text(sb.read_text().replace('d2-r1',name.lower()+'-r1').replace('id=D2','id='+name))
     matrix=dst/R/'matrix.json'
     m=json.loads(matrix.read_text())
-    m.update(approved=True,generators={'D2':{'base':'B3'}},test_authorized=False)
+    m.update(approved=True,generators={name:{'base':'B3'}},test_authorized=False)
     m['early_stop']['relative']=0
     m['early_stop']['selection']='common validation query Y content NLL, strict'
     m['generation']={'authorized':False,'requires_final_qualification':True}
@@ -64,9 +75,11 @@ def stage():
     doc.update(revision=rev,approved=False,generators=m['generators'],matrix=sha(matrix),implementation={str(f):sha(dst/f) for f in files})
     (dst/'candidate.json').write_text(json.dumps(doc,indent=2))
 
-def submit(ev):
+def submit(ev,name='D2'):
+    dst,remote=paths(name)
     doc=json.loads((dst/'candidate.json').read_text())
     assert all(sha(dst/f)==h for f,h in doc['implementation'].items())
+    assert set(doc["generators"])=={name}
     doc.update(approved=True,qa=ev)
     (dst/'input').mkdir(exist_ok=True)
     (dst/'input/approved.json').write_text(json.dumps(doc,sort_keys=True))
@@ -78,21 +91,21 @@ def submit(ev):
         assert not biu(f'if test -d {remote}/claim;then echo claimed;fi').strip()
         subprocess.run(['rsync','-art',str(dst)+'/',HOST+':'+remote+'/'],check=True,timeout=240)
         job=biu(f"""set -eu;cd {remote}
-test ! -e production/D2/complete.json
+test ! -e production/{name}/complete.json
 for item in dataset descriptor;do if ! test -e input/$item; then ln -s ../../../input/$item input/$item;fi;done
 sha256sum -c --quiet release.sha256
 echo '{doc["population"]}  input/dataset/SHA256SUMS'|sha256sum -c --quiet -
 test "$(df -BG --output=avail .|tail -1|tr -dc 0-9)" -gt 32
 q=$(squeue -rhu harelsh2 -o '%i %j %R')
 if test "$(echo "$q"|grep -vc JobHeldUser)" -ge 8;then echo waiting;exit;fi
-if echo "$q"|grep -i 'D2';then exit 1;fi
+if echo "$q"|grep -i 'sar-{name}';then exit 1;fi
 mkdir claim
-sbatch --parsable -J sar-D2 -o "$PWD/%x-%j.log" experiments/sarsmith_round2/d2_train.sbatch >claim/id
+sbatch --parsable -J sar-{name} -o "$PWD/%x-%j.log" experiments/sarsmith_round2/d2_train.sbatch >claim/id
 cat claim/id""").strip()
         if job=='waiting':return False
         assert job.isdigit()
-        (local/'d2.job').write_text(job)
-        print('D2 submitted',job,flush=True)
+        (local/(name.lower()+'.job')).write_text(job)
+        print(name,'submitted',job,flush=True)
         return True
 
 if __name__=='__main__':

@@ -1,16 +1,17 @@
-"""Snapshot the 17-arm evidence into a single local register; no job mutations."""
+"""Snapshot the 19-arm evidence into a single local register; no job mutations."""
 import time,os,json,traceback,fcntl,datetime
 import pandas as pd
 from wave_watch import gcp,BASE as w
 from v20_dispatch import DEST
 out=w/'expansion17'
-controls={'C1':'A5','C2':'A5','D1':'B3','D2':'B3','F1':'A1','F4':'A4','F5':'A5'}
+controls={'C1':'A5','C2':'A5','D1':'B3','D2':'B3','D3':'B3','D4':'B3','F1':'A1','F4':'A4','F5':'A5'}
 def poll(h):
     remote='/mnt/aigpu/be/wave_1231' if h=='a' else '$HOME/wave_1231'
-    names=['D1','D2','C1'] if h=='a' else ['C2']
+    names=['D1','D2','C1'] if h=='a' else ['C2','D3','D4']
     cmd=f'cd {remote}; nvidia-smi --query-gpu=name,utilization.gpu,memory.used,memory.total --format=csv,noheader; df -BG --output=avail .|tail -1; '
     for name in names:
         path='dev17/dev.log' if name=='D2' else ('qa-03/' if name.startswith('C') else 'qa-01/')+name+'.log'
+        if name in ('D3','D4'):path=f'dev19-{name.lower()}a/{name}.log'
         cmd+=f'echo BEGIN-{name};if test -s {path};then grep "^{{" {path};tail -1 {path}|cut -c1-165;fi;'
     data=gcp(h,cmd).splitlines()
     print(time.ctime(),h,data[:2],flush=True)
@@ -41,6 +42,21 @@ def report(devices):
             status.update(training=arm.loc[a,'state'],step=arm.loc[a,'step'],best_query_Y=arm.loc[a,'best_query_y'],best_step=best.loc[a,'best'],training_job=arm.loc[a,'job'])
         else:
             status.update(training='adapter-free' if a.startswith('F') else 'development only')
+            if a=='D2' and (out/'d2.job').exists():
+                status.update(training_job=(out/'d2.job').read_text().strip(),training='submitted, allocation unverified')
+                try:
+                    from wave_watch import biu
+                    from v20_dispatch import V
+                    job=status['training_job']
+                    assert job.isdigit()
+                    state=biu(f'sacct -XnP -j {job} -o State,NodeList,Elapsed | head -1').strip()
+                    if state:status['training']=state
+                    events=biu(f'cd {V}/../expansion17/d2-r1; if test -s production/D2/events.jsonl;then cat production/D2/events.jsonl;fi')
+                    if events:
+                        updates=[json.loads(x) for x in events.splitlines() if x.endswith('}')]
+                        status['step']=max(x.get('step',0) for x in updates)
+                        (out/'D2.production.jsonl').write_text(events)
+                except Exception:traceback.print_exc()
             path=out/(a+'.metrics.jsonl')
             if path.exists():
                 for line in path.read_text().splitlines():

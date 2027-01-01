@@ -220,6 +220,10 @@ def main(args):
         verbose=False,
     )
     params = {n: w for n, w in model.named_parameters() if "lora_" in n}
+    if a.name=="D4":
+        from sarsmith_model.film import restore_film
+        restore_film(model,state["params"])
+        params.update({"film."+k:v for k,v in model.change.layers.named_parameters()})
     if a.name=="D2":
         from sarsmith_model.change_condition import restore_change
         restore_change(model,state["params"])
