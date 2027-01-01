@@ -46,7 +46,7 @@ def evidence(rows):
     return dict(causal=tests,query_nll=means.mean().to_dict(),changed=sensitivities,checkpoint=sel(dev,'restored')[-1]['sha'])
 
 def paths(name):
-    if name not in ('D2','D3','D4'):raise ValueError(name)
+    if name not in ('C1','C2','D2','D3','D4'):raise ValueError(name)
     folder=name.lower()+'-r1'
     return local/folder,V+'/../expansion17/'+folder
 
@@ -55,6 +55,8 @@ def stage(name='D2'):
     doc=json.loads((w/'f18858bbb9/release_candidate.json').read_text())
     assert not doc['test_authorized'] and doc['population']==sha(w.parent/'dataset/SHA256SUMS')
     files=list(map(Path,doc['implementation']))+[R/'strict_wave.py',R/'d2_train.sbatch',Path('src/sarsmith_model/change_condition.py')]
+    if name in ('C1','C2'):
+        files.append(Path('src/sarsmith_model/paired_stream.py'))
     if name in ('D3','D4'):
         files += [Path('src/sarsmith_model/jepa_contrast19.py'),Path('src/sarsmith_model/film.py')]
     rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
@@ -67,12 +69,17 @@ def stage(name='D2'):
         sb.write_text(sb.read_text().replace('d2-r1',name.lower()+'-r1').replace('id=D2','id='+name))
     matrix=dst/R/'matrix.json'
     m=json.loads(matrix.read_text())
-    m.update(approved=True,generators={name:{'base':'B3'}},test_authorized=False)
+    m.update(approved=True,generators={name:{'base':'A5' if name.startswith('C') else 'B3'}},test_authorized=False)
     m['early_stop']['relative']=0
     m['early_stop']['selection']='common validation query Y content NLL, strict'
     m['generation']={'authorized':False,'requires_final_qualification':True}
     matrix.write_text(json.dumps(m,indent=2))
     doc.update(revision=rev,approved=False,generators=m['generators'],matrix=sha(matrix),implementation={str(f):sha(dst/f) for f in files})
+    if name.startswith('C'):
+        (dst/'input').mkdir(exist_ok=True)
+        path=dst/'input/reciprocal.jsonl'
+        shutil.copyfile(local/'pairs/reciprocal.jsonl',path)
+        doc.update(negative_hash=sha(path),supervision='synthetic distinguishing clauses')
     (dst/'candidate.json').write_text(json.dumps(doc,indent=2))
 
 def submit(ev,name='D2'):
@@ -84,6 +91,9 @@ def submit(ev,name='D2'):
     (dst/'input').mkdir(exist_ok=True)
     (dst/'input/approved.json').write_text(json.dumps(doc,sort_keys=True))
     hashes=dict(doc['implementation'])
+    if name.startswith('C'):
+        assert doc['negative_hash']==sha(dst/'input/reciprocal.jsonl')
+        hashes['input/reciprocal.jsonl']=doc['negative_hash']
     hashes['input/approved.json']=sha(dst/'input/approved.json')
     (dst/'release.sha256').write_text(''.join(f'{h}  {f}\n' for f,h in hashes.items()))
     with (DEST/'slots.lock').open('a') as lock:
