@@ -17,7 +17,8 @@ def doctor(a):
     missing=[str(p) for p in paths if not p.is_file()]
     free=shutil.disk_usage(next(x for x in (a.root,*a.root.parents) if x.exists())).free
     need=3*sum(p.stat().st_size for p in paths if p.is_file())
-    backend=shutil.which(dict(claude='claude',gpt='codex')[a.reader])
+    from .config import reader_runtime
+    backend=reader_runtime(a.reader)
     versions=fitz.VersionBind==config['PyMuPDF'] and rdkit.__version__==config['rdkit']
     return dict(protocol=NAME,pin=pin,python=sys.version.split()[0],chembl=str(DB),chembl36=chembl,
                 versions_match=versions,backend=backend,credentials='not probed',inventory=len(pool),

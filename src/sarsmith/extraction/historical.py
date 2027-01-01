@@ -103,10 +103,13 @@ def reconcile(b,m):
 
 def run(b,m):
     from .cli import lock
+    from .config import record_runtime
     with lock(b):
+        exe=record_runtime(b,m)
+        env=dict(os.environ,PATH=str(Path(exe).parent)+os.pathsep+os.environ["PATH"])
         admin=stage(b,m)
         require(not (admin.parent/'PAUSED.json').exists(),'inspect historical pause before resuming')
-        subprocess.run([sys.executable,'-Bu',str(admin/'production.py')],cwd=admin,check=True)
+        subprocess.run([sys.executable,'-Bu',str(admin/'production.py')],cwd=admin,check=True,env=env)
         require(not (admin.parent/'PAUSED.json').exists(),'historical coordinator paused')
         failures=reconcile(b,m)
         write(admin.parent/'failed-readings.json',failures)

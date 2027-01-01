@@ -45,3 +45,41 @@ def execute(cwd,script,*args):
                        env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','PYTHONPATH':'','HOME':str(cwd/'home')})
         finally:
             if script.name=='ingest.py':local.unlink()
+
+def reader_runtime(reader):
+    """Check the extraction runtime without changing the user's CLI or PATH."""
+    import shutil
+    from importlib.metadata import version
+    spec=read(HERE/'execution.json')
+    require(sys.version.split()[0]==spec['python'],'extraction Python version mismatch')
+    for line in (HERE/'requirements.lock').read_text().splitlines():
+        package,pin=line.split('==')
+        require(version(package)==pin,'extraction dependency mismatch: '+package)
+    profile=spec[reader]
+    if reader=='gpt':
+        require(subprocess.check_output(['node','--version'],text=True).strip()==profile['node'],'node version changed')
+        root=Path.home()/'.local/share/sarsmith/codex-0.162.1/node_modules'
+        exe=root/'.bin/codex'
+        require(exe.resolve()==(root/'@openai/codex/bin/codex.js').resolve(),'unexpected Codex wrapper')
+        for rel,digest in profile['files'].items():
+            require((root/rel).is_file() and sha(root/rel)==digest,'install pinned extraction CLI per SARSMITH_EXTRACTION.md')
+    else:
+        require(shutil.which('claude'),'missing Claude Code')
+        exe=Path(shutil.which('claude')).resolve()
+        require(sha(exe)==profile['binary'],'Claude Code changed since verification; review runtime before dispatch')
+    require(subprocess.check_output([str(exe),'--version'],text=True).strip()==profile['cli'],'CLI version mismatch')
+    return str(exe)
+
+def record_runtime(b,m):
+    import platform
+    reader=m['reader']
+    exe=reader_runtime(reader)
+    profile=read(HERE/'execution.json')[reader]
+    require(m['model']==profile['model'],'unexpected reader model')
+    data=dict(reader=reader,requested=profile,cli_path=exe,platform=platform.platform(),
+              python=sys.version,protocol=sha(HERE/'protocol.json'),operations=sha(HERE/'operations.json'),
+              assignments=sha(b/'manifest.json'),workers=m['workers'],attempts=m['attempts'])
+    receipt=b/'execution.json'
+    if not receipt.exists():write(receipt,data)
+    require(read(receipt)==data,'execution environment drift; reconcile before resuming')
+    return exe

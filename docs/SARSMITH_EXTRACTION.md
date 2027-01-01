@@ -10,7 +10,18 @@ Both historical reading workflows used the v9.3 final contract and checker with 
 
 ## First run
 
-Use Python 3.11, PyMuPDF 1.27.2.2, RDKit 2025.09.5, pandas, pyarrow, numpy, xlsxwriter and pytest. The lab launch script detects the quris interpreter. Override with SARSMITH_PYTHON. Native CLI sessions require subscription sign-in. The doctor never authenticates or spends tokens. Historical assets are external. Keep the shared registry at ~/Documents/SARsmith/extraction or pass the same absolute --root everywhere. A separate root cannot see live campaigns in the original registry.
+The entry point uses the dedicated Python 3.11.11 environment at `~/.local/share/sarsmith/v93-python`. [Execution settings](../src/sarsmith/extraction/execution.json) and [dependencies](../src/sarsmith/extraction/requirements.lock) are pinned separately from the scientific protocol. The shared registry remains outside this checkout. On the configured Mac skip installation and run doctor. On a new Apple Silicon Mac install these versions once with CPython 3.11.11 and Node v26.0.0 available.
+
+```sh
+v="$HOME/.local/share/sarsmith/v93-python"
+python3.11 -m venv --copies "$v"
+"$v/bin/python" -m pip install --only-binary=:all: -r src/sarsmith/extraction/requirements.lock
+npm install --prefix "$HOME/.local/share/sarsmith/codex-0.162.1" --ignore-scripts --save-exact --no-audit --no-fund @openai/codex@0.162.1
+```
+
+Install only the reader you will use. Codex runs the archived coordinator with the private 0.162.1 launcher first on its process PATH. The ordinary development CLI stays unchanged. Claude uses the verified Claude Code 2.1.358 binary, native Opus 5 teammates and the mature brief. The historical Claude CLI was 2.1.347. Run doctor after any update. If a binary or library check fails, restore the pinned environment before launching. Never overwrite the scientific pins to accept drift. The batch execution receipt records requested settings, platform, assignment hash and runtime fingerprint. Verify observed effort and model separately from native transcripts. Do not infer actual subscription charges from list prices or sum cumulative CLI token footers.
+
+Native CLI sessions require subscription sign-in. The doctor never authenticates or spends tokens. Historical assets are external. Keep the shared registry at ~/Documents/SARsmith/extraction or pass the same absolute --root everywhere. A separate root cannot see live campaigns in the original registry.
 
 ```sh
 export SARSMITH_CHEMBL="$HOME/.data/chembl/36/chembl_36.db"
@@ -24,7 +35,7 @@ For an authorized new campaign only, omit --dry-run to freeze the manifest and p
 
 ### GPT-3K path
 
-Run on macOS with sandbox-exec, the installed Codex CLI and ChatGPT subscription login. Prepare with --backend gpt --workers 20 for historical concurrency. Each assignment must contain five papers, including duplicate QA groups. The standard 3,000-paper campaign satisfies this. Never fill out a short group with invented papers.
+Run on macOS with sandbox-exec, the pinned extraction CLI and ChatGPT subscription login. Prepare with --backend gpt --workers 20 for historical concurrency. Each assignment must contain five papers, including duplicate QA groups. The standard 3,000-paper campaign satisfies this. Never fill out a short group with invented papers.
 
 ```sh
 codex login status
@@ -73,9 +84,9 @@ This uses the first archived GPT-3K workspace and its actual five papers. Use a 
 ```sh
 export PYTHONPATH="$PWD/src"
 R="$HOME/Documents/SARsmith/scientific-replay/codex-history-only"
-python -m sarsmith.extraction.gpt5_review "$R/B98" --stage
+"$HOME/.local/share/sarsmith/v93-python/bin/python" -m sarsmith.extraction.gpt5_review "$R/B98" --stage
 bin/sarsmith extract run --root "$R" --batch B98 --backend gpt --execute-readers
-python -m sarsmith.extraction.gpt5_review "$R/B98"
+"$HOME/.local/share/sarsmith/v93-python/bin/python" -m sarsmith.extraction.gpt5_review "$R/B98"
 ```
 
 Use the documented Python environment. The default source is ~/Downloads/covalentformer_labelling_task/v93_prod3000 with dist, FROZEN_MANIFEST.json and work/results. Inspect GPT5.xlsx in B98. Pair identity uses ordered published labels within a paper. Outcome overlap requires identical endpoint, values and units on the same pair. H/S presence agreement does not measure semantic correctness. Last-turn token counters can include earlier context and must not be summed as subscription usage. Never merge this fixture into a release.

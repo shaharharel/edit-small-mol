@@ -188,7 +188,9 @@ def launch(b,m):
     shutil.copyfile(HERE/'COORDINATE.md',coordinator/'COORDINATE.md')
     instruction='Read COORDINATE.md. Maintain up to '+str(m['workers'])+' fresh native readers until completion.'
     if m['reader']=='claude':
-        cmd=['env','-u','ANTHROPIC_API_KEY','-u','ANTHROPIC_AUTH_TOKEN','-u','CLAUDE_CONFIG_DIR','-u','CLAUDE_CODE_OAUTH_TOKEN','claude','--safe-mode','--strict-mcp-config','--disable-slash-commands','--tools','Agent,Bash,Read,Write,Edit,Glob,Grep','--model',m['model'],instruction]
+        from .config import record_runtime
+        exe=record_runtime(b,m)
+        cmd=['env','-u','ANTHROPIC_API_KEY','-u','ANTHROPIC_AUTH_TOKEN','-u','CLAUDE_CONFIG_DIR','-u','CLAUDE_CODE_OAUTH_TOKEN',exe,'--effort','high','--safe-mode','--strict-mcp-config','--disable-slash-commands','--tools','Agent,Bash,Read,Write,Edit,Glob,Grep','--model',m['model'],instruction]
     else:
         cmd=['env','-u','OPENAI_API_KEY','codex','--ignore-user-config','--model',m['model'],instruction]
     return dict(cwd=str(coordinator),command='cd '+shlex.quote(str(coordinator))+' && '+shlex.join(cmd))
