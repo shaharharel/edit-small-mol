@@ -1,6 +1,6 @@
 import csv,random,re,sqlite3
 from collections import defaultdict
-from .config import DB,Path,require,read,frozen,sha
+from .config import HERE,DB,Path,require,read,frozen,sha
 
 def normalize(s):
     return re.sub(r'^(?:doi:\s*|https?://(?:dx\.)?doi.org/)','',s.strip().lower()).strip()
@@ -21,6 +21,10 @@ def exclusions(root):
     for r in h['publications'].values():
         dois.add(r['doi'])
         pdfs.update(a.get('pdf') for a in r['readings'])
+    for doi,r in read(HERE/'reservations.json')['additional'].items():
+        dois.add(doi)
+        docs.add(r['doc'])
+        pdfs.add(r['pdf'])
     for r in frozen('pool.json.gz'):
         if r['normalized_doi'] in dois:pdfs.add(r['sha256'])
     for p in sorted(root.glob('B*/manifest.json')):

@@ -64,7 +64,7 @@ CSV headers are doi,pdf. Paths are relative to the CSV. DOI alone resolves a
 registered publication. A single PDF or directory is supported. Name each PDF
 10.1234_example__title.pdf for DOI 10.1234/example. Explicit inputs must match
 the filename and ChEMBL record. Historical, reserved, duplicate and holdout
-publications are excluded even without --exclude-existing. The frozen inventory
+publications are excluded even without --exclude-existing. The B03 replacement roster reserves seven more DOIs, leaving 4,652. The frozen inventory
 has 12,870 eligible entries. Sampling cycles through shuffled compound-count
 quintiles. Duplicates are independently assigned to additional sessions with
 five papers at most. Default duplicate fraction is 0.05. Save the actual manifest,

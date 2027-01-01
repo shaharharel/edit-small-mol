@@ -23,7 +23,7 @@ def test_history():
 def test_pool(tmp_path):
     blocked,docs,hashes_=exclusions(tmp_path)
     pool=frozen('pool.json.gz')
-    assert sum(x['normalized_doi'] not in blocked and x['sha256'] not in hashes_ for x in pool)==4659
+    assert sum(x['normalized_doi'] not in blocked and x['sha256'] not in hashes_ for x in pool)==4652
     assert normalize(' https://DOI.org/10.1/ABC ')=='10.1/abc'
     with pytest.raises(ValueError):
         cli.main(['prepare','--batch','B04','--sample','99999','--dry-run','--root',str(tmp_path)])

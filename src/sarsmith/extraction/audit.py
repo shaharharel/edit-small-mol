@@ -7,6 +7,10 @@ def inspect_b03(b):
     for name in ['ASSIGNMENT_MANIFEST.json','SELECTED_MANIFEST.json','EXCLUDED_DOIS.csv']:
         require(sha(b/name)==hist['sources'][name],'assignment or holdout changed: '+name)
     m=read(b/'SELECTED_MANIFEST.json')['papers']
+    reserve=read(HERE/'reservations.json')
+    require(sha(b/'REPLACEMENTS.json')==reserve['source_sha256'],'replacement ledger drift')
+    for doi in reserve['quarantined']:m.pop(doi)
+    for doi,r in reserve['additional'].items():m[doi]={'chembl_doc_id':r['doc'][4:]}
     seen=set()
     decisions=Counter()
     elevated=[]

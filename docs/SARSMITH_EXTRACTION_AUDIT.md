@@ -64,3 +64,13 @@ The detached clean checkout at 0ce16ab passed doctor, 10 tests and replay
 against external inputs. Both historical fixtures matched the archived normalized
 packet, identifiers and SMILES. The recovered Claude tables passed UID replay.
 No live provider calls were made.
+
+## Replacement reconciliation at 14:04
+
+The external owner has since prepared seven replacement packets. All 3,000 final
+packet identities match the selected list minus seven quarantined originals plus
+the seven replacements, with no historic overlap. 610/3,000 carry a collapsed
+original. The original 630-session manifest still named the pre-replacement cohort
+when checked. Preserve that assignment separately from the replacement ledger.
+Both sets are reserved, leaving 4,652 eligible unreserved PDFs. See
+`src/sarsmith/extraction/reservations.json` for the explicit diff and packet hashes.
