@@ -90,7 +90,7 @@ def verify_saved(doc, arm, row, checkpoint, tokenizer, k, protocol="wave1-v4"):
         raise ValueError("saved trajectory mismatch")
 
 
-def qualify(paths, expected, arm, checkpoint, tokenizer, k=10):
+def qualify(paths, expected, arm, checkpoint, tokenizer, k=10, *, limits_for=None):
     if k not in (10, 20):
         raise ValueError("unsupported qualification budget")
     expected = {r["query_id"]: r for r in expected}
@@ -104,7 +104,7 @@ def qualify(paths, expected, arm, checkpoint, tokenizer, k=10):
     if (
         len(
             {
-                (d["checkpoint"], d["model"], json.dumps(d["decode"], sort_keys=True))
+                (d["checkpoint"], d["model"], json.dumps({key:value for key,value in d["decode"].items() if key!="limits" or limits_for is None}, sort_keys=True))
                 for d in docs
             }
         )
@@ -113,7 +113,17 @@ def qualify(paths, expected, arm, checkpoint, tokenizer, k=10):
         raise ValueError("mixed qualification")
     rows = []
     for d in docs:
-        verify_saved(d, arm, expected[d["query_id"]], checkpoint, tokenizer, k)
+        original=dict(LIMITS)
+        try:
+            if limits_for is not None:
+                policy=limits_for(expected[d["query_id"]]["X"])
+                if policy!=d["decode"]["limits"]:
+                    raise ValueError("wrong length policy")
+                LIMITS.update(policy)
+            verify_saved(d, arm, expected[d["query_id"]], checkpoint, tokenizer, k)
+        finally:
+            LIMITS.clear()
+            LIMITS.update(original)
         if [a["attempt_index"] for a in d["attempts"]] != list(range(k)):
             raise ValueError("missing slots")
         for call in d["calls"].values():
@@ -147,7 +157,7 @@ def qualify(paths, expected, arm, checkpoint, tokenizer, k=10):
         )
         .reset_index()
     )
-    required = {"Y"} if arm.name == "A1" else {"H", "S", "Y"} if arm.hier else {"HSY"}
+    required = {"Y"} if arm.mode == "A1" else {"H", "S", "Y"} if arm.hier else {"HSY"}
     ok = set(df.task) == required and bool(
         (df.groupby("task").truncated.mean() <= 0.01).all()
     )

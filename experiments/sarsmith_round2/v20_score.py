@@ -11,6 +11,7 @@ from validation_score import references, score
 from wave_factorial import paired, pairs
 from v20_dispatch import DEST, ARMS, BASE, prediction_dir
 from validation20 import limits_for
+from frozen_wave import FrozenArm,MATCH
 from sarsmith_model.round2_decode import LIMITS
 from official import gen, rc
 from functools import lru_cache
@@ -102,7 +103,7 @@ def run(tok, refs, expected, plans):
     scores = []
     complete = []
     lengths = []
-    for a in ARMS:
+    for a in ARMS + list(MATCH):
         folder = prediction_dir(a)
         if not (DEST/"gates"/a/"verified").exists():
             registry.append(dict(model=a,queries=0,budget=6160,verified=0))
@@ -115,12 +116,17 @@ def run(tok, refs, expected, plans):
         registry.append(dict(model=a, queries=len(paths), budget=6160, verified=0))
         if not paths:
             continue
-        event = [
-            json.loads(l)
-            for l in (BASE / (a + ".metrics.jsonl")).read_text().splitlines()
-            if '"event": "best"' in l
-        ]
-        best = min(event, key=lambda x: x["score"])["sha256"]
+        if a in MATCH:
+            arm=FrozenArm(a,MATCH[a])
+            best=json.loads((DEST/"gates"/a/"verified").read_text())["identity"]["checkpoint"]
+        else:
+            arm=Arm(a)
+            event = [
+                json.loads(l)
+                for l in (BASE / (a + ".metrics.jsonl")).read_text().splitlines()
+                if '"event": "best"' in l
+            ]
+            best = min(event, key=lambda x: x["score"])["sha256"]
         rows = []
         cache = DEST / "scores_2" / a
         cache.mkdir(exist_ok=True, parents=True)
@@ -131,7 +137,7 @@ def run(tok, refs, expected, plans):
             if not f.exists():
                 doc = json.loads(content)
                 LIMITS.update(limits_for(expected[p.stem]["X"]))
-                verify_saved(doc, Arm(a), expected[p.stem], best, tok, 20)
+                verify_saved(doc, arm, expected[p.stem], best, tok, 20)
                 data = list(measure(doc, refs[p.stem], plans[p.stem]))
                 assert [r["K"] for r in data] == [1, 2, 5, 10, 20]
                 tmp = f.with_suffix(".tmp")
@@ -167,7 +173,7 @@ def run(tok, refs, expected, plans):
             )
         scores.append(df)
         if len(paths) == 308:
-            stats, ok = qualify(paths, list(expected.values()), Arm(a), best, tok, k=20)
+            stats, ok = qualify(paths, list(expected.values()), arm, best, tok, k=20,limits_for=limits_for)
             lengths.append(stats.assign(model=a))
             registry[-1]["qualified"] = ok
             if ok:
@@ -200,6 +206,7 @@ def run(tok, refs, expected, plans):
             {q: r.paper_id for q, r in refs.items()},
             pairs
             + (
+                ("F1","A1"),("F4","A4"),("F5","A5"),("F1","F4"),("F1","F5"),
                 ("B1", "A4"),
                 ("B2", "A4"),
                 ("B3", "A5"),
