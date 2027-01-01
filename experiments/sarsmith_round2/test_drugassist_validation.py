@@ -1,0 +1,69 @@
+"""No generated molecules, neural workers or production reads required."""
+from types import SimpleNamespace
+from dataclasses import asdict
+import json
+import pytest
+import drugassist_validation as runner
+
+
+def record(q="q",i=0):
+    x="c1ccccc1"
+    g="Preserve target selectivity."
+    task=dict(query_id=q,X=x,G=g,ids=[1,3,4],prompt=runner.client.render(x,g),
+              decoding=runner.client.decode(x,False).as_dict())
+    record=dict(metadata=dict(runner.identity(task,i),torch="2.9.1+cu128",gpu="NVIDIA A100",
+                              transformers="4.57.6"),
+                result=dict(text="CCOc1ccccc1",n_prompt_tokens=3,n_new_tokens=12,runtime_s=.1,
+                            hit_token_limit=False,error=""))
+    record["parsed"]=asdict(runner.client.parse_benchmark_product(record["result"]["text"],allow_tier3=True))
+    return task,record
+
+
+def test_verified_pilot():
+    task,r=record()
+    assert runner.verify(json.loads(json.dumps(r)),task,0,True).ok
+    assert runner.identity(task,1)["seed"]!=r["metadata"]["seed"]
+    assert "Preserve target selectivity." in task["prompt"]
+    assert not task["prompt"].startswith("<s>")
+    assert runner.client.decode("C"*257,False).max_new_tokens==2304
+    assert runner.client.decode("C"*256,False).max_new_tokens==400
+
+
+@pytest.mark.parametrize("section,key,value",[
+    ("metadata","seed",0),("metadata","prompt","omitted objective"),
+    ("metadata","ids",[1,1,3]),("metadata","gpu","V100"),
+    ("metadata","transformers","5.9.0"),("result","error","OOM"),
+    ("result","hit_token_limit",True),("parsed","smiles","CC"),
+])
+def test_mismatches_block_production(section,key,value):
+    task,r=record()
+    r[section][key]=value
+    with pytest.raises(ValueError):
+        runner.verify(r,task,0,True)
+
+
+def test_resume_and_reuse(tmp_path,monkeypatch):
+    task,r=record()
+    calls=[]
+    def generate(prompt,decoding,seed):
+        calls.append(seed)
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
+        return GenerationResult(**r["result"])
+    be=SimpleNamespace(model=type("LlamaForCausalLM",(),{})(),generate=generate)
+    monkeypatch.setattr(runner,"preflight",lambda *a:(be,{"q":task},["q"],["q"]))
+    monkeypatch.setattr(runner,"qualify",lambda *a:({("q",i):record(i=i)[1] for i in range(2)},{}))
+    monkeypatch.setattr(runner.client.torch.cuda,"get_device_name",lambda:"A100")
+    monkeypatch.setattr(runner.client.torch,"__version__","2.9.1")
+    monkeypatch.setattr(runner.client.transformers,"__version__","4.57.6")
+    args=SimpleNamespace(mode="run",dataset=None,weights=None,pilot=None,shard=0,shards=1,
+                         output=tmp_path/"generated",seconds=0)
+    assert runner.execute(args)==75 and not calls
+    args.seconds=60
+    assert runner.execute(args)==0 and len(calls)==18
+    raw=(args.output/"q.json").read_bytes()
+    assert runner.execute(args)==0 and len(calls)==18
+    assert (args.output/"q.json").read_bytes()==raw
+    assert len(json.loads(raw)["attempts"])==20
+    args.shards=2
+    with pytest.raises(ValueError):
+        runner.execute(args)
