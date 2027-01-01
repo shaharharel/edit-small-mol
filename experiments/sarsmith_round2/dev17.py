@@ -16,7 +16,7 @@ def log(event,**data):
 def main(path,name="D2"):
     from sarsmith_model.paired_stream import PairedStream
     from sarsmith_model.compatibility import Critic,text_features
-    arm=Arm(name,{"D2":"B3","D1":"B3","C1":"A5","C2":"A5"}[name])
+    arm=Arm(name,{"B3":"","D2":"B3","D1":"B3","C1":"A5","C2":"A5"}[name])
     cache=Cache(root,"descriptor") if arm.encoder else None
     random.seed(SEED)
     torch.manual_seed(SEED)
@@ -46,6 +46,7 @@ def main(path,name="D2"):
     if ck.exists():eng.load(ck,identity)
     log('startup',step=eng.step,identity=identity)
     def sensitivity():
+        if name=="B3":return
         model.eval()
         if paired:
             with torch.no_grad():
