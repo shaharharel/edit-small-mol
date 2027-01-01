@@ -1,4 +1,5 @@
 # CLAUDE.md - Project Guidelines for AI Assistants
+For publication extraction, follow AGENTS.md to the engineering/extraction-v93 worktree and its documented native Claude Code procedure. Keep B03 stopped.
 
 ## Environment Setup
 
