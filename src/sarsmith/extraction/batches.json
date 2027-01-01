@@ -1,0 +1,12 @@
+{
+ "protocol":"SARsmith-Extraction-v9.3",
+ "registry":"history.json.gz",
+ "B01":{"historical":"CF-v93-GPT-3K","papers":3000,"assignments":3150,"source":"v93_prod3000/dist/*.zip and work/timing_and_status.csv","model_evidence":"coordinator-reported"},
+ "B02":{"historical":"CF-v93-Claude-2K","fresh":2000,"shared":300,"assignments":2375,"source":"CovalentFormer_D5K_review_v1.zip/reconciliation/ASSIGNMENT_CLAUDE.json","model_evidence":"unknown, sweep script used literal model name"},
+ "CF-v93-Shared300":{"intersection":["B01","B02"],"field":"shared300"},
+ "SARsmith-5K":{"union":["B01","B02"],"distinct_assigned":5000},
+ "SARsmith-12K v1":{"field":"core_rows","split":"partition"},
+ "SARsmith-Extended v1":{"field":"extended_eligible","split":"partition"},
+ "B03":{"historical":"SARsmith-B03","assignments":3150,"papers":3000,"state":"reserved, external ownership, never auto-import","source":"data/sarsmith_expansion/B03/ASSIGNMENT_MANIFEST.json"},
+ "B04+":{"source":"<root>/<batch>/manifest.json","state":"append-only"}
+}

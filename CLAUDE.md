@@ -1,4 +1,5 @@
 # CLAUDE.md - Project Guidelines for AI Assistants
+For publication extraction, follow [the authoritative guide](docs/SARSMITH_EXTRACTION.md) and [agent checklist](docs/SARSMITH_EXTRACTION_AGENT.md). Leave B03 under its existing owner.
 
 ## Environment Setup
 
