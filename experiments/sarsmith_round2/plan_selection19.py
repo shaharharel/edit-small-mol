@@ -69,7 +69,8 @@ def summarize(df):
         assert t.uid.is_unique and t.checkpoint.nunique()==1
         assert t.groupby('query').paper.nunique().max()==1
         counts.append((arm,len(t),t.shuffled0.count()))
-        if len(t) not in (935,1124):continue
+        if 935 < len(t) < 1124:t=t.iloc[:935]
+        assert len(t) in (935,1124)
         for unit,x in [('records',t.copy()),('queries',t.groupby(['paper','query'],as_index=False).mean(numeric_only=True))]:
             paired=[]
             for source in ['generated','shuffled']:
