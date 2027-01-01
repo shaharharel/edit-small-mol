@@ -8,7 +8,7 @@ from .ingestion import merge
 
 def parse(argv):
     p=argparse.ArgumentParser(description=NAME)
-    p.add_argument('action',choices='doctor replay all prepare run resume validate merge report status release'.split())
+    p.add_argument('action',choices='doctor replay claim collect all prepare run resume validate merge report status release'.split())
     p.add_argument('--batch')
     p.add_argument('--gpt-archive',type=Path,default=Path.home()/'Downloads/covalentformer_labelling_task/v93_prod3000')
     p.add_argument('--historical-tables',type=Path,default=ROOT/'data/v93_production_reference/tables')
@@ -19,6 +19,9 @@ def parse(argv):
     p.add_argument('--pdf-root',type=Path,default=Path.home()/'Documents/github/paper_extract')
     p.add_argument('--exclude-existing',action='store_true',help='always enforced')
     p.add_argument('--reader','--backend',choices=['claude','gpt'])
+    p.add_argument('--native',action='store_true')
+    for opt in ('owner','token','worker','observed-model','evidence'):
+        p.add_argument('--'+opt)
     p.add_argument('--model')
     p.add_argument('--seed',type=int,default=20270101)
     p.add_argument('--duplicate-rate',type=float,default=.05)
@@ -29,6 +32,9 @@ def parse(argv):
     p.add_argument('--timeout',type=int,default=1800)
     p.add_argument('--include',nargs='*',default=[])
     a=p.parse_args(argv)
+    if a.native:
+        require(not a.execute_readers and a.action!='all','native execution is external')
+        a.model=a.model or 'session-default'
     a.requested_backend=a.reader
     a.reader=a.reader or 'claude'
     a.model=a.model or {'claude':'claude-opus-4-5','gpt':'gpt-6.1-terra'}[a.reader]
@@ -57,7 +63,8 @@ def safe(b):
 def report(b,m):
     results=[read(p) for p in (b/'checks').glob('*/*.json')]
     n=sum(map(len,m['sessions'].values()))
-    return dict(batch=m['batch'],protocol=NAME,papers=len(m['papers']),sessions=len(m['sessions']),
+    ledger=read(b/'native.json') if (b/'native.json').exists() else {}
+    return dict(native_active=sum(v[-1]['state']=='assigned' for v in ledger.values()),batch=m['batch'],protocol=NAME,papers=len(m['papers']),sessions=len(m['sessions']),
                 readings=n,duplicates=len(m['duplicates']),unchecked=n-len(results),
                 status=dict(Counter(r['status'] for r in results)),ready=(b/'ready.json').exists(),
                 released=(b/'release/receipt.json').exists())
@@ -100,7 +107,7 @@ def main(argv=None):
         if not a.dry_run:a.root.mkdir(parents=True,exist_ok=True)
         with lock(a.root) if a.root.exists() else contextlib.nullcontext():
             require(not b.exists(),'unregistered batch directory')
-            m=dict(select(a),batch=a.batch,protocol=NAME,pin=pin)
+            m=dict(select(a),native=a.native,batch=a.batch,protocol=NAME,pin=pin)
             if not a.dry_run:write(path,m)
     else:
         m=read(path)
@@ -112,6 +119,18 @@ def main(argv=None):
         return
     with lock(b):
         safe(b)
+        if a.action in ('claim','collect') or a.native:require(m.get('native'),'prepare with --native first')
+        if m.get('native'):
+            from .native import handoff
+            require(not a.execute_readers and a.action not in ('run','resume','all'),'use claim and collect')
+            if a.action=='claim':require(a.owner,'--owner required')
+            if a.action=='collect':
+                require(a.worker and a.token,'--worker and --token required')
+                require(not a.observed_model or a.evidence,'provide --evidence for observed model')
+            if a.action in ('claim','collect'):
+                print(json.dumps(handoff(b,m,a)))
+                return
+            if a.action in ('merge','validate','release'):handoff(b,m,a)
         if a.action=='all':
             prepare(b,m)
             results=validate(b,m,a,True)
