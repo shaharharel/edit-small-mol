@@ -90,3 +90,22 @@ bin/sarsmith extract run --root "$R" --batch B98 --backend gpt --execute-readers
 ```
 
 Use the documented Python environment. The default source is ~/Downloads/covalentformer_labelling_task/v93_prod3000 with dist, FROZEN_MANIFEST.json and work/results. Inspect GPT5.xlsx in B98. Pair identity uses ordered published labels within a paper. Outcome overlap requires identical endpoint, values and units on the same pair. H/S presence agreement does not measure semantic correctness. Last-turn token counters can include earlier context and must not be summed as subscription usage. Never merge this fixture into a release.
+
+## Verification and production choice · 1 January 2027
+
+Use the [pinned execution settings](../src/sarsmith/extraction/execution.json) and five papers per workspace. Keep Claude at high effort. Single-paper sessions were an efficiency experiment only. The clean checkout passed 27 tests and both 3,000-paper preparation dry runs. Neither dry run commissioned a reading.
+
+The original GPT coordinator completed 20/20 papers in intact historical workspaces 004, 006, 008 and 009. All four transcripts report CLI 0.162.1, gpt-6.1-terra and high effort. The replay recovered 436/514 historical directed pairs with mean paper Jaccard 72.2%. Historical and current pair rows were 526 and 551, outcomes 1,304 and 1,276, hypothesis-bearing episodes 28 and 25, strategy-bearing episodes 14 and 6. Review strategy omissions, especially doc_129705. The treatment of racemates in doc_127486 alone added 44 pair rows and 130 outcome rows. Keep both readings and retain provenance. Passing validation does not establish equivalent scientific completeness.
+
+Claude used Opus 5 and the recovered mature instructions. The current Claude Code release differs from historical 2.1.347. All 15 isolated and 15 grouped readings passed the checker, some with warnings. Each setting used the same five papers. The table shows the grouped sessions. Counts H and S refer to episodes with structured text. Pair recovery uses distinct directed labels within a paper. Jaccard is averaged over papers.
+
+| Effort | Minutes | Pairs recovered | Jaccard | H | S | Outcomes |
+|---|---:|---:|---:|---:|---:|---:|
+| Historical | unavailable | 96 reference | — | 14 | 7 | 140 |
+| High | 75.5 | 85 | 78.2% | 9 | 7 | 159 |
+| Medium | 65.3 | 86 | 74.9% | 5 | 7 | 177 |
+| Low | 55.6 | 82 | 67.2% | 6 | 6 | 198 |
+
+Medium retained the Leu-Dox rationale in a note on doc_16225 while leaving the structured hypothesis empty. In doc_9949 the design hypothesis is prospective but the prose and structure disagree about the product label. Do not infer improved coverage from greater row counts. These are small samples with one grouped replay per setting. They do not demonstrate interchangeability.
+
+Measured throughput was about 10.7 GPT or 4.0 Claude high readings per active worker-hour. For 3,150 readings this implies about 293 or 792 worker-hours before preparation, retries beyond those observed, ingestion and review. Concurrent workers share subscription limits. These estimates are not quota guarantees.
