@@ -66,7 +66,8 @@ def prepare_panel(dest,g,selection):
         for n in ['RULES.md','DISPATCH_BRIEF.md','CLARIFICATIONS.md','check_my_submission.py']:
             require(sha(folder/('tools' if n.endswith('.py') else 'instructions')/n)==sha(BUNDLE/n),'contract drift')
         require(sha(folder/'START_HERE_EXTRACTOR.md')==sha(HERE/'START_HERE_EXTRACTOR.md'),'starter drift')
-        docs=sorted(p.stem for p in (folder/'tasks').glob('*.json'))
+        docs=[d for d,_ in group]
+        require(set(docs)=={p.stem for p in (folder/'tasks').glob('*.json')},'group mismatch')
         require(len(docs)==5 and not seen.intersection(docs),'panel overlap')
         seen.update(docs)
         for n in ('answers','reports','pages'):(folder/n).mkdir(exist_ok=True)
