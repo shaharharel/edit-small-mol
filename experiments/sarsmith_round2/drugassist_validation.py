@@ -75,16 +75,19 @@ def preflight(dataset, weights, full):
     return be,tasks,[q for q,_,_ in qs],[q for q,_,_ in pilot]
 
 
+ARM = "DrugAssist-client-v3"
+
+
 def calibrated(x):
     """Change only temperature from the v2 client path, including the peptide."""
     return replace(client.decode(x,False),temperature=.7,
-                   source="DrugAssist-client-v3: v2 plus temperature 0.7, validation calibration")
+                   source=ARM+": v2 plus temperature 0.7, validation calibration")
 
 
 def calibration_tasks(tasks):
     for task in tasks.values():
         if task["G"] is not None:
-            task.update(decoding=calibrated(task["X"]).as_dict(),arm=MODEL.replace("v2","v3"))
+            task.update(decoding=calibrated(task["X"]).as_dict(),arm=ARM)
 
 
 def identity(task,i):
@@ -158,7 +161,7 @@ def qualify(folder,tasks,pilot):
                    demos=3,validation_attempts=len(records),truncated=capped,valid=valid,
                    copies=copies,duplicates=duplicate,queries_with_distinct_valid_draws=distinct,
                    distinct_raw_pairs=varied, duplicate_warning=not distinct,
-                   long_inputs="All parents over 256 characters use expand19.SuffixPenalty",
+                   long_inputs="All parents over 256 characters use "+drugassist_suffix.__name__+".SuffixPenalty",
                    generated_tokens=tokens,seconds=seconds,estimated_remaining_a100_hours=seconds*6128/32/3600,
                    files={name:client.digest(folder/name) for name in sorted(expected)})
     print("technical audit", json.dumps({k:v for k,v in receipt.items() if k!="files"}), flush=True)
@@ -308,7 +311,13 @@ if __name__=="__main__":
     p.add_argument("--shard",type=int,default=0)
     p.add_argument("--shards",type=int,default=1)
     p.add_argument("--seconds",type=int,default=13050)
+    p.add_argument("--strong-suffix",action="store_true",help="v4 validation arm, generated-only 16-token context")
     args=p.parse_args()
+    if args.strong_suffix:
+        if not args.calibration:
+            p.error("--strong-suffix requires --calibration")
+        import drugassist_v4_suffix as drugassist_suffix
+        ARM="DrugAssist-client-v4"
     if args.mode!="inputs" and not args.pilot:
         p.error("--pilot required")
     raise SystemExit(execute(args))

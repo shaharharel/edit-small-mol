@@ -23,6 +23,7 @@ sha256sum --quiet -c release.sha256
 case "${DRUG_ARM:?specify the qualified arm}" in
     v2) options=() ;;
     v3) options=(--calibration) ;;
+    v4) options=(--calibration --strong-suffix) ;;
     *) exit 2 ;;
 esac
 exec "$HOME/envs/sarsmith-v1/bin/python" -Bu experiments/sarsmith_round2/drugassist_validation.py run "${options[@]}" \

@@ -116,3 +116,18 @@ def test_calibrated_fresh_and_resume(tmp_path,monkeypatch):
     assert calls==[(task["prompt"],0.7,runner.identity(task,0)["seed"])]
     with pytest.raises(ValueError,match="mismatch"):
         runner.verify(r0,record()[0],0,True)
+
+
+def test_v4_suffix_penalizes_generated_motif_only():
+    import drugassist_v4_suffix as v4
+    torch = runner.client.torch
+    # Three prompt copies must have no effect on the generated sequence.
+    proc = v4.SuffixPenalty(48)
+    seq = torch.arange(16).repeat(6).unsqueeze(0)
+    for stop in range(48, 97):
+        logits = proc(seq[:, :stop], torch.zeros(1, 20))
+        assert torch.isfinite(logits).all()
+        if stop < 96:
+            assert not logits.any()
+        else:
+            assert logits[0, 0] == -3 and torch.count_nonzero(logits) == 1
