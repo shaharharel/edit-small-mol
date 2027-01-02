@@ -25,7 +25,27 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAPER = os.path.join(ROOT, "experiments/covalentformer/v9_3_1/paper_level_recovery.py")
 SCAF = os.path.join(ROOT, "experiments/covalentformer/v9_3_1/scaffold_strata.py")
 PANEL = os.path.join(ROOT, "data/e2dev_panel/E2Dev_scoring_only.json")
-INPUTS_DIR = "/private/tmp/claude-501/s/155289571832/scratchpad/e2_inputs"
+
+
+@pytest.fixture
+def paper_inputs(tmp_path):
+    """Budget/series guards need a readable table, never a private scratchpad."""
+    import pandas as pd
+    explicit = os.environ.get("SARSMITH_E2DEV_INPUTS")
+    if explicit:
+        return explicit
+    _need(PANEL, "the E2Dev panel")
+    with open(PANEL) as f:
+        panel = json.load(f)
+    rows = [dict(pair_uid=f"fixture-{q}-{i}", paper_id=r["paper_id"],
+                 structures_resolved="1", null_edit="0", product_smiles=y)
+            for q, r in panel.items() for i, y in enumerate(r["direct"])]
+    # Use only the tracked panel's examples. No scientific rates use these fixtures.
+    for i, name in enumerate(("CF-v93-Claude-2K", "CF-v93-GPT-3K")):
+        folder = tmp_path / "d5k" / "tables" / name
+        folder.mkdir(parents=True)
+        pd.DataFrame(rows[i::2]).to_parquet(folder / "pairs.parquet", index=False)
+    return str(tmp_path)
 
 
 def _need(path, what):
@@ -132,11 +152,10 @@ def test_the_budget_guard_does_not_fire_at_or_below_the_budget(tmp_path):
         assert d["k"][K].get("cell_status") != "UNAVAILABLE", (K, d["k"][K])
 
 
-def test_paper_recovery_applies_the_same_budget_rule(tmp_path):
-    _need(os.path.join(INPUTS_DIR, "d5k"), "the D5K corpus tables")
+def test_paper_recovery_applies_the_same_budget_rule(tmp_path, paper_inputs):
     s = _stream(tmp_path, _panel_queries(4), 10)
     out = tmp_path / "o.json"
-    r = _run(PAPER, "--inputs-dir", INPUTS_DIR, "--panel", PANEL, "--panel-name", "T",
+    r = _run(PAPER, "--inputs-dir", paper_inputs, "--panel", PANEL, "--panel-name", "T",
              "--arm", "x=%s" % s, "--out", str(out))
     assert r.returncode == 0, r.stdout[-800:] + r.stderr[-400:]
     d = json.load(open(out))["arms"]["x"]
@@ -146,11 +165,10 @@ def test_paper_recovery_applies_the_same_budget_rule(tmp_path):
 
 # ---------------------------------------------------------------- series stays unobtainable
 
-def test_series_is_never_rendered_as_a_zero(tmp_path):
-    _need(os.path.join(INPUTS_DIR, "d5k"), "the D5K corpus tables")
+def test_series_is_never_rendered_as_a_zero(tmp_path, paper_inputs):
     s = _stream(tmp_path, _panel_queries(3), 50)
     out = tmp_path / "o.json"
-    r = _run(PAPER, "--inputs-dir", INPUTS_DIR, "--panel", PANEL, "--panel-name", "T",
+    r = _run(PAPER, "--inputs-dir", paper_inputs, "--panel", PANEL, "--panel-name", "T",
              "--arm", "x=%s" % s, "--out", str(out))
     assert r.returncode == 0, r.stdout[-800:]
     doc = json.load(open(out))
