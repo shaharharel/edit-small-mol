@@ -1,5 +1,7 @@
 # SARsmith evaluation
 
+See the [metric dictionary and verification procedure](EVALUATION_METRICS.md) for formulas, denominators, test coverage and judge estimates.
+
 Use `bin/sarsmith evaluate` from the repository root. This command scores saved predictions on CPU. It never generates missing products. The active campaign uses validation only. The official test population remains locked.
 
 ## Standalone smoke test
