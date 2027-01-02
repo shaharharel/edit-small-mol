@@ -81,3 +81,38 @@ def test_v2_suffix_only_for_long_parents():
     reference=runner.IMPLEMENTATION.with_name("expand19.py").read_text()
     suffix=runner.Path(runner.drugassist_suffix.__file__).read_text().split("class SuffixPenalty:",1)[1]
     assert suffix.strip()==reference.split("class SuffixPenalty:",1)[1].split("def main(base,path):",1)[0].strip()
+
+
+def test_calibration_is_temperature_only_and_uses_new_model_id():
+    import copy
+    task,_=record()
+    before=copy.deepcopy(task)
+    demo=dict(task,G=None)
+    runner.calibration_tasks(dict(q=task,demo=demo))
+    assert demo["decoding"]==before["decoding"]
+    assert task["arm"]=="DrugAssist-client-v3"
+    assert task["decoding"]["temperature"]==0.7
+    assert {k for k,v in before["decoding"].items()
+            if task["decoding"][k]!=v}=={"source","temperature"}
+    assert all(before[k]==task[k] for k in before if k!="decoding")
+    assert runner.identity(task,1)["seed"]==runner.identity(before,1)["seed"]
+
+
+def test_calibrated_fresh_and_resume(tmp_path,monkeypatch):
+    task,r=record()
+    runner.calibration_tasks({"q":task})
+    calls=[]
+    def generate(prompt,decoding,seed):
+        calls.append((prompt,decoding.temperature,seed))
+        from sarsmith_eval.baselines.lm.backends import GenerationResult
+        return GenerationResult(**r["result"])
+    be=SimpleNamespace(model=type("LlamaForCausalLM",(),{})(),generate=generate)
+    monkeypatch.setattr(runner.client.torch.cuda,"get_device_name",lambda:"A100")
+    monkeypatch.setattr(runner.client.torch,"__version__","2.9.1")
+    monkeypatch.setattr(runner.client.transformers,"__version__","4.57.6")
+    r0=runner.draw(be,task,0,"A100")
+    assert runner.verify(r0,task,0,True).ok
+    assert runner.render_attempt(r0,True)["attempt_id"]=="DrugAssist-client-v3/q/0"
+    assert calls==[(task["prompt"],0.7,runner.identity(task,0)["seed"])]
+    with pytest.raises(ValueError,match="mismatch"):
+        runner.verify(r0,record()[0],0,True)

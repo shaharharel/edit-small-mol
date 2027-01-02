@@ -1,6 +1,6 @@
 """Validation-only, client-matched DrugAssist. Reuse the A100 pilot's first two draws."""
 import argparse
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import fcntl
 import hashlib
 import json
@@ -75,6 +75,18 @@ def preflight(dataset, weights, full):
     return be,tasks,[q for q,_,_ in qs],[q for q,_,_ in pilot]
 
 
+def calibrated(x):
+    """Change only temperature from the v2 client path, including the peptide."""
+    return replace(client.decode(x,False),temperature=.7,
+                   source="DrugAssist-client-v3: v2 plus temperature 0.7, validation calibration")
+
+
+def calibration_tasks(tasks):
+    for task in tasks.values():
+        if task["G"] is not None:
+            task.update(decoding=calibrated(task["X"]).as_dict(),arm=MODEL.replace("v2","v3"))
+
+
 def identity(task,i):
     return dict(task,attempt=i,seed=client.attempt_seed(task["query_id"],"DrugAssist-client",20261222,i))
 
@@ -86,7 +98,9 @@ def verify(record, task, i, pilot=False):
     validate_long = len(task.get("X","")) > 256
     check(meta.get("soft_suffix")==(
         client.digest(Path(drugassist_suffix.__file__)) if validate_long else None), "suffix mismatch")
-    if pilot and validate_long:
+    if pilot and task.get("arm"):
+        check(meta["runner"]==client.digest(IMPLEMENTATION), "calibration implementation drift")
+    elif pilot and validate_long:
         check(meta.get("retry")==client.digest(IMPLEMENTATION.with_name("drugassist_retry.py")), "retry mismatch")
     if pilot:
         check("A100" in meta["gpu"],"not A100 evidence")
@@ -140,7 +154,7 @@ def qualify(folder,tasks,pilot):
     varied=sum(records[q,0]["result"]["text"]!=records[q,1]["result"]["text"] for q in pilot)
     check(len({r["metadata"]["seed"] for r in records.values()})==32 and varied>0, "unverified sampling")
 
-    receipt = dict(validation=client.VALIDATION,model=MODEL,checkpoint=CHECKPOINT.revision,
+    receipt = dict(validation=client.VALIDATION,model=tasks[pilot[0]].get("arm",MODEL),checkpoint=CHECKPOINT.revision,
                    demos=3,validation_attempts=len(records),truncated=capped,valid=valid,
                    copies=copies,duplicates=duplicate,queries_with_distinct_valid_draws=distinct,
                    distinct_raw_pairs=varied, duplicate_warning=not distinct,
@@ -158,15 +172,76 @@ def render_attempt(record, pilot):
     meta = record["metadata"]
     r = record["result"]
     i,q = meta["attempt"],meta["query_id"]
-    return dict(query_id=q,attempt_index=i,attempt_id=f"{MODEL}/{q}/{i}",raw_text=r["text"],
+    return dict(query_id=q,attempt_index=i,attempt_id=f"{meta.get('arm',MODEL)}/{q}/{i}",raw_text=r["text"],
                 seed=meta["seed"],prompt=meta["prompt"],n_new_tokens=r["n_new_tokens"],
                 hit_token_limit=r["hit_token_limit"],status=record["parsed"]["status"],
                 evidence=record,origin="A100 pilot" if pilot else "production")
 
 
+def draw(be,task,i,gpu):
+    check(be.model.__class__.__name__=="LlamaForCausalLM","wrong model")
+    meta=dict(identity(task,i),gpu=gpu,runner=client.digest(IMPLEMENTATION),torch=client.torch.__version__,
+              transformers=client.transformers.__version__,job=os.environ.get("SLURM_JOB_ID"))
+    cfg=calibrated(task["X"]) if task.get("arm") else client.decode(task["X"],False)
+    check(canonical(task["decoding"])==canonical(cfg.as_dict()),"runtime sampling mismatch")
+    long = len(task["X"])>256
+    if long:
+        meta["soft_suffix"]=client.digest(Path(drugassist_suffix.__file__))
+        original=drugassist_suffix.wrap(be.model)
+    try:
+        result=be.generate(task["prompt"],decoding=cfg,seed=meta["seed"])
+    finally:
+        if long:
+            be.model.generate=original
+    if result.error:
+        raise RuntimeError(result.error)
+    parsed=client.parse_benchmark_product(result.text,allow_tier3=True)
+    return dict(metadata=meta,result=asdict(result),parsed=asdict(parsed))
+
+
+def panel_run(be,tasks,pilot,out,demos):
+    gpu=client.torch.cuda.get_device_name()
+    check("A100" in gpu,"calibration requires A100")
+    out.mkdir(exist_ok=True)
+    with (out/"pilot.lock").open("a") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        for j in range(3):
+            q=f"demo{j}"
+            p=demos/f"{q}-0.json"
+            record=json.loads(p.read_bytes())
+            check(verify(record,tasks[q],0,True).ok,"failed native demo")
+            dst=out/p.name
+            if dst.exists():
+                check(canonical(json.loads(dst.read_bytes()))==canonical(record),"mixed demo")
+            else:
+                client.atomic(dst,record)
+        results=[]
+        for q in pilot:
+            for i in range(2):
+                path=out/f"{q}-{i}.json"
+                if path.exists():
+                    record=json.loads(path.read_bytes())
+                else:
+                    record=draw(be,tasks[q],i,gpu)
+                    verify(record,tasks[q],i,True)
+                    client.atomic(path,record)
+                y=verify(record,tasks[q],i,True)
+                r=record["result"]
+                results.append(r)
+                print(q,i,y.ok,r["n_new_tokens"],r["hit_token_limit"],flush=True)
+        client.atomic(out/"pilot.json",dict(attempts=len(results),truncated=sum(r["hit_token_limit"] for r in results),
+                                          elapsed_generation=sum(r["runtime_s"] for r in results)))
+        qualify(out,tasks,pilot)
+
+
 def execute(args):
     start = time.monotonic()
     be,tasks,qs,pilot = preflight(args.dataset,args.weights,args.mode!="inputs")
+    if getattr(args,"calibration",False):
+        calibration_tasks(tasks)
+    if args.mode=="calibrate":
+        check(args.calibration and args.demos,"pass --calibration --demos for separate v3")
+        return panel_run(be,tasks,pilot,args.pilot,args.demos)
     if args.mode=="inputs":
         return
     observed,receipt = qualify(args.pilot,tasks,pilot)
@@ -208,27 +283,12 @@ def execute(args):
                     if time.monotonic()-start>=args.seconds:
                         print("budget reached; resume same shard",flush=True)
                         return 75
-                    check(be.model.__class__.__name__=="LlamaForCausalLM","wrong model")
-                    meta=dict(identity(task,i),gpu=gpu,runner=policy["runner"],torch=client.torch.__version__,
-                              transformers=client.transformers.__version__,job=os.environ.get("SLURM_JOB_ID"))
-                    long = len(task["X"])>256
-                    if long:
-                        meta["soft_suffix"]=client.digest(Path(drugassist_suffix.__file__))
-                        original=drugassist_suffix.wrap(be.model)
-                    try:
-                        result=be.generate(task["prompt"],decoding=client.decode(task["X"],False),seed=meta["seed"])
-                    finally:
-                        if long:
-                            be.model.generate=original
-                    if result.error:
-                        raise RuntimeError(result.error)
-                    parsed=client.parse_benchmark_product(result.text,allow_tier3=True)
-                    record=dict(metadata=meta,result=asdict(result),parsed=asdict(parsed))
+                    record=draw(be,task,i,gpu)
                     verify(record,task,i)
                     client.atomic(slot,record)
                 verify(record,task,i,reused)
                 slots.append(render_attempt(record,reused))
-            doc=dict(model=MODEL,query_id=q,inputs={"X":task["X"],"G":task["G"]},checkpoint=CHECKPOINT.revision,
+            doc=dict(model=task.get("arm",MODEL),query_id=q,inputs={"X":task["X"],"G":task["G"]},checkpoint=CHECKPOINT.revision,
                      attempts=slots,seconds=sum(r["evidence"]["result"]["runtime_s"] for r in slots))
             if dst.exists():
                 check(canonical(json.loads(dst.read_bytes()))==canonical(doc),"published query changed")
@@ -240,9 +300,11 @@ def execute(args):
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("mode",choices=["inputs","audit","run"])
+    p.add_argument("mode",choices=["inputs","audit","run","calibrate"])
     for arg in ("dataset","weights","pilot","output"):
         p.add_argument("--"+arg,type=Path,required=arg in ("dataset","weights"))
+    p.add_argument("--calibration",action="store_true",help="separate temperature 0.7 arm")
+    p.add_argument("--demos",type=Path)
     p.add_argument("--shard",type=int,default=0)
     p.add_argument("--shards",type=int,default=1)
     p.add_argument("--seconds",type=int,default=13050)

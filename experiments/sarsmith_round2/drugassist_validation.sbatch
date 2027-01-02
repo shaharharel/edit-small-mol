@@ -20,7 +20,12 @@ export PYTHONPATH="$PWD/native-deps:$PWD/src:$HOME/envs/sar-tokenizer-1229"
 root=/private/chechik-lab/harelsh2
 test -f pilot/pilot.json
 sha256sum --quiet -c release.sha256
-exec "$HOME/envs/sarsmith-v1/bin/python" -Bu experiments/sarsmith_round2/drugassist_validation.py run \
+case "${DRUG_ARM:?specify the qualified arm}" in
+    v2) options=() ;;
+    v3) options=(--calibration) ;;
+    *) exit 2 ;;
+esac
+exec "$HOME/envs/sarsmith-v1/bin/python" -Bu experiments/sarsmith_round2/drugassist_validation.py run "${options[@]}" \
     --dataset "$root/wave_1231/input/dataset/validation.parquet" \
     --weights "$root/models/DrugAssist" --pilot "$PWD/pilot" \
-    --output "$PWD/DrugAssist-client-v2" --shard "$idx" --shards "$DRUG_SHARDS"
+    --output "$PWD/DrugAssist-client-$DRUG_ARM" --shard "$idx" --shards "$DRUG_SHARDS"
