@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import fcntl
 import hashlib
+from itertools import chain
 import os
 from pathlib import Path
 import subprocess
@@ -92,11 +93,13 @@ def assemble(args):
     if args.campaign:
         manifest['warnings']+=['A2 failed the full truncation gate. Preserve warning with all A2 results.',
                               'suffix-v7 is a sensitivity arm. Partial populations remain exploratory.']
-        methods=METHODS+list(NATIVE)+['Mol2Mol-FT-12K','Mol2Mol-FT-Extended']
+        from sarsmith_eval.io.chat_campaign import RUNS, chat_campaign
+        methods=METHODS+list(NATIVE)+['Mol2Mol-FT-12K','Mol2Mol-FT-Extended']+[r.model for r in RUNS]
         for m in methods:
             manifest['methods'][m]=dict(queries=0,attempts=0,eligible=256 if m.startswith('Mol2Mol') else len(refs))
     seen=set()
-    data=campaign(args.campaign,refs) if args.campaign else flat(args.predictions)
+    data=(chain(campaign(args.campaign,refs),chat_campaign(args.campaign,refs))
+          if args.campaign else flat(args.predictions))
     current=None
     acc=defaultdict(int)
     paths={k:out/('.'+k+'.tmp') for k in ('queries','attempts','plans','references','inventory')}
