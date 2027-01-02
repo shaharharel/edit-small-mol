@@ -10,9 +10,10 @@ import shutil
 import time
 
 import drugassist_client as client
+import drugassist_suffix
 from sarsmith_eval.molkey import accept_generated, mol_key
 
-MODEL = "DrugAssist-client-v1"
+MODEL = "DrugAssist-client-v2"
 CLIENT_SHA = "1e7b734e9de491dfeb7c081009f921bffd4326eae4cc9756b8472edd2736cd56"
 CHECKPOINT = client.DRUGASSIST.checkpoint
 IMPLEMENTATION = Path(__file__)
@@ -82,6 +83,11 @@ def verify(record, task, i, pilot=False):
     meta = record["metadata"]
     expected = identity(task,i)
     check(canonical({k:meta[k] for k in expected})==canonical(expected),"input or seed mismatch")
+    validate_long = len(task.get("X","")) > 256
+    check(meta.get("soft_suffix")==(
+        client.digest(Path(drugassist_suffix.__file__)) if validate_long else None), "suffix mismatch")
+    if pilot and validate_long:
+        check(meta.get("retry")==client.digest(IMPLEMENTATION.with_name("drugassist_retry.py")), "retry mismatch")
     if pilot:
         check("A100" in meta["gpu"],"not A100 evidence")
     else:
@@ -128,12 +134,23 @@ def qualify(folder,tasks,pilot):
     check({f.name for f in folder.glob("*.json")}==expected,"mixed pilot artifacts")
     check(len(records)==summary["attempts"]==32 and capped==summary["truncated"]
           and abs(seconds-summary["elapsed_generation"])<1e-5, "pilot aggregate mismatch")
-    check(capped/32<=.01 and valid>0 and distinct>0 and copies<valid, "pilot nonfunctional or truncated")
+
+    # Distinguish evidence of actual sampling from molecular success. A native
+    # stochastic model can vary its prose while producing identical structures.
+    varied=sum(records[q,0]["result"]["text"]!=records[q,1]["result"]["text"] for q in pilot)
+    check(len({r["metadata"]["seed"] for r in records.values()})==32 and varied>0, "unverified sampling")
+
     receipt = dict(validation=client.VALIDATION,model=MODEL,checkpoint=CHECKPOINT.revision,
                    demos=3,validation_attempts=len(records),truncated=capped,valid=valid,
                    copies=copies,duplicates=duplicate,queries_with_distinct_valid_draws=distinct,
+                   distinct_raw_pairs=varied, duplicate_warning=not distinct,
+                   long_inputs="All parents over 256 characters use expand19.SuffixPenalty",
                    generated_tokens=tokens,seconds=seconds,estimated_remaining_a100_hours=seconds*6128/32/3600,
                    files={name:client.digest(folder/name) for name in sorted(expected)})
+    print("technical audit", json.dumps({k:v for k,v in receipt.items() if k!="files"}), flush=True)
+    check(capped/32<=.01,"validation truncation exceeds 1%")
+    check(valid>0 and copies<valid, "pilot has no valid non-parent product")
+    check(distinct>0, "no molecular diversity demonstrated in pilot")
     return records,receipt
 
 
@@ -194,7 +211,15 @@ def execute(args):
                     check(be.model.__class__.__name__=="LlamaForCausalLM","wrong model")
                     meta=dict(identity(task,i),gpu=gpu,runner=policy["runner"],torch=client.torch.__version__,
                               transformers=client.transformers.__version__,job=os.environ.get("SLURM_JOB_ID"))
-                    result=be.generate(task["prompt"],decoding=client.decode(task["X"],False),seed=meta["seed"])
+                    long = len(task["X"])>256
+                    if long:
+                        meta["soft_suffix"]=client.digest(Path(drugassist_suffix.__file__))
+                        original=drugassist_suffix.wrap(be.model)
+                    try:
+                        result=be.generate(task["prompt"],decoding=client.decode(task["X"],False),seed=meta["seed"])
+                    finally:
+                        if long:
+                            be.model.generate=original
                     if result.error:
                         raise RuntimeError(result.error)
                     parsed=client.parse_benchmark_product(result.text,allow_tier3=True)

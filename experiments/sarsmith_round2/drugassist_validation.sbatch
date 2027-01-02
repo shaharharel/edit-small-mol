@@ -23,4 +23,4 @@ sha256sum --quiet -c release.sha256
 exec "$HOME/envs/sarsmith-v1/bin/python" -Bu experiments/sarsmith_round2/drugassist_validation.py run \
     --dataset "$root/wave_1231/input/dataset/validation.parquet" \
     --weights "$root/models/DrugAssist" --pilot "$PWD/pilot" \
-    --output "$PWD/DrugAssist-client-v1" --shard "$idx" --shards "$DRUG_SHARDS"
+    --output "$PWD/DrugAssist-client-v2" --shard "$idx" --shards "$DRUG_SHARDS"

@@ -67,3 +67,17 @@ def test_resume_and_reuse(tmp_path,monkeypatch):
     args.shards=2
     with pytest.raises(ValueError):
         runner.execute(args)
+
+
+def test_v2_suffix_only_for_long_parents():
+    task,r=record()
+    task["X"]="C"*257
+    r["metadata"]["X"]=task["X"]
+    with pytest.raises(ValueError,match="suffix mismatch"):
+        runner.verify(r,task,0,True)
+    r["metadata"].update(soft_suffix=runner.client.digest(runner.Path(runner.drugassist_suffix.__file__)),
+                         retry=runner.client.digest(runner.IMPLEMENTATION.with_name("drugassist_retry.py")))
+    assert runner.verify(r,task,0,True).ok
+    reference=runner.IMPLEMENTATION.with_name("expand19.py").read_text()
+    suffix=runner.Path(runner.drugassist_suffix.__file__).read_text().split("class SuffixPenalty:",1)[1]
+    assert suffix.strip()==reference.split("class SuffixPenalty:",1)[1].split("def main(base,path):",1)[0].strip()
