@@ -40,6 +40,13 @@ def historical(root):
                 old=scores[m][q][k]
                 audit={'valid':round(k*row['valid']),'copy':row['parent'],'dup':row['duplicates'],
                        'div':row['diversity'],'unique':row['unique']-int(row['parent']>0)}
+                # Stored direct diagnostics use a positional tuple. Legacy
+                # ineligible alternative-scaffold Hit entries used a dummy 0.
+                value,base,measured,scaffold,alt_hit,eligible = old['D']
+                assert row['max_tan']==value and row['parent_baseline']==base,(m,q,k,'max_tan')
+                assert measured==(not row['max_tan_failed']),(m,q,k,'measured')
+                assert row['scaffold']==scaffold,(m,q,k,'scaffold')
+                assert row['novel_scaffold']==(alt_hit if eligible else None),(m,q,k,'alternative')
                 for col,v in audit.items():
                     assert old[col]==v,(m,q,k,col,old[col],v)
                 for level in 'DEP':

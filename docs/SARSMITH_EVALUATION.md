@@ -99,10 +99,10 @@ Run the following from this checkout after selecting the Python executable.
 export PYTHONPATH="$PWD:$PWD/src:$PWD/experiments/sarsmith_round2:$PWD/experiments/covalentformer/v9_3_1:$PWD/experiments/sarsmith_takeover/evaluation"
 "$SARSMITH_EVAL_PYTHON" -m pytest -q tests/sarsmith_eval/{test_metrics,test_unified_evaluation}.py
 "$SARSMITH_EVAL_PYTHON" experiments/sarsmith_round2/evaluation_replay.py \
-  --legacy "$HOME/Documents/SARsmith/campaign0959/metrics" --campaign "$W" --per-method 3
+  --legacy "$HOME/Documents/SARsmith/campaign0959/metrics" --campaign "$W" --per-method 5
 ```
 
-The release-lock test uses the original configs/sarsmith12k_v1.json if present and an isolated roster fixture on a clean checkout. The fixture exercises guard logic only. The historical replay checks archived E2Dev M1/M2/M3 prediction hashes and agreement on valid, copy, duplicate, diversity and unique counts and D/E/P recovered sets at all archived prefixes. Current replay bypasses score caches and checks every previously emitted field across all five prefixes for the first N available streams per registered method with score receipts. Independent verification found exact agreement for 10,180 historical attempts and 36 current query streams across 12 methods. The latter is a regression sample only.
+The release-lock test uses the original configs/sarsmith12k_v1.json if present and an isolated roster fixture on a clean checkout. The fixture exercises guard logic only. The historical replay checks archived E2Dev M1/M2/M3 prediction hashes and agreement on valid, copy, duplicate, diversity and unique counts and D/E/P recovered sets, maximum Tanimoto, parent baseline, measurement status, scaffold Hit and eligible alternative-scaffold Hit at all archived prefixes. Current replay bypasses score caches and checks every previously emitted field across all five prefixes for the first N available streams per registered method with score receipts. Independent verification found exact agreement for 10,180 historical attempts and 60 current query streams across 12 methods. The latter is a regression sample only.
 
 To audit the complete native baselines after scoring, run
 
