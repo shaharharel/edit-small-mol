@@ -2,6 +2,21 @@
 
 Use `bin/sarsmith evaluate` from the repository root. This command scores saved predictions on CPU. It never generates missing products. The active campaign uses validation only. The official test population remains locked.
 
+## Standalone smoke test
+
+From a fresh checkout with the Python dependencies below, run this synthetic example. No private prediction archive, weights, cloud account, agent or network access is required.
+
+```sh
+D=examples/evaluation
+bin/sarsmith evaluate --predictions "$D/direct.jsonl" "$D/reasoning.jsonl" \
+  --references "$D/references.jsonl" --training "$D/train.smi" \
+  --k 1,2,4 --cross-paper --output /tmp/sarsmith-example
+```
+
+The example has three made-up queries from two simulated publications and four attempts per method. It covers flat direct generation, grouped continuous reasoning and hierarchical branching. The 36 attempts include an invalid string, a disconnected molecule, duplicates and parent copies. Direct exact recovery is 1/3, 2/3 and 3/3 at K=1, 2 and 4 respectively. The 18 reasoning plans include repeated products and a shared hypothesis. The figures and workbook are workflow checks, with no scientific interpretation. If a molecule pair has no alignable substructure, the gallery labels this explicitly. The offline example omits semantic scores unless the local encoder is present.
+
+Run `python -m pytest -q tests/sarsmith_eval/test_evaluation_fixture.py` to validate these outputs from a temporary home directory with model downloads disabled.
+
 ## Quick start
 
 Set `SARSMITH_EVAL_PYTHON` to a Python executable with the project scoring and round-two dependencies. The launcher supplies import paths. The tested environment uses Python 3.11, RDKit 2025.9.3, NumPy 2.4.6, pandas 2.3.3, PyTorch 2.8.0, transformers 4.46.3, safetensors, SciPy, matplotlib, pyarrow and xlsxwriter. On the research Mac use the quris environment.

@@ -1,4 +1,4 @@
-"""Unchanged meeting-gallery MCS alignment, shared by reports and judges."""
+"""Meeting-gallery MCS alignment, shared by reports and judges."""
 
 from rdkit import Chem
 from rdkit.Chem import rdDepictor, rdFMCS
@@ -11,9 +11,14 @@ def mapmol(x, y):
         ringMatchesRingOnly=True,
         bondCompare=rdFMCS.BondCompare.CompareOrderExact,
     )
+    # RDKit can segfault when handed an empty explicit atom map.
+    if not m.numAtoms or not m.smartsString:
+        raise ValueError("No common atoms for aligned depiction")
     s = Chem.MolFromSmarts(m.smartsString)
     a = x.GetSubstructMatch(s)
     b = y.GetSubstructMatch(s)
+    if not a or len(a) != len(b):
+        raise ValueError("No consistent atom map for aligned depiction")
     mapping = dict(zip(a, b))
     rdDepictor.GenerateDepictionMatching2DStructure(y, x, list(mapping.items()))
 
