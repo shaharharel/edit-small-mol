@@ -17,12 +17,16 @@ def render(root):
     out = root / "completed-curves"
     out.mkdir(exist_ok=True)
     registry = pd.read_csv(root/"expansion17/registry.csv").set_index("arm")
+    extra={"C1":"Synthetic contradictions","C2":"Synthetic hard negatives","D2":"Single-position conditioning","D3":"Contrastive alignment","D4":"Multi-layer conditioning"}
+    arms=dict(zip("A1 A2 A3 A4 A5 A6 B1 B2 B3 B4".split(),names))
+    arms.update({a:n for a,n in extra.items() if a in registry.index and str(registry.loc[a,"training"]).lower().split("|")[0] in ("complete","completed") and (root/"expansion17"/(a+".confirmed.json")).exists()})
     rows, summary = [], []
-    overview, axes = plt.subplots(5,2,figsize=(11,15),layout="constrained")
+    overview, axes = plt.subplots((len(arms)+1)//2,2,figsize=(11,3*((len(arms)+1)//2)),layout="constrained")
     overview.suptitle("Product loss by optimizer step   /   Blue · fixed training subset     Orange · validation",fontsize=14)
     with PdfPages(out/"Learning-curves.pdf") as pdf:
-        for i, (arm,name) in enumerate(zip("A1 A2 A3 A4 A5 A6 B1 B2 B3 B4".split(), names)):
-            events = [json.loads(s) for s in (root/(arm+".metrics.jsonl")).read_text().splitlines()]
+        for i, (arm,name) in enumerate(arms.items()):
+            path=root/"expansion17"/(arm+".production.jsonl") if arm in extra else root/(arm+".metrics.jsonl")
+            events = [json.loads(s) for s in path.read_text().splitlines()]
             ev = [x for x in events if x["event"]=="evaluation"]
             steps = [x["step"] for x in ev]
             assert steps == sorted(set(steps)) and steps[-1]==registry.loc[arm,"step"]
@@ -69,6 +73,7 @@ def render(root):
             pdf.savefig(fig)
             fig.savefig(out/(arm+".png"),dpi=180)
             plt.close(fig)
+    if len(arms)%2: axes.flat[-1].axis("off")
     overview.savefig(out/"Overview.png",dpi=165)
     overview.savefig(out/"Overview.pdf")
     pd.DataFrame(rows).to_csv(out/"measurements.csv",index=False)
