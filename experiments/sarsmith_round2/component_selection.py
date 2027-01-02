@@ -15,6 +15,7 @@ def run(root):
         paths=[root/'validation20v2/gates'/a/'best.pt']
         for sub in ['archive','selected','gcp/production']:
             paths.extend((root/'strict-v1'/sub/a).glob('*.pt'))
+        paths.extend((root/"completed-curves").glob(a+"-step*.pt"))
         found=set()
         for f in paths:
             if not f.exists(): continue
