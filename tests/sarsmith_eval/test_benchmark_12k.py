@@ -87,7 +87,16 @@ def test_method_release_rejects_unvalidated_and_drift(tmp_path):
     from pathlib import Path
     from sarsmith_eval.splits.sarsmith12k import validate_method_release,digest
     p=tmp_path/'code';p.write_text('frozen')
-    c=json.loads(Path('configs/sarsmith12k_v1.json').read_text())
+    path=Path("configs/sarsmith12k_v1.json")
+    if path.exists():
+        c=json.loads(path.read_text())
+    else:
+        # Clean checkout fixture for guard logic. No real release or model is exposed.
+        names="frequent random Mol2Mol DrugAssist ChemDFM-direct ChemDFM-reasoning Qwen3-8B MolOptAgent-7B M1 M3 M5".split()
+        c=dict(version=VERSION,assignment=HISTORICAL_SHA256,generation_split="test",
+               prefixes=[1,2,5,10,20],budget=20,inference_enabled=False,mask_sha256="fixture",
+               arms=[dict(model=name,attempts=10400,scorecards=["Test-Full"]+
+                          (["Test-Clean"] if name=="Mol2Mol" else [])) for name in names])
     evidence=dict(model='Mol2Mol',qualified=True,sealed=True,identity='prior')
     with pytest.raises(PermissionError):validate_method_release(c,'Mol2Mol',evidence)
     c.update(protocol='frozen',integrity_review_passed=True,exposure_verified=True,code_hashes={str(p):digest(p)})
