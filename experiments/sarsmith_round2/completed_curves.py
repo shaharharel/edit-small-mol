@@ -16,7 +16,7 @@ labels = ["Fixed training subset", "Common validation"]
 def render(root):
     out = root / "completed-curves"
     out.mkdir(exist_ok=True)
-    registry = pd.read_csv(root/"expansion17/registry.csv").set_index("arm")
+    registry = pd.read_csv(root/"expansion17/reconciled.csv" if (root/"expansion17/reconciled.csv").exists() else root/"expansion17/registry.csv").set_index("arm")
     extra={"C1":"Synthetic contradictions","C2":"Synthetic hard negatives","D2":"Single-position conditioning","D3":"Contrastive alignment","D4":"Multi-layer conditioning"}
     arms=dict(zip("A1 A2 A3 A4 A5 A6 B1 B2 B3 B4".split(),names))
     arms.update({a:n for a,n in extra.items() if a in registry.index and str(registry.loc[a,"training"]).lower().split("|")[0] in ("complete","completed") and (root/"expansion17"/(a+".confirmed.json")).exists()})

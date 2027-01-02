@@ -5,11 +5,12 @@ import pandas as pd
 from completed_curves import render
 
 def refresh(root):
+    subprocess.run([sys.executable,str(Path(__file__).with_name('reconcile_completed.py')),str(root)],check=True,timeout=210)
     exp=root/'expansion17'
     out=root/'completed-curves'
     state=out/'rendered.json'
     rendered=json.loads(state.read_text()) if state.exists() else []
-    reg=pd.read_csv(exp/'registry.csv').set_index('arm')
+    reg=pd.read_csv(exp/"reconciled.csv").set_index('arm')
     for a in ('C1','C2','D2','D3','D4'):
         if a in rendered or a not in reg.index:continue
         if str(reg.loc[a,'training']).split('|')[0].lower() not in ('complete','completed'):continue
